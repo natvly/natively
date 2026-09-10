@@ -1,0 +1,196 @@
+# -----------------------------------------------------------------------------
+# Natively repository .gitignore
+# -----------------------------------------------------------------------------
+# This repository will contains Dart packages, Flutter Zero feasibility spikes,
+# native iOS/Android host code, FFI/JNI code, tooling, tests, and documentation.
+#
+# Keep source, architecture documents, checked-in fixtures, and reproducible
+# build configuration under version control. Ignore only generated, local,
+# machine-specific, and transient output.
+# -----------------------------------------------------------------------------
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Editors / IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+.history/
+
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+build/
+**/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+
+# Generated Dart documentation / coverage / test output
+doc/api/
+coverage/
+test-results/
+*.lcov
+
+# Dart package lockfiles
+# Natively is primarily a framework/package monorepo, so package lockfiles are
+# not committed by default. Executable apps/tools that need reproducible
+# dependency resolution can explicitly force-add their lockfile or add a local
+# negation rule later.
+packages/**/pubspec.lock
+
+# Keep lockfiles for executable feasibility spikes/tools if generated.
+!spikes/**/pubspec.lock
+!tool/**/pubspec.lock
+
+# Flutter / engine ephemeral output
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.dart_tool/
+**/.plugin_symlinks/
+**/ephemeral/
+
+# iOS / Xcode
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/*.xcuserstate
+**/*.xcworkspace/xcuserdata/
+**/*.xcodeproj/xcuserdata/
+**/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Swift Package Manager local/build artefacts
+.build/
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
+.swiftpm/configuration/
+
+# Android / Gradle
+.gradle/
+**/.gradle/
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+**/android/captures/
+**/android/.cxx/
+**/android/app/.cxx/
+**/android/app/intermediates/
+**/android/app/outputs/
+*.apk
+*.aab
+*.apks
+
+# Android signing material
+# Never commit private signing keys or keystores.
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Native / C / C++ / CMake generated output
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+Makefile
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+*.exe
+*.out
+
+# Rust artefacts, if experimental native tooling is added later
+target/
+
+# Temporary files / logs
+tmp/
+temp/
+.cache/
+*.tmp
+*.temp
+*.log
+*.pid
+*.seed
+
+# Crash / profiling output
+*.crash
+*.trace
+*.prof
+*.profraw
+*.profdata
+
+# Environment / local secrets
+.env
+.env.*
+!.env.example
+*.secret
+secrets/
+.credentials/
+
+# Local certificates / provisioning material
+*.mobileprovision
+*.cer
+*.cert
+*.der
+
+# Local runtime/toolchain checkouts
+# Prefer a documented git submodule, package dependency, or pinned setup script
+# rather than committing an entire local Flutter/Flutter Zero SDK checkout.
+.flutter/
+.flutter-zero/
+flutter/
+flutter_zero_sdk/
+vendor/flutter_zero/
+
+# Spike-local generated output
+spikes/**/.generated/
+spikes/**/artifacts/
+spikes/**/logs/
+
+# Benchmark output
+benchmarks/**/results/local/
+benchmark-results/
+
+# Misc generated archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# -----------------------------------------------------------------------------
+# Intentionally NOT ignored
+# -----------------------------------------------------------------------------
+# - README / architecture / ADR / specification Markdown files
+# - pubspec.yaml
+# - analysis_options.yaml
+# - source under lib/, native/, packages/, tool/, test/
+# - checked-in conformance fixtures
+# - Podfile / Podfile.lock policy can be decided per executable app
+# - Gradle wrapper files
+# - CMakeLists.txt / native build scripts
+# -----------------------------------------------------------------------------

@@ -1,0 +1,307 @@
+# Node Model
+
+## Purpose
+
+Natively intentionally separates configuration, identity, layout, native desired state, and actual platform objects.
+
+These concepts MUST NOT collapse into one universal node class.
+
+## The five important identities
+
+```text
+Widget
+Element
+LayoutNode
+NativeNode
+PlatformObject
+```
+
+They are related but not equivalent.
+
+## Widget
+
+A Widget is immutable application configuration.
+
+It answers:
+
+```text
+What does the developer currently want?
+```
+
+A Widget:
+
+- has no native handle
+- does not own layout geometry
+- does not own platform objects
+- may be short-lived across rebuilds
+
+## Element
+
+An Element is persistent framework identity.
+
+It answers:
+
+```text
+What conceptual position/entity in the declarative application tree is this?
+```
+
+An Element owns:
+
+- current Widget configuration
+- parent/child framework relationship
+- lifecycle
+- key-based identity
+- optional State
+- invalidation state
+- attachments to layout/native concepts
+
+An Element does not directly call FFI.
+
+## LayoutNode
+
+A LayoutNode participates in structural layout.
+
+It owns:
+
+- constraints received during layout
+- resolved size
+- parent data
+- child layout relationships
+- layout invalidation
+
+It does not own:
+
+- UIKit/Android objects
+- FFI transport
+- platform callbacks
+
+A Widget may produce no LayoutNode, one LayoutNode, or in advanced cases coordinate multiple layout concepts.
+
+## NativeNode
+
+A NativeNode is platform-neutral desired native state.
+
+It answers:
+
+```text
+Which real native entity should exist, and what should its observable native properties be?
+```
+
+It may contain:
+
+- `NativeNodeId`
+- native semantic type
+- platform-neutral properties
+- event identities
+- accessibility metadata
+- resolved frame
+- logical parent/child native relationship
+
+It does not contain `UIView*`, `jobject`, Swift objects, or Kotlin objects.
+
+## PlatformObject
+
+A PlatformObject is the actual native host object.
+
+Examples:
+
+```text
+UILabel
+UIButton
+UIView
+UITextField
+TextView
+Button
+ViewGroup
+RecyclerView
+```
+
+It exists only in the native host.
+
+The host registry maps:
+
+```text
+NativeNodeId -> PlatformObject
+```
+
+## Relationships are not one-to-one
+
+### Layout-only widget
+
+```text
+Padding Widget
+   |
+   v
+Padding Element
+   |
+   v
+Padding LayoutNode
+   |
+   +--> NO NativeNode
+   +--> NO PlatformObject
+```
+
+### Native leaf
+
+```text
+Text Widget
+   |
+   v
+Text Element
+   |
+   +--> Text LayoutNode
+   |
+   +--> Text NativeNode
+           |
+           v
+      UILabel/TextView
+```
+
+### Parent-data widget
+
+```text
+Expanded Widget
+   |
+   v
+Element/parent-data behaviour
+   |
+   +--> no native control
+   +--> contributes FlexParentData
+```
+
+### Native subsystem widget
+
+A lazy list may map one declarative construct to:
+
+- one native list container
+- multiple recycled platform cells
+- only a bounded set of mounted Dart/native child entities
+
+The architecture must not assume one Widget equals one native view.
+
+## Virtual versus native nodes
+
+Natively should avoid creating native views that exist only to express Dart layout.
+
+Examples that are normally virtual:
+
+- `Padding`
+- `SizedBox`
+- `Align`
+- `Center`
+- `Expanded`
+- `Flexible`
+- `Positioned`
+
+Examples that normally have native presence:
+
+- `Text`
+- `Button`
+- `TextField`
+- `Switch`
+- `Image`
+
+Conditional/composed widgets require explicit rules.
+
+## Container rule
+
+`Container` is primarily composition, not a guaranteed native view.
+
+Conceptually it can compose:
+
+```text
+constraints
+padding
+alignment
+decoration
+child
+```
+
+If it only affects layout, no native platform object is required.
+
+If it introduces platform-visible decoration, clipping, hit testing, transform, or semantics that require a native layer/view, the native-model adapter may materialise an appropriate NativeNode.
+
+This decision must be deterministic and tested.
+
+## Materialisation boundary
+
+The act of turning declarative/layout concepts into NativeNodes is called native materialisation.
+
+Native materialisation happens after framework semantics are known and before mutation diffing.
+
+It must not be implemented independently inside each transport.
+
+## Native hierarchy depth
+
+Natively should minimise unnecessary platform views.
+
+Reasons:
+
+- lower native tree complexity
+- lower memory overhead
+- fewer frame/property mutations
+- clearer hit testing
+- easier platform debugging
+
+But eliminating a view must never change semantics.
+
+Correctness beats flattening.
+
+## Native identity stability
+
+If a compatible Element continues to represent the same conceptual native control, preserve its `NativeNodeId` and PlatformObject where possible.
+
+Property changes should usually result in mutation, not recreation.
+
+## Parent data
+
+Parent-specific layout metadata belongs to the layout relationship.
+
+Examples:
+
+```text
+FlexParentData
+StackParentData
+```
+
+It does not belong in Widget-global maps or NativeNode state.
+
+## Z-order
+
+Z-order is determined by the materialised native hierarchy plus explicit stacking semantics.
+
+Virtual layout nodes do not themselves create native stacking contexts.
+
+Any feature that requires a new stacking/clipping/compositing boundary must document when a NativeNode is materialised.
+
+## Hit testing
+
+Native controls use native hit testing by default.
+
+Layout-only virtual nodes have no native hit target.
+
+If a virtual widget introduces gesture behaviour, semantics, clipping, or pointer interception, Natively must deliberately decide whether to:
+
+- materialise a native interaction surface
+- attach behaviour to an existing descendant/ancestor platform object
+- declare the combination unsupported
+
+Do not invent invisible views casually.
+
+## Accessibility
+
+Native leaf controls retain platform-native accessibility where possible.
+
+Virtual layout nodes do not automatically create accessibility nodes.
+
+Semantic wrappers may affect native accessibility materialisation and require dedicated specification.
+
+## Invariants
+
+- Widget configuration is never used as persistent native identity.
+- Element identity is not a platform pointer.
+- LayoutNode never imports transport/platform code.
+- NativeNode never stores platform objects.
+- PlatformObject never owns Dart Element lifecycle.
+- A missing NativeNode for a layout-only widget is valid.
+- Native hierarchy flattening may not change observable semantics.

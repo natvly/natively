@@ -1,0 +1,455 @@
+# Layout Specification
+
+## Status
+
+This is the authoritative structural layout specification for Natively.
+
+ADR-0001 establishes that Natively does not use Yoga.
+
+## Fundamental rule
+
+```text
+Constraints go down.
+Sizes go up.
+Parents set positions.
+```
+
+More formally:
+
+1. A parent supplies `BoxConstraints` to each child it lays out.
+2. A child returns a `Size` satisfying those constraints.
+3. The parent chooses the child's position.
+4. The parent returns its own constrained `Size`.
+5. Only after layout is resolved is geometry converted into native mutations.
+
+## Layout is not rendering
+
+Natively layout computes geometry.
+
+It does not draw.
+
+```text
+Dart layout:
+Rect(x, y, width, height)
+
+Native host:
+apply that rectangle to UIView / Android View
+```
+
+The native platform still renders, composites, handles accessibility, and provides control behaviour.
+
+## Canonical units
+
+Natively layout uses logical units.
+
+- iOS host maps logical units to points.
+- Android host maps logical units to density-independent units and converts to pixels at the host boundary.
+
+Platform density must not change Dart layout semantics.
+
+## BoxConstraints
+
+Conceptually:
+
+```dart
+class BoxConstraints {
+  final double minWidth;
+  final double maxWidth;
+  final double minHeight;
+  final double maxHeight;
+}
+```
+
+Invariant:
+
+```text
+0 <= minWidth <= maxWidth
+0 <= minHeight <= maxHeight
+```
+
+Maximum values may be infinity when the axis is unbounded.
+
+NaN is always invalid.
+
+Negative minima are invalid.
+
+## Constraint satisfaction
+
+Every successful layout result MUST satisfy:
+
+```text
+minWidth <= size.width <= maxWidth
+minHeight <= size.height <= maxHeight
+```
+
+for finite maxima.
+
+The engine should provide assertion helpers that validate this invariant in debug and test mode.
+
+## Tight constraints
+
+A constraint is tight on an axis when min equals max.
+
+A tightly constrained child does not choose a different size on that axis.
+
+## Loose constraints
+
+Loose constraints generally have zero minimum and finite or infinite maximum.
+
+## Constrain operation
+
+All explicit preferred sizes are requests, not commands.
+
+For example, a `SizedBox(width: 100)` under a tight width of 80 resolves to 80.
+
+The incoming constraint remains authoritative.
+
+## Parent positioning
+
+A child does not assign its own position in its parent's coordinate system.
+
+The parent writes child parent data:
+
+```text
+child.offset = Offset(...)
+```
+
+or equivalent.
+
+This is crucial for:
+
+- Row
+- Column
+- Stack
+- Align
+- Center
+- Padding
+
+## Single-child algorithm pattern
+
+Typical single-child layout:
+
+```text
+derive child constraints
+    |
+    v
+layout child
+    |
+    v
+choose own constrained size
+    |
+    v
+choose child offset
+```
+
+## Multi-child algorithm pattern
+
+Typical multi-child layout:
+
+```text
+inspect incoming constraints
+    |
+    v
+layout non-flex/intrinsic children
+    |
+    v
+allocate remaining space
+    |
+    v
+layout constrained/flex children
+    |
+    v
+choose own size
+    |
+    v
+position children
+```
+
+## Structural layout must be pure
+
+Structural layout MUST NOT call:
+
+- FFI transport
+- UIKit
+- Android View APIs
+- JNI
+- MethodChannel
+- development bridge
+- native mutation commit
+
+The only permitted platform-derived input is through a narrow measurement interface for intrinsic native leaf content.
+
+## Native intrinsic measurement
+
+Native measurement is allowed when the native control owns content metrics that Dart cannot reproduce reliably.
+
+Primary examples:
+
+- text
+- editable text
+- certain native controls with intrinsic size
+
+The contract is:
+
+```dart
+abstract interface class IntrinsicMeasurementService {
+  MeasurementResult measure(MeasurementRequest request);
+}
+```
+
+The request must include every property capable of changing measurement.
+
+For text, that includes at least:
+
+- content
+- font family or resolved platform font identity
+- font size
+- font weight
+- style
+- line height if controlled
+- max lines
+- wrapping mode
+- locale where relevant
+- text scale/accessibility scale
+- maximum width
+- platform environment version if required
+
+The host returns logical-unit metrics.
+
+## Native measurement does not own layout
+
+Correct:
+
+```text
+Row asks Text leaf to layout under maxWidth 200
+Text leaf asks native measurement service:
+"measure this text under maxWidth 200"
+service returns Size(173, 42)
+Text leaf constrains result
+Row continues layout
+```
+
+Incorrect:
+
+```text
+Row tells UILabel to Auto Layout itself
+UIKit decides Row geometry
+Dart reads resulting frames
+```
+
+## Measurement cache
+
+Native measurement should be cached by a deterministic request key.
+
+The cache must invalidate when any measurement-relevant input changes.
+
+Do not cache merely by text string.
+
+## Text
+
+Natively MUST NOT maintain a hand-calibrated character-width table as the production source of truth for native text.
+
+Text geometry must come from:
+
+- native measurement, or
+- a deliberately chosen independent text engine documented by ADR
+
+If native UILabel/TextView rendering is used, native measurement is the preferred default.
+
+## Row and Column
+
+Row and Column are Flex specialisations.
+
+They must define:
+
+- main axis
+- cross axis
+- main-axis size policy
+- cross-axis alignment
+- main-axis alignment
+- child order
+- flex allocation
+- overflow/error behaviour
+
+## Flex
+
+Flex layout must explicitly distinguish:
+
+- inflexible children
+- flexible loose children
+- flexible tight children
+
+Parent-specific flex data belongs in flex parent data.
+
+Example:
+
+```dart
+class FlexParentData extends BoxParentData {
+  int flex;
+  FlexFit fit;
+}
+```
+
+## Unbounded flex
+
+Tight flex on an unbounded main axis is an error unless a future explicit semantic rule defines otherwise.
+
+Do not:
+
+- silently skip the flex child
+- assign zero size
+- substitute screen size
+- use a magic fallback
+
+The error must explain:
+
+- which axis is unbounded
+- which child requested tight flex
+- likely structural cause
+
+## Padding
+
+Padding:
+
+1. deflates incoming constraints for the child
+2. lays out the child
+3. adds padding back to child size
+4. constrains its own result
+5. positions child at the inset
+
+Padding values must be non-negative unless an explicit API supports negative insets.
+
+## SizedBox
+
+Without a child, SizedBox chooses the requested constrained size.
+
+With a child, its explicit dimensions tighten the constraints passed to the child where specified.
+
+Incoming parent constraints remain authoritative.
+
+## Align / Center
+
+Align may loosen child constraints depending on width/height factors and must position the child based on alignment.
+
+Center is an Align specialisation.
+
+Do not implement Center as a hard-coded device-centre calculation.
+
+## Container
+
+`Container` should not become a monolithic layout algorithm.
+
+Its implementation should compose smaller behaviours:
+
+- constraints
+- padding
+- alignment
+- decoration/native styling
+- child
+
+If compatibility requires complex Container precedence rules, specify them with tests rather than accumulating branches in one render object.
+
+## Stack / Positioned
+
+Stack owns child positions.
+
+Positioned data is parent data associated with a child of Stack.
+
+A Positioned wrapper must not simply disappear while losing positional metadata.
+
+Required cases include:
+
+- left/top
+- right/bottom
+- opposing edges defining size
+- explicit width/height
+- non-positioned children
+- alignment
+- partially unbounded Stack constraints
+
+## Scroll containers
+
+A scroll container may provide an unbounded constraint along its scrolling axis.
+
+That does not transfer structural layout ownership to the platform.
+
+The native scroll view may own scrolling behaviour and internal viewport mechanics after Natively has defined the content/host relationship.
+
+Lazy lists are a specialised native container and may use platform item lifecycle while preserving Natively's declarative data/update semantics.
+
+## Root layout
+
+The native host provides an environment snapshot:
+
+```text
+logical viewport size
+safe-area/system insets
+keyboard insets
+text scale
+display density
+locale/directionality where required
+```
+
+The root layout pass starts from that snapshot.
+
+The root must never infer device size from arbitrary child state.
+
+## Layout invalidation
+
+A layout node is marked dirty when an input affecting its geometry changes.
+
+Dirty layout propagates only as far as required.
+
+Changing a colour must not trigger layout.
+
+Changing text may trigger intrinsic remeasurement and ancestor relayout.
+
+## Determinism
+
+Given identical:
+
+- widget/layout state
+- constraints
+- measurement results
+- environment snapshot
+
+layout output must be identical.
+
+No time, randomness, transport state, or native view-history dependency is allowed.
+
+## No magic constants
+
+Platform-defined minimum touch target or native intrinsic control sizes are valid only when they are explicit semantic inputs from the native component contract.
+
+Arbitrary correction constants are forbidden.
+
+## Rounding
+
+The Dart layout model keeps logical doubles.
+
+Pixel snapping, where necessary, happens at the platform application boundary.
+
+The host must apply a documented rounding rule.
+
+Dart layout must not accumulate platform pixel-rounding drift through the tree.
+
+## Required invariant tests
+
+Every layout primitive should be tested against:
+
+- zero constraints
+- tight constraints
+- loose finite constraints
+- minimum-only pressure
+- maximum-only pressure
+- nested constraints
+- child larger than desired
+- child smaller than desired
+- unbounded axes where valid
+- invalid combinations where invalid
+
+## Conformance
+
+When Natively claims Flutter-compatible behaviour for a layout primitive, add a Flutter-oracle fixture.
+
+See `docs/TESTING.md`.

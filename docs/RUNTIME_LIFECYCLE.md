@@ -1,0 +1,270 @@
+# Runtime Lifecycle, Events, Scheduling, and Reentrancy
+
+## Purpose
+
+This document defines Natively's runtime lifecycle independent of a specific runtime implementation.
+
+Flutter Zero is the initial runtime substrate, but these semantics belong to Natively.
+
+## Lifecycle phases
+
+```text
+bootstrap
+mount
+idle/event processing
+framework flush
+hot reload/reassemble
+hot restart/reset
+shutdown
+```
+
+## Bootstrap
+
+Conceptually:
+
+```text
+native application starts
+    |
+    v
+Flutter Zero/runtime initialises
+    |
+    v
+RuntimeAdapter initialises Natively
+    |
+    v
+host capability/environment handshake
+    |
+    v
+Dart main()
+    |
+    v
+runApp(...)
+    |
+    v
+initial build/layout/native materialisation
+    |
+    v
+initial MutationBatch commit
+```
+
+## Platform thread
+
+The initial Flutter Zero architecture documents Dart execution on the platform thread.
+
+Natively MUST verify this for the pinned runtime revision in the feasibility spike.
+
+Natively must not expose the platform-thread assumption as an undocumented accident.
+
+The runtime adapter reports/guarantees the threading contract required by the engine.
+
+## Native UI rule
+
+All UIKit and Android View creation/mutation occurs on the platform UI thread.
+
+## Event ingress
+
+Native controls generate events.
+
+Conceptual path:
+
+```text
+PlatformObject
+    |
+    v
+native host
+    |
+    v
+event ABI/runtime ingress
+    |
+    v
+Natively event dispatcher
+    |
+    v
+registered Dart callback
+```
+
+## Core event decision
+
+Natively does **not** perform a framework commit in the middle of an arbitrary native event callback.
+
+Preferred contract:
+
+```text
+native event begins
+    |
+    v
+Dart event callback
+    |
+    v
+application mutates State
+    |
+    v
+mark dirty / schedule work
+    |
+    v
+Dart callback returns
+    |
+    v
+native event stack unwinds
+    |
+    v
+Natively framework flush
+    |
+    +--> rebuild
+    +--> reconcile
+    +--> layout/measurement as required
+    +--> native-state diff
+    +--> MutationBatch commit
+```
+
+This avoids accidental recursive native -> Dart -> native framework commits.
+
+## Immediate native calls
+
+Some APIs may require synchronous return values or immediate platform operations.
+
+Those APIs must be explicitly classified.
+
+A synchronous native call from inside an event callback is allowed only if:
+
+- it is specified as reentrant-safe
+- it does not start an uncontrolled nested framework flush
+- memory ownership remains valid
+- platform thread requirements are satisfied
+
+## Reentrancy guard
+
+The engine should maintain an explicit dispatch/commit state machine.
+
+Conceptually:
+
+```text
+IDLE
+DISPATCHING_EVENT
+FLUSHING_FRAMEWORK
+COMMITTING_NATIVE
+RESETTING
+```
+
+Illegal transitions should assert in debug/test mode.
+
+Example:
+
+```text
+DISPATCHING_EVENT -> COMMITTING_NATIVE
+```
+
+is normally prohibited for a full framework commit.
+
+## Scheduling
+
+`setState` marks an Element dirty and schedules framework work.
+
+It does not synchronously rebuild the entire app.
+
+The runtime adapter provides the mechanism to schedule the next framework flush.
+
+The engine owns what work happens during that flush.
+
+## Framework flush order
+
+Initial target:
+
+```text
+1. process dirty Elements
+2. reconcile
+3. update layout/native desired state
+4. perform required intrinsic measurements
+5. layout dirty roots
+6. materialise/diff native state
+7. build MutationBatch
+8. commit MutationBatch
+9. clear completed dirty flags
+```
+
+The exact implementation may evolve, but ordering changes require tests and potentially an ADR.
+
+## Event coalescing
+
+Multiple state changes before the next flush may coalesce into one framework pass.
+
+Do not promise one rebuild per `setState`.
+
+## Native event identity
+
+Callbacks are registered by stable event identity associated with NativeNode identity.
+
+Replacing a Dart callback should not require recreating the native control.
+
+## Synchronous events
+
+Examples may include:
+
+- button press dispatch
+- certain validation callbacks
+- native measurement requests in the opposite direction if architecture requires them
+
+Every synchronous event API must document:
+
+- call direction
+- allowed thread
+- reentrancy
+- payload ownership
+- whether Dart may mutate State
+- when resulting framework work is flushed
+
+## Asynchronous events
+
+Events originating outside the platform thread must be marshalled safely through runtime ingress.
+
+Temporary native pointers must never outlive the callback frame.
+
+## Hot reload
+
+Hot reload is reassembly, not reset.
+
+Required semantics:
+
+- preserve compatible State
+- preserve valid Element identity
+- preserve valid NativeNode/PlatformObject identity
+- rebuild/reconcile with newly loaded code
+- relayout only when needed
+- commit resulting canonical mutations
+
+## Hot restart
+
+Hot restart is a complete Dart application reset coordinated with the native host.
+
+Required reset includes:
+
+- framework trees
+- dirty queues
+- pending callbacks/work
+- logical native tree
+- host NodeId registry
+- Natively-owned native hierarchy
+- event registrations
+
+Then `main()` boots a fresh application.
+
+## Shutdown
+
+Shutdown must:
+
+- reject new framework work
+- unregister callbacks
+- clear native registry
+- release owned native resources
+- terminate runtime-owned Natively state cleanly
+
+## Required tests
+
+- native event -> setState -> deferred flush
+- multiple setState calls coalesce safely
+- callback replacement preserves native identity
+- illegal nested commit is rejected
+- synchronous allowed operation is reentrant-safe
+- background-origin event marshals correctly
+- hot reload preserves compatible State
+- hot restart clears all application/runtime state

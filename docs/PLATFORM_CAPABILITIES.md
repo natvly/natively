@@ -1,0 +1,151 @@
+# Platform Capability Model
+
+## Purpose
+
+Natively's goal is to render **real native components and platform behaviour**, not to force every Flutter concept into a fake native equivalent.
+
+Every proposed widget or feature must be classified before implementation.
+
+## Capability classes
+
+### Class A: Native control
+
+Directly represented by a real native platform control.
+
+Examples:
+
+```text
+Text        -> UILabel / TextView
+Button      -> UIButton / Android native button
+TextField   -> UITextField / EditText
+Switch      -> UISwitch / Android native switch
+Image       -> UIImageView / ImageView
+```
+
+Preferred whenever a natural platform control exists.
+
+### Class B: Native composition / platform layer
+
+The feature can be represented using native views/layers/properties while Natively still owns its declarative semantics.
+
+Examples may include:
+
+```text
+background colour
+corner radius
+borders
+simple clipping
+opacity
+simple transforms
+```
+
+Exact mappings are platform-specific.
+
+### Class C: Native platform subsystem
+
+The feature maps to a larger native subsystem rather than a single view.
+
+Examples:
+
+```text
+navigation
+text input/focus/IME
+lazy lists
+scrolling
+accessibility
+menus
+sheets
+platform lifecycle
+```
+
+These require dedicated specifications.
+
+### Class D: Graphics surface
+
+The feature fundamentally requires custom graphics/raster/GPU rendering.
+
+Potential examples:
+
+```text
+CustomPaint
+arbitrary Path painting
+shader effects
+complex masks
+custom canvases
+```
+
+These are outside the initial native-view-only core.
+
+A future optional graphics surface may support them.
+
+### Class E: Unsupported
+
+No correct native mapping or approved graphics-surface implementation exists yet.
+
+The API must not pretend to work.
+
+## Decision rule
+
+For every new feature, answer:
+
+```text
+Which capability class is it?
+What real native object/subsystem implements it?
+Does it require native materialisation?
+Does it affect layout?
+Does it require intrinsic measurement?
+Does it require a new stacking/clipping boundary?
+Does it require a dedicated subsystem spec?
+```
+
+## Native-first principle
+
+When a real native component provides the desired semantics, use it.
+
+Do not redraw a native control with custom painting merely to look like Flutter.
+
+## Platform fidelity
+
+Semantic parity does not require identical implementation or identical pixels across iOS and Android.
+
+Natively should respect platform-native behaviour where the public Natively API permits it.
+
+## Decoration
+
+Decoration must not turn `Container` into an uncontrolled catch-all renderer.
+
+Simple native-representable decoration should use platform-native view/layer facilities.
+
+Examples:
+
+```text
+iOS:
+UIView / CALayer properties
+
+Android:
+View backgrounds / drawable/layer APIs
+```
+
+If a requested decoration cannot be represented faithfully through approved native capabilities, classify it as:
+
+- graphics-surface required, or
+- unsupported
+
+Do not approximate silently.
+
+## Custom painting
+
+Initial Natively core does not promise Flutter Canvas/CustomPaint compatibility.
+
+If a graphics surface is introduced later, it must be isolated behind its own module and ADR so it cannot contaminate the native-control architecture.
+
+## Feature admission gate
+
+A public feature cannot be implemented until:
+
+1. capability class is recorded
+2. native mapping is defined
+3. ownership module is identified
+4. semantics are specified
+5. required tests are identified
+6. unsupported platform asymmetry is documented

@@ -1,0 +1,83 @@
+# Documentation Map
+
+## Start here
+
+```text
+README.md
+AGENTS.md
+ARCHITECTURE.md
+QUALITY_BAR.md
+```
+
+## Before any implementation
+
+```text
+docs/PRE_IMPLEMENTATION_GATE.md
+spikes/flutter_zero/README.md
+spikes/flutter_zero/CHECKLIST.md
+spikes/flutter_zero/RESULTS.md
+```
+
+## Framework architecture
+
+```text
+docs/MODULE_BOUNDARIES.md
+docs/NODE_MODEL.md
+docs/RECONCILIATION.md
+docs/RUNTIME_LIFECYCLE.md
+docs/LAYOUT.md
+```
+
+## Native integration
+
+```text
+docs/PLATFORM_CAPABILITIES.md
+docs/NATIVE_HOSTS.md
+docs/FFI_ABI.md
+docs/PLUGIN_SYSTEM.md
+```
+
+## Specialised subsystems
+
+```text
+docs/TEXT_INPUT.md
+docs/ANIMATIONS.md
+```
+
+## Compatibility and quality
+
+```text
+docs/COMPATIBILITY.md
+docs/API_FIDELITY.md
+docs/COMPATIBILITY_BASELINE.md
+docs/TESTING.md
+docs/SUPPORTED_SURFACE.md
+docs/DEFINITION_OF_DONE.md
+```
+
+## AI development
+
+```text
+AI_WORKFLOW.md
+docs/TASK_SPEC_TEMPLATE.md
+docs/FEATURE_ADMISSION_TEMPLATE.md
+```
+
+## Project governance
+
+```text
+CONTRIBUTING.md
+docs/LICENSE_DECISION.md
+docs/ROADMAP.md
+docs/adr/
+```
+
+## Rule
+
+If a feature has no owning specification and does not fit an existing one, do not implement it immediately.
+
+First decide whether:
+
+- an existing spec should be extended
+- a specialised spec is required
+- an ADR is required

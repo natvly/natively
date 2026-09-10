@@ -1,0 +1,249 @@
+# Testing Strategy
+
+## Goal
+
+Natively should be testable at each architectural layer independently.
+
+A screenshot is evidence, not a specification.
+
+## Test pyramid
+
+```text
+Property/invariant tests
+Unit tests
+Framework lifecycle tests
+Layout conformance tests
+Mutation/diff tests
+ABI tests
+Native host integration tests
+End-to-end sample tests
+Visual smoke tests
+```
+
+## Unit tests
+
+Use for small deterministic components:
+
+- constraints
+- geometry
+- key identity
+- mutation encoding
+- property diffing
+
+## Property tests
+
+Property tests are especially important for layout.
+
+Example invariant:
+
+```text
+for every valid BoxConstraints c
+and every successfully laid out node n:
+
+c.minWidth <= n.width <= c.maxWidth
+c.minHeight <= n.height <= c.maxHeight
+```
+
+Generate combinations of:
+
+- zero
+- finite
+- large
+- tight
+- loose
+- unbounded
+
+## Reconciliation tests
+
+Use an in-memory fake tree.
+
+Verify:
+
+- Element reuse
+- widget replacement
+- State persistence
+- State disposal
+- key movement
+- dirty scheduling
+- invalidation domain separation
+
+No native host should be required.
+
+## Layout tests
+
+Use fake intrinsic measurement services when testing structural layout.
+
+This ensures layout algorithms remain deterministic and platform independent.
+
+Example:
+
+```text
+FakeTextMeasurement("hello", maxWidth: 100) -> Size(40, 20)
+```
+
+The test is then about Row/Padding/Flex, not typography.
+
+## Flutter conformance oracle
+
+For APIs where Natively claims Flutter-compatible layout semantics, maintain equivalent fixtures.
+
+Suggested structure:
+
+```text
+tool/conformance/
+  fixtures/
+    sized_box_001.json
+    padding_001.json
+    row_flex_001.json
+
+  flutter_oracle/
+  natively_runner/
+```
+
+A fixture describes:
+
+- tree
+- constraints
+- relevant parameters
+
+The Flutter oracle records:
+
+- sizes
+- offsets
+- errors for invalid scenarios
+
+The Natively runner executes the same semantic fixture.
+
+The test compares results within explicitly documented tolerance.
+
+Do not copy Flutter implementation source.
+
+Use observable behaviour as the oracle.
+
+## Versioning oracle results
+
+Record the Flutter SDK version used to generate conformance results.
+
+A Flutter version change may legitimately change behaviour.
+
+Do not silently regenerate fixtures.
+
+Review diffs.
+
+## Text conformance
+
+Text requires platform-aware testing.
+
+Separate:
+
+1. structural layout semantics
+2. native typography measurement
+
+For native text, compare:
+
+```text
+measurement service output
+vs
+actual native control frame/content fitting
+```
+
+using the exact same style inputs.
+
+## Mutation tests
+
+Given previous and next logical native state, assert the exact mutation batch.
+
+Examples:
+
+- colour update produces `SET_PROPERTY`, not destroy/recreate
+- node reorder produces move/insert operations
+- removed callback unregisters event
+- unchanged state emits no mutation
+
+## Transport tests
+
+The same `MutationBatch` must be consumable by:
+
+- fake host
+- FFI transport
+- development transport
+
+No transport may reinterpret widget semantics.
+
+## ABI tests
+
+Test the C boundary directly.
+
+Include:
+
+- version
+- malformed data
+- lifetime
+- error codes
+- NodeId lifecycle
+- unknown opcodes
+- UTF-8
+- large batches
+
+## iOS integration tests
+
+Verify:
+
+- native class type
+- parent/child view tree
+- frames
+- properties
+- event callbacks
+- intrinsic measurement
+
+## Android integration tests
+
+Verify the same semantic contract.
+
+Also test:
+
+- density conversion
+- JNI thread attachment
+- class/provider registration
+
+## End-to-end tests
+
+Keep a small set of canonical apps:
+
+```text
+counter
+layout_gallery
+text_measurement
+state_reconciliation
+scrolling
+```
+
+These are smoke tests, not substitutes for layer-specific tests.
+
+## Visual tests
+
+Useful for:
+
+- clipping
+- decoration
+- native styling
+- platform regressions
+
+They must not be the only test for structural layout.
+
+## No circular expectations
+
+Never calculate the test expectation using the same helper used by production code.
+
+## Required test categories per public widget
+
+Before a widget becomes `supported`:
+
+- construction/API test
+- lifecycle test where relevant
+- layout invariants
+- nested composition
+- invalid scenario
+- Flutter conformance if claimed
+- iOS native integration if it creates native UI
+- Android native integration if it creates native UI

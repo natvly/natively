@@ -231,3 +231,12 @@ See `docs/SUPPORTED_SURFACE.md` for the only authoritative list of supported API
 Any API described as Flutter-compatible must be verified against the pinned Flutter public API. Architectural shorthand must never be used to invent public Dart syntax.
 
 See `docs/API_FIDELITY.md`.
+
+
+## Background research
+
+The initial architectural research is preserved at:
+
+`docs/research/natively-framework-research.md`
+
+It is informational only. Accepted ADRs and normative specifications take precedence.

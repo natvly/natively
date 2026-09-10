@@ -81,3 +81,12 @@ First decide whether:
 - an existing spec should be extended
 - a specialised spec is required
 - an ADR is required
+
+
+## Background research
+
+```text
+docs/research/natively-framework-research.md
+```
+
+Research is informational only and has lower authority than architecture, ADRs, and normative specifications.

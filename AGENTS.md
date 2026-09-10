@@ -318,3 +318,21 @@ Flutter API verified:
 Flutter baseline:
 Intentional deviations:
 ```
+
+
+## Research document authority
+
+Documents under `docs/research/` are informational background only.
+
+They may explain history, alternatives, and reasoning, but they are not normative.
+
+If research conflicts with:
+
+1. `AGENTS.md`
+2. `ARCHITECTURE.md`
+3. an accepted ADR
+4. a normative domain specification under `docs/`
+
+the higher-authority document wins.
+
+Do not implement exploratory research ideas merely because they appear in a research report.

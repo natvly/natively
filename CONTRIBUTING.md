@@ -111,14 +111,14 @@ dart pub get
 
 ### 2. Code Formatting
 
-Natively enforces canonical Dart formatting:
+Natively enforces canonical Dart formatting across all Natively-owned code (`packages`, `test`, `tool`), isolating formatting from the Phase -1 runtime spike:
 
 ```bash
 # Check formatting without modifying files (used by CI):
-dart format --output=none --set-exit-if-changed .
+dart run tool/format.dart --check
 
 # Automatically apply formatting:
-dart format .
+dart run tool/format.dart
 ```
 
 ### 3. Static Analysis & Linting

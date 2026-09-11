@@ -25,7 +25,7 @@ Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_foundation` own
 
 ## Allowed Dependencies
 
-- `meta`
+None (leaf foundation package).
 
 ## Forbidden Dependencies
 

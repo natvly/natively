@@ -58,6 +58,7 @@ Natively maintains three distinct version contracts that must remain conceptuall
 - It is an exact stable release.
 - It matches the Dart SDK version of the Flutter 3.47.2 compatibility baseline.
 - It is the authoritative version for `dart format`, `dart analyze`, hygiene validation, and canonical CI gate checks.
+- Canonical formatting operates on Natively-owned code (`packages`, `test`, `tool`) via `dart run tool/format.dart` and strictly isolates the Phase -1 Flutter Zero runtime spike (`spikes/flutter_zero/spike_app/**`), matching the analyser exclusion.
 
 ### Minimum Supported SDK: `^3.12.0` (Provisional)
 

@@ -791,6 +791,62 @@ List<HygieneViolation> validateCiSdkContent(
   return violations;
 }
 
+List<HygieneViolation> validateCiFormatContent(
+  String ciContent,
+  String targetPath,
+) {
+  final violations = <HygieneViolation>[];
+
+  // 1. Reject formatting entire repository root with '.' which traverses spikes/flutter_zero/spike_app
+  final rootFormatPattern = RegExp(
+    r'dart\s+format\s+[^\n]*?(?:^|\s)\.(?:\s|$)',
+    multiLine: true,
+  );
+  if (rootFormatPattern.hasMatch(ciContent)) {
+    violations.add(
+      HygieneViolation(
+        check: 'Formatting scope isolation',
+        target: targetPath,
+        details:
+            'CI workflow must not format repository root with "dart format ... .". '
+            'Formatting must be isolated to canonical Dart source paths and strictly exclude '
+            '"spikes/flutter_zero/spike_app/**". Use "dart run tool/format.dart --check".',
+      ),
+    );
+  }
+
+  // 2. Reject explicitly formatting spikes directory
+  if (ciContent.contains('dart format') && ciContent.contains('spikes')) {
+    final spikeFormatPattern = RegExp(r'dart\s+format\s+[^\n]*?spikes');
+    if (spikeFormatPattern.hasMatch(ciContent)) {
+      violations.add(
+        HygieneViolation(
+          check: 'Formatting scope isolation',
+          target: targetPath,
+          details:
+              'CI workflow must not include Phase -1 spikes in formatting scope.',
+        ),
+      );
+    }
+  }
+
+  // 3. Ensure validate job executes the canonical formatting check
+  if (!ciContent.contains('tool/format.dart') &&
+      !ciContent.contains('dart format')) {
+    violations.add(
+      HygieneViolation(
+        check: 'Formatting scope isolation',
+        target: targetPath,
+        details:
+            'Canonical CI job "validate" missing code formatting check. '
+            'Expected "dart run tool/format.dart --check".',
+      ),
+    );
+  }
+
+  return violations;
+}
+
 List<HygieneViolation> validatePackageSdkConstraintContent(
   String pkgName,
   String pubspecContent,
@@ -991,12 +1047,12 @@ void _checkToolchainReproducibility(
   Directory repoRoot,
   List<HygieneViolation> violations,
 ) {
-  // 1. Verify CI workflow pinning
+  // 1. Verify CI workflow pinning and formatting isolation
   final ciFile = File('${repoRoot.path}/.github/workflows/ci.yaml');
   if (ciFile.existsSync()) {
-    violations.addAll(
-      validateCiSdkContent(ciFile.readAsStringSync(), ciFile.path),
-    );
+    final ciContent = ciFile.readAsStringSync();
+    violations.addAll(validateCiSdkContent(ciContent, ciFile.path));
+    violations.addAll(validateCiFormatContent(ciContent, ciFile.path));
   } else {
     violations.add(
       HygieneViolation(
@@ -1084,6 +1140,18 @@ void _checkToolchainReproducibility(
         check: 'Analysis exclusion',
         target: 'analysis_options.yaml',
         details: 'Missing root analysis_options.yaml file.',
+      ),
+    );
+  }
+
+  // 8. Verify canonical format helper exists and defines authoritative paths
+  final formatHelper = File('${repoRoot.path}/tool/format.dart');
+  if (!formatHelper.existsSync()) {
+    violations.add(
+      HygieneViolation(
+        check: 'Formatting scope isolation',
+        target: 'tool/format.dart',
+        details: 'Missing canonical formatter helper "tool/format.dart".',
       ),
     );
   }

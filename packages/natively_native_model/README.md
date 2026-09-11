@@ -27,7 +27,6 @@ Per `ARCHITECTURE.md`, `docs/NODE_MODEL.md`, and `docs/MODULE_BOUNDARIES.md`, `n
 
 - `natively_foundation`
 - `natively_geometry`
-- `meta`
 
 ## Forbidden Dependencies
 

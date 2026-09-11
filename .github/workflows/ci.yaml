@@ -28,7 +28,7 @@ jobs:
         run: dart pub get
 
       - name: Verify code formatting
-        run: dart format --output=none --set-exit-if-changed .
+        run: dart run tool/format.dart --check
 
       - name: Verify static analysis & linting
         run: dart analyze --fatal-infos

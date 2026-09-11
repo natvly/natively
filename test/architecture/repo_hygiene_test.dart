@@ -1053,6 +1053,56 @@ analyzer:
           contains('Duplicate or conflicting "analyzer:" sections found'),
         );
       });
+
+      test('accepts CI workflow using canonical format helper', () {
+        const validCi = '''
+jobs:
+  validate:
+    steps:
+      - run: dart run tool/format.dart --check
+''';
+        final violations = validateCiFormatContent(
+          validCi,
+          '.github/workflows/ci.yaml',
+        );
+        expect(violations, isEmpty);
+      });
+
+      test('rejects CI workflow formatting entire repository with "."', () {
+        const unisolatedCi = '''
+jobs:
+  validate:
+    steps:
+      - run: dart format --output=none --set-exit-if-changed .
+''';
+        final violations = validateCiFormatContent(
+          unisolatedCi,
+          '.github/workflows/ci.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(
+          violations.first.details,
+          contains('must not format repository root with "dart format ... ."'),
+        );
+      });
+
+      test('rejects CI workflow formatting spikes directory', () {
+        const spikeCi = '''
+jobs:
+  validate:
+    steps:
+      - run: dart format spikes/flutter_zero/spike_app
+''';
+        final violations = validateCiFormatContent(
+          spikeCi,
+          '.github/workflows/ci.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(
+          violations.first.details,
+          contains('must not include Phase -1 spikes in formatting scope'),
+        );
+      });
     });
   });
 }

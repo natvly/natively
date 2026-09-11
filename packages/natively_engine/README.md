@@ -29,7 +29,6 @@ Per `ARCHITECTURE.md`, `docs/RECONCILIATION.md`, and `docs/MODULE_BOUNDARIES.md`
 - `natively_framework`
 - `natively_layout`
 - `natively_native_model`
-- `meta`
 
 ## Forbidden Dependencies
 

@@ -25,8 +25,6 @@ Per `ARCHITECTURE.md`, `docs/FFI_ABI.md`, and `docs/MODULE_BOUNDARIES.md`, `nati
 
 - `natively_foundation`
 - `natively_native_model`
-- `ffi`
-- `meta`
 
 ## Forbidden Dependencies
 

@@ -28,7 +28,6 @@ Per `ARCHITECTURE.md`, ADR-0005, and `docs/RUNTIME_LIFECYCLE.md`, `natively_runt
 
 - `natively_foundation`
 - `natively_engine`
-- `meta`
 
 ## Forbidden Dependencies
 

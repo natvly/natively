@@ -26,7 +26,6 @@ Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_framework` owns
 ## Allowed Dependencies
 
 - `natively_foundation`
-- `meta`
 
 ## Forbidden Dependencies
 

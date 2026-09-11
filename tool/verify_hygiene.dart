@@ -383,13 +383,19 @@ void _checkPackageMetadata(
   }
 }
 
+/// Packages legitimately activated for production implementation.
+/// Phase 1 activates `natively_foundation` and `natively_framework`.
+/// Untouched future packages remain strictly protected by Phase 0 boundary checks until their respective phases.
+const Set<String> activatedPackages = {
+  'natively_foundation',
+  'natively_framework',
+};
+
 /// Validates that during Phase 0, a package's lib/ directory contains ONLY
 /// the single canonical package barrel (e.g. `lib/<pkgName>.dart`), with NO
 /// implementation files in lib/ or lib/src/.
 ///
-/// NOTE: This is specifically a Phase 0 guardrail. When beginning Phase 1,
-/// Phase 1 tasks will intentionally evolve/replace the natively_framework check.
-/// When beginning Phase 2, Phase 2 tasks will intentionally evolve/replace the natively_layout check.
+/// NOTE: This is specifically a Phase 0 guardrail for unactivated packages.
 List<HygieneViolation> validatePhase0LibFiles(
   String pkgName,
   Iterable<String> relativeDartFilePaths,
@@ -410,11 +416,52 @@ List<HygieneViolation> validatePhase0LibFiles(
               'Phase 0 package shells must contain only the canonical barrel '
               '($canonicalBarrel). Production implementation files anywhere in lib/ '
               'or lib/src/ are prohibited until the owning phase '
-              '(Phase 1 for natively_framework, Phase 2 for natively_layout).',
+              '(Phase 2 for natively_layout, Phase 3 for natively_engine).',
         ),
       );
     }
   }
+  return violations;
+}
+
+/// Validates package library source files based on phase activation status.
+///
+/// For activated packages (Phase 1: `natively_foundation`, `natively_framework`):
+/// - Implementation files must reside under `lib/src/`.
+/// - Only the canonical barrel (`lib/<pkgName>.dart`) is permitted directly in `lib/`.
+///
+/// For unactivated packages (all 9 remaining packages):
+/// - Strict Phase 0 boundary protection applies: zero files in `lib/src/`, only the canonical barrel.
+List<HygieneViolation> validatePackageLibFiles(
+  String pkgName,
+  Iterable<String> relativeDartFilePaths,
+  String packagePath,
+) {
+  final violations = <HygieneViolation>[];
+  final canonicalBarrel = 'lib/$pkgName.dart';
+
+  if (activatedPackages.contains(pkgName)) {
+    for (final path in relativeDartFilePaths) {
+      final normalized = path.replaceAll(r'\', '/');
+      if (normalized != canonicalBarrel && !normalized.startsWith('lib/src/')) {
+        violations.add(
+          HygieneViolation(
+            check: 'Package source organization',
+            target: '$packagePath/$normalized',
+            details:
+                'Unexpected Dart file "$normalized" directly under lib/ in activated package $pkgName. '
+                'Implementation files must be located under lib/src/ and only the '
+                'canonical package barrel ($canonicalBarrel) is permitted directly under lib/.',
+          ),
+        );
+      }
+    }
+  } else {
+    violations.addAll(
+      validatePhase0LibFiles(pkgName, relativeDartFilePaths, packagePath),
+    );
+  }
+
   return violations;
 }
 
@@ -645,7 +692,7 @@ void _checkPhaseBoundaries(
         .map((f) => f.path.substring(pkgDir.path.length + 1))
         .toList();
 
-    violations.addAll(validatePhase0LibFiles(pkgName, dartFiles, pkgDir.path));
+    violations.addAll(validatePackageLibFiles(pkgName, dartFiles, pkgDir.path));
 
     final barrelFile = File('${libDir.path}/$pkgName.dart');
     if (barrelFile.existsSync()) {

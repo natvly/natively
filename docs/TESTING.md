@@ -65,9 +65,12 @@ Verify:
 - State disposal
 - key movement
 - in-memory dirty marking and deterministic rebuild scheduling
+- stable same-depth scheduling order
+- elements dirtied during another rebuild are processed safely
 - invalidation domain separation
 
 No native host should be required.
+Phase 1 reconciliation and framework lifecycle tests reside in `packages/natively_framework/test/`.
 
 ## Layout tests
 

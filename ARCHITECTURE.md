@@ -105,6 +105,7 @@ packages/
   natively_native_model/
   natively_widgets/
   natively_engine/
+  natively_runtime/
   natively_ffi/
   natively_plugins/
   natively_cli/
@@ -206,6 +207,35 @@ Owns the pipeline that:
 - commits batches
 
 It must not contain UIKit- or Android-specific semantics.
+
+### `natively_runtime`
+
+Owns:
+
+- the `RuntimeAdapter` boundary isolating Natively from Flutter Zero-specific runtime details
+- application bootstrap lifecycle coordination
+- platform thread contract reporting
+- frame scheduling and event pump integration
+- hot reload framework reassembly notification hooks (`ext.flutter.reassemble`)
+- hot restart native reset coordination hooks
+- VM service extension registration
+
+It must not own:
+
+- `Widget`, `Element`, or `State` lifecycle semantics (owned by `natively_framework`)
+- structural layout algorithms or constraints (owned by `natively_layout`)
+- native view descriptors or property definitions (owned by `natively_native_model`)
+- native diffing or mutation batch generation (owned by `natively_engine`)
+- binary ABI wire encoding or FFI transport execution (owned by `natively_ffi`)
+- plugin API contracts (owned by `natively_plugins`)
+
+Integration rules:
+
+- `natively_runtime` is a top-level integration package.
+- Framework, layout, native-model, engine, FFI, and plugin packages MUST NOT depend on it.
+- Application/bootstrap composition code may depend on `natively_runtime` to initialise the runtime adapter.
+- `natively_cli` may interact with runtime tooling only through explicitly documented tooling APIs and must not become a runtime dependency sink.
+- Runtime coordinates native reset through an abstract bootstrap/lifecycle contract supplied at composition time; it must not import UIKit, Android host code, JNI implementation, or FFI transport implementation directly.
 
 ### `natively_ffi`
 

@@ -86,7 +86,93 @@ They must still be documented.
 
 ## Runtime feasibility gate
 
-Until the Flutter Zero spike passes, contributions implementing production framework code should not be accepted.
+The Flutter Zero feasibility spike (`spikes/flutter_zero/`) has passed with accepted limitations. See `spikes/flutter_zero/RESULTS.md`.
+
+## Toolchain & Dart Version
+
+Natively separates its toolchain into three distinct contracts (see `docs/TOOLCHAIN.md`):
+
+- **Canonical Repository / CI SDK**: `Dart 3.13.2`. Contributors should use this exact version for local formatting, analysis, and verification.
+- **Minimum Supported SDK**: `^3.12.0` (provisional lower bound). All package `pubspec.yaml` files declare compatibility with this range.
+- **Flutter Compatibility Oracle**: `Flutter 3.47.2` / `Dart 3.13.2` (`docs/COMPATIBILITY_BASELINE.md`).
+- **Flutter Zero Runtime Substrate**: Bundles `Dart 3.14.0-95.1.beta` (`spikes/flutter_zero/RESULTS.md`). Repository tooling does not depend on this pre-release beta SDK.
+
+## Contributor Workflow
+
+Every contribution must pass local verification before opening a pull request.
+
+### 1. Setup & Dependency Resolution
+
+Resolve dependencies across the entire monorepo workspace:
+
+```bash
+dart pub get
+```
+
+### 2. Code Formatting
+
+Natively enforces canonical Dart formatting:
+
+```bash
+# Check formatting without modifying files (used by CI):
+dart format --output=none --set-exit-if-changed .
+
+# Automatically apply formatting:
+dart format .
+```
+
+### 3. Static Analysis & Linting
+
+Strict static analysis is enforced with zero infos or warnings tolerated:
+
+```bash
+dart analyze --fatal-infos
+```
+
+### 4. Module Boundary & Architecture Validation
+
+Enforces package boundaries per `docs/MODULE_BOUNDARIES.md`:
+
+```bash
+dart run tool/verify_architecture.dart
+```
+
+### 5. Repository Hygiene & Integrity Validation
+
+Enforces repository integrity, package metadata, gate passing, and phase boundaries:
+
+```bash
+dart run tool/verify_hygiene.dart
+```
+
+### 6. Automated Testing
+
+Execute the test suites:
+
+```bash
+# Run root architecture & hygiene tests:
+dart test
+
+# Run Flutter conformance schema tests:
+dart test tool/conformance
+
+# Run all package tests:
+for pkg in packages/*; do
+  if [ -d "$pkg/test" ]; then
+    dart test "$pkg"
+  fi
+done
+```
+
+### 7. Unified Local Verification
+
+Run the entire pipeline in one command:
+
+```bash
+dart run tool/verify.dart
+# or
+./tool/verify.sh
+```
 
 ## Licence status
 

@@ -48,6 +48,7 @@ docs/ANIMATIONS.md
 
 ```text
 docs/COMPATIBILITY.md
+docs/TOOLCHAIN.md
 docs/API_FIDELITY.md
 docs/COMPATIBILITY_BASELINE.md
 docs/TESTING.md

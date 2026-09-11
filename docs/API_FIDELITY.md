@@ -76,7 +76,7 @@ Do not derive public API shape from:
 - another framework
 - an old prototype
 - AI-generated shorthand
-- proprietary DartNative implementation
+- proprietary third-party implementation
 - screenshots
 - convenient internal representation
 

@@ -1,0 +1,24 @@
+name: natively_workspace
+description: Monorepo workspace for the Natively framework and developer tools.
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+workspace:
+  - packages/natively_foundation
+  - packages/natively_geometry
+  - packages/natively_framework
+  - packages/natively_layout
+  - packages/natively_native_model
+  - packages/natively_widgets
+  - packages/natively_engine
+  - packages/natively_runtime
+  - packages/natively_ffi
+  - packages/natively_plugins
+  - packages/natively_cli
+  - tool/conformance
+
+dev_dependencies:
+  lints: ^5.1.1
+  test: ^1.32.0

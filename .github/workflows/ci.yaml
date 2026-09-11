@@ -1,0 +1,95 @@
+name: Natively CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'phase/**'
+  pull_request:
+    branches:
+      - main
+      - 'phase/**'
+
+jobs:
+  validate:
+    name: Phase 0 Canonical Quality Gate (Dart 3.13.2)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.13.2
+
+      - name: Verify dependencies
+        run: dart pub get
+
+      - name: Verify code formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Verify static analysis & linting
+        run: dart analyze --fatal-infos
+
+      - name: Verify module boundaries
+        run: dart run tool/verify_architecture.dart
+
+      - name: Verify clean-room hygiene
+        run: dart run tool/verify_hygiene.dart
+
+      - name: Run root architecture tests
+        run: dart test
+
+      - name: Run conformance harness tests
+        run: dart test tool/conformance
+
+      - name: Run package tests
+        run: |
+          for pkg in packages/*; do
+            if [ -d "$pkg/test" ]; then
+              echo "Testing $pkg..."
+              dart test "$pkg"
+            fi
+          done
+
+  min-sdk:
+    name: Minimum SDK Compatibility (Dart 3.12.0)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.12.0
+
+      - name: Verify dependencies
+        run: dart pub get
+
+      - name: Verify static analysis & linting
+        run: dart analyze --fatal-infos
+
+      - name: Verify module boundaries
+        run: dart run tool/verify_architecture.dart
+
+      - name: Verify clean-room hygiene
+        run: dart run tool/verify_hygiene.dart
+
+      - name: Run root architecture tests
+        run: dart test
+
+      - name: Run conformance harness tests
+        run: dart test tool/conformance
+
+      - name: Run package tests
+        run: |
+          for pkg in packages/*; do
+            if [ -d "$pkg/test" ]; then
+              echo "Testing $pkg..."
+              dart test "$pkg"
+            fi
+          done

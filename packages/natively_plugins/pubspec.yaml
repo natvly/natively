@@ -1,0 +1,17 @@
+name: natively_plugins
+description: Plugin contracts, platform view registration, and capability negotiation for Natively.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+resolution: workspace
+
+dependencies:
+  natively_foundation:
+  natively_framework:
+  natively_native_model:
+
+dev_dependencies:
+  test:

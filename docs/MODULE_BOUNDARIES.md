@@ -46,9 +46,22 @@ natively_plugins
     -> framework
     -> native_model
 
+natively_runtime
+    -> foundation
+    -> engine
+
 natively_cli
     -> public package metadata/tooling APIs
 ```
+
+## Consumers of `natively_runtime`
+
+`natively_runtime` is a top-level integration package:
+
+- Framework, layout, native-model, engine, FFI, and plugin packages MUST NOT depend on it.
+- Application/bootstrap composition code may depend on `natively_runtime` to initialise the runtime adapter.
+- `natively_cli` may interact with runtime tooling only through explicitly documented tooling APIs and must not become a runtime dependency sink.
+- Runtime coordinates native reset through an abstract bootstrap/lifecycle contract supplied at composition time; it must not import UIKit, Android host code, JNI implementation, or FFI transport implementation directly.
 
 ## Forbidden dependency examples
 
@@ -79,6 +92,22 @@ natively_cli
 - Row/Column semantics
 - Element lifecycle
 - widget classes
+
+`natively_runtime` MUST NOT depend on:
+
+- `natively_geometry`
+- `natively_framework`
+- `natively_layout`
+- `natively_native_model`
+- `natively_widgets`
+- `natively_ffi`
+- `natively_plugins`
+- `natively_cli`
+- platform host code
+
+Pure framework and layout packages (`natively_foundation`, `natively_geometry`, `natively_framework`, `natively_layout`, `natively_native_model`, `natively_widgets`, `natively_engine`, `natively_ffi`, `natively_plugins`) MUST NOT depend on:
+
+- `natively_runtime`
 
 Native hosts MUST NOT depend on:
 
@@ -140,11 +169,13 @@ A helper belongs with the responsibility it serves.
 | Mutation wire encoding | ffi |
 | UIButton creation | iOS host |
 | Android Button creation | Android host |
+| Runtime substrate isolation & RuntimeAdapter | runtime |
+| Hot reload / restart lifecycle hooks | runtime |
 | Plugin registration contract | plugins |
 | CLI commands | cli |
 
 ## Boundary tests
 
-CI should eventually include a dependency-boundary test that scans package imports and rejects forbidden edges.
+CI includes dependency-boundary validation that scans package dependencies and imports and rejects forbidden edges.
 
 Architecture should not rely on human memory alone.

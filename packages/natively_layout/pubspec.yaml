@@ -1,0 +1,16 @@
+name: natively_layout
+description: BoxConstraints, layout tree nodes, and pure structural layout algorithms for Natively.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+resolution: workspace
+
+dependencies:
+  natively_foundation:
+  natively_geometry:
+
+dev_dependencies:
+  test:

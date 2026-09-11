@@ -15,7 +15,7 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status | Requirement |
 |---|---|---|
-| Flutter Zero feasibility spike | planned | Must pass before production framework code |
+| Flutter Zero feasibility spike | passed with accepted limitations | Verified on iOS/Android (spikes/flutter_zero/RESULTS.md) |
 | Licence selection | decision pending | Required before public release/contributions |
 
 ## Core framework

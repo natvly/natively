@@ -1,0 +1,60 @@
+# -----------------------------------------------------------------------------
+# Natively static analysis and linting configuration
+# -----------------------------------------------------------------------------
+# Framework code has a higher quality bar than ordinary application code.
+# This configuration enforces:
+# - strong static analysis (no accidental dynamic types or implicit casts)
+# - explicit public APIs and return types
+# - package boundary enforcement via implementation_imports
+# - dead and unused code detection
+# - consistent style and hygiene
+# -----------------------------------------------------------------------------
+
+include: package:lints/recommended.yaml
+
+analyzer:
+  language:
+    # Disallow implicit downcasts and implicit dynamic behaviour.
+    # Forces explicit, strongly typed contracts across all framework boundaries.
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+  errors:
+    missing_required_param: error
+    missing_return: error
+    todo: ignore
+
+linter:
+  rules:
+    # Explicit APIs and return types
+    # Prevents ambiguity in framework and module contracts.
+    - always_declare_return_types
+    - type_annotate_public_apis
+
+    # Safety: avoid accidental dynamic calls
+    # Accidental dynamic invocations bypass compiler verification and are forbidden.
+    - avoid_dynamic_calls
+    - avoid_empty_else
+    - cancel_subscriptions
+    - close_sinks
+    - control_flow_in_finally
+    - empty_statements
+    - no_duplicate_case_values
+    - throw_in_finally
+    - unnecessary_statements
+
+    # Boundary enforcement
+    # Prevents importing internal implementation details (lib/src/) from other packages.
+    # Each package must be consumed strictly through its documented public barrel.
+    - implementation_imports
+
+    # Hygiene, consistency, and dead code prevention
+    - directives_ordering
+    - unawaited_futures
+    - unnecessary_const
+    - unnecessary_new
+    - unnecessary_null_aware_assignments
+    - unnecessary_nullable_for_final_variable_declarations
+    - unnecessary_string_interpolations
+    - use_super_parameters

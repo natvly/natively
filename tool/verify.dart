@@ -1,7 +1,7 @@
 // tool/verify.dart
 //
 // Unified local verification script for Natively.
-// Runs the complete Phase 0 verification pipeline:
+// Runs the complete repository verification pipeline:
 // 1. Dependency resolution
 // 2. Code formatting check
 // 3. Static analysis & lints
@@ -15,7 +15,7 @@ void main(List<String> args) {
   final stopwatch = Stopwatch()..start();
 
   stdout.writeln('========================================================');
-  stdout.writeln('  Natively Phase 0 Verification Pipeline');
+  stdout.writeln('  Natively Verification Pipeline');
   stdout.writeln('========================================================\n');
 
   final steps = <String, List<String>>{
@@ -56,7 +56,7 @@ void main(List<String> args) {
   stopwatch.stop();
   final elapsed = (stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(2);
   stdout.writeln('\n========================================================');
-  stdout.writeln('  ALL PHASE 0 CHECKS PASSED (in ${elapsed}s)');
+  stdout.writeln('  ALL NATIVELY CHECKS PASSED (in ${elapsed}s)');
   stdout.writeln('========================================================\n');
 }
 

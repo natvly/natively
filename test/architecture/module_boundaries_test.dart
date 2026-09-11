@@ -28,7 +28,6 @@ void main() {
         equals({'natively_foundation', 'natively_engine'}),
       );
 
-      // Verify no pure framework, layout, or engine package depends on natively_runtime.
       const purePackages = [
         'natively_foundation',
         'natively_geometry',
@@ -95,6 +94,181 @@ void main() {
         final violations = validateProductionPackageNames(
           actual,
           authoritative,
+        );
+        expect(violations, isEmpty);
+      });
+    });
+
+    group('Pubspec dependency parser hardening', () {
+      test('accepts allowed dependency with normal two-space indentation', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+  natively_foundation:
+''';
+        final violations = validatePubspecDependencyContent(
+          'natively_framework',
+          pubspec,
+          'pubspec.yaml',
+        );
+        expect(violations, isEmpty);
+      });
+
+      test('rejects forbidden dependency with four-space indentation', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+    natively_layout:
+''';
+        final violations = validatePubspecDependencyContent(
+          'natively_framework',
+          pubspec,
+          'pubspec.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.forbiddenTarget, 'natively_layout');
+      });
+
+      test('rejects forbidden dependency with six-space indentation', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+      natively_native_model:
+''';
+        final violations = validatePubspecDependencyContent(
+          'natively_framework',
+          pubspec,
+          'pubspec.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.forbiddenTarget, 'natively_native_model');
+      });
+
+      test(
+        'does not mistake nested dependency configuration for a dependency',
+        () {
+          const pubspec = '''
+name: natively_framework
+dependencies:
+    natively_foundation:
+      path: ../natively_foundation
+''';
+          final violations = validatePubspecDependencyContent(
+            'natively_framework',
+            pubspec,
+            'pubspec.yaml',
+          );
+          expect(violations, isEmpty);
+        },
+      );
+
+      test('comments between dependency entries do not affect validation', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+    natively_foundation:
+    # forbidden edge follows
+    natively_layout:
+''';
+        final violations = validatePubspecDependencyContent(
+          'natively_framework',
+          pubspec,
+          'pubspec.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.forbiddenTarget, 'natively_layout');
+      });
+    });
+
+    group('Dart directive parser hardening', () {
+      test('rejects ordinary single-line forbidden import', () {
+        const source = "import 'package:natively_layout/natively_layout.dart';";
+        final violations = validateDartSourceContent(
+          'natively_framework',
+          source,
+          'lib/test.dart',
+        );
+        expect(violations, hasLength(1));
+      });
+
+      test('rejects multiline forbidden import', () {
+        const source = '''
+import
+    'package:natively_layout/natively_layout.dart';
+''';
+        final violations = validateDartSourceContent(
+          'natively_framework',
+          source,
+          'lib/test.dart',
+        );
+        expect(violations, hasLength(1));
+      });
+
+      test('rejects forbidden import with block comment before URI', () {
+        const source = '''
+import /* boundary bypass attempt */
+    'package:natively_layout/natively_layout.dart';
+''';
+        final violations = validateDartSourceContent(
+          'natively_framework',
+          source,
+          'lib/test.dart',
+        );
+        expect(violations, hasLength(1));
+      });
+
+      test('rejects multiline forbidden export', () {
+        const source = '''
+export
+    'package:natively_layout/natively_layout.dart';
+''';
+        final violations = validateDartSourceContent(
+          'natively_framework',
+          source,
+          'lib/test.dart',
+        );
+        expect(violations, hasLength(1));
+      });
+
+      test('rejects forbidden conditional import URI', () {
+        const source = '''
+import 'allowed.dart'
+    if (dart.library.io) 'package:natively_layout/natively_layout.dart';
+''';
+        final violations = validateDartSourceContent(
+          'natively_framework',
+          source,
+          'lib/test.dart',
+        );
+        expect(violations, hasLength(1));
+        expect(
+          violations.single.forbiddenTarget,
+          'package:natively_layout/natively_layout.dart',
+        );
+      });
+
+      test('ignores fake import text inside comments', () {
+        const source = '''
+// import 'package:natively_layout/natively_layout.dart';
+/* export 'package:natively_native_model/natively_native_model.dart'; */
+''';
+        final violations = validateDartSourceContent(
+          'natively_framework',
+          source,
+          'lib/test.dart',
+        );
+        expect(violations, isEmpty);
+      });
+
+      test('ignores fake import text inside ordinary strings', () {
+        const source = '''
+const text = "import 'package:natively_layout/natively_layout.dart';";
+const other = "export 'package:natively_native_model/natively_native_model.dart';";
+''';
+        final violations = validateDartSourceContent(
+          'natively_framework',
+          source,
+          'lib/test.dart',
         );
         expect(violations, isEmpty);
       });

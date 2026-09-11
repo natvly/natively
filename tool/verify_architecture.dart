@@ -5,6 +5,11 @@
 
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+
+import 'src/pubspec_dependencies.dart';
+
 /// Allowed internal package dependencies per docs/MODULE_BOUNDARIES.md.
 const Map<String, Set<String>> allowedPackageDependencies = {
   'natively_foundation': {},
@@ -39,7 +44,7 @@ const Set<String> packagesAllowedFfi = {'natively_ffi'};
 
 /// Packages permitted to import dart:ui (pure framework packages must not).
 const Set<String> packagesAllowedDartUi = {
-  // In Phase 0, no package is permitted to import dart:ui.
+  // No production package is currently permitted to import dart:ui.
 };
 
 /// Validates that all production packages under packages/ match the authoritative set.
@@ -161,6 +166,52 @@ void main(List<String> args) {
   }
 }
 
+/// Validates production dependencies declared in a package pubspec.
+///
+/// YAML is parsed structurally so legal indentation changes, inline maps, and
+/// nested dependency configuration cannot bypass internal package boundaries.
+List<Violation> validatePubspecDependencyContent(
+  String pkgName,
+  String pubspecContent,
+  String targetPath,
+) {
+  final violations = <Violation>[];
+  final allowed = allowedPackageDependencies[pkgName] ?? <String>{};
+  final parsed = parseProductionDependencies(pubspecContent);
+
+  if (!parsed.isValid) {
+    violations.add(
+      Violation(
+        package: pkgName,
+        file: targetPath,
+        line: 1,
+        forbiddenTarget: 'invalid pubspec dependencies',
+        rule:
+            'Could not structurally parse production dependencies in $targetPath: ${parsed.error}',
+      ),
+    );
+    return violations;
+  }
+
+  for (final dependency in parsed.dependencies) {
+    final depName = dependency.name;
+    if (depName.startsWith('natively_') && !allowed.contains(depName)) {
+      violations.add(
+        Violation(
+          package: pkgName,
+          file: targetPath,
+          line: dependency.line,
+          forbiddenTarget: depName,
+          rule:
+              '$pkgName must NOT depend on $depName (allowed: ${allowed.isEmpty ? 'none' : allowed.join(', ')})',
+        ),
+      );
+    }
+  }
+
+  return violations;
+}
+
 void _validatePubspec(
   String pkgName,
   Directory pkgDir,
@@ -180,46 +231,179 @@ void _validatePubspec(
     return;
   }
 
-  final lines = pubspecFile.readAsLinesSync();
-  bool inDependencies = false;
-  final allowed = allowedPackageDependencies[pkgName] ?? <String>{};
+  violations.addAll(
+    validatePubspecDependencyContent(
+      pkgName,
+      pubspecFile.readAsStringSync(),
+      pubspecFile.path,
+    ),
+  );
+}
 
-  for (int i = 0; i < lines.length; i++) {
-    final line = lines[i];
-    final trimmed = line.trim();
+class _DirectiveReference {
+  const _DirectiveReference({required this.uri, required this.line});
 
-    if (trimmed.startsWith('#') || trimmed.isEmpty) continue;
+  final String uri;
+  final int line;
+}
 
-    if (line.startsWith('dependencies:')) {
-      inDependencies = true;
-      continue;
-    } else if (line.startsWith('dev_dependencies:') ||
-        line.startsWith('dependency_overrides:')) {
-      inDependencies = false;
-      continue;
-    } else if (line.isNotEmpty &&
-        !line.startsWith(' ') &&
-        !line.startsWith('\t')) {
-      inDependencies = false;
+List<_DirectiveReference> _extractImportExportDirectives(
+  String source,
+  String targetPath,
+  List<Violation> violations,
+  String pkgName,
+) {
+  final parseResult = parseString(
+    content: source,
+    path: targetPath,
+    throwIfDiagnostics: false,
+  );
+
+  if (parseResult.errors.isNotEmpty) {
+    final firstError = parseResult.errors.first;
+    final location = parseResult.lineInfo.getLocation(firstError.offset);
+    violations.add(
+      Violation(
+        package: pkgName,
+        file: targetPath,
+        line: location.lineNumber,
+        forbiddenTarget: 'unparseable Dart source',
+        rule:
+            'Dart source contains parse diagnostics, so import/export boundaries cannot be verified fail-closed: ${firstError.message}',
+      ),
+    );
+    return const [];
+  }
+
+  final directives = <_DirectiveReference>[];
+
+  void addUri(String? uri, int offset) {
+    if (uri == null) {
+      final location = parseResult.lineInfo.getLocation(offset);
+      violations.add(
+        Violation(
+          package: pkgName,
+          file: targetPath,
+          line: location.lineNumber,
+          forbiddenTarget: 'import/export directive',
+          rule:
+              'Unable to resolve an import/export URI. Directive URIs must be structurally parseable so package-boundary checks cannot be bypassed.',
+        ),
+      );
+      return;
     }
 
-    if (inDependencies && (line.startsWith('  ') && !line.startsWith('    '))) {
-      final depName = trimmed.split(':').first.trim();
-      // Check if it's an internal package dependency
-      if (depName.startsWith('natively_') && !allowed.contains(depName)) {
+    directives.add(
+      _DirectiveReference(
+        uri: uri,
+        line: parseResult.lineInfo.getLocation(offset).lineNumber,
+      ),
+    );
+  }
+
+  for (final directive in parseResult.unit.directives) {
+    if (directive is ImportDirective) {
+      addUri(directive.uri.stringValue, directive.offset);
+      for (final configuration in directive.configurations) {
+        addUri(configuration.uri.stringValue, configuration.offset);
+      }
+    } else if (directive is ExportDirective) {
+      addUri(directive.uri.stringValue, directive.offset);
+      for (final configuration in directive.configurations) {
+        addUri(configuration.uri.stringValue, configuration.offset);
+      }
+    }
+  }
+
+  return directives;
+}
+
+/// Validates import/export directives in one Dart library.
+///
+/// Directives are parsed through the Dart analyzer AST so legal newlines,
+/// comments, and conditional URIs cannot hide forbidden package edges.
+List<Violation> validateDartSourceContent(
+  String pkgName,
+  String source,
+  String targetPath,
+) {
+  final violations = <Violation>[];
+  final allowed = allowedPackageDependencies[pkgName] ?? <String>{};
+
+  final directives = _extractImportExportDirectives(
+    source,
+    targetPath,
+    violations,
+    pkgName,
+  );
+
+  for (final directive in directives) {
+    final uri = directive.uri;
+
+    // 1. Check dart:ffi import/export.
+    if (uri == 'dart:ffi' && !packagesAllowedFfi.contains(pkgName)) {
+      violations.add(
+        Violation(
+          package: pkgName,
+          file: targetPath,
+          line: directive.line,
+          forbiddenTarget: uri,
+          rule:
+              'Only FFI transport packages (${packagesAllowedFfi.join(', ')}) may import/export dart:ffi',
+        ),
+      );
+    }
+
+    // 2. Check dart:ui import/export.
+    if (uri == 'dart:ui' && !packagesAllowedDartUi.contains(pkgName)) {
+      violations.add(
+        Violation(
+          package: pkgName,
+          file: targetPath,
+          line: directive.line,
+          forbiddenTarget: uri,
+          rule:
+              'Pure framework packages must NOT import/export dart:ui (Natively renders real native platform UI)',
+        ),
+      );
+    }
+
+    // 3. Check cross-package src imports/exports.
+    if (uri.startsWith('package:') && uri.contains('/src/')) {
+      final importedPkg = uri.substring('package:'.length).split('/').first;
+      if (importedPkg != pkgName) {
         violations.add(
           Violation(
             package: pkgName,
-            file: pubspecFile.path,
-            line: i + 1,
-            forbiddenTarget: depName,
+            file: targetPath,
+            line: directive.line,
+            forbiddenTarget: uri,
             rule:
-                '$pkgName must NOT depend on $depName (allowed: ${allowed.isEmpty ? 'none' : allowed.join(', ')})',
+                'Cross-package internal imports/exports (lib/src/) are forbidden. Import the public barrel package:$importedPkg/$importedPkg.dart',
+          ),
+        );
+      }
+    }
+
+    // 4. Check internal package dependency graph in imports/exports.
+    if (uri.startsWith('package:natively_')) {
+      final importedPkg = uri.substring('package:'.length).split('/').first;
+      if (importedPkg != pkgName && !allowed.contains(importedPkg)) {
+        violations.add(
+          Violation(
+            package: pkgName,
+            file: targetPath,
+            line: directive.line,
+            forbiddenTarget: uri,
+            rule:
+                '$pkgName must NOT import/export $importedPkg (allowed packages: ${allowed.isEmpty ? 'none' : allowed.join(', ')})',
           ),
         );
       }
     }
   }
+
+  return violations;
 }
 
 void _validateDartSources(
@@ -235,87 +419,10 @@ void _validateDartSources(
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'));
 
-  final allowed = allowedPackageDependencies[pkgName] ?? <String>{};
-
   for (final file in dartFiles) {
     final relativePath = file.path.substring(pkgDir.path.length + 1);
-    final lines = file.readAsLinesSync();
-
-    for (int i = 0; i < lines.length; i++) {
-      final line = lines[i].trim();
-      if (!line.startsWith('import ') && !line.startsWith('export ')) {
-        continue;
-      }
-
-      // Extract URI from import/export statement
-      final match = RegExp(
-        r'''^(?:import|export)\s+['"]([^'"]+)['"]''',
-      ).firstMatch(line);
-      if (match == null) continue;
-
-      final uri = match.group(1)!;
-
-      // 1. Check dart:ffi import
-      if (uri == 'dart:ffi' && !packagesAllowedFfi.contains(pkgName)) {
-        violations.add(
-          Violation(
-            package: pkgName,
-            file: relativePath,
-            line: i + 1,
-            forbiddenTarget: uri,
-            rule:
-                'Only FFI transport packages (${packagesAllowedFfi.join(', ')}) may import dart:ffi',
-          ),
-        );
-      }
-
-      // 2. Check dart:ui import
-      if (uri == 'dart:ui' && !packagesAllowedDartUi.contains(pkgName)) {
-        violations.add(
-          Violation(
-            package: pkgName,
-            file: relativePath,
-            line: i + 1,
-            forbiddenTarget: uri,
-            rule:
-                'Pure framework packages must NOT import dart:ui (Natively renders real native platform UI)',
-          ),
-        );
-      }
-
-      // 3. Check cross-package src imports (e.g. package:foo/src/...)
-      if (uri.startsWith('package:') && uri.contains('/src/')) {
-        final importedPkg = uri.substring('package:'.length).split('/').first;
-        if (importedPkg != pkgName) {
-          violations.add(
-            Violation(
-              package: pkgName,
-              file: relativePath,
-              line: i + 1,
-              forbiddenTarget: uri,
-              rule:
-                  'Cross-package internal imports (lib/src/) are forbidden. Import public barrel package:$importedPkg/$importedPkg.dart',
-            ),
-          );
-        }
-      }
-
-      // 4. Check internal package dependency graph in imports
-      if (uri.startsWith('package:natively_')) {
-        final importedPkg = uri.substring('package:'.length).split('/').first;
-        if (importedPkg != pkgName && !allowed.contains(importedPkg)) {
-          violations.add(
-            Violation(
-              package: pkgName,
-              file: relativePath,
-              line: i + 1,
-              forbiddenTarget: uri,
-              rule:
-                  '$pkgName must NOT import $importedPkg (allowed packages: ${allowed.isEmpty ? 'none' : allowed.join(', ')})',
-            ),
-          );
-        }
-      }
-    }
+    violations.addAll(
+      validateDartSourceContent(pkgName, file.readAsStringSync(), relativePath),
+    );
   }
 }

@@ -13,6 +13,13 @@
 include: package:lints/recommended.yaml
 
 analyzer:
+  # Exclude the Phase -1 Flutter Zero spike application.
+  # The Phase -1 spike is validated with the pinned Flutter Zero runtime toolchain
+  # and contains Flutter/engine-specific code (e.g. dart:ui, PlatformDispatcher,
+  # flutter_lints). The canonical standalone Dart SDK must not analyse Flutter-engine-specific code.
+  exclude:
+    - spikes/flutter_zero/spike_app/**
+
   language:
     # Disallow implicit downcasts and implicit dynamic behaviour.
     # Forces explicit, strongly typed contracts across all framework boundaries.

@@ -969,6 +969,90 @@ Flutter Zero revision: 1234567890abcdef1234567890abcdef12345678
           contains('Flutter Zero provenance must remain remote'),
         );
       });
+
+      test(
+        'accepts analysis_options with spike app excluded under analyzer',
+        () {
+          const options = '''
+include: package:lints/recommended.yaml
+
+analyzer:
+  # Exclude the Phase -1 Flutter Zero spike application.
+  exclude:
+    - spikes/flutter_zero/spike_app/**
+  language:
+    strict-casts: true
+''';
+          final violations = validateAnalysisOptionsExcludeContent(
+            options,
+            'analysis_options.yaml',
+          );
+          expect(violations, isEmpty);
+        },
+      );
+
+      test('rejects analysis_options missing spike app exclusion', () {
+        const options = '''
+include: package:lints/recommended.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+''';
+        final violations = validateAnalysisOptionsExcludeContent(
+          options,
+          'analysis_options.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(
+          violations.first.details,
+          contains(
+            'Missing required exclusion "spikes/flutter_zero/spike_app/**"',
+          ),
+        );
+      });
+
+      test('rejects analysis_options missing analyzer section', () {
+        const options = '''
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    - avoid_dynamic_calls
+''';
+        final violations = validateAnalysisOptionsExcludeContent(
+          options,
+          'analysis_options.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(
+          violations.first.details,
+          contains('Missing "analyzer:" section'),
+        );
+      });
+
+      test('rejects analysis_options with duplicate analyzer sections', () {
+        const options = '''
+include: package:lints/recommended.yaml
+
+analyzer:
+  exclude:
+    - spikes/flutter_zero/spike_app/**
+
+analyzer:
+  language:
+    strict-casts: true
+''';
+        final violations = validateAnalysisOptionsExcludeContent(
+          options,
+          'analysis_options.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(
+          violations.first.details,
+          contains('Duplicate or conflicting "analyzer:" sections found'),
+        );
+      });
     });
   });
 }

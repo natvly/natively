@@ -65,6 +65,12 @@ const String expectedFlutterZeroRemote =
 const String expectedFlutterZeroRevision =
     '851a7be53b09c99a7ca52a5f32e5b627592ba1de';
 
+/// Pinned analysis exclusion for Phase -1 Flutter Zero runtime spike app.
+/// The spike app requires the pinned Flutter Zero runtime toolchain and contains
+/// Flutter-engine-specific code (dart:ui, PlatformDispatcher, flutter_lints)
+/// that must not be analysed by the canonical standalone Dart SDK.
+const String expectedSpikeAppExclude = 'spikes/flutter_zero/spike_app/**';
+
 const List<String> expectedPackages = [
   'natively_foundation',
   'natively_geometry',
@@ -866,6 +872,121 @@ List<HygieneViolation> validateFlutterZeroProvenanceContent(
   return violations;
 }
 
+String _stripYamlComment(String line) {
+  bool inSingleQuote = false;
+  bool inDoubleQuote = false;
+  for (int i = 0; i < line.length; i++) {
+    final char = line[i];
+    if (char == "'" && !inDoubleQuote) {
+      if (i == 0 || line[i - 1] != r'\') {
+        inSingleQuote = !inSingleQuote;
+      }
+    } else if (char == '"' && !inSingleQuote) {
+      if (i == 0 || line[i - 1] != r'\') {
+        inDoubleQuote = !inDoubleQuote;
+      }
+    } else if (char == '#' && !inSingleQuote && !inDoubleQuote) {
+      return line.substring(0, i).trim();
+    }
+  }
+  return line.trim();
+}
+
+List<HygieneViolation> validateAnalysisOptionsExcludeContent(
+  String content,
+  String targetPath,
+) {
+  final violations = <HygieneViolation>[];
+
+  // 1. Ensure exactly one top-level 'analyzer:' section exists (no duplicate/conflicting sections)
+  final analyzerMatches = RegExp(
+    r'(?:^|\n)analyzer:[ \t]*(?:\r?\n)',
+  ).allMatches(content).toList();
+
+  if (analyzerMatches.isEmpty) {
+    violations.add(
+      HygieneViolation(
+        check: 'Analysis exclusion',
+        target: targetPath,
+        details: 'Missing "analyzer:" section in $targetPath.',
+      ),
+    );
+    return violations;
+  }
+  if (analyzerMatches.length > 1) {
+    violations.add(
+      HygieneViolation(
+        check: 'Analysis exclusion',
+        target: targetPath,
+        details:
+            'Duplicate or conflicting "analyzer:" sections found in $targetPath '
+            '(${analyzerMatches.length} occurrences).',
+      ),
+    );
+  }
+
+  // Extract analyzer section lines
+  final startIndex = analyzerMatches.first.end;
+  final lines = content.substring(startIndex).split('\n');
+  final analyzerLines = <String>[];
+  for (final line in lines) {
+    if (line.isNotEmpty &&
+        !line.startsWith(' ') &&
+        !line.startsWith('\t') &&
+        !line.startsWith('#')) {
+      // Reached next top-level section (e.g. linter:)
+      break;
+    }
+    analyzerLines.add(line);
+  }
+
+  bool inExclude = false;
+  int excludeIndent = 0;
+  bool hasSpikeAppExclude = false;
+
+  for (final rawLine in analyzerLines) {
+    final line = _stripYamlComment(rawLine);
+    if (line.isEmpty) continue;
+
+    final trimmed = line.trim();
+    if (trimmed.startsWith('exclude:')) {
+      inExclude = true;
+      excludeIndent = rawLine.indexOf('exclude:');
+      continue;
+    }
+
+    if (inExclude) {
+      final currentIndent = rawLine.indexOf(trimmed);
+      if (currentIndent <= excludeIndent &&
+          trimmed.contains(':') &&
+          !trimmed.startsWith('-')) {
+        inExclude = false;
+      } else if (trimmed.startsWith('-')) {
+        final item = trimmed.substring(1).trim();
+        if (item == expectedSpikeAppExclude) {
+          hasSpikeAppExclude = true;
+        }
+      }
+    }
+  }
+
+  if (!hasSpikeAppExclude) {
+    violations.add(
+      HygieneViolation(
+        check: 'Analysis exclusion',
+        target: targetPath,
+        details:
+            'Missing required exclusion "$expectedSpikeAppExclude" under "analyzer.exclude" in $targetPath. '
+            'The Phase -1 spike is validated with the pinned Flutter Zero runtime toolchain '
+            'and contains Flutter/engine-specific code (e.g. dart:ui, PlatformDispatcher, '
+            'flutter_lints). The canonical standalone Dart SDK must not analyse Flutter-engine-specific code.',
+      ),
+    );
+  }
+
+  return violations;
+}
+
 void _checkToolchainReproducibility(
   Directory repoRoot,
   List<HygieneViolation> violations,
@@ -944,6 +1065,25 @@ void _checkToolchainReproducibility(
       validateFlutterZeroProvenanceContent(
         resultsFile.readAsStringSync(),
         resultsFile.path,
+      ),
+    );
+  }
+
+  // 7. Verify analysis options excludes Flutter Zero spike app from canonical standalone analyzer
+  final analysisOptionsFile = File('${repoRoot.path}/analysis_options.yaml');
+  if (analysisOptionsFile.existsSync()) {
+    violations.addAll(
+      validateAnalysisOptionsExcludeContent(
+        analysisOptionsFile.readAsStringSync(),
+        analysisOptionsFile.path,
+      ),
+    );
+  } else {
+    violations.add(
+      HygieneViolation(
+        check: 'Analysis exclusion',
+        target: 'analysis_options.yaml',
+        details: 'Missing root analysis_options.yaml file.',
       ),
     );
   }

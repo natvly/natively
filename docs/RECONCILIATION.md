@@ -36,7 +36,7 @@ Each Element has:
 - current widget
 - parent
 - lifecycle state
-- key identity
+- key/equality-based identity
 - dirty-build flag
 - optional state
 - child relationships
@@ -52,7 +52,7 @@ Default rule:
 ```text
 same runtime widget type
 AND
-same key
+oldWidget.key == newWidget.key
 ```
 
 Special framework APIs may refine this rule only through an explicit specification.
@@ -74,7 +74,7 @@ replace state.widget reference
 didUpdateWidget(oldWidget)
     |
     v
-mark/rebuild if required
+schedule/rebuild according to framework update semantics
 ```
 
 State MUST see the new widget before rebuild.
@@ -166,15 +166,24 @@ Do not store these as unrelated global maps keyed by child objects.
 
 ## Reconciliation and native state
 
-Reconciliation produces desired logical state.
+Phase 1 reconciliation produces and updates the logical Element tree. It stops at framework state and does not create layout or native state directly. Later phases consume that logical tree to derive layout and platform-neutral native state.
 
 It does not emit transport calls directly.
 
 ```text
-Element update
+Widget update
     |
     v
-desired layout/native model
+Element reconciliation
+    |
+    v
+logical Element tree
+    |
+    v
+layout phase (Phase 2+)
+    |
+    v
+platform-neutral native logical state (Phase 3+)
     |
     v
 engine diff
@@ -187,6 +196,8 @@ MutationBatch
 
 Unmount order must be deterministic.
 
+Phase 1 removal is limited to framework lifecycle teardown. The following native teardown responsibilities apply only once the native model and host pipeline exist in later phases.
+
 Before releasing native identity:
 
 - deactivate/unmount descendants as specified
@@ -197,15 +208,13 @@ Before releasing native identity:
 
 ## Required tests
 
-At minimum:
-
-- compatible stateless update
-- incompatible widget replacement
-- StatefulWidget update uses new widget
-- State persists across compatible update
-- State is disposed exactly once
-- keyed child reorder
-- callback replacement
-- text property update without forced recreation
-- layout invalidation propagation
-- native-sync-only update
+- compatible stateless update (implemented in Phase 1: `packages/natively_framework/test/stateless_lifecycle_test.dart`)
+- incompatible widget replacement (implemented in Phase 1: `packages/natively_framework/test/widget_compatibility_test.dart`)
+- StatefulWidget update uses new widget (implemented in Phase 1: `packages/natively_framework/test/stateful_lifecycle_test.dart`)
+- State persists across compatible update (implemented in Phase 1: `packages/natively_framework/test/stateful_lifecycle_test.dart`)
+- State is disposed exactly once (implemented in Phase 1: `packages/natively_framework/test/stateful_lifecycle_test.dart`)
+- keyed child reorder (implemented in Phase 1: `packages/natively_framework/test/keyed_movement_test.dart`)
+- callback replacement (planned for native event model phase)
+- text property update without forced recreation (planned for native control phase)
+- layout invalidation propagation (planned for Phase 2: Layout kernel)
+- native-sync-only update (planned for Phase 3: Engine/native model)

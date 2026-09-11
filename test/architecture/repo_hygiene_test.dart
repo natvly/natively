@@ -356,6 +356,104 @@ Some text mentioning GATE: PASSED in passing.
       });
 
       test(
+        'validatePackageLibFiles accepts lib/src implementation files for natively_framework',
+        () {
+          final files = [
+            'lib/natively_framework.dart',
+            'lib/src/element.dart',
+            'lib/src/widget.dart',
+            'lib/src/scheduler.dart',
+          ];
+          final violations = validatePackageLibFiles(
+            'natively_framework',
+            files,
+            'packages/natively_framework',
+          );
+          expect(violations, isEmpty);
+        },
+      );
+
+      test(
+        'validatePackageLibFiles accepts lib/src implementation files for natively_foundation',
+        () {
+          final files = [
+            'lib/natively_foundation.dart',
+            'lib/src/key.dart',
+            'lib/src/errors.dart',
+          ];
+          final violations = validatePackageLibFiles(
+            'natively_foundation',
+            files,
+            'packages/natively_foundation',
+          );
+          expect(violations, isEmpty);
+        },
+      );
+
+      test(
+        'validatePackageLibFiles rejects stray file directly under lib/ in activated packages',
+        () {
+          final files = ['lib/natively_framework.dart', 'lib/widget.dart'];
+          final violations = validatePackageLibFiles(
+            'natively_framework',
+            files,
+            'packages/natively_framework',
+          );
+          expect(violations, hasLength(1));
+          expect(
+            violations.first.details,
+            contains(
+              'Unexpected Dart file "lib/widget.dart" directly under lib/ in activated package natively_framework',
+            ),
+          );
+        },
+      );
+
+      test(
+        'validatePackageLibFiles protects untouched future package natively_layout against premature lib/src files',
+        () {
+          final files = [
+            'lib/natively_layout.dart',
+            'lib/src/layout_node.dart',
+          ];
+          final violations = validatePackageLibFiles(
+            'natively_layout',
+            files,
+            'packages/natively_layout',
+          );
+          expect(violations, hasLength(1));
+          expect(
+            violations.first.details,
+            contains(
+              'Unexpected Dart file "lib/src/layout_node.dart" in natively_layout during Phase 0',
+            ),
+          );
+        },
+      );
+
+      test(
+        'validatePackageLibFiles protects untouched future package natively_engine against premature lib/src files',
+        () {
+          final files = [
+            'lib/natively_engine.dart',
+            'lib/src/reconciliation_pipeline.dart',
+          ];
+          final violations = validatePackageLibFiles(
+            'natively_engine',
+            files,
+            'packages/natively_engine',
+          );
+          expect(violations, hasLength(1));
+          expect(
+            violations.first.details,
+            contains(
+              'Unexpected Dart file "lib/src/reconciliation_pipeline.dart" in natively_engine during Phase 0',
+            ),
+          );
+        },
+      );
+
+      test(
         'rejects prohibited production class declarations inside Phase 0 barrel',
         () {
           const barrelWithWidget = '''

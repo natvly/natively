@@ -22,13 +22,14 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status | Required before supported |
 |---|---|---|
-| Widget | planned | lifecycle tests |
-| StatelessWidget | planned | lifecycle tests |
-| StatefulWidget | planned | lifecycle tests |
-| State | planned | lifecycle tests |
-| BuildContext | planned | dependency tests |
-| Key | planned | identity tests |
+| Widget | experimental | In-memory lifecycle and compatibility tests passing (Phase 1) |
+| StatelessWidget | experimental | In-memory lifecycle and element reuse tests passing (Phase 1) |
+| StatefulWidget | experimental | In-memory lifecycle and state persistence tests passing (Phase 1) |
+| State | experimental | In-memory lifecycle and setState tests passing (Phase 1) |
+| BuildContext | experimental | In-memory lifecycle context subset (`widget`, `mounted`) (Phase 1) |
+| Key | experimental | `Key`, `LocalKey`, `ValueKey<T>` identity tests passing (Phase 1) |
 | inherited dependencies | planned | dependency invalidation tests |
+
 
 ## Layout
 
@@ -76,8 +77,8 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status |
 |---|---|
-| Element reconciliation | planned |
-| dirty rebuild scheduling | planned |
+| Element reconciliation | experimental (in-memory in `natively_framework`; engine integration planned) |
+| dirty rebuild scheduling | experimental (in-memory in `natively_framework`; engine queue planned) |
 | layout invalidation | planned |
 | native-state diff | planned |
 | mutation batching | planned |

@@ -1,0 +1,51 @@
+// ComponentElement implementation for Natively.
+//
+// Conforms to the pinned Flutter 3.47.2 / Dart 3.13.2 compatibility baseline.
+
+import 'element.dart';
+import 'widget.dart';
+
+/// An [Element] that composes other [Element]s.
+abstract class ComponentElement extends Element {
+  /// Creates an element that uses the given widget as its configuration.
+  ComponentElement(super.widget);
+
+  Element? _child;
+
+  /// The current child element of this component.
+  Element? get child => _child;
+
+  @override
+  void mount(Element? parent, Object? newSlot) {
+    super.mount(parent, newSlot);
+    firstBuild();
+  }
+
+  /// Initial build pass called during [mount].
+  void firstBuild() {
+    rebuild();
+  }
+
+  @override
+  void performRebuild() {
+    late final Widget built;
+    try {
+      built = build();
+    } finally {
+      // Keep the element dirty throughout build(). This prevents a mark-needs-
+      // build request raised from within build from scheduling a redundant pass.
+      super.performRebuild();
+    }
+    _child = updateChild(_child, built, slot);
+  }
+
+  /// Subclasses should override this method to return the widget subtree.
+  Widget build();
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    if (_child != null) {
+      visitor(_child!);
+    }
+  }
+}

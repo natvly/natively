@@ -1,0 +1,353 @@
+// Element lifecycle and hierarchy implementation for Natively.
+//
+// Conforms to the pinned Flutter 3.47.2 / Dart 3.13.2 compatibility baseline.
+
+import 'package:natively_foundation/natively_foundation.dart';
+
+import 'build_context.dart';
+import 'scheduler.dart';
+import 'widget.dart';
+
+/// Signature for callbacks that visit elements in [Element.visitChildren].
+typedef ElementVisitor = void Function(Element element);
+
+enum _ElementLifecycle { initial, active, inactive, defunct }
+
+/// An instantiation of a [Widget] at a particular location in the tree.
+///
+/// Elements persist across compatible widget updates. They form the underlying
+/// logical tree that manages state and lifecycle.
+abstract class Element implements BuildContext {
+  /// Creates an element that uses the given widget as its configuration.
+  Element(Widget widget) : _widget = widget;
+
+  _ElementLifecycle _lifecycleState = _ElementLifecycle.initial;
+
+  Element? _parent;
+
+  /// The parent element in the tree, or `null` if this is the root.
+  Element? get parent => _parent;
+
+  int _depth = 0;
+
+  /// An integer that is guaranteed to be greater than the parent's, if any.
+  int get depth => _depth;
+
+  Object? _slot;
+
+  /// Information set by the parent to define where this child fits in its
+  /// parent's child list.
+  Object? get slot => _slot;
+
+  ElementScheduler? _scheduler;
+
+  /// The scheduler responsible for processing dirty rebuilds for this element.
+  ElementScheduler? get scheduler => _scheduler;
+
+  /// Assigns the scheduler for this element (typically used on root elements).
+  void assignScheduler(ElementScheduler scheduler) {
+    _scheduler = scheduler;
+  }
+
+  Widget? _widget;
+
+  @override
+  Widget get widget => _widget!;
+
+  /// Matches Flutter's Element.mounted contract for the supported subset:
+  /// an element remains mounted while inactive and becomes unmounted only after
+  /// its widget reference is cleared during [unmount].
+  @override
+  bool get mounted => _widget != null;
+
+  /// Whether this element has been marked as needing a rebuild.
+  bool get dirty => _dirty;
+  bool _dirty = true;
+
+  /// Marks the element as dirty and schedules it for rebuild.
+  void markNeedsBuild() {
+    assert(
+      _lifecycleState != _ElementLifecycle.defunct,
+      'markNeedsBuild() called on defunct element: $this',
+    );
+    if (_lifecycleState != _ElementLifecycle.active) {
+      return;
+    }
+    if (_dirty) {
+      return;
+    }
+    _dirty = true;
+    _scheduler?.scheduleBuildFor(this);
+  }
+
+  /// Causes the element to update its configuration.
+  ///
+  /// Rebuilds only if [dirty] is true or [force] is true.
+  void rebuild({bool force = false}) {
+    assert(_lifecycleState != _ElementLifecycle.initial);
+    if (_lifecycleState != _ElementLifecycle.active || (!_dirty && !force)) {
+      return;
+    }
+    performRebuild();
+    assert(!_dirty);
+  }
+
+  /// Cause the widget to update itself.
+  ///
+  /// The base implementation clears the [dirty] flag.
+  void performRebuild() {
+    _dirty = false;
+  }
+
+  /// Add this element to the tree in the given slot of the given parent.
+  void mount(Element? parent, Object? newSlot) {
+    assert(
+      _lifecycleState == _ElementLifecycle.initial,
+      'This element is no longer in its initial state ($_lifecycleState)',
+    );
+    assert(_parent == null, 'This element already has a parent');
+    assert(
+      parent == null || parent._lifecycleState == _ElementLifecycle.active,
+      'Parent ($parent) must be active',
+    );
+
+    _parent = parent;
+    _slot = newSlot;
+    _lifecycleState = _ElementLifecycle.active;
+    if (parent != null) {
+      _depth = parent.depth + 1;
+      _scheduler = parent.scheduler;
+    } else {
+      _depth = 1;
+    }
+  }
+
+  /// Change the widget used to configure this element.
+  void update(covariant Widget newWidget) {
+    assert(
+      _lifecycleState == _ElementLifecycle.active,
+      'update() called on inactive element: $this',
+    );
+    assert(
+      Widget.canUpdate(widget, newWidget),
+      'Cannot update $widget with incompatible $newWidget',
+    );
+    _widget = newWidget;
+  }
+
+  /// Changes the slot that this element occupies in its parent.
+  void updateSlot(Object? newSlot) {
+    assert(_lifecycleState == _ElementLifecycle.active);
+    _slot = newSlot;
+  }
+
+  /// Transition from the active to the inactive lifecycle state.
+  void deactivate() {
+    assert(_lifecycleState == _ElementLifecycle.active);
+    _lifecycleState = _ElementLifecycle.inactive;
+  }
+
+  /// Transition from the inactive to the active lifecycle state.
+  void activate() {
+    assert(_lifecycleState == _ElementLifecycle.inactive);
+    _lifecycleState = _ElementLifecycle.active;
+  }
+
+  /// Transition from the inactive to the defunct lifecycle state.
+  void unmount() {
+    assert(_lifecycleState == _ElementLifecycle.inactive);
+    _widget = null;
+    _lifecycleState = _ElementLifecycle.defunct;
+  }
+
+  /// Walks the children of this element.
+  void visitChildren(ElementVisitor visitor) {}
+
+  /// Update the given child with the given new configuration.
+  Element? updateChild(Element? child, Widget? newWidget, Object? newSlot) {
+    if (newWidget == null) {
+      if (child != null) {
+        deactivateChild(child);
+      }
+      return null;
+    }
+
+    final Element newChild;
+    if (child != null) {
+      if (child.widget == newWidget) {
+        if (child.slot != newSlot) {
+          child.updateSlot(newSlot);
+        }
+        newChild = child;
+      } else if (Widget.canUpdate(child.widget, newWidget)) {
+        if (child.slot != newSlot) {
+          child.updateSlot(newSlot);
+        }
+        child.update(newWidget);
+        assert(child.widget == newWidget);
+        newChild = child;
+      } else {
+        deactivateChild(child);
+        newChild = inflateWidget(newWidget, newSlot);
+      }
+    } else {
+      newChild = inflateWidget(newWidget, newSlot);
+    }
+
+    return newChild;
+  }
+
+  /// Inflates the given widget into a new element and mounts it as a child.
+  Element inflateWidget(Widget newWidget, Object? newSlot) {
+    final newChild = newWidget.createElement();
+    newChild.mount(this, newSlot);
+    return newChild;
+  }
+
+  /// Deactivates and permanently unmounts the child element.
+  void deactivateChild(Element child) {
+    assert(child._parent == this);
+    child._parent = null;
+    _deactivateSubtree(child);
+    _unmountSubtree(child);
+  }
+
+  static void _deactivateSubtree(Element element) {
+    element.deactivate();
+    element.visitChildren(_deactivateSubtree);
+  }
+
+  static void _unmountSubtree(Element element) {
+    element.visitChildren(_unmountSubtree);
+    element.unmount();
+  }
+
+  /// Updates the children of this element to use [newWidgets].
+  ///
+  /// Keyed children can move while retaining Element and State identity. Sibling
+  /// keys must be unique in both the existing and desired child lists.
+  List<Element> updateChildren(
+    List<Element> oldChildren,
+    List<Widget> newWidgets,
+  ) {
+    _verifyUniqueWidgetKeys(
+      oldChildren.map((element) => element.widget),
+      'existing children',
+    );
+    _verifyUniqueWidgetKeys(newWidgets, 'new children');
+
+    var newChildrenTop = 0;
+    var oldChildrenTop = 0;
+    var newChildrenBottom = newWidgets.length - 1;
+    var oldChildrenBottom = oldChildren.length - 1;
+
+    final newChildren = List<Element?>.filled(newWidgets.length, null);
+
+    // 1. Sync the common prefix.
+    while (oldChildrenTop <= oldChildrenBottom &&
+        newChildrenTop <= newChildrenBottom) {
+      final oldChild = oldChildren[oldChildrenTop];
+      final newWidget = newWidgets[newChildrenTop];
+      if (!Widget.canUpdate(oldChild.widget, newWidget)) {
+        break;
+      }
+      newChildren[newChildrenTop] = updateChild(
+        oldChild,
+        newWidget,
+        newChildrenTop,
+      )!;
+      oldChildrenTop++;
+      newChildrenTop++;
+    }
+
+    // 2. Identify, but do not yet sync, the common suffix.
+    while (oldChildrenTop <= oldChildrenBottom &&
+        newChildrenTop <= newChildrenBottom) {
+      final oldChild = oldChildren[oldChildrenBottom];
+      final newWidget = newWidgets[newChildrenBottom];
+      if (!Widget.canUpdate(oldChild.widget, newWidget)) {
+        break;
+      }
+      oldChildrenBottom--;
+      newChildrenBottom--;
+    }
+
+    // 3. Index keyed old children in the unmatched middle. Unkeyed children in
+    // the middle cannot move by identity, so they are removed immediately.
+    final oldKeyedChildren = <Key, Element>{};
+    for (var i = oldChildrenTop; i <= oldChildrenBottom; i++) {
+      final oldChild = oldChildren[i];
+      final key = oldChild.widget.key;
+      if (key == null) {
+        deactivateChild(oldChild);
+      } else {
+        oldKeyedChildren[key] = oldChild;
+      }
+    }
+
+    // 4. Sync the unmatched new middle, reusing keyed old children where valid.
+    while (newChildrenTop <= newChildrenBottom) {
+      final newWidget = newWidgets[newChildrenTop];
+      Element? oldChild;
+      final key = newWidget.key;
+      if (key != null) {
+        final candidate = oldKeyedChildren[key];
+        if (candidate != null &&
+            Widget.canUpdate(candidate.widget, newWidget)) {
+          oldChild = candidate;
+          oldKeyedChildren.remove(key);
+        }
+      }
+
+      newChildren[newChildrenTop] = updateChild(
+        oldChild,
+        newWidget,
+        newChildrenTop,
+      )!;
+      newChildrenTop++;
+    }
+
+    // 5. Remove any keyed old children that were not reused.
+    for (final oldChild in oldKeyedChildren.values) {
+      deactivateChild(oldChild);
+    }
+
+    // 6. Sync the suffix that was identified in step 2.
+    var oldBottomCursor = oldChildrenBottom + 1;
+    var newBottomCursor = newChildrenBottom + 1;
+    while (oldBottomCursor < oldChildren.length &&
+        newBottomCursor < newWidgets.length) {
+      newChildren[newBottomCursor] = updateChild(
+        oldChildren[oldBottomCursor],
+        newWidgets[newBottomCursor],
+        newBottomCursor,
+      )!;
+      oldBottomCursor++;
+      newBottomCursor++;
+    }
+
+    assert(oldBottomCursor == oldChildren.length);
+    assert(newBottomCursor == newWidgets.length);
+
+    return [for (final child in newChildren) child!];
+  }
+
+  static void _verifyUniqueWidgetKeys(
+    Iterable<Widget> widgets,
+    String description,
+  ) {
+    final keys = <Key>{};
+    for (final widget in widgets) {
+      final key = widget.key;
+      if (key != null && !keys.add(key)) {
+        throw FrameworkError(
+          'Duplicate sibling key $key found in $description. '
+          'Keys must be unique among siblings.',
+        );
+      }
+    }
+  }
+
+  @override
+  String toString() => '$runtimeType(${_widget?.toStringShort() ?? 'DEFUNCT'})';
+}

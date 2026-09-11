@@ -32,6 +32,8 @@ Exit criteria:
 
 ## Phase 1: Framework lifecycle
 
+**Status: IN PROGRESS**
+
 Implement:
 
 - Widget

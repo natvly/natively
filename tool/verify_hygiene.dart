@@ -9,6 +9,9 @@
 
 import 'dart:io';
 
+import 'format.dart' as canonical_format;
+import 'src/pubspec_dependencies.dart';
+
 class HygieneViolation {
   HygieneViolation({
     required this.check,
@@ -70,6 +73,13 @@ const String expectedFlutterZeroRevision =
 /// Flutter-engine-specific code (dart:ui, PlatformDispatcher, flutter_lints)
 /// that must not be analysed by the canonical standalone Dart SDK.
 const String expectedSpikeAppExclude = 'spikes/flutter_zero/spike_app/**';
+
+/// Exact repository-owned Dart roots formatted by the canonical formatter.
+const List<String> expectedCanonicalDartSourcePaths = [
+  'packages',
+  'test',
+  'tool',
+];
 
 const List<String> expectedPackages = [
   'natively_foundation',
@@ -136,49 +146,38 @@ List<HygieneViolation> validatePackageDependenciesContent(
   final violations = <HygieneViolation>[];
   final allowedExternal =
       approvedExternalProductionDependencies[pkgName] ?? <String>{};
+  final parsed = parseProductionDependencies(pubspecContent);
 
-  final lines = pubspecContent.split('\n');
-  bool inDependencies = false;
+  if (!parsed.isValid) {
+    violations.add(
+      HygieneViolation(
+        check: 'Approved dependency policy',
+        target: targetPath,
+        details:
+            'Could not structurally parse production dependencies for $pkgName: ${parsed.error}',
+      ),
+    );
+    return violations;
+  }
 
-  for (int i = 0; i < lines.length; i++) {
-    final line = lines[i];
-    final trimmed = line.trim();
+  for (final dependency in parsed.dependencies) {
+    final depName = dependency.name;
 
-    if (trimmed.startsWith('#') || trimmed.isEmpty) continue;
+    // Internal dependencies are validated by verify_architecture.dart.
+    if (depName.startsWith('natively_')) continue;
 
-    if (line.startsWith('dependencies:')) {
-      inDependencies = true;
-      continue;
-    } else if (line.startsWith('dev_dependencies:') ||
-        line.startsWith('dependency_overrides:')) {
-      inDependencies = false;
-      continue;
-    } else if (line.isNotEmpty &&
-        !line.startsWith(' ') &&
-        !line.startsWith('\t')) {
-      inDependencies = false;
-    }
-
-    if (inDependencies && (line.startsWith('  ') && !line.startsWith('    '))) {
-      final depName = trimmed.split(':').first.trim();
-
-      // Internal dependencies are validated by verify_architecture.dart
-      if (depName.startsWith('natively_')) continue;
-
-      // External production dependency must be in the approved list
-      if (!allowedExternal.contains(depName)) {
-        violations.add(
-          HygieneViolation(
-            check: 'Approved dependency policy',
-            target: '$targetPath:${i + 1}',
-            details:
-                'Unapproved external production dependency "$depName" in $pkgName. '
-                'Approved external production dependencies: '
-                '${allowedExternal.isEmpty ? 'none' : allowedExternal.join(', ')}. '
-                'Adding a new production dependency requires deliberate architectural review.',
-          ),
-        );
-      }
+    if (!allowedExternal.contains(depName)) {
+      violations.add(
+        HygieneViolation(
+          check: 'Approved dependency policy',
+          target: '$targetPath:${dependency.line}',
+          details:
+              'Unapproved external production dependency "$depName" in $pkgName. '
+              'Approved external production dependencies: '
+              '${allowedExternal.isEmpty ? 'none' : allowedExternal.join(', ')}. '
+              'Adding a new production dependency requires deliberate architectural review.',
+        ),
+      );
     }
   }
 
@@ -658,25 +657,21 @@ void _checkPhaseBoundaries(
   }
 }
 
-bool _hasCiJob(String ciContent, String jobName) {
-  return RegExp(
-    r'(?:^|\n)[ \t]*' + jobName + r':[ \t]*(?:\r?\n)',
-  ).hasMatch(ciContent);
-}
-
-String? _extractJobSdk(String ciContent, String jobName) {
+String? _extractCiJobContent(String ciContent, String jobName) {
   final jobStartMatch = RegExp(
-    r'(?:^|\n)([ \t]*)' + jobName + r':[ \t]*(?:\r?\n)',
+    r'(?:^|\n)([ \t]*)' + RegExp.escape(jobName) + r':[ \t]*(?:\r?\n)',
   ).firstMatch(ciContent);
   if (jobStartMatch == null) return null;
+
   final indent = jobStartMatch.group(1)!.length;
   final startIndex = jobStartMatch.end;
-
   final lines = ciContent.substring(startIndex).split('\n');
   final jobLines = <String>[];
+
   for (final line in lines) {
     final trimmed = line.trim();
     if (trimmed.isEmpty || trimmed.startsWith('#')) {
+      jobLines.add(line);
       continue;
     }
     final lineIndent = line.indexOf(trimmed);
@@ -687,7 +682,17 @@ String? _extractJobSdk(String ciContent, String jobName) {
     }
     jobLines.add(line);
   }
-  final jobContent = jobLines.join('\n');
+
+  return jobLines.join('\n');
+}
+
+bool _hasCiJob(String ciContent, String jobName) {
+  return _extractCiJobContent(ciContent, jobName) != null;
+}
+
+String? _extractJobSdk(String ciContent, String jobName) {
+  final jobContent = _extractCiJobContent(ciContent, jobName);
+  if (jobContent == null) return null;
   final sdkMatch = RegExp(r'sdk:\s*([^\s\r\n#]+)').firstMatch(jobContent);
   return sdkMatch?.group(1)?.trim();
 }
@@ -698,7 +703,7 @@ List<HygieneViolation> validateCiSdkContent(
 ) {
   final violations = <HygieneViolation>[];
 
-  // 1. Disallow floating channels
+  // 1. Disallow floating channels anywhere in CI.
   const floatingChannels = ['stable', 'latest', 'beta', 'dev'];
   for (final channel in floatingChannels) {
     final pattern = RegExp(r'sdk:\s*' + channel + r'\b');
@@ -716,7 +721,7 @@ List<HygieneViolation> validateCiSdkContent(
     }
   }
 
-  // 2. Require canonical job to specify exact pinned Dart version
+  // 2. Require canonical job to specify exact pinned Dart version.
   if (!_hasCiJob(ciContent, 'validate')) {
     violations.add(
       HygieneViolation(
@@ -752,7 +757,7 @@ List<HygieneViolation> validateCiSdkContent(
     }
   }
 
-  // 3. Require lower-bound compatibility job "min-sdk" to specify exact pinned Dart version
+  // 3. Require lower-bound compatibility job "min-sdk" to specify exact pinned Dart version.
   if (!_hasCiJob(ciContent, 'min-sdk')) {
     violations.add(
       HygieneViolation(
@@ -786,6 +791,86 @@ List<HygieneViolation> validateCiSdkContent(
         ),
       );
     }
+  }
+
+  return violations;
+}
+
+List<HygieneViolation> validateCiFormatContent(
+  String ciContent,
+  String targetPath,
+) {
+  final violations = <HygieneViolation>[];
+  final validateJob = _extractCiJobContent(ciContent, 'validate');
+
+  if (validateJob == null) {
+    violations.add(
+      HygieneViolation(
+        check: 'Formatting scope isolation',
+        target: targetPath,
+        details:
+            'Canonical CI job "validate" is missing, so the canonical formatter check cannot be verified.',
+      ),
+    );
+    return violations;
+  }
+
+  final canonicalHelperPattern = RegExp(
+    r'^[ \t]*(?:-[ \t]+)?run:[ \t]*dart[ \t]+run[ \t]+tool/format\.dart[ \t]+--check[ \t]*$',
+    multiLine: true,
+  );
+  if (!canonicalHelperPattern.hasMatch(validateJob)) {
+    violations.add(
+      HygieneViolation(
+        check: 'Formatting scope isolation',
+        target: targetPath,
+        details:
+            'Canonical CI job "validate" must run exactly "dart run tool/format.dart --check".',
+      ),
+    );
+  }
+
+  final directFormatPattern = RegExp(r'dart\s+format\b', multiLine: true);
+  if (directFormatPattern.hasMatch(validateJob)) {
+    violations.add(
+      HygieneViolation(
+        check: 'Formatting scope isolation',
+        target: targetPath,
+        details:
+            'Canonical CI job "validate" must not invoke "dart format" directly. '
+            'Use the canonical "dart run tool/format.dart --check" helper so formatter scope remains fail-closed.',
+      ),
+    );
+  }
+
+  return violations;
+}
+
+List<HygieneViolation> validateCanonicalFormatPaths(
+  Iterable<String> actualPaths,
+  String targetPath,
+) {
+  final violations = <HygieneViolation>[];
+  final actual = actualPaths.toList(growable: false);
+  final matchesExactly =
+      actual.length == expectedCanonicalDartSourcePaths.length &&
+      List.generate(
+        expectedCanonicalDartSourcePaths.length,
+        (index) => actual[index] == expectedCanonicalDartSourcePaths[index],
+      ).every((matches) => matches);
+
+  if (!matchesExactly) {
+    violations.add(
+      HygieneViolation(
+        check: 'Formatting scope isolation',
+        target: targetPath,
+        details:
+            'canonicalDartSourcePaths must be exactly '
+            '${expectedCanonicalDartSourcePaths.join(', ')}; found '
+            '${actual.isEmpty ? 'none' : actual.join(', ')}. '
+            'The canonical formatter must not include "." or Phase -1 spike paths.',
+      ),
+    );
   }
 
   return violations;
@@ -991,12 +1076,12 @@ void _checkToolchainReproducibility(
   Directory repoRoot,
   List<HygieneViolation> violations,
 ) {
-  // 1. Verify CI workflow pinning
+  // 1. Verify CI workflow pinning and formatting isolation
   final ciFile = File('${repoRoot.path}/.github/workflows/ci.yaml');
   if (ciFile.existsSync()) {
-    violations.addAll(
-      validateCiSdkContent(ciFile.readAsStringSync(), ciFile.path),
-    );
+    final ciContent = ciFile.readAsStringSync();
+    violations.addAll(validateCiSdkContent(ciContent, ciFile.path));
+    violations.addAll(validateCiFormatContent(ciContent, ciFile.path));
   } else {
     violations.add(
       HygieneViolation(
@@ -1087,4 +1172,12 @@ void _checkToolchainReproducibility(
       ),
     );
   }
+
+  // 8. Verify the formatter helper's actual authoritative paths.
+  violations.addAll(
+    validateCanonicalFormatPaths(
+      canonical_format.canonicalDartSourcePaths,
+      'tool/format.dart',
+    ),
+  );
 }

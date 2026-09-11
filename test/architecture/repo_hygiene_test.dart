@@ -672,6 +672,83 @@ dev_dependencies:
           ),
         );
       });
+      test('rejects external dependency with four-space indentation', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+    meta: ^1.19.0
+''';
+        final violations = validatePackageDependenciesContent(
+          'natively_framework',
+          pubspec,
+          'packages/natively_framework/pubspec.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.details, contains('meta'));
+      });
+
+      test('rejects external dependency with six-space indentation', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+      meta: ^1.19.0
+''';
+        final violations = validatePackageDependenciesContent(
+          'natively_framework',
+          pubspec,
+          'packages/natively_framework/pubspec.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.details, contains('meta'));
+      });
+
+      test('ignores nested dependency configuration keys', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+    natively_foundation:
+      path: ../natively_foundation
+''';
+        final violations = validatePackageDependenciesContent(
+          'natively_framework',
+          pubspec,
+          'packages/natively_framework/pubspec.yaml',
+        );
+        expect(violations, isEmpty);
+      });
+
+      test('comments between dependencies do not affect policy checks', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+    natively_foundation:
+    # external dependency follows
+    meta: ^1.19.0
+''';
+        final violations = validatePackageDependenciesContent(
+          'natively_framework',
+          pubspec,
+          'packages/natively_framework/pubspec.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.details, contains('meta'));
+      });
+
+      test('rejects Flutter SDK dependency with non-default indentation', () {
+        const pubspec = '''
+name: natively_framework
+dependencies:
+    flutter:
+      sdk: flutter
+''';
+        final violations = validatePackageDependenciesContent(
+          'natively_framework',
+          pubspec,
+          'packages/natively_framework/pubspec.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.details, contains('"flutter"'));
+      });
     });
 
     group('Toolchain reproducibility (Issue 5)', () {
@@ -1052,6 +1129,146 @@ analyzer:
           violations.first.details,
           contains('Duplicate or conflicting "analyzer:" sections found'),
         );
+      });
+
+      test('accepts CI validate job using canonical format helper', () {
+        const validCi = '''
+jobs:
+  validate:
+    steps:
+      - run: dart run tool/format.dart --check
+  min-sdk:
+    steps:
+      - run: dart analyze
+''';
+        final violations = validateCiFormatContent(
+          validCi,
+          '.github/workflows/ci.yaml',
+        );
+        expect(violations, isEmpty);
+      });
+
+      test('rejects missing formatter command in validate job', () {
+        const ci = '''
+jobs:
+  validate:
+    steps:
+      - run: dart analyze
+''';
+        final violations = validateCiFormatContent(
+          ci,
+          '.github/workflows/ci.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.details, contains('must run'));
+      });
+
+      test('rejects formatter command that appears only in another job', () {
+        const ci = '''
+jobs:
+  validate:
+    steps:
+      - run: dart analyze
+  other:
+    steps:
+      - run: dart run tool/format.dart --check
+''';
+        final violations = validateCiFormatContent(
+          ci,
+          '.github/workflows/ci.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.details, contains('validate'));
+      });
+
+      test('rejects direct dart format invocation in validate job', () {
+        const ci = '''
+jobs:
+  validate:
+    steps:
+      - run: dart run tool/format.dart --check
+      - run: dart format --output=none --set-exit-if-changed .
+''';
+        final violations = validateCiFormatContent(
+          ci,
+          '.github/workflows/ci.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(
+          violations.single.details,
+          contains('must not invoke "dart format" directly'),
+        );
+      });
+
+      test('rejects canonical formatter command with extra spike argument', () {
+        const ci = '''
+jobs:
+  validate:
+    steps:
+      - run: dart run tool/format.dart --check spikes/flutter_zero/spike_app
+''';
+        final violations = validateCiFormatContent(
+          ci,
+          '.github/workflows/ci.yaml',
+        );
+        expect(violations, hasLength(1));
+        expect(violations.single.details, contains('must run exactly'));
+      });
+
+      test('accepts exact canonical formatter source roots', () {
+        final violations = validateCanonicalFormatPaths(const [
+          'packages',
+          'test',
+          'tool',
+        ], 'tool/format.dart');
+        expect(violations, isEmpty);
+      });
+
+      test('rejects formatter scope that adds spikes', () {
+        final violations = validateCanonicalFormatPaths(const [
+          'packages',
+          'test',
+          'tool',
+          'spikes',
+        ], 'tool/format.dart');
+        expect(violations, hasLength(1));
+      });
+
+      test('rejects formatter scope that adds repository root', () {
+        final violations = validateCanonicalFormatPaths(const [
+          'packages',
+          'test',
+          'tool',
+          '.',
+        ], 'tool/format.dart');
+        expect(violations, hasLength(1));
+      });
+
+      test('rejects formatter scope that replaces a canonical root', () {
+        final violations = validateCanonicalFormatPaths(const [
+          'packages',
+          'lib',
+          'tool',
+        ], 'tool/format.dart');
+        expect(violations, hasLength(1));
+      });
+
+      test('rejects formatter scope that removes a canonical root', () {
+        final violations = validateCanonicalFormatPaths(const [
+          'packages',
+          'tool',
+        ], 'tool/format.dart');
+        expect(violations, hasLength(1));
+      });
+
+      test('rejects formatter scope that directly adds spike app', () {
+        final violations = validateCanonicalFormatPaths(const [
+          'packages',
+          'test',
+          'tool',
+          'spikes/flutter_zero/spike_app',
+        ], 'tool/format.dart');
+        expect(violations, hasLength(1));
       });
     });
   });

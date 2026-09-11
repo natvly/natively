@@ -64,7 +64,7 @@ Verify:
 - State persistence
 - State disposal
 - key movement
-- dirty scheduling
+- in-memory dirty marking and deterministic rebuild scheduling
 - invalidation domain separation
 
 No native host should be required.

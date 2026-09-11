@@ -1,6 +1,6 @@
 # Natively
 
-Natively is an open-source Dart application framework for building applications with real native platform UI.
+Natively is intended to be an open-source Dart application framework for building applications with real native platform UI.
 
 The long-term goal is simple:
 

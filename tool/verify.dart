@@ -1,7 +1,7 @@
 // tool/verify.dart
 //
 // Unified local verification script for Natively.
-// Runs the complete Phase 0 verification pipeline:
+// Runs the complete repository verification pipeline:
 // 1. Dependency resolution
 // 2. Code formatting check
 // 3. Static analysis & lints
@@ -15,17 +15,12 @@ void main(List<String> args) {
   final stopwatch = Stopwatch()..start();
 
   stdout.writeln('========================================================');
-  stdout.writeln('  Natively Phase 0 Verification Pipeline');
+  stdout.writeln('  Natively Verification Pipeline');
   stdout.writeln('========================================================\n');
 
   final steps = <String, List<String>>{
     '1. Dependency Resolution': ['pub', 'get'],
-    '2. Code Formatting Check': [
-      'format',
-      '--output=none',
-      '--set-exit-if-changed',
-      '.',
-    ],
+    '2. Code Formatting Check': ['run', 'tool/format.dart', '--check'],
     '3. Strict Static Analysis': ['analyze', '--fatal-infos'],
     '4. Module Boundary Validation': ['run', 'tool/verify_architecture.dart'],
     '5. Repository Hygiene Validation': ['run', 'tool/verify_hygiene.dart'],
@@ -44,19 +39,24 @@ void main(List<String> args) {
     final pkgDirs = packagesDir.listSync().whereType<Directory>().toList()
       ..sort((a, b) => a.path.compareTo(b.path));
 
+    var packageTestCount = 0;
     for (final pkg in pkgDirs) {
       final testDir = Directory('${pkg.path}/test');
       if (testDir.existsSync()) {
         final pkgName = pkg.uri.pathSegments.reversed.skip(1).first;
         _runStep('  Package Test: $pkgName', ['test', pkg.path]);
+        packageTestCount++;
       }
+    }
+    if (packageTestCount == 0) {
+      stdout.writeln('  (No package test suites present)');
     }
   }
 
   stopwatch.stop();
   final elapsed = (stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(2);
   stdout.writeln('\n========================================================');
-  stdout.writeln('  ALL PHASE 0 CHECKS PASSED (in ${elapsed}s)');
+  stdout.writeln('  ALL NATIVELY CHECKS PASSED (in ${elapsed}s)');
   stdout.writeln('========================================================\n');
 }
 

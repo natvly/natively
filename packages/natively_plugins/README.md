@@ -24,7 +24,6 @@ Per `ARCHITECTURE.md`, `docs/PLUGIN_SYSTEM.md`, and `docs/MODULE_BOUNDARIES.md`,
 - `natively_foundation`
 - `natively_framework`
 - `natively_native_model`
-- `meta`
 
 ## Forbidden Dependencies
 

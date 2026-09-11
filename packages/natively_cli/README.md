@@ -23,7 +23,6 @@ Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_cli` owns:
 ## Allowed Dependencies
 
 - `natively_foundation`
-- `meta`
 
 ## Forbidden Dependencies
 

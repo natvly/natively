@@ -53,11 +53,12 @@ Natively maintains three distinct version contracts that must remain conceptuall
 
 ### Canonical Verification SDK: Dart 3.13.2
 
-`Dart 3.13.2` is Natively's canonical Phase 0 development and CI verification SDK.
+`Dart 3.13.2` is Natively's canonical repository development and CI verification SDK.
 
 - It is an exact stable release.
 - It matches the Dart SDK version of the Flutter 3.47.2 compatibility baseline.
 - It is the authoritative version for `dart format`, `dart analyze`, hygiene validation, and canonical CI gate checks.
+- Canonical formatting operates on Natively-owned code (`packages`, `test`, `tool`) via `dart run tool/format.dart` and strictly isolates the Phase -1 Flutter Zero runtime spike (`spikes/flutter_zero/spike_app/**`), matching the analyser exclusion.
 
 ### Minimum Supported SDK: `^3.12.0` (Provisional)
 
@@ -70,7 +71,7 @@ environment:
 
 - **Intent**: `^3.12.0` represents Natively's provisional minimum supported Dart language/SDK range (`>=3.12.0 <4.0.0`).
 - **Distinction**: The SDK constraint defines the supported ecosystem compatibility range for downstream consumers. The canonical SDK (`3.13.2`) defines the exact reproducible development and verification environment.
-- **Verification**: In CI, the canonical `validate` job executes under `Dart 3.13.2`. A secondary compatibility matrix job tests the lower bound (`Dart 3.12.0`) to ensure packages resolve and analyse cleanly without claiming untested compatibility.
+- **Verification**: In CI, the canonical `validate` job executes under `Dart 3.13.2`. A secondary minimum-SDK compatibility job tests the lower bound (`Dart 3.12.0`) to ensure packages resolve and analyse cleanly without claiming untested compatibility.
 
 ---
 

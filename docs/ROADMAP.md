@@ -41,9 +41,39 @@ Implement:
 - State
 - BuildContext
 - keys
-- dirty scheduling
+- dirty state / dirty flag semantics
+- mark-needs-build style behaviour
+- framework scheduling contract/interface
+- deterministic in-memory scheduling mechanism required to test lifecycle behaviour
 - lifecycle transitions
 - element update compatibility rules
+
+Ownership boundary:
+
+`natively_framework` (Phase 1) owns:
+
+- dirty state / dirty flag semantics
+- mark-needs-build style behaviour
+- framework scheduling contract/interface
+- deterministic in-memory scheduling mechanism required to test lifecycle behaviour
+- lifecycle and rebuild semantics
+
+`natively_engine` (Phase 3) owns:
+
+- production dirty-element queue
+- production framework execution/flush loop
+- coordination between reconciliation, layout, native diffing, and mutation commits
+
+Phase 1 proves counter-style rebuilds, setState-like invalidation semantics, deterministic rebuilds, lifecycle ordering, State preservation/disposal, and keyed movement entirely in memory.
+
+Phase 1 must NOT pull forward:
+
+- production engine scheduling
+- native rendering
+- MutationBatch production pipeline
+- FFI transport
+- layout
+- UIKit/Android host behaviour
 
 Exit criteria:
 
@@ -99,6 +129,9 @@ Implement:
 - native logical descriptors
 - property model
 - event model
+- production dirty-element queue
+- production framework execution/flush loop
+- coordination between reconciliation, layout, native diffing, and mutation commits
 - diffing
 - mutation batch
 - in-memory fake host

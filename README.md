@@ -8,17 +8,15 @@ The long-term goal is simple:
 
 Natively is not a web renderer, a canvas renderer, or a Flexbox wrapper. It is a declarative Dart framework that owns application structure, state, reconciliation, and layout semantics while delegating actual control rendering, platform behaviour, accessibility, input, scrolling, navigation, and compositing to the host operating system.
 
-## Before any framework code
+## Pre-implementation gate status
 
-The first engineering task is the mandatory Flutter Zero feasibility spike in:
+The mandatory Flutter Zero feasibility spike in `spikes/flutter_zero/` has completed:
 
 ```text
-spikes/flutter_zero/
+GATE: PASSED WITH ACCEPTED LIMITATIONS
 ```
 
-Read `docs/PRE_IMPLEMENTATION_GATE.md`.
-
-Production Natively implementation is blocked until the spike gate passes.
+See `spikes/flutter_zero/RESULTS.md` and `docs/PRE_IMPLEMENTATION_GATE.md`.
 
 ## Core principles
 

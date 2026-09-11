@@ -1,0 +1,32 @@
+{
+  "id": "schema_v1_template",
+  "category": "layout_kernel",
+  "description": "Template conformance fixture demonstrating the v1 schema structure and pinned compatibility oracle.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-10T00:00:00Z",
+    "notes": "Pinned initial baseline recorded in docs/COMPATIBILITY_BASELINE.md"
+  },
+  "input": {
+    "primitive": "SizedBox",
+    "parameters": {
+      "width": 100.0,
+      "height": 50.0
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 200.0,
+      "min_height": 0.0,
+      "max_height": 200.0
+    }
+  },
+  "expected_result": {
+    "width": 100.0,
+    "height": 50.0,
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "is_error": false
+  }
+}

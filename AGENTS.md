@@ -113,7 +113,7 @@ Never:
 - combine Element identity, layout state, native view state, and transport state in one object
 - pass ephemeral pointers to asynchronous callbacks
 - create a second text-measurement algorithm in Dart when native text measurement is required
-- copy proprietary DartNative implementation code
+- copy proprietary third-party implementation code
 - infer proprietary behaviour from reverse engineering and reproduce it
 - introduce a new dependency merely because it makes a single task easier
 
@@ -284,7 +284,7 @@ Natively may study:
 - observable behaviour
 - public API documentation
 
-Natively must not copy proprietary DartNative source or implementation details obtained through unauthorised reverse engineering.
+Natively must not copy proprietary source or implementation details obtained through unauthorised reverse engineering.
 
 When in doubt, stop and document the uncertainty.
 

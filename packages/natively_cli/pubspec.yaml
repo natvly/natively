@@ -1,0 +1,15 @@
+name: natively_cli
+description: Developer tools and project workflow automation for Natively.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+resolution: workspace
+
+dependencies:
+  natively_foundation:
+
+dev_dependencies:
+  test:

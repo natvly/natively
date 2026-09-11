@@ -261,6 +261,40 @@ void main() {
       expect(orderLog, equals(['parent']));
       expect(childElement.mounted, isFalse);
     });
+
+    test(
+      'an element reactivated after its queued work is skipped rebuilds once',
+      () {
+        final scheduler = DeterministicScheduler();
+        final orderLog = <String>[];
+        final element = OrderLoggingWidget(
+          id: 'node',
+          orderLog: orderLog,
+        ).createElement();
+        element.assignScheduler(scheduler);
+        element.mount(null, null);
+        final state = element.state as _OrderLoggingState;
+        orderLog.clear();
+
+        state.triggerRebuild();
+        expect(scheduler.scheduledCount, equals(1));
+
+        element.deactivate();
+        scheduler.flush();
+
+        expect(element.dirty, isTrue);
+        expect(scheduler.hasScheduledWork, isFalse);
+
+        element.activate();
+
+        expect(scheduler.scheduledCount, equals(1));
+        scheduler.flush();
+
+        expect(orderLog, equals(['node']));
+        expect(element.dirty, isFalse);
+        expect(scheduler.hasScheduledWork, isFalse);
+      },
+    );
   });
 }
 

@@ -237,6 +237,54 @@ void main() {
       );
     });
 
+    test(
+      'a keyed child with an incompatible widget type is replaced and disposed',
+      () {
+        final recorderA = LifecycleRecorder();
+        final oldChild = LifecycleLoggingWidget(
+          key: const ValueKey<String>('shared-key'),
+          recorder: recorderA,
+          value: 1,
+        );
+        final preservedChild = const TestLeafWidget(
+          key: ValueKey<String>('preserved-key'),
+          value: 2,
+        );
+
+        final hostElement =
+            TestMultiChildWidget(
+                  children: [oldChild, preservedChild],
+                ).createElement()
+                as TestMultiChildElement;
+        hostElement.mount(null, null);
+
+        final oldElement = hostElement.children[0] as StatefulElement;
+        final oldState = oldElement.state;
+        final preservedElement = hostElement.children[1];
+        recorderA.clear();
+
+        const replacement = TestLeafWidget(
+          key: ValueKey<String>('shared-key'),
+          value: 3,
+        );
+        hostElement.update(
+          const TestMultiChildWidget(
+            children: [
+              replacement,
+              TestLeafWidget(key: ValueKey<String>('preserved-key'), value: 4),
+            ],
+          ),
+        );
+
+        expect(hostElement.children[0], isNot(same(oldElement)));
+        expect(hostElement.children[0].widget, same(replacement));
+        expect(oldState.mounted, isFalse);
+        expect(oldElement.mounted, isFalse);
+        expect(recorderA.events, equals(['deactivate', 'dispose']));
+        expect(identical(hostElement.children[1], preservedElement), isTrue);
+      },
+    );
+
     test('duplicate sibling keys are rejected on initial mount', () {
       final recorder = LifecycleRecorder();
       final duplicateA = LifecycleLoggingWidget(

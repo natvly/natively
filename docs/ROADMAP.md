@@ -132,6 +132,8 @@ Exit criteria:
 
 ## Phase 3: Native model and mutation engine
 
+**Status: COMPLETE**
+
 Implement:
 
 - NativeNodeId

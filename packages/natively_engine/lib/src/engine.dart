@@ -1,6 +1,7 @@
 // Production framework execution, flush loop, and coordination engine.
 //
-// Conforms to docs/RUNTIME_LIFECYCLE.md, docs/MODULE_BOUNDARIES.md, and ARCHITECTURE.md.
+// Conforms to docs/RUNTIME_LIFECYCLE.md, docs/PERFORMANCE_ARCHITECTURE.md,
+// docs/MODULE_BOUNDARIES.md, and ARCHITECTURE.md.
 
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
@@ -9,6 +10,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'diff.dart';
 import 'dirty_queue.dart';
 import 'materializer.dart';
+import 'metrics.dart';
 
 /// Consumer of canonical [MutationBatch]es (e.g. FFI transport, fake host).
 ///
@@ -152,7 +154,7 @@ class NativelyEngine {
   ///
   /// Reentrancy guard: Throws [StateError] if invoked while already flushing,
   /// committing, or dispatching an event.
-  MutationBatch flush({int maxRebuilds = 1000}) {
+  MutationBatch flush({int maxRebuilds = 1000, EngineMetrics? metrics}) {
     if (_state == EngineState.flushingFramework) {
       throw StateError(
         'NativelyEngine.flush() called reentrantly while already flushing framework.',
@@ -189,14 +191,28 @@ class NativelyEngine {
           'NativeTreeMaterializer.',
         );
       }
-      final nextSnapshot = activeRoot == null
-          ? const NativeTreeSnapshot.empty()
-          : activeMaterializer!.materialise(activeRoot);
+
+      final NativeMaterializationResult matResult;
+      if (activeRoot == null) {
+        matResult = const NativeMaterializationResult(
+          snapshot: NativeTreeSnapshot.empty(),
+          changeSet: NativeChangeSet.full,
+        );
+      } else {
+        matResult = activeMaterializer!.materialiseIncremental(
+          rootElement: activeRoot,
+          previous: _committedSnapshot,
+        );
+      }
+      final nextSnapshot = matResult.snapshot;
+      metrics?.nativeNodesMaterialised = nextSnapshot.nodeCount;
 
       // Step 4: Diff against last successfully committed state
       final batch = differ.diff(
         previous: _committedSnapshot,
         next: nextSnapshot,
+        changeSet: matResult.changeSet,
+        metrics: metrics,
       );
 
       if (batch.isEmpty) {

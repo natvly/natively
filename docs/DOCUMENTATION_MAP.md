@@ -26,6 +26,7 @@ docs/NODE_MODEL.md
 docs/RECONCILIATION.md
 docs/RUNTIME_LIFECYCLE.md
 docs/LAYOUT.md
+docs/PERFORMANCE_ARCHITECTURE.md
 ```
 
 ## Native integration

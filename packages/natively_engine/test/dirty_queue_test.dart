@@ -193,5 +193,75 @@ void main() {
       elementA.markNeedsBuild();
       expect(() => queue.flush(maxRebuilds: 10), throwsA(isA<StateError>()));
     });
+
+    test(
+      'large dirty set (1000 elements across varying depths) flushes deterministically',
+      () {
+        final queue = ProductionDirtyQueue();
+        final rebuiltOrder = <int>[];
+        final elements = <_FakeElement>[];
+
+        // Create 1000 elements across depths 1 to 20
+        for (var i = 0; i < 1000; i++) {
+          final depth = (i % 20) + 1;
+          final element =
+              _FakeElement(depth: depth, widget: const _TestWidget())
+                ..assignScheduler(queue)
+                ..simulateMount()
+                ..onRebuild = () => rebuiltOrder.add(depth);
+          elements.add(element);
+        }
+
+        // Schedule in reverse/arbitrary order
+        for (var i = elements.length - 1; i >= 0; i--) {
+          elements[i].markNeedsBuild();
+        }
+
+        expect(queue.scheduledCount, equals(1000));
+        queue.flush(maxRebuilds: 2000);
+        expect(queue.scheduledCount, equals(0));
+        expect(rebuiltOrder.length, equals(1000));
+
+        // Invariant: every element at depth d must rebuild <= any element at depth d+1
+        for (var i = 1; i < rebuiltOrder.length; i++) {
+          expect(
+            rebuiltOrder[i],
+            greaterThanOrEqualTo(rebuiltOrder[i - 1]),
+            reason: 'Shallower depth must rebuild before deeper depth',
+          );
+        }
+      },
+    );
+
+    test(
+      'large dirty set reparenting during flush preserves depth ordering',
+      () {
+        final queue = ProductionDirtyQueue();
+        final rebuiltDepths = <int>[];
+
+        late _FakeElement deepElement;
+        final shallowElement =
+            _FakeElement(depth: 1, widget: const _TestWidget())
+              ..assignScheduler(queue)
+              ..simulateMount();
+
+        deepElement = _FakeElement(depth: 5, widget: const _TestWidget())
+          ..assignScheduler(queue)
+          ..simulateMount()
+          ..onRebuild = () => rebuiltDepths.add(deepElement.depth);
+
+        shallowElement.onRebuild = () {
+          rebuiltDepths.add(shallowElement.depth);
+          // Reparent deepElement to depth 10
+          deepElement._testDepth = 10;
+        };
+
+        deepElement.markNeedsBuild();
+        shallowElement.markNeedsBuild();
+
+        queue.flush();
+        expect(rebuiltDepths, equals([1, 10]));
+      },
+    );
   });
 }

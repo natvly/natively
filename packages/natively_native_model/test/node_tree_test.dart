@@ -240,5 +240,71 @@ void main() {
       expect(s1, equals(s2));
       expect(s1.hashCode, equals(s2.hashCode));
     });
+
+    test('update() preserves unchanged nodes via structural sharing', () {
+      const rootId = NativeNodeId(0);
+      const child1Id = NativeNodeId(1);
+      const child2Id = NativeNodeId(2);
+
+      final child1 = NativeNode(
+        id: child1Id,
+        viewType: const NativeViewType('label'),
+        parentId: rootId,
+      );
+      final child2 = NativeNode(
+        id: child2Id,
+        viewType: const NativeViewType('button'),
+        parentId: rootId,
+      );
+      final root = NativeNode(
+        id: rootId,
+        viewType: const NativeViewType('view'),
+        children: const [child1Id, child2Id],
+      );
+
+      final snapshot = NativeTreeSnapshot(
+        rootId: rootId,
+        nodes: {rootId: root, child1Id: child1, child2Id: child2},
+      );
+
+      // Update child2 frame
+      final updatedChild2 = child2.copyWith(
+        frame: const Rect.fromLTWH(0, 0, 50, 20),
+      );
+      final nextSnapshot = snapshot.update(upsertNodes: [updatedChild2]);
+
+      expect(nextSnapshot.nodeCount, equals(3));
+      expect(identical(nextSnapshot[rootId], root), isTrue);
+      expect(identical(nextSnapshot[child1Id], child1), isTrue);
+      expect(identical(nextSnapshot[child2Id], updatedChild2), isTrue);
+      expect(
+        nextSnapshot[child2Id]!.frame,
+        equals(const Rect.fromLTWH(0, 0, 50, 20)),
+      );
+      // Previous snapshot remains completely unaffected
+      expect(snapshot[child2Id]!.frame, equals(Rect.zero));
+    });
+
+    test('NativeChangeSet tracks precise changes and equality', () {
+      final changeSet1 = NativeChangeSet(
+        addedNodeIds: {const NativeNodeId(1)},
+        frameChangedNodeIds: {const NativeNodeId(2)},
+      );
+      final changeSet2 = NativeChangeSet(
+        addedNodeIds: {const NativeNodeId(1)},
+        frameChangedNodeIds: {const NativeNodeId(2)},
+      );
+
+      expect(changeSet1, equals(changeSet2));
+      expect(changeSet1.hashCode, equals(changeSet2.hashCode));
+      expect(changeSet1.isNotEmpty, isTrue);
+      expect(NativeChangeSet.empty.isEmpty, isTrue);
+      expect(NativeChangeSet.full.isFullRebuild, isTrue);
+
+      final builder = NativeChangeSetBuilder()
+        ..markNodeAdded(const NativeNodeId(1))
+        ..markFrameChanged(const NativeNodeId(2));
+      expect(builder.build(), equals(changeSet1));
+    });
   });
 }

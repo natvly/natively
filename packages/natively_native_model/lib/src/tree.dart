@@ -44,6 +44,33 @@ class NativeTreeSnapshot {
   /// Returns whether a node with [id] exists in this snapshot.
   bool contains(NativeNodeId id) => nodes.containsKey(id);
 
+  /// Creates a new [NativeTreeSnapshot] sharing unchanged nodes with this snapshot,
+  /// replacing or inserting [upsertNodes] and removing [removeNodeIds].
+  ///
+  /// Unchanged [NativeNode] instances from this snapshot are preserved by reference
+  /// (structural sharing), avoiding full-tree node reallocation.
+  NativeTreeSnapshot update({
+    Iterable<NativeNode>? upsertNodes,
+    Iterable<NativeNodeId>? removeNodeIds,
+    NativeNodeId? newRootId,
+  }) {
+    final nextNodes = Map<NativeNodeId, NativeNode>.of(nodes);
+    if (removeNodeIds != null) {
+      for (final id in removeNodeIds) {
+        nextNodes.remove(id);
+      }
+    }
+    if (upsertNodes != null) {
+      for (final node in upsertNodes) {
+        nextNodes[node.id] = node;
+      }
+    }
+    return NativeTreeSnapshot(
+      rootId: newRootId ?? (nextNodes.isEmpty ? null : rootId),
+      nodes: nextNodes,
+    );
+  }
+
   /// Validates structural integrity invariants of this snapshot.
   ///
   /// Throws [StateError] or [ArgumentError] if an invariant is violated:

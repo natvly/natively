@@ -1,0 +1,318 @@
+import 'package:natively_layout/natively_layout.dart';
+import 'package:test/test.dart';
+
+/// Test helper node that records performLayout calls.
+class MockLayoutNode extends SingleChildLayoutNode {
+  MockLayoutNode({this.fixedSize, this.onPerformLayout});
+
+  Size? fixedSize;
+  void Function(MockLayoutNode node)? onPerformLayout;
+  int layoutCount = 0;
+
+  @override
+  void performLayout() {
+    layoutCount++;
+    if (onPerformLayout != null) {
+      onPerformLayout!(this);
+      return;
+    }
+    if (fixedSize != null) {
+      size = constraints!.constrain(fixedSize!);
+    } else if (child != null) {
+      child!.layout(constraints!, parentUsesSize: true);
+      size = child!.size;
+    } else {
+      size = constraints!.smallest;
+    }
+  }
+}
+
+void main() {
+  group('LayoutNode Core Lifecycle', () {
+    test('adoptChild and dropChild update parent, depth, and parentData', () {
+      final parent = MockLayoutNode();
+      final child = MockLayoutNode();
+
+      expect(child.parent, isNull);
+      expect(child.parentData, isNull);
+      expect(child.depth, 0);
+
+      parent.child = child;
+
+      expect(child.parent, equals(parent));
+      expect(child.parentData, isA<BoxParentData>());
+      expect(child.depth, 1);
+
+      parent.child = null;
+
+      expect(child.parent, isNull);
+      expect(child.parentData, isNull);
+      expect(child.depth, 0);
+    });
+
+    test('attach and detach propagate owner recursively', () {
+      final owner = LayoutOwner();
+      final parent = MockLayoutNode();
+      final child = MockLayoutNode();
+      parent.child = child;
+
+      owner.rootNode = parent;
+
+      expect(parent.owner, equals(owner));
+      expect(child.owner, equals(owner));
+
+      owner.rootNode = null;
+
+      expect(parent.owner, isNull);
+      expect(child.owner, isNull);
+    });
+
+    test('reparenting a subtree updates descendant depths recursively', () {
+      final firstParent = MockLayoutNode();
+      final subtreeRoot = MockLayoutNode();
+      final subtreeChild = MockLayoutNode();
+      subtreeRoot.child = subtreeChild;
+      firstParent.child = subtreeRoot;
+
+      expect(subtreeRoot.depth, 1);
+      expect(subtreeChild.depth, 2);
+
+      firstParent.child = null;
+      expect(subtreeRoot.depth, 0);
+      expect(subtreeChild.depth, 1);
+
+      final newRoot = MockLayoutNode();
+      final middle = MockLayoutNode();
+      final newParent = MockLayoutNode();
+      newRoot.child = middle;
+      middle.child = newParent;
+      newParent.child = subtreeRoot;
+
+      expect(newParent.depth, 2);
+      expect(subtreeRoot.depth, 3);
+      expect(subtreeChild.depth, 4);
+    });
+
+    test('constraints flow downward and size flows upward', () {
+      final parent = MockLayoutNode();
+      final child = MockLayoutNode(fixedSize: const Size(60.0, 40.0));
+      parent.child = child;
+
+      const incoming = BoxConstraints(maxWidth: 200.0, maxHeight: 200.0);
+      parent.layout(incoming, parentUsesSize: true);
+
+      expect(parent.constraints, equals(incoming));
+      expect(child.constraints, equals(incoming));
+      expect(child.size, const Size(60.0, 40.0));
+      expect(parent.size, const Size(60.0, 40.0));
+      expect(parent.needsLayout, isFalse);
+      expect(child.needsLayout, isFalse);
+    });
+
+    test('clean nodes are not unnecessarily laid out if constraints match', () {
+      final parent = MockLayoutNode();
+      final child = MockLayoutNode(fixedSize: const Size(50.0, 50.0));
+      parent.child = child;
+
+      const constraints = BoxConstraints(maxWidth: 100.0, maxHeight: 100.0);
+      parent.layout(constraints, parentUsesSize: true);
+
+      expect(parent.layoutCount, 1);
+      expect(child.layoutCount, 1);
+
+      // Relayout parent with same constraints: clean child should NOT be laid out again!
+      parent.markNeedsLayout();
+      parent.layout(constraints, parentUsesSize: true);
+
+      expect(parent.layoutCount, 2);
+      expect(child.layoutCount, 1); // Clean subtree skip!
+    });
+
+    test('changing constraints triggers relayout on clean child', () {
+      final parent = MockLayoutNode();
+      final child = MockLayoutNode(fixedSize: const Size(50.0, 50.0));
+      parent.child = child;
+
+      parent.layout(
+        const BoxConstraints(maxWidth: 100.0, maxHeight: 100.0),
+        parentUsesSize: true,
+      );
+      expect(child.layoutCount, 1);
+
+      // Parent receives different constraints: child must be laid out with new constraints!
+      parent.layout(
+        const BoxConstraints(maxWidth: 200.0, maxHeight: 200.0),
+        parentUsesSize: true,
+      );
+      expect(child.layoutCount, 2);
+    });
+  });
+
+  group('Layout Invalidation & Relayout Boundaries', () {
+    test('tight constraints establish relayout boundary isolating parent', () {
+      final owner = LayoutOwner();
+      final parent = MockLayoutNode();
+      final child = MockLayoutNode(fixedSize: const Size(50.0, 50.0));
+      parent.child = child;
+      owner.rootNode = parent;
+
+      // Parent lays out child under tight constraints.
+      // A tight child becomes its own relayout boundary!
+      parent.onPerformLayout = (p) {
+        p.child!.layout(
+          const BoxConstraints.tightFor(width: 50.0, height: 50.0),
+          parentUsesSize: true,
+        );
+        p.size = p.child!.size;
+      };
+
+      parent.layout(
+        const BoxConstraints(maxWidth: 200.0, maxHeight: 200.0),
+        parentUsesSize: true,
+      );
+
+      expect(child.relayoutBoundary, equals(child));
+      expect(parent.needsLayout, isFalse);
+      expect(child.needsLayout, isFalse);
+
+      // Marking child dirty should NOT dirty parent because child is a relayout boundary!
+      child.markNeedsLayout();
+
+      expect(child.needsLayout, isTrue);
+      expect(parent.needsLayout, isFalse); // Parent remains clean!
+      expect(owner.hasPendingLayout, isTrue);
+      expect(owner.pendingLayoutCount, 1);
+
+      // Flushing layout lays out only child!
+      owner.flushLayout();
+
+      expect(child.needsLayout, isFalse);
+      expect(parent.needsLayout, isFalse);
+      expect(child.layoutCount, 2);
+      expect(parent.layoutCount, 1);
+    });
+
+    test(
+      'loose constraints propagate dirty state up to non-tight parent boundary',
+      () {
+        final owner = LayoutOwner();
+        final parent = MockLayoutNode();
+        final child = MockLayoutNode(fixedSize: const Size(50.0, 50.0));
+        parent.child = child;
+        owner.rootNode = parent;
+
+        // Parent lays out child under loose constraints, using child size.
+        parent.onPerformLayout = (p) {
+          p.child!.layout(
+            const BoxConstraints(maxWidth: 100.0, maxHeight: 100.0),
+            parentUsesSize: true,
+          );
+          p.size = p.child!.size;
+        };
+
+        parent.layout(
+          const BoxConstraints(maxWidth: 200.0, maxHeight: 200.0),
+          parentUsesSize: false,
+        );
+
+        // Parent is root, so parent is boundary. Child's boundary is parent!
+        expect(parent.relayoutBoundary, equals(parent));
+        expect(child.relayoutBoundary, equals(parent));
+
+        child.markNeedsLayout();
+
+        // Invalidation propagated to parent!
+        expect(child.needsLayout, isTrue);
+        expect(parent.needsLayout, isTrue);
+        expect(owner.pendingLayoutCount, 1);
+
+        owner.flushLayout();
+
+        expect(parent.needsLayout, isFalse);
+        expect(child.needsLayout, isFalse);
+      },
+    );
+
+    test('LayoutOwner preserves first-scheduled order at equal depth', () {
+      final owner = LayoutOwner();
+      final first = MockLayoutNode(fixedSize: const Size(10.0, 10.0));
+      final second = MockLayoutNode(fixedSize: const Size(20.0, 20.0));
+
+      first.attach(owner);
+      second.attach(owner);
+      const constraints = BoxConstraints(maxWidth: 100.0, maxHeight: 100.0);
+      first.layout(constraints);
+      second.layout(constraints);
+
+      final layoutOrder = <MockLayoutNode>[];
+      first.onPerformLayout = (node) {
+        layoutOrder.add(node);
+        node.size = const Size(10.0, 10.0);
+      };
+      second.onPerformLayout = (node) {
+        layoutOrder.add(node);
+        node.size = const Size(20.0, 20.0);
+      };
+
+      first.markNeedsLayout();
+      second.markNeedsLayout();
+
+      owner.flushLayout();
+
+      expect(layoutOrder, [first, second]);
+    });
+
+    test('LayoutOwner flushes nodes in depth order (shallowest first)', () {
+      final owner = LayoutOwner();
+      final grandParent = MockLayoutNode();
+      final parent = MockLayoutNode();
+      final child = MockLayoutNode();
+      grandParent.child = parent;
+      parent.child = child;
+      owner.rootNode = grandParent;
+
+      // Make every node its own boundary
+      grandParent.onPerformLayout = (gp) {
+        gp.child!.layout(
+          const BoxConstraints.tightFor(width: 50.0, height: 50.0),
+        );
+        gp.size = const Size(100.0, 100.0);
+      };
+      parent.onPerformLayout = (p) {
+        p.child!.layout(
+          const BoxConstraints.tightFor(width: 20.0, height: 20.0),
+        );
+        p.size = const Size(50.0, 50.0);
+      };
+      child.onPerformLayout = (c) {
+        c.size = const Size(20.0, 20.0);
+      };
+
+      grandParent.layout(BoxConstraints.tight(const Size(100.0, 100.0)));
+
+      // Mark all nodes dirty in reverse order (child first, then parent, then grandParent)
+      child.markNeedsLayout();
+      parent.markNeedsLayout();
+      grandParent.markNeedsLayout();
+
+      final layoutOrder = <MockLayoutNode>[];
+      grandParent.onPerformLayout = (gp) {
+        layoutOrder.add(gp);
+        gp.size = const Size(100.0, 100.0);
+      };
+      parent.onPerformLayout = (p) {
+        layoutOrder.add(p);
+        p.size = const Size(50.0, 50.0);
+      };
+      child.onPerformLayout = (c) {
+        layoutOrder.add(c);
+        c.size = const Size(20.0, 20.0);
+      };
+
+      owner.flushLayout();
+
+      // Must be laid out shallowest first: grandParent (depth 0), parent (depth 1), child (depth 2)
+      expect(layoutOrder, [grandParent, parent, child]);
+    });
+  });
+}

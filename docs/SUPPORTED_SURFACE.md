@@ -31,15 +31,25 @@ Public API documentation and marketing must not claim more support than this fil
 | inherited dependencies | planned | dependency invalidation tests |
 
 
+## Geometry
+
+| Feature | Status | Requirement |
+|---|---|---|
+| Size | experimental | Value type equality, operations, and constraints handling (Phase 2) |
+| Offset | experimental | Value type equality, vector operations, and positioning (Phase 2) |
+| Rect | experimental | Value type geometric operations and derived rects (Phase 2) |
+| EdgeInsets | experimental | Inset arithmetic, size/rect deflation, non-negative assertions (Phase 2) |
+| Alignment | experimental | Fractional coordinates and alongOffset positioning (Phase 2) |
+
 ## Layout
 
 | Feature | Status | Conformance |
 |---|---|---|
-| BoxConstraints | planned | invariant tests |
-| SizedBox | planned | Flutter fixture |
-| Padding | planned | Flutter fixture |
-| Align | planned | Flutter fixture |
-| Center | planned | Flutter fixture |
+| BoxConstraints | experimental | Invariant & property tests (`test/invariants/box_constraints_property_test.dart`) |
+| SizedBox | experimental | Flutter fixtures (`sized_box_tight.json`, `sized_box_override.json`) |
+| Padding | experimental | Flutter fixture (`padding_basic.json`) |
+| Align | experimental | Flutter fixture (`align_center.json`) |
+| Center | experimental | Flutter fixture (`nested_acceptance_001.json`) |
 | Row | planned | Flutter fixture |
 | Column | planned | Flutter fixture |
 | Flexible | planned | Flutter fixture |
@@ -79,7 +89,7 @@ Public API documentation and marketing must not claim more support than this fil
 |---|---|
 | Element reconciliation | experimental (in-memory in `natively_framework`; engine integration planned) |
 | dirty rebuild scheduling | experimental (in-memory in `natively_framework`; engine queue planned) |
-| layout invalidation | planned |
+| layout invalidation | experimental (in-memory in `natively_layout` `LayoutOwner`; engine integration planned) |
 | native-state diff | planned |
 | mutation batching | planned |
 | development transport | planned |

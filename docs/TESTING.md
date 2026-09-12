@@ -123,6 +123,20 @@ Do not copy Flutter implementation source.
 
 Use observable behaviour as the oracle.
 
+Phase 2 introduces the conformance test runner under `tool/conformance/test/layout_conformance_test.dart` validating fixtures under `tool/conformance/fixtures/` (`sized_box_tight.json`, `sized_box_override.json`, `padding_basic.json`, `align_center.json`, `nested_acceptance_001.json`).
+
+## Phase 2 Layout Test Suites
+
+- **Geometry Tests**: `packages/natively_geometry/test/geometry_test.dart` (value equality, operators, bounds).
+- **Constraints Unit Tests**: `packages/natively_layout/test/box_constraints_test.dart`.
+- **LayoutNode Core Lifecycle**: `packages/natively_layout/test/layout_node_test.dart` (downward constraints, upward sizes, relayout boundaries, clean subtree skipping).
+- **Intrinsic Measurement Tests**: `packages/natively_layout/test/intrinsic_measurement_test.dart`.
+- **Layout Primitives Tests**: `packages/natively_layout/test/primitives_test.dart` (SizedBox, Padding, Align, Center).
+- **Widget Integration Tests**: `packages/natively_widgets/test/layout_widgets_test.dart` (SingleChildLayoutElement lifecycle, mount, update, unmount).
+- **Constraints Property Invariants**: `test/invariants/box_constraints_property_test.dart` (bounds invariants, idempotence, tightness, deflating).
+- **Nested Layout Acceptance**: `test/layout/nested_layout_acceptance_test.dart` (SizedBox 200x100 -> Padding 10 -> Center -> SizedBox 50x20 proving exact (75, 40) child offset).
+- **Flutter Conformance Harness**: `tool/conformance/test/layout_conformance_test.dart`.
+
 ## Versioning oracle results
 
 Record the Flutter SDK version used to generate conformance results.

@@ -410,7 +410,7 @@ Some text mentioning GATE: PASSED in passing.
       );
 
       test(
-        'validatePackageLibFiles protects untouched future package natively_layout against premature lib/src files',
+        'validatePackageLibFiles accepts lib/src implementation files for natively_layout',
         () {
           final files = [
             'lib/natively_layout.dart',
@@ -421,13 +421,33 @@ Some text mentioning GATE: PASSED in passing.
             files,
             'packages/natively_layout',
           );
-          expect(violations, hasLength(1));
-          expect(
-            violations.first.details,
-            contains(
-              'Unexpected Dart file "lib/src/layout_node.dart" in natively_layout during Phase 0',
-            ),
+          expect(violations, isEmpty);
+        },
+      );
+
+      test(
+        'validatePackageLibFiles accepts lib/src implementation files for natively_geometry',
+        () {
+          final files = ['lib/natively_geometry.dart', 'lib/src/size.dart'];
+          final violations = validatePackageLibFiles(
+            'natively_geometry',
+            files,
+            'packages/natively_geometry',
           );
+          expect(violations, isEmpty);
+        },
+      );
+
+      test(
+        'validatePackageLibFiles accepts lib/src implementation files for natively_widgets',
+        () {
+          final files = ['lib/natively_widgets.dart', 'lib/src/sized_box.dart'];
+          final violations = validatePackageLibFiles(
+            'natively_widgets',
+            files,
+            'packages/natively_widgets',
+          );
+          expect(violations, isEmpty);
         },
       );
 

@@ -452,4 +452,18 @@ Every layout primitive should be tested against:
 
 When Natively claims Flutter-compatible behaviour for a layout primitive, add a Flutter-oracle fixture.
 
+Generated JSON fixtures are not, by themselves, proof of Flutter-oracle provenance. The repository must retain a reproducible oracle-generation path or equivalent evidence before a primitive is promoted from `experimental` to `supported`.
+
 See `docs/TESTING.md`.
+
+## Phase 2 Implementation Architecture
+
+Phase 2 implements the pure Dart constraints-based layout kernel:
+
+1. **Geometry (`natively_geometry`)**: Immutable value types `Size`, `Offset`, `Rect`, `EdgeInsets`, and `Alignment` for the documented Phase 2 compatibility surface, with zero native/platform dependencies.
+2. **Constraints (`natively_layout`)**: `BoxConstraints` implementing min/max bounds invariant ($0 \le \min \le \max$), tightness, boundedness, loosen, deflate, and enforce operations.
+3. **Layout Tree (`natively_layout`)**: `LayoutNode`, `SingleChildLayoutNode`, `ParentData`, and `BoxParentData` owning layout execution, sizes, constraints, and child offsets.
+4. **Layout Invalidation (`natively_layout`)**: Clean subtree skipping via relayout boundaries, upward `markNeedsLayout()` propagation, and deterministic in-memory `LayoutOwner.flushLayout()` processing shallowest dirty nodes first.
+5. **Intrinsic Measurement Boundary**: Platform-neutral `IntrinsicMeasurementService` and `FakeIntrinsicMeasurementService` for deterministic text/leaf measurement tests without native host code. Fake measurements are keyed by the complete `MeasurementRequest` and fail loudly when no result or handler is registered; no character-width heuristic is used.
+6. **Layout Primitives**: `SizedBoxLayoutNode`, `PaddingLayoutNode`, `AlignLayoutNode`, and `CenterLayoutNode`.
+7. **Framework Adapter (`natively_widgets`)**: `SingleChildLayoutWidget` and `SingleChildLayoutElement` linking `Element` lifecycle to `LayoutNode` without polluting `Element` with layout geometry.

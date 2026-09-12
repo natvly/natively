@@ -1,0 +1,32 @@
+{
+  "id": "sized_box_override",
+  "category": "layout_kernel",
+  "description": "SizedBox requested size clamped by narrower incoming constraints from parent.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-12T00:00:00Z",
+    "notes": "Pinned baseline recorded in docs/COMPATIBILITY_BASELINE.md"
+  },
+  "input": {
+    "primitive": "SizedBox",
+    "parameters": {
+      "width": 300.0,
+      "height": 300.0
+    },
+    "incoming_constraints": {
+      "min_width": 50.0,
+      "max_width": 150.0,
+      "min_height": 50.0,
+      "max_height": 150.0
+    }
+  },
+  "expected_result": {
+    "width": 150.0,
+    "height": 150.0,
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "is_error": false
+  }
+}

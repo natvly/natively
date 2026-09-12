@@ -1,0 +1,32 @@
+{
+  "id": "sized_box_tight",
+  "category": "layout_kernel",
+  "description": "SizedBox under loose incoming constraints adopting explicit tight size.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-12T00:00:00Z",
+    "notes": "Pinned baseline recorded in docs/COMPATIBILITY_BASELINE.md"
+  },
+  "input": {
+    "primitive": "SizedBox",
+    "parameters": {
+      "width": 100.0,
+      "height": 50.0
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 200.0,
+      "min_height": 0.0,
+      "max_height": 200.0
+    }
+  },
+  "expected_result": {
+    "width": 100.0,
+    "height": 50.0,
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "is_error": false
+  }
+}

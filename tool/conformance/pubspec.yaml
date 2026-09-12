@@ -11,8 +11,10 @@ resolution: workspace
 dependencies:
   meta: ^1.19.0
   natively_foundation:
+  natively_framework:
   natively_geometry:
   natively_layout:
+  natively_widgets:
 
 dev_dependencies:
   test:

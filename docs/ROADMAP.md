@@ -32,7 +32,7 @@ Exit criteria:
 
 ## Phase 1: Framework lifecycle
 
-**Status: IN PROGRESS**
+**Status: COMPLETE**
 
 Implement:
 
@@ -88,6 +88,8 @@ Exit criteria:
 - no layout, native rendering, FFI transport, or platform host implementation is introduced
 
 ## Phase 2: Layout kernel
+
+**Status: IN PROGRESS**
 
 Implement:
 

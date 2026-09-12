@@ -1,0 +1,34 @@
+{
+  "id": "align_center",
+  "category": "layout_kernel",
+  "description": "Align centering smaller child within tight parent bounds.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-12T00:00:00Z",
+    "notes": "Pinned baseline recorded in docs/COMPATIBILITY_BASELINE.md"
+  },
+  "input": {
+    "primitive": "Align",
+    "parameters": {
+      "alignment_x": 0.0,
+      "alignment_y": 0.0,
+      "child_width": 40.0,
+      "child_height": 20.0
+    },
+    "incoming_constraints": {
+      "min_width": 100.0,
+      "max_width": 100.0,
+      "min_height": 100.0,
+      "max_height": 100.0
+    }
+  },
+  "expected_result": {
+    "width": 100.0,
+    "height": 100.0,
+    "offset_x": 30.0,
+    "offset_y": 40.0,
+    "is_error": false
+  }
+}

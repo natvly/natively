@@ -1,0 +1,35 @@
+{
+  "id": "nested_acceptance_001",
+  "category": "layout_kernel",
+  "description": "Nested hierarchy: SizedBox(200x100) -> Padding(10) -> Center -> SizedBox(50x20) resulting in offset (75, 40).",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-12T00:00:00Z",
+    "notes": "Pinned baseline recorded in docs/COMPATIBILITY_BASELINE.md"
+  },
+  "input": {
+    "primitive": "NestedAcceptance",
+    "parameters": {
+      "outer_width": 200.0,
+      "outer_height": 100.0,
+      "padding": 10.0,
+      "inner_width": 50.0,
+      "inner_height": 20.0
+    },
+    "incoming_constraints": {
+      "min_width": 200.0,
+      "max_width": 200.0,
+      "min_height": 100.0,
+      "max_height": 100.0
+    }
+  },
+  "expected_result": {
+    "width": 200.0,
+    "height": 100.0,
+    "offset_x": 75.0,
+    "offset_y": 40.0,
+    "is_error": false
+  }
+}

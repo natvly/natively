@@ -1,0 +1,269 @@
+// ignore_for_file: prefer_initializing_formals
+
+// Intrinsic measurement contracts for Natively layout.
+//
+// Conforms to docs/LAYOUT.md. Establishes the architectural boundary for
+// leaf measurement without native/platform dependencies.
+
+import 'package:natively_geometry/natively_geometry.dart';
+
+import 'layout_node.dart';
+
+/// Encapsulates parameters for an intrinsic measurement query.
+class MeasurementRequest {
+  /// Creates a measurement request.
+  const MeasurementRequest({
+    required this.content,
+    this.fontFamily,
+    this.fontSize = 14.0,
+    this.fontWeight,
+    this.fontStyle,
+    this.lineHeight,
+    this.maxLines,
+    this.wrappingMode,
+    this.maxWidth = double.infinity,
+    this.maxHeight = double.infinity,
+    this.textScaleFactor = 1.0,
+    this.locale,
+    this.environmentVersion,
+    this.properties = const {},
+  });
+
+  /// The text content or payload to be measured.
+  final String content;
+
+  /// Font family name or platform font descriptor.
+  final String? fontFamily;
+
+  /// Font size in logical points.
+  final double fontSize;
+
+  /// Font weight (e.g. bold, normal).
+  final String? fontWeight;
+
+  /// Font style (e.g. italic, normal).
+  final String? fontStyle;
+
+  /// Line height multiplier.
+  final double? lineHeight;
+
+  /// Maximum number of lines permitted before truncation.
+  final int? maxLines;
+
+  /// Wrapping mode or policy that can affect measured geometry.
+  final String? wrappingMode;
+
+  /// Maximum available width for layout wrapping.
+  final double maxWidth;
+
+  /// Maximum available height.
+  final double maxHeight;
+
+  /// Accessibility text scaling factor.
+  final double textScaleFactor;
+
+  /// Locale string for font and shaping resolution.
+  final String? locale;
+
+  /// Version/identity of any platform environment inputs that affect measurement.
+  final String? environmentVersion;
+
+  /// Additional extensible measurement-affecting inputs.
+  ///
+  /// Keys and values participate in request equality and hashing. Callers must
+  /// therefore treat this map and its values as immutable while the request is
+  /// used as a cache key.
+  final Map<String, Object?> properties;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is MeasurementRequest &&
+            other.content == content &&
+            other.fontFamily == fontFamily &&
+            other.fontSize == fontSize &&
+            other.fontWeight == fontWeight &&
+            other.fontStyle == fontStyle &&
+            other.lineHeight == lineHeight &&
+            other.maxLines == maxLines &&
+            other.wrappingMode == wrappingMode &&
+            other.maxWidth == maxWidth &&
+            other.maxHeight == maxHeight &&
+            other.textScaleFactor == textScaleFactor &&
+            other.locale == locale &&
+            other.environmentVersion == environmentVersion &&
+            _mapEquals(other.properties, properties));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    content,
+    fontFamily,
+    fontSize,
+    fontWeight,
+    fontStyle,
+    lineHeight,
+    maxLines,
+    wrappingMode,
+    maxWidth,
+    maxHeight,
+    textScaleFactor,
+    locale,
+    environmentVersion,
+    _mapHashCode(properties),
+  );
+
+  @override
+  String toString() =>
+      'MeasurementRequest(content: $content, fontFamily: $fontFamily, '
+      'fontSize: $fontSize, fontWeight: $fontWeight, fontStyle: $fontStyle, '
+      'lineHeight: $lineHeight, maxLines: $maxLines, '
+      'wrappingMode: $wrappingMode, maxWidth: $maxWidth, '
+      'maxHeight: $maxHeight, textScaleFactor: $textScaleFactor, '
+      'locale: $locale, environmentVersion: $environmentVersion, '
+      'properties: $properties)';
+}
+
+bool _mapEquals(Map<String, Object?> a, Map<String, Object?> b) {
+  if (identical(a, b)) {
+    return true;
+  }
+  if (a.length != b.length) {
+    return false;
+  }
+  for (final entry in a.entries) {
+    if (!b.containsKey(entry.key) || b[entry.key] != entry.value) {
+      return false;
+    }
+  }
+  return true;
+}
+
+int _mapHashCode(Map<String, Object?> values) {
+  final keys = values.keys.toList()..sort();
+  return Object.hashAll(keys.map((key) => Object.hash(key, values[key])));
+}
+
+/// The result of an intrinsic measurement query.
+class MeasurementResult {
+  /// Creates a measurement result.
+  const MeasurementResult({required this.size, this.baseline});
+
+  /// The measured size in logical units.
+  final Size size;
+
+  /// The first text baseline offset from top, if applicable.
+  final double? baseline;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MeasurementResult &&
+          other.size == size &&
+          other.baseline == baseline);
+
+  @override
+  int get hashCode => Object.hash(size, baseline);
+
+  @override
+  String toString() => 'MeasurementResult(size: $size, baseline: $baseline)';
+}
+
+/// Abstract contract for leaf intrinsic measurement.
+///
+/// Implemented by fake test services in Phase 2, and connected to native host
+/// measurement in Phase 6.
+abstract interface class IntrinsicMeasurementService {
+  /// Measures the intrinsic dimensions for the given [request].
+  MeasurementResult measure(MeasurementRequest request);
+}
+
+/// A deterministic in-memory fake measurement service for unit and layout tests.
+class FakeIntrinsicMeasurementService implements IntrinsicMeasurementService {
+  final Map<MeasurementRequest, MeasurementResult> _seededResults = {};
+
+  MeasurementResult Function(MeasurementRequest request)? _handler;
+
+  /// Sets a handler to dynamically answer measurement queries.
+  void setHandler(
+    MeasurementResult Function(MeasurementRequest request) handler,
+  ) {
+    _handler = handler;
+  }
+
+  /// Seeds a static result for the complete measurement [request].
+  void seed(MeasurementRequest request, Size size, {double? baseline}) {
+    _seededResults[request] = MeasurementResult(size: size, baseline: baseline);
+  }
+
+  @override
+  MeasurementResult measure(MeasurementRequest request) {
+    if (_handler != null) {
+      return _handler!(request);
+    }
+    final seeded = _seededResults[request];
+    if (seeded != null) {
+      return seeded;
+    }
+    throw StateError(
+      'No fake intrinsic measurement registered for request: $request',
+    );
+  }
+}
+
+/// A leaf layout node that delegates sizing to an [IntrinsicMeasurementService].
+class IntrinsicLeafLayoutNode extends LayoutNode {
+  /// Creates an intrinsic leaf layout node with the given [content] and [measurementService].
+  IntrinsicLeafLayoutNode({
+    required String content,
+    required IntrinsicMeasurementService measurementService,
+    double fontSize = 14.0,
+  }) : _content = content,
+       _measurementService = measurementService,
+       _fontSize = fontSize;
+
+  String _content;
+  IntrinsicMeasurementService _measurementService;
+  double _fontSize;
+
+  /// The content string to measure.
+  String get content => _content;
+  set content(String value) {
+    if (_content == value) return;
+    _content = value;
+    markNeedsLayout();
+  }
+
+  /// The measurement service used by this leaf node.
+  IntrinsicMeasurementService get measurementService => _measurementService;
+  set measurementService(IntrinsicMeasurementService value) {
+    if (_measurementService == value) return;
+    _measurementService = value;
+    markNeedsLayout();
+  }
+
+  /// Font size input.
+  double get fontSize => _fontSize;
+  set fontSize(double value) {
+    if (_fontSize == value) return;
+    _fontSize = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final request = MeasurementRequest(
+      content: _content,
+      fontSize: _fontSize,
+      maxWidth: constraints!.maxWidth,
+      maxHeight: constraints!.maxHeight,
+    );
+    final result = _measurementService.measure(request);
+    size = constraints!.constrain(result.size);
+  }
+
+  @override
+  void visitChildren(void Function(LayoutNode child) visitor) {
+    // Leaf node: has no children.
+  }
+}

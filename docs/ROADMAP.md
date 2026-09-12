@@ -155,6 +155,54 @@ Exit criteria:
 - event descriptors are platform-neutral
 - transport is not yet required
 
+## Pre-Phase-4: Performance Architecture Gate
+
+**Status: COMPLETE**
+
+This gate hardens Natively's platform-neutral update pipeline against known performance scaling traps before native host integration.
+
+Central invariant:
+
+> The cost of an update should scale primarily with what changed, not with the total size of the application tree.
+
+Deliver:
+
+- canonical performance architecture specification (`docs/PERFORMANCE_ARCHITECTURE.md`)
+- permanent `PERF-001` through `PERF-010` risk register
+- scalable framework dirty scheduling without repeated whole-queue selection
+- scalable `LayoutOwner` dirty scheduling without repeated whole-queue selection
+- precise platform-neutral native changes (`NativeChangeSet`)
+- immutable native snapshots with persistent-map/node/collection reuse for local updates
+- incremental native materialisation capability while retaining full-materialiser compatibility
+- incremental native diff path that avoids total-tree traversal for precise local property/frame/event updates
+- non-quadratic changed-parent sibling reorder derivation
+- canonical full diff retained as correctness oracle/fallback
+- deterministic full-vs-incremental mutation equivalence tests
+- phase-specific invalidation seam and O(1)-with-respect-to-tree clean flush when the materialiser can prove no native work is pending
+- virtual layout-only native-tree flattening requirement
+- future batch-oriented typed native transport contract; production JSON render transport prohibited
+- future text measurement caching/batching requirement
+- future large-list virtualisation requirement
+- deterministic performance invariant tests with no wall-clock pass/fail thresholds
+- benchmark suite for dirty Element scheduling, dirty LayoutNode scheduling, snapshot updates, and diffing across representative large trees
+
+Exit criteria:
+
+- production Element and LayoutNode dirty scheduling have no repeated full-list shallowest-node selection
+- canonical performance architecture document and permanent risk register exist
+- precise native change tracking seam exists
+- local native property/frame/event updates can avoid total-tree native diff work when precise metadata is supplied
+- snapshot local updates do not clone the complete native node map
+- changed-parent sibling reorder derivation avoids repeated linear list removal/insertion
+- full diff remains available as correctness oracle/fallback
+- full-vs-incremental mutation equivalence is covered by deterministic tests
+- virtual/layout-only nodes remain native-view-free
+- clean invalidation-aware engine passes can skip materialisation/diff
+- future host transport is explicitly batch-oriented and production JSON is prohibited
+- text measurement caching/batching and large-list virtualisation requirements are documented
+- benchmark harness measures snapshot-update cost separately from diff cost
+- all existing Phase 0–3 behaviour continues to pass local verification
+
 ## Phase 4: iOS vertical slice
 
 Implement:

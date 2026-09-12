@@ -262,6 +262,70 @@ void main() {
       expect(layoutOrder, [first, second]);
     });
 
+    test('LayoutOwner handles large dirty sets without selection scans', () {
+      final owner = LayoutOwner();
+      const constraints = BoxConstraints.tightFor(width: 10.0, height: 10.0);
+      final nodes = <MockLayoutNode>[];
+
+      for (var i = 0; i < 2000; i++) {
+        final node = MockLayoutNode(fixedSize: const Size(10.0, 10.0));
+        node.attach(owner);
+        node.layout(constraints);
+        node.markNeedsLayout();
+        nodes.add(node);
+      }
+
+      expect(owner.pendingLayoutCount, equals(2000));
+      final laidOut = owner.flushLayout(maxIterations: 2500);
+      expect(laidOut, equals(2000));
+      expect(owner.pendingLayoutCount, equals(0));
+      expect(nodes.every((node) => !node.needsLayout), isTrue);
+    });
+
+    test('LayoutOwner re-buckets scheduled nodes across depth changes', () {
+      final owner = LayoutOwner();
+      final oldParent = MockLayoutNode();
+      final moved = MockLayoutNode(fixedSize: const Size(10.0, 10.0));
+      oldParent.child = moved;
+      oldParent.attach(owner);
+
+      const constraints = BoxConstraints.tightFor(width: 10.0, height: 10.0);
+      moved.layout(constraints);
+      moved.markNeedsLayout();
+      expect(owner.pendingLayoutCount, equals(1));
+
+      // Detaching from the old parent moves the scheduled node from depth 1 to
+      // depth 0. Attaching it beneath a deeper attached parent then changes its
+      // live depth again before flush. The queue must not process it using the
+      // stale depth.
+      oldParent.child = null;
+
+      final newRoot = MockLayoutNode();
+      final middle = MockLayoutNode();
+      final newParent = MockLayoutNode(fixedSize: const Size(10.0, 10.0));
+      newRoot.child = middle;
+      middle.child = newParent;
+      newRoot.attach(owner);
+      newParent.child = moved;
+
+      newParent.layout(constraints);
+      final order = <MockLayoutNode>[];
+      newParent.onPerformLayout = (node) {
+        order.add(node);
+        node.size = const Size(10.0, 10.0);
+      };
+      moved.onPerformLayout = (node) {
+        order.add(node);
+        node.size = const Size(10.0, 10.0);
+      };
+      newParent.markNeedsLayout();
+
+      expect(newParent.depth, equals(2));
+      expect(moved.depth, equals(3));
+      owner.flushLayout();
+      expect(order, [newParent, moved]);
+    });
+
     test('LayoutOwner flushes nodes in depth order (shallowest first)', () {
       final owner = LayoutOwner();
       final grandParent = MockLayoutNode();

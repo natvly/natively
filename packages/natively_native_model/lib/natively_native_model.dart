@@ -8,6 +8,7 @@ library;
 export 'package:natively_geometry/natively_geometry.dart'
     show Offset, Rect, Size;
 
+export 'src/change_set.dart' show NativeChangeSet, NativeChangeSetBuilder;
 export 'src/event.dart' show NativeEventDescriptor;
 export 'src/id.dart' show NativeNodeId, NativeNodeIdAllocator;
 export 'src/mutation.dart'

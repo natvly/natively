@@ -1,23 +1,27 @@
 // LayoutOwner implementation for Natively layout.
 //
-// In-memory deterministic coordinator for dirty layout nodes.
-// Conforms to docs/LAYOUT.md and docs/MODULE_BOUNDARIES.md.
+// Deterministic coordinator for dirty layout nodes.
+// Conforms to docs/LAYOUT.md, docs/PERFORMANCE_ARCHITECTURE.md,
+// and docs/MODULE_BOUNDARIES.md.
+
+import 'dart:collection';
 
 import 'layout_node.dart';
 
-/// Coordinates in-memory layout execution and dirty node flushing.
+/// Coordinates layout execution and dirty-node flushing.
 ///
-/// This is a deterministic in-memory scheduler/owner used for layout testing
-/// and tree management in Phase 2. Production engine integration belongs to Phase 3.
+/// Dirty relayout boundaries are stored in depth buckets rather than repeatedly
+/// scanning a list for the shallowest node.
 class LayoutOwner {
-  final List<LayoutNode> _nodesNeedingLayout = [];
+  final SplayTreeMap<int, SplayTreeMap<int, LayoutNode>> _depthBuckets =
+      SplayTreeMap<int, SplayTreeMap<int, LayoutNode>>();
+  final Map<LayoutNode, _ScheduledLayoutNode> _scheduled = {};
+  var _nextSequence = 0;
 
   LayoutNode? _rootNode;
 
-  /// The root node of the layout tree managed by this owner.
   LayoutNode? get rootNode => _rootNode;
 
-  /// Sets the root node of the layout tree.
   set rootNode(LayoutNode? value) {
     if (_rootNode == value) return;
     if (_rootNode != null) {
@@ -29,29 +33,45 @@ class LayoutOwner {
     }
   }
 
-  /// Whether any nodes are currently queued for layout.
-  bool get hasPendingLayout => _nodesNeedingLayout.isNotEmpty;
+  bool get hasPendingLayout => _scheduled.isNotEmpty;
+  int get pendingLayoutCount => _scheduled.length;
 
-  /// The count of nodes currently queued for layout.
-  int get pendingLayoutCount => _nodesNeedingLayout.length;
-
-  /// Queues a node that has been marked dirty for relayout.
   void scheduleLayoutFor(LayoutNode node) {
     assert(node.owner == this);
     assert(node.needsLayout);
-    if (!_nodesNeedingLayout.contains(node)) {
-      _nodesNeedingLayout.add(node);
-    }
+    if (_scheduled.containsKey(node)) return;
+    final record = _ScheduledLayoutNode(
+      depth: node.depth,
+      sequence: _nextSequence++,
+    );
+    _scheduled[node] = record;
+    _bucket(record.depth)[record.sequence] = node;
   }
 
-  /// Flushes all dirty layout nodes in deterministic order.
+  /// Updates the queue position of a scheduled node whose tree depth changed.
   ///
-  /// Processes nodes in order of tree depth (shallowest first). This guarantees
-  /// that an ancestor relayout boundary is laid out before its dirty descendants,
-  /// avoiding redundant descendant layouts.
-  void flushLayout({int maxIterations = 1000}) {
+  /// Called by [LayoutNode] during subtree depth propagation. The original
+  /// schedule sequence is retained to preserve same-depth FIFO semantics.
+  void rescheduleForDepthChange(LayoutNode node, {required int oldDepth}) {
+    final record = _scheduled[node];
+    if (record == null || record.depth == node.depth) return;
+    assert(record.depth == oldDepth);
+    _removeFromBucket(record.depth, record.sequence);
+    final updated = _ScheduledLayoutNode(
+      depth: node.depth,
+      sequence: record.sequence,
+    );
+    _scheduled[node] = updated;
+    _bucket(updated.depth)[updated.sequence] = node;
+  }
+
+  /// Flushes dirty layout nodes in deterministic shallowest-first order.
+  ///
+  /// Returns the number of nodes that actually executed layout.
+  int flushLayout({int maxIterations = 1000}) {
     var iterations = 0;
-    while (_nodesNeedingLayout.isNotEmpty) {
+    var laidOut = 0;
+    while (_scheduled.isNotEmpty) {
       iterations++;
       if (iterations > maxIterations) {
         throw StateError(
@@ -60,25 +80,51 @@ class LayoutOwner {
         );
       }
 
-      // Select the shallowest node without sorting the queue. When multiple
-      // nodes share a depth, keeping the earliest queued index preserves
-      // deterministic first-scheduled ordering.
-      var nextIndex = 0;
-      for (var index = 1; index < _nodesNeedingLayout.length; index++) {
-        if (_nodesNeedingLayout[index].depth <
-            _nodesNeedingLayout[nextIndex].depth) {
-          nextIndex = index;
-        }
+      final minDepth = _depthBuckets.firstKey()!;
+      final bucket = _depthBuckets[minDepth]!;
+      final sequence = bucket.firstKey()!;
+      final node = bucket.remove(sequence)!;
+      if (bucket.isEmpty) _depthBuckets.remove(minDepth);
+      final record = _scheduled.remove(node)!;
+
+      if (node.depth != record.depth &&
+          node.owner == this &&
+          node.needsLayout) {
+        final updated = _ScheduledLayoutNode(
+          depth: node.depth,
+          sequence: record.sequence,
+        );
+        _scheduled[node] = updated;
+        _bucket(updated.depth)[updated.sequence] = node;
+        continue;
       }
 
-      final node = _nodesNeedingLayout.removeAt(nextIndex);
       if (node.needsLayout && node.owner == this) {
         assert(
           node.constraints != null,
           'Dirty node queued for layout has null constraints: $node',
         );
         node.layout(node.constraints!, parentUsesSize: true);
+        laidOut++;
       }
     }
+    return laidOut;
   }
+
+  SplayTreeMap<int, LayoutNode> _bucket(int depth) =>
+      _depthBuckets.putIfAbsent(depth, () => SplayTreeMap<int, LayoutNode>());
+
+  void _removeFromBucket(int depth, int sequence) {
+    final bucket = _depthBuckets[depth];
+    if (bucket == null) return;
+    bucket.remove(sequence);
+    if (bucket.isEmpty) _depthBuckets.remove(depth);
+  }
+}
+
+class _ScheduledLayoutNode {
+  const _ScheduledLayoutNode({required this.depth, required this.sequence});
+
+  final int depth;
+  final int sequence;
 }

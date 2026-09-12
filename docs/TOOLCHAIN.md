@@ -88,3 +88,26 @@ dart --version
 ```
 
 If using an environment with Dart `>=3.12.0 <4.0.0` (such as local `3.12.2`), code will resolve and compile, but canonical CI will enforce formatting and static analysis against `3.13.2`.
+
+### Windows / PowerShell
+
+Use an installed standalone Dart `3.13.2` SDK for canonical repository
+verification. A Flutter-bundled Dart SDK is only suitable when its exact
+version is also `3.13.2`; a nearby stable version, such as `3.13.0`, is not
+the canonical toolchain.
+
+From the repository root, verify the executable selected by `PATH` before
+resolving dependencies or formatting code:
+
+```powershell
+dart --version
+# Expected: Dart SDK version: 3.13.2
+
+dart pub get
+dart run tool/verify.dart
+```
+
+If `dart --version` does not report `3.13.2`, correct `PATH` or invoke the
+intended SDK explicitly before treating local verification results as
+canonical. The minimum SDK range can be used for a smoke check, but it does
+not replace the canonical quality gate.

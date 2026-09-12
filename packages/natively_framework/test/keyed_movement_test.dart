@@ -237,6 +237,67 @@ void main() {
       );
     });
 
+    test(
+      'a keyed child with an incompatible widget type is replaced and disposed',
+      () {
+        final recorderA = LifecycleRecorder();
+        final oldChild = LifecycleLoggingWidget(
+          key: const ValueKey<String>('shared-key'),
+          recorder: recorderA,
+          value: 1,
+        );
+        final preservedChild = const TestLeafWidget(
+          key: ValueKey<String>('preserved-key'),
+          value: 2,
+        );
+
+        final hostElement =
+            TestMultiChildWidget(
+                  children: [oldChild, preservedChild],
+                ).createElement()
+                as TestMultiChildElement;
+        hostElement.mount(null, null);
+
+        final oldElement = hostElement.children[0] as StatefulElement;
+        final oldState = oldElement.state;
+        final preservedElement = hostElement.children[1];
+        recorderA.clear();
+
+        const replacement = TestLeafWidget(
+          key: ValueKey<String>('shared-key'),
+          value: 3,
+        );
+        hostElement.update(
+          const TestMultiChildWidget(
+            children: [
+              replacement,
+              TestLeafWidget(key: ValueKey<String>('preserved-key'), value: 4),
+            ],
+          ),
+        );
+
+        final replacementElement = hostElement.children[0];
+
+        expect(replacementElement, isNot(same(oldElement)));
+        expect(replacementElement, isA<TestLeafElement>());
+        expect(replacementElement.widget, isA<TestLeafWidget>());
+        expect(
+          replacementElement.widget.key,
+          equals(const ValueKey<String>('shared-key')),
+        );
+        expect((replacementElement.widget as TestLeafWidget).value, equals(3));
+
+        expect(oldState.mounted, isFalse);
+        expect(oldElement.mounted, isFalse);
+        expect(recorderA.events, equals(['deactivate', 'dispose']));
+        expect(identical(hostElement.children[1], preservedElement), isTrue);
+        expect(
+          (hostElement.children[1].widget as TestLeafWidget).value,
+          equals(4),
+        );
+      },
+    );
+
     test('duplicate sibling keys are rejected on initial mount', () {
       final recorder = LifecycleRecorder();
       final duplicateA = LifecycleLoggingWidget(

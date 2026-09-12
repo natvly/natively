@@ -324,6 +324,35 @@ The `benchmark/` harness measures:
 
 Wall-clock results are informational until run under controlled release/AOT conditions. Timing from an earlier implementation must not be reused after the implementation changes.
 
+### Deferred benchmark methodology upgrade
+
+The current benchmark harness intentionally reports simple development measurements and is sufficient for this gate's architectural validation. It is **not** the final methodology for making production-performance claims.
+
+Before Natively starts treating wall-clock numbers as stable regression evidence, the benchmark harness must be upgraded to include:
+
+1. **Warmup iterations** before recording results, so JIT compilation, first-use allocation, lazy initialization, and cache population do not dominate the measured sample.
+2. **Many measured iterations** per workload rather than a single elapsed-time sample.
+3. **Distribution reporting**, with at least the median / p50 and preferably p95 for latency-sensitive workloads.
+4. **Release/AOT execution** for performance conclusions. JIT timings remain development diagnostics only.
+5. **Stable workload setup**, keeping tree construction and other unrelated preparation outside the timed section unless that preparation is itself the behaviour under test.
+6. **Explicit environment metadata** for comparison runs where practical, including runtime mode, Dart version, operating system, and relevant hardware.
+
+The intended future reporting shape is conceptually:
+
+```text
+warmup
+   ↓
+many measured iterations
+   ↓
+median / p50
+   ↓
+p95 where useful
+   ↓
+release/AOT comparison
+```
+
+This upgrade is deliberately deferred because the current gate is establishing scalable architecture and deterministic invariants, not a statistically rigorous benchmarking laboratory. The requirement must remain documented so it is not lost before Phase 4 and later native-host performance validation.
+
 ---
 
 ## 17. Accepted Current Limitations and Deferred Work
@@ -337,6 +366,7 @@ Wall-clock results are informational until run under controlled release/AOT cond
 - list virtualisation is deferred
 - binary host encoding and native-thread application are deferred
 - allocation/GC validation needs AOT profiling after the corrected implementation is run locally
+- benchmark methodology still needs warmup, repeated iterations, median/p50, and preferably p95 reporting before timing data is used for production-performance claims
 
 ---
 

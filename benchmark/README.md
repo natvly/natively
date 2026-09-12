@@ -68,3 +68,33 @@ Scenarios:
 - subtree removal
 
 The native benchmark reports snapshot update, diff, end-to-end elapsed time, nodes inspected by the differ, and mutation count.
+
+## Planned Methodology Upgrade
+
+The current harness is intentionally lightweight and useful for development comparisons, but it is not the final methodology for production-performance claims.
+
+Before benchmark timing becomes a stable regression signal, upgrade the runner to use:
+
+1. warmup iterations;
+2. many measured iterations per workload;
+3. median / p50 reporting;
+4. p95 reporting where tail latency matters;
+5. release/AOT execution for conclusions;
+6. stable separation between workload setup and the timed operation; and
+7. environment metadata for comparable runs where practical.
+
+Target methodology:
+
+```text
+warmup
+   ↓
+many measured iterations
+   ↓
+median / p50
+   ↓
+p95 where useful
+   ↓
+release/AOT comparison
+```
+
+This is intentionally deferred from the Pre-Phase-4 gate. Deterministic operation-count and semantic invariant tests remain the canonical protection against architectural regressions until the benchmark methodology is upgraded.

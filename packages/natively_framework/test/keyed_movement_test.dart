@@ -276,12 +276,25 @@ void main() {
           ),
         );
 
-        expect(hostElement.children[0], isNot(same(oldElement)));
-        expect(hostElement.children[0].widget, same(replacement));
+        final replacementElement = hostElement.children[0];
+
+        expect(replacementElement, isNot(same(oldElement)));
+        expect(replacementElement, isA<TestLeafElement>());
+        expect(replacementElement.widget, isA<TestLeafWidget>());
+        expect(
+          replacementElement.widget.key,
+          equals(const ValueKey<String>('shared-key')),
+        );
+        expect((replacementElement.widget as TestLeafWidget).value, equals(3));
+
         expect(oldState.mounted, isFalse);
         expect(oldElement.mounted, isFalse);
         expect(recorderA.events, equals(['deactivate', 'dispose']));
         expect(identical(hostElement.children[1], preservedElement), isTrue);
+        expect(
+          (hostElement.children[1].widget as TestLeafWidget).value,
+          equals(4),
+        );
       },
     );
 

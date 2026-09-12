@@ -152,12 +152,12 @@ abstract class Element implements BuildContext {
     assert(_lifecycleState == _ElementLifecycle.inactive);
     _lifecycleState = _ElementLifecycle.active;
 
-    // A dirty element may have been removed from the scheduler while inactive.
-    // Clear the coalescing marker before scheduling so activation always queues
-    // one rebuild, while an already queued element still remains deduplicated
-    // by its scheduler.
-    _dirty = false;
-    markNeedsBuild();
+    // A dirty element may have had its queued rebuild consumed while inactive.
+    // Requeue it without changing its dirty state; the scheduler deduplicates
+    // any already-pending work.
+    if (_dirty) {
+      _scheduler?.scheduleBuildFor(this);
+    }
   }
 
   /// Transition from the inactive to the defunct lifecycle state.

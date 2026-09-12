@@ -456,8 +456,8 @@ void main() {
           nodes: currentNodes,
         );
 
-        // Run 50 sequential transitions with various mutations
-        for (var step = 0; step < 50; step++) {
+        // Run 200 sequential transitions with various mutations
+        for (var step = 0; step < 200; step++) {
           final builder = NativeChangeSetBuilder();
           final candidateId = allIds[1 + random.nextInt(allIds.length - 1)];
           final candidateNode = currentSnapshot[candidateId]!;

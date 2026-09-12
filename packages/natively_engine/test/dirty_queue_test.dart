@@ -252,8 +252,9 @@ void main() {
 
         shallowElement.onRebuild = () {
           rebuiltDepths.add(shallowElement.depth);
-          // Reparent deepElement to depth 10
+          // Simulate framework-owned reparenting to a deeper depth.
           deepElement._testDepth = 10;
+          queue.rescheduleForDepthChange(deepElement);
         };
 
         deepElement.markNeedsBuild();
@@ -261,6 +262,40 @@ void main() {
 
         queue.flush();
         expect(rebuiltDepths, equals([1, 10]));
+      },
+    );
+
+    test(
+      'queued element reparented to a shallower depth is re-bucketed immediately',
+      () {
+        final queue = ProductionDirtyQueue();
+        final order = <String>[];
+
+        final first = _FakeElement(depth: 1, widget: const _TestWidget())
+          ..assignScheduler(queue)
+          ..simulateMount()
+          ..onRebuild = () => order.add('depth-1');
+
+        final moved = _FakeElement(depth: 10, widget: const _TestWidget())
+          ..assignScheduler(queue)
+          ..simulateMount()
+          ..onRebuild = () => order.add('moved-depth-2');
+
+        final existingDepth3 =
+            _FakeElement(depth: 3, widget: const _TestWidget())
+              ..assignScheduler(queue)
+              ..simulateMount()
+              ..onRebuild = () => order.add('depth-3');
+
+        first.markNeedsBuild();
+        moved.markNeedsBuild();
+        existingDepth3.markNeedsBuild();
+
+        moved._testDepth = 2;
+        queue.rescheduleForDepthChange(moved);
+
+        queue.flush();
+        expect(order, equals(['depth-1', 'moved-depth-2', 'depth-3']));
       },
     );
   });

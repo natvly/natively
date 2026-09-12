@@ -125,7 +125,11 @@ abstract class LayoutNode {
   }
 
   void _updateDepth(int value) {
+    final oldDepth = _depth;
     _depth = value;
+    if (oldDepth != value) {
+      _owner?.rescheduleForDepthChange(this, oldDepth: oldDepth);
+    }
     visitChildren((child) => child._updateDepth(value + 1));
   }
 

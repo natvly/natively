@@ -29,16 +29,10 @@ Map<String, NativeValue> _validateProperties(
 }
 
 /// Semantic type of a platform-neutral native view or control.
-///
-/// Abstract view types (e.g., 'view', 'label', 'button') identify the desired
-/// native control category to the host without referencing UIKit or Android View
-/// classes directly.
 class NativeViewType implements Comparable<NativeViewType> {
-  /// Creates a [NativeViewType] with the given string [value].
   const NativeViewType(this.value)
     : assert(value.length > 0, 'viewType value must not be empty');
 
-  /// The string identifier for this view type.
   final String value;
 
   @override
@@ -58,17 +52,9 @@ class NativeViewType implements Comparable<NativeViewType> {
 
 /// Platform-neutral desired state for a single native node.
 ///
-/// A [NativeNode] answers:
-/// "Which real native entity should exist, and what should its observable native
-/// properties, geometry, events, and child relationships be?"
-///
-/// Invariants:
-/// - Must NOT contain UIKit pointers (`UIView*`), Android View references (`jobject`),
-///   Swift/Kotlin handles, or FFI pointers.
-/// - Must NOT contain `Element` or `LayoutNode` lifecycle implementations.
-/// - Immutable value object suitable for diffing across framework flushes.
+/// Immutable collections are retained across [copyWith] when unchanged so a
+/// property-only or frame-only update does not clone child/event collections.
 class NativeNode {
-  /// Creates an immutable [NativeNode].
   NativeNode({
     required this.id,
     required this.viewType,
@@ -80,36 +66,36 @@ class NativeNode {
   }) : properties = _validateProperties(properties),
        eventTypes = eventTypes == null
            ? const {}
-           : Set.unmodifiable(Set.from(eventTypes)),
+           : Set.unmodifiable(Set<String>.from(eventTypes)),
        children = children == null
            ? const []
-           : List.unmodifiable(List.from(children));
+           : List.unmodifiable(List<NativeNodeId>.from(children));
 
-  /// The stable logical identifier for this native node.
+  NativeNode._shared({
+    required this.id,
+    required this.viewType,
+    required this.frame,
+    required this.properties,
+    required this.eventTypes,
+    required this.children,
+    required this.parentId,
+  });
+
   final NativeNodeId id;
-
-  /// The semantic native view/control type.
   final NativeViewType viewType;
-
-  /// The resolved logical frame (position and size in parent coordinates).
   final Rect frame;
 
   /// Platform-neutral desired properties applied to this native node.
   ///
-  /// `NativeNullValue` is not valid here; omit a key to represent unset/default
-  /// desired state.
+  /// `NativeNullValue` is mutation-only. Omit a key for unset/default state.
   final Map<String, NativeValue> properties;
 
-  /// Semantic event types registered on this native node.
   final Set<String> eventTypes;
-
-  /// Ordered list of logical child [NativeNodeId]s.
   final List<NativeNodeId> children;
-
-  /// The logical parent [NativeNodeId], or `null` if this is a root node.
   final NativeNodeId? parentId;
 
-  /// Returns a copy of this [NativeNode] with the given fields replaced.
+  /// Returns a copy of this node while structurally sharing unchanged immutable
+  /// collections. Only explicitly replaced collections are copied/validated.
   NativeNode copyWith({
     NativeNodeId? id,
     NativeViewType? viewType,
@@ -120,13 +106,19 @@ class NativeNode {
     NativeNodeId? parentId,
     bool clearParent = false,
   }) {
-    return NativeNode(
+    return NativeNode._shared(
       id: id ?? this.id,
       viewType: viewType ?? this.viewType,
       frame: frame ?? this.frame,
-      properties: properties ?? this.properties,
-      eventTypes: eventTypes ?? this.eventTypes,
-      children: children ?? this.children,
+      properties: properties == null
+          ? this.properties
+          : _validateProperties(properties),
+      eventTypes: eventTypes == null
+          ? this.eventTypes
+          : Set.unmodifiable(Set<String>.from(eventTypes)),
+      children: children == null
+          ? this.children
+          : List.unmodifiable(List<NativeNodeId>.from(children)),
       parentId: clearParent ? null : (parentId ?? this.parentId),
     );
   }
@@ -141,17 +133,22 @@ class NativeNode {
         other.parentId != parentId) {
       return false;
     }
-    if (other.children.length != children.length) return false;
-    for (var i = 0; i < children.length; i++) {
-      if (children[i] != other.children[i]) return false;
+    if (!identical(other.children, children)) {
+      if (other.children.length != children.length) return false;
+      for (var i = 0; i < children.length; i++) {
+        if (children[i] != other.children[i]) return false;
+      }
     }
-    if (other.eventTypes.length != eventTypes.length ||
-        !other.eventTypes.containsAll(eventTypes)) {
+    if (!identical(other.eventTypes, eventTypes) &&
+        (other.eventTypes.length != eventTypes.length ||
+            !other.eventTypes.containsAll(eventTypes))) {
       return false;
     }
-    if (other.properties.length != properties.length) return false;
-    for (final entry in properties.entries) {
-      if (other.properties[entry.key] != entry.value) return false;
+    if (!identical(other.properties, properties)) {
+      if (other.properties.length != properties.length) return false;
+      for (final entry in properties.entries) {
+        if (other.properties[entry.key] != entry.value) return false;
+      }
     }
     return true;
   }

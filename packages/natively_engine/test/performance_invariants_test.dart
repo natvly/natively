@@ -54,6 +54,19 @@ class _TestWidget extends Widget {
   Element createElement() => throw UnimplementedError();
 }
 
+class _FullOnlyMaterializer implements NativeTreeMaterializer {
+  _FullOnlyMaterializer(this.snapshot);
+
+  final NativeTreeSnapshot snapshot;
+  int calls = 0;
+
+  @override
+  NativeTreeSnapshot materialise(Element rootElement) {
+    calls++;
+    return snapshot;
+  }
+}
+
 void main() {
   const differ = NativeDiffer();
 
@@ -240,6 +253,64 @@ void main() {
       },
     );
 
+    test(
+      'large sibling reorder is structurally correct without node recreation',
+      () {
+        const rootId = NativeNodeId(0);
+        final childIds = List.generate(
+          2000,
+          (index) => NativeNodeId(index + 1),
+        );
+        final nodes = <NativeNodeId, NativeNode>{
+          rootId: NativeNode(
+            id: rootId,
+            viewType: const NativeViewType('view'),
+            children: childIds,
+          ),
+        };
+        for (final id in childIds) {
+          nodes[id] = NativeNode(
+            id: id,
+            viewType: const NativeViewType('view'),
+            parentId: rootId,
+          );
+        }
+        final previous = NativeTreeSnapshot(rootId: rootId, nodes: nodes);
+        final root = previous[rootId]!;
+        final desiredChildren = [
+          ...root.children.take(10).toList().reversed,
+          ...root.children.skip(10),
+        ];
+        final next = previous.update(
+          upsertNodes: [root.copyWith(children: desiredChildren)],
+        );
+
+        final metrics = EngineMetrics();
+        final batch = differ.diff(
+          previous: previous,
+          next: next,
+          changeSet: NativeChangeSet(structureChangedParentIds: {rootId}),
+          metrics: metrics,
+        );
+
+        expect(
+          batch.mutations.every((mutation) => mutation is MoveChildMutation),
+          isTrue,
+        );
+        expect(metrics.nativeNodesInspectedByDiff, equals(1));
+
+        final applied = List<NativeNodeId>.from(root.children);
+        for (final mutation in batch.mutations.whereType<MoveChildMutation>()) {
+          final oldIndex = applied.indexOf(mutation.childId);
+          expect(oldIndex, greaterThanOrEqualTo(0));
+          applied.removeAt(oldIndex);
+          applied.insert(mutation.newIndex, mutation.childId);
+        }
+        expect(applied, equals(desiredChildren));
+        expect(next.nodeCount, equals(previous.nodeCount));
+      },
+    );
+
     test('committed snapshot remains immutable after failed commit', () {
       final consumer = _CountingConsumer()..shouldThrow = true;
       final engine = NativelyEngine(consumer: consumer);
@@ -272,10 +343,9 @@ void main() {
     });
 
     test(
-      'ProductionDirtyQueue flushes 5000 elements deterministically in milliseconds without O(n^2) scaling',
+      'ProductionDirtyQueue flushes 5000 elements deterministically without timing assertions',
       () {
         final queue = ProductionDirtyQueue();
-        final stopwatch = Stopwatch()..start();
 
         for (var i = 0; i < 5000; i++) {
           final depth = (i % 50) + 1;
@@ -287,14 +357,177 @@ void main() {
         }
 
         expect(queue.scheduledCount, equals(5000));
-        queue.flush(maxRebuilds: 6000);
-        stopwatch.stop();
-
+        final rebuilt = queue.flush(maxRebuilds: 6000);
+        expect(rebuilt, equals(5000));
         expect(queue.scheduledCount, equals(0));
-        // Invariant: 5000 elements must easily flush in < 500ms (O(n log D)), whereas
-        // an O(n^2) algorithm with 25 million comparisons and shifts would take many seconds.
-        expect(stopwatch.elapsedMilliseconds, lessThan(1000));
       },
     );
+
+    test('full-only Phase 3 materializer remains a correct fallback', () {
+      const rootId = NativeNodeId(0);
+      final snapshot = NativeTreeSnapshot(
+        rootId: rootId,
+        nodes: {
+          rootId: NativeNode(
+            id: rootId,
+            viewType: const NativeViewType('view'),
+          ),
+        },
+      );
+      final materializer = _FullOnlyMaterializer(snapshot);
+      final consumer = _CountingConsumer();
+      final engine = NativelyEngine(
+        materializer: materializer,
+        consumer: consumer,
+      );
+      engine.rootElement = _TestElement(widget: const _TestWidget())
+        ..simulateMount();
+
+      final batch = engine.flush();
+      expect(batch.isNotEmpty, isTrue);
+      expect(materializer.calls, equals(1));
+      expect(consumer.commitCount, equals(1));
+      expect(engine.committedSnapshot, equals(snapshot));
+    });
+
+    test(
+      'incremental materializer reports truthful materialised-node metrics',
+      () {
+        const rootId = NativeNodeId(0);
+        final snapshot = NativeTreeSnapshot(
+          rootId: rootId,
+          nodes: {
+            rootId: NativeNode(
+              id: rootId,
+              viewType: const NativeViewType('view'),
+            ),
+          },
+        );
+        final engine = NativelyEngine(consumer: _CountingConsumer());
+        engine.rootElement = _TestElement(widget: const _TestWidget())
+          ..simulateMount();
+        engine.materializer = DelegateNativeTreeMaterializer(
+          (_) => snapshot,
+          materialiseIncrementalCallback: (_, _) => NativeMaterializationResult(
+            snapshot: snapshot,
+            changeSet: NativeChangeSet(addedNodeIds: {rootId}),
+            materializedNodeCount: 1,
+          ),
+        );
+
+        final metrics = EngineMetrics();
+        final batch = engine.flush(metrics: metrics);
+        expect(batch.isNotEmpty, isTrue);
+        expect(metrics.nativeNodesMaterialised, equals(1));
+        expect(metrics.nativeNodesInspectedByDiff, equals(1));
+        expect(metrics.mutationsProduced, equals(batch.length));
+      },
+    );
+
+    test('native-clean hint cannot skip initial root materialisation', () {
+      var materialiseCalls = 0;
+      const rootId = NativeNodeId(0);
+      final snapshot = NativeTreeSnapshot(
+        rootId: rootId,
+        nodes: {
+          rootId: NativeNode(
+            id: rootId,
+            viewType: const NativeViewType('view'),
+          ),
+        },
+      );
+      final consumer = _CountingConsumer();
+      final engine = NativelyEngine(consumer: consumer);
+      engine.rootElement = _TestElement(widget: const _TestWidget())
+        ..simulateMount();
+      engine.materializer = DelegateNativeTreeMaterializer((_) {
+        materialiseCalls++;
+        return snapshot;
+      }, hasPendingNativeChanges: () => false);
+
+      final batch = engine.flush();
+      expect(materialiseCalls, equals(1));
+      expect(batch.isNotEmpty, isTrue);
+      expect(consumer.commitCount, equals(1));
+    });
+
+    test(
+      'framework work prevents a stale native-clean hint from skipping sync',
+      () {
+        var materialiseCalls = 0;
+        const rootId = NativeNodeId(0);
+        final snapshot = NativeTreeSnapshot(
+          rootId: rootId,
+          nodes: {
+            rootId: NativeNode(
+              id: rootId,
+              viewType: const NativeViewType('view'),
+            ),
+          },
+        );
+        final consumer = _CountingConsumer();
+        final engine = NativelyEngine(consumer: consumer);
+        final element = _TestElement(widget: const _TestWidget())
+          ..assignScheduler(engine.dirtyQueue)
+          ..simulateMount();
+        engine.rootElement = element;
+        engine.materializer = DelegateNativeTreeMaterializer((_) {
+          materialiseCalls++;
+          return snapshot;
+        }, hasPendingNativeChanges: () => false);
+
+        // The element is dirty, so the engine must not trust the pre-existing
+        // native-clean hint for this pass.
+        element.markNeedsBuild();
+        final batch = engine.flush();
+        expect(element.rebuildCount, equals(1));
+        expect(materialiseCalls, equals(1));
+        expect(batch.isNotEmpty, isTrue);
+      },
+    );
+
+    test('clean invalidation domains skip materialisation and diff', () {
+      final consumer = _CountingConsumer();
+      var materialiseCalls = 0;
+      var hasPendingNativeChanges = true;
+
+      const rootId = NativeNodeId(0);
+      final snapshot = NativeTreeSnapshot(
+        rootId: rootId,
+        nodes: {
+          rootId: NativeNode(
+            id: rootId,
+            viewType: const NativeViewType('view'),
+          ),
+        },
+      );
+
+      final engine = NativelyEngine(consumer: consumer);
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount();
+      engine.rootElement = element;
+      engine.materializer = DelegateNativeTreeMaterializer((_) {
+        materialiseCalls++;
+        return snapshot;
+      }, hasPendingNativeChanges: () => hasPendingNativeChanges);
+
+      final first = engine.flush();
+      expect(first.isNotEmpty, isTrue);
+      expect(materialiseCalls, equals(1));
+      expect(consumer.commitCount, equals(1));
+
+      hasPendingNativeChanges = false;
+      final metrics = EngineMetrics();
+      final second = engine.flush(metrics: metrics);
+
+      expect(second, equals(MutationBatch.empty));
+      expect(materialiseCalls, equals(1));
+      expect(consumer.commitCount, equals(1));
+      expect(metrics.elementsRebuilt, equals(0));
+      expect(metrics.layoutNodesLaidOut, equals(0));
+      expect(metrics.nativeNodesMaterialised, equals(0));
+      expect(metrics.nativeNodesInspectedByDiff, equals(0));
+      expect(metrics.mutationsProduced, equals(0));
+    });
   });
 }

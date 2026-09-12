@@ -2,302 +2,368 @@
 
 This is the authoritative performance architecture specification for Natively.
 
-It defines Natively's platform-neutral performance model, asymptotic complexity targets, invalidation semantics, structural sharing rules, and future platform contracts established during the **Pre-Phase-4 Performance Architecture Gate**.
+It defines the platform-neutral performance model, complexity targets, invalidation semantics, structural-sharing rules, and future host contracts established by the **Pre-Phase-4 Performance Architecture Gate**.
 
 ---
 
 ## 1. Performance Goal
 
-The long-term performance goal is:
-
 > Natively should deliver real native applications with framework overhead low enough to approach native performance, while preserving a Flutter-like Dart developer experience.
 
-Natively rejects both extremes:
-- We do NOT accept the overhead of cross-language JSON serialization, whole-tree diffing, or uncontrolled native view allocations.
-- We do NOT compromise semantic correctness, deterministic lifecycle ordering, or platform-neutral purity for speculative micro-optimizations.
+The architecture avoids known scaling traps without replacing correctness with speculative micro-optimisation.
 
 ---
 
 ## 2. Central Invariant: Work Proportional to Change
 
-The central performance invariant across all Natively subsystems is:
-
 > The cost of an update should scale primarily with what changed, not with the total size of the application tree.
 
 ```text
-Application size = N nodes
-Changed subset   = k nodes  (where k << N)
+Application size = N
+Changed state    = k, where k << N
 
-Target update cost: O(k) + O(ancestor path)
-Unacceptable cost:  O(N) full-tree traversal
+Preferred local-update cost:
+  changed state + changed child lists + necessary ancestor paths
+
+Fallback/debug cost:
+  full-tree work is allowed when precise change information is unavailable
 ```
 
-A 1-property update in a 10,000-node tree must never require reconstructing or scanning all 10,000 nodes.
+This is a proportional-work invariant, not a claim that every operation is mathematically `O(k)`. Persistent-map lookup, deterministic ordering, changed-parent child-list work, and ancestor traversal can add logarithmic or local structural factors.
 
 ---
 
 ## 3. Reference Architecture Study
 
-Before establishing Natively's performance gate, we studied the observable architectural principles and public documentation of three major declarative UI frameworks:
+The gate used public architecture documentation and observable design principles from established declarative UI frameworks. Natively adapts principles rather than copying implementations.
 
 ### Flutter
-- **Principles Studied**:
-  - `BuildOwner._dirtyElements` depth ordering: elements rebuild shallowest-first, allowing an ancestor rebuild to clean or unmount descendants before their turn, preventing redundant builds.
-  - Distinct pipeline phases: Rebuild (`BuildOwner`) $\to$ Layout (`PipelineOwner.flushLayout`) $\to$ Compositing $\to$ Paint.
-  - Layout boundaries: dirty layout flags terminate at relayout boundaries.
-- **Natively Adoption**:
-  - `ProductionDirtyQueue` adopts depth-bucketed ordering with same-depth FIFO and duplicate coalescing.
-  - Phase distinction: Rebuild $\to$ Layout $\to$ Native Materialisation $\to$ Native Diff $\to$ Batch Commit.
-- **Differences**:
-  - Natively delegates actual rendering, hit testing, and accessibility to host platform views rather than rendering via Skia/Impeller.
 
-### React Native Fabric (New Renderer)
-- **Principles Studied**:
-  - Immutable shadow trees with structural sharing: unchanged nodes are preserved by pointer reference; only modified nodes and the path to the root are re-allocated.
-  - View flattening: purely layout-oriented nodes (e.g. nested views contributing only Flexbox padding/margin without styling or events) are flattened out, creating zero native host views.
-  - Batched mounting transactions: mutations are transferred across the language boundary as a single atomic batch rather than individual cross-boundary calls.
-  - Prohibiting JSON: elimination of asynchronous JSON bridges in favor of direct C++ typed memory structures.
-- **Natively Adoption**:
-  - `NativeTreeSnapshot` supports structural sharing (`update(...)`) preserving unchanged `NativeNode` references.
-  - Pure layout widgets (`Padding`, `Center`, `Align`, `SizedBox`) are strictly virtual layout nodes that create zero `NativeNode` entries and zero native platform views.
-  - Transport contract mandates that `MutationBatch` is committed atomically; production JSON render transport is strictly prohibited.
+Relevant principles:
+
+- deterministic shallow-before-deep rebuild scheduling
+- persistent layout objects
+- relayout boundaries
+- separate rebuild and layout invalidation
+
+Natively adopts separate framework and layout ownership, deterministic dirty scheduling, persistent `LayoutNode` identity, and scoped relayout.
+
+### React Native Fabric
+
+Relevant principles:
+
+- immutable logical native state with structural sharing
+- flattening nodes that do not require host presence
+- batched host commits
+- typed host transport instead of a production JSON render bridge
+
+Natively adopts immutable `NativeTreeSnapshot` state, virtual layout-only nodes, canonical `MutationBatch`, and a batch-oriented future host boundary.
 
 ### Jetpack Compose
-- **Principles Studied**:
-  - Phase-specific invalidation: state reads are tracked per phase (Composition, Layout, Draw). Changing a styling property skips Composition and Layout entirely.
-  - Stability inference: skipping composables whose parameters have not changed.
-- **Natively Adoption**:
-  - Phase-specific invalidation: layout-only changes skip element rebuild; native-only property changes skip layout; unchanged trees skip diffing entirely.
+
+Relevant principles:
+
+- phase-specific invalidation
+- skipping work whose inputs did not change
+
+Natively keeps rebuild, relayout, and native synchronisation as distinct work domains and provides an explicit native invalidation seam.
 
 ---
 
-## 4. Current Performance Audit Table
+## 4. Current Performance Audit
 
-| Subsystem | Asymptotic Complexity | Tree Scope | Allocation Behaviour | Can Work Be Skipped? | Identity Preserved? | Known Scaling Trap |
-|---|---|---|---|---|---|---|
-| **ProductionDirtyQueue** | $O(n \log D)$ | Active dirty set ($n$) | Minimal bucket queue entries | Yes (unmounted/clean elements skipped in $O(1)$) | Yes | **Resolved**: Previously $O(n^2)$ due to linear search and `removeAt` shifts |
-| **Element Rebuild** | $O(k)$ | Dirty subtrees ($k$) | Allocates new widget configurations | Yes (clean children skipped) | Yes (`Element` & `State` persist) | Low (as long as dirty queue scales) |
-| **LayoutOwner** | $O(m \log D_L)$ | Dirty layout nodes ($m$) | Queue entries | Yes (relayout boundaries) | Yes (`LayoutNode` persists) | Linear scan during flush if naive list is used |
-| **NativeTreeMaterializer** | $O(k)$ incremental / $O(N)$ full | Localized or full | Produces snapshots & `NativeChangeSet` | Yes (via incremental seam) | Yes (preserves `NativeNodeId`) | **Mitigated**: Incremental seam avoids full tree re-traversal |
-| **NativeTreeSnapshot** | $O(1)$ reuse / $O(k)$ update | Modified nodes ($k$) | Structural sharing of unchanged nodes | Yes | Yes | **Resolved**: `update()` avoids duplicating unchanged `NativeNode` instances |
-| **NativeDiffer** | $O(k)$ incremental / $O(N)$ full | Affected nodes ($k$) | Small stage mutation lists | Yes (skips unaffected nodes) | Yes | **Resolved**: Incremental diff inspects only changed nodes |
-| **MutationBatch** | $O(M \log M)$ | Mutated nodes ($M$) | Canonical stage arrays | Yes (empty when identical) | Yes | Low (scales strictly with mutation count $M$) |
-| **Property / Events** | $O(P)$ | Per node | Unmodifiable collections | Yes (checked for equality) | Yes | Reusing unchanged `NativeNode` preserves collections |
-| **Structural Diff** | $O(\text{affected parents})$ | Changed parents only | Localized child lists | Yes (skips unchanged parents) | Yes (moves vs delete/create) | **Resolved**: Incremental diff scopes edge checks to affected parents |
-| **Engine Flush Loop** | $O(k \log D)$ | Changed subtrees | Reuses snapshots | Yes (no-op flushes return empty batch in $O(1)$) | Yes | **Resolved**: Skips unnecessary phases |
+Complexities below describe the implementation after this gate's corrections.
+
+| Subsystem | Current production behaviour | Scope / complexity | Remaining caveat |
+|---|---|---|---|
+| `ProductionDirtyQueue` | Depth buckets keyed by stable schedule sequence | schedule/pop `O(log D + log B)`; full flush `O(n log n)` worst case | Element depth changes must notify `rescheduleForDepthChange`; active Element reparenting is not currently a framework capability |
+| Element rebuild | Only scheduled dirty Elements rebuild | proportional to dirty/reconciled subtrees | Widget allocation remains workload-dependent |
+| `LayoutOwner` | Depth buckets keyed by stable schedule sequence | schedule/pop `O(log D + log B)`; full flush `O(m log m)` worst case | Layout algorithm work inside each node is separate from queue cost |
+| `NativeTreeMaterializer` | Existing full contract plus optional incremental capability | full materialiser `O(N)`; incremental work depends on adapter and reported change set | Materialisers that do not opt in remain correct but use full fallback |
+| `NativeTreeSnapshot` | Immutable persistent AVL node map; unchanged node/collection reuse | local update `O(k log N + local validation)`; initial/full construction includes whole-tree validation | Root replacement intentionally uses full validation |
+| `NativeDiffer` | Incremental path driven by `NativeChangeSet`; full path retained as oracle | local property/frame/event updates avoid total-tree traversal; changed ancestor paths and changed child lists still cost work | Full fallback remains whole-tree by design |
+| Sibling reorder | Order-statistics sequence rather than repeated `List.remove/insert` | changed parent list `O(C)` setup plus expected `O(M log C)` moves | Emitting `M` real move mutations necessarily costs at least `O(M)` |
+| `MutationBatch` | Canonical deterministic semantic batch | stage sorting depends on mutation count, typically `O(M log M)` | Future wire encoding belongs to Phase 4 |
+| Engine no-op flush | Dirty/layout queues are empty and an invalidation-aware materialiser reports no native work | `O(1)` with respect to application tree size | Materialisers without `NativeInvalidationSource` are conservatively materialised |
+
+`D` is the number of occupied depth buckets, `B` a bucket size, `n` dirty Elements, `m` dirty LayoutNodes, `C` children of an affected parent, and `M` emitted mutations.
 
 ---
 
 ## 5. Incremental Invalidation Model
 
-Natively strictly separates invalidation domains:
+Natively separates three work domains:
 
 ```text
-needsBuild       -> Element rebuild required
-needsLayout      -> LayoutNode relayout required
-needsNativeSync  -> Native platform sync required
+Rebuild domain
+  Element is dirty
+       ↓ only when necessary
+Relayout domain
+  LayoutNode is dirty
+       ↓ only when necessary
+Native-sync domain
+  desired native state changed
 ```
 
-```mermaid
-graph TD
-    StateChange[State / Property Change] --> PhaseCheck{Affected Domain}
-    PhaseCheck -->|Native styling only| NativeSync[Mark Native Dirty: emit SetPropertyMutation]
-    PhaseCheck -->|Geometry / Constraints| Layout[LayoutOwner.flushLayout: emit SetFrameMutation]
-    PhaseCheck -->|Widget structure / state| Rebuild[ProductionDirtyQueue.flush: Rebuild Elements]
-    Rebuild --> Layout
-    Layout --> NativeSync
-```
+Required behaviour:
 
-### Invalidation Rules:
-1. **Native-only property update**: Changing a native visual property (e.g. button color) does not dirty `LayoutNode` constraints and does not trigger structural layout.
-2. **Layout-only update**: Modifying constraints or parent offsets updates layout geometry and emits `SetFrameMutation` without rebuilding widgets or recreating native controls.
-3. **No-op flush**: If no elements are dirty, no layout nodes are dirty, and no native change occurred, `NativelyEngine.flush()` returns `MutationBatch.empty` in $O(1)$.
+- a native-only property update must not imply native-node recreation
+- a frame change must preserve `NativeNodeId`
+- clean layout branches must remain clean
+- clean native branches must remain untouched when precise change information exists
+- a completely clean engine flush may skip materialisation/diff only when the materialiser can explicitly report that native state is clean
+
+The gate establishes the contracts. Concrete Phase 4 widgets will be responsible for marking the correct native invalidation when their desired host state changes.
 
 ---
 
 ## 6. Structural Sharing Strategy
 
-`NativeTreeSnapshot` is an immutable value object representing desired logical native state.
+`NativeTreeSnapshot` is immutable committed/desired logical native state.
 
-To satisfy both immutability and high performance:
-- **Instance Reuse**: When updating a snapshot via `NativeTreeSnapshot.update()`, unchanged `NativeNode` instances from the previous snapshot are retained by reference.
-- **Collection Sharing**: Unchanged `NativeNode.properties`, `eventTypes`, and `children` collections are unmodifiable and shared directly without copying.
-- **No In-Place Mutation**: Existing committed snapshots are never modified. Previous committed snapshots remain completely valid for diffing, failure recovery, and test assertions.
-- **Memory Safety**: Because all collections exposed by `NativeNode` and `NativeTreeSnapshot` are unmodifiable views, aliasing mutations are impossible.
+The production snapshot representation uses an immutable persistent AVL map keyed by `NativeNodeId`:
+
+- changing one map entry path-copies only the affected `O(log N)` AVL path
+- unchanged AVL branches are shared between snapshots
+- unchanged `NativeNode` objects are retained by identity
+- `NativeNode.copyWith()` shares unchanged immutable property, event, and child collections
+- committed snapshots are never mutated in place
+
+Local updates use targeted structural validation. A root replacement deliberately falls back to complete validation because reachability may change globally.
 
 ---
 
-## 7. Virtual Native Tree / View Flattening Requirement
+## 7. Virtual Native Tree / View Flattening
 
-Natively enforces strict separation between framework nodes and platform controls:
+The identity separation remains mandatory:
 
 ```text
 Widget != Element != LayoutNode != NativeNode != PlatformObject
 ```
 
-### Flattening Guarantees:
-- **Layout Primitives are Virtual**: Widgets such as `Padding`, `Center`, `Align`, and `SizedBox` create `LayoutElement` and `SingleChildLayoutNode`, but create **zero** `NativeNode` entries and **zero** native platform objects.
-- **No Artificial Platform Wrappers**: Nesting ten `Padding` widgets around a `Button` produces exactly one native button view in the host platform, with geometry resolved by Dart layout.
-- **No Yoga / No Platform Auto Layout**: Structural layout is resolved entirely in Dart logical units and transferred as concrete rectangles (`SetFrameMutation`).
+Layout-only concepts such as `Padding`, `Center`, `Align`, and `SizedBox` must remain capable of having no `NativeNode` and no platform object.
+
+Dart tree depth must not automatically become native view-hierarchy depth.
 
 ---
 
-## 8. Dirty Scheduler Complexity
+## 8. Dirty Scheduling Complexity
 
-`ProductionDirtyQueue` manages elements requiring rebuild.
+### Framework rebuild queue
 
-### Invariants:
-1. **Shallower First**: Elements with smaller `depth` rebuild before deeper elements.
-2. **Same-Depth FIFO**: Elements at the same depth rebuild in first-scheduled order.
-3. **Duplicate Coalescing**: Repeated calls to `scheduleBuildFor(element)` coalesce in $O(1)$.
-4. **Clean Ancestor Skipping**: Descendants cleaned by an ancestor rebuild are skipped safely in $O(1)$.
-5. **Reparenting Safety**: If an element's depth increases during an active flush, it is re-bucketed to preserve shallower-first ordering.
+`ProductionDirtyQueue` uses nested ordered depth/sequence buckets plus an `O(1)` membership map.
 
-### Complexity:
-- **Scheduling**: $O(\log D)$ insertion into `SplayTreeMap<int, ListQueue<Element>>`, where $D \le \text{tree depth} \ll n$.
-- **Flushing**: $O(n \log D)$ total across $n$ elements.
-- **Elimination of $O(n^2)$**: Completely eliminates the linear scans and array shifts present in naive queue implementations.
+It preserves:
+
+- shallower-first processing
+- first-scheduled FIFO at equal depth
+- duplicate coalescing
+- safe skipping of clean/unmounted Elements
+- deterministic scheduling during an active flush
+- explicit re-bucketing for either depth increase or depth decrease
+
+Current framework semantics do not support active Element reparenting. If that capability is introduced, the framework-owned depth-change path must call `rescheduleForDepthChange` when a queued Element's depth changes.
+
+### Layout queue
+
+`LayoutOwner` uses the same depth/sequence principle rather than repeatedly scanning a list for minimum depth. `LayoutNode._updateDepth()` notifies the owner so scheduled nodes are re-bucketed during layout-tree reparenting.
+
+Neither production queue uses repeated whole-list shallowest-node selection.
 
 ---
 
 ## 9. Native Diff Strategy
 
-`NativeDiffer` derives the canonical `MutationBatch` transforming `previous` into `next`.
+`NativeDiffer` has two execution paths.
 
-### Two Diff Execution Paths:
-1. **Incremental Diff Path ($O(k)$)**:
-   - Activated when a `NativeChangeSet` is provided.
-   - Inspects ONLY added nodes, removed nodes, frame-changed nodes, property-changed nodes, event-changed nodes, and structure-changed parents.
-   - Ignores all unaffected subtrees.
-2. **Canonical Full Diff Path ($O(N)$)**:
-   - Activated on initial mount, when `NativeChangeSet.full` is specified, or as a fallback.
-   - Compares the entire previous and next snapshots.
+### Incremental path
 
-Both paths emit mutations strictly adhering to the 9 canonical stages in `docs/MUTATION_ORDERING.md`.
+A precise `NativeChangeSet` can identify:
+
+- added nodes
+- removed nodes
+- frame changes
+- property changes
+- event changes
+- structurally changed parents
+
+The incremental path does not compare `previous == next` and does not compute depth for the complete tree. Creation/deletion depth is resolved only along changed nodes' ancestor paths and cached within the diff pass.
+
+For changed child structure, work necessarily includes the affected parent's child list. Reorder derivation uses an order-statistics sequence instead of repeated linear `List.remove`/`insert` operations.
+
+### Full path
+
+The full diff remains available for initial/fallback/debug/reference use and intentionally scans full logical state.
 
 ---
 
 ## 10. Full-Diff Correctness Oracle
 
-The full-tree diff is never discarded. It serves as:
-1. The **correctness oracle** against which incremental diffing is continuously validated.
-2. The **test reference**: automated test suites verify that `incremental diff result == full diff result` across all permutations.
-3. The **reliable fallback** whenever precise change information is unavailable or when full reassembly occurs (e.g. hot reload).
+The full diff is retained permanently as:
+
+- a correctness oracle
+- a test reference
+- a fallback when precise change information is unavailable
+
+For equivalent valid transitions:
+
+```text
+incremental canonical MutationBatch
+==
+full canonical MutationBatch
+```
+
+Deterministic equivalence tests cover properties, frames, events, insertion, removal, reorder, reparenting, and fixed-seed generated transitions.
 
 ---
 
 ## 11. Materialisation Strategy
 
-`NativeTreeMaterializer` defines how framework and layout trees map to platform-neutral desired native state:
-- `materialise(Element rootElement)`: Produces a full `NativeTreeSnapshot`.
-- `materialiseIncremental({required Element rootElement, required NativeTreeSnapshot previous})`: Returns a `NativeMaterializationResult` containing both the next `NativeTreeSnapshot` and a precise `NativeChangeSet`.
+The Phase 3 compatibility contract remains:
 
-The engine remains strictly decoupled from concrete widget classes (`natively_engine` does not depend on `natively_widgets`).
+```text
+NativeTreeMaterializer.materialise(rootElement)
+```
+
+Incremental adapters may additionally implement:
+
+```text
+IncrementalNativeTreeMaterializer.materialiseIncremental(...)
+```
+
+which returns `NativeMaterializationResult` containing:
+
+- next immutable `NativeTreeSnapshot`
+- precise `NativeChangeSet`
+- optional count of nodes actually materialised/visited
+
+Materialisers may also implement `NativeInvalidationSource` to expose an `O(1)` clean-native-state check. Materialisers without these optional capabilities remain correct through full fallback behaviour.
+
+`natively_engine` remains independent of concrete widget classes.
 
 ---
 
 ## 12. Mutation Batching Requirement
 
-Mutations are never emitted or applied individually.
-- All mutations resulting from a framework flush are packaged into a single canonical `MutationBatch`.
-- `MutationBatch` represents the semantic transaction boundary.
-- If consumption fails, host state remains unchanged and the engine does not advance its committed snapshot (`hasPendingFailedCommit = true`).
+All native semantic changes produced by one flush are represented by one canonical `MutationBatch` transaction.
+
+The platform host must not receive one cross-language call per semantic mutation.
+
+Commit failure semantics remain atomic: the engine advances its committed snapshot only after successful consumption of the entire batch.
 
 ---
 
-## 13. Future FFI Transport Requirements (Phase 4)
+## 13. Future FFI Transport Contract
 
-Although Phase 4 FFI is not implemented in this gate, the architecture formally mandates:
-1. **Single Commit Crossing**: A frame's updates must cross the Dart/native boundary as **one batch commit call**, not one FFI call per semantic mutation.
-2. **No Production JSON Protocol**: Production rendering must NOT serialize mutations to JSON strings. JSON is restricted to diagnostics, test fixtures, and tooling.
-3. **Compact Binary ABI**: The production ABI must use a compact typed binary wire format (opcodes, node IDs, typed payloads).
-4. **No Platform Reconciliation**: The native host applies mutations directly to native views; it does not perform tree reconciliation or own structural layout algorithms.
+Phase 4 must preserve these requirements:
 
----
+1. one batch-oriented host commit boundary for a flush
+2. no production JSON rendering protocol
+3. compact typed encoding suitable for contiguous transfer
+4. semantic strings may be mapped to compact transport identifiers
+5. the host applies mutations; it does not perform framework reconciliation
+6. structural layout remains owned by Natively's Dart layout model
 
-## 14. Future Native Text Measurement Contract (Phase 6)
-
-Phase 6 text measurement must adhere to:
-1. **Complete Cache Key**: Intrinsic measurement cache keys must include all measurement-affecting inputs:
-   - Text content string
-   - Font family, size, weight, and style
-   - Maximum width and maximum lines
-   - Locale and text direction
-   - Environment text scale factor
-2. **Cache Hits**: Identical measurement requests must return cached metrics without crossing the Dart/native FFI boundary.
-3. **Batch Host Measurement**: Where multiple uncached measurements are required during a single layout pass, measurement requests should support batching across the native boundary.
+The exact binary ABI is Phase 4 work.
 
 ---
 
-## 15. Future List Virtualization Contract (Phase 7+)
+## 14. Future Native Text Measurement Contract
 
-Phase 7 scrolling and list infrastructure must satisfy:
-1. **No Eager Materialisation**: Large collections (e.g. 10,000 items) must NOT eagerly create 10,000 `Element`s, `LayoutNode`s, `NativeNode`s, or platform `UIView`/`View` objects.
-2. **Viewport-Driven Population**: Live native controls are bounded by the visible viewport plus an intentional pre-render buffer.
-3. **Cell Recycling**: Persistent native platform cells are recycled and rebound to logical items as the user scrolls.
+Native-dependent measurement must support:
 
----
+- complete cache keys containing every metric-affecting input
+- reuse of identical measurement results
+- invalidation when any metric-affecting input changes
+- batching of uncached native measurements where practical
 
-## 16. Benchmark Philosophy & Deterministic Invariants
+Inputs include content, font family/size/weight/style, width constraints, line limits, locale/direction, wrapping behaviour, and environment text scale/version where applicable.
 
-Performance verification is divided into two distinct tiers:
-
-### Tier A: Deterministic Invariant Tests (Canonical CI)
-- Located in `packages/natively_engine/test/performance_invariants_test.dart` and `diff_equivalence_test.dart`.
-- Run on every verification pass (`./tool/verify.sh`).
-- Use `EngineMetrics` to assert exact operation counts:
-  - 1 property changed in 1,000 nodes $\to$ exactly 1 node inspected by diff.
-  - Unchanged 1,000-node tree $\to$ exactly 0 nodes inspected, 0 mutations.
-  - Incremental diff result == full canonical diff result for all tree transitions.
-
-### Tier B: Wall-Clock Benchmarks (`benchmark/`)
-- Standalone harnesses under `benchmark/` (`run_all.dart`, `dirty_queue_benchmark.dart`, `native_diff_benchmark.dart`).
-- Informational, manual, and release/AOT profiling.
-- Free from brittle timing thresholds that cause CI flakes.
+This remains deferred to the native text measurement phase.
 
 ---
 
-## 17. Accepted Current Limitations & Deferred Work
+## 15. Future Large-Collection Virtualisation Contract
 
-1. **Concrete Native Widgets**: Real `Text` and `Button` native widgets belong to Phase 4 (iOS) and Phase 5 (Android).
-2. **Native Text Measurement**: Native host measurement caching belongs to Phase 6.
-3. **List Virtualization**: Scrolling list virtualization belongs to Phase 7+.
-4. **Binary Wire Encoding**: Binary FFI serialization belongs to Phase 4.
+A large logical collection must not require an equally large live platform tree.
+
+Future scrolling infrastructure must support:
+
+- lazy child creation
+- viewport-driven materialisation
+- bounded live native objects relative to visible/near-visible content
+- reuse/recycling where the architecture permits
+
+No scrolling/list API is specified by this gate.
+
+---
+
+## 16. Benchmark and Verification Philosophy
+
+Performance verification has two tiers.
+
+### Deterministic invariant tests
+
+Suitable for normal verification:
+
+- exact rebuild/layout/diff operation counts where instrumented
+- mutation count/type invariants
+- unchanged branch identity reuse
+- dirty-order semantics
+- incremental/full diff equivalence
+- no wall-clock pass/fail thresholds
+
+### Wall-clock benchmarks
+
+The `benchmark/` harness measures:
+
+- dirty Element scheduling at 1, 100, 1,000, and 10,000 Elements
+- dirty LayoutNode scheduling at 1, 100, 1,000, and 10,000 nodes
+- native snapshot update and diff separately for 100 to 10,000 NativeNodes
+- no-op, property, frame, 1%, 10%, reorder, insertion, and removal scenarios
+
+Wall-clock results are informational until run under controlled release/AOT conditions. Timing from an earlier implementation must not be reused after the implementation changes.
+
+---
+
+## 17. Accepted Current Limitations and Deferred Work
+
+- concrete iOS/Android host performance is not yet measurable because Phase 4 has not started
+- incremental materialisation is opt-in; full materialisers remain supported as the safe fallback
+- precise native invalidation requires concrete adapters to implement the invalidation capability correctly
+- the full-diff oracle remains intentionally whole-tree work
+- sibling reorder must still inspect the changed parent's child list and emit every semantically required move
+- text measurement caching is deferred
+- list virtualisation is deferred
+- binary host encoding and native-thread application are deferred
+- allocation/GC validation needs AOT profiling after the corrected implementation is run locally
 
 ---
 
 ## 18. Permanent Performance Risk Register
 
-This register permanently tracks known architectural performance risks. Every risk must record its description, failure mode, target, architectural protection, owning phase, current gate status, and validation criteria.
+Status meanings:
 
-### Status Definitions:
-- `OPEN`: Known issue requiring architectural or implementation work.
-- `MITIGATED`: Architecture protects against the issue; platform validation pending.
-- `DEFERRED`: Intentionally postponed to the phase that owns the capability.
-- `VALIDATED`: Measured and verified in representative conditions.
+- `OPEN`: known issue still requiring architecture/implementation work
+- `MITIGATED`: architecture/implementation now protects against the issue, but final or platform validation is still pending
+- `DEFERRED`: intentionally owned by a later phase
+- `VALIDATED`: representative measurements/tests support closure of the risk
 
-| Risk ID | Title & Description | Failure / Scaling Mode | Target Behaviour | Architectural Protection | Owning Phase | Pre-Gate Status | Post-Gate Status | Validation Required |
-|---|---|---|---|---|---|---|---|---|
-| **PERF-001** | Full-tree native materialisation and diffing | 1 property change requires reconstructing and scanning complete $N$-node tree ($O(N)$) | Work proportional primarily to affected native state ($O(k)$) | `NativeChangeSet`, incremental diff path, structural sharing, full diff oracle | Pre-Phase-4 | `OPEN` | **`VALIDATED`** | Verified via `performance_invariants_test.dart` (1 node inspected for 1 property change) and benchmarks (53x speedup on 10k nodes) |
-| **PERF-002** | Dirty queue scaling | Linear scan and array shifts trend towards $O(n^2)$ with large dirty sets | Deterministic $O(n \log D)$ scheduling with shallower-first and same-depth FIFO | `ProductionDirtyQueue` depth buckets (`SplayTreeMap<int, ListQueue<Element>>`) | Pre-Phase-4 | `OPEN` | **`VALIDATED`** | Verified via `dirty_queue_test.dart` and benchmark (10,000 elements flush in 5.7 ms) |
-| **PERF-003** | Excessive Dart/native boundary crossings | Calling FFI/JNI once per semantic mutation causes boundary overhead scaling with mutation count | Compact batch encoding with one native commit call | Canonical `MutationBatch` committed atomically as single transaction | Phase 4 | `MITIGATED` | **`MITIGATED`** | Phase 4 FFI integration tests verifying single batch commit crossing |
-| **PERF-004** | JSON/string-heavy production transport | JSON serialization/parsing in rendering pipeline causes GC and transport overhead | Compact typed binary production transport | Architecture strictly prohibits production JSON rendering transport | Phase 4 | `DEFERRED` | **`DEFERRED`** | Phase 4 binary wire format implementation and conformance tests |
-| **PERF-005** | Excessive native view hierarchy depth | Creating platform objects for layout-only widgets increases native view hierarchy depth | Pure layout nodes remain virtual with zero native platform views | Widget != Element != LayoutNode != NativeNode separation; view flattening | Phase 2–3 | `MITIGATED` | **`VALIDATED`** | Verified via `test/invariants/` and `performance_invariants_test.dart` (Padding/Center/SizedBox create zero NativeNodes) |
-| **PERF-006** | Native text measurement overhead | One FFI crossing per text node per layout pass scales poorly | Complete cache keys, reusable metrics, batch host measurements | Intrinsic measurement cache key specification in Section 14 | Phase 6 | `DEFERRED` | **`DEFERRED`** | Phase 6 text measurement cache hit and batching benchmarks |
-| **PERF-007** | Eager large-list materialisation | 10,000 list items eagerly creating 10,000 live platform views | Viewport-driven lazy materialisation with bounded live view pool and cell recycling | List virtualization architecture contract in Section 15 | Phase 7+ | `DEFERRED` | **`DEFERRED`** | Phase 7 scrolling list benchmarks with 10k+ items |
-| **PERF-008** | Excessive temporary allocation / GC pressure | Frequent cloning of snapshots, maps, and nodes creates heavy per-frame GC pressure | Structural sharing of unchanged native nodes and collections | `NativeTreeSnapshot.update()` structural sharing; unchanged `NativeNode` reuse | Pre-Phase-4 | `OPEN` | **`VALIDATED`** | Verified in `performance_invariants_test.dart` and snapshot structural sharing tests |
-| **PERF-009** | Expensive atomic native commit implementation | Host cloning entire view hierarchy to achieve atomic rollback | Host transaction semantics without duplicating platform view tree | Canonical `MutationBatch` validation before commit; atomic consumer semantics | Phase 4 | `DEFERRED` | **`DEFERRED`** | Phase 4 UIKit/Android host transaction tests |
-| **PERF-010** | Work propagating through unnecessary phases | Small change triggering rebuild $\to$ layout $\to$ materialise $\to$ diff unnecessarily | Invalidation scopes work strictly to affected phases | Explicit phase invalidation checks; no-op flush returns empty batch in $O(1)$ | Pre-Phase-4 | `OPEN` | **`VALIDATED`** | Verified via `performance_invariants_test.dart` (property-only update causes no layout; unchanged tree does zero work) |
+A risk is never removed merely because its owning feature has not started.
 
----
+| ID | Risk | Protection / current state | Owner | Status | Validation before `VALIDATED` |
+|---|---|---|---|---|---|
+| **PERF-001** | Full-tree native materialisation/diff for local updates | Optional incremental materialisation, persistent snapshots, `NativeChangeSet`, incremental differ, full oracle retained | Pre-Phase-4 | `MITIGATED` | Local verification plus AOT end-to-end snapshot+diff benchmarks showing local-update scaling |
+| **PERF-002** | Quadratic dirty scheduling | Both `ProductionDirtyQueue` and `LayoutOwner` use ordered depth/sequence buckets; depth changes are re-bucketed | Pre-Phase-4 | `MITIGATED` | Local deterministic tests and AOT scheduling benchmarks |
+| **PERF-003** | Excessive Dart/native boundary crossings | Canonical batch-oriented transport contract | Phase 4 | `MITIGATED` | Native host test proving one batch commit boundary per flush |
+| **PERF-004** | JSON/string-heavy production transport | Production JSON render transport prohibited; compact typed transport required | Phase 4 | `DEFERRED` | Phase 4 ABI/conformance benchmarks |
+| **PERF-005** | Excessive native view hierarchy depth | Layout-only nodes remain virtual; identity layers remain separate | Phase 4 validation | `MITIGATED` | Real host vertical-slice test proving layout-only wrappers create no platform views |
+| **PERF-006** | Native text measurement overhead | Cache/batching contract documented | Text measurement phase | `DEFERRED` | Cache hit/miss and batched native-measurement benchmarks |
+| **PERF-007** | Eager large-list materialisation | Virtualisation contract documented | Scrolling/list phase | `DEFERRED` | Large-list live-object/scroll benchmarks |
+| **PERF-008** | Temporary allocation / GC pressure | Persistent AVL snapshot map and `NativeNode` collection sharing avoid complete map/node cloning for local updates | Pre-Phase-4 + later profiling | `MITIGATED` | AOT allocation profiling and end-to-end local-update benchmark |
+| **PERF-009** | Expensive atomic native commit implementation | Transaction semantics defined without prescribing full native-tree cloning | Phase 4 | `DEFERRED` | Native host failure/rollback and commit-cost tests |
+| **PERF-010** | Work propagating through unnecessary phases | Separate dirty/layout/native domains; invalidation-aware materialiser can skip materialisation/diff on a completely clean pass | Pre-Phase-4 + Phase 4 adapters | `MITIGATED` | Local invariant tests plus Phase 4 adapter tests proving correct invalidation marking |
 
-## Risk Register Rule
+### Risk Register Rule
 
-Every performance architecture PR must review this register.
-
-For each affected risk it must state whether the risk remains:
-`OPEN`, `MITIGATED`, `DEFERRED`, or `VALIDATED`.
-
-A risk moves to `VALIDATED` only when appropriate benchmarks or production-representative measurements support that conclusion.
-
-Deferred risks remain documented until the phase that owns them is implemented and reviewed.
+Every performance-sensitive PR must review affected `PERF-*` entries. A risk moves to `VALIDATED` only when the required deterministic checks and representative measurements for that layer exist.

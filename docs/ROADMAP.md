@@ -157,50 +157,51 @@ Exit criteria:
 
 ## Pre-Phase-4: Performance Architecture Gate
 
-**Status: IN REVIEW (implemented, awaiting final review/merge)**
+**Status: IN REVIEW (implemented, corrected, awaiting local verification/review/merge)**
 
-The purpose of this gate is to harden Natively's platform-neutral architecture against known performance traps before introducing Phase 4 (UIKit host, Android Views, FFI transport, runtime bootstrap, or real native widgets).
+This gate hardens Natively's platform-neutral update pipeline against known performance scaling traps before native host integration.
 
-The central invariant is:
+Central invariant:
+
 > The cost of an update should scale primarily with what changed, not with the total size of the application tree.
 
 Deliver:
 
-- clean-room study of reference architectures (Flutter, React Native Fabric, Jetpack Compose)
 - canonical performance architecture specification (`docs/PERFORMANCE_ARCHITECTURE.md`)
-- permanent Performance Risk Register (PERF-001 through PERF-010)
-- scalable $O(n \log D)$ dirty element scheduling avoiding quadratic full scans (`ProductionDirtyQueue`)
-- platform-neutral precise native change representation (`NativeChangeSet`)
-- incremental native diff path with $O(k)$ complexity for localized updates (`NativeDiffer`)
-- preservation of canonical full diff as correctness oracle and fallback
-- full vs incremental diff mutation batch equivalence test suite
-- structural sharing for immutable native snapshots (`NativeTreeSnapshot.update()`)
-- incremental materialisation seam (`NativeTreeMaterializer.materialiseIncremental()`)
-- phase-specific invalidation contracts
-- virtual layout-only view flattening guarantees (Padding, Center, Align, SizedBox create zero NativeNodes)
-- future native transport performance contract (atomic batch commit, binary wire format, prohibition of production JSON)
-- future native text measurement caching/batching requirements
-- future list virtualization architecture requirements
-- deterministic performance invariant test suite (`packages/natively_engine/test/performance_invariants_test.dart`)
-- performance benchmark suite (`benchmark/`) covering dirty queue and diffing across 100 to 10,000 nodes
+- permanent `PERF-001` through `PERF-010` risk register
+- scalable framework dirty scheduling without repeated whole-queue selection
+- scalable `LayoutOwner` dirty scheduling without repeated whole-queue selection
+- precise platform-neutral native changes (`NativeChangeSet`)
+- immutable native snapshots with persistent-map/node/collection reuse for local updates
+- incremental native materialisation capability while retaining full-materialiser compatibility
+- incremental native diff path that avoids total-tree traversal for precise local property/frame/event updates
+- non-quadratic changed-parent sibling reorder derivation
+- canonical full diff retained as correctness oracle/fallback
+- deterministic full-vs-incremental mutation equivalence tests
+- phase-specific invalidation seam and O(1)-with-respect-to-tree clean flush when the materialiser can prove no native work is pending
+- virtual layout-only native-tree flattening requirement
+- future batch-oriented typed native transport contract; production JSON render transport prohibited
+- future text measurement caching/batching requirement
+- future large-list virtualisation requirement
+- deterministic performance invariant tests with no wall-clock pass/fail thresholds
+- benchmark suite for dirty Element scheduling, dirty LayoutNode scheduling, snapshot updates, and diffing across representative large trees
 
 Exit criteria:
 
-- production dirty scheduling has no known quadratic full-scan strategy
-- canonical performance architecture document exists (`docs/PERFORMANCE_ARCHITECTURE.md`)
-- incremental native change tracking seam exists (`NativeChangeSet`)
-- incremental native diff path exists avoiding total-tree native diff for precise local updates
+- production Element and LayoutNode dirty scheduling have no repeated full-list shallowest-node selection
+- canonical performance architecture document and permanent risk register exist
+- precise native change tracking seam exists
+- local native property/frame/event updates can avoid total-tree native diff work when precise metadata is supplied
+- snapshot local updates do not clone the complete native node map
+- changed-parent sibling reorder derivation avoids repeated linear list removal/insertion
 - full diff remains available as correctness oracle/fallback
-- full vs incremental mutation equivalence is tested and verified
-- native logical state can reuse unchanged state safely via structural sharing
+- full-vs-incremental mutation equivalence is covered by deterministic tests
 - virtual/layout-only nodes remain native-view-free
-- future host transport is explicitly batch-oriented
-- production JSON transport is prohibited by architecture
-- text measurement caching/batching requirement is documented
-- large-list virtualization requirement is documented
-- deterministic performance invariant tests pass
-- benchmark harness exists under `benchmark/`
-- all existing Phase 0–3 behaviour continues to pass
+- clean invalidation-aware engine passes can skip materialisation/diff
+- future host transport is explicitly batch-oriented and production JSON is prohibited
+- text measurement caching/batching and large-list virtualisation requirements are documented
+- benchmark harness measures snapshot-update cost separately from diff cost
+- all existing Phase 0–3 behaviour continues to pass local verification
 
 ## Phase 4: iOS vertical slice
 

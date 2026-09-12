@@ -32,13 +32,19 @@ class NativeDiffer {
     NativeChangeSet? changeSet,
     EngineMetrics? metrics,
   }) {
-    if (identical(previous, next) || previous == next) {
+    if (identical(previous, next)) {
+      metrics?.nativeNodesInspectedByDiff = 0;
       metrics?.mutationsProduced = 0;
       return MutationBatch.empty;
     }
 
     final MutationBatch batch;
     if (changeSet != null && !changeSet.isFullRebuild) {
+      if (changeSet.isEmpty) {
+        metrics?.nativeNodesInspectedByDiff = 0;
+        metrics?.mutationsProduced = 0;
+        return MutationBatch.empty;
+      }
       batch = _diffIncremental(
         previous: previous,
         next: next,
@@ -167,8 +173,10 @@ class NativeDiffer {
       final nextParent = nextNodes[parentId];
       if (prevParent != null) {
         inspectedNodes.add(parentId);
+        final nextChildIds =
+            nextParent?.children.toSet() ?? const <NativeNodeId>{};
         for (final childId in prevParent.children) {
-          if (nextParent == null || !nextParent.children.contains(childId)) {
+          if (!nextChildIds.contains(childId)) {
             removeChildMutations.add(
               RemoveChildMutation(parentId: parentId, childId: childId),
             );
@@ -177,11 +185,17 @@ class NativeDiffer {
       }
     }
 
-    // 4. Stage 3: DELETE_NODE (reverse topological depth)
-    final prevDepths = _computeDepths(previous);
+    // 4. Stage 3: DELETE_NODE (reverse topological depth). Compute only
+    // depths needed by changed nodes instead of traversing the full tree.
+    final prevDepths = <NativeNodeId, int>{};
     final sortedDeletedIds = deletedIds.toList()
       ..sort((a, b) {
-        final depthCompare = (prevDepths[b] ?? 0).compareTo(prevDepths[a] ?? 0);
+        final depthCompare = _depthOf(
+          previous,
+          b,
+          prevDepths,
+          inspectedNodes,
+        ).compareTo(_depthOf(previous, a, prevDepths, inspectedNodes));
         if (depthCompare != 0) return depthCompare;
         return a.compareTo(b);
       });
@@ -191,11 +205,17 @@ class NativeDiffer {
       deleteNodeMutations.add(DeleteNodeMutation(id: id));
     }
 
-    // 5. Stage 4: CREATE_NODE (topological depth)
-    final nextDepths = _computeDepths(next);
+    // 5. Stage 4: CREATE_NODE (topological depth). As above, depth work
+    // is bounded by changed nodes and their ancestor paths.
+    final nextDepths = <NativeNodeId, int>{};
     final sortedCreatedIds = createdIds.toList()
       ..sort((a, b) {
-        final depthCompare = (nextDepths[a] ?? 0).compareTo(nextDepths[b] ?? 0);
+        final depthCompare = _depthOf(
+          next,
+          a,
+          nextDepths,
+          inspectedNodes,
+        ).compareTo(_depthOf(next, b, nextDepths, inspectedNodes));
         if (depthCompare != 0) return depthCompare;
         return a.compareTo(b);
       });
@@ -297,49 +317,32 @@ class NativeDiffer {
     }
 
     // 9. Stage 8: MOVE_CHILD
-    for (final parentId in affectedParents) {
+    final sortedAffectedParents = affectedParents.toList()..sort();
+    for (final parentId in sortedAffectedParents) {
       final prevNode = prevNodes[parentId];
       final nextNode = nextNodes[parentId];
       if (prevNode != null && nextNode != null) {
         inspectedNodes.add(parentId);
-        final prevChildren = prevNode.children;
-        final nextChildren = nextNode.children;
-        final prevChildSet = prevChildren.toSet();
-        final nextChildSet = nextChildren.toSet();
-
-        final desiredRetained = nextChildren
-            .where((childId) => prevChildSet.contains(childId))
-            .toList();
-        final currentRetained = prevChildren
-            .where((childId) => nextChildSet.contains(childId))
-            .toList();
-
-        for (var i = 0; i < desiredRetained.length; i++) {
-          final desired = desiredRetained[i];
-          if (currentRetained[i] != desired) {
-            currentRetained.remove(desired);
-            currentRetained.insert(i, desired);
-            moveChildMutations.add(
-              MoveChildMutation(
-                parentId: parentId,
-                childId: desired,
-                newIndex: i,
-              ),
-            );
-          }
-        }
+        _appendMoveMutations(
+          parentId: parentId,
+          previousChildren: prevNode.children,
+          nextChildren: nextNode.children,
+          output: moveChildMutations,
+        );
       }
     }
 
     // 10. Stage 9: INSERT_CHILD
-    for (final parentId in affectedParents) {
+    for (final parentId in sortedAffectedParents) {
       final prevParent = prevNodes[parentId];
       final nextParent = nextNodes[parentId];
       if (nextParent != null) {
         inspectedNodes.add(parentId);
+        final previousChildIds =
+            prevParent?.children.toSet() ?? const <NativeNodeId>{};
         for (var index = 0; index < nextParent.children.length; index++) {
           final childId = nextParent.children[index];
-          if (prevParent == null || !prevParent.children.contains(childId)) {
+          if (!previousChildIds.contains(childId)) {
             insertChildMutations.add(
               InsertChildMutation(
                 parentId: parentId,
@@ -420,10 +423,15 @@ class NativeDiffer {
       }
     }
 
-    final prevDepths = _computeDepths(previous);
+    final prevDepths = <NativeNodeId, int>{};
     final sortedDeletedIds = deletedIds.toList()
       ..sort((a, b) {
-        final depthCompare = (prevDepths[b] ?? 0).compareTo(prevDepths[a] ?? 0);
+        final depthCompare = _depthOf(
+          previous,
+          b,
+          prevDepths,
+          null,
+        ).compareTo(_depthOf(previous, a, prevDepths, null));
         if (depthCompare != 0) return depthCompare;
         return a.compareTo(b);
       });
@@ -433,10 +441,15 @@ class NativeDiffer {
     }
 
     // 2. CREATED NODES: create, frame, properties, events
-    final nextDepths = _computeDepths(next);
+    final nextDepths = <NativeNodeId, int>{};
     final sortedCreatedIds = createdIds.toList()
       ..sort((a, b) {
-        final depthCompare = (nextDepths[a] ?? 0).compareTo(nextDepths[b] ?? 0);
+        final depthCompare = _depthOf(
+          next,
+          a,
+          nextDepths,
+          null,
+        ).compareTo(_depthOf(next, b, nextDepths, null));
         if (depthCompare != 0) return depthCompare;
         return a.compareTo(b);
       });
@@ -510,35 +523,21 @@ class NativeDiffer {
         }
       }
 
-      final prevChildren = prevNode.children;
-      final nextChildren = nextNode.children;
-      final prevChildSet = prevChildren.toSet();
-      final nextChildSet = nextChildren.toSet();
-
-      final desiredRetained = nextChildren
-          .where((childId) => prevChildSet.contains(childId))
-          .toList();
-      final currentRetained = prevChildren
-          .where((childId) => nextChildSet.contains(childId))
-          .toList();
-
-      for (var i = 0; i < desiredRetained.length; i++) {
-        final desired = desiredRetained[i];
-        if (currentRetained[i] != desired) {
-          currentRetained.remove(desired);
-          currentRetained.insert(i, desired);
-          moveChildMutations.add(
-            MoveChildMutation(parentId: id, childId: desired, newIndex: i),
-          );
-        }
-      }
+      _appendMoveMutations(
+        parentId: id,
+        previousChildren: prevNode.children,
+        nextChildren: nextNode.children,
+        output: moveChildMutations,
+      );
     }
 
     // 4. STRUCTURAL EDGE DIFF
     for (final prevParent in prevNodes.values) {
       final nextParent = nextNodes[prevParent.id];
+      final nextChildIds =
+          nextParent?.children.toSet() ?? const <NativeNodeId>{};
       for (final childId in prevParent.children) {
-        if (nextParent == null || !nextParent.children.contains(childId)) {
+        if (!nextChildIds.contains(childId)) {
           removeChildMutations.add(
             RemoveChildMutation(parentId: prevParent.id, childId: childId),
           );
@@ -548,9 +547,11 @@ class NativeDiffer {
 
     for (final nextParent in nextNodes.values) {
       final prevParent = prevNodes[nextParent.id];
+      final previousChildIds =
+          prevParent?.children.toSet() ?? const <NativeNodeId>{};
       for (var index = 0; index < nextParent.children.length; index++) {
         final childId = nextParent.children[index];
-        if (prevParent == null || !prevParent.children.contains(childId)) {
+        if (!previousChildIds.contains(childId)) {
           insertChildMutations.add(
             InsertChildMutation(
               parentId: nextParent.id,
@@ -640,21 +641,230 @@ class NativeDiffer {
     ]);
   }
 
-  Map<NativeNodeId, int> _computeDepths(NativeTreeSnapshot tree) {
-    final depths = <NativeNodeId, int>{};
-    if (tree.rootId == null) return depths;
+  int _depthOf(
+    NativeTreeSnapshot tree,
+    NativeNodeId id,
+    Map<NativeNodeId, int> cache,
+    Set<NativeNodeId>? inspectedNodes,
+  ) {
+    final cached = cache[id];
+    if (cached != null) return cached;
 
-    void traverse(NativeNodeId id, int depth) {
-      depths[id] = depth;
-      final node = tree[id];
-      if (node != null) {
-        for (final child in node.children) {
-          traverse(child, depth + 1);
-        }
+    final path = <NativeNodeId>[];
+    var current = id;
+    var baseDepth = 0;
+    while (true) {
+      final knownDepth = cache[current];
+      if (knownDepth != null) {
+        baseDepth = knownDepth;
+        break;
       }
+      inspectedNodes?.add(current);
+      path.add(current);
+      final node = tree[current];
+      if (node == null) {
+        throw StateError(
+          'Cannot compute native depth for missing node $current.',
+        );
+      }
+      final parentId = node.parentId;
+      if (parentId == null) {
+        baseDepth = -1;
+        break;
+      }
+      current = parentId;
     }
 
-    traverse(tree.rootId!, 0);
-    return depths;
+    for (var index = path.length - 1; index >= 0; index--) {
+      baseDepth++;
+      cache[path[index]] = baseDepth;
+    }
+    return cache[id]!;
   }
+
+  void _appendMoveMutations({
+    required NativeNodeId parentId,
+    required List<NativeNodeId> previousChildren,
+    required List<NativeNodeId> nextChildren,
+    required List<MoveChildMutation> output,
+  }) {
+    final previousIds = previousChildren.toSet();
+    final nextIds = nextChildren.toSet();
+    final desiredRetained = <NativeNodeId>[
+      for (final id in nextChildren)
+        if (previousIds.contains(id)) id,
+    ];
+    final currentRetained = <NativeNodeId>[
+      for (final id in previousChildren)
+        if (nextIds.contains(id)) id,
+    ];
+
+    if (desiredRetained.length < 2) return;
+    final order = _MutableOrderSequence(currentRetained);
+    for (var index = 0; index < desiredRetained.length; index++) {
+      final desired = desiredRetained[index];
+      if (order.at(index) == desired) continue;
+      order.move(desired, index);
+      output.add(
+        MoveChildMutation(
+          parentId: parentId,
+          childId: desired,
+          newIndex: index,
+        ),
+      );
+    }
+  }
+}
+
+/// Mutable implicit treap used only while deriving canonical child moves.
+///
+/// It exactly mirrors the previous list remove/insert algorithm while reducing
+/// each lookup/move from O(C) to expected O(log C), avoiding O(C^2) sibling
+/// reorder diffing for large child lists.
+class _MutableOrderSequence {
+  _MutableOrderSequence(List<NativeNodeId> ids) {
+    for (var index = 0; index < ids.length; index++) {
+      final node = _OrderNode(
+        ids[index],
+        priority: _priority(ids[index], index),
+        serial: index,
+      );
+      _nodes[ids[index]] = node;
+      _root = _merge(_root, node);
+    }
+  }
+
+  _OrderNode? _root;
+  final Map<NativeNodeId, _OrderNode> _nodes = {};
+
+  NativeNodeId at(int index) {
+    if (index < 0 || index >= (_root?.size ?? 0)) {
+      throw RangeError.index(index, this, 'index');
+    }
+    var node = _root!;
+    var remaining = index;
+    while (true) {
+      final leftSize = node.left?.size ?? 0;
+      if (remaining < leftSize) {
+        node = node.left!;
+      } else if (remaining == leftSize) {
+        return node.id;
+      } else {
+        remaining -= leftSize + 1;
+        node = node.right!;
+      }
+    }
+  }
+
+  void move(NativeNodeId id, int newIndex) {
+    final node = _nodes[id];
+    if (node == null) {
+      throw StateError('Cannot move unknown retained child $id.');
+    }
+    final oldIndex = _indexOf(node);
+    if (oldIndex == newIndex) return;
+
+    final firstSplit = _split(_root, oldIndex);
+    final secondSplit = _split(firstSplit.right, 1);
+    final detached = secondSplit.left;
+    if (detached == null || detached.id != id) {
+      throw StateError('Order sequence lost child $id during move.');
+    }
+    _root = _merge(firstSplit.left, secondSplit.right);
+
+    final targetSplit = _split(_root, newIndex);
+    _root = _merge(_merge(targetSplit.left, detached), targetSplit.right);
+  }
+
+  int _indexOf(_OrderNode node) {
+    var index = node.left?.size ?? 0;
+    var current = node;
+    while (current.parent != null) {
+      final parent = current.parent!;
+      if (identical(parent.right, current)) {
+        index += 1 + (parent.left?.size ?? 0);
+      }
+      current = parent;
+    }
+    return index;
+  }
+
+  static int _priority(NativeNodeId id, int serial) {
+    var value = (id.value ^ (serial * 0x9e3779b9)) & 0x7fffffff;
+    value = ((value ^ (value >> 16)) * 0x45d9f3b) & 0x7fffffff;
+    value = ((value ^ (value >> 16)) * 0x45d9f3b) & 0x7fffffff;
+    return (value ^ (value >> 16)) & 0x7fffffff;
+  }
+}
+
+class _OrderNode {
+  _OrderNode(this.id, {required this.priority, required this.serial});
+
+  final NativeNodeId id;
+  final int priority;
+  final int serial;
+  _OrderNode? left;
+  _OrderNode? right;
+  _OrderNode? parent;
+  int size = 1;
+}
+
+class _OrderSplit {
+  const _OrderSplit(this.left, this.right);
+  final _OrderNode? left;
+  final _OrderNode? right;
+}
+
+bool _higherPriority(_OrderNode a, _OrderNode b) {
+  if (a.priority != b.priority) return a.priority > b.priority;
+  return a.serial < b.serial;
+}
+
+void _recalculate(_OrderNode node) {
+  node.size = 1 + (node.left?.size ?? 0) + (node.right?.size ?? 0);
+  node.left?.parent = node;
+  node.right?.parent = node;
+}
+
+_OrderNode? _merge(_OrderNode? left, _OrderNode? right) {
+  if (left == null) {
+    right?.parent = null;
+    return right;
+  }
+  if (right == null) {
+    left.parent = null;
+    return left;
+  }
+
+  if (_higherPriority(left, right)) {
+    left.right = _merge(left.right, right);
+    _recalculate(left);
+    left.parent = null;
+    return left;
+  }
+
+  right.left = _merge(left, right.left);
+  _recalculate(right);
+  right.parent = null;
+  return right;
+}
+
+_OrderSplit _split(_OrderNode? root, int leftCount) {
+  if (root == null) return const _OrderSplit(null, null);
+  final leftSize = root.left?.size ?? 0;
+  if (leftCount <= leftSize) {
+    final split = _split(root.left, leftCount);
+    root.left = split.right;
+    _recalculate(root);
+    root.parent = null;
+    split.left?.parent = null;
+    return _OrderSplit(split.left, root);
+  }
+
+  final split = _split(root.right, leftCount - leftSize - 1);
+  root.right = split.left;
+  _recalculate(root);
+  root.parent = null;
+  split.right?.parent = null;
+  return _OrderSplit(root, split.right);
 }

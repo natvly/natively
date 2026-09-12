@@ -89,7 +89,7 @@ _BenchmarkResult _runBenchmark({required int size, required bool warmUp}) {
   scheduleWatch.stop();
 
   final flushWatch = Stopwatch()..start();
-  queue.flush(maxRebuilds: size * 2);
+  final rebuilds = queue.flush(maxRebuilds: size * 2);
   flushWatch.stop();
 
   final scheduleUs = scheduleWatch.elapsedMicroseconds.toDouble();
@@ -99,6 +99,6 @@ _BenchmarkResult _runBenchmark({required int size, required bool warmUp}) {
     scheduleTimeUs: scheduleUs,
     flushTimeUs: flushUs,
     totalTimeUs: scheduleUs + flushUs,
-    rebuilds: size,
+    rebuilds: rebuilds,
   );
 }

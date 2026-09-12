@@ -6,34 +6,28 @@ This directory contains standalone wall-clock performance benchmarks for Nativel
 
 Following `docs/PERFORMANCE_ARCHITECTURE.md`:
 
-1. **Separation from Canonical CI**:
-   Wall-clock timing is hardware-dependent and noisy in shared execution environments.
-   Deterministic algorithmic invariants (e.g. number of nodes inspected, number of mutations emitted, deduplication) are verified in canonical automated tests under `packages/natively_engine/test/`.
-   Wall-clock benchmarks in this directory are informational and used for regression tracking and profiling.
-
-2. **Proportional-Work Invariant**:
-   The primary performance target is:
-   > The cost of an update should scale primarily with what changed, not with the total size of the application tree.
+1. **Wall-clock timing stays outside canonical CI assertions.** Shared machines are noisy. Deterministic operation-count and semantic invariants belong in package tests; these benchmarks are informational and used for profiling/regression investigation.
+2. **Measure the whole relevant path.** Native logical benchmarks report snapshot-update time separately from diff time so persistent-state construction cost cannot be hidden outside the stopwatch.
+3. **Prefer AOT for conclusions.** JIT runs are useful for development only. Release/AOT measurements are required before a risk can be called validated on timing evidence.
+4. **Primary invariant.** The cost of an update should scale primarily with what changed, not with total application-tree size.
 
 ## Running Benchmarks
 
-### Run all benchmarks:
+Run all benchmarks:
 
 ```bash
 dart run benchmark/run_all.dart
 ```
 
-### Run individual benchmarks:
+Run individual benchmarks:
 
 ```bash
-# Dirty queue scheduling benchmark (1, 100, 1000, 10000 elements)
 dart run benchmark/dirty_queue_benchmark.dart
-
-# Native diffing benchmark (100, 1000, 5000, 10000 nodes across all diff scenarios)
+dart run benchmark/layout_owner_benchmark.dart
 dart run benchmark/native_diff_benchmark.dart
 ```
 
-### For AOT / Release-equivalent measurements:
+For AOT measurements:
 
 ```bash
 dart compile exe benchmark/run_all.dart -o benchmark/run_all_exe
@@ -43,20 +37,34 @@ rm benchmark/run_all_exe
 
 ## Workloads Covered
 
-1. **Dirty Queue Scheduling**:
-   - 1 dirty element
-   - 100 dirty elements
-   - 1,000 dirty elements
-   - 10,000 dirty elements
+### Dirty element scheduling
 
-2. **Native Logical Diffing**:
-   - Tested sizes: 100, 1,000, 5,000, 10,000 nodes
-   - Scenarios:
-     - No changes (identical snapshot)
-     - 1 property changed (incremental vs full diff)
-     - 1 frame changed (incremental vs full diff)
-     - 1% nodes changed
-     - 10% nodes changed
-     - Sibling reorder
-     - Subtree insertion
-     - Subtree removal
+- 1 dirty Element
+- 100 dirty Elements
+- 1,000 dirty Elements
+- 10,000 dirty Elements
+
+### Dirty layout scheduling
+
+- 1 dirty LayoutNode
+- 100 dirty LayoutNodes
+- 1,000 dirty LayoutNodes
+- 10,000 dirty LayoutNodes
+
+### Native snapshot + diff
+
+Tree sizes: 100, 1,000, 5,000, and 10,000 NativeNodes.
+
+Scenarios:
+
+- no changes
+- one property change, incremental path
+- the same one-property transition through the full-diff oracle
+- one frame change
+- 1% property changes
+- 10% property changes
+- sibling reorder
+- subtree insertion
+- subtree removal
+
+The native benchmark reports snapshot update, diff, end-to-end elapsed time, nodes inspected by the differ, and mutation count.

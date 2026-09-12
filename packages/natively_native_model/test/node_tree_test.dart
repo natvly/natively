@@ -73,6 +73,22 @@ void main() {
       );
     });
 
+    test('copyWith structurally shares unchanged immutable collections', () {
+      final node = NativeNode(
+        id: const NativeNodeId(1),
+        viewType: const NativeViewType('view'),
+        properties: {'title': const NativeValue.string('Original')},
+        eventTypes: {'tap'},
+        children: const [NativeNodeId(2), NativeNodeId(3)],
+      );
+
+      final updated = node.copyWith(frame: const Rect.fromLTWH(1, 2, 30, 40));
+
+      expect(identical(updated.properties, node.properties), isTrue);
+      expect(identical(updated.eventTypes, node.eventTypes), isTrue);
+      expect(identical(updated.children, node.children), isTrue);
+    });
+
     test('collections are unmodifiable', () {
       final node = NativeNode(
         id: const NativeNodeId(1),
@@ -283,6 +299,43 @@ void main() {
       );
       // Previous snapshot remains completely unaffected
       expect(snapshot[child2Id]!.frame, equals(Rect.zero));
+    });
+
+    test('snapshot nodes map remains immutable after structural update', () {
+      const rootId = NativeNodeId(0);
+      final root = NativeNode(
+        id: rootId,
+        viewType: const NativeViewType('view'),
+      );
+      final snapshot = NativeTreeSnapshot(
+        rootId: rootId,
+        nodes: {rootId: root},
+      );
+      final next = snapshot.update(
+        upsertNodes: [root.copyWith(frame: const Rect.fromLTWH(0, 0, 10, 10))],
+      );
+
+      expect(() => next.nodes[rootId] = root, throwsA(isA<UnsupportedError>()));
+      expect(snapshot[rootId]!.frame, equals(Rect.zero));
+      expect(next[rootId]!.frame, equals(const Rect.fromLTWH(0, 0, 10, 10)));
+    });
+
+    test('NativeChangeSet equal sets have order-independent hash codes', () {
+      const first = NativeNodeId(1);
+      const second = NativeNodeId(2);
+      const third = NativeNodeId(3);
+
+      final a = NativeChangeSet(
+        propertyChangedNodeIds: {first, second, third},
+        structureChangedParentIds: {third, first},
+      );
+      final b = NativeChangeSet(
+        propertyChangedNodeIds: {third, second, first},
+        structureChangedParentIds: {first, third},
+      );
+
+      expect(a, equals(b));
+      expect(a.hashCode, equals(b.hashCode));
     });
 
     test('NativeChangeSet tracks precise changes and equality', () {

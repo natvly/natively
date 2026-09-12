@@ -12,6 +12,8 @@ export 'src/engine.dart' show EngineState, MutationConsumer, NativelyEngine;
 export 'src/materializer.dart'
     show
         DelegateNativeTreeMaterializer,
+        IncrementalNativeTreeMaterializer,
+        NativeInvalidationSource,
         NativeMaterializationResult,
         NativeTreeMaterializer;
 export 'src/metrics.dart' show EngineMetrics;

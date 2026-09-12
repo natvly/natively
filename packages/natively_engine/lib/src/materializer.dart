@@ -6,64 +6,85 @@
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
-/// Result of a native tree materialisation pass.
-///
-/// Bundles the platform-neutral desired [NativeTreeSnapshot] with an optional
-/// [NativeChangeSet] describing localized mutations relative to the previous frame.
+/// Result of an incremental native tree materialisation pass.
 class NativeMaterializationResult {
   const NativeMaterializationResult({
     required this.snapshot,
     this.changeSet = NativeChangeSet.full,
+    this.materializedNodeCount,
   });
 
-  /// The resulting platform-neutral native tree snapshot.
+  /// Resulting platform-neutral desired native tree.
   final NativeTreeSnapshot snapshot;
 
-  /// Precise change information describing what changed relative to previous state.
-  /// Defaults to [NativeChangeSet.full] indicating that a full-tree diff is required.
+  /// Precise changes relative to the previous committed snapshot.
   final NativeChangeSet changeSet;
+
+  /// Number of native nodes actually materialised/visited to produce [snapshot].
+  ///
+  /// Incremental materializers should provide this so optional engine metrics
+  /// represent real work rather than the total snapshot size. `null` means the
+  /// materializer did not expose a precise count.
+  final int? materializedNodeCount;
 }
 
-/// Contract for materialising declarative framework and layout state into
-/// a platform-neutral [NativeTreeSnapshot].
+/// Optional capability implemented by materializers that can answer whether
+/// native synchronization work is pending without materialising the tree.
 ///
-/// Native materialisation turns resolved framework Elements and layout geometry
-/// into desired logical native state.
-///
-/// Invariants:
-/// - Must NOT depend on concrete widget classes or UIKit/Android host types.
-/// - Must produce platform-neutral desired state, NOT mutations directly.
-abstract interface class NativeTreeMaterializer {
-  /// Materialises the complete native logical tree snapshot from the given [rootElement].
-  NativeTreeSnapshot materialise(Element rootElement);
+/// The engine uses this seam to make a completely clean flush O(1). A
+/// materializer that does not implement this interface remains correct, but the
+/// engine conservatively materialises it because it cannot prove that native
+/// state is clean.
+abstract interface class NativeInvalidationSource {
+  bool get hasPendingNativeChanges;
+}
 
-  /// Incrementally materialises the next snapshot from [rootElement] given
-  /// the [previous] snapshot.
-  ///
-  /// Implementations can override this to perform work proportional to dirty elements
-  /// and return a precise [NativeChangeSet].
+/// Contract for materialising framework/layout state into a platform-neutral
+/// [NativeTreeSnapshot].
+///
+/// This intentionally retains the Phase 3 single-method contract. Existing
+/// materializers therefore continue to work and fall back to full
+/// materialisation/diffing unless they opt into [IncrementalNativeTreeMaterializer].
+abstract interface class NativeTreeMaterializer {
+  NativeTreeSnapshot materialise(Element rootElement);
+}
+
+/// Optional materializer capability for producing precise native changes.
+///
+/// Implementations return both the next immutable snapshot and the
+/// [NativeChangeSet] describing which logical native state changed. This keeps
+/// the engine independent of concrete widgets while allowing the production
+/// path to avoid total-tree work for localized updates.
+abstract interface class IncrementalNativeTreeMaterializer
+    implements NativeTreeMaterializer {
   NativeMaterializationResult materialiseIncremental({
     required Element rootElement,
     required NativeTreeSnapshot previous,
   });
 }
 
-/// A materializer that delegates to one or more callbacks.
-///
-/// Useful for testing and custom materialisation strategies without coupling
-/// the engine to concrete widget classes.
-class DelegateNativeTreeMaterializer implements NativeTreeMaterializer {
+/// Callback-backed materializer for tests and custom adapters.
+class DelegateNativeTreeMaterializer
+    implements IncrementalNativeTreeMaterializer, NativeInvalidationSource {
   const DelegateNativeTreeMaterializer(
     this._materialise, {
-    this._materialiseIncremental,
-  });
+    this.materialiseIncrementalCallback,
+    bool Function()? hasPendingNativeChanges,
+  }) : _pendingChangesProbe = hasPendingNativeChanges;
 
   final NativeTreeSnapshot Function(Element rootElement) _materialise;
+
+  /// Optional precise incremental materialisation callback.
   final NativeMaterializationResult Function(
     Element rootElement,
     NativeTreeSnapshot previous,
   )?
-  _materialiseIncremental;
+  materialiseIncrementalCallback;
+
+  final bool Function()? _pendingChangesProbe;
+
+  @override
+  bool get hasPendingNativeChanges => _pendingChangesProbe?.call() ?? true;
 
   @override
   NativeTreeSnapshot materialise(Element rootElement) =>
@@ -74,12 +95,15 @@ class DelegateNativeTreeMaterializer implements NativeTreeMaterializer {
     required Element rootElement,
     required NativeTreeSnapshot previous,
   }) {
-    if (_materialiseIncremental != null) {
-      return _materialiseIncremental(rootElement, previous);
+    final incremental = materialiseIncrementalCallback;
+    if (incremental != null) {
+      return incremental(rootElement, previous);
     }
+    final snapshot = materialise(rootElement);
     return NativeMaterializationResult(
-      snapshot: materialise(rootElement),
+      snapshot: snapshot,
       changeSet: NativeChangeSet.full,
+      materializedNodeCount: snapshot.nodeCount,
     );
   }
 }

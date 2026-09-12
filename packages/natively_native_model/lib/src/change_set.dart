@@ -8,7 +8,7 @@ import 'id.dart';
 /// native tree snapshots.
 ///
 /// Enables incremental diffing and materialisation to perform work
-/// proportional to affected state ($O(k)$) rather than the entire tree ($O(N)$).
+/// proportional primarily to affected state rather than requiring an entire-tree scan.
 class NativeChangeSet {
   /// Creates an immutable [NativeChangeSet].
   NativeChangeSet({
@@ -134,12 +134,12 @@ class NativeChangeSet {
   @override
   int get hashCode => Object.hash(
     isFullRebuild,
-    Object.hashAll(addedNodeIds),
-    Object.hashAll(removedNodeIds),
-    Object.hashAll(frameChangedNodeIds),
-    Object.hashAll(propertyChangedNodeIds),
-    Object.hashAll(eventChangedNodeIds),
-    Object.hashAll(structureChangedParentIds),
+    Object.hashAllUnordered(addedNodeIds),
+    Object.hashAllUnordered(removedNodeIds),
+    Object.hashAllUnordered(frameChangedNodeIds),
+    Object.hashAllUnordered(propertyChangedNodeIds),
+    Object.hashAllUnordered(eventChangedNodeIds),
+    Object.hashAllUnordered(structureChangedParentIds),
   );
 
   @override

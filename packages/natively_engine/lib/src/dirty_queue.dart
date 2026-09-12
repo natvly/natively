@@ -9,49 +9,65 @@ import 'package:natively_framework/natively_framework.dart';
 
 /// Production implementation of [ElementScheduler] for the Natively engine.
 ///
-/// Manages elements needing rebuild with deterministic ordering:
-/// - Shallower dirty elements (lower [Element.depth]) are rebuilt before deeper elements.
-/// - Elements with identical depths preserve FIFO (first-scheduled) order.
-/// - Duplicate requests for the same element coalesce in $O(1)$.
-/// - Elements unmounted or inactive before their turn are skipped safely.
-/// - Elements dirtied during a flush are handled deterministically.
-/// - Uncontrolled rebuild loops are detected and rejected via [maxRebuilds].
+/// Ordering invariants:
+/// - shallower dirty elements rebuild before deeper elements
+/// - equal-depth elements preserve first-scheduled FIFO order
+/// - duplicate scheduling coalesces
+/// - unmounted/clean elements are skipped safely
+/// - work scheduled during a flush is processed deterministically
 ///
 /// Complexity:
-/// - Scheduling: $O(\log D)$ where $D$ is the number of distinct tree depths.
-/// - Flushing: $O(n \log D)$ total across $n$ dirty elements, completely avoiding
-///   the $O(n^2)$ linear scans of naive list-based queues.
+/// - duplicate check: O(1)
+/// - schedule/reschedule: O(log D + log B)
+/// - pop next: O(log D + log B)
+/// - full flush: O(n log n) worst case, avoiding repeated O(n) scans
+///
+/// `D` is the number of occupied depths and `B` is one depth bucket size.
 class ProductionDirtyQueue implements ElementScheduler {
-  final SplayTreeMap<int, ListQueue<Element>> _depthBuckets =
-      SplayTreeMap<int, ListQueue<Element>>();
-  final Set<Element> _scheduled = <Element>{};
-  var _scheduledCount = 0;
+  final SplayTreeMap<int, SplayTreeMap<int, Element>> _depthBuckets =
+      SplayTreeMap<int, SplayTreeMap<int, Element>>();
+  final Map<Element, _ScheduledElement> _scheduled = {};
+  var _nextSequence = 0;
   bool _isFlushing = false;
 
-  /// Whether the queue is currently in a flush loop.
   bool get isFlushing => _isFlushing;
-
-  /// Whether any elements are currently queued for rebuild.
-  bool get hasScheduledWork => _scheduledCount > 0;
-
-  /// Number of elements currently scheduled in the queue.
-  int get scheduledCount => _scheduledCount;
+  bool get hasScheduledWork => _scheduled.isNotEmpty;
+  int get scheduledCount => _scheduled.length;
 
   @override
   void scheduleBuildFor(Element element) {
-    if (_scheduled.add(element)) {
-      _depthBuckets
-          .putIfAbsent(element.depth, () => ListQueue<Element>())
-          .addLast(element);
-      _scheduledCount++;
-    }
+    if (_scheduled.containsKey(element)) return;
+    final record = _ScheduledElement(
+      depth: element.depth,
+      sequence: _nextSequence++,
+    );
+    _scheduled[element] = record;
+    _bucket(record.depth)[record.sequence] = element;
   }
 
-  /// Flushes scheduled dirty elements in deterministic order.
+  /// Re-buckets an already-scheduled element after framework-owned reparenting.
   ///
-  /// Rebuilds shallowest elements first, breaking ties using first-scheduled FIFO order.
-  /// Skips elements that were unmounted or cleaned by an ancestor rebuild.
-  void flush({int maxRebuilds = 1000}) {
+  /// The original schedule sequence is preserved so equal-depth FIFO remains
+  /// based on first scheduling, not on the time of reparenting. Current Natively
+  /// framework semantics do not reparent active Elements across parents, but
+  /// this hook makes the production queue correct when that capability arrives.
+  void rescheduleForDepthChange(Element element) {
+    final record = _scheduled[element];
+    if (record == null || record.depth == element.depth) return;
+    _removeFromBucket(record.depth, record.sequence);
+    final updated = _ScheduledElement(
+      depth: element.depth,
+      sequence: record.sequence,
+    );
+    _scheduled[element] = updated;
+    _bucket(updated.depth)[updated.sequence] = element;
+  }
+
+  /// Flushes all scheduled dirty elements.
+  ///
+  /// Returns the number of elements that actually rebuilt. Returning the count
+  /// lets the engine expose truthful optional metrics without timing hooks.
+  int flush({int maxRebuilds = 1000}) {
     if (_isFlushing) {
       throw StateError(
         'ProductionDirtyQueue.flush() called reentrantly while already flushing.',
@@ -61,25 +77,26 @@ class ProductionDirtyQueue implements ElementScheduler {
     var rebuilds = 0;
     _isFlushing = true;
     try {
-      while (_scheduledCount > 0) {
+      while (_scheduled.isNotEmpty) {
         final minDepth = _depthBuckets.firstKey()!;
         final bucket = _depthBuckets[minDepth]!;
-        final element = bucket.removeFirst();
-        if (bucket.isEmpty) {
-          _depthBuckets.remove(minDepth);
-        }
-        _scheduled.remove(element);
-        _scheduledCount--;
+        final sequence = bucket.firstKey()!;
+        final element = bucket.remove(sequence)!;
+        if (bucket.isEmpty) _depthBuckets.remove(minDepth);
 
-        // If the element's depth increased while queued (e.g. reparented by an
-        // ancestor rebuild), re-insert it into its updated depth bucket to preserve
-        // the shallower-first invariant.
-        if (element.depth > minDepth && element.mounted && element.dirty) {
-          _scheduled.add(element);
-          _depthBuckets
-              .putIfAbsent(element.depth, () => ListQueue<Element>())
-              .addLast(element);
-          _scheduledCount++;
+        final record = _scheduled.remove(element)!;
+
+        // Defensive self-healing for callers that changed a synthetic/test
+        // Element depth without notifying the queue. An actual framework
+        // reparent must call [rescheduleForDepthChange] at depth-change time so
+        // a decrease cannot wait behind deeper buckets.
+        if (element.depth != record.depth && element.mounted && element.dirty) {
+          final updated = _ScheduledElement(
+            depth: element.depth,
+            sequence: record.sequence,
+          );
+          _scheduled[element] = updated;
+          _bucket(updated.depth)[updated.sequence] = element;
           continue;
         }
 
@@ -94,15 +111,31 @@ class ProductionDirtyQueue implements ElementScheduler {
           element.rebuild();
         }
       }
+      return rebuilds;
     } finally {
       _isFlushing = false;
     }
   }
 
-  /// Clears all scheduled elements (used during hot restart or engine disposal).
   void clear() {
     _depthBuckets.clear();
     _scheduled.clear();
-    _scheduledCount = 0;
   }
+
+  SplayTreeMap<int, Element> _bucket(int depth) =>
+      _depthBuckets.putIfAbsent(depth, () => SplayTreeMap<int, Element>());
+
+  void _removeFromBucket(int depth, int sequence) {
+    final bucket = _depthBuckets[depth];
+    if (bucket == null) return;
+    bucket.remove(sequence);
+    if (bucket.isEmpty) _depthBuckets.remove(depth);
+  }
+}
+
+class _ScheduledElement {
+  const _ScheduledElement({required this.depth, required this.sequence});
+
+  final int depth;
+  final int sequence;
 }

@@ -82,6 +82,7 @@ class NativelyEngine {
   set rootElement(Element? value) {
     if (_rootElement == value) return;
     _rootElement = value;
+    _hasEstablishedNativeState = false;
     if (_rootElement != null) {
       _rootElement!.assignScheduler(dirtyQueue);
     }
@@ -101,6 +102,7 @@ class NativelyEngine {
   _eventCallbacks = {};
 
   bool _hasPendingFailedCommit = false;
+  bool _hasEstablishedNativeState = false;
 
   /// Whether the last commit attempt failed and needs to be retried.
   bool get hasPendingFailedCommit => _hasPendingFailedCommit;
@@ -174,11 +176,17 @@ class NativelyEngine {
 
     _state = EngineState.flushingFramework;
     try {
-      // Step 1: Process dirty framework elements
-      dirtyQueue.flush(maxRebuilds: maxRebuilds);
+      // Step 1: Process dirty framework elements.
+      final rebuilt = dirtyQueue.flush(maxRebuilds: maxRebuilds);
+      if (metrics != null) {
+        metrics.elementsRebuilt += rebuilt;
+      }
 
-      // Step 2: Flush dirty layout nodes
-      layoutOwner?.flushLayout();
+      // Step 2: Flush dirty layout nodes.
+      final laidOut = layoutOwner?.flushLayout() ?? 0;
+      if (metrics != null) {
+        metrics.layoutNodesLaidOut += laidOut;
+      }
 
       // Step 3: Materialise next desired native logical state. A mounted
       // framework root requires an explicit materializer; silently treating a
@@ -192,20 +200,52 @@ class NativelyEngine {
         );
       }
 
+      // If every invalidation domain is clean, skip materialisation and diff
+      // entirely. A failed commit must still retry from the last committed
+      // snapshot, so it intentionally bypasses this fast path.
+      if (!_hasPendingFailedCommit) {
+        if (activeRoot == null && _committedSnapshot.isEmpty) {
+          return MutationBatch.empty;
+        }
+
+        final invalidationSource =
+            activeMaterializer is NativeInvalidationSource
+            ? activeMaterializer as NativeInvalidationSource
+            : null;
+        if (_hasEstablishedNativeState &&
+            rebuilt == 0 &&
+            laidOut == 0 &&
+            activeRoot != null &&
+            invalidationSource != null &&
+            !invalidationSource.hasPendingNativeChanges) {
+          return MutationBatch.empty;
+        }
+      }
+
       final NativeMaterializationResult matResult;
       if (activeRoot == null) {
         matResult = const NativeMaterializationResult(
           snapshot: NativeTreeSnapshot.empty(),
           changeSet: NativeChangeSet.full,
+          materializedNodeCount: 0,
         );
-      } else {
-        matResult = activeMaterializer!.materialiseIncremental(
+      } else if (activeMaterializer is IncrementalNativeTreeMaterializer) {
+        matResult = activeMaterializer.materialiseIncremental(
           rootElement: activeRoot,
           previous: _committedSnapshot,
         );
+      } else {
+        final snapshot = activeMaterializer!.materialise(activeRoot);
+        matResult = NativeMaterializationResult(
+          snapshot: snapshot,
+          changeSet: NativeChangeSet.full,
+          materializedNodeCount: snapshot.nodeCount,
+        );
       }
       final nextSnapshot = matResult.snapshot;
-      metrics?.nativeNodesMaterialised = nextSnapshot.nodeCount;
+      if (metrics != null && matResult.materializedNodeCount != null) {
+        metrics.nativeNodesMaterialised += matResult.materializedNodeCount!;
+      }
 
       // Step 4: Diff against last successfully committed state
       final batch = differ.diff(
@@ -216,6 +256,11 @@ class NativelyEngine {
       );
 
       if (batch.isEmpty) {
+        // No host mutation is required, so advancing the logical committed
+        // snapshot is safe and preserves structural sharing for the next pass.
+        _committedSnapshot = nextSnapshot;
+        _hasPendingFailedCommit = false;
+        _hasEstablishedNativeState = true;
         return MutationBatch.empty;
       }
 
@@ -234,6 +279,7 @@ class NativelyEngine {
         // Step 6: Advance committed snapshot ONLY on successful atomic commit.
         _committedSnapshot = nextSnapshot;
         _hasPendingFailedCommit = false;
+        _hasEstablishedNativeState = true;
         return batch;
       } catch (commitError) {
         _hasPendingFailedCommit = true;
@@ -257,6 +303,7 @@ class NativelyEngine {
       _eventCallbacks.clear();
       _committedSnapshot = const NativeTreeSnapshot.empty();
       _hasPendingFailedCommit = false;
+      _hasEstablishedNativeState = false;
     } finally {
       _state = EngineState.idle;
     }

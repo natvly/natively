@@ -1,0 +1,381 @@
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:test/test.dart';
+
+import 'support/fake_native_host.dart';
+
+class _MockConsumer implements MutationConsumer {
+  final List<MutationBatch> committedBatches = [];
+  bool shouldThrow = false;
+
+  @override
+  void consume(MutationBatch batch) {
+    if (shouldThrow) {
+      throw StateError('Simulated transport/commit failure');
+    }
+    committedBatches.add(batch);
+  }
+}
+
+class _TestElement extends Element {
+  _TestElement({required Widget widget}) : super(widget);
+
+  int buildCount = 0;
+  void Function()? onRebuildCallback;
+
+  void simulateMount(ElementScheduler scheduler) {
+    assignScheduler(scheduler);
+    mount(null, null);
+    performRebuild();
+    buildCount = 0;
+  }
+
+  @override
+  void performRebuild() {
+    super.performRebuild();
+    buildCount++;
+    onRebuildCallback?.call();
+  }
+}
+
+class _TestWidget extends Widget {
+  const _TestWidget();
+
+  @override
+  Element createElement() => throw UnimplementedError();
+}
+
+void main() {
+  group('NativelyEngine flush lifecycle & coordination', () {
+    test(
+      'execution order: dirty elements -> layout -> materialise -> diff -> commit',
+      () {
+        final log = <String>[];
+        final fakeHost = FakeNativeHost();
+        final layoutOwner = LayoutOwner();
+
+        const rootNodeId = NativeNodeId(0);
+        var currentText = 'initial';
+
+        final materializer = DelegateNativeTreeMaterializer((element) {
+          log.add('materialise');
+          return NativeTreeSnapshot(
+            rootId: rootNodeId,
+            nodes: {
+              rootNodeId: NativeNode(
+                id: rootNodeId,
+                viewType: const NativeViewType('label'),
+                properties: {'text': NativeValue.string(currentText)},
+              ),
+            },
+          );
+        });
+
+        final engine = NativelyEngine(
+          layoutOwner: layoutOwner,
+          materializer: materializer,
+          consumer: fakeHost,
+        );
+
+        final element = _TestElement(widget: const _TestWidget())
+          ..simulateMount(engine.dirtyQueue)
+          ..onRebuildCallback = () {
+            log.add('element-rebuild');
+          };
+
+        engine.rootElement = element;
+
+        // First flush: initial tree creation
+        final batch1 = engine.flush();
+        expect(batch1.isNotEmpty, isTrue);
+        expect(fakeHost.toTreeSnapshot(), equals(engine.committedSnapshot));
+        expect(log, equals(['materialise']));
+
+        log.clear();
+
+        // Trigger dirty element: element rebuilds, then materialises, diffs, and commits
+        currentText = 'updated';
+        element.markNeedsBuild();
+
+        final batch2 = engine.flush();
+        expect(log, equals(['element-rebuild', 'materialise']));
+        expect(element.buildCount, equals(1));
+        expect(fakeHost.toTreeSnapshot(), equals(engine.committedSnapshot));
+        expect(
+          fakeHost[rootNodeId]?.properties['text'],
+          equals(const NativeValue.string('updated')),
+        );
+
+        // Verify batch2 was only a property update, NOT recreate
+        expect(batch2.length, equals(1));
+        expect(batch2[0], isA<SetPropertyMutation>());
+      },
+    );
+
+    test('no-op flush produces no mutations and does not call consumer', () {
+      final consumer = _MockConsumer();
+      const rootId = NativeNodeId(0);
+      final snapshot = NativeTreeSnapshot(
+        rootId: rootId,
+        nodes: {
+          rootId: NativeNode(
+            id: rootId,
+            viewType: const NativeViewType('view'),
+          ),
+        },
+      );
+
+      final engine = NativelyEngine(
+        materializer: DelegateNativeTreeMaterializer((_) => snapshot),
+        consumer: consumer,
+      );
+
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+
+      final batch1 = engine.flush();
+      expect(batch1.isNotEmpty, isTrue);
+      expect(consumer.committedBatches.length, equals(1));
+
+      // Second flush without state changes
+      final batch2 = engine.flush();
+      expect(batch2.isEmpty, isTrue);
+      expect(consumer.committedBatches.length, equals(1)); // Still 1
+    });
+
+    test(
+      'non-empty batch without consumer does not advance committed state',
+      () {
+        const rootId = NativeNodeId(0);
+        final snapshot = NativeTreeSnapshot(
+          rootId: rootId,
+          nodes: {
+            rootId: NativeNode(
+              id: rootId,
+              viewType: const NativeViewType('view'),
+            ),
+          },
+        );
+
+        final engine = NativelyEngine(
+          materializer: DelegateNativeTreeMaterializer((_) => snapshot),
+        );
+        final element = _TestElement(widget: const _TestWidget())
+          ..simulateMount(engine.dirtyQueue);
+        engine.rootElement = element;
+
+        expect(() => engine.flush(), throwsA(isA<StateError>()));
+        expect(
+          engine.committedSnapshot,
+          equals(const NativeTreeSnapshot.empty()),
+        );
+        expect(engine.hasPendingFailedCommit, isTrue);
+
+        final consumer = _MockConsumer();
+        engine.consumer = consumer;
+        final retry = engine.flush();
+
+        expect(retry.isNotEmpty, isTrue);
+        expect(engine.committedSnapshot, equals(snapshot));
+        expect(consumer.committedBatches, hasLength(1));
+        expect(engine.hasPendingFailedCommit, isFalse);
+      },
+    );
+
+    test(
+      'non-null root without materializer fails before destructive diffing',
+      () {
+        final consumer = _MockConsumer();
+        final engine = NativelyEngine(consumer: consumer);
+        final element = _TestElement(widget: const _TestWidget())
+          ..simulateMount(engine.dirtyQueue);
+        engine.rootElement = element;
+
+        expect(() => engine.flush(), throwsA(isA<StateError>()));
+        expect(
+          engine.committedSnapshot,
+          equals(const NativeTreeSnapshot.empty()),
+        );
+        expect(consumer.committedBatches, isEmpty);
+        expect(engine.hasPendingFailedCommit, isFalse);
+      },
+    );
+
+    test('reentrancy guards: reject nested flush during flush or commit', () {
+      late NativelyEngine engine;
+      final element = _TestElement(widget: const _TestWidget());
+
+      engine = NativelyEngine(
+        materializer: DelegateNativeTreeMaterializer((_) {
+          // Attempting nested flush during flushingFramework
+          engine.flush();
+          return const NativeTreeSnapshot.empty();
+        }),
+      );
+
+      element.simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+      element.markNeedsBuild();
+
+      expect(() => engine.flush(), throwsA(isA<StateError>()));
+    });
+
+    test('commit failure does not advance committed snapshot', () {
+      final consumer = _MockConsumer();
+      const rootId = NativeNodeId(0);
+
+      var version = 1;
+      final engine = NativelyEngine(
+        materializer: DelegateNativeTreeMaterializer((_) {
+          return NativeTreeSnapshot(
+            rootId: rootId,
+            nodes: {
+              rootId: NativeNode(
+                id: rootId,
+                viewType: const NativeViewType('view'),
+                properties: {'v': NativeValue.int(version)},
+              ),
+            },
+          );
+        }),
+        consumer: consumer,
+      );
+
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+
+      // Successful first commit
+      engine.flush();
+      expect(engine.committedSnapshot.nodeCount, equals(1));
+      expect(
+        engine.committedSnapshot[rootId]?.properties['v'],
+        equals(const NativeValue.int(1)),
+      );
+
+      // Now configure consumer to fail on second commit
+      version = 2;
+      consumer.shouldThrow = true;
+      element.markNeedsBuild();
+
+      expect(() => engine.flush(), throwsA(isA<StateError>()));
+
+      // Invariant: committedSnapshot remains at version 1!
+      expect(
+        engine.committedSnapshot[rootId]?.properties['v'],
+        equals(const NativeValue.int(1)),
+      );
+      expect(engine.hasPendingFailedCommit, isTrue);
+
+      // Fix failure and retry
+      consumer.shouldThrow = false;
+      element.markNeedsBuild();
+      engine.flush();
+
+      expect(
+        engine.committedSnapshot[rootId]?.properties['v'],
+        equals(const NativeValue.int(2)),
+      );
+      expect(engine.hasPendingFailedCommit, isFalse);
+    });
+
+    test(
+      'event dispatch schedules work without synchronous framework commit',
+      () {
+        final fakeHost = FakeNativeHost();
+        const buttonId = NativeNodeId(0);
+        const tapDescriptor = NativeEventDescriptor(
+          nodeId: buttonId,
+          eventType: 'tap',
+        );
+
+        var counter = 0;
+        final engine = NativelyEngine(
+          materializer: DelegateNativeTreeMaterializer((_) {
+            return NativeTreeSnapshot(
+              rootId: buttonId,
+              nodes: {
+                buttonId: NativeNode(
+                  id: buttonId,
+                  viewType: const NativeViewType('button'),
+                  properties: {'count': NativeValue.int(counter)},
+                  eventTypes: const {'tap'},
+                ),
+              },
+            );
+          }),
+          consumer: fakeHost,
+        );
+
+        final element = _TestElement(widget: const _TestWidget())
+          ..simulateMount(engine.dirtyQueue);
+        engine.rootElement = element;
+
+        // Initial commit
+        engine.flush();
+        expect(
+          fakeHost[buttonId]?.properties['count'],
+          equals(const NativeValue.int(0)),
+        );
+
+        // Register callback that increments state
+        engine.registerEventCallback(tapDescriptor, (_) {
+          counter++;
+          element.markNeedsBuild();
+        });
+
+        // Dispatch event
+        engine.dispatchEvent(tapDescriptor);
+
+        // Invariant: Event dispatch MUST NOT synchronously commit native changes!
+        expect(
+          fakeHost[buttonId]?.properties['count'],
+          equals(const NativeValue.int(0)),
+        );
+        expect(engine.dirtyQueue.hasScheduledWork, isTrue);
+
+        // Calling flush afterwards commits the work
+        engine.flush();
+        expect(
+          fakeHost[buttonId]?.properties['count'],
+          equals(const NativeValue.int(1)),
+        );
+      },
+    );
+
+    test('calling flush during event dispatch is rejected', () {
+      late NativelyEngine engine;
+      const desc = NativeEventDescriptor(
+        nodeId: NativeNodeId(1),
+        eventType: 'click',
+      );
+
+      engine = NativelyEngine();
+      engine.registerEventCallback(desc, (_) {
+        engine.flush();
+      });
+
+      expect(() => engine.dispatchEvent(desc), throwsA(isA<StateError>()));
+    });
+
+    test('engine reset clears trees, queues, and state cleanly', () {
+      final engine = NativelyEngine();
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+
+      element.markNeedsBuild();
+      expect(engine.dirtyQueue.hasScheduledWork, isTrue);
+
+      engine.reset();
+
+      expect(engine.dirtyQueue.hasScheduledWork, isFalse);
+      expect(engine.rootElement, isNull);
+      expect(engine.committedSnapshot.isEmpty, isTrue);
+      expect(engine.state, equals(EngineState.idle));
+    });
+  });
+}

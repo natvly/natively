@@ -1,6 +1,39 @@
 /// Natively Native Model library.
 ///
-/// Architecturally owns the future platform-neutral representations of native nodes, properties, and events.
+/// Owns platform-neutral representations of native nodes, properties, events, and mutations.
 ///
 /// See `docs/MODULE_BOUNDARIES.md`, `docs/NODE_MODEL.md`, and `ARCHITECTURE.md`.
 library;
+
+export 'package:natively_geometry/natively_geometry.dart'
+    show Offset, Rect, Size;
+
+export 'src/event.dart' show NativeEventDescriptor;
+export 'src/id.dart' show NativeNodeId, NativeNodeIdAllocator;
+export 'src/mutation.dart'
+    show
+        CreateNodeMutation,
+        DeleteNodeMutation,
+        InsertChildMutation,
+        MoveChildMutation,
+        MutationBatch,
+        NativeMutation,
+        RegisterEventMutation,
+        RemoveChildMutation,
+        SetFrameMutation,
+        SetPropertyMutation,
+        UnregisterEventMutation;
+export 'src/node.dart' show NativeNode, NativeViewType;
+export 'src/property.dart'
+    show
+        NativeBoolValue,
+        NativeColorValue,
+        NativeDoubleValue,
+        NativeIntValue,
+        NativeNullValue,
+        NativeProperty,
+        NativeRectValue,
+        NativeSizeValue,
+        NativeStringValue,
+        NativeValue;
+export 'src/tree.dart' show NativeTreeSnapshot;

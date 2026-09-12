@@ -1,0 +1,215 @@
+// Platform-neutral native property representation for Natively.
+//
+// Conforms to docs/NODE_MODEL.md, docs/FFI_ABI.md, and ARCHITECTURE.md.
+
+import 'package:natively_geometry/natively_geometry.dart';
+
+/// Sealed base class for platform-neutral typed property values.
+///
+/// Ensures strong typing across the native boundary without relying on
+/// untyped dynamic values, JSON dictionaries, or platform-specific objects.
+sealed class NativeValue {
+  const NativeValue();
+
+  /// Creates a boolean property value.
+  const factory NativeValue.bool(bool value) = NativeBoolValue;
+
+  /// Creates an integer property value.
+  const factory NativeValue.int(int value) = NativeIntValue;
+
+  /// Creates a floating-point property value.
+  const factory NativeValue.double(double value) = NativeDoubleValue;
+
+  /// Creates a string property value.
+  const factory NativeValue.string(String value) = NativeStringValue;
+
+  /// Creates a [Rect] property value.
+  const factory NativeValue.rect(Rect value) = NativeRectValue;
+
+  /// Creates a [Size] property value.
+  const factory NativeValue.size(Size value) = NativeSizeValue;
+
+  /// Creates an ARGB color property value stored as a 32-bit unsigned integer.
+  const factory NativeValue.color(int argb) = NativeColorValue;
+
+  /// Creates the mutation-only sentinel used to clear a host property.
+  ///
+  /// This value must not appear in desired [NativeNode] property state; omit the
+  /// property key there instead.
+  const factory NativeValue.nullValue() = NativeNullValue;
+
+  /// Whether this value represents the explicit host-property clear sentinel.
+  bool get isNull => this is NativeNullValue;
+}
+
+/// A boolean property value.
+final class NativeBoolValue extends NativeValue {
+  const NativeBoolValue(this.value);
+
+  final bool value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeBoolValue && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => 'NativeBoolValue($value)';
+}
+
+/// An integer property value.
+final class NativeIntValue extends NativeValue {
+  const NativeIntValue(this.value);
+
+  final int value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeIntValue && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => 'NativeIntValue($value)';
+}
+
+/// A double-precision floating-point property value.
+final class NativeDoubleValue extends NativeValue {
+  const NativeDoubleValue(this.value);
+
+  final double value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeDoubleValue && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => 'NativeDoubleValue($value)';
+}
+
+/// A string property value.
+final class NativeStringValue extends NativeValue {
+  const NativeStringValue(this.value);
+
+  final String value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeStringValue && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => 'NativeStringValue("$value")';
+}
+
+/// A [Rect] property value.
+final class NativeRectValue extends NativeValue {
+  const NativeRectValue(this.value);
+
+  final Rect value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeRectValue && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => 'NativeRectValue($value)';
+}
+
+/// A [Size] property value.
+final class NativeSizeValue extends NativeValue {
+  const NativeSizeValue(this.value);
+
+  final Size value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeSizeValue && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => 'NativeSizeValue($value)';
+}
+
+/// An ARGB color property value stored as an integer.
+final class NativeColorValue extends NativeValue {
+  const NativeColorValue(this.argb);
+
+  final int argb;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeColorValue && other.argb == argb);
+
+  @override
+  int get hashCode => argb.hashCode;
+
+  @override
+  String toString() =>
+      'NativeColorValue(0x${argb.toRadixString(16).padLeft(8, '0').toUpperCase()})';
+}
+
+/// The explicit mutation-only sentinel for clearing a host property.
+///
+/// Desired `NativeNode.properties` state represents an unset property by
+/// omitting its key. The diff engine emits this value only in a
+/// `SetPropertyMutation` when a previously committed property is removed.
+final class NativeNullValue extends NativeValue {
+  const NativeNullValue();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is NativeNullValue;
+
+  @override
+  int get hashCode => 0;
+
+  @override
+  String toString() => 'NativeNullValue()';
+}
+
+/// A named platform-neutral native property.
+class NativeProperty implements Comparable<NativeProperty> {
+  /// Creates a property with [name] and [value].
+  const NativeProperty(this.name, this.value);
+
+  /// The semantic property identifier.
+  final String name;
+
+  /// The strongly typed property value.
+  final NativeValue value;
+
+  @override
+  int compareTo(NativeProperty other) => name.compareTo(other.name);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeProperty && other.name == name && other.value == value);
+
+  @override
+  int get hashCode => Object.hash(name, value);
+
+  @override
+  String toString() => 'NativeProperty($name: $value)';
+}

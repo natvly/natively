@@ -1,0 +1,282 @@
+// Canonical semantic mutation model for Natively.
+//
+// Conforms to ADR-0003, docs/FFI_ABI.md, and ARCHITECTURE.md.
+
+import 'package:natively_geometry/natively_geometry.dart';
+
+import 'id.dart';
+import 'node.dart';
+import 'property.dart';
+
+/// Sealed base class for all canonical platform-neutral native mutations.
+///
+/// Mutations describe the semantic changes required to advance the native host's
+/// visual/control state from a previous committed state to the next desired state.
+sealed class NativeMutation {
+  const NativeMutation();
+}
+
+/// Creates a new native platform control with the specified [id] and [viewType].
+///
+/// Must be executed before inserting the node as a child into a parent.
+final class CreateNodeMutation extends NativeMutation {
+  const CreateNodeMutation({required this.id, required this.viewType});
+
+  final NativeNodeId id;
+  final NativeViewType viewType;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CreateNodeMutation &&
+          other.id == id &&
+          other.viewType == viewType);
+
+  @override
+  int get hashCode => Object.hash(id, viewType);
+
+  @override
+  String toString() => 'CreateNodeMutation($id, $viewType)';
+}
+
+/// Deletes a native platform control with the specified [id].
+///
+/// Must be executed after the node has been removed from its parent and all
+/// event registrations on it have been unregistered.
+final class DeleteNodeMutation extends NativeMutation {
+  const DeleteNodeMutation({required this.id});
+
+  final NativeNodeId id;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || (other is DeleteNodeMutation && other.id == id);
+
+  @override
+  int get hashCode => id.hashCode;
+
+  @override
+  String toString() => 'DeleteNodeMutation($id)';
+}
+
+/// Inserts an existing native child node [childId] into [parentId] at [index].
+final class InsertChildMutation extends NativeMutation {
+  const InsertChildMutation({
+    required this.parentId,
+    required this.childId,
+    required this.index,
+  }) : assert(index >= 0, 'index must be non-negative: $index');
+
+  final NativeNodeId parentId;
+  final NativeNodeId childId;
+  final int index;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InsertChildMutation &&
+          other.parentId == parentId &&
+          other.childId == childId &&
+          other.index == index);
+
+  @override
+  int get hashCode => Object.hash(parentId, childId, index);
+
+  @override
+  String toString() =>
+      'InsertChildMutation(parent: $parentId, child: $childId, index: $index)';
+}
+
+/// Moves an existing child node [childId] within [parentId] to [newIndex].
+final class MoveChildMutation extends NativeMutation {
+  const MoveChildMutation({
+    required this.parentId,
+    required this.childId,
+    required this.newIndex,
+  }) : assert(newIndex >= 0, 'newIndex must be non-negative: $newIndex');
+
+  final NativeNodeId parentId;
+  final NativeNodeId childId;
+  final int newIndex;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MoveChildMutation &&
+          other.parentId == parentId &&
+          other.childId == childId &&
+          other.newIndex == newIndex);
+
+  @override
+  int get hashCode => Object.hash(parentId, childId, newIndex);
+
+  @override
+  String toString() =>
+      'MoveChildMutation(parent: $parentId, child: $childId, newIndex: $newIndex)';
+}
+
+/// Removes a child node [childId] from [parentId].
+final class RemoveChildMutation extends NativeMutation {
+  const RemoveChildMutation({required this.parentId, required this.childId});
+
+  final NativeNodeId parentId;
+  final NativeNodeId childId;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RemoveChildMutation &&
+          other.parentId == parentId &&
+          other.childId == childId);
+
+  @override
+  int get hashCode => Object.hash(parentId, childId);
+
+  @override
+  String toString() =>
+      'RemoveChildMutation(parent: $parentId, child: $childId)';
+}
+
+/// Updates the resolved geometric [frame] of the native control [id].
+final class SetFrameMutation extends NativeMutation {
+  const SetFrameMutation({required this.id, required this.frame});
+
+  final NativeNodeId id;
+  final Rect frame;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SetFrameMutation && other.id == id && other.frame == frame);
+
+  @override
+  int get hashCode => Object.hash(id, frame);
+
+  @override
+  String toString() => 'SetFrameMutation($id, frame: $frame)';
+}
+
+/// Updates or clears a typed platform-neutral property [name] on [id].
+final class SetPropertyMutation extends NativeMutation {
+  const SetPropertyMutation({
+    required this.id,
+    required this.name,
+    required this.value,
+  });
+
+  final NativeNodeId id;
+  final String name;
+  final NativeValue value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SetPropertyMutation &&
+          other.id == id &&
+          other.name == name &&
+          other.value == value);
+
+  @override
+  int get hashCode => Object.hash(id, name, value);
+
+  @override
+  String toString() => 'SetPropertyMutation($id, $name: $value)';
+}
+
+/// Registers an event listener of type [eventType] on native control [id].
+final class RegisterEventMutation extends NativeMutation {
+  const RegisterEventMutation({required this.id, required this.eventType});
+
+  final NativeNodeId id;
+  final String eventType;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RegisterEventMutation &&
+          other.id == id &&
+          other.eventType == eventType);
+
+  @override
+  int get hashCode => Object.hash(id, eventType);
+
+  @override
+  String toString() => 'RegisterEventMutation($id, "$eventType")';
+}
+
+/// Unregisters an event listener of type [eventType] from native control [id].
+final class UnregisterEventMutation extends NativeMutation {
+  const UnregisterEventMutation({required this.id, required this.eventType});
+
+  final NativeNodeId id;
+  final String eventType;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UnregisterEventMutation &&
+          other.id == id &&
+          other.eventType == eventType);
+
+  @override
+  int get hashCode => Object.hash(id, eventType);
+
+  @override
+  String toString() => 'UnregisterEventMutation($id, "$eventType")';
+}
+
+/// An immutable, ordered batch of canonical platform-neutral mutations.
+///
+/// Per ADR-0003, exactly one canonical mutation stream is produced by the engine,
+/// and all transports (FFI, development, fake host) consume this same batch.
+class MutationBatch {
+  /// Creates an immutable [MutationBatch] containing a defensive copy of
+  /// [mutations].
+  MutationBatch([Iterable<NativeMutation> mutations = const []])
+    : mutations = List<NativeMutation>.unmodifiable(mutations);
+
+  const MutationBatch._empty() : mutations = const [];
+
+  /// An empty mutation batch.
+  static const MutationBatch empty = MutationBatch._empty();
+
+  /// The ordered sequence of mutations in this batch.
+  final List<NativeMutation> mutations;
+
+  /// Whether this batch contains no mutations.
+  bool get isEmpty => mutations.isEmpty;
+
+  /// Whether this batch contains at least one mutation.
+  bool get isNotEmpty => mutations.isNotEmpty;
+
+  /// The number of mutations in this batch.
+  int get length => mutations.length;
+
+  /// Retrieves the mutation at [index].
+  NativeMutation operator [](int index) => mutations[index];
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! MutationBatch) return false;
+    if (other.mutations.length != mutations.length) return false;
+    for (var i = 0; i < mutations.length; i++) {
+      if (mutations[i] != other.mutations[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(mutations);
+
+  @override
+  String toString() {
+    if (isEmpty) return 'MutationBatch(empty)';
+    final buffer = StringBuffer('MutationBatch(\n');
+    for (final mutation in mutations) {
+      buffer.writeln('  $mutation,');
+    }
+    buffer.write(')');
+    return buffer.toString();
+  }
+}

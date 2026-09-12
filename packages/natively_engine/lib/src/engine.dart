@@ -1,0 +1,248 @@
+// Production framework execution, flush loop, and coordination engine.
+//
+// Conforms to docs/RUNTIME_LIFECYCLE.md, docs/MODULE_BOUNDARIES.md, and ARCHITECTURE.md.
+
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+
+import 'diff.dart';
+import 'dirty_queue.dart';
+import 'materializer.dart';
+
+/// Consumer of canonical [MutationBatch]es (e.g. FFI transport, fake host).
+///
+/// Consumption is atomic: if [consume] throws, the consumer must leave its
+/// observable host state exactly as it was before the call. This guarantees
+/// that [NativelyEngine] can safely retain its previous committed snapshot and
+/// retry from that snapshot later.
+abstract interface class MutationConsumer {
+  /// Atomically consumes and applies the given [batch].
+  void consume(MutationBatch batch);
+}
+
+/// Execution lifecycle state for [NativelyEngine].
+enum EngineState {
+  /// Engine is idle, waiting for framework work or platform events.
+  idle,
+
+  /// Framework rebuilds, reconciliation, and layout are actively flushing.
+  flushingFramework,
+
+  /// Canonical mutations are being committed to the native host/transport.
+  committingNative,
+
+  /// A platform event is currently being dispatched to a Dart callback.
+  dispatchingEvent,
+
+  /// Engine is resetting during hot restart or teardown.
+  resetting,
+}
+
+/// Production framework execution coordinator for Natively.
+///
+/// Coordinates the execution pipeline:
+/// 1. Flushes dirty Elements via [ProductionDirtyQueue].
+/// 2. Flushes layout invalidations via [LayoutOwner].
+/// 3. Materialises desired platform-neutral [NativeTreeSnapshot].
+/// 4. Diffs previous committed snapshot vs next desired snapshot.
+/// 5. Commits canonical [MutationBatch] to [MutationConsumer].
+/// 6. Advances committed snapshot only after successful commit.
+class NativelyEngine {
+  NativelyEngine({
+    ProductionDirtyQueue? dirtyQueue,
+    NativeDiffer? differ,
+    this.layoutOwner,
+    this.materializer,
+    this.consumer,
+  }) : dirtyQueue = dirtyQueue ?? ProductionDirtyQueue(),
+       differ = differ ?? const NativeDiffer();
+
+  /// Production scheduler for dirty framework elements.
+  final ProductionDirtyQueue dirtyQueue;
+
+  /// Native-state diffing engine.
+  final NativeDiffer differ;
+
+  /// The active [LayoutOwner] managing structural layout.
+  LayoutOwner? layoutOwner;
+
+  /// The active materializer turning elements into [NativeTreeSnapshot].
+  NativeTreeMaterializer? materializer;
+
+  /// The active consumer receiving committed [MutationBatch]es.
+  MutationConsumer? consumer;
+
+  Element? _rootElement;
+
+  /// The root framework [Element] managed by this engine.
+  Element? get rootElement => _rootElement;
+  set rootElement(Element? value) {
+    if (_rootElement == value) return;
+    _rootElement = value;
+    if (_rootElement != null) {
+      _rootElement!.assignScheduler(dirtyQueue);
+    }
+  }
+
+  EngineState _state = EngineState.idle;
+
+  /// Current reentrancy/lifecycle state of the engine.
+  EngineState get state => _state;
+
+  NativeTreeSnapshot _committedSnapshot = const NativeTreeSnapshot.empty();
+
+  /// Last successfully committed native logical snapshot.
+  NativeTreeSnapshot get committedSnapshot => _committedSnapshot;
+
+  final Map<NativeEventDescriptor, void Function(Object? payload)>
+  _eventCallbacks = {};
+
+  bool _hasPendingFailedCommit = false;
+
+  /// Whether the last commit attempt failed and needs to be retried.
+  bool get hasPendingFailedCommit => _hasPendingFailedCommit;
+
+  /// Registers a Dart callback for a native event.
+  ///
+  /// Callback replacement does NOT modify the platform-neutral event descriptor
+  /// and does not cause native control recreation.
+  void registerEventCallback(
+    NativeEventDescriptor descriptor,
+    void Function(Object? payload) callback,
+  ) {
+    _eventCallbacks[descriptor] = callback;
+  }
+
+  /// Unregisters a Dart callback for a native event.
+  void unregisterEventCallback(NativeEventDescriptor descriptor) {
+    _eventCallbacks.remove(descriptor);
+  }
+
+  /// Dispatches an event from the host platform to the registered Dart callback.
+  ///
+  /// Invariant: Does NOT synchronously flush or commit the framework. State changes
+  /// made inside the callback schedule work on [dirtyQueue], which is processed
+  /// when the framework flush loop is subsequently invoked.
+  void dispatchEvent(NativeEventDescriptor descriptor, [Object? payload]) {
+    if (_state != EngineState.idle) {
+      throw StateError(
+        'NativelyEngine.dispatchEvent() called while engine is in state $_state',
+      );
+    }
+
+    _state = EngineState.dispatchingEvent;
+    try {
+      final callback = _eventCallbacks[descriptor];
+      callback?.call(payload);
+    } finally {
+      _state = EngineState.idle;
+    }
+  }
+
+  /// Executes a framework flush pass.
+  ///
+  /// Follows the ordering defined in `docs/RUNTIME_LIFECYCLE.md`:
+  /// 1. Rebuild dirty elements.
+  /// 2. Relayout dirty layout nodes.
+  /// 3. Materialise next desired native state.
+  /// 4. Diff against previous committed state.
+  /// 5. Commit mutations to host.
+  /// 6. Advance committed snapshot on success.
+  ///
+  /// Reentrancy guard: Throws [StateError] if invoked while already flushing,
+  /// committing, or dispatching an event.
+  MutationBatch flush({int maxRebuilds = 1000}) {
+    if (_state == EngineState.flushingFramework) {
+      throw StateError(
+        'NativelyEngine.flush() called reentrantly while already flushing framework.',
+      );
+    }
+    if (_state == EngineState.committingNative) {
+      throw StateError(
+        'NativelyEngine.flush() called reentrantly while committing native mutations.',
+      );
+    }
+    if (_state == EngineState.dispatchingEvent) {
+      throw StateError(
+        'NativelyEngine.flush() called during event dispatch. '
+        'Framework flushes must occur after event dispatch unwinds.',
+      );
+    }
+
+    _state = EngineState.flushingFramework;
+    try {
+      // Step 1: Process dirty framework elements
+      dirtyQueue.flush(maxRebuilds: maxRebuilds);
+
+      // Step 2: Flush dirty layout nodes
+      layoutOwner?.flushLayout();
+
+      // Step 3: Materialise next desired native logical state. A mounted
+      // framework root requires an explicit materializer; silently treating a
+      // configured tree as empty could generate destructive deletions.
+      final activeRoot = _rootElement;
+      final activeMaterializer = materializer;
+      if (activeRoot != null && activeMaterializer == null) {
+        throw StateError(
+          'NativelyEngine cannot flush a non-null rootElement without a '
+          'NativeTreeMaterializer.',
+        );
+      }
+      final nextSnapshot = activeRoot == null
+          ? const NativeTreeSnapshot.empty()
+          : activeMaterializer!.materialise(activeRoot);
+
+      // Step 4: Diff against last successfully committed state
+      final batch = differ.diff(
+        previous: _committedSnapshot,
+        next: nextSnapshot,
+      );
+
+      if (batch.isEmpty) {
+        return MutationBatch.empty;
+      }
+
+      // Step 5: Commit to native consumer. A non-empty batch must never be
+      // treated as committed when there is no consumer to receive it.
+      _state = EngineState.committingNative;
+      try {
+        final activeConsumer = consumer;
+        if (activeConsumer == null) {
+          throw StateError(
+            'NativelyEngine cannot commit a non-empty MutationBatch without '
+            'a MutationConsumer.',
+          );
+        }
+        activeConsumer.consume(batch);
+        // Step 6: Advance committed snapshot ONLY on successful atomic commit.
+        _committedSnapshot = nextSnapshot;
+        _hasPendingFailedCommit = false;
+        return batch;
+      } catch (commitError) {
+        _hasPendingFailedCommit = true;
+        rethrow;
+      }
+    } finally {
+      _state = EngineState.idle;
+    }
+  }
+
+  /// Resets the engine, clearing all trees, queues, and committed snapshots.
+  ///
+  /// Used for hot restart and teardown.
+  void reset() {
+    _state = EngineState.resetting;
+    try {
+      dirtyQueue.clear();
+      layoutOwner = null;
+      _rootElement = null;
+      materializer = null;
+      _eventCallbacks.clear();
+      _committedSnapshot = const NativeTreeSnapshot.empty();
+      _hasPendingFailedCommit = false;
+    } finally {
+      _state = EngineState.idle;
+    }
+  }
+}

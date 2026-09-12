@@ -89,7 +89,12 @@ Exit criteria:
 
 ## Phase 2: Layout kernel
 
-**Status: IN PROGRESS**
+**Status: COMPLETE**
+
+Compatibility note: Phase completion records the architectural/layout milestone.
+The public Phase 2 compatibility surface remains `experimental` in
+`docs/SUPPORTED_SURFACE.md` until reproducible Flutter-oracle provenance is
+retained for promotion to `supported`.
 
 Implement:
 

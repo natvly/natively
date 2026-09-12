@@ -34,6 +34,7 @@ docs/LAYOUT.md
 docs/PLATFORM_CAPABILITIES.md
 docs/NATIVE_HOSTS.md
 docs/FFI_ABI.md
+docs/MUTATION_ORDERING.md
 docs/PLUGIN_SYSTEM.md
 ```
 

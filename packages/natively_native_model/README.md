@@ -12,6 +12,13 @@ Per `ARCHITECTURE.md`, `docs/NODE_MODEL.md`, and `docs/MODULE_BOUNDARIES.md`, `n
 - Event registration models
 - Accessibility descriptor models
 - Desired logical native tree representation
+- Canonical semantic mutation model and `MutationBatch` (ADR-0003)
+
+## Status
+
+Activated and implemented in Phase 3. Provides platform-neutral identifiers, value types, node descriptors, snapshot validation, and canonical mutation models consumed by diffing engines and transports.
+
+Desired `NativeNode.properties` never stores `NativeNullValue`. Property absence means unset/default desired state; `NativeNullValue` exists only as the canonical mutation sentinel used to clear a previously committed host property.
 
 ## Non-responsibilities
 

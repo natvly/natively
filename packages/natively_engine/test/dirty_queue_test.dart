@@ -1,0 +1,197 @@
+import 'package:natively_engine/src/dirty_queue.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:test/test.dart';
+
+class _FakeElement extends Element {
+  _FakeElement({int depth = 0, required Widget widget}) : super(widget) {
+    _testDepth = depth;
+  }
+
+  int _testDepth = 0;
+
+  @override
+  int get depth => _testDepth;
+
+  int rebuildCount = 0;
+  void Function()? onRebuild;
+
+  void simulateMount() {
+    mount(null, null);
+    performRebuild();
+    rebuildCount = 0;
+  }
+
+  void simulateUnmount() {
+    deactivate();
+    unmount();
+  }
+
+  @override
+  void performRebuild() {
+    super.performRebuild();
+    rebuildCount++;
+    onRebuild?.call();
+  }
+}
+
+class _TestWidget extends Widget {
+  const _TestWidget();
+
+  @override
+  Element createElement() => throw UnimplementedError();
+}
+
+void main() {
+  group('ProductionDirtyQueue', () {
+    test('duplicate scheduling coalesces', () {
+      final queue = ProductionDirtyQueue();
+      final element = _FakeElement(widget: const _TestWidget());
+      element.assignScheduler(queue);
+      element.simulateMount();
+
+      element.markNeedsBuild();
+      // Directly call scheduler again to test duplicate handling
+      queue.scheduleBuildFor(element);
+      queue.scheduleBuildFor(element);
+
+      expect(queue.scheduledCount, equals(1));
+      queue.flush();
+      expect(element.rebuildCount, equals(1));
+      expect(queue.scheduledCount, equals(0));
+    });
+
+    test('shallower elements rebuild before deeper elements', () {
+      final queue = ProductionDirtyQueue();
+      final order = <int>[];
+
+      final deep = _FakeElement(depth: 3, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add(3);
+
+      final shallow = _FakeElement(depth: 1, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add(1);
+
+      final middle = _FakeElement(depth: 2, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add(2);
+
+      // Schedule out of order (deep first)
+      deep.markNeedsBuild();
+      middle.markNeedsBuild();
+      shallow.markNeedsBuild();
+
+      queue.flush();
+      expect(order, equals([1, 2, 3]));
+    });
+
+    test('elements with equal depth preserve first-scheduled FIFO order', () {
+      final queue = ProductionDirtyQueue();
+      final order = <String>[];
+
+      final first = _FakeElement(depth: 2, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add('first');
+
+      final second = _FakeElement(depth: 2, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add('second');
+
+      final third = _FakeElement(depth: 2, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add('third');
+
+      first.markNeedsBuild();
+      second.markNeedsBuild();
+      third.markNeedsBuild();
+
+      queue.flush();
+      expect(order, equals(['first', 'second', 'third']));
+    });
+
+    test('element dirtied during flush is processed deterministically', () {
+      final queue = ProductionDirtyQueue();
+      final order = <String>[];
+
+      late _FakeElement child;
+      final parent = _FakeElement(depth: 1, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount();
+
+      child = _FakeElement(depth: 2, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add('child');
+
+      parent.onRebuild = () {
+        order.add('parent');
+        child.markNeedsBuild();
+      };
+
+      parent.markNeedsBuild();
+      queue.flush();
+
+      expect(order, equals(['parent', 'child']));
+      expect(parent.rebuildCount, equals(1));
+      expect(child.rebuildCount, equals(1));
+    });
+
+    test('elements unmounted before processing are skipped safely', () {
+      final queue = ProductionDirtyQueue();
+      final element = _FakeElement(widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount();
+
+      element.markNeedsBuild();
+      element.simulateUnmount();
+
+      queue.flush();
+      expect(element.rebuildCount, equals(0));
+      expect(queue.hasScheduledWork, isFalse);
+    });
+
+    test('reentrant flush throws StateError', () {
+      final queue = ProductionDirtyQueue();
+      final element = _FakeElement(widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount();
+
+      element.onRebuild = () {
+        queue.flush();
+      };
+
+      element.markNeedsBuild();
+      expect(() => queue.flush(), throwsA(isA<StateError>()));
+    });
+
+    test('circular rebuild exceeding max rebuilds throws StateError', () {
+      final queue = ProductionDirtyQueue();
+
+      late _FakeElement elementA;
+      late _FakeElement elementB;
+
+      elementA = _FakeElement(depth: 1, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () {
+          elementB.markNeedsBuild();
+        };
+
+      elementB = _FakeElement(depth: 2, widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () {
+          elementA.markNeedsBuild();
+        };
+
+      elementA.markNeedsBuild();
+      expect(() => queue.flush(maxRebuilds: 10), throwsA(isA<StateError>()));
+    });
+  });
+}

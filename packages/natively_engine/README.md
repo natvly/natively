@@ -13,6 +13,10 @@ Per `ARCHITECTURE.md`, `docs/RECONCILIATION.md`, and `docs/MODULE_BOUNDARIES.md`
 - Native-state diffing between current and next logical native states
 - `MutationBatch` production (ADR-0003: single mutation pipeline)
 
+## Status
+
+Activated and implemented in Phase 3. Provides `ProductionDirtyQueue` (implementing `ElementScheduler`), `NativeDiffer` (deterministic mutation ordering per `docs/MUTATION_ORDERING.md`), `NativelyEngine` execution and flush coordination, and reentrancy/commit failure protection.
+
 ## Non-responsibilities
 
 `natively_engine` does NOT own:

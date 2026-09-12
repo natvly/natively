@@ -22,9 +22,11 @@ workspace:
 dev_dependencies:
   analyzer: ^14.3.0
   lints: ^5.1.1
+  natively_engine:
   natively_foundation:
   natively_framework:
   natively_geometry:
+  natively_native_model:
   natively_layout:
   natively_widgets:
   test: ^1.32.0

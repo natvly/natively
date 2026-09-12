@@ -83,15 +83,26 @@ Public API documentation and marketing must not claim more support than this fil
 | build/run integration | planned | Reuse Flutter Zero/Flutter tooling where practical |
 
 
+## Native logical model
+
+| Feature | Status | Requirement |
+|---|---|---|
+| NativeNodeId | experimental | Deterministic identity and allocator (`natively_native_model`) |
+| NativeNode / NativeTreeSnapshot | experimental | Platform-neutral logical descriptors and snapshots (`natively_native_model`) |
+| NativeProperty / NativeValue | experimental | Typed platform-neutral property model (`natively_native_model`) |
+| NativeEventDescriptor | experimental | Platform-neutral event identity and descriptor (`natively_native_model`) |
+| NativeMutation / MutationBatch | experimental | Canonical mutation model and batching (`natively_native_model`, ADR-0003) |
+
+
 ## Engine
 
 | Feature | Status |
 |---|---|
-| Element reconciliation | experimental (in-memory in `natively_framework`; engine integration planned) |
-| dirty rebuild scheduling | experimental (in-memory in `natively_framework`; engine queue planned) |
-| layout invalidation | experimental (in-memory in `natively_layout` `LayoutOwner`; engine integration planned) |
-| native-state diff | planned |
-| mutation batching | planned |
+| Element reconciliation | experimental (in-memory in `natively_framework`; engine flush coordination in `natively_engine`) |
+| dirty rebuild scheduling | experimental (`ProductionDirtyQueue` in `natively_engine` implementing `ElementScheduler`) |
+| layout invalidation | experimental (in-memory in `natively_layout` `LayoutOwner`; engine flush coordination in `natively_engine`) |
+| native-state diff | experimental (`NativeDiffer` in `natively_engine`) |
+| mutation batching | experimental (`MutationBatch` in `natively_native_model` and diff production in `natively_engine`) |
 | development transport | planned |
 | FFI transport | planned |
 

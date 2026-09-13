@@ -35,9 +35,14 @@ jobs:
           cd "$HOME/flutter_zero"
           test "$(git rev-parse HEAD)" = "851a7be53b09c99a7ca52a5f32e5b627592ba1de"
 
+      - name: Verify Dart runtime
+        run: |
+          which dart
+          dart --version
+
       - name: Resolve Counter dependencies
         working-directory: example/counter
-        run: flutter pub get
+        run: dart pub get
 
       - name: List available simulators
         run: xcrun simctl list devices available

@@ -264,6 +264,116 @@ void main() {
           ),
         );
       });
+
+      test('rejects non-canonical boolean property byte', () {
+        final batch = MutationBatch([
+          const SetPropertyMutation(
+            id: NativeNodeId(1),
+            name: 'flag',
+            value: NativeValue.bool(true),
+          ),
+        ]);
+        final bytes = encoder.encode(batch);
+        // Header (16) + Opcode (1) + NodeId (8) + NameLen (2) + "flag" (4) + ValueTag (1) = offset 32 (the bool value byte)
+        expect(bytes[32], equals(1));
+        bytes[32] = 0x02; // Non-canonical bool byte
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid boolean byte 2'),
+            ),
+          ),
+        );
+      });
+
+      test('rejects non-finite double property value', () {
+        final batch = MutationBatch([
+          const SetPropertyMutation(
+            id: NativeNodeId(1),
+            name: 'val',
+            value: NativeValue.double(1.0),
+          ),
+        ]);
+        final bytes = encoder.encode(batch);
+        // Header (16) + Opcode (1) + NodeId (8) + NameLen (2) + "val" (3) + ValueTag (1) = offset 31
+        final byteData = ByteData.sublistView(bytes);
+        byteData.setFloat64(31, double.nan, Endian.little);
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid non-finite double value'),
+            ),
+          ),
+        );
+
+        byteData.setFloat64(31, double.infinity, Endian.little);
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid non-finite double value'),
+            ),
+          ),
+        );
+      });
+
+      test('rejects negative rect geometry in property value', () {
+        final batch = MutationBatch([
+          const SetPropertyMutation(
+            id: NativeNodeId(1),
+            name: 'rect',
+            value: NativeValue.rect(Rect.fromLTWH(0, 0, 10, 10)),
+          ),
+        ]);
+        final bytes = encoder.encode(batch);
+        // Header (16) + Opcode (1) + NodeId (8) + NameLen (2) + "rect" (4) + ValueTag (1) = offset 32
+        // Rect: left (8), top (8), width (8), height (8) -> width is offset 32 + 16 = 48
+        final byteData = ByteData.sublistView(bytes);
+        byteData.setFloat64(48, -5.0, Endian.little); // Negative width
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid rect geometry'),
+            ),
+          ),
+        );
+      });
+
+      test('rejects negative size geometry in property value', () {
+        final batch = MutationBatch([
+          const SetPropertyMutation(
+            id: NativeNodeId(1),
+            name: 'size',
+            value: NativeValue.size(Size(10, 10)),
+          ),
+        ]);
+        final bytes = encoder.encode(batch);
+        // Header (16) + Opcode (1) + NodeId (8) + NameLen (2) + "size" (4) + ValueTag (1) = offset 32
+        // Size: width (8), height (8) -> height is offset 32 + 8 = 40
+        final byteData = ByteData.sublistView(bytes);
+        byteData.setFloat64(40, -1.0, Endian.little); // Negative height
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid size geometry'),
+            ),
+          ),
+        );
+      });
     });
   });
 }

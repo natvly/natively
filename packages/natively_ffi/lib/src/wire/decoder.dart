@@ -368,7 +368,13 @@ class BinaryMutationBatchDecoder {
       case NativeValueTag.boolType:
         _requireRemaining(bytes, offset, 1);
         final val = byteData.getUint8(offset);
-        return (NativeValue.bool(val != 0), 1);
+        if (val != 0 && val != 1) {
+          throw NativelyWireFormatException(
+            'Invalid boolean byte $val (must be 0 or 1)',
+            offset,
+          );
+        }
+        return (NativeValue.bool(val == 1), 1);
 
       case NativeValueTag.intType:
         _requireRemaining(bytes, offset, 8);
@@ -378,6 +384,12 @@ class BinaryMutationBatchDecoder {
       case NativeValueTag.doubleType:
         _requireRemaining(bytes, offset, 8);
         final val = byteData.getFloat64(offset, Endian.little);
+        if (!val.isFinite) {
+          throw NativelyWireFormatException(
+            'Invalid non-finite double value ($val) in SET_PROPERTY',
+            offset,
+          );
+        }
         return (NativeValue.double(val), 8);
 
       case NativeValueTag.stringType:

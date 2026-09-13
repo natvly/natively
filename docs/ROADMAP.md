@@ -205,7 +205,7 @@ Exit criteria:
 
 ## Phase 4: iOS vertical slice
 
-**Status: IN REVIEW**
+**Status: COMPLETED**
 
 Implement:
 

@@ -154,6 +154,7 @@ For `SET_PROPERTY` (`0x07`), the `valueTag` byte defines the typed payload:
 | `-15` | `NATIVELY_ERROR_TRAILING_BYTES` | Buffer contains unparsed trailing bytes |
 | `-16` | `NATIVELY_ERROR_MALFORMED_UTF8` | String payload is not valid UTF-8 |
 | `-17` | `NATIVELY_ERROR_SELF_PARENTING` | Attempt to parent a node to itself |
+| `-18` | `NATIVELY_ERROR_ACTIVE_EVENTS` | Attempt to delete a node that still owns active event registrations |
 
 ## C ABI Entry Points
 
@@ -166,12 +167,12 @@ uint32_t natively_ios_abi_version(void);
 // One-batch commit boundary
 int32_t natively_ios_apply_mutations(
     const uint8_t* bytes,
-    size_t length
+    uint64_t length
 );
 
 // Event callback signature and dispatcher registration
 typedef void (*NativelyEventDispatcher)(uint64_t node_id, const char* event_type,
-                                        const uint8_t* payload, size_t payload_len);
+                                        const uint8_t* payload, uint64_t payload_len);
 void natively_ios_register_event_dispatcher(NativelyEventDispatcher dispatcher);
 
 // Host lifecycle
@@ -181,7 +182,7 @@ void natively_ios_reset(void);
 
 // Debug inspection / test instrumentation
 void* natively_ios_get_view(uint64_t nodeId);
-size_t natively_ios_view_count(void);
+uint64_t natively_ios_view_count(void);
 int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
 ```
 
@@ -213,11 +214,11 @@ All UIKit object creation, hierarchy modification, property updates, and frame a
 7. Subsequent framework flush runs and generates an incremental `MutationBatch`.
 8. Exactly one FFI commit call applies the incremental batch to the same live `UIView`.
 
-## Packing and platform-sized C parameters
+## Packing and fixed-width C parameters
 
 Records are packed consecutively without padding, record-length prefixes, or alignment requirements. The opcode determines each record's shape; strings supply their own byte length. The Swift decoder copies integer bytes into aligned local storage before interpreting them. A record may begin at any byte offset.
 
-The C boundary uses `size_t` for mutation-buffer length, event payload length and view count. Dart binds these as `Size`; Swift exports `Int`, matching the 64-bit iOS target calling convention. These are platform-sized parameters, not fixed-width wire fields. Supported calls must fit the non-negative Swift `Int` range. The wire header lengths/counts remain unsigned 32-bit, IDs unsigned 64-bit, indices unsigned 32-bit, signed integer values 64-bit and floating values IEEE-754 binary64. Dart's current non-negative ID model supports the signed-positive 64-bit subset. Numeric enum `.code` values above are permanent; Dart `enum.index` is not wire data.
+The C boundary uses fixed-width `uint64_t` for mutation-buffer length, event payload length, and view count. Dart binds these as `Uint64` / `int`; Swift exports `UInt64`, safely validating conversion to `Int` before indexing memory or constructing `UnsafeRawBufferPointer`. Oversized values that cannot fit in Swift `Int` fail safely with `.invalidLength`. The wire header lengths/counts remain unsigned 32-bit, IDs unsigned 64-bit, indices unsigned 32-bit, signed integer values 64-bit, and floating values IEEE-754 binary64. Dart's current non-negative ID model supports the signed-positive 64-bit subset. Numeric enum `.code` values above are permanent; Dart `enum.index` is not wire data. Both Dart and Swift decoders strictly reject non-canonical boolean bytes (anything other than 0 or 1), non-finite floating numbers, and negative geometry dimensions.
 
 Wire strings use a 16-bit byte count (maximum 65,535 UTF-8 bytes), not a character count and not a trailing NUL. Callback event names instead are temporary NUL-terminated UTF-8 C strings. The decoder rejects malformed UTF-8. The host rejects unsupported control/property/event names; Phase 4 supports UILabel `text`, UIButton `title` and logical `onPressed`. `NULL` clears a host property; desired snapshots omit cleared properties.
 

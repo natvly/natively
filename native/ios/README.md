@@ -10,9 +10,9 @@ UIButton `.touchUpInside` maps to `onPressed`. The low-level `onTap` route remai
 
 - `swift test --package-path native/ios`: macOS host/ABI tests using stub views; **not UIKit acceptance**.
 - From this directory, `xcodebuild test -scheme NativelyIos -destination 'platform=iOS Simulator,name=iPhone 17'`: host tests compiled with real UIKit.
-- From `spikes/flutter_zero/spike_app`, build with the pinned Flutter Zero toolchain: `flutter build ios --simulator --debug`.
-- From its `ios` directory, `xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,name=iPhone 17'`: complete framework Counter acceptance. Discover an installed simulator ID if names are ambiguous.
+- From `example/counter`, build with the pinned Flutter Zero toolchain: `flutter build ios --simulator --debug`.
+- From its `ios` directory, `xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,name=iPhone 17'`: complete framework Counter acceptance. Discover an installed simulator ID if names are ambiguous. Note that `spikes/flutter_zero/spike_app` is exclusively the Phase -1 feasibility spike.
 
-The Runner target compiles the two canonical host source files directly by reference; it does not contain a separate rendering implementation. `RunnerTests.testCounterUIKitRoundTripRetainsObjects` invokes `UIButton.sendActions(for: .touchUpInside)`, waits for Dart's deferred flush, and checks `===` object identity, text, frames and FFI commit counts.
+The Runner target in `example/counter` compiles the two canonical host source files directly by reference; it does not contain a separate rendering implementation. `RunnerTests.testCounterUIKitRoundTripRetainsObjects` invokes `UIButton.sendActions(for: .touchUpInside)`, waits for Dart's deferred flush, and checks `===` object identity, text, frames and FFI commit counts.
 
 Current simulator evidence and physical-device status are in [the Phase 4 report](../../phase_4_implementation_report.md). macOS benchmark numbers must not be described as UIKit timings.

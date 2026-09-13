@@ -15,7 +15,7 @@ void main() {
         consumer: consumer,
         layoutOwner: LayoutOwner(),
       );
-      final root = const NativeControlRoot(child: Counter()).createElement();
+      final root = const NativeControlRoot(child: _Counter()).createElement();
       engine.rootElement = root;
       root.mount(null, null);
       root.layoutNode.attach(engine.layoutOwner!);
@@ -41,20 +41,54 @@ void main() {
         (payload) => root.dispatchEvent(event, payload),
       );
       final initial = engine.flush();
-    final originalTextElement = _findText(root);
-    expect(initial.mutations, const [
-      CreateNodeMutation(id: NativeNodeId(0), viewType: NativeViewType('UIView')),
-      CreateNodeMutation(id: NativeNodeId(1), viewType: NativeViewType('UILabel')),
-      CreateNodeMutation(id: NativeNodeId(2), viewType: NativeViewType('UIButton')),
-      SetFrameMutation(id: NativeNodeId(0), frame: Rect.fromLTWH(0, 0, 200, 120)),
-      SetFrameMutation(id: NativeNodeId(1), frame: Rect.fromLTWH(0, 0, 200, 50)),
-      SetFrameMutation(id: NativeNodeId(2), frame: Rect.fromLTWH(0, 70, 200, 50)),
-      SetPropertyMutation(id: NativeNodeId(1), name: 'text', value: NativeStringValue('Count: 0')),
-      SetPropertyMutation(id: NativeNodeId(2), name: 'title', value: NativeStringValue('Increment')),
-      RegisterEventMutation(id: NativeNodeId(2), eventType: 'onPressed'),
-      InsertChildMutation(parentId: NativeNodeId(0), childId: NativeNodeId(1), index: 0),
-      InsertChildMutation(parentId: NativeNodeId(0), childId: NativeNodeId(2), index: 1),
-    ]);
+      final originalTextElement = _findText(root);
+      expect(initial.mutations, const [
+        CreateNodeMutation(
+          id: NativeNodeId(0),
+          viewType: NativeViewType('UIView'),
+        ),
+        CreateNodeMutation(
+          id: NativeNodeId(1),
+          viewType: NativeViewType('UILabel'),
+        ),
+        CreateNodeMutation(
+          id: NativeNodeId(2),
+          viewType: NativeViewType('UIButton'),
+        ),
+        SetFrameMutation(
+          id: NativeNodeId(0),
+          frame: Rect.fromLTWH(0, 0, 200, 120),
+        ),
+        SetFrameMutation(
+          id: NativeNodeId(1),
+          frame: Rect.fromLTWH(0, 0, 200, 50),
+        ),
+        SetFrameMutation(
+          id: NativeNodeId(2),
+          frame: Rect.fromLTWH(0, 70, 200, 50),
+        ),
+        SetPropertyMutation(
+          id: NativeNodeId(1),
+          name: 'text',
+          value: NativeStringValue('Count: 0'),
+        ),
+        SetPropertyMutation(
+          id: NativeNodeId(2),
+          name: 'title',
+          value: NativeStringValue('Increment'),
+        ),
+        RegisterEventMutation(id: NativeNodeId(2), eventType: 'onPressed'),
+        InsertChildMutation(
+          parentId: NativeNodeId(0),
+          childId: NativeNodeId(1),
+          index: 0,
+        ),
+        InsertChildMutation(
+          parentId: NativeNodeId(0),
+          childId: NativeNodeId(2),
+          index: 1,
+        ),
+      ]);
       final before = engine.committedSnapshot;
       expect(before.nodeCount, 3);
       expect(before[const NativeNodeId(0)]!.viewType.value, 'UIView');
@@ -83,7 +117,7 @@ void main() {
       );
       final metrics = EngineMetrics();
       final update = engine.flush(metrics: metrics);
-    expect(identical(originalTextElement, _findText(root)), isTrue);
+      expect(identical(originalTextElement, _findText(root)), isTrue);
       expect(update.mutations, [
         const SetPropertyMutation(
           id: NativeNodeId(1),
@@ -131,6 +165,31 @@ Element _findText(Element root) {
     if (element.widget is Text) result = element;
     element.visitChildren(visit);
   }
+
   visit(root);
   return result!;
+}
+
+class _Counter extends StatefulWidget {
+  const _Counter();
+
+  @override
+  State<_Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<_Counter> {
+  int count = 0;
+
+  @override
+  Widget build(BuildContext context) => Phase4VerticalFixture(
+    first: Text('Count: $count'),
+    second: Button(
+      title: 'Increment',
+      onPressed: () {
+        setState(() {
+          count++;
+        });
+      },
+    ),
+  );
 }

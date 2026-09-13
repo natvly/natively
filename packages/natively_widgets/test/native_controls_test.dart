@@ -97,7 +97,12 @@ void main() {
     },
   );
   test('fixed fixture rejects incompatible constraints', () {
-    final root = const NativeControlRoot(child: Counter()).createElement();
+    final root = const NativeControlRoot(
+      child: Phase4VerticalFixture(
+        first: Text('A'),
+        second: Button(title: 'B', onPressed: _noop),
+      ),
+    ).createElement();
     root.mount(null, null);
     expect(
       () => root.layoutNode.layout(BoxConstraints.tight(const Size(100, 50))),
@@ -105,3 +110,5 @@ void main() {
     );
   });
 }
+
+void _noop() {}

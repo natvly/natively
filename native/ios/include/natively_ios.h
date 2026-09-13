@@ -1,35 +1,123 @@
 #ifndef NATIVELY_IOS_H
 #define NATIVELY_IOS_H
 
-#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+/**
+ * Function pointer callback type invoked by the native host when an interactive
+ * event occurs on a registered native node.
+ *
+ * @param node_id Logical NativeNodeId identifying the event source.
+ * @param event_type Null-terminated UTF-8 event name (e.g. "onPressed", "onTap").
+ *                   The pointer is borrowed and valid only for the duration of the call.
+ * @param payload Optional event payload bytes (nullable if payload_len == 0).
+ *                The pointer is borrowed and valid only for the duration of the call.
+ * @param payload_len Length of the payload buffer in bytes (fixed-width uint64_t).
+ *
+ * Threading: Invoked synchronously on the platform main UI thread.
+ * Callbacks must not reentrantly commit a new MutationBatch during event dispatch.
+ */
 typedef void (*NativelyEventDispatcher)(
     uint64_t node_id,
     const char* event_type,
     const uint8_t* payload,
-    size_t payload_len
+    uint64_t payload_len
 );
 
+/**
+ * Returns the supported binary wire protocol ABI version.
+ * Callers must verify this matches their expected ABI version (currently 1)
+ * before passing mutation buffers.
+ */
 uint32_t natively_ios_abi_version(void);
-int32_t natively_ios_apply_mutations(const uint8_t* buffer, size_t length);
+
+/**
+ * Atomically parses and applies a binary MutationBatch buffer to the native host.
+ *
+ * @param buffer Contiguous Little-Endian binary wire buffer starting with the
+ *               16-byte NATV header. Must not be null.
+ * @param length Total length of the buffer in bytes (fixed-width uint64_t).
+ *               Values exceeding native platform address limits fail safely.
+ *
+ * @return 0 (NATIVELY_OK) on success, or a negative int32_t host error code on failure.
+ *
+ * Atomicity: Two-phase commit. If any validation check fails in Phase A,
+ * the entire batch is rejected with zero partial modifications to the host registry.
+ * Threading: Must be invoked strictly on the iOS main UI thread.
+ */
+int32_t natively_ios_apply_mutations(const uint8_t* buffer, uint64_t length);
+
+/**
+ * Registers or unregisters the native event dispatcher callback.
+ * Pass NULL to unregister the dispatcher.
+ *
+ * Ownership: The function pointer must remain valid until unregistered or until
+ * host reset. The host does not take ownership of any memory behind the callback.
+ */
 void natively_ios_register_event_dispatcher(NativelyEventDispatcher dispatcher);
+
+/**
+ * Sets the externally owned platform container UIView that hosts Natively content.
+ *
+ * Ownership: The pointer is held weakly by the host. The caller (typically the
+ * host UIViewController) retains ownership of the root view.
+ * If a content root node was previously mounted via natively_ios_mount_content_root,
+ * it is reattached to this new root view.
+ */
 void natively_ios_set_root_view(void* root_view_ptr);
 
-// Attaches an existing logical NativeNode to the externally owned root UIView.
-// This keeps NativeNodeId(0) valid; no logical ID is reserved as a synthetic root.
+/**
+ * Attaches an existing logical NativeNode's platform view to the externally owned
+ * root UIView.
+ *
+ * NativeNodeId(0) is an ordinary logical node ID and is never reserved as a synthetic
+ * platform root. Content mounting is explicit.
+ *
+ * @param node_id Logical NativeNodeId of the node to mount. The node must exist in
+ *                the registry and must not have a logical parent.
+ *
+ * @return 0 on success, or a negative int32_t error code if the node is unknown
+ *         or logically parented.
+ */
 int32_t natively_ios_mount_content_root(uint64_t node_id);
 
+/**
+ * Resets all host state.
+ *
+ * Lifecycle teardown:
+ * - Unregisters and removes all event recognizers and button targets
+ * - Detaches and clears all views from the registry
+ * - Clears parent-child hierarchy tracking
+ * - Clears mounted content root selection
+ * - Clears the registered event dispatcher callback
+ */
 void natively_ios_reset(void);
+
+/**
+ * Test & inspection API: returns the UIView pointer registered for node_id, or NULL.
+ */
 void* natively_ios_get_view(uint64_t node_id);
-size_t natively_ios_view_count(void);
+
+/**
+ * Test & inspection API: returns the total count of active views in the host registry.
+ * Fixed-width uint64_t return type.
+ */
+uint64_t natively_ios_view_count(void);
+
+/**
+ * Test injection API: programmatically triggers an event on a registered node.
+ * This is for headless/integration test injection only, not real UIKit acceptance.
+ *
+ * @return 0 on success, -1 if the node or event registration is not present.
+ */
 int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
 
 #ifdef __cplusplus
 }
 #endif
-#endif
+
+#endif // NATIVELY_IOS_H

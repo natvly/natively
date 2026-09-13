@@ -17,7 +17,19 @@ final void Function(Pointer<Void>) _posixFree = _processLib
       'free',
     );
 
+/// Bridges asynchronous and synchronous native events across the C FFI boundary.
+///
+/// Manages the lifecycle of a [NativeCallable] isolate-local callback pointer
+/// registered with the native host. When an event fires in the native host,
+/// the C callback converts raw pointers into platform-neutral [NativeEventDescriptor]
+/// objects and invokes [onEvent].
+///
+/// Threading & Lifetime Invariants:
+/// - The native callback executes on the platform UI thread.
+/// - The callback must be unregistered from the native host before closing the
+///   [NativeCallable] to prevent dangling function pointer invocations.
 class FfiEventBridge {
+  /// Creates an event bridge and registers its [NativeCallable] with [bindings].
   FfiEventBridge({required this.bindings, required this.onEvent}) {
     _callable = NativeCallable<NativeEventCallback>.isolateLocal(
       _nativeCallback,
@@ -25,12 +37,17 @@ class FfiEventBridge {
     bindings.registerEventDispatcher(_callable.nativeFunction);
   }
 
+  /// Low-level FFI bindings to the native host.
   final NativelyFfiBindings bindings;
+
+  /// Dispatch handler receiving decoded native events.
   final void Function(NativeEventDescriptor descriptor, [Object? payload])
   onEvent;
+
   late final NativeCallable<NativeEventCallback> _callable;
   bool _closed = false;
 
+  /// Internal C callback entry point invoked by the native host.
   void _nativeCallback(
     int nodeId,
     Pointer<Char> eventTypePtr,
@@ -49,6 +66,10 @@ class FfiEventBridge {
     onEvent(descriptor, payload);
   }
 
+  /// Programmatically triggers an event via the native host test entry point.
+  ///
+  /// Allocates a temporary null-terminated C string for [eventType] and frees it
+  /// immediately upon return.
   int triggerEvent(int nodeId, String eventType) {
     final encoded = utf8.encode(eventType);
     final ptr = _posixMalloc(encoded.length + 1);
@@ -76,6 +97,9 @@ class FfiEventBridge {
     return utf8.decode(units);
   }
 
+  /// Unregisters the callback from the native host and closes the [NativeCallable].
+  ///
+  /// Guarantees that the native host will not call a closed callable pointer.
   void close() {
     if (_closed) return;
     _closed = true;

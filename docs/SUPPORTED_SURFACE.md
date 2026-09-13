@@ -75,7 +75,7 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status | Notes |
 |---|---|---|
-| Flutter Zero runtime adapter | experimental | RuntimeAdapter / RuntimeSession; concrete pinned adapter in spike runner |
+| Flutter Zero runtime adapter | experimental | RuntimeAdapter / RuntimeSession; concrete pinned adapter in example/counter runner |
 | application bootstrap | experimental | Explicit NativeControlRoot, prepared platform container, one initial commit, explicit content mount |
 | hot reload / reassemble | experimental | Schedules rebuild using retained tree; runtime unit tests; interactive tool validation remains separate |
 | hot restart / reset | experimental | Cancels pending flush, unregisters callback before callable close, disposes tree, resets engine/host |

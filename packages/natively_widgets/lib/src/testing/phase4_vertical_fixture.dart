@@ -1,10 +1,8 @@
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
-import '../button.dart';
 import '../layout_element.dart';
 import '../sized_box.dart';
-import '../text.dart';
 
 /// Two fixed slots solely for Phase 4 acceptance; not a public Column.
 class Phase4VerticalFixture extends Widget {
@@ -110,27 +108,4 @@ class _VerticalLayout extends LayoutNode {
   void visitChildren(void Function(LayoutNode) visitor) {
     children.forEach(visitor);
   }
-}
-
-/// The real framework StatefulWidget used by Dart and UIKit acceptance.
-class Counter extends StatefulWidget {
-  const Counter({super.key});
-  @override
-  State<Counter> createState() => _CounterState();
-}
-
-class _CounterState extends State<Counter> {
-  int count = 0;
-  @override
-  Widget build(BuildContext context) => Phase4VerticalFixture(
-    first: Text('Count: $count'),
-    second: Button(
-      title: 'Increment',
-      onPressed: () {
-        setState(() {
-          count++;
-        });
-      },
-    ),
-  );
 }

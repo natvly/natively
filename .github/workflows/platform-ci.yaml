@@ -16,9 +16,6 @@ jobs:
     name: iOS Native Acceptance
     runs-on: macos-latest
 
-    env:
-      FLUTTER_ROOT: ${{ runner.home }}/flutter_zero
-
     steps:
       - name: Checkout Natively
         uses: actions/checkout@v4

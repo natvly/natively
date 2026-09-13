@@ -249,6 +249,8 @@ Exit criteria:
 
 ## Phase 5: Android vertical slice
 
+**Status: COMPLETED**
+
 Implement equivalent Android host through:
 
 ```text
@@ -265,13 +267,14 @@ As in Phase 4, Text must use explicit geometry or the fake measurement abstracti
 
 Exit criteria:
 
-- same semantic fixture passes
-- native Button event updates Dart State
-- stable TextView identity persists through compatible updates
-- density conversion tested
-- JNI threading tested
-- startup readiness tested
-- Android native layout systems do not own Natively structural layout
+- [x] same semantic fixture passes on Android (`test/native_integration/android_counter_vertical_slice_test.dart`)
+- [x] native Button event updates Dart State (verified via `NativelyAndroidHostTest` and Dart integration test)
+- [x] stable TextView identity persists through compatible updates (verified via `NativelyAndroidHostTest.testStableTextViewIdentityAcrossUpdates`)
+- [x] density conversion tested (`NativelyDensityTest` across densities 1.0f - 4.0f)
+- [x] JNI threading tested (`NativelyAndroidHostTest.testUiThreadingEnforcement` rejecting off-thread mutations with code -14)
+- [x] startup readiness tested (`NativelyAndroidHostTest.testStartupReadiness` rejecting mutations prior to root view attachment with code -19)
+- [x] Android native layout systems do not own Natively structural layout (`NativelyViewGroup` positions children via Dart-computed coordinates)
+- [x] existing phases remain green (`./tool/verify.sh` passes completely)
 
 ## Pre-Phase-6: Cross-platform Bootstrap & Distribution Gate
 

@@ -1,0 +1,346 @@
+package com.natively.android
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+class NativelyWireDecoderTest {
+
+    private val decoder = NativelyWireDecoder()
+
+    private fun header(mutationCount: Int, payloadLength: Int): ByteBuffer {
+        val buf = ByteBuffer.allocate(16 + payloadLength).order(ByteOrder.LITTLE_ENDIAN)
+        buf.putInt(0x5654414E) // 'NATV'
+        buf.putInt(1)          // Version 1
+        buf.putInt(mutationCount)
+        buf.putInt(payloadLength)
+        return buf
+    }
+
+    @Test
+    fun testDecodeEmptyBatch() {
+        val buf = header(0, 0)
+        buf.flip()
+        val commands = decoder.decode(buf)
+        assertTrue(commands.isEmpty())
+    }
+
+    @Test
+    fun testRejectsInvalidMagic() {
+        val buf = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+        buf.putInt(0x12345678)
+        buf.putInt(1)
+        buf.putInt(0)
+        buf.putInt(0)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_MAGIC")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_MAGIC, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsUnsupportedVersion() {
+        val buf = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+        buf.putInt(0x5654414E)
+        buf.putInt(99) // Unsupported version
+        buf.putInt(0)
+        buf.putInt(0)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected UNSUPPORTED_VERSION")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.UNSUPPORTED_VERSION, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsHeaderPayloadLengthMismatch() {
+        val buf = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN)
+        buf.putInt(0x5654414E)
+        buf.putInt(1)
+        buf.putInt(0)
+        buf.putInt(10) // Claims 10 bytes payload, but only 4 provided
+        buf.putInt(0)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_LENGTH")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_LENGTH, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsTruncatedBuffer() {
+        val buf = ByteBuffer.allocate(10).order(ByteOrder.LITTLE_ENDIAN)
+        buf.putInt(0x5654414E)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_LENGTH")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_LENGTH, e.error)
+        }
+    }
+
+    @Test
+    fun testDecodeCanonicalCounterBatch() {
+        // Construct canonical Phase 4/5 initial Counter batch:
+        // CREATE_NODE(0, "UIView")
+        // CREATE_NODE(1, "UILabel")
+        // CREATE_NODE(2, "UIButton")
+        // SET_FRAME(0, 0, 0, 200, 120)
+        // SET_FRAME(1, 0, 0, 200, 50)
+        // SET_FRAME(2, 0, 70, 200, 50)
+        // SET_PROPERTY(1, "text", StringValue("Count: 0"))
+        // SET_PROPERTY(2, "title", StringValue("Increment"))
+        // REGISTER_EVENT(2, "onPressed")
+        // INSERT_CHILD(0, 1, 0)
+        // INSERT_CHILD(0, 2, 1)
+
+        val payload = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+
+        // 1. CREATE_NODE(0, "UIView")
+        payload.put(0x01)
+        payload.putLong(0)
+        payload.putShort(6)
+        payload.put("UIView".toByteArray(Charsets.UTF_8))
+
+        // 2. CREATE_NODE(1, "UILabel")
+        payload.put(0x01)
+        payload.putLong(1)
+        payload.putShort(7)
+        payload.put("UILabel".toByteArray(Charsets.UTF_8))
+
+        // 3. CREATE_NODE(2, "UIButton")
+        payload.put(0x01)
+        payload.putLong(2)
+        payload.putShort(8)
+        payload.put("UIButton".toByteArray(Charsets.UTF_8))
+
+        // 4. SET_FRAME(0, 0, 0, 200, 120)
+        payload.put(0x06)
+        payload.putLong(0)
+        payload.putDouble(0.0)
+        payload.putDouble(0.0)
+        payload.putDouble(200.0)
+        payload.putDouble(120.0)
+
+        // 5. SET_FRAME(1, 0, 0, 200, 50)
+        payload.put(0x06)
+        payload.putLong(1)
+        payload.putDouble(0.0)
+        payload.putDouble(0.0)
+        payload.putDouble(200.0)
+        payload.putDouble(50.0)
+
+        // 6. SET_FRAME(2, 0, 70, 200, 50)
+        payload.put(0x06)
+        payload.putLong(2)
+        payload.putDouble(0.0)
+        payload.putDouble(70.0)
+        payload.putDouble(200.0)
+        payload.putDouble(50.0)
+
+        // 7. SET_PROPERTY(1, "text", "Count: 0")
+        payload.put(0x07)
+        payload.putLong(1)
+        payload.putShort(4)
+        payload.put("text".toByteArray(Charsets.UTF_8))
+        payload.put(0x04) // String tag
+        payload.putShort(8)
+        payload.put("Count: 0".toByteArray(Charsets.UTF_8))
+
+        // 8. SET_PROPERTY(2, "title", "Increment")
+        payload.put(0x07)
+        payload.putLong(2)
+        payload.putShort(5)
+        payload.put("title".toByteArray(Charsets.UTF_8))
+        payload.put(0x04) // String tag
+        payload.putShort(9)
+        payload.put("Increment".toByteArray(Charsets.UTF_8))
+
+        // 9. REGISTER_EVENT(2, "onPressed")
+        payload.put(0x08)
+        payload.putLong(2)
+        payload.putShort(9)
+        payload.put("onPressed".toByteArray(Charsets.UTF_8))
+
+        // 10. INSERT_CHILD(0, 1, 0)
+        payload.put(0x03)
+        payload.putLong(0)
+        payload.putLong(1)
+        payload.putInt(0)
+
+        // 11. INSERT_CHILD(0, 2, 1)
+        payload.put(0x03)
+        payload.putLong(0)
+        payload.putLong(2)
+        payload.putInt(1)
+
+        payload.flip()
+        val payloadLen = payload.remaining()
+
+        val fullBuf = header(11, payloadLen)
+        fullBuf.put(payload)
+        fullBuf.flip()
+
+        val commands = decoder.decode(fullBuf)
+        assertEquals(11, commands.size)
+
+        assertEquals(NativelyCommand.CreateNode(0, "UIView"), commands[0])
+        assertEquals(NativelyCommand.CreateNode(1, "UILabel"), commands[1])
+        assertEquals(NativelyCommand.CreateNode(2, "UIButton"), commands[2])
+        assertEquals(NativelyCommand.SetFrame(0, 0.0, 0.0, 200.0, 120.0), commands[3])
+        assertEquals(NativelyCommand.SetFrame(1, 0.0, 0.0, 200.0, 50.0), commands[4])
+        assertEquals(NativelyCommand.SetFrame(2, 0.0, 70.0, 200.0, 50.0), commands[5])
+        assertEquals(NativelyCommand.SetProperty(1, "text", NativelyValue.StringValue("Count: 0")), commands[6])
+        assertEquals(NativelyCommand.SetProperty(2, "title", NativelyValue.StringValue("Increment")), commands[7])
+        assertEquals(NativelyCommand.RegisterEvent(2, "onPressed"), commands[8])
+        assertEquals(NativelyCommand.InsertChild(0, 1, 0), commands[9])
+        assertEquals(NativelyCommand.InsertChild(0, 2, 1), commands[10])
+    }
+
+    @Test
+    fun testRejectsNegativeFrameDimensions() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x06) // SET_FRAME
+        payload.putLong(1)
+        payload.putDouble(0.0)
+        payload.putDouble(0.0)
+        payload.putDouble(-100.0) // Negative width!
+        payload.putDouble(50.0)
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_GEOMETRY")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_GEOMETRY, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsNaNAndInfFrame() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x06) // SET_FRAME
+        payload.putLong(1)
+        payload.putDouble(Double.NaN)
+        payload.putDouble(0.0)
+        payload.putDouble(100.0)
+        payload.putDouble(50.0)
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_GEOMETRY")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_GEOMETRY, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsNonCanonicalBoolean() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x07) // SET_PROPERTY
+        payload.putLong(1)
+        payload.putShort(6)
+        payload.put("hidden".toByteArray(Charsets.UTF_8))
+        payload.put(0x01) // BOOL tag
+        payload.put(0x02) // Non-canonical byte (must be 0 or 1)
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_PROPERTY_TYPE")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsUnknownOpcode() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0xFF.toByte()) // Unknown opcode
+        payload.putLong(1)
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected UNKNOWN_OPCODE")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.UNKNOWN_OPCODE, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsTrailingBytes() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x02) // DELETE_NODE
+        payload.putLong(1)
+        payload.put(0x00) // Extraneous trailing byte!
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected TRAILING_BYTES")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.TRAILING_BYTES, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsHugeMutationCountWithoutOOM() {
+        val buf = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+        buf.put(0x4E.toByte()) // 'N'
+        buf.put(0x41.toByte()) // 'A'
+        buf.put(0x54.toByte()) // 'T'
+        buf.put(0x56.toByte()) // 'V'
+        buf.putInt(1)          // ABI version: 1
+        buf.putInt(Int.MAX_VALUE) // Huge mutation count: 2147483647
+        buf.putInt(0)          // Zero payload length
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected TRUNCATED_BUFFER or INVALID_LENGTH")
+        } catch (e: NativelyWireException) {
+            assertTrue(
+                e.error == NativelyWireError.TRUNCATED_BUFFER ||
+                e.error == NativelyWireError.INVALID_LENGTH
+            )
+        }
+    }
+}

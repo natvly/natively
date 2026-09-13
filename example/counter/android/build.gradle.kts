@@ -2,6 +2,9 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url = uri("https://engine.flutter0.dev/download.flutter.io")
+        }
     }
 }
 

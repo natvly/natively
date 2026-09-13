@@ -155,7 +155,10 @@ enum NativeHostErrorCode {
   errorSelfParenting(-17, 'Node cannot parent itself'),
 
   /// Attempted to delete a node that still has active event registrations.
-  errorActiveEvents(-18, 'Cannot delete node with active event registrations');
+  errorActiveEvents(-18, 'Cannot delete node with active event registrations'),
+
+  /// Mutation commit or mounting attempted before the native host container is ready.
+  errorHostNotReady(-19, 'Native host is not ready to receive mutations');
 
   const NativeHostErrorCode(this.code, this.description);
 

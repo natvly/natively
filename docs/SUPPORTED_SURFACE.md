@@ -62,8 +62,8 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status | iOS | Android |
 |---|---|---|---|
-| Text | experimental | UILabel; `Text(data, key:)`, finite tight constraints only, no typography/measurement | unsupported |
-| Button | experimental | UIButton; Natively-specific `title` / required `onPressed`, finite tight constraints | unsupported |
+| Text | experimental | UILabel; `Text(data, key:)`, finite tight constraints only, no typography/measurement | TextView; `Text(data, key:)`, finite tight constraints only, no typography/measurement |
+| Button | experimental | UIButton; Natively-specific `title` / required `onPressed`, finite tight constraints | Button; Natively-specific `title` / required `onPressed`, finite tight constraints |
 | TextField | planned | UITextField | EditText |
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
@@ -106,6 +106,7 @@ Public API documentation and marketing must not claim more support than this fil
 | development transport | planned |
 | FFI transport | experimental | Binary ABI v1 encoder/decoder, C ABI bindings, single-call binary buffer handoff (`packages/natively_ffi`) |
 | iOS native host | experimental | `NativelyIosHost` with UIView registry, two-phase commit, UIKit main-thread mutator, logical onPressed UIButton target/action and legacy onTap route |
+| Android native host | experimental | `NativelyAndroidHost` with View registry, two-phase commit, UI thread mutator, logical onPressed Button listener and legacy onTap route, `NativelyViewGroup` Dart-owned layout (`native/android`) |
 
 ## Policy
 
@@ -129,3 +130,11 @@ Text and Button are capability class A (native controls), owned by `natively_wid
 `NativeControlRoot` / `NativeControlRootElement` are experimental bootstrap adapters, not a general public container catalogue. Only actual native controls receive native IDs. Existing SizedBox, Padding, Align and Center remain virtual. The internal native-control abstraction is not exported as a widget extension API. The explicit two-slot `Phase4VerticalFixture` and real Counter are available only through `package:natively_widgets/testing.dart`, never the normal catalogue.
 
 Tests: widget native-control regressions; `test/native_integration/ios_counter_vertical_slice_test.dart`; runtime lifecycle tests; Swift host tests; Flutter Zero `RunnerTests.testCounterUIKitRoundTripRetainsObjects` on iPhone 17 simulator. Android, text measurement, rich text, general styling, Flex/Column/Row, Stack and scrolling remain outside this phase. No feature is promoted to `supported`.
+
+## Phase 5 scope and admission record
+
+Phase 5 extends the canonical Counter vertical slice to Android, mapping the exact same logical Counter fixture (`Text` and `Button`) to Android `TextView` and `Button` hosted in `NativelyViewGroup`. No Android structural layout systems (`LinearLayout`, `ConstraintLayout`, Compose) are used; all positions and sizes originate from Dart layout and are converted to device pixels via `NativelyDensity`. Two-phase commit guarantees atomicity before mutations touch live Views.
+
+Native object identity is preserved across compatible property updates (`assertSame(initialTextView, updatedTextView)`). JNI threading enforces execution on the Android UI thread (`Looper.getMainLooper()`). Startup readiness guards against mutation delivery before `rootView` attachment (`HOST_NOT_READY` = -19).
+
+Tests: `test/native_integration/android_counter_vertical_slice_test.dart`; Robolectric unit tests (`NativelyDensityTest`, `NativelyWireDecoderTest`, `NativelyAndroidHostTest` - 23 passing tests); CMake compilation of `libnatively_android.so` across `arm64-v8a`, `armeabi-v7a`, `x86_64` and APK packaging via `./gradlew assembleDebug`. Native text measurement (Phase 6) and public Flex/Row/Column (Phase 7) remain outside this phase. No feature is promoted to `supported`.

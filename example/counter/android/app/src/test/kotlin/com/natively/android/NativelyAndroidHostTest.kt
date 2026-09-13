@@ -1,0 +1,485 @@
+package com.natively.android
+
+import android.content.Context
+import android.widget.Button
+import android.widget.TextView
+import org.robolectric.RuntimeEnvironment
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implements
+import org.robolectric.annotation.Implementation
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
+class NativelyAndroidHostTest {
+
+    private lateinit var context: Context
+    private lateinit var host: NativelyAndroidHost
+    private lateinit var rootContainer: NativelyViewGroup
+
+    @Before
+    fun setUp() {
+        context = RuntimeEnvironment.getApplication()
+        rootContainer = NativelyViewGroup(context)
+        host = NativelyAndroidHost(
+            contextProvider = { context },
+            mainThreadChecker = { true } // Default to UI thread in tests
+        )
+        host.rootView = rootContainer
+        host.density = 2.0f // Explicit 2.0x density (xhdpi) for tests
+    }
+
+    private fun buildCounterBatch(count: Int): ByteBuffer {
+        val payload = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+
+        // 1. CREATE_NODE(0, "UIView")
+        payload.put(0x01)
+        payload.putLong(0)
+        payload.putShort(6)
+        payload.put("UIView".toByteArray(Charsets.UTF_8))
+
+        // 2. CREATE_NODE(1, "UILabel")
+        payload.put(0x01)
+        payload.putLong(1)
+        payload.putShort(7)
+        payload.put("UILabel".toByteArray(Charsets.UTF_8))
+
+        // 3. CREATE_NODE(2, "UIButton")
+        payload.put(0x01)
+        payload.putLong(2)
+        payload.putShort(8)
+        payload.put("UIButton".toByteArray(Charsets.UTF_8))
+
+        // 4. SET_FRAME(0, 0, 0, 200, 120)
+        payload.put(0x06)
+        payload.putLong(0)
+        payload.putDouble(0.0)
+        payload.putDouble(0.0)
+        payload.putDouble(200.0)
+        payload.putDouble(120.0)
+
+        // 5. SET_FRAME(1, 0, 0, 200, 50)
+        payload.put(0x06)
+        payload.putLong(1)
+        payload.putDouble(0.0)
+        payload.putDouble(0.0)
+        payload.putDouble(200.0)
+        payload.putDouble(50.0)
+
+        // 6. SET_FRAME(2, 0, 70, 200, 50)
+        payload.put(0x06)
+        payload.putLong(2)
+        payload.putDouble(0.0)
+        payload.putDouble(70.0)
+        payload.putDouble(200.0)
+        payload.putDouble(50.0)
+
+        // 7. SET_PROPERTY(1, "text", "Count: $count")
+        val textStr = "Count: $count"
+        val textBytes = textStr.toByteArray(Charsets.UTF_8)
+        payload.put(0x07)
+        payload.putLong(1)
+        payload.putShort(4)
+        payload.put("text".toByteArray(Charsets.UTF_8))
+        payload.put(0x04)
+        payload.putShort(textBytes.size.toShort())
+        payload.put(textBytes)
+
+        // 8. SET_PROPERTY(2, "title", "Increment")
+        payload.put(0x07)
+        payload.putLong(2)
+        payload.putShort(5)
+        payload.put("title".toByteArray(Charsets.UTF_8))
+        payload.put(0x04)
+        payload.putShort(9)
+        payload.put("Increment".toByteArray(Charsets.UTF_8))
+
+        // 9. REGISTER_EVENT(2, "onPressed")
+        payload.put(0x08)
+        payload.putLong(2)
+        payload.putShort(9)
+        payload.put("onPressed".toByteArray(Charsets.UTF_8))
+
+        // 10. INSERT_CHILD(0, 1, 0)
+        payload.put(0x03)
+        payload.putLong(0)
+        payload.putLong(1)
+        payload.putInt(0)
+
+        // 11. INSERT_CHILD(0, 2, 1)
+        payload.put(0x03)
+        payload.putLong(0)
+        payload.putLong(2)
+        payload.putInt(1)
+
+        payload.flip()
+        val payloadLen = payload.remaining()
+
+        val fullBuf = ByteBuffer.allocate(16 + payloadLen).order(ByteOrder.LITTLE_ENDIAN)
+        fullBuf.putInt(0x5654414E) // 'NATV'
+        fullBuf.putInt(1)          // Version 1
+        fullBuf.putInt(11)
+        fullBuf.putInt(payloadLen)
+        fullBuf.put(payload)
+        fullBuf.flip()
+        return fullBuf
+    }
+
+    private fun buildTextUpdateBatch(nodeId: Long, newText: String): ByteBuffer {
+        val payload = ByteBuffer.allocate(256).order(ByteOrder.LITTLE_ENDIAN)
+        val textBytes = newText.toByteArray(Charsets.UTF_8)
+
+        // SET_PROPERTY(nodeId, "text", newText)
+        payload.put(0x07)
+        payload.putLong(nodeId)
+        payload.putShort(4)
+        payload.put("text".toByteArray(Charsets.UTF_8))
+        payload.put(0x04)
+        payload.putShort(textBytes.size.toShort())
+        payload.put(textBytes)
+
+        payload.flip()
+        val payloadLen = payload.remaining()
+
+        val fullBuf = ByteBuffer.allocate(16 + payloadLen).order(ByteOrder.LITTLE_ENDIAN)
+        fullBuf.putInt(0x5654414E)
+        fullBuf.putInt(1)
+        fullBuf.putInt(1)
+        fullBuf.putInt(payloadLen)
+        fullBuf.put(payload)
+        fullBuf.flip()
+        return fullBuf
+    }
+
+    @Test
+    fun testCounterInitialBatchAndMounting() {
+        val batch = buildCounterBatch(0)
+        val result = host.applyMutations(batch)
+        assertEquals(NativelyWireError.OK, result)
+
+        assertEquals(3, host.registry.size)
+        assertTrue(host.registry[0] is NativelyViewGroup)
+        assertTrue(host.registry[1] is TextView)
+        assertTrue(host.registry[2] is Button)
+
+        val textView = host.registry[1] as TextView
+        val button = host.registry[2] as Button
+        assertEquals("Count: 0", textView.text.toString())
+        assertEquals("Increment", button.text.toString())
+
+        // Mount content root to platform container
+        val mountResult = host.mountContentRoot(0)
+        assertEquals(NativelyWireError.OK, mountResult)
+        assertEquals(1, rootContainer.childCount)
+        assertSame(host.registry[0], rootContainer.getChildAt(0))
+
+        // Check child hierarchy in NativelyViewGroup
+        val group = host.registry[0] as NativelyViewGroup
+        assertEquals(2, group.childCount)
+        assertSame(textView, group.getChildAt(0))
+        assertSame(button, group.getChildAt(1))
+    }
+
+    @Test
+    fun testStableTextViewIdentitySurvivesCompatibleUpdates() {
+        // Initial setup at Count: 0
+        host.applyMutations(buildCounterBatch(0))
+        host.mountContentRoot(0)
+
+        val initialTextView = host.registry[1] as TextView
+        assertNotNull(initialTextView)
+        assertEquals("Count: 0", initialTextView.text.toString())
+
+        // Apply compatible text-property update: "Count: 1"
+        val updateBatch = buildTextUpdateBatch(1, "Count: 1")
+        val updateResult = host.applyMutations(updateBatch)
+        assertEquals(NativelyWireError.OK, updateResult)
+
+        // Native TextView identity MUST remain stable - NO recreation!
+        val updatedTextView = host.registry[1] as TextView
+        assertSame("TextView instance must survive compatible property updates", initialTextView, updatedTextView)
+        assertEquals("Count: 1", updatedTextView.text.toString())
+
+        // Compatible update to "Count: 2"
+        host.applyMutations(buildTextUpdateBatch(1, "Count: 2"))
+        val secondUpdatedTextView = host.registry[1] as TextView
+        assertSame("TextView instance must remain identical across multiple updates", initialTextView, secondUpdatedTextView)
+        assertEquals("Count: 2", secondUpdatedTextView.text.toString())
+    }
+
+    @Test
+    fun testDartOwnedStructuralGeometry() {
+        host.applyMutations(buildCounterBatch(0))
+
+        // In density 2.0:
+        // Text: (0, 0, 200, 50) -> (0, 0, 400, 100)
+        // Button: (0, 70, 200, 50) -> (0, 140, 400, 100)
+        val textView = host.registry[1] as TextView
+        val button = host.registry[2] as Button
+
+        val textLp = textView.layoutParams as NativelyViewGroup.LayoutParams
+        assertEquals(0, textLp.x)
+        assertEquals(0, textLp.y)
+        assertEquals(400, textLp.width)
+        assertEquals(100, textLp.height)
+
+        val buttonLp = button.layoutParams as NativelyViewGroup.LayoutParams
+        assertEquals(0, buttonLp.x)
+        assertEquals(140, buttonLp.y)
+        assertEquals(400, buttonLp.width)
+        assertEquals(100, buttonLp.height)
+    }
+
+    @Test
+    fun testEnforcesMainThreadMutations() {
+        var isMainThread = false
+        val offThreadHost = NativelyAndroidHost(
+            contextProvider = { context },
+            mainThreadChecker = { isMainThread }
+        )
+        offThreadHost.rootView = rootContainer
+
+        // Off thread execution must fail with THREAD_VIOLATION
+        val result = offThreadHost.applyMutations(buildCounterBatch(0))
+        assertEquals(NativelyWireError.THREAD_VIOLATION, result)
+        assertEquals(0, offThreadHost.registry.size)
+
+        // Switch to main thread
+        isMainThread = true
+        val mainResult = offThreadHost.applyMutations(buildCounterBatch(0))
+        assertEquals(NativelyWireError.OK, mainResult)
+        assertEquals(3, offThreadHost.registry.size)
+    }
+
+    @Test
+    fun testStartupReadinessGuard() {
+        val notReadyHost = NativelyAndroidHost(
+            contextProvider = { context },
+            mainThreadChecker = { true }
+        )
+        // rootView is null, host is not ready
+        assertEquals(false, notReadyHost.isHostReady)
+
+        val result = notReadyHost.applyMutations(buildCounterBatch(0))
+        assertEquals(NativelyWireError.HOST_NOT_READY, result)
+        assertEquals(0, notReadyHost.registry.size)
+
+        val mountResult = notReadyHost.mountContentRoot(0)
+        assertEquals(NativelyWireError.HOST_NOT_READY, mountResult)
+
+        // Set root view -> host is now ready
+        notReadyHost.rootView = rootContainer
+        assertEquals(true, notReadyHost.isHostReady)
+
+        val successResult = notReadyHost.applyMutations(buildCounterBatch(0))
+        assertEquals(NativelyWireError.OK, successResult)
+        assertEquals(3, notReadyHost.registry.size)
+    }
+
+    @Test
+    fun testTwoPhaseCommitAtomicity() {
+        // Construct a batch where an invalid mutation occurs at the end
+        val payload = ByteBuffer.allocate(512).order(ByteOrder.LITTLE_ENDIAN)
+
+        // Valid: Create node 10
+        payload.put(0x01)
+        payload.putLong(10)
+        payload.putShort(6)
+        payload.put("UIView".toByteArray(Charsets.UTF_8))
+
+        // Invalid: Duplicate create node 10!
+        payload.put(0x01)
+        payload.putLong(10)
+        payload.putShort(6)
+        payload.put("UIView".toByteArray(Charsets.UTF_8))
+
+        payload.flip()
+        val payloadLen = payload.remaining()
+
+        val fullBuf = ByteBuffer.allocate(16 + payloadLen).order(ByteOrder.LITTLE_ENDIAN)
+        fullBuf.putInt(0x5654414E)
+        fullBuf.putInt(1)
+        fullBuf.putInt(2)
+        fullBuf.putInt(payloadLen)
+        fullBuf.put(payload)
+        fullBuf.flip()
+
+        val result = host.applyMutations(fullBuf)
+        assertEquals(NativelyWireError.DUPLICATE_NODE_ID, result)
+
+        // Atomicity: Phase A validation failure leaves registry completely untouched!
+        assertEquals(0, host.registry.size)
+    }
+
+    @Test
+    fun testNativeButtonEventDispatchesToDart() {
+        host.applyMutations(buildCounterBatch(0))
+        host.mountContentRoot(0)
+
+        val dispatchedEvents = mutableListOf<Triple<Long, String, ByteArray?>>()
+        host.eventDispatcher = { nodeId, eventType, payload ->
+            dispatchedEvents.add(Triple(nodeId, eventType, payload))
+        }
+
+        val button = host.registry[2] as Button
+        assertNotNull(button)
+
+        // Trigger native Android button click
+        button.performClick()
+
+        // Verify event reached the dispatcher with correct node ID and event name
+        assertTrue(dispatchedEvents.any { it.first == 2L && it.second == "onPressed" })
+
+        // Trigger programmatically via triggerEvent
+        dispatchedEvents.clear()
+        val triggerResult = host.triggerEvent(2, "onPressed")
+        assertEquals(0, triggerResult)
+        assertEquals(1, dispatchedEvents.size)
+        assertEquals(2L, dispatchedEvents[0].first)
+        assertEquals("onPressed", dispatchedEvents[0].second)
+    }
+
+    @Test
+    fun testHostReset() {
+        host.applyMutations(buildCounterBatch(0))
+        host.mountContentRoot(0)
+        assertEquals(3, host.registry.size)
+        assertEquals(1, rootContainer.childCount)
+
+        host.reset()
+
+        assertEquals(0, host.registry.size)
+        assertEquals(0, host.childrenMap.size)
+        assertEquals(0, host.nodeParents.size)
+        assertEquals(0, host.registeredEvents.size)
+        assertEquals(0, rootContainer.childCount)
+    }
+
+    @Test
+    @Config(shadows = [EventBridgeShadow::class])
+    fun testStartupResetPreservesBridgeAndDispatchesClick() {
+        val previousHost = NativelyAndroidHost.shared
+        NativelyAndroidHost.shared = host
+        EventBridgeShadow.events.clear()
+        try {
+            NativelyAndroidBridge.init(host)
+            // Run the real bridge reset without replacing its restored callback.
+            NativelyAndroidBridge.reset()
+            assertNotNull(host.eventDispatcher)
+            assertTrue(host.isHostReady)
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildCounterBatch(0)))
+            assertEquals(NativelyWireError.OK, host.mountContentRoot(0))
+
+            (host.registry[2] as Button).performClick()
+            assertEquals(listOf(2L to "onPressed"), EventBridgeShadow.events)
+        } finally {
+            host.reset()
+            NativelyAndroidHost.shared = previousHost
+            EventBridgeShadow.events.clear()
+        }
+    }
+
+    @Test
+    fun testRootRemovalAfterResetRejectsWorkUntilReattached() {
+        host.reset()
+        assertTrue(host.isHostReady)
+        host.rootView = null
+        assertEquals(false, host.isHostReady)
+        assertEquals(NativelyWireError.HOST_NOT_READY, host.applyMutations(buildCounterBatch(0)))
+        assertEquals(NativelyWireError.HOST_NOT_READY, host.mountContentRoot(0))
+        assertTrue(host.registry.isEmpty())
+        host.rootView = rootContainer
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildCounterBatch(0)))
+        assertEquals(NativelyWireError.OK, host.mountContentRoot(0))
+    }
+
+    @Test
+    fun testRejectsAncestorCycleBeforeChangingLiveHierarchy() {
+        // Independent wire fixture: two containers and A -> B, then B -> A.
+        val payload = ByteBuffer.allocate(128).order(ByteOrder.LITTLE_ENDIAN)
+        for (id in listOf(10L, 11L)) {
+            payload.put(1.toByte()).putLong(id).putShort(6.toShort())
+            payload.put("UIView".toByteArray(Charsets.UTF_8))
+        }
+        payload.put(3.toByte()).putLong(10).putLong(11).putInt(0)
+        payload.put(3.toByte()).putLong(11).putLong(10).putInt(0)
+        val batch = ByteBuffer.allocate(16 + payload.position()).order(ByteOrder.LITTLE_ENDIAN)
+        batch.putInt(0x5654414e).putInt(1).putInt(4).putInt(payload.position())
+        payload.flip()
+        batch.put(payload).flip()
+        assertEquals(NativelyWireError.INVALID_PARENT, host.applyMutations(batch))
+        assertTrue(host.registry.isEmpty())
+        assertTrue(host.nodeParents.isEmpty())
+        assertTrue(host.childrenMap.isEmpty())
+        assertEquals(0, rootContainer.childCount)
+    }
+
+    @Test
+    fun testRejectsInsertChildIntoNonContainerParent() {
+        // Create a TextView (node 1) and attempt to insert another node into it
+        val payload = ByteBuffer.allocate(256).order(ByteOrder.LITTLE_ENDIAN)
+
+        // CREATE_NODE(1, "TextView")
+        payload.put(0x01)
+        payload.putLong(1)
+        payload.putShort(8)
+        payload.put("TextView".toByteArray(Charsets.UTF_8))
+
+        // CREATE_NODE(2, "Button")
+        payload.put(0x01)
+        payload.putLong(2)
+        payload.putShort(6)
+        payload.put("Button".toByteArray(Charsets.UTF_8))
+
+        // INSERT_CHILD(parentId: 1, childId: 2, index: 0) -> parent is a TextView, NOT a container!
+        payload.put(0x03)
+        payload.putLong(1)
+        payload.putLong(2)
+        payload.putInt(0)
+
+        val header = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+        header.put(0x4E.toByte())
+        header.put(0x41.toByte())
+        header.put(0x54.toByte())
+        header.put(0x56.toByte())
+        header.putInt(1)
+        header.putInt(3)
+        header.putInt(payload.position())
+
+        val fullBuf = ByteBuffer.allocate(16 + payload.position()).order(ByteOrder.LITTLE_ENDIAN)
+        header.flip()
+        payload.flip()
+        fullBuf.put(header)
+        fullBuf.put(payload)
+        fullBuf.flip()
+
+        val result = host.applyMutations(fullBuf)
+        // Must reject during Phase A validation with INVALID_PARENT
+        assertEquals(NativelyWireError.INVALID_PARENT, result)
+        // Host state must remain untouched
+        assertEquals(0, host.registry.size)
+    }
+}
+
+/** Replaces only the native endpoint; bridge init/reset and host dispatch remain real. */
+@Implements(NativelyAndroidBridge::class)
+class EventBridgeShadow {
+    companion object {
+        val events = mutableListOf<Pair<Long, String>>()
+
+        @Implementation
+        @JvmStatic
+        fun nativeDispatchEvent(nodeId: Long, eventType: String, payload: ByteArray?) {
+            events.add(nodeId to eventType)
+        }
+    }
+}

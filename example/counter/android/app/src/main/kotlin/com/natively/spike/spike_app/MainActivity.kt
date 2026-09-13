@@ -2,88 +2,67 @@ package com.natively.spike.spike_app
 
 import android.app.Activity
 import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Bundle
 import android.util.Log
-import android.view.Gravity
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
+import com.natively.android.NativelyAndroidBridge
+import com.natively.android.NativelyAndroidHost
+import com.natively.android.NativelyViewGroup
+import io.flutter.FlutterInjector
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
+import io.flutter.embedding.engine.dart.DartExecutor
 
 class MainActivity : Activity() {
     companion object {
         const val TAG = "NativelyMainActivity"
         init {
             try {
-                System.loadLibrary("natively_spike")
-                Log.i(TAG, "Successfully loaded libnatively_spike.so")
+                System.loadLibrary("natively_android")
+                Log.i(TAG, "Successfully loaded libnatively_android.so")
             } catch (e: UnsatisfiedLinkError) {
-                Log.e(TAG, "Failed to load libnatively_spike.so", e)
+                try {
+                    System.loadLibrary("natively_spike")
+                    Log.i(TAG, "Successfully loaded libnatively_spike.so")
+                } catch (e2: UnsatisfiedLinkError) {
+                    Log.e(TAG, "Failed to load natively library", e2)
+                }
             }
         }
     }
 
-    private external fun nativeInit()
-    private external fun nativeButtonClicked()
-
-    private lateinit var textView: TextView
-    private lateinit var button: Button
+    private var engine: FlutterEngine? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.i(TAG, "onCreate: creating native Android UI hierarchy")
+        Log.i(TAG, "onCreate: Initializing Natively Android Host")
 
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#121212"))
-            setPadding(48, 48, 48, 48)
+        val host = NativelyAndroidHost({ this })
+        NativelyAndroidHost.shared = host
+
+        val rootLayout = NativelyViewGroup(this).apply {
+            setBackgroundColor(Color.WHITE)
         }
+        setContentView(rootLayout)
 
-        textView = TextView(this).apply {
-            text = "Counter: 0"
-            textSize = 32f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = 60
-            }
-        }
-        layout.addView(textView)
+        host.rootView = rootLayout
+        NativelyAndroidBridge.init(host)
 
-        button = Button(this).apply {
-            text = "Increment"
-            textSize = 20f
-            setBackgroundColor(Color.parseColor("#1976D2"))
-            setTextColor(Color.WHITE)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-            setOnClickListener {
-                Log.i(TAG, "Button tapped! Invoking nativeButtonClicked JNI method...")
-                nativeButtonClicked()
-            }
-        }
-        layout.addView(button)
+        // Ensure Flutter loader is ready
+        FlutterInjector.instance().flutterLoader().startInitialization(this)
+        FlutterInjector.instance().flutterLoader().ensureInitializationComplete(this, null)
 
-        setContentView(layout)
-
-        // Register Activity reference with C++ JNI shim
-        nativeInit()
+        // Launch Flutter engine running Natively Dart entrypoint once host container is ready
+        val flutterEngine = FlutterEngine(this)
+        val entrypoint = DartExecutor.DartEntrypoint.createDefault()
+        flutterEngine.dartExecutor.executeDartEntrypoint(entrypoint)
+        FlutterEngineCache.getInstance().put(Application.ENGINE_ID, flutterEngine)
+        engine = flutterEngine
     }
 
-    // Called from C++ JNI to update UI
-    fun updateTextView(newText: String) {
-        runOnUiThread {
-            Log.i(TAG, "updateTextView: '$newText' on main thread")
-            textView.text = newText
-        }
+    override fun onDestroy() {
+        engine?.destroy()
+        engine = null
+        NativelyAndroidHost.shared.reset()
+        super.onDestroy()
     }
 }

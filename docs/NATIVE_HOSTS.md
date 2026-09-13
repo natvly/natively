@@ -51,38 +51,64 @@ Navigation -> UINavigationController where specified
 
 A mapping may vary by API design and platform version.
 
-## Android
+## Android Host Implementation
 
-Typical mapping examples:
+The canonical Android host consists of:
 
 ```text
-Text       -> TextView
-Button     -> Button / Material-compatible native control by policy
-TextField  -> EditText
-Switch     -> Switch-compatible native control
-Image      -> ImageView
-Scroll     -> ScrollView
-Lazy list  -> RecyclerView
-Navigation -> Android navigation/activity/container policy
+NativelyAndroidBridge (Kotlin object / JNI bridge)
+  ├── NativelyAndroidHost (View registry, two-phase commit, hierarchy state)
+  ├── NativelyWireDecoder (canonical binary ABI v1 Little-Endian decoder)
+  ├── NativelyDensity (deterministic logical-to-device coordinate conversion)
+  └── NativelyViewGroup (Dart-owned geometry layout container)
 ```
 
-The exact component policy must be documented.
+### Component Mapping (Phase 5 Vertical Slice)
 
-## Frame application
+- `Text` → `android.widget.TextView`
+  - Properties: `text` (String)
+  - Preserves instance identity across compatible text updates without recreation.
+- `Button` → `android.widget.Button`
+  - Properties: `title` (String)
+  - Events: `onPressed` / `onTap` via `View.OnClickListener`
+- `Container` / Root → `NativelyViewGroup`
 
-Natively layout produces logical `Rect` geometry.
+### Structural Layout Ownership
 
-The host converts that geometry to platform coordinates.
+Android native layout systems (`LinearLayout`, `ConstraintLayout`, Compose, `RelativeLayout`) are strictly prohibited from determining Natively structural layout.
+`NativelyViewGroup` overrides `onMeasure` and `onLayout` to directly apply `LayoutParams(x, y, width, height)` derived deterministically from Dart-owned layout:
+
+```kotlin
+child.layout(lp.x, lp.y, lp.x + lp.width, lp.y + lp.height)
+```
+
+## Frame Application & Density Conversion
+
+Natively layout produces logical `Rect` geometry in device-independent units.
+The host converts that geometry to platform coordinates at the host boundary.
 
 ### iOS
-
-Logical units normally map naturally to points.
+Logical units map to points (`CGFloat`), which the display pipeline scales to native pixels.
 
 ### Android
+Logical units must be converted to physical device pixels using the display metrics density:
 
-Logical units must be converted to device pixels using the current density.
+```kotlin
+fun toDevicePixels(logical: Double, density: Float): Int {
+    if (!logical.isFinite() || logical < 0.0) {
+        throw IllegalArgumentException("Invalid logical coordinate: $logical")
+    }
+    return (logical * density).roundToInt()
+}
+```
 
-Rounding happens at this boundary.
+Rounding is explicit and deterministic at this boundary (`Math.round`). Frame dimensions cannot be negative or non-finite (`NATIVELY_ERROR_INVALID_GEOMETRY`, -13).
+
+## Android Threading & Startup Readiness
+
+1. **Threading Invariant**: All mutations and event dispatches occur strictly on the Android UI thread (`Looper.getMainLooper()`). Off-thread mutation commits are rejected with `NATIVELY_ERROR_THREAD_VIOLATION` (-14).
+2. **Startup Readiness**: The Android host requires an explicit root view (`set_root_view`) before content mounting or mutations. Attempts to mount content or apply mutations without an attached host return `NATIVELY_ERROR_HOST_NOT_READY` (-19).
+3. **Event Dispatching**: Button click listeners post events to the registered C ABI dispatcher `NativelyEventDispatcher` via JNI, which Dart handles synchronously through its isolate-local event bridge.
 
 ## Intrinsic measurement
 

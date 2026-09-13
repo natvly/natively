@@ -1,0 +1,308 @@
+package com.natively.android
+
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.charset.StandardCharsets
+
+/**
+ * Host error codes matching docs/FFI_ABI.md and protocol.dart.
+ */
+enum class NativelyWireError(val code: Int) {
+    OK(0),
+    NULL_BUFFER(-1),
+    INVALID_LENGTH(-2),
+    INVALID_MAGIC(-3),
+    UNSUPPORTED_VERSION(-4),
+    TRUNCATED_BUFFER(-5),
+    UNKNOWN_OPCODE(-6),
+    UNKNOWN_NODE_ID(-7),
+    DUPLICATE_NODE_ID(-8),
+    INVALID_PARENT(-9),
+    INVALID_CHILD_INDEX(-10),
+    UNSUPPORTED_VIEW_TYPE(-11),
+    INVALID_PROPERTY_TYPE(-12),
+    INVALID_GEOMETRY(-13),
+    THREAD_VIOLATION(-14),
+    TRAILING_BYTES(-15),
+    MALFORMED_UTF8(-16),
+    SELF_PARENTING(-17),
+    ACTIVE_EVENT_REGISTRATIONS(-18),
+    HOST_NOT_READY(-19);
+
+    companion object {
+        fun fromCode(code: Int): NativelyWireError =
+            entries.find { it.code == code } ?: UNKNOWN_OPCODE
+    }
+}
+
+class NativelyWireException(val error: NativelyWireError, message: String? = null) :
+    Exception(message ?: "Natively wire protocol error: ${error.name} (${error.code})")
+
+/**
+ * Decoded property values matching docs/FFI_ABI.md typed property value tags.
+ */
+sealed class NativelyValue {
+    object NullValue : NativelyValue()
+    data class BoolValue(val value: Boolean) : NativelyValue()
+    data class IntValue(val value: Long) : NativelyValue()
+    data class DoubleValue(val value: Double) : NativelyValue()
+    data class StringValue(val value: String) : NativelyValue()
+    data class RectValue(val x: Double, val y: Double, val width: Double, val height: Double) : NativelyValue()
+    data class SizeValue(val width: Double, val height: Double) : NativelyValue()
+    data class ColorValue(val argb: Long) : NativelyValue()
+}
+
+/**
+ * Decoded mutation commands matching docs/FFI_ABI.md record opcodes.
+ */
+sealed class NativelyCommand {
+    data class CreateNode(val id: Long, val type: String) : NativelyCommand()
+    data class DeleteNode(val id: Long) : NativelyCommand()
+    data class InsertChild(val parentId: Long, val childId: Long, val index: Int) : NativelyCommand()
+    data class MoveChild(val parentId: Long, val childId: Long, val newIndex: Int) : NativelyCommand()
+    data class RemoveChild(val parentId: Long, val childId: Long) : NativelyCommand()
+    data class SetFrame(val id: Long, val x: Double, val y: Double, val width: Double, val height: Double) : NativelyCommand()
+    data class SetProperty(val id: Long, val name: String, val value: NativelyValue) : NativelyCommand()
+    data class RegisterEvent(val id: Long, val eventType: String) : NativelyCommand()
+    data class UnregisterEvent(val id: Long, val eventType: String) : NativelyCommand()
+}
+
+/**
+ * Canonical Little-Endian binary wire protocol decoder (ABI v1).
+ */
+class NativelyWireDecoder {
+    companion object {
+        const val MAGIC = 0x5654414E // 'NATV' in Little-Endian
+        const val ABI_VERSION = 1
+        const val HEADER_SIZE = 16
+
+        const val OPCODE_CREATE_NODE: Byte = 0x01
+        const val OPCODE_DELETE_NODE: Byte = 0x02
+        const val OPCODE_INSERT_CHILD: Byte = 0x03
+        const val OPCODE_MOVE_CHILD: Byte = 0x04
+        const val OPCODE_REMOVE_CHILD: Byte = 0x05
+        const val OPCODE_SET_FRAME: Byte = 0x06
+        const val OPCODE_SET_PROPERTY: Byte = 0x07
+        const val OPCODE_REGISTER_EVENT: Byte = 0x08
+        const val OPCODE_UNREGISTER_EVENT: Byte = 0x09
+
+        const val TAG_NULL: Byte = 0x00
+        const val TAG_BOOL: Byte = 0x01
+        const val TAG_INT: Byte = 0x02
+        const val TAG_DOUBLE: Byte = 0x03
+        const val TAG_STRING: Byte = 0x04
+        const val TAG_RECT: Byte = 0x05
+        const val TAG_SIZE: Byte = 0x06
+        const val TAG_COLOR: Byte = 0x07
+    }
+
+    fun decode(buffer: ByteBuffer): List<NativelyCommand> {
+        val le = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+
+        if (le.remaining() < HEADER_SIZE) {
+            throw NativelyWireException(NativelyWireError.INVALID_LENGTH)
+        }
+
+        val magic = le.getInt()
+        if (magic != MAGIC) {
+            throw NativelyWireException(NativelyWireError.INVALID_MAGIC)
+        }
+
+        val version = le.getInt()
+        if (version != ABI_VERSION) {
+            throw NativelyWireException(NativelyWireError.UNSUPPORTED_VERSION)
+        }
+
+        val mutationCount = le.getInt()
+        if (mutationCount < 0) {
+            throw NativelyWireException(NativelyWireError.INVALID_LENGTH)
+        }
+
+        val payloadLength = le.getInt()
+        if (payloadLength < 0 || le.remaining() != payloadLength) {
+            throw NativelyWireException(NativelyWireError.INVALID_LENGTH)
+        }
+
+        val commands = ArrayList<NativelyCommand>(mutationCount)
+
+        for (i in 0 until mutationCount) {
+            if (!le.hasRemaining()) {
+                throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+            }
+
+            val opcode = le.get()
+            when (opcode) {
+                OPCODE_CREATE_NODE -> {
+                    if (le.remaining() < 8 + 2) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    val type = readString(le)
+                    commands.add(NativelyCommand.CreateNode(id, type))
+                }
+
+                OPCODE_DELETE_NODE -> {
+                    if (le.remaining() < 8) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    commands.add(NativelyCommand.DeleteNode(id))
+                }
+
+                OPCODE_INSERT_CHILD -> {
+                    if (le.remaining() < 8 + 8 + 4) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val parentId = le.getLong()
+                    val childId = le.getLong()
+                    val index = le.getInt()
+                    if (index < 0) throw NativelyWireException(NativelyWireError.INVALID_CHILD_INDEX)
+                    commands.add(NativelyCommand.InsertChild(parentId, childId, index))
+                }
+
+                OPCODE_MOVE_CHILD -> {
+                    if (le.remaining() < 8 + 8 + 4) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val parentId = le.getLong()
+                    val childId = le.getLong()
+                    val newIndex = le.getInt()
+                    if (newIndex < 0) throw NativelyWireException(NativelyWireError.INVALID_CHILD_INDEX)
+                    commands.add(NativelyCommand.MoveChild(parentId, childId, newIndex))
+                }
+
+                OPCODE_REMOVE_CHILD -> {
+                    if (le.remaining() < 8 + 8) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val parentId = le.getLong()
+                    val childId = le.getLong()
+                    commands.add(NativelyCommand.RemoveChild(parentId, childId))
+                }
+
+                OPCODE_SET_FRAME -> {
+                    if (le.remaining() < 8 + 8 * 4) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    val x = le.getDouble()
+                    val y = le.getDouble()
+                    val width = le.getDouble()
+                    val height = le.getDouble()
+
+                    if (!x.isFinite() || !y.isFinite() || !width.isFinite() || !height.isFinite() ||
+                        width < 0.0 || height < 0.0) {
+                        throw NativelyWireException(NativelyWireError.INVALID_GEOMETRY)
+                    }
+
+                    commands.add(NativelyCommand.SetFrame(id, x, y, width, height))
+                }
+
+                OPCODE_SET_PROPERTY -> {
+                    if (le.remaining() < 8 + 2) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    val name = readString(le)
+                    val value = readValue(le)
+                    commands.add(NativelyCommand.SetProperty(id, name, value))
+                }
+
+                OPCODE_REGISTER_EVENT -> {
+                    if (le.remaining() < 8 + 2) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    val eventType = readString(le)
+                    commands.add(NativelyCommand.RegisterEvent(id, eventType))
+                }
+
+                OPCODE_UNREGISTER_EVENT -> {
+                    if (le.remaining() < 8 + 2) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    val eventType = readString(le)
+                    commands.add(NativelyCommand.UnregisterEvent(id, eventType))
+                }
+
+                else -> throw NativelyWireException(NativelyWireError.UNKNOWN_OPCODE)
+            }
+        }
+
+        if (le.hasRemaining()) {
+            throw NativelyWireException(NativelyWireError.TRAILING_BYTES)
+        }
+
+        return commands
+    }
+
+    private fun readString(buffer: ByteBuffer): String {
+        if (buffer.remaining() < 2) {
+            throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+        }
+        val len = buffer.getShort().toInt() and 0xFFFF
+        if (buffer.remaining() < len) {
+            throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+        }
+        val bytes = ByteArray(len)
+        buffer.get(bytes)
+        return try {
+            // Strict UTF-8 decoder: reject malformed UTF-8 sequences
+            val decoder = StandardCharsets.UTF_8.newDecoder()
+            decoder.decode(ByteBuffer.wrap(bytes)).toString()
+        } catch (e: Exception) {
+            throw NativelyWireException(NativelyWireError.MALFORMED_UTF8)
+        }
+    }
+
+    private fun readValue(buffer: ByteBuffer): NativelyValue {
+        if (!buffer.hasRemaining()) {
+            throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+        }
+        val tag = buffer.get()
+        return when (tag) {
+            TAG_NULL -> NativelyValue.NullValue
+
+            TAG_BOOL -> {
+                if (!buffer.hasRemaining()) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                val b = buffer.get()
+                if (b != 0.toByte() && b != 1.toByte()) {
+                    throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                }
+                NativelyValue.BoolValue(b == 1.toByte())
+            }
+
+            TAG_INT -> {
+                if (buffer.remaining() < 8) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                NativelyValue.IntValue(buffer.getLong())
+            }
+
+            TAG_DOUBLE -> {
+                if (buffer.remaining() < 8) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                val d = buffer.getDouble()
+                if (!d.isFinite()) {
+                    throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                }
+                NativelyValue.DoubleValue(d)
+            }
+
+            TAG_STRING -> {
+                NativelyValue.StringValue(readString(buffer))
+            }
+
+            TAG_RECT -> {
+                if (buffer.remaining() < 32) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                val x = buffer.getDouble()
+                val y = buffer.getDouble()
+                val width = buffer.getDouble()
+                val height = buffer.getDouble()
+                if (!x.isFinite() || !y.isFinite() || !width.isFinite() || !height.isFinite() ||
+                    width < 0.0 || height < 0.0) {
+                    throw NativelyWireException(NativelyWireError.INVALID_GEOMETRY)
+                }
+                NativelyValue.RectValue(x, y, width, height)
+            }
+
+            TAG_SIZE -> {
+                if (buffer.remaining() < 16) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                val width = buffer.getDouble()
+                val height = buffer.getDouble()
+                if (!width.isFinite() || !height.isFinite() || width < 0.0 || height < 0.0) {
+                    throw NativelyWireException(NativelyWireError.INVALID_GEOMETRY)
+                }
+                NativelyValue.SizeValue(width, height)
+            }
+
+            TAG_COLOR -> {
+                if (buffer.remaining() < 4) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                val argb = buffer.getInt().toLong() and 0xFFFFFFFFL
+                NativelyValue.ColorValue(argb)
+            }
+
+            else -> throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+        }
+    }
+}

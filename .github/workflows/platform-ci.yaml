@@ -61,3 +61,51 @@ jobs:
             -workspace example/counter/ios/Runner.xcworkspace \
             -scheme Runner \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+
+  android:
+    name: Android Native Acceptance
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Natively
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Flutter Zero
+        run: |
+          git clone https://github.com/knopp/flutter_zero.git "$HOME/flutter_zero"
+          cd "$HOME/flutter_zero"
+          git checkout 851a7be53b09c99a7ca52a5f32e5b627592ba1de
+
+      - name: Add Flutter Zero to PATH and Environment
+        run: |
+          echo "$HOME/flutter_zero/bin" >> "$GITHUB_PATH"
+          echo "FLUTTER_ROOT=$HOME/flutter_zero" >> "$GITHUB_ENV"
+          echo "FLUTTER_STORAGE_BASE_URL=https://engine.flutter0.dev" >> "$GITHUB_ENV"
+
+      - name: Verify Flutter Zero revision
+        run: |
+          cd "$HOME/flutter_zero"
+          test "$(git rev-parse HEAD)" = "851a7be53b09c99a7ca52a5f32e5b627592ba1de"
+
+      - name: Verify Dart runtime
+        run: |
+          which dart
+          dart --version
+
+      - name: Resolve Counter dependencies
+        working-directory: example/counter
+        run: dart pub get
+
+      - name: Run Android host unit and Robolectric tests
+        working-directory: example/counter/android
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Assemble Android APK with native library
+        working-directory: example/counter/android
+        run: ./gradlew assembleDebug --no-daemon

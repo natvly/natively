@@ -1,0 +1,311 @@
+#include <jni.h>
+#include <android/log.h>
+#include <unistd.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+
+#include "natively_android.h"
+
+#define TAG "NativelyAndroid"
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
+
+static JavaVM* s_jvm = nullptr;
+static NativelyEventDispatcher s_event_dispatcher = nullptr;
+static jclass s_bridge_class = nullptr;
+static jmethodID s_apply_mutations_mid = nullptr;
+static jmethodID s_mount_content_root_mid = nullptr;
+static jmethodID s_reset_mid = nullptr;
+static jmethodID s_view_count_mid = nullptr;
+static jmethodID s_trigger_event_mid = nullptr;
+static jmethodID s_is_host_ready_mid = nullptr;
+
+// Acceptance test instrumentation
+static int64_t s_commit_count = 0;
+static int64_t s_materialized_count = 0;
+
+static JNIEnv* get_jni_env(bool* attached) {
+    *attached = false;
+    if (!s_jvm) return nullptr;
+    JNIEnv* env = nullptr;
+    jint res = s_jvm->GetEnv((void**)&env, JNI_VERSION_1_6);
+    if (res == JNI_EDETACHED) {
+        if (s_jvm->AttachCurrentThread(&env, nullptr) == JNI_OK) {
+            *attached = true;
+        } else {
+            LOGE("Failed to attach thread to JVM");
+            return nullptr;
+        }
+    }
+    return env;
+}
+
+static void release_jni_env(bool attached) {
+    if (attached && s_jvm) {
+        s_jvm->DetachCurrentThread();
+    }
+}
+
+static void ensure_bridge_class(JNIEnv* env) {
+    if (s_bridge_class == nullptr && env != nullptr) {
+        jclass local_class = env->FindClass("com/natively/android/NativelyAndroidBridge");
+        if (local_class != nullptr) {
+            s_bridge_class = (jclass)env->NewGlobalRef(local_class);
+            env->DeleteLocalRef(local_class);
+
+            s_apply_mutations_mid = env->GetStaticMethodID(
+                s_bridge_class, "applyMutations", "(Ljava/nio/ByteBuffer;)I");
+            s_mount_content_root_mid = env->GetStaticMethodID(
+                s_bridge_class, "mountContentRoot", "(J)I");
+            s_reset_mid = env->GetStaticMethodID(
+                s_bridge_class, "reset", "()V");
+            s_view_count_mid = env->GetStaticMethodID(
+                s_bridge_class, "viewCount", "()J");
+            s_trigger_event_mid = env->GetStaticMethodID(
+                s_bridge_class, "triggerEvent", "(JLjava/lang/String;)I");
+            s_is_host_ready_mid = env->GetStaticMethodID(
+                s_bridge_class, "isHostReady", "()I");
+        } else {
+            LOGE("Failed to find com/natively/android/NativelyAndroidBridge class");
+        }
+    }
+}
+
+extern "C" {
+
+JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
+    s_jvm = vm;
+    LOGI("[NativelyAndroid] JNI_OnLoad, JavaVM: %p", vm);
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env != nullptr) {
+        ensure_bridge_class(env);
+    }
+    release_jni_env(attached);
+    return JNI_VERSION_1_6;
+}
+
+JNIEXPORT void JNICALL
+Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
+    JNIEnv* env,
+    jclass clazz,
+    jlong nodeId,
+    jstring eventType,
+    jbyteArray payload
+) {
+    if (s_event_dispatcher == nullptr || eventType == nullptr) {
+        return;
+    }
+
+    const char* c_event_type = env->GetStringUTFChars(eventType, nullptr);
+    jbyte* c_payload = nullptr;
+    jsize payload_len = 0;
+
+    if (payload != nullptr) {
+        payload_len = env->GetArrayLength(payload);
+        c_payload = env->GetByteArrayElements(payload, nullptr);
+    }
+
+    s_event_dispatcher(
+        (uint64_t)nodeId,
+        c_event_type,
+        (const uint8_t*)c_payload,
+        (uint64_t)payload_len
+    );
+
+    if (payload != nullptr && c_payload != nullptr) {
+        env->ReleaseByteArrayElements(payload, c_payload, JNI_ABORT);
+    }
+    env->ReleaseStringUTFChars(eventType, c_event_type);
+}
+
+// -----------------------------------------------------------------------------
+// Stable C ABI Exports
+// -----------------------------------------------------------------------------
+
+__attribute__((visibility("default")))
+uint32_t natively_android_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_apply_mutations(const uint8_t* buffer, uint64_t length) {
+    if (buffer == nullptr) {
+        return -1; // NATIVELY_ERROR_NULL_POINTER
+    }
+    if (length < 16) {
+        return -2; // NATIVELY_ERROR_INVALID_LENGTH
+    }
+    if (gettid() != getpid()) {
+        return -14; // NATIVELY_ERROR_THREAD_VIOLATION
+    }
+
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) {
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_apply_mutations_mid == nullptr) {
+        release_jni_env(attached);
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+
+    jobject direct_buf = env->NewDirectByteBuffer((void*)buffer, length);
+    if (direct_buf == nullptr) {
+        release_jni_env(attached);
+        return -1;
+    }
+
+    jint result = env->CallStaticIntMethod(s_bridge_class, s_apply_mutations_mid, direct_buf);
+    env->DeleteLocalRef(direct_buf);
+    release_jni_env(attached);
+
+    return (int32_t)result;
+}
+
+__attribute__((visibility("default")))
+void natively_android_register_event_dispatcher(NativelyEventDispatcher dispatcher) {
+    s_event_dispatcher = dispatcher;
+}
+
+__attribute__((visibility("default")))
+void natively_android_set_root_view(void* root_view_ptr) {
+    // Managed directly through Kotlin NativelyAndroidHost.rootView
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_mount_content_root(uint64_t node_id) {
+    if (gettid() != getpid()) {
+        return -14; // NATIVELY_ERROR_THREAD_VIOLATION
+    }
+
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return -19;
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_mount_content_root_mid == nullptr) {
+        release_jni_env(attached);
+        return -19;
+    }
+
+    jint result = env->CallStaticIntMethod(s_bridge_class, s_mount_content_root_mid, (jlong)node_id);
+    release_jni_env(attached);
+    return (int32_t)result;
+}
+
+__attribute__((visibility("default")))
+void natively_android_reset(void) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env != nullptr) {
+        ensure_bridge_class(env);
+        if (s_bridge_class != nullptr && s_reset_mid != nullptr) {
+            env->CallStaticVoidMethod(s_bridge_class, s_reset_mid);
+        }
+    }
+    release_jni_env(attached);
+    s_event_dispatcher = nullptr;
+}
+
+__attribute__((visibility("default")))
+void* natively_android_get_view(uint64_t node_id) {
+    return nullptr;
+}
+
+__attribute__((visibility("default")))
+uint64_t natively_android_view_count(void) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return 0;
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_view_count_mid == nullptr) {
+        release_jni_env(attached);
+        return 0;
+    }
+
+    jlong count = env->CallStaticLongMethod(s_bridge_class, s_view_count_mid);
+    release_jni_env(attached);
+    return (uint64_t)count;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_trigger_event(uint64_t node_id, const char* event_type) {
+    if (event_type == nullptr) return -1;
+
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return -1;
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_trigger_event_mid == nullptr) {
+        release_jni_env(attached);
+        return -1;
+    }
+
+    jstring j_event_type = env->NewStringUTF(event_type);
+    jint result = env->CallStaticIntMethod(s_bridge_class, s_trigger_event_mid, (jlong)node_id, j_event_type);
+    env->DeleteLocalRef(j_event_type);
+    release_jni_env(attached);
+
+    return (int32_t)result;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_is_host_ready(void) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return 0;
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_is_host_ready_mid == nullptr) {
+        release_jni_env(attached);
+        return 0;
+    }
+
+    jint ready = env->CallStaticIntMethod(s_bridge_class, s_is_host_ready_mid);
+    release_jni_env(attached);
+    return (int32_t)ready;
+}
+
+__attribute__((visibility("default")))
+bool natively_android_is_main_thread(void) {
+    return gettid() == getpid();
+}
+
+// -----------------------------------------------------------------------------
+// Test & Acceptance instrumentation exports
+// -----------------------------------------------------------------------------
+
+__attribute__((visibility("default")))
+bool natively_spike_is_main_thread(void) {
+    return natively_android_is_main_thread();
+}
+
+__attribute__((visibility("default")))
+void natively_phase4_report(int64_t commits, int64_t materialized) {
+    s_commit_count = commits;
+    s_materialized_count = materialized;
+}
+
+__attribute__((visibility("default")))
+void natively_phase5_report(int64_t commits, int64_t materialized) {
+    s_commit_count = commits;
+    s_materialized_count = materialized;
+}
+
+__attribute__((visibility("default")))
+int64_t natively_phase5_get_commit_count(void) {
+    return s_commit_count;
+}
+
+__attribute__((visibility("default")))
+int64_t natively_phase5_get_materialized_count(void) {
+    return s_materialized_count;
+}
+
+} // extern "C"

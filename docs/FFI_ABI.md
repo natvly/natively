@@ -155,53 +155,75 @@ For `SET_PROPERTY` (`0x07`), the `valueTag` byte defines the typed payload:
 | `-16` | `NATIVELY_ERROR_MALFORMED_UTF8` | String payload is not valid UTF-8 |
 | `-17` | `NATIVELY_ERROR_SELF_PARENTING` | Attempt to parent a node to itself |
 | `-18` | `NATIVELY_ERROR_ACTIVE_EVENTS` | Attempt to delete a node that still owns active event registrations |
+| `-19` | `NATIVELY_ERROR_HOST_NOT_READY` | Host is not ready to receive mutations (e.g. root view not attached) |
 
 ## C ABI Entry Points
 
-Exported native C interface for iOS:
+Exported native C interface:
+
+Both iOS (`natively_ios_*`) and Android (`natively_android_*`) expose the identical symmetric C ABI signatures:
 
 ```c
 // Protocol negotiation
 uint32_t natively_ios_abi_version(void);
+uint32_t natively_android_abi_version(void);
 
 // One-batch commit boundary
-int32_t natively_ios_apply_mutations(
-    const uint8_t* bytes,
-    uint64_t length
-);
+int32_t natively_ios_apply_mutations(const uint8_t* bytes, uint64_t length);
+int32_t natively_android_apply_mutations(const uint8_t* bytes, uint64_t length);
 
 // Event callback signature and dispatcher registration
 typedef void (*NativelyEventDispatcher)(uint64_t node_id, const char* event_type,
                                         const uint8_t* payload, uint64_t payload_len);
 void natively_ios_register_event_dispatcher(NativelyEventDispatcher dispatcher);
+void natively_android_register_event_dispatcher(NativelyEventDispatcher dispatcher);
 
 // Host lifecycle
 void natively_ios_set_root_view(void* hostViewPtr);
+void natively_android_set_root_view(void* hostViewPtr);
+
 int32_t natively_ios_mount_content_root(uint64_t node_id);
+int32_t natively_android_mount_content_root(uint64_t node_id);
+
+int32_t natively_ios_is_host_ready(void);
+int32_t natively_android_is_host_ready(void);
+
 void natively_ios_reset(void);
+void natively_android_reset(void);
 
 // Debug inspection / test instrumentation
 void* natively_ios_get_view(uint64_t nodeId);
+void* natively_android_get_view(uint64_t nodeId);
+
 uint64_t natively_ios_view_count(void);
+uint64_t natively_android_view_count(void);
+
 int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
+int32_t natively_android_trigger_event(uint64_t node_id, const char* event_type);
 ```
 
 ## Memory Ownership & Buffer Lifetime
 
 - **Allocation**: Dart allocates contiguous native memory using `malloc`.
-- **Validity**: Pointer is valid strictly for the duration of the synchronous `natively_ios_apply_mutations` call.
-- **Consumption**: The native host decodes and validates all data synchronously on the main thread. It must NOT retain the raw pointer or buffer after `natively_ios_apply_mutations` returns.
-- **Deallocation**: Dart synchronously deallocates the native buffer in a `finally` block immediately after `natively_ios_apply_mutations` returns.
+- **Validity**: Pointer is valid strictly for the duration of the synchronous `apply_mutations` call.
+- **Consumption**: The native host decodes and validates all data synchronously on the main UI thread.
+  - On iOS, `UnsafeRawBufferPointer` decodes bytes directly.
+  - On Android, the C/C++ JNI bridge creates a zero-copy direct `ByteBuffer` (`env->NewDirectByteBuffer((void*)bytes, length)`) passed into Kotlin `NativelyWireDecoder`, eliminating intermediate heap allocations and buffer copies.
+  - The native host must NOT retain the raw pointer or buffer after `apply_mutations` returns.
+- **Deallocation**: Dart synchronously deallocates the native buffer in a `finally` block immediately after `apply_mutations` returns.
 
 ## Two-Phase Native Batch Handling
 
-To ensure atomic commit semantics without cloning UIKit objects:
-1. **Phase A (Decode & Validate)**: The binary stream is decoded into validated native command structures. Preconditions (node existence, parent existence, child indices, view types, property types, geometry bounds) are checked against shadow registry/hierarchy state. This shadow state still incurs native tree-size work; it is not a claim of O(changed nodes) host validation. If ANY check fails, the batch is rejected with a typed error code.
-2. **Phase B (Apply)**: Validated commands are executed against live UIKit objects. Because Phase A guaranteed validity, Phase B cannot encounter structural or reference failures, preventing halfway-applied native state.
+To ensure atomic commit semantics without cloning native view objects:
+1. **Phase A (Decode & Validate)**: The binary stream is decoded into validated native command structures. Preconditions (node existence, parent existence, child indices, view types, property types, geometry bounds) are checked against shadow registry/hierarchy state. If ANY check fails, the batch is rejected with a typed error code.
+2. **Phase B (Apply)**: Validated commands are executed against live platform objects (UIKit `UIView`s on iOS, `View`s on Android). Because Phase A guaranteed validity, Phase B cannot encounter structural or reference failures, preventing halfway-applied native state.
 
 ## Threading Invariant
 
-All UIKit object creation, hierarchy modification, property updates, and frame assignments occur strictly on the iOS main thread. `natively_ios_apply_mutations` validates that it is called on the main thread (`Thread.isMainThread` / `pthread_main_np() != 0`); violations immediately return `NATIVELY_ERROR_THREAD_VIOLATION`.
+All platform object creation, hierarchy modification, property updates, and frame assignments occur strictly on the platform UI thread:
+- **iOS**: Validates main thread via `pthread_main_np() != 0` or `Thread.isMainThread`.
+- **Android**: Validates UI thread in C++ via `gettid() == getpid()` and in Kotlin via `Looper.myLooper() == Looper.getMainLooper()`.
+Any off-thread mutation attempt immediately returns `NATIVELY_ERROR_THREAD_VIOLATION` (-14).
 
 ## Native to Dart Event Return Path
 

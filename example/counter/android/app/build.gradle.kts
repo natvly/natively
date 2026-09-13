@@ -37,6 +37,29 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("main") {
+            java.srcDirs(
+                "src/main/kotlin",
+                "src/main/java",
+                "../../../../native/android/src/main/kotlin"
+            )
+        }
+        getByName("test") {
+            java.srcDirs(
+                "src/test/kotlin",
+                "src/test/java"
+            )
+        }
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
+    }
+
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -52,4 +75,13 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+tasks.matching { it.name == "packageDebugUnitTestForUnitTest" }.configureEach {
+    dependsOn(tasks.matching { it.name == "copyFlutterAssetsDebug" })
 }

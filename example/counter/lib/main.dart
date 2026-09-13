@@ -12,23 +12,33 @@ import 'counter.dart';
 import 'flutter_zero_runtime.dart';
 
 void main() {
-  if (!Platform.isIOS) {
+  if (!Platform.isIOS && !Platform.isAndroid) {
     throw UnsupportedError(
-      'Canonical Phase 4 acceptance is iOS only; run on iOS Simulator.',
+      'Canonical Counter acceptance runs on iOS or Android.',
     );
   }
 
-  final library = DynamicLibrary.process();
+  final library = Platform.isAndroid
+      ? DynamicLibrary.open('libnatively_android.so')
+      : DynamicLibrary.process();
+
   final isMain = library.lookupFunction<Bool Function(), bool Function()>(
-    'natively_spike_is_main_thread',
+    Platform.isAndroid
+        ? 'natively_android_is_main_thread'
+        : 'natively_spike_is_main_thread',
   );
   final report = library.lookupFunction<Void Function(Int64, Int64), void Function(int, int)>(
-    'natively_phase4_report',
+    Platform.isAndroid ? 'natively_phase5_report' : 'natively_phase4_report',
   );
 
-  final bindings = NativelyFfiBindings(library);
+  final bindings = Platform.isAndroid
+      ? NativelyFfiBindings.android(library)
+      : NativelyFfiBindings.ios(library);
   if (bindings.abiVersion() != 1) {
     throw StateError('Unsupported host ABI version: ${bindings.abiVersion()}');
+  }
+  if (bindings.isHostReady != null && bindings.isHostReady!() == 0) {
+    throw StateError('Native host is not ready for mutations');
   }
   bindings.reset();
 
@@ -102,6 +112,7 @@ void main() {
     throw StateError('Content mount failed for node ${root.nativeId.value}');
   }
 
+  // ignore: avoid_print
   print('Phase4 initial batch: ${initial.mutations}');
   report(consumer.commitCallCount, root.materializedNodeCount);
 }

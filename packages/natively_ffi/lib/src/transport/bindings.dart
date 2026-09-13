@@ -69,47 +69,66 @@ typedef _TriggerEventC = Int32 Function(Uint64 nodeId, Pointer<Char> eventType);
 typedef NativeTriggerEventFn =
     int Function(int nodeId, Pointer<Char> eventType);
 
+/// Native C function signature for querying host readiness.
+typedef _IsHostReadyC = Int32 Function();
+
+/// Dart signature for querying host readiness.
+typedef NativeIsHostReadyFn = int Function();
+
 /// Direct FFI bindings to the canonical Natively C host ABI.
 ///
 /// Encapsulates all dynamic function lookups from the native host library
-/// (e.g. `libNativelyIos.dylib` or process symbols on iOS).
+/// (e.g. `libNativelyIos.dylib`, `libnatively_android.so`, or process symbols).
 /// All length and count parameters use fixed-width 64-bit integer types
 /// to preserve cross-platform ABI stability.
 class NativelyFfiBindings {
   /// Resolves all C ABI function pointers from [library].
-  NativelyFfiBindings(DynamicLibrary library)
+  ///
+  /// Uses [prefix] (defaults to `'natively_ios'`).
+  NativelyFfiBindings(DynamicLibrary library, {String prefix = 'natively_ios'})
     : abiVersion = library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
-        'natively_ios_abi_version',
+        '${prefix}_abi_version',
       ),
       applyMutations = library
           .lookupFunction<_ApplyMutationsC, NativeApplyMutationsFn>(
-            'natively_ios_apply_mutations',
+            '${prefix}_apply_mutations',
           ),
       registerEventDispatcher = library
           .lookupFunction<
             _RegisterEventDispatcherC,
             NativeRegisterEventDispatcherFn
-          >('natively_ios_register_event_dispatcher'),
+          >('${prefix}_register_event_dispatcher'),
       setRootView = library.lookupFunction<_SetRootViewC, NativeSetRootViewFn>(
-        'natively_ios_set_root_view',
+        '${prefix}_set_root_view',
       ),
       mountContentRoot = library
           .lookupFunction<_MountContentRootC, NativeMountContentRootFn>(
-            'natively_ios_mount_content_root',
+            '${prefix}_mount_content_root',
           ),
-      reset = library.lookupFunction<_ResetC, NativeResetFn>(
-        'natively_ios_reset',
-      ),
+      reset = library.lookupFunction<_ResetC, NativeResetFn>('${prefix}_reset'),
       getView = library.lookupFunction<_GetViewC, NativeGetViewFn>(
-        'natively_ios_get_view',
+        '${prefix}_get_view',
       ),
       viewCount = library.lookupFunction<_ViewCountC, NativeViewCountFn>(
-        'natively_ios_view_count',
+        '${prefix}_view_count',
       ),
       triggerEvent = library
           .lookupFunction<_TriggerEventC, NativeTriggerEventFn>(
-            'natively_ios_trigger_event',
-          );
+            '${prefix}_trigger_event',
+          ),
+      isHostReady = library.providesSymbol('${prefix}_is_host_ready')
+          ? library.lookupFunction<_IsHostReadyC, NativeIsHostReadyFn>(
+              '${prefix}_is_host_ready',
+            )
+          : null;
+
+  /// Creates FFI bindings for the iOS native host (`natively_ios_*`).
+  factory NativelyFfiBindings.ios(DynamicLibrary library) =>
+      NativelyFfiBindings(library, prefix: 'natively_ios');
+
+  /// Creates FFI bindings for the Android native host (`natively_android_*`).
+  factory NativelyFfiBindings.android(DynamicLibrary library) =>
+      NativelyFfiBindings(library, prefix: 'natively_android');
 
   /// Returns the host ABI version.
   final NativeAbiVersionFn abiVersion;
@@ -137,4 +156,7 @@ class NativelyFfiBindings {
 
   /// Test injection: programmatically fires an event on [nodeId].
   final NativeTriggerEventFn triggerEvent;
+
+  /// Startup readiness inspection: queries whether the host is ready for mutations.
+  final NativeIsHostReadyFn? isHostReady;
 }

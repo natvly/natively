@@ -7,8 +7,6 @@ environment:
   sdk: ^3.14.0-95.1.beta
 
 dependencies:
-  flutter:
-    sdk: flutter
   ffi: ^2.1.4
   natively_foundation: any
   natively_geometry: any
@@ -41,4 +39,4 @@ dependency_overrides:
     path: ../../packages/natively_runtime
 
 dev_dependencies:
-  flutter_lints: ^6.0.0
+  lints: ^3.0.0

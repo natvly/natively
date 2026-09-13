@@ -16,6 +16,9 @@ jobs:
     name: iOS Native Acceptance
     runs-on: macos-latest
 
+    env:
+      FLUTTER_ROOT: ${{ runner.home }}/flutter_zero
+
     steps:
       - name: Checkout Natively
         uses: actions/checkout@v4
@@ -26,9 +29,10 @@ jobs:
           cd "$HOME/flutter_zero"
           git checkout 851a7be53b09c99a7ca52a5f32e5b627592ba1de
 
-      - name: Add Flutter Zero to PATH
+      - name: Add Flutter Zero to PATH and Environment
         run: |
           echo "$HOME/flutter_zero/bin" >> "$GITHUB_PATH"
+          echo "FLUTTER_ROOT=$HOME/flutter_zero" >> "$GITHUB_ENV"
 
       - name: Verify Flutter Zero revision
         run: |

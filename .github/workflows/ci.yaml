@@ -31,7 +31,13 @@ jobs:
         run: dart run tool/format.dart --check
 
       - name: Verify static analysis & linting
-        run: dart analyze --fatal-infos
+        run: |
+          # Standalone Dart CI validates only the platform-neutral Natively source.
+          # example/counter requires the Flutter Zero runtime (including dart:ui)
+          # and is validated separately through the runtime/platform acceptance path.
+          dart analyze --fatal-infos packages
+          dart analyze --fatal-infos tool
+          dart analyze --fatal-infos test
 
       - name: Verify module boundaries
         run: dart run tool/verify_architecture.dart
@@ -39,8 +45,13 @@ jobs:
       - name: Verify clean-room hygiene
         run: dart run tool/verify_hygiene.dart
 
-      - name: Run root architecture tests
-        run: dart test
+      - name: Run root platform-neutral tests
+        run: |
+          find test \
+            -name '*_test.dart' \
+            ! -path 'test/native_integration/*' \
+            -print0 \
+            | xargs -0 dart test
 
       - name: Run conformance harness tests
         run: dart test tool/conformance
@@ -71,7 +82,13 @@ jobs:
         run: dart pub get
 
       - name: Verify static analysis & linting
-        run: dart analyze --fatal-infos
+        run: |
+          # Standalone Dart CI validates only the platform-neutral Natively source.
+          # example/counter requires the Flutter Zero runtime (including dart:ui)
+          # and is validated separately through the runtime/platform acceptance path.
+          dart analyze --fatal-infos packages
+          dart analyze --fatal-infos tool
+          dart analyze --fatal-infos test
 
       - name: Verify module boundaries
         run: dart run tool/verify_architecture.dart
@@ -79,8 +96,13 @@ jobs:
       - name: Verify clean-room hygiene
         run: dart run tool/verify_hygiene.dart
 
-      - name: Run root architecture tests
-        run: dart test
+      - name: Run root platform-neutral tests
+        run: |
+          find test \
+            -name '*_test.dart' \
+            ! -path 'test/native_integration/*' \
+            -print0 \
+            | xargs -0 dart test
 
       - name: Run conformance harness tests
         run: dart test tool/conformance

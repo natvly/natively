@@ -391,6 +391,42 @@ Some text mentioning GATE: PASSED in passing.
       );
 
       test(
+        'Phase 4 permits only the scoped testing barrel and runtime activation',
+        () {
+          expect(
+            validatePackageLibFiles('natively_widgets', [
+              'lib/testing.dart',
+            ], 'widgets'),
+            isEmpty,
+          );
+          expect(
+            validatePackageLibFiles('natively_framework', [
+              'lib/testing.dart',
+            ], 'framework'),
+            hasLength(1),
+          );
+          expect(
+            validatePackageLibFiles('natively_widgets', [
+              'lib/fixture.dart',
+            ], 'widgets'),
+            hasLength(1),
+          );
+          expect(
+            validatePackageLibFiles('natively_runtime', [
+              'lib/src/runtime_adapter.dart',
+            ], 'runtime'),
+            isEmpty,
+          );
+          expect(
+            validatePackageLibFiles('natively_plugins', [
+              'lib/src/plugin.dart',
+            ], 'plugins'),
+            hasLength(1),
+          );
+        },
+      );
+
+      test(
         'validatePackageLibFiles rejects stray file directly under lib/ in activated packages',
         () {
           final files = ['lib/natively_framework.dart', 'lib/widget.dart'];
@@ -488,19 +524,37 @@ Some text mentioning GATE: PASSED in passing.
       );
 
       test(
-        'validatePackageLibFiles protects untouched future package natively_ffi against premature lib/src files',
+        'validatePackageLibFiles accepts lib/src implementation files for natively_ffi',
         () {
-          final files = ['lib/natively_ffi.dart', 'lib/src/ffi_transport.dart'];
+          final files = [
+            'lib/natively_ffi.dart',
+            'lib/src/wire/protocol.dart',
+            'lib/src/wire/encoder.dart',
+            'lib/src/wire/decoder.dart',
+          ];
           final violations = validatePackageLibFiles(
             'natively_ffi',
             files,
             'packages/natively_ffi',
           );
+          expect(violations, isEmpty);
+        },
+      );
+
+      test(
+        'validatePackageLibFiles protects untouched future package natively_plugins against premature lib/src files',
+        () {
+          final files = ['lib/natively_plugins.dart', 'lib/src/plugin.dart'];
+          final violations = validatePackageLibFiles(
+            'natively_plugins',
+            files,
+            'packages/natively_plugins',
+          );
           expect(violations, hasLength(1));
           expect(
             violations.first.details,
             contains(
-              'Unexpected Dart file "lib/src/ffi_transport.dart" in natively_ffi during Phase 0',
+              'Unexpected Dart file "lib/src/plugin.dart" in natively_plugins during Phase 0',
             ),
           );
         },

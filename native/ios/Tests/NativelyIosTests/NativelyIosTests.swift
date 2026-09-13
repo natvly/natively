@@ -1,0 +1,717 @@
+import XCTest
+#if canImport(UIKit)
+import UIKit
+#endif
+@testable import NativelyIos
+
+private var sReceivedNodeId: UInt64 = 0
+private var sReceivedEventType: String = ""
+private var sEventCount: Int = 0
+
+private func testEventDispatcher(
+    nodeId: UInt64,
+    eventTypePtr: UnsafePointer<CChar>?,
+    payload: UnsafePointer<UInt8>?,
+    payloadLen: UInt64
+) {
+    sReceivedNodeId = nodeId
+    if let ptr = eventTypePtr {
+        sReceivedEventType = String(cString: ptr)
+    }
+    sEventCount += 1
+}
+
+final class NativelyIosTests: XCTestCase {
+
+    override func setUp() {
+        super.setUp()
+        NativelyIosHost.shared.reset()
+    }
+
+    override func tearDown() {
+        NativelyIosHost.shared.reset()
+        super.tearDown()
+    }
+
+    // Helper to convert hex string to Data
+    private func dataFromHex(_ hex: String) -> Data {
+        var data = Data()
+        var temp = ""
+        for char in hex {
+            temp.append(char)
+            if temp.count == 2 {
+                if let byte = UInt8(temp, radix: 16) {
+                    data.append(byte)
+                }
+                temp = ""
+            }
+        }
+        return data
+    }
+
+    func testHeaderDecodingAndValidation() throws {
+        let decoder = NativelyWireDecoder()
+
+        // Null/empty buffer
+        let emptyData = Data()
+        try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertThrowsError(try decoder.decode(buffer: raw)) { error in
+                XCTAssertEqual(error as? NativelyWireError, .invalidLength)
+            }
+        }
+
+        // Bad magic
+        var badMagic = Data(repeating: 0, count: 16)
+        badMagic[0] = 0xAA
+        try badMagic.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertThrowsError(try decoder.decode(buffer: raw)) { error in
+                XCTAssertEqual(error as? NativelyWireError, .invalidMagic)
+            }
+        }
+
+        // Bad ABI version
+        let goodHeader: [UInt8] = [
+            0x4E, 0x41, 0x54, 0x56, // Magic
+            0x02, 0x00, 0x00, 0x00, // Version 2 (unsupported)
+            0x00, 0x00, 0x00, 0x00, // Count 0
+            0x00, 0x00, 0x00, 0x00  // Length 0
+        ]
+        try Data(goodHeader).withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertThrowsError(try decoder.decode(buffer: raw)) { error in
+                XCTAssertEqual(error as? NativelyWireError, .unsupportedVersion)
+            }
+        }
+    }
+
+    func testCanonicalAbiGoldenVectors() throws {
+        let decoder = NativelyWireDecoder()
+
+        // 1. empty_batch
+        let emptyHex = "4e415456010000000000000000000000"
+        let emptyData = dataFromHex(emptyHex)
+        try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let commands = try decoder.decode(buffer: raw)
+            XCTAssertTrue(commands.isEmpty)
+        }
+
+        // 2. create_single_view
+        let createHex = "4e415456010000000100000011000000012a000000000000000600554956696577"
+        let createData = dataFromHex(createHex)
+        try createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let commands = try decoder.decode(buffer: raw)
+            XCTAssertEqual(commands.count, 1)
+            XCTAssertEqual(commands[0], .createNode(id: 42, viewType: "UIView"))
+        }
+
+        // 3. set_frame_basic
+        let frameHex = "4e415456010000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
+        let frameData = dataFromHex(frameHex)
+        try frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let commands = try decoder.decode(buffer: raw)
+            XCTAssertEqual(commands.count, 1)
+            XCTAssertEqual(commands[0], .setFrame(id: 42, x: 10.0, y: 20.0, width: 100.0, height: 200.0))
+        }
+
+        // 4. set_property_int_color
+        let propHex = "4e41545601000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
+        let propData = dataFromHex(propHex)
+        try propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let commands = try decoder.decode(buffer: raw)
+            XCTAssertEqual(commands.count, 1)
+            XCTAssertEqual(commands[0], .setProperty(id: 42, name: "backgroundColor", value: .colorValue(0xFF00FF00)))
+        }
+
+        // 5. insert_child_basic
+        let insertHex = "4e4154560100000001000000150000000301000000000000002a0000000000000000000000"
+        let insertData = dataFromHex(insertHex)
+        try insertData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let commands = try decoder.decode(buffer: raw)
+            XCTAssertEqual(commands.count, 1)
+            XCTAssertEqual(commands[0], .insertChild(parentId: 1, childId: 42, index: 0))
+        }
+
+        // 6. register_event_tap
+        let regHex = "4e415456010000000100000010000000082a0000000000000005006f6e546170"
+        let regData = dataFromHex(regHex)
+        try regData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let commands = try decoder.decode(buffer: raw)
+            XCTAssertEqual(commands.count, 1)
+            XCTAssertEqual(commands[0], .registerEvent(id: 42, eventType: "onTap"))
+        }
+    }
+
+    func testRegistryLifecycleAndSameObjectIdentity() {
+        let host = NativelyIosHost.shared
+
+        // Create node 42
+        let createData = dataFromHex("4e415456010000000100000011000000012a000000000000000600554956696577")
+        createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let err = host.applyMutations(buffer: raw)
+            XCTAssertEqual(err, .ok)
+        }
+
+        XCTAssertEqual(host.registry.count, 1)
+        guard let view1 = host.registry[42] else {
+            XCTFail("View 42 must exist")
+            return
+        }
+
+        // Duplicate create 42 should fail
+        createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let err = host.applyMutations(buffer: raw)
+            XCTAssertEqual(err, .duplicateNodeId)
+        }
+
+        // Update frame on node 42
+        let frameData = dataFromHex("4e415456010000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
+        frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let err = host.applyMutations(buffer: raw)
+            XCTAssertEqual(err, .ok)
+        }
+
+        guard let view2 = host.registry[42] else {
+            XCTFail("View 42 must still exist")
+            return
+        }
+
+        // SAME-VIEW IDENTITY ACCEPTANCE REQUIREMENT:
+        XCTAssertTrue(view1 === view2, "Compatible property/frame update must preserve identical UIView object")
+        XCTAssertEqual(view2.frame, CGRect(x: 10, y: 20, width: 100, height: 200))
+
+        // Update backgroundColor property on node 42
+        let propData = dataFromHex("4e41545601000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
+        propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let err = host.applyMutations(buffer: raw)
+            XCTAssertEqual(err, .ok)
+        }
+
+        guard let view3 = host.registry[42] else {
+            XCTFail("View 42 must still exist")
+            return
+        }
+        XCTAssertTrue(view1 === view3, "Property update must preserve same UIView instance")
+
+        // Delete node 42
+        // Header (16) + opcode 0x02 + id 42 (8) = 25 bytes. payload = 9
+        let deleteHex = "4e415456010000000100000009000000022a00000000000000"
+        let deleteData = dataFromHex(deleteHex)
+        deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let err = host.applyMutations(buffer: raw)
+            XCTAssertEqual(err, .ok)
+        }
+
+        XCTAssertEqual(host.registry.count, 0)
+        XCTAssertNil(host.registry[42])
+
+        // Unknown delete should fail
+        deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let err = host.applyMutations(buffer: raw)
+            XCTAssertEqual(err, .unknownNodeId)
+        }
+    }
+
+    func testRetainedChildReparentingPreservesIdentity() {
+        let host = NativelyIosHost.shared
+        let platformRoot = UIView()
+        host.rootView = platformRoot
+
+        // Build the logical tree: 0 -> 10 -> 20.
+        // NativeNodeId(0) is an ordinary logical node, not the platform root.
+        let commands1: [NativelyCommand] = [
+            .createNode(id: 0, viewType: "UIView"),
+            .createNode(id: 10, viewType: "UIView"),
+            .createNode(id: 20, viewType: "UIView"),
+            .insertChild(parentId: 0, childId: 10, index: 0),
+            .insertChild(parentId: 10, childId: 20, index: 0)
+        ]
+
+        let b1 = buildBatchBuffer(commands: commands1)
+        b1.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertEqual(host.mountContentRoot(0), .ok)
+
+        guard
+            let logicalRoot = host.registry[0],
+            let parentView = host.registry[10],
+            let childViewBefore = host.registry[20]
+        else {
+            XCTFail("Logical root, parent, and child must exist")
+            return
+        }
+
+        XCTAssertEqual(logicalRoot.superview, platformRoot)
+        XCTAssertEqual(parentView.superview, logicalRoot)
+        XCTAssertEqual(childViewBefore.superview, parentView)
+
+        // Canonical Phase 3 reparenting semantics:
+        // remove the old structural edge before inserting the new one, then
+        // delete the now-unreferenced old parent.
+        let commands2: [NativelyCommand] = [
+            .removeChild(parentId: 10, childId: 20),
+            .insertChild(parentId: 0, childId: 20, index: 1),
+            .removeChild(parentId: 0, childId: 10),
+            .deleteNode(id: 10)
+        ]
+        let b2 = buildBatchBuffer(commands: commands2)
+        b2.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        guard let childViewAfter = host.registry[20] else {
+            XCTFail("Child 20 must survive deletion of Parent 10")
+            return
+        }
+
+        XCTAssertTrue(
+            childViewBefore === childViewAfter,
+            "Child 20 must preserve the same UIView identity across reparenting"
+        )
+        XCTAssertEqual(childViewAfter.superview, logicalRoot)
+        XCTAssertNil(host.registry[10])
+        XCTAssertTrue(host.registry[0] === logicalRoot)
+    }
+
+    func testEventRegistrationAndDispatchRoundTrip() {
+        let host = NativelyIosHost.shared
+
+        // Create node 42 and register onTap event
+        let commands: [NativelyCommand] = [
+            .createNode(id: 42, viewType: "UIView"),
+            .registerEvent(id: 42, eventType: "onTap")
+        ]
+        let buffer = buildBatchBuffer(commands: commands)
+        buffer.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        guard let view = host.registry[42] else {
+            XCTFail("View 42 must exist")
+            return
+        }
+        XCTAssertTrue(view.isUserInteractionEnabled)
+
+        // Register dispatcher
+        sReceivedNodeId = 0
+        sReceivedEventType = ""
+        sEventCount = 0
+
+        NativelyIosHost.shared.eventDispatcher = testEventDispatcher
+
+        // Trigger event
+        let res = host.triggerEvent(nodeId: 42, eventType: "onTap")
+        XCTAssertEqual(res, 0)
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedNodeId, 42)
+        XCTAssertEqual(sReceivedEventType, "onTap")
+
+        // Unregister event
+        let unregBuffer = buildBatchBuffer(commands: [.unregisterEvent(id: 42, eventType: "onTap")])
+        unregBuffer.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        // Trigger after unregister must not dispatch anything.
+        XCTAssertEqual(host.triggerEvent(nodeId: 42, eventType: "onTap"), -1)
+        XCTAssertEqual(sEventCount, 1)
+
+        // Recognizer/target should be removed from the native view as well.
+        #if canImport(UIKit)
+        XCTAssertEqual(view.gestureRecognizers?.count ?? 0, 0)
+        #endif
+    }
+
+    func testAtomicCommitDoesNotPartiallyApply() {
+        let host = NativelyIosHost.shared
+
+        // Create node 42 with initial frame (10, 20, 100, 200)
+        let createBuffer = buildBatchBuffer(commands: [
+            .createNode(id: 42, viewType: "UIView"),
+            .setFrame(id: 42, x: 10, y: 20, width: 100, height: 200)
+        ])
+        createBuffer.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        let originalFrame = host.registry[42]?.frame
+
+        // Send a batch with:
+        // 1. Valid SetFrame on 42 (to 50, 50, 500, 500)
+        // 2. Invalid CreateNode (duplicate ID 42)
+        let failingBatch = buildBatchBuffer(commands: [
+            .setFrame(id: 42, x: 50, y: 50, width: 500, height: 500),
+            .createNode(id: 42, viewType: "UIView") // Should fail Phase A
+        ])
+
+        failingBatch.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let err = host.applyMutations(buffer: raw)
+            XCTAssertEqual(err, .duplicateNodeId)
+        }
+
+        // Verify that command 1 (SetFrame) was NOT applied to the UIView!
+        XCTAssertEqual(host.registry[42]?.frame, originalFrame, "Rejected batch must not partially mutate the host state")
+    }
+
+    func testResetClearsAllHostState() {
+        let host = NativelyIosHost.shared
+        let platformRoot = UIView()
+        host.rootView = platformRoot
+
+        let setupBatch = buildBatchBuffer(commands: [
+            .createNode(id: 0, viewType: "UIView"),
+            .createNode(id: 1, viewType: "UIView"),
+            .createNode(id: 2, viewType: "UIView"),
+            .insertChild(parentId: 0, childId: 1, index: 0),
+            .insertChild(parentId: 1, childId: 2, index: 0),
+            .registerEvent(id: 2, eventType: "onTap")
+        ])
+        setupBatch.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertEqual(host.mountContentRoot(0), .ok)
+
+        XCTAssertEqual(host.registry.count, 3)
+        XCTAssertEqual(platformRoot.subviews.count, 1)
+        XCTAssertTrue(platformRoot.subviews.first === host.registry[0])
+
+        host.eventDispatcher = testEventDispatcher
+        host.reset()
+
+        XCTAssertNil(host.eventDispatcher)
+        XCTAssertEqual(host.registry.count, 0)
+        XCTAssertEqual(platformRoot.subviews.count, 0)
+        XCTAssertEqual(host.triggerEvent(nodeId: 2, eventType: "onTap"), -1)
+    }
+
+    func testMalformedHugeCountDoesNotAllocateFromUntrustedHeader() throws {
+        let bytes = dataFromHex("4e41545601000000ffffffff00000000")
+        try bytes.withUnsafeBytes { raw in
+            XCTAssertThrowsError(try NativelyWireDecoder().decode(buffer: raw)) { error in
+                XCTAssertEqual(error as? NativelyWireError, .truncatedBuffer)
+            }
+        }
+    }
+
+    func testOnPressedUnregisterAndResetLifetime() {
+        let host = NativelyIosHost.shared
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 0, viewType: "UIButton"),
+            .registerEvent(id: 0, eventType: "onPressed")
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        host.eventDispatcher = testEventDispatcher
+        sEventCount = 0
+        #if canImport(UIKit)
+        let button = host.registry[0] as! UIButton
+        // Package tests have no UIApplication event pump. Assert the UIKit
+        // route here; the Flutter Zero Runner test executes sendActions end to end.
+        XCTAssertFalse(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true)
+        #endif
+        XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), 0)
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedEventType, "onPressed")
+        let unregister = buildBatchBuffer(commands: [.unregisterEvent(id: 0, eventType: "onPressed")])
+        unregister.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        #if canImport(UIKit)
+        XCTAssertTrue(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true)
+        #endif
+        XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), -1)
+        XCTAssertEqual(sEventCount, 1)
+        host.reset()
+        XCTAssertNil(host.eventDispatcher)
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), -1)
+        XCTAssertNil(host.registry[0]?.superview, "Reset must discard the mounted-root relationship")
+    }
+
+    func testNewNodePropertyValidationIsAtomic() {
+        let host = NativelyIosHost.shared
+        let batch = buildBatchBuffer(commands: [
+            .createNode(id: 5, viewType: "UIView"),
+            .setProperty(id: 5, name: "text", value: .stringValue("invalid"))
+        ])
+        batch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidPropertyType) }
+        XCTAssertNil(host.registry[5])
+    }
+
+    func testDeleteNodeWithRegisteredEventIsRejectedAtomically() {
+        let host = NativelyIosHost.shared
+        host.eventDispatcher = testEventDispatcher
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 1, viewType: "UIButton"),
+            .registerEvent(id: 1, eventType: "onPressed")
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertNotNil(host.registry[1])
+
+        // Attempting to delete node 1 while it still has registered events must fail atomically
+        let deleteBatch = buildBatchBuffer(commands: [
+            .deleteNode(id: 1)
+        ])
+        deleteBatch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .activeEventRegistrations) }
+
+        // Failed deletion must leave node and event state unchanged
+        XCTAssertNotNil(host.registry[1], "Node 1 must still exist after failed deletion")
+        sEventCount = 0
+        XCTAssertEqual(host.triggerEvent(nodeId: 1, eventType: "onPressed"), 0, "Event must still be registered")
+        XCTAssertEqual(sEventCount, 1, "Dispatcher must have been invoked")
+    }
+
+    func testUnregisterThenDeleteNodeSucceeds() {
+        let host = NativelyIosHost.shared
+        host.eventDispatcher = testEventDispatcher
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 1, viewType: "UIButton"),
+            .registerEvent(id: 1, eventType: "onPressed")
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertNotNil(host.registry[1])
+
+        // Unregister event before delete node must succeed
+        let unregisterAndDelete = buildBatchBuffer(commands: [
+            .unregisterEvent(id: 1, eventType: "onPressed"),
+            .deleteNode(id: 1)
+        ])
+        unregisterAndDelete.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+
+        XCTAssertNil(host.registry[1], "Node 1 must be deleted")
+        XCTAssertEqual(host.triggerEvent(nodeId: 1, eventType: "onPressed"), -1, "Event must no longer be registered")
+    }
+
+    func testFailedDeletionLeavesNodeAndEventStateUnchanged() {
+        let host = NativelyIosHost.shared
+        host.eventDispatcher = testEventDispatcher
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 1, viewType: "UIButton"),
+            .registerEvent(id: 1, eventType: "onPressed"),
+            .createNode(id: 2, viewType: "UILabel")
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+
+        // Batch deleting node 2 (valid) and node 1 (invalid because of active event)
+        let invalidBatch = buildBatchBuffer(commands: [
+            .deleteNode(id: 2),
+            .deleteNode(id: 1)
+        ])
+        invalidBatch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .activeEventRegistrations) }
+
+        // Entire batch is rolled back atomically: node 2 and node 1 must both still exist
+        XCTAssertNotNil(host.registry[1])
+        XCTAssertNotNil(host.registry[2])
+        XCTAssertEqual(host.triggerEvent(nodeId: 1, eventType: "onPressed"), 0)
+    }
+
+    func testMalformedValueVectorsRejected() {
+        let host = NativelyIosHost.shared
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 1, viewType: "UIView")
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+
+        // 1. Non-canonical BOOL byte (0x02)
+        var badBoolPayload = Data()
+        badBoolPayload.append(0x07) // SET_PROPERTY opcode
+        var id1 = UInt64(1).littleEndian
+        badBoolPayload.append(Data(bytes: &id1, count: 8))
+        let nameBytes = Array("flag".utf8)
+        var nameLen = UInt16(nameBytes.count).littleEndian
+        badBoolPayload.append(Data(bytes: &nameLen, count: 2))
+        badBoolPayload.append(contentsOf: nameBytes)
+        badBoolPayload.append(0x01) // BOOL tag
+        badBoolPayload.append(0x02) // non-canonical boolean byte (not 0 or 1)
+
+        var header = Data()
+        var magic = UInt32(0x5654414E).littleEndian
+        var version = UInt32(1).littleEndian
+        var count = UInt32(1).littleEndian
+        var payLen = UInt32(badBoolPayload.count).littleEndian
+        header.append(Data(bytes: &magic, count: 4))
+        header.append(Data(bytes: &version, count: 4))
+        header.append(Data(bytes: &count, count: 4))
+        header.append(Data(bytes: &payLen, count: 4))
+        let badBoolBuffer = header + badBoolPayload
+        badBoolBuffer.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidPropertyType) }
+
+        // 2. Non-finite DOUBLE (NaN)
+        var nanDoublePayload = Data()
+        nanDoublePayload.append(0x07) // SET_PROPERTY opcode
+        nanDoublePayload.append(Data(bytes: &id1, count: 8))
+        let numNameBytes = Array("alpha".utf8)
+        var numNameLen = UInt16(numNameBytes.count).littleEndian
+        nanDoublePayload.append(Data(bytes: &numNameLen, count: 2))
+        nanDoublePayload.append(contentsOf: numNameBytes)
+        nanDoublePayload.append(0x03) // FLOAT64 tag
+        var nanBits = Double.nan.bitPattern.littleEndian
+        nanDoublePayload.append(Data(bytes: &nanBits, count: 8))
+
+        var nanHeader = Data()
+        var nanPayLen = UInt32(nanDoublePayload.count).littleEndian
+        nanHeader.append(Data(bytes: &magic, count: 4))
+        nanHeader.append(Data(bytes: &version, count: 4))
+        nanHeader.append(Data(bytes: &count, count: 4))
+        nanHeader.append(Data(bytes: &nanPayLen, count: 4))
+        let nanBuffer = nanHeader + nanDoublePayload
+        nanBuffer.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidGeometry) }
+
+        // 3. Negative rect width
+        var negRectPayload = Data()
+        negRectPayload.append(0x06) // SET_FRAME opcode
+        negRectPayload.append(Data(bytes: &id1, count: 8))
+        var zeroBits = Double(0).bitPattern.littleEndian
+        var negBits = Double(-10).bitPattern.littleEndian
+        var posBits = Double(100).bitPattern.littleEndian
+        negRectPayload.append(Data(bytes: &zeroBits, count: 8)) // x
+        negRectPayload.append(Data(bytes: &zeroBits, count: 8)) // y
+        negRectPayload.append(Data(bytes: &negBits, count: 8))  // w = -10
+        negRectPayload.append(Data(bytes: &posBits, count: 8))  // h = 100
+
+        var negHeader = Data()
+        var negPayLen = UInt32(negRectPayload.count).littleEndian
+        negHeader.append(Data(bytes: &magic, count: 4))
+        negHeader.append(Data(bytes: &version, count: 4))
+        negHeader.append(Data(bytes: &count, count: 4))
+        negHeader.append(Data(bytes: &negPayLen, count: 4))
+        let negBuffer = negHeader + negRectPayload
+        negBuffer.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidGeometry) }
+    }
+
+    // Helper to serialize commands to binary wire format for tests
+    private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
+        var payload = Data()
+        for cmd in commands {
+            switch cmd {
+            case .createNode(let id, let viewType):
+                payload.append(0x01)
+                var idLE = id.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+                let strBytes = Array(viewType.utf8)
+                var lenLE = UInt16(strBytes.count).littleEndian
+                payload.append(Data(bytes: &lenLE, count: 2))
+                payload.append(contentsOf: strBytes)
+
+            case .deleteNode(let id):
+                payload.append(0x02)
+                var idLE = id.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+
+            case .insertChild(let parentId, let childId, let index):
+                payload.append(0x03)
+                var pLE = parentId.littleEndian
+                var cLE = childId.littleEndian
+                var iLE = UInt32(index).littleEndian
+                payload.append(Data(bytes: &pLE, count: 8))
+                payload.append(Data(bytes: &cLE, count: 8))
+                payload.append(Data(bytes: &iLE, count: 4))
+
+            case .moveChild(let parentId, let childId, let newIndex):
+                payload.append(0x04)
+                var pLE = parentId.littleEndian
+                var cLE = childId.littleEndian
+                var iLE = UInt32(newIndex).littleEndian
+                payload.append(Data(bytes: &pLE, count: 8))
+                payload.append(Data(bytes: &cLE, count: 8))
+                payload.append(Data(bytes: &iLE, count: 4))
+
+            case .removeChild(let parentId, let childId):
+                payload.append(0x05)
+                var pLE = parentId.littleEndian
+                var cLE = childId.littleEndian
+                payload.append(Data(bytes: &pLE, count: 8))
+                payload.append(Data(bytes: &cLE, count: 8))
+
+            case .setFrame(let id, let x, let y, let width, let height):
+                payload.append(0x06)
+                var idLE = id.littleEndian
+                var xLE = x.bitPattern.littleEndian
+                var yLE = y.bitPattern.littleEndian
+                var wLE = width.bitPattern.littleEndian
+                var hLE = height.bitPattern.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+                payload.append(Data(bytes: &xLE, count: 8))
+                payload.append(Data(bytes: &yLE, count: 8))
+                payload.append(Data(bytes: &wLE, count: 8))
+                payload.append(Data(bytes: &hLE, count: 8))
+
+            case .setProperty(let id, let name, let value):
+                payload.append(0x07)
+                var idLE = id.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+                let nameBytes = Array(name.utf8)
+                var nameLenLE = UInt16(nameBytes.count).littleEndian
+                payload.append(Data(bytes: &nameLenLE, count: 2))
+                payload.append(contentsOf: nameBytes)
+                switch value {
+                case .nullValue:
+                    payload.append(0x00)
+                case .boolValue(let b):
+                    payload.append(0x01)
+                    payload.append(b ? 0x01 : 0x00)
+                case .intValue(let i):
+                    payload.append(0x02)
+                    var iLE = UInt64(bitPattern: i).littleEndian
+                    payload.append(Data(bytes: &iLE, count: 8))
+                case .doubleValue(let d):
+                    payload.append(0x03)
+                    var dBits = d.bitPattern.littleEndian
+                    payload.append(Data(bytes: &dBits, count: 8))
+                case .stringValue(let s):
+                    payload.append(0x04)
+                    let sBytes = Array(s.utf8)
+                    var sLenLE = UInt16(sBytes.count).littleEndian
+                    payload.append(Data(bytes: &sLenLE, count: 2))
+                    payload.append(contentsOf: sBytes)
+                case .rectValue(let x, let y, let w, let h):
+                    payload.append(0x05)
+                    var xLE = x.bitPattern.littleEndian
+                    var yLE = y.bitPattern.littleEndian
+                    var wLE = w.bitPattern.littleEndian
+                    var hLE = h.bitPattern.littleEndian
+                    payload.append(Data(bytes: &xLE, count: 8))
+                    payload.append(Data(bytes: &yLE, count: 8))
+                    payload.append(Data(bytes: &wLE, count: 8))
+                    payload.append(Data(bytes: &hLE, count: 8))
+                case .sizeValue(let w, let h):
+                    payload.append(0x06)
+                    var wLE = w.bitPattern.littleEndian
+                    var hLE = h.bitPattern.littleEndian
+                    payload.append(Data(bytes: &wLE, count: 8))
+                    payload.append(Data(bytes: &hLE, count: 8))
+                case .colorValue(let c):
+                    payload.append(0x07)
+                    var cLE = c.littleEndian
+                    payload.append(Data(bytes: &cLE, count: 4))
+                }
+
+            case .registerEvent(let id, let eventType):
+                payload.append(0x08)
+                var idLE = id.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+                let eBytes = Array(eventType.utf8)
+                var eLenLE = UInt16(eBytes.count).littleEndian
+                payload.append(Data(bytes: &eLenLE, count: 2))
+                payload.append(contentsOf: eBytes)
+
+            case .unregisterEvent(let id, let eventType):
+                payload.append(0x09)
+                var idLE = id.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+                let eBytes = Array(eventType.utf8)
+                var eLenLE = UInt16(eBytes.count).littleEndian
+                payload.append(Data(bytes: &eLenLE, count: 2))
+                payload.append(contentsOf: eBytes)
+            }
+        }
+
+        var header = Data()
+        var magic = UInt32(0x5654414E).littleEndian
+        var version = UInt32(1).littleEndian
+        var count = UInt32(commands.count).littleEndian
+        var payLen = UInt32(payload.count).littleEndian
+        header.append(Data(bytes: &magic, count: 4))
+        header.append(Data(bytes: &version, count: 4))
+        header.append(Data(bytes: &count, count: 4))
+        header.append(Data(bytes: &payLen, count: 4))
+
+        return header + payload
+    }
+}

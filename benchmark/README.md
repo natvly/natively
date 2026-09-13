@@ -98,3 +98,9 @@ release/AOT comparison
 ```
 
 This is intentionally deferred from the Pre-Phase-4 gate. Deterministic operation-count and semantic invariant tests remain the canonical protection against architectural regressions until the benchmark methodology is upgraded.
+
+## Phase 4 local-update correction
+
+`ios_transport_benchmark.dart` now measures a 10,000-node local property change through the production incremental materialiser/differ seam. Only one node is materialised; an independent full-construction/full-diff timing remains available. Reparenting explicitly removes the previous edge before insertion, and logical zero is created normally. The transport benchmark loads a macOS stub host, so its timings are not UIKit measurements.
+
+Its encoder and native workloads include warmup, repeated measurement, p50 and p95. The older scheduling/native-diff tables remain single-sample diagnostics. See `docs/PERFORMANCE_ARCHITECTURE.md` for measured SDK/hardware metadata and limitations.

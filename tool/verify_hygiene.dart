@@ -387,6 +387,7 @@ void _checkPackageMetadata(
 /// Phase 1 activates `natively_foundation` and `natively_framework`.
 /// Phase 2 activates `natively_geometry`, `natively_layout`, and `natively_widgets`.
 /// Phase 3 activates `natively_native_model` and `natively_engine`.
+/// Phase 4 activates `natively_ffi` and minimal `natively_runtime` coordination.
 /// Untouched future packages remain strictly protected by Phase 0 boundary checks until their respective phases.
 const Set<String> activatedPackages = {
   'natively_foundation',
@@ -396,6 +397,8 @@ const Set<String> activatedPackages = {
   'natively_widgets',
   'natively_native_model',
   'natively_engine',
+  'natively_ffi',
+  'natively_runtime',
 };
 
 /// Validates that during Phase 0, a package's lib/ directory contains ONLY
@@ -435,7 +438,7 @@ List<HygieneViolation> validatePhase0LibFiles(
 ///
 /// For activated packages (Phase 1: `natively_foundation`, `natively_framework`):
 /// - Implementation files must reside under `lib/src/`.
-/// - Only the canonical barrel (`lib/<pkgName>.dart`) is permitted directly in `lib/`.
+/// - Only the canonical barrel and the explicit widgets testing barrel are permitted in `lib/`.
 ///
 /// For unactivated packages (all 9 remaining packages):
 /// - Strict Phase 0 boundary protection applies: zero files in `lib/src/`, only the canonical barrel.
@@ -450,7 +453,11 @@ List<HygieneViolation> validatePackageLibFiles(
   if (activatedPackages.contains(pkgName)) {
     for (final path in relativeDartFilePaths) {
       final normalized = path.replaceAll(r'\', '/');
-      if (normalized != canonicalBarrel && !normalized.startsWith('lib/src/')) {
+      final isPhase4TestingBarrel =
+          pkgName == 'natively_widgets' && normalized == 'lib/testing.dart';
+      if (normalized != canonicalBarrel &&
+          !isPhase4TestingBarrel &&
+          !normalized.startsWith('lib/src/')) {
         violations.add(
           HygieneViolation(
             check: 'Package source organization',

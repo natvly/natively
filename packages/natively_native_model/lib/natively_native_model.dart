@@ -18,6 +18,7 @@ export 'src/mutation.dart'
         InsertChildMutation,
         MoveChildMutation,
         MutationBatch,
+        MutationConsumer,
         NativeMutation,
         RegisterEventMutation,
         RemoveChildMutation,

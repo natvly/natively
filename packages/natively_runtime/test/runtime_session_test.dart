@@ -1,0 +1,61 @@
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_runtime/natively_runtime.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test(
+    'flushes coalesce, reassemble preserves session, restart cancels queued work',
+    () {
+      final adapter = _Runtime();
+      final events = <String>[];
+      final session = RuntimeSession(
+        adapter: adapter,
+        engine: NativelyEngine(),
+        reassembleTree: () => events.add('reassemble'),
+        disposeTree: () => events.add('dispose'),
+        closeEvents: () => events.add('unregister'),
+        resetHost: () => events.add('reset'),
+        afterFlush: () => events.add('flush'),
+      );
+      session.start();
+      session.requestFlush();
+      session.requestFlush();
+      expect(adapter.queue.length, 1);
+      expect(events, isEmpty);
+      adapter.queue.removeAt(0)();
+      adapter.reassemble();
+      adapter.queue.removeAt(0)();
+      expect(events, ['flush', 'reassemble', 'flush']);
+      session.requestFlush();
+      adapter.restart();
+      adapter.queue.removeAt(0)();
+      session.close();
+      expect(events, [
+        'flush',
+        'reassemble',
+        'flush',
+        'unregister',
+        'dispose',
+        'reset',
+      ]);
+    },
+  );
+}
+
+class _Runtime implements RuntimeAdapter {
+  final List<void Function()> queue = [];
+  late void Function() reassemble;
+  late void Function() restart;
+  @override
+  bool get runsOnPlatformThread => true;
+  @override
+  void schedule(void Function() callback) => queue.add(callback);
+  @override
+  void installLifecycleHooks({
+    required void Function() reassemble,
+    required void Function() restart,
+  }) {
+    this.reassemble = reassemble;
+    this.restart = restart;
+  }
+}

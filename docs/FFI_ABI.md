@@ -60,174 +60,182 @@ JNI is an implementation detail behind the Natively host boundary.
 
 ## ABI version
 
-The first host interaction must allow version negotiation.
-
-Conceptually:
+The host interaction requires explicit version negotiation:
 
 ```c
-uint32_t natively_abi_version(void);
+uint32_t natively_ios_abi_version(void);
 ```
 
-The Dart runtime must reject incompatible hosts with a clear error.
+The current protocol version is `1`. The Dart runtime must reject incompatible host versions with a clear error.
 
-## Mutation entry point
+## Canonical Binary Wire Protocol (ABI v1)
 
-Prefer a batched operation model.
+The production transport uses a contiguous, binary, deterministic, length-bounded, Little-Endian wire format.
 
-Conceptually:
+### 1. Header Framing (16 bytes fixed)
+
+```text
+ 0                   1                   2                   3
+ 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|                       Magic: 'NATV' (0x5654414E)              |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|                       ABI Version: 1                          |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|                       Mutation Count                          |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|                       Payload Byte Length                     |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+```
+
+- **Magic**: 4 bytes ASCII `'N', 'A', 'T', 'V'` (`0x5654414E` in Little-Endian `uint32`).
+- **ABI Version**: `uint32_t` (currently `1`).
+- **Mutation Count**: `uint32_t` specifying the exact number of mutation records in the batch.
+- **Payload Byte Length**: `uint32_t` specifying the total length in bytes of all mutation records following the header. The total buffer size must equal `16 + Payload Byte Length`. Any mismatch is rejected.
+
+### 2. Endianness & Numeric Types
+
+- **Byte Order**: Explicit Little-Endian for all multi-byte integers and floating-point values.
+- **NativeNodeId**: `uint64_t` (8 bytes).
+- **Index**: `uint32_t` (4 bytes).
+- **Floating-point**: IEEE-754 64-bit `double` (8 bytes). NaN and infinities are rejected before UIKit application.
+- **Strings**: `uint16_t` length prefix followed by UTF-8 encoded bytes without NUL termination.
+
+### 3. Mutation Record Opcodes
+
+Each mutation record begins with a 1-byte opcode (`uint8_t`):
+
+| Opcode | Stage / Mutation | Payload Layout |
+|---|---|---|
+| `0x01` | `CREATE_NODE` | `nodeId: uint64`, `viewTypeLength: uint16`, `viewTypeUtf8: bytes` |
+| `0x02` | `DELETE_NODE` | `nodeId: uint64` |
+| `0x03` | `INSERT_CHILD` | `parentId: uint64`, `childId: uint64`, `index: uint32` |
+| `0x04` | `MOVE_CHILD` | `parentId: uint64`, `childId: uint64`, `newIndex: uint32` |
+| `0x05` | `REMOVE_CHILD` | `parentId: uint64`, `childId: uint64` |
+| `0x06` | `SET_FRAME` | `nodeId: uint64`, `x: float64`, `y: float64`, `width: float64`, `height: float64` |
+| `0x07` | `SET_PROPERTY` | `nodeId: uint64`, `nameLength: uint16`, `nameUtf8: bytes`, `valueTag: uint8`, `valuePayload: bytes` |
+| `0x08` | `REGISTER_EVENT` | `nodeId: uint64`, `eventLength: uint16`, `eventUtf8: bytes` |
+| `0x09` | `UNREGISTER_EVENT` | `nodeId: uint64`, `eventLength: uint16`, `eventUtf8: bytes` |
+
+### 4. Typed Property Value Tags
+
+For `SET_PROPERTY` (`0x07`), the `valueTag` byte defines the typed payload:
+
+| Tag | Type | Payload Format |
+|---|---|---|
+| `0x00` | `NULL` | 0 bytes (explicit host property clear sentinel) |
+| `0x01` | `BOOL` | 1 byte (`0x00` = false, `0x01` = true) |
+| `0x02` | `INT` | 8 bytes (`int64_t` Little-Endian) |
+| `0x03` | `DOUBLE` | 8 bytes (IEEE-754 `float64` Little-Endian) |
+| `0x04` | `STRING` | `uint16_t` length prefix + UTF-8 bytes |
+| `0x05` | `RECT` | 32 bytes (4x `float64`: x, y, width, height) |
+| `0x06` | `SIZE` | 16 bytes (2x `float64`: width, height) |
+| `0x07` | `COLOR` | 4 bytes (`uint32_t` ARGB Little-Endian) |
+
+### 5. Host Error Codes (`int32_t`)
+
+| Code | Identifier | Meaning |
+|---|---|---|
+| `0` | `NATIVELY_OK` | Batch applied successfully |
+| `-1` | `NATIVELY_ERROR_NULL_POINTER` | Null buffer pointer provided |
+| `-2` | `NATIVELY_ERROR_INVALID_LENGTH` | Buffer length smaller than 16-byte header |
+| `-3` | `NATIVELY_ERROR_INVALID_MAGIC` | Buffer does not start with `'NATV'` |
+| `-4` | `NATIVELY_ERROR_UNSUPPORTED_VERSION` | ABI version not supported by host |
+| `-5` | `NATIVELY_ERROR_TRUNCATED_BUFFER` | Buffer ends unexpectedly while parsing record |
+| `-6` | `NATIVELY_ERROR_UNKNOWN_OPCODE` | Unrecognised mutation opcode |
+| `-7` | `NATIVELY_ERROR_UNKNOWN_NODE_ID` | Reference to node not in registry |
+| `-8` | `NATIVELY_ERROR_DUPLICATE_NODE_ID` | Attempt to create node ID that already exists |
+| `-9` | `NATIVELY_ERROR_INVALID_PARENT` | Specified parent node does not exist |
+| `-10` | `NATIVELY_ERROR_INVALID_CHILD_INDEX` | Insertion or move index out of bounds |
+| `-11` | `NATIVELY_ERROR_UNSUPPORTED_VIEW_TYPE` | View type string not recognised by host |
+| `-12` | `NATIVELY_ERROR_INVALID_PROPERTY_TYPE` | Property value tag incompatible with property |
+| `-13` | `NATIVELY_ERROR_INVALID_GEOMETRY` | Frame contains NaN, Inf, or negative dimensions |
+| `-14` | `NATIVELY_ERROR_THREAD_VIOLATION` | Batch commit attempted off the iOS main thread |
+| `-15` | `NATIVELY_ERROR_TRAILING_BYTES` | Buffer contains unparsed trailing bytes |
+| `-16` | `NATIVELY_ERROR_MALFORMED_UTF8` | String payload is not valid UTF-8 |
+| `-17` | `NATIVELY_ERROR_SELF_PARENTING` | Attempt to parent a node to itself |
+| `-18` | `NATIVELY_ERROR_ACTIVE_EVENTS` | Attempt to delete a node that still owns active event registrations |
+
+## C ABI Entry Points
+
+Exported native C interface for iOS:
 
 ```c
-int32_t natively_apply_mutations(
+// Protocol negotiation
+uint32_t natively_ios_abi_version(void);
+
+// One-batch commit boundary
+int32_t natively_ios_apply_mutations(
     const uint8_t* bytes,
     uint64_t length
 );
+
+// Event callback signature and dispatcher registration
+typedef void (*NativelyEventDispatcher)(uint64_t node_id, const char* event_type,
+                                        const uint8_t* payload, uint64_t payload_len);
+void natively_ios_register_event_dispatcher(NativelyEventDispatcher dispatcher);
+
+// Host lifecycle
+void natively_ios_set_root_view(void* hostViewPtr);
+int32_t natively_ios_mount_content_root(uint64_t node_id);
+void natively_ios_reset(void);
+
+// Debug inspection / test instrumentation
+void* natively_ios_get_view(uint64_t nodeId);
+uint64_t natively_ios_view_count(void);
+int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
 ```
 
-The exact representation may evolve before ABI v1 freezes.
+## Memory Ownership & Buffer Lifetime
 
-The semantic rule is stable:
+- **Allocation**: Dart allocates contiguous native memory using `malloc`.
+- **Validity**: Pointer is valid strictly for the duration of the synchronous `natively_ios_apply_mutations` call.
+- **Consumption**: The native host decodes and validates all data synchronously on the main thread. It must NOT retain the raw pointer or buffer after `natively_ios_apply_mutations` returns.
+- **Deallocation**: Dart synchronously deallocates the native buffer in a `finally` block immediately after `natively_ios_apply_mutations` returns.
 
-> framework semantics are resolved before this function is called.
+## Two-Phase Native Batch Handling
 
-## Mutation model
+To ensure atomic commit semantics without cloning UIKit objects:
+1. **Phase A (Decode & Validate)**: The binary stream is decoded into validated native command structures. Preconditions (node existence, parent existence, child indices, view types, property types, geometry bounds) are checked against shadow registry/hierarchy state. This shadow state still incurs native tree-size work; it is not a claim of O(changed nodes) host validation. If ANY check fails, the batch is rejected with a typed error code.
+2. **Phase B (Apply)**: Validated commands are executed against live UIKit objects. Because Phase A guaranteed validity, Phase B cannot encounter structural or reference failures, preventing halfway-applied native state.
 
-Expected mutation categories:
+## Threading Invariant
 
-```text
-CREATE_NODE
-DELETE_NODE
-INSERT_CHILD
-MOVE_CHILD
-REMOVE_CHILD
-SET_FRAME
-SET_PROPERTY
-REGISTER_EVENT
-UNREGISTER_EVENT
-BEGIN_TRANSACTION
-END_TRANSACTION
-```
+All UIKit object creation, hierarchy modification, property updates, and frame assignments occur strictly on the iOS main thread. `natively_ios_apply_mutations` validates that it is called on the main thread (`Thread.isMainThread` / `pthread_main_np() != 0`); violations immediately return `NATIVELY_ERROR_THREAD_VIOLATION`.
 
-Do not create widget-specific ABI functions such as:
+## Native to Dart Event Return Path
 
-```text
-natively_layout_row(...)
-natively_update_expanded(...)
-```
+1. UIButton uses target/action for `.touchUpInside`, mapped to logical `onPressed`. The earlier `onTap` event remains available for low-level transport tests.
+2. The host invokes `NativelyEventDispatcher(node_id, event_type, payload, payload_len)` synchronously; the current button event carries null payload and zero length.
+3. Dart `FfiEventBridge` maps the C callback to `NativeEventDescriptor(nodeId, eventType)`.
+4. Dispatches via `NativelyEngine.dispatchEvent(descriptor)`.
+5. Dart application callback runs, mutates `State`, and schedules dirty framework work.
+6. The native event stack unwinds completely.
+7. Subsequent framework flush runs and generates an incremental `MutationBatch`.
+8. Exactly one FFI commit call applies the incremental batch to the same live `UIView`.
 
-Those are framework semantics and do not belong in the ABI.
+## Packing and fixed-width C parameters
 
-## Node handles
+Records are packed consecutively without padding, record-length prefixes, or alignment requirements. The opcode determines each record's shape; strings supply their own byte length. The Swift decoder copies integer bytes into aligned local storage before interpreting them. A record may begin at any byte offset.
 
-Dart owns stable logical IDs.
+The C boundary uses fixed-width `uint64_t` for mutation-buffer length, event payload length, and view count. Dart binds these as `Uint64` / `int`; Swift exports `UInt64`, safely validating conversion to `Int` before indexing memory or constructing `UnsafeRawBufferPointer`. Oversized values that cannot fit in Swift `Int` fail safely with `.invalidLength`. The wire header lengths/counts remain unsigned 32-bit, IDs unsigned 64-bit, indices unsigned 32-bit, signed integer values 64-bit, and floating values IEEE-754 binary64. Dart's current non-negative ID model supports the signed-positive 64-bit subset. Numeric enum `.code` values above are permanent; Dart `enum.index` is not wire data. Both Dart and Swift decoders strictly reject non-canonical boolean bytes (anything other than 0 or 1), non-finite floating numbers, and negative geometry dimensions.
 
-Native hosts maintain a registry:
+Wire strings use a 16-bit byte count (maximum 65,535 UTF-8 bytes), not a character count and not a trailing NUL. Callback event names instead are temporary NUL-terminated UTF-8 C strings. The decoder rejects malformed UTF-8. The host rejects unsupported control/property/event names; Phase 4 supports UILabel `text`, UIButton `title` and logical `onPressed`. `NULL` clears a host property; desired snapshots omit cleared properties.
 
-```text
-NodeId -> native object
-```
+## Callback ownership and reset
 
-A handle must not be reused while the host could still reference the previous object.
+The callback runs synchronously on the Dart isolate's platform thread. `FfiEventBridge` uses `NativeCallable.isolateLocal`; arbitrary background-thread entry is unsupported. The event-name pointer and optional payload are borrowed only until callback return. Dart copies the payload before returning. Neither native nor Dart may retain temporary pointer storage.
 
-## Property typing
+Native retains the dispatcher function pointer until `register_event_dispatcher(NULL)` or reset. `FfiEventBridge.close()` unregisters first, then closes the callable, and is idempotent. The Flutter Zero restart listener closes the bridge before discarding the Dart tree/engine and resetting the host. Host reset removes native views, hierarchy state, event targets/recognizers, the mounted-content relationship and the dispatcher pointer. The externally owned platform root view remains available for the next bootstrap.
 
-Avoid unstructured JSON in the production ABI.
+## Explicit content mounting and ordinary zero identity
 
-Prefer a compact typed wire representation with:
+`NativeNodeId(0)` is an ordinary logical ID. `CREATE_NODE(0, ...)` creates a real registry object; it never identifies the platform root implicitly. `set_root_view` supplies an externally owned container, held weakly. After the content node exists, `mount_content_root(node_id)` attaches it explicitly, returning a host error for an unknown or logically parented node. Replacing the mounted content removes the previous mounted view. A replacement platform root reattaches the explicitly selected content. Reset discards this selection.
 
-- opcode
-- node ID
-- property ID
-- typed payload
+Canonical reparenting requires `REMOVE_CHILD(oldParent, child)` before `INSERT_CHILD(newParent, child)`. Inserting an already attached logical child and deleting a node with a logical parent or children are rejected. A batch rejection leaves existing objects, frames, properties and hierarchy untouched. Decoding and complete semantic validation precede application.
 
-String payloads should use an explicit encoding, normally UTF-8.
+## Malformed input details
 
-## Memory ownership
+The C entry rejects a null buffer with -1. A buffer shorter than 16 bytes or a header payload-length mismatch returns -2. Record truncation returns -5; an unknown opcode aborts the whole batch with -6 and is never skipped; trailing bytes return -15; invalid UTF-8 returns -16. Unknown value tags and noncanonical boolean bytes return -12 in Swift. Frame non-finite values or negative dimensions return -13. Swift rejects non-finite double property values; decoded RECT/SIZE tags are representable but are not accepted by any current host property. Dart's decoder throws `NativelyWireFormatException` for framing/record errors rather than returning a host code; its BOOL parser currently accepts any nonzero byte and its standalone DOUBLE parser permits non-finite values. These decoder differences do not change what the native host accepts. Bounds safety assumes the caller supplies an actually readable buffer of the stated length.
 
-Every pointer crossing the ABI must have documented ownership.
-
-For every API, specify:
-
-- who allocates
-- who may mutate
-- how long the memory is valid
-- who frees
-- on which thread it may be freed
-
-Never rely on "obvious" ownership.
-
-## Temporary buffers
-
-A native callback must not retain a pointer into temporary Dart memory beyond the documented call duration.
-
-Likewise, Dart must not retain a pointer to stack or temporary native memory.
-
-## Native to Dart events
-
-Events fall into two classes.
-
-### Synchronous UI-thread callback
-
-Allowed only when:
-
-- the Dart runtime is able to receive it on the correct thread
-- reentrancy is defined
-- payload lifetime covers the call
-
-### Asynchronous event
-
-The payload must have owned lifetime independent of the native caller's stack.
-
-Use an event queue/runtime ingress mechanism designed for asynchronous delivery.
-
-Do not pass temporary string pointers into asynchronous Dart callbacks.
-
-## Reentrancy
-
-Reentrant callbacks are dangerous and must be explicit.
-
-Example:
-
-```text
-Dart commits button event registration
-native click occurs later
-native calls Dart event callback
-Dart setState schedules framework work
-```
-
-The callback should not accidentally trigger a nested mutation commit unless the scheduler explicitly supports it.
-
-## Threading
-
-All native UI creation and mutation occurs on the platform UI thread.
-
-The runtime adapter is responsible for satisfying this invariant.
-
-If an event originates on a background thread, it must be marshalled safely before UI-facing work.
-
-## Error handling
-
-ABI functions return explicit status codes for transport/host failures.
-
-Framework semantic errors should be detected before transport where possible.
-
-Do not encode normal framework exceptions as native crashes.
-
-## Development transport
-
-Development mode consumes the same platform-neutral `MutationBatch`.
-
-It may serialise mutations differently for tooling, but may not implement separate widget semantics.
-
-## ABI testing
-
-Required:
-
-- ABI version test
-- struct/opcode compatibility test
-- malformed payload rejection
-- unknown property rejection
-- invalid handle rejection
-- create/delete lifecycle
-- string ownership tests
-- asynchronous payload lifetime tests
-- Android JNI attachment/thread tests
+A non-empty `MutationBatch` crosses `natively_ios_apply_mutations` once. Empty batches do not cross the render boundary. Event callbacks, lifecycle operations, and test inspection are separate from mutation commits. `trigger_event` is low-level test injection returning 0 or -1, not proof of a UIKit action.

@@ -7,7 +7,11 @@
 library;
 
 export 'src/align.dart';
+export 'src/button.dart';
 export 'src/center.dart';
 export 'src/layout_element.dart';
+export 'src/native_control.dart'
+    show NativeControlRoot, NativeControlRootElement;
 export 'src/padding.dart';
 export 'src/sized_box.dart';
+export 'src/text.dart';

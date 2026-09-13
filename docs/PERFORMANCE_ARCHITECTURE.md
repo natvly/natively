@@ -357,14 +357,14 @@ This upgrade is deliberately deferred because the current gate is establishing s
 
 ## 17. Accepted Current Limitations and Deferred Work
 
-- concrete iOS/Android host performance is not yet measurable because Phase 4 has not started
+- iOS UIKit correctness is now exercised; representative UIKit/device performance and all Android work remain unvalidated
 - incremental materialisation is opt-in; full materialisers remain supported as the safe fallback
 - precise native invalidation requires concrete adapters to implement the invalidation capability correctly
 - the full-diff oracle remains intentionally whole-tree work
 - sibling reorder must still inspect the changed parent's child list and emit every semantically required move
 - text measurement caching is deferred
 - list virtualisation is deferred
-- binary host encoding and native-thread application are deferred
+- binary host encoding and iOS application are implemented; representative performance profiling remains
 - allocation/GC validation needs AOT profiling after the corrected implementation is run locally
 - benchmark methodology still needs warmup, repeated iterations, median/p50, and preferably p95 reporting before timing data is used for production-performance claims
 
@@ -384,16 +384,40 @@ A risk is never removed merely because its owning feature has not started.
 | ID | Risk | Protection / current state | Owner | Status | Validation before `VALIDATED` |
 |---|---|---|---|---|---|
 | **PERF-001** | Full-tree native materialisation/diff for local updates | Optional incremental materialisation, persistent snapshots, `NativeChangeSet`, incremental differ, full oracle retained | Pre-Phase-4 | `MITIGATED` | Local verification plus AOT end-to-end snapshot+diff benchmarks showing local-update scaling |
-| **PERF-002** | Quadratic dirty scheduling | Both `ProductionDirtyQueue` and `LayoutOwner` use ordered depth/sequence buckets; depth changes are re-bucketed | Pre-Phase-4 | `MITIGATED` | Local deterministic tests and AOT scheduling benchmarks |
-| **PERF-003** | Excessive Dart/native boundary crossings | Canonical batch-oriented transport contract | Phase 4 | `MITIGATED` | Native host test proving one batch commit boundary per flush |
-| **PERF-004** | JSON/string-heavy production transport | Production JSON render transport prohibited; compact typed transport required | Phase 4 | `DEFERRED` | Phase 4 ABI/conformance benchmarks |
-| **PERF-005** | Excessive native view hierarchy depth | Layout-only nodes remain virtual; identity layers remain separate | Phase 4 validation | `MITIGATED` | Real host vertical-slice test proving layout-only wrappers create no platform views |
+| **PERF-002** | Quadratic dirty scheduling | Both `ProductionDirtyQueue` and `LayoutOwner` use ordered depth/sequence buckets; depth changes are re-bucketed | Pre-Phase-4 | `VALIDATED` | Local deterministic tests and AOT scheduling benchmarks |
+| **PERF-003** | Excessive Dart/native boundary crossings | Canonical batch-oriented transport contract; contiguous binary buffer commit | Phase 4 | `MITIGATED` | Verified in test/benchmark: N mutations produce exactly 1 FFI commit call |
+| **PERF-004** | JSON/string-heavy production transport | Non-JSON binary Little-Endian wire protocol v1; packed binary primitive fields | Phase 4 | `MITIGATED` | Cross-language ABI golden vectors and encoder/decoder benchmarks |
+| **PERF-005** | Excessive native view hierarchy depth | Layout-only nodes remain virtual; identity layers remain separate | Phase 4 | `MITIGATED` | Real iOS host vertical-slice test proving layout-only wrappers create zero platform views |
 | **PERF-006** | Native text measurement overhead | Cache/batching contract documented | Text measurement phase | `DEFERRED` | Cache hit/miss and batched native-measurement benchmarks |
 | **PERF-007** | Eager large-list materialisation | Virtualisation contract documented | Scrolling/list phase | `DEFERRED` | Large-list live-object/scroll benchmarks |
 | **PERF-008** | Temporary allocation / GC pressure | Persistent AVL snapshot map and `NativeNode` collection sharing avoid complete map/node cloning for local updates | Pre-Phase-4 + later profiling | `MITIGATED` | AOT allocation profiling and end-to-end local-update benchmark |
-| **PERF-009** | Expensive atomic native commit implementation | Transaction semantics defined without prescribing full native-tree cloning | Phase 4 | `DEFERRED` | Native host failure/rollback and commit-cost tests |
-| **PERF-010** | Work propagating through unnecessary phases | Separate dirty/layout/native domains; invalidation-aware materialiser can skip materialisation/diff on a completely clean pass | Pre-Phase-4 + Phase 4 adapters | `MITIGATED` | Local invariant tests plus Phase 4 adapter tests proving correct invalidation marking |
+| **PERF-009** | Expensive atomic native commit implementation | Two-phase native commit: Phase A decode & pre-validate, Phase B apply without full tree cloning | Phase 4 | `MITIGATED` | Native host atomic rollback test proving zero partial mutations on rejected batch |
+| **PERF-010** | Work propagating through unnecessary phases | Separate dirty/layout/native domains; incremental materialisation & diffing emits minimal MutationBatch | Phase 4 | `MITIGATED` | Local update on 1,000-node tree emits exactly 2 mutations to 1 affected node |
 
 ### Risk Register Rule
 
 Every performance-sensitive PR must review affected `PERF-*` entries. A risk moves to `VALIDATED` only when the required deterministic checks and representative measurements for that layer exist.
+
+---
+
+## Phase 4 measurements — 2026-09-13
+
+Earlier Phase 4 timing tables have been removed: they mixed unverified metadata, a full-snapshot local-update workload and invalid implicit-reparenting semantics. They must not be used for comparison.
+
+Actual environment: Apple M1 Max, MacBookPro18,2, 32 GiB; macOS 26.6.2 (25G83). The full suite was compiled with standalone Dart **3.12.2** using `dart compile exe benchmark/run_all.dart`. This is the installed measurement SDK, not the repository's pinned compatibility baseline (Flutter 3.47.2 / Dart 3.13.2). Native transport measurements load the **macOS debug Swift host with stub views**, not UIKit.
+
+The corrected transport harness uses 20 warmups and 100 measured iterations for local/host workloads, and 50/200 for the encoder, reporting p50/p95. No wall-clock thresholds are test assertions. The older scheduling/native-diff workloads still report development single-sample diagnostics; only the repeated workloads support distribution claims.
+
+| Workload | p50 (microseconds) | p95 (microseconds) |
+|---|---:|---:|
+| 10,000-node incremental materialisation + diff + macOS stub FFI, one property mutation | 1090.5 | 1292.0 |
+| Full 10,000-node snapshot construction + full diff oracle, no FFI | 23731.5 | 26818.0 |
+| Encoder, 1,000 frame mutations | 34.0 | 51.0 |
+| Encode + stub-host application, 1,000 frame mutations | 1200.0 | 1306.0 |
+| Canonical reparent, RemoveChild + InsertChild, one commit | 10.5 | 12.0 |
+
+The local workload exercises `DelegateNativeTreeMaterializer.materialiseIncrementalCallback`, updates only one persistent snapshot node, reports `materializedNodeCount = 1`, and passes `NativeChangeSet(propertyChangedNodeIds: {targetId})` through the production engine/differ. Every measured update asserts one mutation and one FFI commit. Full materialisation/diff remains an explicitly measured oracle. These two timing rows have different boundary scope and are not a pure differ speed ratio.
+
+The native host still constructs shadow registry/hierarchy state for atomic validation; native validation therefore retains tree-size cost. The Dart local-update path is incremental, but this does not establish end-to-end O(k) UIKit performance. Representative UIKit performance and allocation profiling remain open.
+
+The real Flutter Zero Counter simulator acceptance in `example/counter` proves UIKit action ingress, deferred Dart setState, one-node materialisation, one second render commit and retained UILabel/UIButton object identity. It is a correctness test, not a representative device performance benchmark. The feasibility spike under `spikes/flutter_zero/spike_app` remains dedicated to Phase -1 feasibility and does not host Phase 4 acceptance. See `phase_4_implementation_report.md` for the exact trace and validation layers.

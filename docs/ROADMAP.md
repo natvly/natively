@@ -205,6 +205,8 @@ Exit criteria:
 
 ## Phase 4: iOS vertical slice
 
+**Status: COMPLETED**
+
 Implement:
 
 - runtime adapter
@@ -271,6 +273,260 @@ Exit criteria:
 - startup readiness tested
 - Android native layout systems do not own Natively structural layout
 
+## Pre-Phase-6: Cross-platform Bootstrap & Distribution Gate
+
+**Status: PLANNED**
+
+### Goal
+
+Turn the Phase 4/5 runtime bootstrap into a developer-facing framework experience.
+
+Application developers should be able to create, run, and build a Natively app without knowing about the internal FFI wiring, runtime session setup, native root mounting, or Flutter Zero installation.
+
+The target entry point is:
+
+```dart
+import 'package:natively/natively.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+```
+
+### Public bootstrap API
+
+Introduce the canonical public application bootstrap:
+
+```dart
+void runApp(Widget app)
+```
+
+`runApp()` must own or initialise the internal runtime components required to mount and execute a Natively application.
+
+Application code must not be responsible for manually creating or wiring:
+
+- `RuntimeSession`
+- `NativeControlRoot`
+- engine instances
+- layout/runtime ownership
+- FFI event bridges
+- native host connections
+- content-root mounting
+- platform-specific bootstrap objects
+
+The application entry point should remain platform-neutral.
+
+### Cross-platform bootstrap
+
+The same public bootstrap model must work for both:
+
+- iOS
+- Android
+
+Platform-specific startup behaviour must remain behind the Natively runtime boundary.
+
+Conceptually:
+
+```text
+runApp(widget)
+    ↓
+Natively runtime bootstrap
+    ↓
+framework scheduler
+    ↓
+element tree
+    ↓
+layout ownership
+    ↓
+native model
+    ↓
+engine
+    ↓
+platform transport
+    ├── iOS host
+    └── Android host
+```
+
+No platform-specific setup should appear in application code.
+
+### Flutter Zero provisioning
+
+Application developers must NOT be required to:
+
+- install Flutter Zero manually
+- clone the Flutter Zero repository
+- configure `FLUTTER_ROOT`
+- select the correct Flutter Zero revision
+- keep their local Flutter Zero checkout synchronized with Natively
+
+Natively must own the exact runtime/toolchain version it depends on.
+
+The preferred distribution model is:
+
+```text
+Natively CLI
+    ↓
+resolve required runtime version
+    ↓
+check local Natively runtime cache
+    ↓
+download exact pinned runtime/toolchain if missing
+    ↓
+verify it
+    ↓
+cache it locally
+    ↓
+use it for create/run/build
+```
+
+Example cache layout:
+
+```text
+~/.natively/
+└── runtimes/
+    └── <runtime-version>/
+        ├── flutter-zero/
+        ├── engine/
+        └── metadata/
+```
+
+The runtime/toolchain is a Natively implementation detail.
+
+Users should not need to know where Flutter Zero is installed or even that Natively currently uses it internally.
+
+### Version pinning
+
+Each Natively release must identify the exact compatible runtime/toolchain revision.
+
+The CLI must never silently use an arbitrary Flutter Zero checkout from the user's machine.
+
+Runtime resolution should be deterministic:
+
+```text
+Natively version
+    ↓
+runtime manifest
+    ↓
+exact Flutter Zero revision
+    ↓
+exact compatible engine/toolchain artifacts
+```
+
+A future runtime manifest may resemble:
+
+```text
+Natively 0.x.y
+Flutter Zero revision: <exact commit>
+Engine revision: <exact revision>
+Dart version: <exact compatible version>
+```
+
+### CLI surface
+
+The gate should establish the initial canonical CLI workflow:
+
+```bash
+natively create my_app
+cd my_app
+natively run
+natively build
+```
+
+#### `natively create`
+
+Creates a new Natively application using the supported project structure.
+
+It must not require users to manually configure Flutter Zero paths.
+
+#### `natively run`
+
+Ensures the pinned runtime is available, provisions it if necessary, then builds and launches the application on the selected platform/device.
+
+Example first-run behaviour:
+
+```text
+$ natively run
+
+Checking Natively runtime...
+Runtime 0.x.y not found locally.
+Downloading pinned runtime...
+Verifying runtime...
+Runtime ready.
+
+Launching application...
+```
+
+Subsequent runs should use the cached runtime.
+
+#### `natively build`
+
+Builds distributable platform artifacts using the pinned Natively-managed runtime/toolchain.
+
+The application must not depend on a globally installed Flutter Zero checkout.
+
+### Build-time vs application runtime
+
+Flutter Zero/toolchain distribution must remain separate from the final application package.
+
+Conceptually:
+
+```text
+Developer machine
+────────────────────────────
+Natively CLI
+Pinned Flutter Zero/toolchain
+Compiler/build infrastructure
+Cached under ~/.natively/
+
+
+Built application
+────────────────────────────
+Compiled Dart application
+Natively runtime components
+Natively native host
+Required engine/runtime binaries
+Platform application bundle
+```
+
+The full Flutter Zero SDK should not simply be copied into every generated application.
+
+Only the runtime components required by the built application should ship in the final app bundle.
+
+### Acceptance criteria
+
+This gate is complete when:
+
+- `void main() => runApp(const MyApp());` is the canonical entry point.
+- iOS and Android use the same public bootstrap API.
+- Application code performs no direct FFI setup.
+- Application code does not manually create `NativeControlRoot`.
+- Application code does not manually create or wire `RuntimeSession`.
+- Platform root mounting is internal.
+- Native event bridge setup is internal.
+- No user-managed `FLUTTER_ROOT` is required.
+- No separately installed Flutter Zero checkout is required.
+- Natively pins its required Flutter Zero/runtime revision.
+- The Natively CLI automatically downloads the pinned runtime/toolchain when absent.
+- Downloaded runtimes are cached locally and reused.
+- Runtime downloads are verified before use.
+- `natively create` works.
+- `natively run` works.
+- `natively build` works.
+- The canonical Counter example can use the public bootstrap rather than Phase 4/5 manual runtime wiring.
+- Phase -1 spike remains isolated and is not involved in application distribution.
+
+### Out of scope
+
+This gate does not require:
+
+- native text measurement
+- public Flex/Row/Column
+- Flexible/Expanded
+- Stack
+
+Those remain subsequent roadmap phases.
+
+The purpose of this gate is specifically to complete the public bootstrap and distribution story before Phase 6 adds more framework functionality.
 ## Phase 6: Native text measurement
 
 Implement:

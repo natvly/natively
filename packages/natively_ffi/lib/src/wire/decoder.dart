@@ -1,0 +1,448 @@
+// Canonical binary wire decoder for Natively MutationBatch.
+//
+// Conforms to docs/FFI_ABI.md, docs/MUTATION_ORDERING.md, and ARCHITECTURE.md.
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:natively_native_model/natively_native_model.dart';
+
+import 'protocol.dart';
+
+/// Safe bounds-checked binary wire decoder for [MutationBatch].
+class BinaryMutationBatchDecoder {
+  const BinaryMutationBatchDecoder();
+
+  /// Decodes [bytes] into a canonical [MutationBatch].
+  ///
+  /// Throws [NativelyWireFormatException] if the buffer is malformed, truncated,
+  /// has an invalid magic/version, or contains trailing unparsed bytes.
+  MutationBatch decode(Uint8List bytes) {
+    if (bytes.length < nativelyWireHeaderLength) {
+      throw NativelyWireFormatException(
+        'Buffer length (${bytes.length}) is smaller than required header length ($nativelyWireHeaderLength)',
+        0,
+      );
+    }
+
+    final byteData = ByteData.sublistView(bytes);
+
+    final magic = byteData.getUint32(0, Endian.little);
+    if (magic != nativelyWireMagic) {
+      throw NativelyWireFormatException(
+        'Invalid wire magic 0x${magic.toRadixString(16)} (expected 0x${nativelyWireMagic.toRadixString(16)})',
+        0,
+      );
+    }
+
+    final version = byteData.getUint32(4, Endian.little);
+    if (version != nativelyWireAbiVersion) {
+      throw NativelyWireFormatException(
+        'Unsupported ABI version $version (expected $nativelyWireAbiVersion)',
+        4,
+      );
+    }
+
+    final mutationCount = byteData.getUint32(8, Endian.little);
+    final payloadLength = byteData.getUint32(12, Endian.little);
+
+    if (bytes.length != nativelyWireHeaderLength + payloadLength) {
+      throw NativelyWireFormatException(
+        'Buffer length mismatch: buffer is ${bytes.length} bytes, '
+        'expected ${nativelyWireHeaderLength + payloadLength} bytes',
+        12,
+      );
+    }
+
+    var offset = nativelyWireHeaderLength;
+    final mutations = <NativeMutation>[];
+
+    for (var i = 0; i < mutationCount; i++) {
+      if (offset >= bytes.length) {
+        throw NativelyWireFormatException(
+          'Truncated buffer: expected $mutationCount mutations, found only $i',
+          offset,
+        );
+      }
+
+      final rawOpcode = byteData.getUint8(offset);
+      offset += 1;
+      final opcode = NativeOpcode.tryFromCode(rawOpcode);
+      if (opcode == null) {
+        throw NativelyWireFormatException(
+          'Unknown mutation opcode 0x${rawOpcode.toRadixString(16)}',
+          offset - 1,
+        );
+      }
+
+      switch (opcode) {
+        case NativeOpcode.createNode:
+          _requireRemaining(bytes, offset, 8 + 2);
+          final id = byteData.getUint64(offset, Endian.little);
+          if (id < 0) {
+            throw NativelyWireFormatException(
+              'NodeId must be non-negative: $id',
+              offset,
+            );
+          }
+          offset += 8;
+          final typeLen = byteData.getUint16(offset, Endian.little);
+          offset += 2;
+          _requireRemaining(bytes, offset, typeLen);
+          final typeStr = _decodeUtf8(bytes, offset, typeLen);
+          offset += typeLen;
+          if (typeStr.isEmpty) {
+            throw NativelyWireFormatException(
+              'Empty viewType string in CREATE_NODE record',
+              offset - typeLen,
+            );
+          }
+          mutations.add(
+            CreateNodeMutation(
+              id: NativeNodeId(id),
+              viewType: NativeViewType(typeStr),
+            ),
+          );
+
+        case NativeOpcode.deleteNode:
+          _requireRemaining(bytes, offset, 8);
+          final id = byteData.getUint64(offset, Endian.little);
+          if (id < 0) {
+            throw NativelyWireFormatException(
+              'NodeId must be non-negative: $id',
+              offset,
+            );
+          }
+          offset += 8;
+          mutations.add(DeleteNodeMutation(id: NativeNodeId(id)));
+
+        case NativeOpcode.insertChild:
+          _requireRemaining(bytes, offset, 8 + 8 + 4);
+          final parentId = byteData.getUint64(offset, Endian.little);
+          if (parentId < 0) {
+            throw NativelyWireFormatException(
+              'parentId must be non-negative: $parentId',
+              offset,
+            );
+          }
+          offset += 8;
+          final childId = byteData.getUint64(offset, Endian.little);
+          if (childId < 0) {
+            throw NativelyWireFormatException(
+              'childId must be non-negative: $childId',
+              offset,
+            );
+          }
+          offset += 8;
+          final index = byteData.getUint32(offset, Endian.little);
+          offset += 4;
+          mutations.add(
+            InsertChildMutation(
+              parentId: NativeNodeId(parentId),
+              childId: NativeNodeId(childId),
+              index: index,
+            ),
+          );
+
+        case NativeOpcode.moveChild:
+          _requireRemaining(bytes, offset, 8 + 8 + 4);
+          final parentId = byteData.getUint64(offset, Endian.little);
+          if (parentId < 0) {
+            throw NativelyWireFormatException(
+              'parentId must be non-negative: $parentId',
+              offset,
+            );
+          }
+          offset += 8;
+          final childId = byteData.getUint64(offset, Endian.little);
+          if (childId < 0) {
+            throw NativelyWireFormatException(
+              'childId must be non-negative: $childId',
+              offset,
+            );
+          }
+          offset += 8;
+          final newIndex = byteData.getUint32(offset, Endian.little);
+          offset += 4;
+          mutations.add(
+            MoveChildMutation(
+              parentId: NativeNodeId(parentId),
+              childId: NativeNodeId(childId),
+              newIndex: newIndex,
+            ),
+          );
+
+        case NativeOpcode.removeChild:
+          _requireRemaining(bytes, offset, 8 + 8);
+          final parentId = byteData.getUint64(offset, Endian.little);
+          if (parentId < 0) {
+            throw NativelyWireFormatException(
+              'parentId must be non-negative: $parentId',
+              offset,
+            );
+          }
+          offset += 8;
+          final childId = byteData.getUint64(offset, Endian.little);
+          if (childId < 0) {
+            throw NativelyWireFormatException(
+              'childId must be non-negative: $childId',
+              offset,
+            );
+          }
+          offset += 8;
+          mutations.add(
+            RemoveChildMutation(
+              parentId: NativeNodeId(parentId),
+              childId: NativeNodeId(childId),
+            ),
+          );
+
+        case NativeOpcode.setFrame:
+          _requireRemaining(bytes, offset, 8 + 32);
+          final id = byteData.getUint64(offset, Endian.little);
+          if (id < 0) {
+            throw NativelyWireFormatException(
+              'NodeId must be non-negative: $id',
+              offset,
+            );
+          }
+          offset += 8;
+          final left = byteData.getFloat64(offset, Endian.little);
+          offset += 8;
+          final top = byteData.getFloat64(offset, Endian.little);
+          offset += 8;
+          final width = byteData.getFloat64(offset, Endian.little);
+          offset += 8;
+          final height = byteData.getFloat64(offset, Endian.little);
+          offset += 8;
+          if (left.isNaN ||
+              top.isNaN ||
+              width.isNaN ||
+              height.isNaN ||
+              left.isInfinite ||
+              top.isInfinite ||
+              width.isInfinite ||
+              height.isInfinite ||
+              width < 0 ||
+              height < 0) {
+            throw NativelyWireFormatException(
+              'Invalid frame geometry ($left, $top, $width, $height) in SET_FRAME record',
+              offset - 32,
+            );
+          }
+          mutations.add(
+            SetFrameMutation(
+              id: NativeNodeId(id),
+              frame: Rect.fromLTWH(left, top, width, height),
+            ),
+          );
+
+        case NativeOpcode.setProperty:
+          _requireRemaining(bytes, offset, 8 + 2);
+          final id = byteData.getUint64(offset, Endian.little);
+          if (id < 0) {
+            throw NativelyWireFormatException(
+              'NodeId must be non-negative: $id',
+              offset,
+            );
+          }
+          offset += 8;
+          final nameLen = byteData.getUint16(offset, Endian.little);
+          offset += 2;
+          _requireRemaining(bytes, offset, nameLen);
+          final name = _decodeUtf8(bytes, offset, nameLen);
+          offset += nameLen;
+          _requireRemaining(bytes, offset, 1);
+          final valueTag = byteData.getUint8(offset);
+          offset += 1;
+          final (NativeValue value, int consumed) = _decodePropertyValue(
+            bytes,
+            byteData,
+            offset,
+            valueTag,
+          );
+          offset += consumed;
+          mutations.add(
+            SetPropertyMutation(id: NativeNodeId(id), name: name, value: value),
+          );
+
+        case NativeOpcode.registerEvent:
+          _requireRemaining(bytes, offset, 8 + 2);
+          final id = byteData.getUint64(offset, Endian.little);
+          if (id < 0) {
+            throw NativelyWireFormatException(
+              'NodeId must be non-negative: $id',
+              offset,
+            );
+          }
+          offset += 8;
+          final eventLen = byteData.getUint16(offset, Endian.little);
+          offset += 2;
+          _requireRemaining(bytes, offset, eventLen);
+          final eventType = _decodeUtf8(bytes, offset, eventLen);
+          offset += eventLen;
+          if (eventType.isEmpty) {
+            throw NativelyWireFormatException(
+              'Empty eventType string in REGISTER_EVENT record',
+              offset - eventLen,
+            );
+          }
+          mutations.add(
+            RegisterEventMutation(id: NativeNodeId(id), eventType: eventType),
+          );
+
+        case NativeOpcode.unregisterEvent:
+          _requireRemaining(bytes, offset, 8 + 2);
+          final id = byteData.getUint64(offset, Endian.little);
+          if (id < 0) {
+            throw NativelyWireFormatException(
+              'NodeId must be non-negative: $id',
+              offset,
+            );
+          }
+          offset += 8;
+          final eventLen = byteData.getUint16(offset, Endian.little);
+          offset += 2;
+          _requireRemaining(bytes, offset, eventLen);
+          final eventType = _decodeUtf8(bytes, offset, eventLen);
+          offset += eventLen;
+          if (eventType.isEmpty) {
+            throw NativelyWireFormatException(
+              'Empty eventType string in UNREGISTER_EVENT record',
+              offset - eventLen,
+            );
+          }
+          mutations.add(
+            UnregisterEventMutation(id: NativeNodeId(id), eventType: eventType),
+          );
+      }
+    }
+
+    if (offset != bytes.length) {
+      throw NativelyWireFormatException(
+        'Trailing bytes in buffer: parsed $offset bytes out of ${bytes.length}',
+        offset,
+      );
+    }
+
+    return MutationBatch(mutations);
+  }
+
+  void _requireRemaining(Uint8List bytes, int offset, int required) {
+    if (offset + required > bytes.length) {
+      throw NativelyWireFormatException(
+        'Truncated record: needs $required bytes at offset $offset, but buffer has only ${bytes.length}',
+        offset,
+      );
+    }
+  }
+
+  String _decodeUtf8(Uint8List bytes, int offset, int length) {
+    try {
+      return utf8.decode(bytes.sublist(offset, offset + length));
+    } catch (e) {
+      throw NativelyWireFormatException(
+        'Malformed UTF-8 string at offset $offset (length $length): $e',
+        offset,
+      );
+    }
+  }
+
+  (NativeValue, int) _decodePropertyValue(
+    Uint8List bytes,
+    ByteData byteData,
+    int offset,
+    int rawValueTag,
+  ) {
+    final valueTag = NativeValueTag.tryFromCode(rawValueTag);
+    if (valueTag == null) {
+      throw NativelyWireFormatException(
+        'Unknown value type tag 0x${rawValueTag.toRadixString(16)}',
+        offset - 1,
+      );
+    }
+    switch (valueTag) {
+      case NativeValueTag.nullType:
+        return (const NativeNullValue(), 0);
+
+      case NativeValueTag.boolType:
+        _requireRemaining(bytes, offset, 1);
+        final val = byteData.getUint8(offset);
+        if (val != 0 && val != 1) {
+          throw NativelyWireFormatException(
+            'Invalid boolean byte $val (must be 0 or 1)',
+            offset,
+          );
+        }
+        return (NativeValue.bool(val == 1), 1);
+
+      case NativeValueTag.intType:
+        _requireRemaining(bytes, offset, 8);
+        final val = byteData.getInt64(offset, Endian.little);
+        return (NativeValue.int(val), 8);
+
+      case NativeValueTag.doubleType:
+        _requireRemaining(bytes, offset, 8);
+        final val = byteData.getFloat64(offset, Endian.little);
+        if (!val.isFinite) {
+          throw NativelyWireFormatException(
+            'Invalid non-finite double value ($val) in SET_PROPERTY',
+            offset,
+          );
+        }
+        return (NativeValue.double(val), 8);
+
+      case NativeValueTag.stringType:
+        _requireRemaining(bytes, offset, 2);
+        final strLen = byteData.getUint16(offset, Endian.little);
+        _requireRemaining(bytes, offset + 2, strLen);
+        final str = _decodeUtf8(bytes, offset + 2, strLen);
+        return (NativeValue.string(str), 2 + strLen);
+
+      case NativeValueTag.rectType:
+        _requireRemaining(bytes, offset, 32);
+        final left = byteData.getFloat64(offset, Endian.little);
+        final top = byteData.getFloat64(offset + 8, Endian.little);
+        final width = byteData.getFloat64(offset + 16, Endian.little);
+        final height = byteData.getFloat64(offset + 24, Endian.little);
+        if (left.isNaN ||
+            top.isNaN ||
+            width.isNaN ||
+            height.isNaN ||
+            left.isInfinite ||
+            top.isInfinite ||
+            width.isInfinite ||
+            height.isInfinite ||
+            width < 0 ||
+            height < 0) {
+          throw NativelyWireFormatException(
+            'Invalid rect geometry ($left, $top, $width, $height) in SET_PROPERTY',
+            offset,
+          );
+        }
+        return (NativeValue.rect(Rect.fromLTWH(left, top, width, height)), 32);
+
+      case NativeValueTag.sizeType:
+        _requireRemaining(bytes, offset, 16);
+        final width = byteData.getFloat64(offset, Endian.little);
+        final height = byteData.getFloat64(offset + 8, Endian.little);
+        if (width.isNaN ||
+            height.isNaN ||
+            width.isInfinite ||
+            height.isInfinite ||
+            width < 0 ||
+            height < 0) {
+          throw NativelyWireFormatException(
+            'Invalid size geometry ($width, $height) in SET_PROPERTY',
+            offset,
+          );
+        }
+        return (NativeValue.size(Size(width, height)), 16);
+
+      case NativeValueTag.colorType:
+        _requireRemaining(bytes, offset, 4);
+        final argb = byteData.getUint32(offset, Endian.little);
+        return (NativeValue.color(argb), 4);
+    }
+  }
+}

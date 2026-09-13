@@ -14,6 +14,18 @@ abstract class LayoutElement extends Element {
 
   /// The layout node owned by this element.
   LayoutNode get layoutNode;
+
+  /// Notifies the native adapter when virtual layout geometry or membership changes.
+  void markNativeGeometryChanged() {
+    Element? ancestor = parent;
+    while (ancestor != null) {
+      if (ancestor is LayoutElement) {
+        ancestor.markNativeGeometryChanged();
+        return;
+      }
+      ancestor = ancestor.parent;
+    }
+  }
 }
 
 /// Abstract base class for widgets that configure a [SingleChildLayoutNode].
@@ -68,7 +80,11 @@ class SingleChildLayoutElement extends LayoutElement {
   void update(SingleChildLayoutWidget newWidget) {
     super.update(newWidget);
     newWidget.updateLayoutNode(this, layoutNode);
+    final oldChild = _child;
     _child = updateChild(_child, newWidget.child, null);
+    if (layoutNode.needsLayout || !identical(oldChild, _child)) {
+      markNativeGeometryChanged();
+    }
   }
 
   @override

@@ -104,7 +104,8 @@ Public API documentation and marketing must not claim more support than this fil
 | native-state diff | experimental (`NativeDiffer` in `natively_engine`) |
 | mutation batching | experimental (`MutationBatch` in `natively_native_model` and diff production in `natively_engine`) |
 | development transport | planned |
-| FFI transport | planned |
+| FFI transport | experimental | Binary ABI v1 encoder/decoder, C ABI bindings, zero-copy buffer handoff (`packages/natively_ffi`) |
+| iOS native host | experimental | `NativelyIosHost` with UIView registry, two-phase commit, UIKit main-thread mutator, tap gesture recognizer |
 
 ## Policy
 

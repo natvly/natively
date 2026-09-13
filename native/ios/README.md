@@ -23,3 +23,31 @@ The iOS host does NOT own:
 - Element lifecycle or Widget reconciliation
 - Flutter-like constraint propagation
 - Auto Layout as a replacement for Natively structural layout
+
+## Architecture (Phase 4 Vertical Slice)
+
+- **C ABI**: Canonical signatures exported via `@_cdecl` defined in `include/natively_ios.h`.
+- **Two-Phase Commit**:
+  1. `Phase A`: Decodes and validates buffer structure, node IDs, parent-child relations, and indices.
+  2. `Phase B`: Applies validated commands to UIKit on the main thread (`Thread.isMainThread`).
+- **Object Registry**: `[UInt64: UIView]` maps `NativeNodeId` to live `UIView` instances. Stable across compatible updates.
+- **Event Forwarding**: `UITapGestureRecognizer` bridges native interactions to Dart via registered C callback (`natively_event_dispatcher_t`).
+
+## Building & Testing
+
+### Building the Dynamic Library (macOS/Simulator)
+```bash
+swift build --package-path native/ios
+```
+This produces `libNativelyIos.dylib` under `native/ios/.build/arm64-apple-macosx/debug/` for direct Dart FFI integration testing.
+
+### Running Native Host Tests
+On macOS:
+```bash
+swift test --package-path native/ios
+```
+
+On iOS Simulator (e.g. iPhone 17):
+```bash
+xcodebuild test -scheme NativelyIos -destination 'platform=iOS Simulator,name=iPhone 17'
+```

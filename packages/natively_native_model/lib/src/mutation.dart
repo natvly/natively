@@ -280,3 +280,14 @@ class MutationBatch {
     return buffer.toString();
   }
 }
+
+/// Consumer of canonical [MutationBatch]es (e.g. FFI transport, fake host).
+///
+/// Consumption is atomic: if [consume] throws, the consumer must leave its
+/// observable host state exactly as it was before the call. This guarantees
+/// that [NativelyEngine] can safely retain its previous committed snapshot and
+/// retry from that snapshot later.
+abstract interface class MutationConsumer {
+  /// Atomically consumes and applies the given [batch].
+  void consume(MutationBatch batch);
+}

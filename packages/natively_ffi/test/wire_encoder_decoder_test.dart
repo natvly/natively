@@ -1,0 +1,269 @@
+// Unit tests for binary wire encoder and decoder.
+//
+// Conforms to docs/FFI_ABI.md and docs/TESTING.md.
+
+import 'dart:typed_data';
+
+import 'package:natively_ffi/natively_ffi.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:test/test.dart';
+
+void main() {
+  const encoder = BinaryMutationBatchEncoder();
+  const decoder = BinaryMutationBatchDecoder();
+
+  group('BinaryMutationBatchEncoder & Decoder', () {
+    test('encodes and decodes an empty batch', () {
+      final bytes = encoder.encode(MutationBatch.empty);
+
+      expect(bytes.length, equals(nativelyWireHeaderLength));
+      final byteData = ByteData.sublistView(bytes);
+      expect(byteData.getUint32(0, Endian.little), equals(nativelyWireMagic));
+      expect(
+        byteData.getUint32(4, Endian.little),
+        equals(nativelyWireAbiVersion),
+      );
+      expect(byteData.getUint32(8, Endian.little), equals(0)); // mutation count
+      expect(
+        byteData.getUint32(12, Endian.little),
+        equals(0),
+      ); // payload length
+
+      final decoded = decoder.decode(bytes);
+      expect(decoded.isEmpty, isTrue);
+      expect(decoded.length, equals(0));
+    });
+
+    test('deterministic encoding produces byte-for-byte identical output', () {
+      final batch = MutationBatch([
+        const CreateNodeMutation(
+          id: NativeNodeId(42),
+          viewType: NativeViewType('container'),
+        ),
+        const SetFrameMutation(
+          id: NativeNodeId(42),
+          frame: Rect.fromLTWH(10, 20, 300, 400),
+        ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'backgroundColor',
+          value: NativeValue.color(0xFF112233),
+        ),
+      ]);
+
+      final bytes1 = encoder.encode(batch);
+      final bytes2 = encoder.encode(batch);
+
+      expect(bytes1, equals(bytes2));
+    });
+
+    test('roundtrips every canonical mutation opcode and property type', () {
+      final batch = MutationBatch([
+        // Stage 1: UNREGISTER_EVENT
+        const UnregisterEventMutation(id: NativeNodeId(10), eventType: 'tap'),
+        // Stage 2: REMOVE_CHILD
+        const RemoveChildMutation(
+          parentId: NativeNodeId(1),
+          childId: NativeNodeId(10),
+        ),
+        // Stage 3: DELETE_NODE
+        const DeleteNodeMutation(id: NativeNodeId(99)),
+        // Stage 4: CREATE_NODE
+        const CreateNodeMutation(
+          id: NativeNodeId(42),
+          viewType: NativeViewType('container'),
+        ),
+        // Stage 5: SET_FRAME (normal, zero, fractional, negative position)
+        const SetFrameMutation(
+          id: NativeNodeId(42),
+          frame: Rect.fromLTWH(-15.5, 20.25, 320.0, 480.75),
+        ),
+        // Stage 6: SET_PROPERTY with all supported value types
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'clearMe',
+          value: NativeValue.nullValue(),
+        ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'isVisible',
+          value: NativeValue.bool(true),
+        ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'count',
+          value: NativeValue.int(-9223372036854775807),
+        ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'opacity',
+          value: NativeValue.double(0.875),
+        ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'title',
+          value: NativeValue.string('Hello, Natively! 🚀 日本語'),
+        ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'bounds',
+          value: NativeValue.rect(Rect.fromLTWH(1.5, 2.5, 30.5, 40.5)),
+        ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'preferredSize',
+          value: NativeValue.size(Size(100.25, 200.75)),
+        ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'backgroundColor',
+          value: NativeValue.color(0xAABBCCDD),
+        ),
+        // Stage 7: REGISTER_EVENT
+        const RegisterEventMutation(id: NativeNodeId(42), eventType: 'tap'),
+        // Stage 8: MOVE_CHILD
+        const MoveChildMutation(
+          parentId: NativeNodeId(1),
+          childId: NativeNodeId(42),
+          newIndex: 3,
+        ),
+        // Stage 9: INSERT_CHILD
+        const InsertChildMutation(
+          parentId: NativeNodeId(1),
+          childId: NativeNodeId(42),
+          index: 0,
+        ),
+      ]);
+
+      final bytes = encoder.encode(batch);
+      final decoded = decoder.decode(bytes);
+
+      expect(decoded.length, equals(batch.length));
+      for (var i = 0; i < batch.length; i++) {
+        expect(
+          decoded[i],
+          equals(batch[i]),
+          reason: 'Mismatch at mutation index $i',
+        );
+      }
+      expect(decoded, equals(batch));
+    });
+
+    group('Malformed buffer rejection', () {
+      test('rejects buffer shorter than 16 bytes', () {
+        expect(
+          () => decoder.decode(Uint8List(15)),
+          throwsA(isA<NativelyWireFormatException>()),
+        );
+      });
+
+      test('rejects invalid magic', () {
+        final bytes = encoder.encode(MutationBatch.empty);
+        bytes[0] = 0x00; // corrupt magic
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid wire magic'),
+            ),
+          ),
+        );
+      });
+
+      test('rejects unsupported version', () {
+        final bytes = encoder.encode(MutationBatch.empty);
+        ByteData.sublistView(bytes).setUint32(4, 99, Endian.little);
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Unsupported ABI version'),
+            ),
+          ),
+        );
+      });
+
+      test('rejects buffer length mismatch', () {
+        final bytes = encoder.encode(MutationBatch.empty);
+        final oversized = Uint8List(bytes.length + 4);
+        oversized.setAll(0, bytes);
+        expect(
+          () => decoder.decode(oversized),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Buffer length mismatch'),
+            ),
+          ),
+        );
+      });
+
+      test('rejects truncated mutation record', () {
+        final batch = MutationBatch([
+          const CreateNodeMutation(
+            id: NativeNodeId(1),
+            viewType: NativeViewType('container'),
+          ),
+        ]);
+        final validBytes = encoder.encode(batch);
+        // Truncate the buffer by 2 bytes
+        final truncated = validBytes.sublist(0, validBytes.length - 2);
+        // Fix header payloadLength to match truncated length so it gets past header check
+        ByteData.sublistView(
+          truncated,
+        ).setUint32(12, truncated.length - 16, Endian.little);
+
+        expect(
+          () => decoder.decode(truncated),
+          throwsA(isA<NativelyWireFormatException>()),
+        );
+      });
+
+      test('rejects unknown opcode', () {
+        final batch = MutationBatch([
+          const DeleteNodeMutation(id: NativeNodeId(1)),
+        ]);
+        final bytes = encoder.encode(batch);
+        bytes[16] = 0xFE; // Unknown opcode at start of first record
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Unknown mutation opcode'),
+            ),
+          ),
+        );
+      });
+
+      test('rejects unknown property value tag', () {
+        final batch = MutationBatch([
+          const SetPropertyMutation(
+            id: NativeNodeId(1),
+            name: 'test',
+            value: NativeValue.bool(true),
+          ),
+        ]);
+        final bytes = encoder.encode(batch);
+        // Find property value tag offset: 16 (header) + 1 (opcode) + 8 (id) + 2 (nameLen) + 4 ("test") = offset 31
+        bytes[31] = 0xEE; // Invalid value tag
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Unknown value type tag'),
+            ),
+          ),
+        );
+      });
+    });
+  });
+}

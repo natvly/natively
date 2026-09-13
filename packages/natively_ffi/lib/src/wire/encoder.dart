@@ -1,0 +1,200 @@
+// Canonical binary wire encoder for Natively MutationBatch.
+//
+// Conforms to docs/FFI_ABI.md, docs/MUTATION_ORDERING.md, and ARCHITECTURE.md.
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:natively_native_model/natively_native_model.dart';
+
+import 'protocol.dart';
+
+/// Encodes canonical platform-neutral [MutationBatch]es into the contiguous,
+/// deterministic Little-Endian binary wire format defined in docs/FFI_ABI.md.
+class BinaryMutationBatchEncoder {
+  const BinaryMutationBatchEncoder();
+
+  /// Encodes [batch] into a self-contained [Uint8List] wire buffer.
+  Uint8List encode(MutationBatch batch) {
+    final payloadBuilder = BytesBuilder(copy: false);
+
+    for (final mutation in batch.mutations) {
+      _encodeMutation(payloadBuilder, mutation);
+    }
+
+    final payloadBytes = payloadBuilder.takeBytes();
+    final totalLength = nativelyWireHeaderLength + payloadBytes.length;
+
+    final headerData = ByteData(nativelyWireHeaderLength);
+    headerData.setUint32(0, nativelyWireMagic, Endian.little);
+    headerData.setUint32(4, nativelyWireAbiVersion, Endian.little);
+    headerData.setUint32(8, batch.length, Endian.little);
+    headerData.setUint32(12, payloadBytes.length, Endian.little);
+
+    final completeBuffer = Uint8List(totalLength);
+    completeBuffer.setRange(
+      0,
+      nativelyWireHeaderLength,
+      headerData.buffer.asUint8List(),
+    );
+    completeBuffer.setRange(
+      nativelyWireHeaderLength,
+      totalLength,
+      payloadBytes,
+    );
+
+    return completeBuffer;
+  }
+
+  void _encodeMutation(BytesBuilder builder, NativeMutation mutation) {
+    switch (mutation) {
+      case CreateNodeMutation(:final id, :final viewType):
+        final typeBytes = utf8.encode(viewType.value);
+        if (typeBytes.length > 0xFFFF) {
+          throw ArgumentError(
+            'viewType string exceeds max length 65535: ${viewType.value}',
+          );
+        }
+        final data = ByteData(1 + 8 + 2);
+        data.setUint8(0, NativeOpcode.createNode);
+        data.setUint64(1, id.value, Endian.little);
+        data.setUint16(9, typeBytes.length, Endian.little);
+        builder.add(data.buffer.asUint8List());
+        builder.add(typeBytes);
+
+      case DeleteNodeMutation(:final id):
+        final data = ByteData(1 + 8);
+        data.setUint8(0, NativeOpcode.deleteNode);
+        data.setUint64(1, id.value, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case InsertChildMutation(:final parentId, :final childId, :final index):
+        final data = ByteData(1 + 8 + 8 + 4);
+        data.setUint8(0, NativeOpcode.insertChild);
+        data.setUint64(1, parentId.value, Endian.little);
+        data.setUint64(9, childId.value, Endian.little);
+        data.setUint32(17, index, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case MoveChildMutation(:final parentId, :final childId, :final newIndex):
+        final data = ByteData(1 + 8 + 8 + 4);
+        data.setUint8(0, NativeOpcode.moveChild);
+        data.setUint64(1, parentId.value, Endian.little);
+        data.setUint64(9, childId.value, Endian.little);
+        data.setUint32(17, newIndex, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case RemoveChildMutation(:final parentId, :final childId):
+        final data = ByteData(1 + 8 + 8);
+        data.setUint8(0, NativeOpcode.removeChild);
+        data.setUint64(1, parentId.value, Endian.little);
+        data.setUint64(9, childId.value, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case SetFrameMutation(:final id, :final frame):
+        final data = ByteData(1 + 8 + 32);
+        data.setUint8(0, NativeOpcode.setFrame);
+        data.setUint64(1, id.value, Endian.little);
+        data.setFloat64(9, frame.left, Endian.little);
+        data.setFloat64(17, frame.top, Endian.little);
+        data.setFloat64(25, frame.width, Endian.little);
+        data.setFloat64(33, frame.height, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case SetPropertyMutation(:final id, :final name, :final value):
+        final nameBytes = utf8.encode(name);
+        if (nameBytes.length > 0xFFFF) {
+          throw ArgumentError('Property name exceeds max length 65535: $name');
+        }
+        final prefix = ByteData(1 + 8 + 2);
+        prefix.setUint8(0, NativeOpcode.setProperty);
+        prefix.setUint64(1, id.value, Endian.little);
+        prefix.setUint16(9, nameBytes.length, Endian.little);
+        builder.add(prefix.buffer.asUint8List());
+        builder.add(nameBytes);
+        _encodePropertyValue(builder, value);
+
+      case RegisterEventMutation(:final id, :final eventType):
+        final eventBytes = utf8.encode(eventType);
+        if (eventBytes.length > 0xFFFF) {
+          throw ArgumentError('eventType exceeds max length 65535: $eventType');
+        }
+        final data = ByteData(1 + 8 + 2);
+        data.setUint8(0, NativeOpcode.registerEvent);
+        data.setUint64(1, id.value, Endian.little);
+        data.setUint16(9, eventBytes.length, Endian.little);
+        builder.add(data.buffer.asUint8List());
+        builder.add(eventBytes);
+
+      case UnregisterEventMutation(:final id, :final eventType):
+        final eventBytes = utf8.encode(eventType);
+        if (eventBytes.length > 0xFFFF) {
+          throw ArgumentError('eventType exceeds max length 65535: $eventType');
+        }
+        final data = ByteData(1 + 8 + 2);
+        data.setUint8(0, NativeOpcode.unregisterEvent);
+        data.setUint64(1, id.value, Endian.little);
+        data.setUint16(9, eventBytes.length, Endian.little);
+        builder.add(data.buffer.asUint8List());
+        builder.add(eventBytes);
+    }
+  }
+
+  void _encodePropertyValue(BytesBuilder builder, NativeValue value) {
+    switch (value) {
+      case NativeNullValue():
+        builder.addByte(NativeValueTag.nullType);
+
+      case NativeBoolValue(:final value):
+        final data = ByteData(2);
+        data.setUint8(0, NativeValueTag.boolType);
+        data.setUint8(1, value ? 1 : 0);
+        builder.add(data.buffer.asUint8List());
+
+      case NativeIntValue(:final value):
+        final data = ByteData(1 + 8);
+        data.setUint8(0, NativeValueTag.intType);
+        data.setInt64(1, value, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case NativeDoubleValue(:final value):
+        final data = ByteData(1 + 8);
+        data.setUint8(0, NativeValueTag.doubleType);
+        data.setFloat64(1, value, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case NativeStringValue(:final value):
+        final strBytes = utf8.encode(value);
+        if (strBytes.length > 0xFFFF) {
+          throw ArgumentError('String value exceeds max length 65535: $value');
+        }
+        final data = ByteData(1 + 2);
+        data.setUint8(0, NativeValueTag.stringType);
+        data.setUint16(1, strBytes.length, Endian.little);
+        builder.add(data.buffer.asUint8List());
+        builder.add(strBytes);
+
+      case NativeRectValue(:final value):
+        final data = ByteData(1 + 32);
+        data.setUint8(0, NativeValueTag.rectType);
+        data.setFloat64(1, value.left, Endian.little);
+        data.setFloat64(9, value.top, Endian.little);
+        data.setFloat64(17, value.width, Endian.little);
+        data.setFloat64(25, value.height, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case NativeSizeValue(:final value):
+        final data = ByteData(1 + 16);
+        data.setUint8(0, NativeValueTag.sizeType);
+        data.setFloat64(1, value.width, Endian.little);
+        data.setFloat64(9, value.height, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
+      case NativeColorValue(:final argb):
+        final data = ByteData(1 + 4);
+        data.setUint8(0, NativeValueTag.colorType);
+        data.setUint32(1, argb, Endian.little);
+        builder.add(data.buffer.asUint8List());
+    }
+  }
+}

@@ -488,19 +488,37 @@ Some text mentioning GATE: PASSED in passing.
       );
 
       test(
-        'validatePackageLibFiles protects untouched future package natively_ffi against premature lib/src files',
+        'validatePackageLibFiles accepts lib/src implementation files for natively_ffi',
         () {
-          final files = ['lib/natively_ffi.dart', 'lib/src/ffi_transport.dart'];
+          final files = [
+            'lib/natively_ffi.dart',
+            'lib/src/wire/protocol.dart',
+            'lib/src/wire/encoder.dart',
+            'lib/src/wire/decoder.dart',
+          ];
           final violations = validatePackageLibFiles(
             'natively_ffi',
             files,
             'packages/natively_ffi',
           );
+          expect(violations, isEmpty);
+        },
+      );
+
+      test(
+        'validatePackageLibFiles protects untouched future package natively_plugins against premature lib/src files',
+        () {
+          final files = ['lib/natively_plugins.dart', 'lib/src/plugin.dart'];
+          final violations = validatePackageLibFiles(
+            'natively_plugins',
+            files,
+            'packages/natively_plugins',
+          );
           expect(violations, hasLength(1));
           expect(
             violations.first.details,
             contains(
-              'Unexpected Dart file "lib/src/ffi_transport.dart" in natively_ffi during Phase 0',
+              'Unexpected Dart file "lib/src/plugin.dart" in natively_plugins during Phase 0',
             ),
           );
         },

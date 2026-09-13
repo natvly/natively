@@ -387,6 +387,7 @@ void _checkPackageMetadata(
 /// Phase 1 activates `natively_foundation` and `natively_framework`.
 /// Phase 2 activates `natively_geometry`, `natively_layout`, and `natively_widgets`.
 /// Phase 3 activates `natively_native_model` and `natively_engine`.
+/// Phase 4 activates `natively_ffi`.
 /// Untouched future packages remain strictly protected by Phase 0 boundary checks until their respective phases.
 const Set<String> activatedPackages = {
   'natively_foundation',
@@ -396,6 +397,7 @@ const Set<String> activatedPackages = {
   'natively_widgets',
   'natively_native_model',
   'natively_engine',
+  'natively_ffi',
 };
 
 /// Validates that during Phase 0, a package's lib/ directory contains ONLY

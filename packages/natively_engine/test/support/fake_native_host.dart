@@ -1,4 +1,3 @@
-import 'package:natively_engine/src/engine.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 /// Mutable representation of a native node as held in the fake host registry.

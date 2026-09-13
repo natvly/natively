@@ -37,3 +37,25 @@ Per `ARCHITECTURE.md`, `docs/FFI_ABI.md`, and `docs/MODULE_BOUNDARIES.md`, `nati
 - `natively_plugins`
 - `natively_cli`
 - `dart:ui`
+
+## Components
+
+- **Wire Protocol (`src/wire/protocol.dart`)**:
+  - Little-Endian binary protocol header (`NATV`, ABI v1, 16-byte header).
+  - Fixed-width opcodes (`NativeOpcode`) and typed property tags (`NativeValueTag`).
+  - Canonical host error codes (`NativeHostErrorCode`).
+- **Binary Encoder (`src/wire/encoder.dart`)**:
+  - Encodes `MutationBatch` into a contiguous `Uint8List` byte buffer with deterministic byte order.
+- **Binary Decoder (`src/wire/decoder.dart`)**:
+  - Strictly validated parser for fuzz-safe decoding and cross-language verification.
+- **C ABI Bindings (`src/transport/bindings.dart`)**:
+  - Typed `dart:ffi` bindings to native host C entry points (`natively_ios_*`).
+- **FFI Mutation Consumer (`src/transport/ffi_consumer.dart`)**:
+  - Implements `MutationConsumer`. Encodes batch once and commits contiguous pointer to native host in 1 FFI call.
+- **FFI Event Bridge (`src/transport/ffi_event_bridge.dart`)**:
+  - Registers `NativeCallable` callback with host and bridges native interaction events to Dart callbacks.
+
+## Testing
+```bash
+dart test packages/natively_ffi/test/
+```

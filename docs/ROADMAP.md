@@ -205,6 +205,8 @@ Exit criteria:
 
 ## Phase 4: iOS vertical slice
 
+**Status: IN REVIEW**
+
 Implement:
 
 - runtime adapter

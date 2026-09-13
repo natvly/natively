@@ -65,8 +65,15 @@ class BinaryMutationBatchDecoder {
         );
       }
 
-      final opcode = byteData.getUint8(offset);
+      final rawOpcode = byteData.getUint8(offset);
       offset += 1;
+      final opcode = NativeOpcode.tryFromCode(rawOpcode);
+      if (opcode == null) {
+        throw NativelyWireFormatException(
+          'Unknown mutation opcode 0x${rawOpcode.toRadixString(16)}',
+          offset - 1,
+        );
+      }
 
       switch (opcode) {
         case NativeOpcode.createNode:
@@ -308,12 +315,6 @@ class BinaryMutationBatchDecoder {
           mutations.add(
             UnregisterEventMutation(id: NativeNodeId(id), eventType: eventType),
           );
-
-        default:
-          throw NativelyWireFormatException(
-            'Unknown mutation opcode 0x${opcode.toRadixString(16)}',
-            offset - 1,
-          );
       }
     }
 
@@ -351,8 +352,15 @@ class BinaryMutationBatchDecoder {
     Uint8List bytes,
     ByteData byteData,
     int offset,
-    int valueTag,
+    int rawValueTag,
   ) {
+    final valueTag = NativeValueTag.tryFromCode(rawValueTag);
+    if (valueTag == null) {
+      throw NativelyWireFormatException(
+        'Unknown value type tag 0x${rawValueTag.toRadixString(16)}',
+        offset - 1,
+      );
+    }
     switch (valueTag) {
       case NativeValueTag.nullType:
         return (const NativeNullValue(), 0);
@@ -423,12 +431,6 @@ class BinaryMutationBatchDecoder {
         _requireRemaining(bytes, offset, 4);
         final argb = byteData.getUint32(offset, Endian.little);
         return (NativeValue.color(argb), 4);
-
-      default:
-        throw NativelyWireFormatException(
-          'Unknown value type tag 0x${valueTag.toRadixString(16)}',
-          offset - 1,
-        );
     }
   }
 }

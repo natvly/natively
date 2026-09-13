@@ -391,6 +391,42 @@ Some text mentioning GATE: PASSED in passing.
       );
 
       test(
+        'Phase 4 permits only the scoped testing barrel and runtime activation',
+        () {
+          expect(
+            validatePackageLibFiles('natively_widgets', [
+              'lib/testing.dart',
+            ], 'widgets'),
+            isEmpty,
+          );
+          expect(
+            validatePackageLibFiles('natively_framework', [
+              'lib/testing.dart',
+            ], 'framework'),
+            hasLength(1),
+          );
+          expect(
+            validatePackageLibFiles('natively_widgets', [
+              'lib/fixture.dart',
+            ], 'widgets'),
+            hasLength(1),
+          );
+          expect(
+            validatePackageLibFiles('natively_runtime', [
+              'lib/src/runtime_adapter.dart',
+            ], 'runtime'),
+            isEmpty,
+          );
+          expect(
+            validatePackageLibFiles('natively_plugins', [
+              'lib/src/plugin.dart',
+            ], 'plugins'),
+            hasLength(1),
+          );
+        },
+      );
+
+      test(
         'validatePackageLibFiles rejects stray file directly under lib/ in activated packages',
         () {
           final files = ['lib/natively_framework.dart', 'lib/widget.dart'];

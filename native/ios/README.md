@@ -1,53 +1,18 @@
-# iOS Native Host
+# iOS native host — Phase 4
 
-The iOS native host maps platform-neutral mutations into real UIKit objects.
+The canonical host creates UIView, UILabel and UIButton from binary `MutationBatch` records. It applies Dart-computed frames directly, validates the entire batch before applying it, and retains UIKit objects across compatible property updates. Text measurement and other native controls are deferred.
 
-## Ownership
+`NativeNodeId(0)` is ordinary. The runner supplies an externally owned platform container; Dart creates a logical content node, then explicitly calls `natively_ios_mount_content_root`. Reparenting requires RemoveChild then InsertChild. Attached logical nodes cannot be deleted.
 
-Per `docs/NATIVE_HOSTS.md` and `docs/FFI_ABI.md`:
+UIButton `.touchUpInside` maps to `onPressed`. The low-level `onTap` route remains available. Unregister removes the route; reset removes objects, hierarchy, events, mounted content and the dispatcher pointer. See [the exact ABI](../../docs/FFI_ABI.md) for signatures and pointer lifetimes.
 
-- Host view controller and lifecycle management
-- Native object registry: `NodeId -> UIView` / `PlatformObject`
-- UIKit control creation (`UILabel`, `UIButton`, `UITextField`, `UISwitch`, `UIImageView`, `UIScrollView`, `UITableView`)
-- Applying logical frames to native frames
-- Property application (text, color, state)
-- Intrinsic leaf measurement (e.g. `UILabel` size with exact font/weight/metrics)
-- Native event handling and C function pointer invocation (`@convention(c)`)
-- Hot restart host reset: `natively_reset()` clears node registrations and resets hierarchy
+## Verification layers
 
-## Non-responsibilities
+- `swift test --package-path native/ios`: macOS host/ABI tests using stub views; **not UIKit acceptance**.
+- From this directory, `xcodebuild test -scheme NativelyIos -destination 'platform=iOS Simulator,name=iPhone 17'`: host tests compiled with real UIKit.
+- From `spikes/flutter_zero/spike_app`, build with the pinned Flutter Zero toolchain: `flutter build ios --simulator --debug`.
+- From its `ios` directory, `xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,name=iPhone 17'`: complete framework Counter acceptance. Discover an installed simulator ID if names are ambiguous.
 
-The iOS host does NOT own:
+The Runner target compiles the two canonical host source files directly by reference; it does not contain a separate rendering implementation. `RunnerTests.testCounterUIKitRoundTripRetainsObjects` invokes `UIButton.sendActions(for: .touchUpInside)`, waits for Dart's deferred flush, and checks `===` object identity, text, frames and FFI commit counts.
 
-- Structural layout algorithms (Row, Column, Flex, Padding, Align, Stack, SizedBox are Dart-owned per ADR-0001)
-- Element lifecycle or Widget reconciliation
-- Flutter-like constraint propagation
-- Auto Layout as a replacement for Natively structural layout
-
-## Architecture (Phase 4 Vertical Slice)
-
-- **C ABI**: Canonical signatures exported via `@_cdecl` defined in `include/natively_ios.h`.
-- **Two-Phase Commit**:
-  1. `Phase A`: Decodes and validates buffer structure, node IDs, parent-child relations, and indices.
-  2. `Phase B`: Applies validated commands to UIKit on the main thread (`Thread.isMainThread`).
-- **Object Registry**: `[UInt64: UIView]` maps `NativeNodeId` to live `UIView` instances. Stable across compatible updates.
-- **Event Forwarding**: `UITapGestureRecognizer` bridges native interactions to Dart via registered C callback (`natively_event_dispatcher_t`).
-
-## Building & Testing
-
-### Building the Dynamic Library (macOS/Simulator)
-```bash
-swift build --package-path native/ios
-```
-This produces `libNativelyIos.dylib` under `native/ios/.build/arm64-apple-macosx/debug/` for direct Dart FFI integration testing.
-
-### Running Native Host Tests
-On macOS:
-```bash
-swift test --package-path native/ios
-```
-
-On iOS Simulator (e.g. iPhone 17):
-```bash
-xcodebuild test -scheme NativelyIos -destination 'platform=iOS Simulator,name=iPhone 17'
-```
+Current simulator evidence and physical-device status are in [the Phase 4 report](../../phase_4_implementation_report.md). macOS benchmark numbers must not be described as UIKit timings.

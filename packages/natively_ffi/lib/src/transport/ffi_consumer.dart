@@ -63,8 +63,8 @@ class FfiMutationConsumer implements MutationConsumer {
 
     final ptr = _malloc(bytes.length);
     if (ptr == nullptr) {
-      throw const NativelyHostException(
-        NativeHostErrorCode.errorNullPointer,
+      throw NativelyHostException(
+        NativeHostErrorCode.errorNullPointer.code,
         'Failed to allocate native memory for mutation batch',
       );
     }
@@ -76,7 +76,7 @@ class FfiMutationConsumer implements MutationConsumer {
       _commitCallCount++;
       final result = bindings.applyMutations(ptr, bytes.length);
 
-      if (result != NativeHostErrorCode.ok) {
+      if (result != NativeHostErrorCode.ok.code) {
         throw NativelyHostException(result);
       }
     } finally {

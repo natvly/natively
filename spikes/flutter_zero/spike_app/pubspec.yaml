@@ -10,6 +10,36 @@ dependencies:
   flutter:
     sdk: flutter
   ffi: ^2.1.4
+  natively_foundation: any
+  natively_geometry: any
+  natively_framework: any
+  natively_layout: any
+  natively_native_model: any
+  natively_widgets: any
+  natively_engine: any
+  natively_ffi: any
+  natively_runtime: any
+
+
+dependency_overrides:
+  natively_foundation:
+    path: ../../../packages/natively_foundation
+  natively_geometry:
+    path: ../../../packages/natively_geometry
+  natively_framework:
+    path: ../../../packages/natively_framework
+  natively_layout:
+    path: ../../../packages/natively_layout
+  natively_native_model:
+    path: ../../../packages/natively_native_model
+  natively_widgets:
+    path: ../../../packages/natively_widgets
+  natively_engine:
+    path: ../../../packages/natively_engine
+  natively_ffi:
+    path: ../../../packages/natively_ffi
+  natively_runtime:
+    path: ../../../packages/natively_runtime
 
 dev_dependencies:
   flutter_lints: ^6.0.0

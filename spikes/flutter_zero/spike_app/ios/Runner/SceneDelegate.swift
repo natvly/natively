@@ -13,7 +13,6 @@ class SceneDelegate: FlutterSceneDelegate {
     print("[iOS Host] SceneDelegate willConnectTo windowScene, setting up SpikeViewController")
     let win = UIWindow(windowScene: windowScene)
     let vc = SpikeViewController()
-    SpikeHost.shared.viewController = vc
     win.rootViewController = vc
     self.window = win
     win.makeKeyAndVisible()

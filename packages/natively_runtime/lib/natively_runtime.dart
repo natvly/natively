@@ -4,3 +4,5 @@
 ///
 /// See `docs/MODULE_BOUNDARIES.md`, `docs/RUNTIME_LIFECYCLE.md`, and `ARCHITECTURE.md`.
 library;
+
+export 'src/runtime_adapter.dart';

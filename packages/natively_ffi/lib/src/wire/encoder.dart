@@ -56,7 +56,7 @@ class BinaryMutationBatchEncoder {
           );
         }
         final data = ByteData(1 + 8 + 2);
-        data.setUint8(0, NativeOpcode.createNode);
+        data.setUint8(0, NativeOpcode.createNode.code);
         data.setUint64(1, id.value, Endian.little);
         data.setUint16(9, typeBytes.length, Endian.little);
         builder.add(data.buffer.asUint8List());
@@ -64,13 +64,13 @@ class BinaryMutationBatchEncoder {
 
       case DeleteNodeMutation(:final id):
         final data = ByteData(1 + 8);
-        data.setUint8(0, NativeOpcode.deleteNode);
+        data.setUint8(0, NativeOpcode.deleteNode.code);
         data.setUint64(1, id.value, Endian.little);
         builder.add(data.buffer.asUint8List());
 
       case InsertChildMutation(:final parentId, :final childId, :final index):
         final data = ByteData(1 + 8 + 8 + 4);
-        data.setUint8(0, NativeOpcode.insertChild);
+        data.setUint8(0, NativeOpcode.insertChild.code);
         data.setUint64(1, parentId.value, Endian.little);
         data.setUint64(9, childId.value, Endian.little);
         data.setUint32(17, index, Endian.little);
@@ -78,7 +78,7 @@ class BinaryMutationBatchEncoder {
 
       case MoveChildMutation(:final parentId, :final childId, :final newIndex):
         final data = ByteData(1 + 8 + 8 + 4);
-        data.setUint8(0, NativeOpcode.moveChild);
+        data.setUint8(0, NativeOpcode.moveChild.code);
         data.setUint64(1, parentId.value, Endian.little);
         data.setUint64(9, childId.value, Endian.little);
         data.setUint32(17, newIndex, Endian.little);
@@ -86,14 +86,14 @@ class BinaryMutationBatchEncoder {
 
       case RemoveChildMutation(:final parentId, :final childId):
         final data = ByteData(1 + 8 + 8);
-        data.setUint8(0, NativeOpcode.removeChild);
+        data.setUint8(0, NativeOpcode.removeChild.code);
         data.setUint64(1, parentId.value, Endian.little);
         data.setUint64(9, childId.value, Endian.little);
         builder.add(data.buffer.asUint8List());
 
       case SetFrameMutation(:final id, :final frame):
         final data = ByteData(1 + 8 + 32);
-        data.setUint8(0, NativeOpcode.setFrame);
+        data.setUint8(0, NativeOpcode.setFrame.code);
         data.setUint64(1, id.value, Endian.little);
         data.setFloat64(9, frame.left, Endian.little);
         data.setFloat64(17, frame.top, Endian.little);
@@ -107,7 +107,7 @@ class BinaryMutationBatchEncoder {
           throw ArgumentError('Property name exceeds max length 65535: $name');
         }
         final prefix = ByteData(1 + 8 + 2);
-        prefix.setUint8(0, NativeOpcode.setProperty);
+        prefix.setUint8(0, NativeOpcode.setProperty.code);
         prefix.setUint64(1, id.value, Endian.little);
         prefix.setUint16(9, nameBytes.length, Endian.little);
         builder.add(prefix.buffer.asUint8List());
@@ -120,7 +120,7 @@ class BinaryMutationBatchEncoder {
           throw ArgumentError('eventType exceeds max length 65535: $eventType');
         }
         final data = ByteData(1 + 8 + 2);
-        data.setUint8(0, NativeOpcode.registerEvent);
+        data.setUint8(0, NativeOpcode.registerEvent.code);
         data.setUint64(1, id.value, Endian.little);
         data.setUint16(9, eventBytes.length, Endian.little);
         builder.add(data.buffer.asUint8List());
@@ -132,7 +132,7 @@ class BinaryMutationBatchEncoder {
           throw ArgumentError('eventType exceeds max length 65535: $eventType');
         }
         final data = ByteData(1 + 8 + 2);
-        data.setUint8(0, NativeOpcode.unregisterEvent);
+        data.setUint8(0, NativeOpcode.unregisterEvent.code);
         data.setUint64(1, id.value, Endian.little);
         data.setUint16(9, eventBytes.length, Endian.little);
         builder.add(data.buffer.asUint8List());
@@ -143,23 +143,23 @@ class BinaryMutationBatchEncoder {
   void _encodePropertyValue(BytesBuilder builder, NativeValue value) {
     switch (value) {
       case NativeNullValue():
-        builder.addByte(NativeValueTag.nullType);
+        builder.addByte(NativeValueTag.nullType.code);
 
       case NativeBoolValue(:final value):
         final data = ByteData(2);
-        data.setUint8(0, NativeValueTag.boolType);
+        data.setUint8(0, NativeValueTag.boolType.code);
         data.setUint8(1, value ? 1 : 0);
         builder.add(data.buffer.asUint8List());
 
       case NativeIntValue(:final value):
         final data = ByteData(1 + 8);
-        data.setUint8(0, NativeValueTag.intType);
+        data.setUint8(0, NativeValueTag.intType.code);
         data.setInt64(1, value, Endian.little);
         builder.add(data.buffer.asUint8List());
 
       case NativeDoubleValue(:final value):
         final data = ByteData(1 + 8);
-        data.setUint8(0, NativeValueTag.doubleType);
+        data.setUint8(0, NativeValueTag.doubleType.code);
         data.setFloat64(1, value, Endian.little);
         builder.add(data.buffer.asUint8List());
 
@@ -169,14 +169,14 @@ class BinaryMutationBatchEncoder {
           throw ArgumentError('String value exceeds max length 65535: $value');
         }
         final data = ByteData(1 + 2);
-        data.setUint8(0, NativeValueTag.stringType);
+        data.setUint8(0, NativeValueTag.stringType.code);
         data.setUint16(1, strBytes.length, Endian.little);
         builder.add(data.buffer.asUint8List());
         builder.add(strBytes);
 
       case NativeRectValue(:final value):
         final data = ByteData(1 + 32);
-        data.setUint8(0, NativeValueTag.rectType);
+        data.setUint8(0, NativeValueTag.rectType.code);
         data.setFloat64(1, value.left, Endian.little);
         data.setFloat64(9, value.top, Endian.little);
         data.setFloat64(17, value.width, Endian.little);
@@ -185,14 +185,14 @@ class BinaryMutationBatchEncoder {
 
       case NativeSizeValue(:final value):
         final data = ByteData(1 + 16);
-        data.setUint8(0, NativeValueTag.sizeType);
+        data.setUint8(0, NativeValueTag.sizeType.code);
         data.setFloat64(1, value.width, Endian.little);
         data.setFloat64(9, value.height, Endian.little);
         builder.add(data.buffer.asUint8List());
 
       case NativeColorValue(:final argb):
         final data = ByteData(1 + 4);
-        data.setUint8(0, NativeValueTag.colorType);
+        data.setUint8(0, NativeValueTag.colorType.code);
         data.setUint32(1, argb, Endian.little);
         builder.add(data.buffer.asUint8List());
     }

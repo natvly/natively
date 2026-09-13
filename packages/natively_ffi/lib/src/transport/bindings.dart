@@ -1,14 +1,9 @@
-// C ABI bindings for Natively iOS host.
-//
-// Conforms to docs/FFI_ABI.md and ARCHITECTURE.md.
-
 import 'dart:ffi';
 
-// C function signatures
 typedef _AbiVersionC = Uint32 Function();
 typedef NativeAbiVersionFn = int Function();
 
-typedef _ApplyMutationsC = Int32 Function(Pointer<Uint8> bytes, Uint64 length);
+typedef _ApplyMutationsC = Int32 Function(Pointer<Uint8> bytes, Size length);
 typedef NativeApplyMutationsFn = int Function(Pointer<Uint8> bytes, int length);
 
 typedef NativeEventCallback =
@@ -27,20 +22,22 @@ typedef NativeRegisterEventDispatcherFn =
 typedef _SetRootViewC = Void Function(Pointer<Void> hostView);
 typedef NativeSetRootViewFn = void Function(Pointer<Void> hostView);
 
+typedef _MountContentRootC = Int32 Function(Uint64 nodeId);
+typedef NativeMountContentRootFn = int Function(int nodeId);
+
 typedef _ResetC = Void Function();
 typedef NativeResetFn = void Function();
 
 typedef _GetViewC = Pointer<Void> Function(Uint64 nodeId);
 typedef NativeGetViewFn = Pointer<Void> Function(int nodeId);
 
-typedef _ViewCountC = Uint64 Function();
+typedef _ViewCountC = Size Function();
 typedef NativeViewCountFn = int Function();
 
 typedef _TriggerEventC = Int32 Function(Uint64 nodeId, Pointer<Char> eventType);
 typedef NativeTriggerEventFn =
     int Function(int nodeId, Pointer<Char> eventType);
 
-/// Typed function bindings to the Natively native C ABI.
 class NativelyFfiBindings {
   NativelyFfiBindings(DynamicLibrary library)
     : abiVersion = library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
@@ -58,6 +55,10 @@ class NativelyFfiBindings {
       setRootView = library.lookupFunction<_SetRootViewC, NativeSetRootViewFn>(
         'natively_ios_set_root_view',
       ),
+      mountContentRoot = library
+          .lookupFunction<_MountContentRootC, NativeMountContentRootFn>(
+            'natively_ios_mount_content_root',
+          ),
       reset = library.lookupFunction<_ResetC, NativeResetFn>(
         'natively_ios_reset',
       ),
@@ -76,6 +77,7 @@ class NativelyFfiBindings {
   final NativeApplyMutationsFn applyMutations;
   final NativeRegisterEventDispatcherFn registerEventDispatcher;
   final NativeSetRootViewFn setRootView;
+  final NativeMountContentRootFn mountContentRoot;
   final NativeResetFn reset;
   final NativeGetViewFn getView;
   final NativeViewCountFn viewCount;

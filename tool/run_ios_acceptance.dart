@@ -1,11 +1,11 @@
-// Standalone runner for Natively Phase 4 iOS Vertical Slice Acceptance.
+// Low-level macOS stub FFI smoke test; not the Phase 4 UIKit acceptance.
 //
 // Demonstrates:
 // 1. Dart logical UI creation & reconciliation.
 // 2. Single FFI commit of contiguous binary wire buffer.
-// 3. Real UIKit object creation in native host registry.
+// 3. Stub host object creation in the macOS registry.
 // 4. Native tap event propagation back across C ABI to Dart callback.
-// 5. Dart state mutation (setState-style invalidation).
+// 5. Synthetic Dart state mutation (not a StatefulWidget).
 // 6. Incremental MutationBatch production.
 // 7. Single FFI commit for incremental update.
 // 8. In-place mutation of the same UIKit object without recreation.
@@ -37,7 +37,7 @@ class _AcceptanceWidget extends Widget {
 
 void main() {
   stdout.writeln('========================================================');
-  stdout.writeln('  Natively Phase 4: iOS Vertical Slice Acceptance Demo');
+  stdout.writeln('  Natively Phase 4: macOS Stub FFI Smoke Test');
   stdout.writeln('========================================================\n');
 
   final dylibPath =
@@ -122,7 +122,7 @@ void main() {
 
   // --- Step 2: Native Interaction ---
   stdout.writeln('[Step 2: Native Interaction]');
-  stdout.writeln('Simulating UIKit tap gesture on NativeNodeId 42...');
+  stdout.writeln('Injecting low-level test event on NativeNodeId 42...');
   eventBridge.triggerEvent(42, 'onTap');
 
   stdout.writeln('Dart callback fired! tapCount=$tapCount');
@@ -179,6 +179,8 @@ void main() {
   bindings.reset();
 
   stdout.writeln('========================================================');
-  stdout.writeln('  Phase 4 Acceptance Loop Verified Successfully!');
+  stdout.writeln(
+    '  Low-level stub transport loop verified; run RunnerTests for UIKit.',
+  );
   stdout.writeln('========================================================');
 }

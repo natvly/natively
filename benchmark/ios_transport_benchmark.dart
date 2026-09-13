@@ -88,7 +88,7 @@ BenchmarkStats measure({
 
 void printAcceptanceTrace(NativelyFfiBindings bindings) {
   stdout.writeln('========================================================');
-  stdout.writeln('  Natively Phase 4: iOS Acceptance Trace');
+  stdout.writeln('  Natively low-level macOS stub transport trace (not UIKit acceptance)');
   stdout.writeln('========================================================\n');
 
   bindings.reset();
@@ -257,80 +257,50 @@ void main() {
   }
   stdout.writeln();
 
-  // 4. Workload C: Local Update on Large 1,000-node Tree
-  stdout.writeln('--- Workload C: Local Update on 1,000-Node Tree ---');
+  // Local materialisation and diff use the production incremental seam.
+  // Setup is outside timing; the full reconstruction/diff oracle is separate.
+  stdout.writeln('--- Workload C: Local Update on 10,000-Node Tree (macOS stub host) ---');
   bindings.reset();
-  final dirtyQueue = ProductionDirtyQueue();
-  final engine = NativelyEngine(dirtyQueue: dirtyQueue, consumer: consumer);
+  final engine = NativelyEngine(consumer: consumer);
   final rootElement = _BenchmarkElement(widget: const _BenchmarkWidget());
   engine.rootElement = rootElement;
-  rootElement.simulateMount(dirtyQueue);
-
-  const rootId = NativeNodeId(1);
-  final childIds = <NativeNodeId>[];
-  for (var i = 2; i <= 1000; i++) {
-    childIds.add(NativeNodeId(i));
-  }
-
-  final nodes = <NativeNodeId, NativeNode>{};
-  nodes[rootId] = NativeNode(
-    id: rootId,
-    viewType: const NativeViewType('UIView'),
-    frame: const Rect.fromLTWH(0, 0, 1000, 1000),
-    children: childIds,
-  );
-  for (var i = 2; i <= 1000; i++) {
-    final id = NativeNodeId(i);
-    nodes[id] = NativeNode(
-      id: id,
-      viewType: const NativeViewType('UIView'),
-      parentId: rootId,
-      frame: Rect.fromLTWH(i * 1.0, i * 2.0, 100.0, 50.0),
-      properties: {
-        'backgroundColor': const NativeValue.color(0xFF112233),
-      },
-    );
-  }
-
-  // Initial mount
-  engine.materializer = DelegateNativeTreeMaterializer((_) => NativeTreeSnapshot(
-    rootId: rootId,
-    nodes: Map.unmodifiable(nodes),
-  ));
-  engine.flush();
-  consumer.resetCommitCallCount();
-
+  rootElement.simulateMount(engine.dirtyQueue);
+  const rootId = NativeNodeId(0);
+  const targetId = NativeNodeId(5000);
+  final nodes = <NativeNodeId, NativeNode>{
+    rootId: NativeNode(id: rootId, viewType: const NativeViewType('UIView'),
+      children: [for (var i = 1; i < 10000; i++) NativeNodeId(i)]),
+    for (var i = 1; i < 10000; i++) NativeNodeId(i): NativeNode(
+      id: NativeNodeId(i), parentId: rootId, viewType: const NativeViewType('UIView'),
+      properties: {'opacity': const NativeDoubleValue(1)}),
+  };
+  final initial = NativeTreeSnapshot(rootId: rootId, nodes: nodes);
   var toggle = false;
-  // Measure local update affecting exactly 1 node (frame + property)
-  final localUpdateStats = measure(
-    fn: () {
-      toggle = !toggle;
-      final targetId = const NativeNodeId(500);
-      final updatedNode = NativeNode(
-        id: targetId,
-        viewType: const NativeViewType('UIView'),
-        parentId: rootId,
-        frame: Rect.fromLTWH(500.0, toggle ? 100.0 : 200.0, 100.0, 50.0),
-        properties: {
-          'backgroundColor': NativeValue.color(toggle ? 0xFF00FF00 : 0xFFFF0000),
-        },
-      );
-      final nextNodes = Map<NativeNodeId, NativeNode>.from(nodes)..[targetId] = updatedNode;
-      engine.materializer = DelegateNativeTreeMaterializer((_) => NativeTreeSnapshot(
-        rootId: rootId,
-        nodes: Map.unmodifiable(nextNodes),
-      ));
-      rootElement.markNeedsBuild();
-      engine.flush();
-    },
-    warmup: 20,
-    iterations: 100,
-  );
-
-  stdout.writeln(
-    '  Local Update (Tree: 1,000 nodes, 1 affected node, 2 mutations, 1 FFI commit): $localUpdateStats',
-  );
-  stdout.writeln();
+  engine.materializer = DelegateNativeTreeMaterializer((_) => initial,
+    materialiseIncrementalCallback: (_, previous) {
+      if (previous.isEmpty) return NativeMaterializationResult(snapshot: initial, materializedNodeCount: initial.nodeCount);
+      final changed = previous[targetId]!.copyWith(properties: {'opacity': NativeDoubleValue(toggle ? 0.5 : 1)});
+      return NativeMaterializationResult(snapshot: previous.update(upsertNodes: [changed]),
+        changeSet: NativeChangeSet(propertyChangedNodeIds: {targetId}), materializedNodeCount: 1);
+    });
+  engine.flush();
+  final localUpdateStats = measure(fn: () {
+    toggle = !toggle;
+    final calls = consumer.commitCallCount;
+    final metrics = EngineMetrics();
+    final batch = engine.flush(metrics: metrics);
+    if (batch.length != 1 || metrics.nativeNodesMaterialised != 1 || consumer.commitCallCount != calls + 1) {
+      throw StateError('Local update violated materialisation/batching contract');
+    }
+  }, warmup: 20, iterations: 100);
+  stdout.writeln('  Incremental materialise + diff + stub FFI (10,000 nodes, 1 materialized, 1 property mutation, 1 commit): $localUpdateStats');
+  final oracleStats = measure(fn: () {
+    final changed = initial[targetId]!.copyWith(properties: {'opacity': const NativeDoubleValue(0.5)});
+    final full = NativeTreeSnapshot(rootId: rootId, nodes: {...nodes, targetId: changed});
+    final batch = const NativeDiffer().diff(previous: initial, next: full);
+    if (batch.length != 1) throw StateError('Full oracle must emit one mutation');
+  }, warmup: 20, iterations: 100);
+  stdout.writeln('  Full materialisation + diff oracle (no FFI): $oracleStats');
 
   // 5. Workload D: Structural Operations
   stdout.writeln('--- Workload D: Structural Operations ---');
@@ -365,13 +335,20 @@ void main() {
   );
   stdout.writeln('  Reorder Child (1 mutation, 1 FFI commit): $reorderStats');
 
-  // Reparent Child 2 between Parent 1 and Root 0
+  consumer.consume(MutationBatch([
+    const CreateNodeMutation(id: NativeNodeId(0), viewType: NativeViewType('UIView')),
+  ]));
+  // Reparent between two ordinary logical parents, explicitly detaching first.
   var reparentToggle = false;
   final reparentStats = measure(
     fn: () {
       reparentToggle = !reparentToggle;
       consumer.consume(
         MutationBatch([
+          RemoveChildMutation(
+            parentId: reparentToggle ? const NativeNodeId(1) : const NativeNodeId(0),
+            childId: const NativeNodeId(2),
+          ),
           InsertChildMutation(
             parentId: reparentToggle ? const NativeNodeId(0) : const NativeNodeId(1),
             childId: const NativeNodeId(2),
@@ -383,7 +360,7 @@ void main() {
     warmup: 20,
     iterations: 100,
   );
-  stdout.writeln('  Reparent Child (1 mutation, 1 FFI commit): $reparentStats');
+  stdout.writeln('  Reparent Child (2 mutations, 1 FFI commit): $reparentStats');
   stdout.writeln();
 
   bindings.reset();

@@ -1,15 +1,11 @@
-// Native to Dart event bridge for Natively.
-//
-// Conforms to docs/FFI_ABI.md, docs/RUNTIME_LIFECYCLE.md, and ARCHITECTURE.md.
-
 import 'dart:convert';
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'bindings.dart';
 
-// POSIX memory allocation for event simulation
 final DynamicLibrary _processLib = DynamicLibrary.process();
 final Pointer<Uint8> Function(int) _posixMalloc = _processLib
     .lookupFunction<
@@ -21,7 +17,6 @@ final void Function(Pointer<Void>) _posixFree = _processLib
       'free',
     );
 
-/// Bridges native platform events from the iOS host back into Dart.
 class FfiEventBridge {
   FfiEventBridge({required this.bindings, required this.onEvent}) {
     _callable = NativeCallable<NativeEventCallback>.isolateLocal(
@@ -30,14 +25,11 @@ class FfiEventBridge {
     bindings.registerEventDispatcher(_callable.nativeFunction);
   }
 
-  /// The active C ABI bindings.
   final NativelyFfiBindings bindings;
-
-  /// Dart callback invoked when a native event arrives.
   final void Function(NativeEventDescriptor descriptor, [Object? payload])
   onEvent;
-
   late final NativeCallable<NativeEventCallback> _callable;
+  bool _closed = false;
 
   void _nativeCallback(
     int nodeId,
@@ -45,23 +37,26 @@ class FfiEventBridge {
     Pointer<Uint8> payloadPtr,
     int payloadLen,
   ) {
-    final eventType = _readCString(eventTypePtr);
+    if (_closed) return;
     final descriptor = NativeEventDescriptor(
       nodeId: NativeNodeId(nodeId),
-      eventType: eventType,
+      eventType: _readCString(eventTypePtr),
     );
-    onEvent(descriptor);
+    Object? payload;
+    if (payloadPtr != nullptr && payloadLen > 0) {
+      payload = Uint8List.fromList(payloadPtr.asTypedList(payloadLen));
+    }
+    onEvent(descriptor, payload);
   }
 
-  /// Simulates/triggers an event on the native host for testing.
   int triggerEvent(int nodeId, String eventType) {
     final encoded = utf8.encode(eventType);
-    final ptr = _posixMalloc(encoded.length + 1).cast<Uint8>();
+    final ptr = _posixMalloc(encoded.length + 1);
     try {
       for (var i = 0; i < encoded.length; i++) {
         ptr[i] = encoded[i];
       }
-      ptr[encoded.length] = 0; // NUL terminator
+      ptr[encoded.length] = 0;
       return bindings.triggerEvent(nodeId, ptr.cast<Char>());
     } finally {
       _posixFree(ptr.cast<Void>());
@@ -70,17 +65,22 @@ class FfiEventBridge {
 
   static String _readCString(Pointer<Char> ptr) {
     if (ptr == nullptr) return '';
-    final codeUnits = <int>[];
-    var p = ptr.cast<Uint8>();
-    while (p.value != 0) {
-      codeUnits.add(p.value);
-      p = Pointer.fromAddress(p.address + 1);
+    final units = <int>[];
+    var address = ptr.cast<Uint8>().address;
+    while (true) {
+      final value = Pointer<Uint8>.fromAddress(address).value;
+      if (value == 0) break;
+      units.add(value);
+      address++;
     }
-    return utf8.decode(codeUnits);
+    return utf8.decode(units);
   }
 
-  /// Closes the native callable and cleans up resources.
   void close() {
+    if (_closed) return;
+    _closed = true;
+    // Native must stop retaining the callback pointer before Dart releases it.
+    bindings.registerEventDispatcher(nullptr);
     _callable.close();
   }
 }

@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(UIKit)
+import UIKit
+#endif
 @testable import NativelyIos
 
 private var sReceivedNodeId: UInt64 = 0
@@ -51,16 +54,16 @@ final class NativelyIosTests: XCTestCase {
 
         // Null/empty buffer
         let emptyData = Data()
-        try emptyData.withUnsafeBytes { raw in
+        try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             XCTAssertThrowsError(try decoder.decode(buffer: raw)) { error in
-                XCTAssertEqual(error as? NativelyWireError, .bufferTooSmall)
+                XCTAssertEqual(error as? NativelyWireError, .invalidLength)
             }
         }
 
         // Bad magic
         var badMagic = Data(repeating: 0, count: 16)
         badMagic[0] = 0xAA
-        try badMagic.withUnsafeBytes { raw in
+        try badMagic.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             XCTAssertThrowsError(try decoder.decode(buffer: raw)) { error in
                 XCTAssertEqual(error as? NativelyWireError, .invalidMagic)
             }
@@ -73,7 +76,7 @@ final class NativelyIosTests: XCTestCase {
             0x00, 0x00, 0x00, 0x00, // Count 0
             0x00, 0x00, 0x00, 0x00  // Length 0
         ]
-        try Data(goodHeader).withUnsafeBytes { raw in
+        try Data(goodHeader).withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             XCTAssertThrowsError(try decoder.decode(buffer: raw)) { error in
                 XCTAssertEqual(error as? NativelyWireError, .unsupportedVersion)
             }
@@ -86,7 +89,7 @@ final class NativelyIosTests: XCTestCase {
         // 1. empty_batch
         let emptyHex = "4e415456010000000000000000000000"
         let emptyData = dataFromHex(emptyHex)
-        try emptyData.withUnsafeBytes { raw in
+        try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
             XCTAssertTrue(commands.isEmpty)
         }
@@ -94,7 +97,7 @@ final class NativelyIosTests: XCTestCase {
         // 2. create_single_view
         let createHex = "4e415456010000000100000011000000012a000000000000000600554956696577"
         let createData = dataFromHex(createHex)
-        try createData.withUnsafeBytes { raw in
+        try createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
             XCTAssertEqual(commands.count, 1)
             XCTAssertEqual(commands[0], .createNode(id: 42, viewType: "UIView"))
@@ -103,7 +106,7 @@ final class NativelyIosTests: XCTestCase {
         // 3. set_frame_basic
         let frameHex = "4e415456010000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
         let frameData = dataFromHex(frameHex)
-        try frameData.withUnsafeBytes { raw in
+        try frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
             XCTAssertEqual(commands.count, 1)
             XCTAssertEqual(commands[0], .setFrame(id: 42, x: 10.0, y: 20.0, width: 100.0, height: 200.0))
@@ -112,7 +115,7 @@ final class NativelyIosTests: XCTestCase {
         // 4. set_property_int_color
         let propHex = "4e41545601000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
         let propData = dataFromHex(propHex)
-        try propData.withUnsafeBytes { raw in
+        try propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
             XCTAssertEqual(commands.count, 1)
             XCTAssertEqual(commands[0], .setProperty(id: 42, name: "backgroundColor", value: .colorValue(0xFF00FF00)))
@@ -121,7 +124,7 @@ final class NativelyIosTests: XCTestCase {
         // 5. insert_child_basic
         let insertHex = "4e4154560100000001000000150000000301000000000000002a0000000000000000000000"
         let insertData = dataFromHex(insertHex)
-        try insertData.withUnsafeBytes { raw in
+        try insertData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
             XCTAssertEqual(commands.count, 1)
             XCTAssertEqual(commands[0], .insertChild(parentId: 1, childId: 42, index: 0))
@@ -130,7 +133,7 @@ final class NativelyIosTests: XCTestCase {
         // 6. register_event_tap
         let regHex = "4e415456010000000100000010000000082a0000000000000005006f6e546170"
         let regData = dataFromHex(regHex)
-        try regData.withUnsafeBytes { raw in
+        try regData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
             XCTAssertEqual(commands.count, 1)
             XCTAssertEqual(commands[0], .registerEvent(id: 42, eventType: "onTap"))
@@ -142,7 +145,7 @@ final class NativelyIosTests: XCTestCase {
 
         // Create node 42
         let createData = dataFromHex("4e415456010000000100000011000000012a000000000000000600554956696577")
-        createData.withUnsafeBytes { raw in
+        createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
         }
@@ -154,14 +157,14 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // Duplicate create 42 should fail
-        createData.withUnsafeBytes { raw in
+        createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
-            XCTAssertEqual(err, .nodeAlreadyExists)
+            XCTAssertEqual(err, .duplicateNodeId)
         }
 
         // Update frame on node 42
         let frameData = dataFromHex("4e415456010000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
-        frameData.withUnsafeBytes { raw in
+        frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
         }
@@ -177,7 +180,7 @@ final class NativelyIosTests: XCTestCase {
 
         // Update backgroundColor property on node 42
         let propData = dataFromHex("4e41545601000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
-        propData.withUnsafeBytes { raw in
+        propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
         }
@@ -192,7 +195,7 @@ final class NativelyIosTests: XCTestCase {
         // Header (16) + opcode 0x02 + id 42 (8) = 25 bytes. payload = 9
         let deleteHex = "4e415456010000000100000009000000022a00000000000000"
         let deleteData = dataFromHex(deleteHex)
-        deleteData.withUnsafeBytes { raw in
+        deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
         }
@@ -201,50 +204,58 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNil(host.registry[42])
 
         // Unknown delete should fail
-        deleteData.withUnsafeBytes { raw in
+        deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
-            XCTAssertEqual(err, .nodeNotFound)
+            XCTAssertEqual(err, .unknownNodeId)
         }
     }
 
     func testRetainedChildReparentingPreservesIdentity() {
         let host = NativelyIosHost.shared
-        let root = UIView()
-        host.rootView = root
+        let platformRoot = UIView()
+        host.rootView = platformRoot
 
-        // Build: Root (0) -> Parent (10) -> Child (20)
-        // Create 10, Create 20, Insert 10 into 0, Insert 20 into 10
-        // Batch 1: Create 10, Create 20, Insert 10 into 0 at 0, Insert 20 into 10 at 0
-        // We encode this batch directly via commands
+        // Build the logical tree: 0 -> 10 -> 20.
+        // NativeNodeId(0) is an ordinary logical node, not the platform root.
         let commands1: [NativelyCommand] = [
+            .createNode(id: 0, viewType: "UIView"),
             .createNode(id: 10, viewType: "UIView"),
             .createNode(id: 20, viewType: "UIView"),
             .insertChild(parentId: 0, childId: 10, index: 0),
             .insertChild(parentId: 10, childId: 20, index: 0)
         ]
 
-        // Manually build buffer for commands1
         let b1 = buildBatchBuffer(commands: commands1)
-        b1.withUnsafeBytes { raw in
-            let err = host.applyMutations(buffer: raw)
-            XCTAssertEqual(err, .ok)
+        b1.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
         }
+        XCTAssertEqual(host.mountContentRoot(0), .ok)
 
-        guard let childViewBefore = host.registry[20] else {
-            XCTFail("Child 20 must exist")
+        guard
+            let logicalRoot = host.registry[0],
+            let parentView = host.registry[10],
+            let childViewBefore = host.registry[20]
+        else {
+            XCTFail("Logical root, parent, and child must exist")
             return
         }
-        XCTAssertEqual(childViewBefore.superview, host.registry[10])
 
-        // Batch 2: Reparent Child 20 to Root 0, Remove 20 from 10, Delete 10
+        XCTAssertEqual(logicalRoot.superview, platformRoot)
+        XCTAssertEqual(parentView.superview, logicalRoot)
+        XCTAssertEqual(childViewBefore.superview, parentView)
+
+        // Canonical Phase 3 reparenting semantics:
+        // remove the old structural edge before inserting the new one, then
+        // delete the now-unreferenced old parent.
         let commands2: [NativelyCommand] = [
-            .insertChild(parentId: 0, childId: 20, index: 0),
+            .removeChild(parentId: 10, childId: 20),
+            .insertChild(parentId: 0, childId: 20, index: 1),
+            .removeChild(parentId: 0, childId: 10),
             .deleteNode(id: 10)
         ]
         let b2 = buildBatchBuffer(commands: commands2)
-        b2.withUnsafeBytes { raw in
-            let err = host.applyMutations(buffer: raw)
-            XCTAssertEqual(err, .ok)
+        b2.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
         }
 
         guard let childViewAfter = host.registry[20] else {
@@ -252,9 +263,13 @@ final class NativelyIosTests: XCTestCase {
             return
         }
 
-        XCTAssertTrue(childViewBefore === childViewAfter, "Child 20 MUST preserve exact same UIView identity across reparenting")
-        XCTAssertEqual(childViewAfter.superview, root)
+        XCTAssertTrue(
+            childViewBefore === childViewAfter,
+            "Child 20 must preserve the same UIView identity across reparenting"
+        )
+        XCTAssertEqual(childViewAfter.superview, logicalRoot)
         XCTAssertNil(host.registry[10])
+        XCTAssertTrue(host.registry[0] === logicalRoot)
     }
 
     func testEventRegistrationAndDispatchRoundTrip() {
@@ -266,7 +281,7 @@ final class NativelyIosTests: XCTestCase {
             .registerEvent(id: 42, eventType: "onTap")
         ]
         let buffer = buildBatchBuffer(commands: commands)
-        buffer.withUnsafeBytes { raw in
+        buffer.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
         }
 
@@ -292,12 +307,15 @@ final class NativelyIosTests: XCTestCase {
 
         // Unregister event
         let unregBuffer = buildBatchBuffer(commands: [.unregisterEvent(id: 42, eventType: "onTap")])
-        unregBuffer.withUnsafeBytes { raw in
+        unregBuffer.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
         }
 
-        // Trigger after unregister
-        // Recognizer should be removed from view
+        // Trigger after unregister must not dispatch anything.
+        XCTAssertEqual(host.triggerEvent(nodeId: 42, eventType: "onTap"), -1)
+        XCTAssertEqual(sEventCount, 1)
+
+        // Recognizer/target should be removed from the native view as well.
         #if canImport(UIKit)
         XCTAssertEqual(view.gestureRecognizers?.count ?? 0, 0)
         #endif
@@ -311,7 +329,7 @@ final class NativelyIosTests: XCTestCase {
             .createNode(id: 42, viewType: "UIView"),
             .setFrame(id: 42, x: 10, y: 20, width: 100, height: 200)
         ])
-        createBuffer.withUnsafeBytes { raw in
+        createBuffer.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
         }
 
@@ -325,9 +343,9 @@ final class NativelyIosTests: XCTestCase {
             .createNode(id: 42, viewType: "UIView") // Should fail Phase A
         ])
 
-        failingBatch.withUnsafeBytes { raw in
+        failingBatch.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
-            XCTAssertEqual(err, .nodeAlreadyExists)
+            XCTAssertEqual(err, .duplicateNodeId)
         }
 
         // Verify that command 1 (SetFrame) was NOT applied to the UIView!
@@ -336,28 +354,84 @@ final class NativelyIosTests: XCTestCase {
 
     func testResetClearsAllHostState() {
         let host = NativelyIosHost.shared
-        let root = UIView()
-        host.rootView = root
+        let platformRoot = UIView()
+        host.rootView = platformRoot
 
         let setupBatch = buildBatchBuffer(commands: [
+            .createNode(id: 0, viewType: "UIView"),
             .createNode(id: 1, viewType: "UIView"),
             .createNode(id: 2, viewType: "UIView"),
             .insertChild(parentId: 0, childId: 1, index: 0),
             .insertChild(parentId: 1, childId: 2, index: 0),
             .registerEvent(id: 2, eventType: "onTap")
         ])
-        setupBatch.withUnsafeBytes { raw in
+        setupBatch.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
         }
+        XCTAssertEqual(host.mountContentRoot(0), .ok)
 
-        XCTAssertEqual(host.registry.count, 2)
-        XCTAssertEqual(root.subviews.count, 1)
+        XCTAssertEqual(host.registry.count, 3)
+        XCTAssertEqual(platformRoot.subviews.count, 1)
+        XCTAssertTrue(platformRoot.subviews.first === host.registry[0])
 
+        host.eventDispatcher = testEventDispatcher
         host.reset()
 
+        XCTAssertNil(host.eventDispatcher)
         XCTAssertEqual(host.registry.count, 0)
-        XCTAssertEqual(root.subviews.count, 0)
+        XCTAssertEqual(platformRoot.subviews.count, 0)
         XCTAssertEqual(host.triggerEvent(nodeId: 2, eventType: "onTap"), -1)
+    }
+
+    func testMalformedHugeCountDoesNotAllocateFromUntrustedHeader() throws {
+        let bytes = dataFromHex("4e41545601000000ffffffff00000000")
+        try bytes.withUnsafeBytes { raw in
+            XCTAssertThrowsError(try NativelyWireDecoder().decode(buffer: raw)) { error in
+                XCTAssertEqual(error as? NativelyWireError, .truncatedBuffer)
+            }
+        }
+    }
+
+    func testOnPressedUnregisterAndResetLifetime() {
+        let host = NativelyIosHost.shared
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 0, viewType: "UIButton"),
+            .registerEvent(id: 0, eventType: "onPressed")
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        host.eventDispatcher = testEventDispatcher
+        sEventCount = 0
+        #if canImport(UIKit)
+        let button = host.registry[0] as! UIButton
+        // Package tests have no UIApplication event pump. Assert the UIKit
+        // route here; the Flutter Zero Runner test executes sendActions end to end.
+        XCTAssertFalse(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true)
+        #endif
+        XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), 0)
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedEventType, "onPressed")
+        let unregister = buildBatchBuffer(commands: [.unregisterEvent(id: 0, eventType: "onPressed")])
+        unregister.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        #if canImport(UIKit)
+        XCTAssertTrue(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true)
+        #endif
+        XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), -1)
+        XCTAssertEqual(sEventCount, 1)
+        host.reset()
+        XCTAssertNil(host.eventDispatcher)
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertEqual(host.triggerEvent(nodeId: 0, eventType: "onPressed"), -1)
+        XCTAssertNil(host.registry[0]?.superview, "Reset must discard the mounted-root relationship")
+    }
+
+    func testNewNodePropertyValidationIsAtomic() {
+        let host = NativelyIosHost.shared
+        let batch = buildBatchBuffer(commands: [
+            .createNode(id: 5, viewType: "UIView"),
+            .setProperty(id: 5, name: "text", value: .stringValue("invalid"))
+        ])
+        batch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidPropertyType) }
+        XCTAssertNil(host.registry[5])
     }
 
     // Helper to serialize commands to binary wire format for tests

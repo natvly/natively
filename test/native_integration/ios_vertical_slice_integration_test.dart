@@ -274,7 +274,9 @@ void main() {
     test('Retained-child reparenting preserves native object identity', () {
       final consumer = FfiMutationConsumer(bindings: bindings);
 
-      // Step 1: Create Parent 1 and Child 2, insert Child 2 into Parent 1
+      // Step 1: Create old parent 1, child 2, and new parent 3.
+      // NativeNodeId(0) is intentionally not involved: 0 is an ordinary
+      // logical node ID and must never act as a synthetic platform root.
       final batch1 = MutationBatch([
         const CreateNodeMutation(
           id: NativeNodeId(1),
@@ -284,10 +286,9 @@ void main() {
           id: NativeNodeId(2),
           viewType: NativeViewType('UIView'),
         ),
-        const InsertChildMutation(
-          parentId: NativeNodeId(0),
-          childId: NativeNodeId(1),
-          index: 0,
+        const CreateNodeMutation(
+          id: NativeNodeId(3),
+          viewType: NativeViewType('UIView'),
         ),
         const InsertChildMutation(
           parentId: NativeNodeId(1),
@@ -297,14 +298,21 @@ void main() {
       ]);
       consumer.consume(batch1);
 
-      expect(bindings.viewCount(), equals(2));
+      expect(bindings.viewCount(), equals(3));
       final childPtrBefore = bindings.getView(2);
       expect(childPtrBefore.address, isNot(0));
 
-      // Step 2: Reparent Child 2 to Root 0, delete Parent 1
+      // Step 2: Canonical reparenting is explicit:
+      // RemoveChild(oldParent, child) -> InsertChild(newParent, child).
+      // The child remains registered throughout, so its native identity must
+      // survive deleting the old parent.
       final batch2 = MutationBatch([
+        const RemoveChildMutation(
+          parentId: NativeNodeId(1),
+          childId: NativeNodeId(2),
+        ),
         const InsertChildMutation(
-          parentId: NativeNodeId(0),
+          parentId: NativeNodeId(3),
           childId: NativeNodeId(2),
           index: 0,
         ),
@@ -312,7 +320,7 @@ void main() {
       ]);
       consumer.consume(batch2);
 
-      expect(bindings.viewCount(), equals(1));
+      expect(bindings.viewCount(), equals(2));
       final childPtrAfter = bindings.getView(2);
 
       // Child 2 preserved its native pointer across reparenting and parent deletion!

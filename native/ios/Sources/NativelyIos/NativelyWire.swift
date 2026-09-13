@@ -1,28 +1,24 @@
-// Canonical binary wire protocol decoder for Natively iOS host.
-//
-// Conforms to docs/FFI_ABI.md and docs/MUTATION_ORDERING.md.
-
 import Foundation
 
 public enum NativelyWireError: Int32, Error {
     case ok = 0
     case nullBuffer = -1
-    case bufferTooSmall = -2
+    case invalidLength = -2
     case invalidMagic = -3
     case unsupportedVersion = -4
-    case payloadLengthMismatch = -5
-    case unsupportedOpcode = -6
-    case truncatedRecord = -7
-    case invalidString = -8
-    case nodeAlreadyExists = -9
-    case nodeNotFound = -10
-    case parentNotFound = -11
-    case invalidIndex = -12
-    case selfParenting = -13
-    case invalidGeometry = -14
-    case unsupportedProperty = -15
-    case invalidPropertyType = -16
-    case wrongThread = -17
+    case truncatedBuffer = -5
+    case unknownOpcode = -6
+    case unknownNodeId = -7
+    case duplicateNodeId = -8
+    case invalidParent = -9
+    case invalidChildIndex = -10
+    case unsupportedViewType = -11
+    case invalidPropertyType = -12
+    case invalidGeometry = -13
+    case threadViolation = -14
+    case trailingBytes = -15
+    case malformedUtf8 = -16
+    case selfParenting = -17
 }
 
 public enum NativelyValue: Equatable {
@@ -31,17 +27,17 @@ public enum NativelyValue: Equatable {
     case intValue(Int64)
     case doubleValue(Double)
     case stringValue(String)
-    case enumValue(String)
-    case bytesValue([UInt8])
-    case colorValue(UInt32) // ARGB
+    case rectValue(Double, Double, Double, Double)
+    case sizeValue(Double, Double)
+    case colorValue(UInt32)
 }
 
 public enum NativelyCommand: Equatable {
     case createNode(id: UInt64, viewType: String)
     case deleteNode(id: UInt64)
     case insertChild(parentId: UInt64, childId: UInt64, index: Int)
-    case removeChild(parentId: UInt64, childId: UInt64)
     case moveChild(parentId: UInt64, childId: UInt64, newIndex: Int)
+    case removeChild(parentId: UInt64, childId: UInt64)
     case setFrame(id: UInt64, x: Double, y: Double, width: Double, height: Double)
     case setProperty(id: UInt64, name: String, value: NativelyValue)
     case registerEvent(id: UInt64, eventType: String)
@@ -49,214 +45,101 @@ public enum NativelyCommand: Equatable {
 }
 
 public final class NativelyWireDecoder {
-    public static let magic: UInt32 = 0x5654414E // 'NATV'
+    public static let magic: UInt32 = 0x5654414E
     public static let abiVersion: UInt32 = 1
     public static let headerLength = 16
 
     public init() {}
 
     public func decode(buffer: UnsafeRawBufferPointer) throws -> [NativelyCommand] {
-        guard buffer.baseAddress != nil else {
-            throw NativelyWireError.nullBuffer
-        }
-        guard buffer.count >= Self.headerLength else {
-            throw NativelyWireError.bufferTooSmall
-        }
-
+        guard buffer.baseAddress != nil else { throw NativelyWireError.nullBuffer }
+        guard buffer.count >= Self.headerLength else { throw NativelyWireError.invalidLength }
         var offset = 0
-        let magic = try readUInt32LE(buffer, at: &offset)
-        guard magic == Self.magic else {
-            throw NativelyWireError.invalidMagic
-        }
-
-        let version = try readUInt32LE(buffer, at: &offset)
-        guard version == Self.abiVersion else {
-            throw NativelyWireError.unsupportedVersion
-        }
-
+        guard try readUInt32LE(buffer, at: &offset) == Self.magic else { throw NativelyWireError.invalidMagic }
+        guard try readUInt32LE(buffer, at: &offset) == Self.abiVersion else { throw NativelyWireError.unsupportedVersion }
         let mutationCount = Int(try readUInt32LE(buffer, at: &offset))
-        let payloadByteLength = Int(try readUInt32LE(buffer, at: &offset))
-
-        guard buffer.count == Self.headerLength + payloadByteLength else {
-            throw NativelyWireError.payloadLengthMismatch
-        }
+        let payloadLength = Int(try readUInt32LE(buffer, at: &offset))
+        guard payloadLength == buffer.count - Self.headerLength else { throw NativelyWireError.invalidLength }
 
         var commands: [NativelyCommand] = []
-        commands.reserveCapacity(mutationCount)
-
+        commands.reserveCapacity(min(mutationCount, buffer.count / 9))
         for _ in 0..<mutationCount {
-            guard offset < buffer.count else {
-                throw NativelyWireError.truncatedRecord
-            }
-
-            let opcode = buffer[offset]
-            offset += 1
-
+            guard offset < buffer.count else { throw NativelyWireError.truncatedBuffer }
+            let opcode = buffer[offset]; offset += 1
             switch opcode {
-            case 0x01: // CREATE_NODE
+            case 0x01:
+                commands.append(.createNode(id: try readUInt64LE(buffer, at: &offset), viewType: try readString(buffer, at: &offset)))
+            case 0x02:
+                commands.append(.deleteNode(id: try readUInt64LE(buffer, at: &offset)))
+            case 0x03:
+                let p = try readUInt64LE(buffer, at: &offset); let c = try readUInt64LE(buffer, at: &offset)
+                guard p != c else { throw NativelyWireError.selfParenting }
+                commands.append(.insertChild(parentId: p, childId: c, index: Int(try readUInt32LE(buffer, at: &offset))))
+            case 0x04:
+                commands.append(.moveChild(parentId: try readUInt64LE(buffer, at: &offset), childId: try readUInt64LE(buffer, at: &offset), newIndex: Int(try readUInt32LE(buffer, at: &offset))))
+            case 0x05:
+                commands.append(.removeChild(parentId: try readUInt64LE(buffer, at: &offset), childId: try readUInt64LE(buffer, at: &offset)))
+            case 0x06:
                 let id = try readUInt64LE(buffer, at: &offset)
-                let viewType = try readString(buffer, at: &offset)
-                commands.append(.createNode(id: id, viewType: viewType))
-
-            case 0x02: // DELETE_NODE
-                let id = try readUInt64LE(buffer, at: &offset)
-                commands.append(.deleteNode(id: id))
-
-            case 0x03: // INSERT_CHILD
-                let parentId = try readUInt64LE(buffer, at: &offset)
-                let childId = try readUInt64LE(buffer, at: &offset)
-                guard parentId != childId else {
-                    throw NativelyWireError.selfParenting
-                }
-                let index = Int(try readUInt32LE(buffer, at: &offset))
-                commands.append(.insertChild(parentId: parentId, childId: childId, index: index))
-
-            case 0x04: // MOVE_CHILD
-                let parentId = try readUInt64LE(buffer, at: &offset)
-                let childId = try readUInt64LE(buffer, at: &offset)
-                let newIndex = Int(try readUInt32LE(buffer, at: &offset))
-                commands.append(.moveChild(parentId: parentId, childId: childId, newIndex: newIndex))
-
-            case 0x05: // REMOVE_CHILD
-                let parentId = try readUInt64LE(buffer, at: &offset)
-                let childId = try readUInt64LE(buffer, at: &offset)
-                commands.append(.removeChild(parentId: parentId, childId: childId))
-
-            case 0x06: // SET_FRAME
-                let id = try readUInt64LE(buffer, at: &offset)
-                let x = try readFloat64LE(buffer, at: &offset)
-                let y = try readFloat64LE(buffer, at: &offset)
-                let width = try readFloat64LE(buffer, at: &offset)
-                let height = try readFloat64LE(buffer, at: &offset)
-                guard !x.isNaN, !x.isInfinite,
-                      !y.isNaN, !y.isInfinite,
-                      !width.isNaN, !width.isInfinite, width >= 0,
-                      !height.isNaN, !height.isInfinite, height >= 0 else {
-                    throw NativelyWireError.invalidGeometry
-                }
-                commands.append(.setFrame(id: id, x: x, y: y, width: width, height: height))
-
-            case 0x07: // SET_PROPERTY
+                let x = try readFiniteDouble(buffer, at: &offset); let y = try readFiniteDouble(buffer, at: &offset)
+                let w = try readFiniteDouble(buffer, at: &offset); let h = try readFiniteDouble(buffer, at: &offset)
+                guard w >= 0, h >= 0 else { throw NativelyWireError.invalidGeometry }
+                commands.append(.setFrame(id: id, x: x, y: y, width: w, height: h))
+            case 0x07:
                 let id = try readUInt64LE(buffer, at: &offset)
                 let name = try readString(buffer, at: &offset)
-                guard offset < buffer.count else {
-                    throw NativelyWireError.truncatedRecord
-                }
-                let valueTag = buffer[offset]
-                offset += 1
-                let value = try readValue(buffer, tag: valueTag, at: &offset)
-                commands.append(.setProperty(id: id, name: name, value: value))
-
-            case 0x08: // REGISTER_EVENT
-                let id = try readUInt64LE(buffer, at: &offset)
-                let eventType = try readString(buffer, at: &offset)
-                commands.append(.registerEvent(id: id, eventType: eventType))
-
-            case 0x09: // UNREGISTER_EVENT
-                let id = try readUInt64LE(buffer, at: &offset)
-                let eventType = try readString(buffer, at: &offset)
-                commands.append(.unregisterEvent(id: id, eventType: eventType))
-
+                guard offset < buffer.count else { throw NativelyWireError.truncatedBuffer }
+                let tag = buffer[offset]; offset += 1
+                commands.append(.setProperty(id: id, name: name, value: try readValue(buffer, tag: tag, at: &offset)))
+            case 0x08:
+                commands.append(.registerEvent(id: try readUInt64LE(buffer, at: &offset), eventType: try readString(buffer, at: &offset)))
+            case 0x09:
+                commands.append(.unregisterEvent(id: try readUInt64LE(buffer, at: &offset), eventType: try readString(buffer, at: &offset)))
             default:
-                throw NativelyWireError.unsupportedOpcode
+                throw NativelyWireError.unknownOpcode
             }
         }
-
-        guard offset == buffer.count else {
-            throw NativelyWireError.payloadLengthMismatch
-        }
-
+        guard offset == buffer.count else { throw NativelyWireError.trailingBytes }
         return commands
     }
 
-    private func readUInt16LE(_ buffer: UnsafeRawBufferPointer, at offset: inout Int) throws -> UInt16 {
-        guard offset + 2 <= buffer.count else { throw NativelyWireError.truncatedRecord }
-        var value: UInt16 = 0
-        withUnsafeMutableBytes(of: &value) { ptr in
-            ptr.copyBytes(from: buffer[offset..<(offset + 2)])
-        }
-        offset += 2
-        return UInt16(littleEndian: value)
+    private func readUInt16LE(_ b: UnsafeRawBufferPointer, at o: inout Int) throws -> UInt16 {
+        guard o + 2 <= b.count else { throw NativelyWireError.truncatedBuffer }; var v: UInt16 = 0
+        withUnsafeMutableBytes(of: &v) { $0.copyBytes(from: b[o..<(o+2)]) }; o += 2; return UInt16(littleEndian: v)
     }
-
-    private func readUInt32LE(_ buffer: UnsafeRawBufferPointer, at offset: inout Int) throws -> UInt32 {
-        guard offset + 4 <= buffer.count else { throw NativelyWireError.truncatedRecord }
-        var value: UInt32 = 0
-        withUnsafeMutableBytes(of: &value) { ptr in
-            ptr.copyBytes(from: buffer[offset..<(offset + 4)])
-        }
-        offset += 4
-        return UInt32(littleEndian: value)
+    private func readUInt32LE(_ b: UnsafeRawBufferPointer, at o: inout Int) throws -> UInt32 {
+        guard o + 4 <= b.count else { throw NativelyWireError.truncatedBuffer }; var v: UInt32 = 0
+        withUnsafeMutableBytes(of: &v) { $0.copyBytes(from: b[o..<(o+4)]) }; o += 4; return UInt32(littleEndian: v)
     }
-
-    private func readUInt64LE(_ buffer: UnsafeRawBufferPointer, at offset: inout Int) throws -> UInt64 {
-        guard offset + 8 <= buffer.count else { throw NativelyWireError.truncatedRecord }
-        var value: UInt64 = 0
-        withUnsafeMutableBytes(of: &value) { ptr in
-            ptr.copyBytes(from: buffer[offset..<(offset + 8)])
-        }
-        offset += 8
-        return UInt64(littleEndian: value)
+    private func readUInt64LE(_ b: UnsafeRawBufferPointer, at o: inout Int) throws -> UInt64 {
+        guard o + 8 <= b.count else { throw NativelyWireError.truncatedBuffer }; var v: UInt64 = 0
+        withUnsafeMutableBytes(of: &v) { $0.copyBytes(from: b[o..<(o+8)]) }; o += 8; return UInt64(littleEndian: v)
     }
-
-    private func readFloat64LE(_ buffer: UnsafeRawBufferPointer, at offset: inout Int) throws -> Double {
-        let bits = try readUInt64LE(buffer, at: &offset)
-        return Double(bitPattern: bits)
+    private func readDouble(_ b: UnsafeRawBufferPointer, at o: inout Int) throws -> Double { Double(bitPattern: try readUInt64LE(b, at: &o)) }
+    private func readFiniteDouble(_ b: UnsafeRawBufferPointer, at o: inout Int) throws -> Double {
+        let d = try readDouble(b, at: &o); guard d.isFinite else { throw NativelyWireError.invalidGeometry }; return d
     }
-
-    private func readString(_ buffer: UnsafeRawBufferPointer, at offset: inout Int) throws -> String {
-        let length = Int(try readUInt16LE(buffer, at: &offset))
-        guard length > 0 else { throw NativelyWireError.invalidString }
-        guard offset + length <= buffer.count else { throw NativelyWireError.truncatedRecord }
-        let slice = buffer[offset..<(offset + length)]
-        offset += length
-        guard let str = String(bytes: slice, encoding: .utf8) else {
-            throw NativelyWireError.invalidString
-        }
-        return str
+    private func readString(_ b: UnsafeRawBufferPointer, at o: inout Int) throws -> String {
+        let n = Int(try readUInt16LE(b, at: &o)); guard o + n <= b.count else { throw NativelyWireError.truncatedBuffer }
+        let bytes = b[o..<(o+n)]; o += n
+        guard let s = String(bytes: bytes, encoding: .utf8) else { throw NativelyWireError.malformedUtf8 }
+        return s
     }
-
-    private func readValue(_ buffer: UnsafeRawBufferPointer, tag: UInt8, at offset: inout Int) throws -> NativelyValue {
+    private func readValue(_ b: UnsafeRawBufferPointer, tag: UInt8, at o: inout Int) throws -> NativelyValue {
         switch tag {
-        case 0x00: // NULL
-            return .nullValue
-
-        case 0x01: // BOOL
-            guard offset < buffer.count else { throw NativelyWireError.truncatedRecord }
-            let b = buffer[offset] != 0
-            offset += 1
-            return .boolValue(b)
-
-        case 0x02: // INT64
-            let val = Int64(bitPattern: try readUInt64LE(buffer, at: &offset))
-            return .intValue(val)
-
-        case 0x03: // FLOAT64
-            let val = try readFloat64LE(buffer, at: &offset)
-            guard !val.isNaN, !val.isInfinite else { throw NativelyWireError.invalidGeometry }
-            return .doubleValue(val)
-
-        case 0x04: // STRING
-            let str = try readString(buffer, at: &offset)
-            return .stringValue(str)
-
-        case 0x05: // ENUM
-            let str = try readString(buffer, at: &offset)
-            return .enumValue(str)
-
-        case 0x06: // BYTES
-            let length = Int(try readUInt32LE(buffer, at: &offset))
-            guard offset + length <= buffer.count else { throw NativelyWireError.truncatedRecord }
-            let slice = Array(buffer[offset..<(offset + length)])
-            offset += length
-            return .bytesValue(slice)
-
-        case 0x07: // COLOR
-            let color = try readUInt32LE(buffer, at: &offset)
-            return .colorValue(color)
-
-        default:
-            throw NativelyWireError.invalidPropertyType
+        case 0x00: return .nullValue
+        case 0x01:
+            guard o < b.count else { throw NativelyWireError.truncatedBuffer }; let v = b[o]; o += 1
+            guard v == 0 || v == 1 else { throw NativelyWireError.invalidPropertyType }; return .boolValue(v == 1)
+        case 0x02: return .intValue(Int64(bitPattern: try readUInt64LE(b, at: &o)))
+        case 0x03: return .doubleValue(try readFiniteDouble(b, at: &o))
+        case 0x04: return .stringValue(try readString(b, at: &o))
+        case 0x05:
+            return .rectValue(try readFiniteDouble(b, at: &o), try readFiniteDouble(b, at: &o), try readFiniteDouble(b, at: &o), try readFiniteDouble(b, at: &o))
+        case 0x06:
+            return .sizeValue(try readFiniteDouble(b, at: &o), try readFiniteDouble(b, at: &o))
+        case 0x07: return .colorValue(try readUInt32LE(b, at: &o))
+        default: throw NativelyWireError.invalidPropertyType
         }
     }
 }

@@ -268,3 +268,13 @@ Shutdown must:
 - background-origin event marshals correctly
 - hot reload preserves compatible State
 - hot restart clears all application/runtime state
+
+## Phase 4 implementation
+
+`RuntimeAdapter` and `RuntimeSession` in `natively_runtime` implement only deferred/coalesced scheduling and lifecycle coordination. They depend on the engine and supplied callbacks; they import neither dart:ffi nor framework/layout/widget packages. The concrete Flutter Zero adapter in the existing spike contains `dart:ui` restart hooks and the reassemble service extension.
+
+The runner prepares its native platform container before engine startup, mounts a genuine Counter under the widget-side NativeControlRoot, establishes Dart layout, and connects the existing DelegateNativeTreeMaterializer. An initial batch creates the logical content node before an explicit mount call. UIButton events enter FfiEventBridge synchronously, pass through NativelyEngine.dispatchEvent, and invoke the latest Button callback. Timer scheduling defers the resulting flush until event ingress unwinds. Repeated requests coalesce.
+
+Reassemble marks the retained Element subtree for rebuilding and schedules a flush. Restart/shutdown closes native event ingress first, disposes Elements, resets engine state and resets the host. Queued callbacks observe the closed session and do no further work. Host reset also clears its dispatcher pointer; stale NativeCallable pointers are never intentionally retained across restart. Native changes still require rebuilding the app.
+
+This is the narrow Counter integration, not a general runApp/service/plugin system. Automatic scheduling for arbitrary external application work beyond the demonstrated event/reassemble paths is not yet promised. Runtime unit tests cover coalescing, reassembly and cancellation/reset ordering; host tests cover callback/root clearing; RunnerTests covers the actual UIKit event-to-deferred-Dart-flush path. Interactive hot reload/restart and physical-device validation of this new slice have not been performed in this run.

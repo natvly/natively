@@ -166,20 +166,23 @@ uint32_t natively_ios_abi_version(void);
 // One-batch commit boundary
 int32_t natively_ios_apply_mutations(
     const uint8_t* bytes,
-    uint64_t length
+    size_t length
 );
 
 // Event callback signature and dispatcher registration
-typedef void (*NativelyEventCallback)(uint64_t nodeId, const char* eventType);
-void natively_ios_register_event_dispatcher(NativelyEventCallback callback);
+typedef void (*NativelyEventDispatcher)(uint64_t node_id, const char* event_type,
+                                        const uint8_t* payload, size_t payload_len);
+void natively_ios_register_event_dispatcher(NativelyEventDispatcher dispatcher);
 
 // Host lifecycle
 void natively_ios_set_root_view(void* hostViewPtr);
+int32_t natively_ios_mount_content_root(uint64_t node_id);
 void natively_ios_reset(void);
 
 // Debug inspection / test instrumentation
 void* natively_ios_get_view(uint64_t nodeId);
-uint64_t natively_ios_view_count(void);
+size_t natively_ios_view_count(void);
+int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
 ```
 
 ## Memory Ownership & Buffer Lifetime
@@ -191,8 +194,8 @@ uint64_t natively_ios_view_count(void);
 
 ## Two-Phase Native Batch Handling
 
-To ensure atomic commit semantics without tree cloning:
-1. **Phase A (Decode & Validate)**: The binary stream is decoded into validated native command structures. All preconditions (node existence, parent existence, child indices, view types, property types, geometry bounds) are checked. If ANY check fails, the batch is rejected with a typed error code.
+To ensure atomic commit semantics without cloning UIKit objects:
+1. **Phase A (Decode & Validate)**: The binary stream is decoded into validated native command structures. Preconditions (node existence, parent existence, child indices, view types, property types, geometry bounds) are checked against shadow registry/hierarchy state. This shadow state still incurs native tree-size work; it is not a claim of O(changed nodes) host validation. If ANY check fails, the batch is rejected with a typed error code.
 2. **Phase B (Apply)**: Validated commands are executed against live UIKit objects. Because Phase A guaranteed validity, Phase B cannot encounter structural or reference failures, preventing halfway-applied native state.
 
 ## Threading Invariant
@@ -201,11 +204,37 @@ All UIKit object creation, hierarchy modification, property updates, and frame a
 
 ## Native to Dart Event Return Path
 
-1. Host registers native event hooks (e.g. `UITapGestureRecognizer`).
-2. Native gesture action invokes `NativelyEventCallback(nodeId, eventType)`.
+1. UIButton uses target/action for `.touchUpInside`, mapped to logical `onPressed`. The earlier `onTap` event remains available for low-level transport tests.
+2. The host invokes `NativelyEventDispatcher(node_id, event_type, payload, payload_len)` synchronously; the current button event carries null payload and zero length.
 3. Dart `FfiEventBridge` maps the C callback to `NativeEventDescriptor(nodeId, eventType)`.
 4. Dispatches via `NativelyEngine.dispatchEvent(descriptor)`.
 5. Dart application callback runs, mutates `State`, and schedules dirty framework work.
 6. The native event stack unwinds completely.
 7. Subsequent framework flush runs and generates an incremental `MutationBatch`.
 8. Exactly one FFI commit call applies the incremental batch to the same live `UIView`.
+
+## Packing and platform-sized C parameters
+
+Records are packed consecutively without padding, record-length prefixes, or alignment requirements. The opcode determines each record's shape; strings supply their own byte length. The Swift decoder copies integer bytes into aligned local storage before interpreting them. A record may begin at any byte offset.
+
+The C boundary uses `size_t` for mutation-buffer length, event payload length and view count. Dart binds these as `Size`; Swift exports `Int`, matching the 64-bit iOS target calling convention. These are platform-sized parameters, not fixed-width wire fields. Supported calls must fit the non-negative Swift `Int` range. The wire header lengths/counts remain unsigned 32-bit, IDs unsigned 64-bit, indices unsigned 32-bit, signed integer values 64-bit and floating values IEEE-754 binary64. Dart's current non-negative ID model supports the signed-positive 64-bit subset. Numeric enum `.code` values above are permanent; Dart `enum.index` is not wire data.
+
+Wire strings use a 16-bit byte count (maximum 65,535 UTF-8 bytes), not a character count and not a trailing NUL. Callback event names instead are temporary NUL-terminated UTF-8 C strings. The decoder rejects malformed UTF-8. The host rejects unsupported control/property/event names; Phase 4 supports UILabel `text`, UIButton `title` and logical `onPressed`. `NULL` clears a host property; desired snapshots omit cleared properties.
+
+## Callback ownership and reset
+
+The callback runs synchronously on the Dart isolate's platform thread. `FfiEventBridge` uses `NativeCallable.isolateLocal`; arbitrary background-thread entry is unsupported. The event-name pointer and optional payload are borrowed only until callback return. Dart copies the payload before returning. Neither native nor Dart may retain temporary pointer storage.
+
+Native retains the dispatcher function pointer until `register_event_dispatcher(NULL)` or reset. `FfiEventBridge.close()` unregisters first, then closes the callable, and is idempotent. The Flutter Zero restart listener closes the bridge before discarding the Dart tree/engine and resetting the host. Host reset removes native views, hierarchy state, event targets/recognizers, the mounted-content relationship and the dispatcher pointer. The externally owned platform root view remains available for the next bootstrap.
+
+## Explicit content mounting and ordinary zero identity
+
+`NativeNodeId(0)` is an ordinary logical ID. `CREATE_NODE(0, ...)` creates a real registry object; it never identifies the platform root implicitly. `set_root_view` supplies an externally owned container, held weakly. After the content node exists, `mount_content_root(node_id)` attaches it explicitly, returning a host error for an unknown or logically parented node. Replacing the mounted content removes the previous mounted view. A replacement platform root reattaches the explicitly selected content. Reset discards this selection.
+
+Canonical reparenting requires `REMOVE_CHILD(oldParent, child)` before `INSERT_CHILD(newParent, child)`. Inserting an already attached logical child and deleting a node with a logical parent or children are rejected. A batch rejection leaves existing objects, frames, properties and hierarchy untouched. Decoding and complete semantic validation precede application.
+
+## Malformed input details
+
+The C entry rejects a null buffer with -1. A buffer shorter than 16 bytes or a header payload-length mismatch returns -2. Record truncation returns -5; an unknown opcode aborts the whole batch with -6 and is never skipped; trailing bytes return -15; invalid UTF-8 returns -16. Unknown value tags and noncanonical boolean bytes return -12 in Swift. Frame non-finite values or negative dimensions return -13. Swift rejects non-finite double property values; decoded RECT/SIZE tags are representable but are not accepted by any current host property. Dart's decoder throws `NativelyWireFormatException` for framing/record errors rather than returning a host code; its BOOL parser currently accepts any nonzero byte and its standalone DOUBLE parser permits non-finite values. These decoder differences do not change what the native host accepts. Bounds safety assumes the caller supplies an actually readable buffer of the stated length.
+
+A non-empty `MutationBatch` crosses `natively_ios_apply_mutations` once. Empty batches do not cross the render boundary. Event callbacks, lifecycle operations, and test inspection are separate from mutation commits. `trigger_event` is low-level test injection returning 0 or -1, not proof of a UIKit action.

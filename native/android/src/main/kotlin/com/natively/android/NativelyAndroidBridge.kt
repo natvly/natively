@@ -45,7 +45,9 @@ object NativelyAndroidBridge {
      */
     @JvmStatic
     fun reset() {
-        NativelyAndroidHost.shared.reset()
+        val host = NativelyAndroidHost.shared
+        host.reset()
+        init(host)
     }
 
     /**

@@ -18,7 +18,7 @@ class CounterState extends State<Counter> {
     return Phase4VerticalFixture(
       first: Text('Count: $count'),
       second: Button(
-        title: 'Increment $count',
+        title: 'Increment',
         onPressed: () => setState(() => count++),
       ),
     );

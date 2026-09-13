@@ -73,10 +73,10 @@ class NativelyAndroidHost(
         }
 
     /**
-     * Explicit startup readiness indicator.
+     * Readiness follows the currently attached platform container.
      */
-    var isHostReady: Boolean = false
-        get() = field || rootView != null
+    val isHostReady: Boolean
+        get() = rootView != null
 
     private var explicitDensity: Float? = null
 
@@ -215,8 +215,21 @@ class NativelyAndroidHost(
                     if (!shadowNodes.contains(cmd.parentId) || !shadowNodes.contains(cmd.childId)) {
                         return NativelyWireError.UNKNOWN_NODE_ID
                     }
+                    val parentType = shadowTypes[cmd.parentId]
+                    if (parentType == null || !isContainerType(parentType)) {
+                        return NativelyWireError.INVALID_PARENT
+                    }
                     if (shadowParents[cmd.childId] != null) {
                         return NativelyWireError.INVALID_PARENT
+                    }
+                    // Validate against earlier operations in this batch as well
+                    // as the committed hierarchy before touching Android Views.
+                    var ancestor: Long? = cmd.parentId
+                    while (ancestor != null) {
+                        if (ancestor == cmd.childId) {
+                            return NativelyWireError.INVALID_PARENT
+                        }
+                        ancestor = shadowParents[ancestor]
                     }
                     val list = shadowChildren[cmd.parentId] ?: ArrayList()
                     if (list.contains(cmd.childId) || cmd.index < 0 || cmd.index > list.size) {
@@ -242,8 +255,15 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.MoveChild -> {
+                    if (cmd.parentId == cmd.childId) {
+                        return NativelyWireError.SELF_PARENTING
+                    }
                     if (!shadowNodes.contains(cmd.parentId) || !shadowNodes.contains(cmd.childId)) {
                         return NativelyWireError.UNKNOWN_NODE_ID
+                    }
+                    val parentType = shadowTypes[cmd.parentId]
+                    if (parentType == null || !isContainerType(parentType)) {
+                        return NativelyWireError.INVALID_PARENT
                     }
                     if (shadowParents[cmd.childId] != cmd.parentId) {
                         return NativelyWireError.INVALID_PARENT
@@ -544,6 +564,5 @@ class NativelyAndroidHost(
         mountedContentRoot = null
         eventDispatcher = null
         explicitDensity = null
-        isHostReady = false
     }
 }

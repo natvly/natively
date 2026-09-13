@@ -320,4 +320,27 @@ class NativelyWireDecoderTest {
             assertEquals(NativelyWireError.TRAILING_BYTES, e.error)
         }
     }
+
+    @Test
+    fun testRejectsHugeMutationCountWithoutOOM() {
+        val buf = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+        buf.put(0x4E.toByte()) // 'N'
+        buf.put(0x41.toByte()) // 'A'
+        buf.put(0x54.toByte()) // 'T'
+        buf.put(0x56.toByte()) // 'V'
+        buf.putInt(1)          // ABI version: 1
+        buf.putInt(Int.MAX_VALUE) // Huge mutation count: 2147483647
+        buf.putInt(0)          // Zero payload length
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected TRUNCATED_BUFFER or INVALID_LENGTH")
+        } catch (e: NativelyWireException) {
+            assertTrue(
+                e.error == NativelyWireError.TRUNCATED_BUFFER ||
+                e.error == NativelyWireError.INVALID_LENGTH
+            )
+        }
+    }
 }

@@ -123,7 +123,11 @@ class NativelyWireDecoder {
             throw NativelyWireException(NativelyWireError.INVALID_LENGTH)
         }
 
-        val commands = ArrayList<NativelyCommand>(mutationCount)
+        // Guard against unbounded allocation from malicious/corrupt mutation count.
+        // Each valid mutation record requires at least 9 bytes (e.g. DELETE_NODE: 1 byte opcode + 8 byte id).
+        val maxPossibleMutations = payloadLength / 9
+        val initialCapacity = minOf(mutationCount, maxPossibleMutations)
+        val commands = ArrayList<NativelyCommand>(initialCapacity)
 
         for (i in 0 until mutationCount) {
             if (!le.hasRemaining()) {

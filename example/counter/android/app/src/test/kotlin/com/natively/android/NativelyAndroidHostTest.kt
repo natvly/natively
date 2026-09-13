@@ -13,6 +13,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implements
+import org.robolectric.annotation.Implementation
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -360,5 +362,124 @@ class NativelyAndroidHostTest {
         assertEquals(0, host.nodeParents.size)
         assertEquals(0, host.registeredEvents.size)
         assertEquals(0, rootContainer.childCount)
+    }
+
+    @Test
+    @Config(shadows = [EventBridgeShadow::class])
+    fun testStartupResetPreservesBridgeAndDispatchesClick() {
+        val previousHost = NativelyAndroidHost.shared
+        NativelyAndroidHost.shared = host
+        EventBridgeShadow.events.clear()
+        try {
+            NativelyAndroidBridge.init(host)
+            // Run the real bridge reset without replacing its restored callback.
+            NativelyAndroidBridge.reset()
+            assertNotNull(host.eventDispatcher)
+            assertTrue(host.isHostReady)
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildCounterBatch(0)))
+            assertEquals(NativelyWireError.OK, host.mountContentRoot(0))
+
+            (host.registry[2] as Button).performClick()
+            assertEquals(listOf(2L to "onPressed"), EventBridgeShadow.events)
+        } finally {
+            host.reset()
+            NativelyAndroidHost.shared = previousHost
+            EventBridgeShadow.events.clear()
+        }
+    }
+
+    @Test
+    fun testRootRemovalAfterResetRejectsWorkUntilReattached() {
+        host.reset()
+        assertTrue(host.isHostReady)
+        host.rootView = null
+        assertEquals(false, host.isHostReady)
+        assertEquals(NativelyWireError.HOST_NOT_READY, host.applyMutations(buildCounterBatch(0)))
+        assertEquals(NativelyWireError.HOST_NOT_READY, host.mountContentRoot(0))
+        assertTrue(host.registry.isEmpty())
+        host.rootView = rootContainer
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildCounterBatch(0)))
+        assertEquals(NativelyWireError.OK, host.mountContentRoot(0))
+    }
+
+    @Test
+    fun testRejectsAncestorCycleBeforeChangingLiveHierarchy() {
+        // Independent wire fixture: two containers and A -> B, then B -> A.
+        val payload = ByteBuffer.allocate(128).order(ByteOrder.LITTLE_ENDIAN)
+        for (id in listOf(10L, 11L)) {
+            payload.put(1.toByte()).putLong(id).putShort(6.toShort())
+            payload.put("UIView".toByteArray(Charsets.UTF_8))
+        }
+        payload.put(3.toByte()).putLong(10).putLong(11).putInt(0)
+        payload.put(3.toByte()).putLong(11).putLong(10).putInt(0)
+        val batch = ByteBuffer.allocate(16 + payload.position()).order(ByteOrder.LITTLE_ENDIAN)
+        batch.putInt(0x5654414e).putInt(1).putInt(4).putInt(payload.position())
+        payload.flip()
+        batch.put(payload).flip()
+        assertEquals(NativelyWireError.INVALID_PARENT, host.applyMutations(batch))
+        assertTrue(host.registry.isEmpty())
+        assertTrue(host.nodeParents.isEmpty())
+        assertTrue(host.childrenMap.isEmpty())
+        assertEquals(0, rootContainer.childCount)
+    }
+
+    @Test
+    fun testRejectsInsertChildIntoNonContainerParent() {
+        // Create a TextView (node 1) and attempt to insert another node into it
+        val payload = ByteBuffer.allocate(256).order(ByteOrder.LITTLE_ENDIAN)
+
+        // CREATE_NODE(1, "TextView")
+        payload.put(0x01)
+        payload.putLong(1)
+        payload.putShort(8)
+        payload.put("TextView".toByteArray(Charsets.UTF_8))
+
+        // CREATE_NODE(2, "Button")
+        payload.put(0x01)
+        payload.putLong(2)
+        payload.putShort(6)
+        payload.put("Button".toByteArray(Charsets.UTF_8))
+
+        // INSERT_CHILD(parentId: 1, childId: 2, index: 0) -> parent is a TextView, NOT a container!
+        payload.put(0x03)
+        payload.putLong(1)
+        payload.putLong(2)
+        payload.putInt(0)
+
+        val header = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+        header.put(0x4E.toByte())
+        header.put(0x41.toByte())
+        header.put(0x54.toByte())
+        header.put(0x56.toByte())
+        header.putInt(1)
+        header.putInt(3)
+        header.putInt(payload.position())
+
+        val fullBuf = ByteBuffer.allocate(16 + payload.position()).order(ByteOrder.LITTLE_ENDIAN)
+        header.flip()
+        payload.flip()
+        fullBuf.put(header)
+        fullBuf.put(payload)
+        fullBuf.flip()
+
+        val result = host.applyMutations(fullBuf)
+        // Must reject during Phase A validation with INVALID_PARENT
+        assertEquals(NativelyWireError.INVALID_PARENT, result)
+        // Host state must remain untouched
+        assertEquals(0, host.registry.size)
+    }
+}
+
+/** Replaces only the native endpoint; bridge init/reset and host dispatch remain real. */
+@Implements(NativelyAndroidBridge::class)
+class EventBridgeShadow {
+    companion object {
+        val events = mutableListOf<Pair<Long, String>>()
+
+        @Implementation
+        @JvmStatic
+        fun nativeDispatchEvent(nodeId: Long, eventType: String, payload: ByteArray?) {
+            events.add(nodeId to eventType)
+        }
     }
 }

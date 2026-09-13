@@ -1,0 +1,50 @@
+name: Natively Platform CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'phase/**'
+  pull_request:
+    branches:
+      - main
+      - 'phase/**'
+  workflow_dispatch:
+
+jobs:
+  ios:
+    name: iOS Native Acceptance
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Natively
+        uses: actions/checkout@v4
+
+      - name: Install Flutter Zero
+        run: |
+          git clone https://github.com/knopp/flutter_zero.git "$HOME/flutter_zero"
+          cd "$HOME/flutter_zero"
+          git checkout 851a7be53b09c99a7ca52a5f32e5b627592ba1de
+
+      - name: Add Flutter Zero to PATH
+        run: |
+          echo "$HOME/flutter_zero/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Flutter Zero revision
+        run: |
+          cd "$HOME/flutter_zero"
+          test "$(git rev-parse HEAD)" = "851a7be53b09c99a7ca52a5f32e5b627592ba1de"
+
+      - name: Resolve Counter dependencies
+        working-directory: example/counter
+        run: flutter pub get
+
+      - name: List available simulators
+        run: xcrun simctl list devices available
+
+      - name: Run iOS native acceptance
+        run: |
+          xcodebuild test \
+            -workspace example/counter/ios/Runner.xcworkspace \
+            -scheme Runner \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro'

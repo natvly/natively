@@ -47,7 +47,10 @@ jobs:
 
       - name: Prepare iOS build configuration
         working-directory: example/counter
-        run: flutter build ios --simulator --config-only
+        run: |
+          # These source configs include Generated.xcconfig; config-only does not create them.
+          git ls-files --error-unmatch ios/Flutter/Debug.xcconfig ios/Flutter/Release.xcconfig
+          flutter build ios --debug --simulator --config-only
 
       - name: List available simulators
         run: xcrun simctl list devices available

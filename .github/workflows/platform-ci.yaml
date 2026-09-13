@@ -64,7 +64,7 @@ jobs:
 
   android:
     name: Android Native Acceptance
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 30
 
     steps:
@@ -116,17 +116,11 @@ jobs:
         working-directory: example/counter/android
         run: ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
 
-      - name: Enable emulator acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
       - name: Run Android native acceptance on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          arch: x86_64
+          arch: arm64-v8a
           target: google_apis
           disable-animations: true
           working-directory: example/counter/android

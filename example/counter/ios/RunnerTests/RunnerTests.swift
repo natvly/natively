@@ -5,6 +5,23 @@ import XCTest
 
 final class RunnerTests: XCTestCase {
   @MainActor
+  func testCustomFamilyResolvesWeightAndStyleTogether() {
+    let font = NativelyTextStyleResolver.resolveFont(
+      fontFamily: "Helvetica Neue",
+      fontSize: 18,
+      fontWeight: 700,
+      fontStyle: 1
+    )
+
+    XCTAssertEqual(font.familyName, "Helvetica Neue")
+    XCTAssertTrue(font.fontDescriptor.symbolicTraits.contains(.traitItalic))
+    XCTAssertTrue(
+      font.fontName.lowercased().contains("bold"),
+      "Requested custom-family weight must select a bold face: \(font.fontName)"
+    )
+  }
+
+  @MainActor
   func testMeasurementMatchesUIKitWrapping() {
     for text in ["Words wrap across several lines of native text", "Wide WWW and narrow iii — café 🚀"] {
       for width in [CGFloat(55), CGFloat(120)] {

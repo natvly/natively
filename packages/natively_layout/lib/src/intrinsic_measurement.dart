@@ -101,7 +101,11 @@ class MeasurementRequest {
   /// Maximum available width for layout wrapping.
   final double maxWidth;
 
-  /// Maximum available height.
+  /// Maximum available height from the surrounding Dart layout constraint.
+  ///
+  /// Phase 6 intrinsic text shaping is width-driven. This value is applied by
+  /// Dart when the measured intrinsic size is constrained, and therefore does
+  /// not participate in measurement cache identity.
   final double maxHeight;
 
   /// Accessibility text scaling factor.
@@ -130,7 +134,6 @@ class MeasurementRequest {
             other.maxLines == maxLines &&
             other.wrappingMode == wrappingMode &&
             other.maxWidth == maxWidth &&
-            other.maxHeight == maxHeight &&
             other.textScaleFactor == textScaleFactor &&
             other.locale == locale &&
             other.environmentVersion == environmentVersion &&
@@ -145,7 +148,6 @@ class MeasurementRequest {
     maxLines,
     wrappingMode,
     maxWidth,
-    maxHeight,
     textScaleFactor,
     locale,
     environmentVersion,

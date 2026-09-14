@@ -23,6 +23,20 @@ private func testEventDispatcher(
 
 final class NativelyIosTests: XCTestCase {
 
+    #if canImport(UIKit)
+    func testCustomFamilyResolvesWeightAndStyleTogether() {
+        let font = NativelyTextStyleResolver.resolveFont(
+            fontFamily: "Helvetica Neue",
+            fontSize: 18,
+            fontWeight: 700,
+            fontStyle: 1
+        )
+        XCTAssertEqual(font.familyName, "Helvetica Neue")
+        XCTAssertTrue(font.fontDescriptor.symbolicTraits.contains(.traitItalic))
+        XCTAssertTrue(font.fontName.lowercased().contains("bold"))
+    }
+    #endif
+
     func testBootstrapThreadCapability() {
         XCTAssertEqual(natively_ios_is_main_thread(), Thread.isMainThread)
         let checked = expectation(description: "background thread is rejected")

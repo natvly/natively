@@ -716,6 +716,12 @@ a new measurement architecture in Phase 9.
 Phase 9 remains responsible for introducing the full environment propagation and
 invalidation signals.
 
+Until those later semantics are admitted, the Phase 6 production measurement path
+must fail loudly rather than silently ignore `lineHeight`, `maxLines`, explicit
+wrapping modes, non-default text scale, locale, or arbitrary measurement
+properties. `maxHeight` remains a Dart post-measure constraint rather than part of
+intrinsic text identity.
+
 ### Native host measurement
 
 Implement:
@@ -796,7 +802,7 @@ the production native host is intentionally not present.
 - [x] iOS and Android measurement paths are independently tested (21 macOS Swift tests, Android Robolectric host tests, and real UIKit/TextView wrapping comparisons in platform acceptance)
 - [x] cache design can incorporate future Phase 9 environment identity/invalidation without redesigning the measurement architecture (`MeasurementRequest.environmentVersion` extension point)
 - [x] measurement remains a leaf capability, not ownership of structural layout (constraints go down, sizes go up, parents set positions)
-
+- [ ] Phase 6-unadmitted measurement inputs fail loudly, `maxHeight` is post-measure only, and custom-family weight/style semantics pass the real UIKit acceptance after final contract hardening
 
 ### Post-review repair acceptance checklist — 2026-09-14
 

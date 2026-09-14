@@ -118,8 +118,9 @@ public enum NativelyMeasurementHost {
                 fontStyle: fontStyle
             )
             let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
-            let maxH = (maxHeight >= 0.0) ? CGFloat(maxHeight) : CGFloat.greatestFiniteMagnitude
-            let constraintSize = CGSize(width: maxW, height: maxH)
+            // Phase 6 intrinsic shaping is width-driven. Dart applies the
+            // surrounding max-height constraint after measurement.
+            let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
             let nsStr = content as NSString
             let paragraphStyle = NSMutableParagraphStyle()
             paragraphStyle.lineBreakMode = .byWordWrapping
@@ -143,8 +144,7 @@ public enum NativelyMeasurementHost {
                 fontStyle: fontStyle
             )
             let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
-            let maxH = (maxHeight >= 0.0) ? CGFloat(maxHeight) : CGFloat.greatestFiniteMagnitude
-            let constraintSize = CGSize(width: maxW, height: maxH)
+            let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
 
             let attrStr = CFAttributedStringCreateMutable(kCFAllocatorDefault, 0)
             CFAttributedStringReplaceString(attrStr, CFRangeMake(0, 0), content as CFString)

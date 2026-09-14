@@ -33,6 +33,10 @@ class FfiMeasurementService implements IntrinsicMeasurementService {
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {
     if (requests.isEmpty) return const [];
 
+    for (final request in requests) {
+      _validatePhase6Request(request);
+    }
+
     final nativeRequests = requests.map((req) {
       return NativeMeasurementRequest(
         content: req.content,
@@ -41,7 +45,10 @@ class FfiMeasurementService implements IntrinsicMeasurementService {
         fontStyle: req.fontStyle == FontStyle.italic ? 1 : 0,
         fontFamily: req.fontFamily ?? '',
         maxWidth: req.maxWidth.isFinite ? req.maxWidth : -1.0,
-        maxHeight: req.maxHeight.isFinite ? req.maxHeight : -1.0,
+        // Phase 6 intrinsic measurement is width-driven. Height constraints are
+        // applied by Dart after the intrinsic result returns, so both hosts see
+        // an unconstrained measurement height and cannot diverge here.
+        maxHeight: -1.0,
         maxLines: req.maxLines ?? -1,
         textScaleFactor: req.textScaleFactor,
       );
@@ -55,5 +62,38 @@ class FfiMeasurementService implements IntrinsicMeasurementService {
         baseline: r.baseline,
       );
     }).toList();
+  }
+}
+
+void _validatePhase6Request(MeasurementRequest request) {
+  if (request.lineHeight != null) {
+    throw UnsupportedError(
+      'Phase 6 production text measurement does not support lineHeight yet.',
+    );
+  }
+  if (request.maxLines != null) {
+    throw UnsupportedError(
+      'Phase 6 production text measurement does not support maxLines yet.',
+    );
+  }
+  if (request.wrappingMode != null) {
+    throw UnsupportedError(
+      'Phase 6 production text measurement does not expose wrappingMode yet.',
+    );
+  }
+  if (request.textScaleFactor != 1.0) {
+    throw UnsupportedError(
+      'Dynamic text scaling is owned by Phase 9; Phase 6 requires textScaleFactor == 1.0.',
+    );
+  }
+  if (request.locale != null) {
+    throw UnsupportedError(
+      'Locale-aware production text measurement is owned by a later environment/typography phase.',
+    );
+  }
+  if (request.properties.isNotEmpty) {
+    throw UnsupportedError(
+      'Phase 6 production text measurement does not accept arbitrary measurement properties.',
+    );
   }
 }

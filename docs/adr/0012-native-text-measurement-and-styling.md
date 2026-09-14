@@ -77,7 +77,29 @@ Measurement and control configuration share the identical platform style resolut
 - iOS maps logical units 1:1 to points.
 - Android converts logical units to physical pixels via density scaling (`px = logical * density`, `logical = px / density`) using ceiling arithmetic to prevent truncation.
 
-### 9. Cache Lifecycle & Reset
+### 9. Phase 6 Request-Surface Enforcement
+The platform-neutral `MeasurementRequest` intentionally contains extension seams
+for later typography/environment phases, but the Phase 6 production FFI path must
+not silently accept semantics it does not implement on both hosts.
+
+The Phase 6 production service therefore fails loudly for non-null/non-default:
+
+- `lineHeight`
+- `maxLines`
+- `wrappingMode`
+- `textScaleFactor != 1.0`
+- `locale`
+- arbitrary `properties`
+
+`environmentVersion` remains a cache-invalidation seam and does not claim to
+change native typography by itself.
+
+`maxHeight` is not intrinsic text-measurement identity in Phase 6. Text shaping is
+width-driven; Dart applies the surrounding height constraint after the native
+intrinsic size is returned. Both native hosts therefore measure with unconstrained
+height.
+
+### 10. Cache Lifecycle & Reset
 - The cache is owned by `natively_layout` and scoped to the active application runtime session.
 - On hot restart or `reset()`, the measurement cache is cleanly discarded.
 - The cache key includes an `environmentVersion` seam to allow future Phase 9 environment invalidations (text scale factor, locale, dynamic font updates) without architectural replacement.

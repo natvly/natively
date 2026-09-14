@@ -20,11 +20,31 @@ public enum NativelyTextStyleResolver {
         let size = CGFloat(fontSize > 0.0 ? fontSize : 14.0)
         let weight = resolveFontWeight(fontWeight)
         var font: UIFont
-        if let family = fontFamily, !family.isEmpty, let custom = UIFont(name: family, size: size) {
-            font = custom
+
+        if let family = fontFamily, !family.isEmpty {
+            // Resolve family, weight and style as one effective descriptor. A
+            // plain UIFont(name:size:) lookup can silently pin the regular face
+            // and ignore the requested weight.
+            let familyDescriptor = UIFontDescriptor(fontAttributes: [
+                .family: family,
+                .traits: [UIFontDescriptor.TraitKey.weight: weight],
+            ])
+            let familyCandidate = UIFont(descriptor: familyDescriptor, size: size)
+
+            if familyCandidate.familyName.caseInsensitiveCompare(family) == .orderedSame {
+                font = familyCandidate
+            } else if let exact = UIFont(name: family, size: size) {
+                let weightedDescriptor = exact.fontDescriptor.addingAttributes([
+                    .traits: [UIFontDescriptor.TraitKey.weight: weight],
+                ])
+                font = UIFont(descriptor: weightedDescriptor, size: size)
+            } else {
+                font = UIFont.systemFont(ofSize: size, weight: weight)
+            }
         } else {
             font = UIFont.systemFont(ofSize: size, weight: weight)
         }
+
         if fontStyle == 1 { // italic
             if let descriptor = font.fontDescriptor.withSymbolicTraits(.traitItalic) {
                 font = UIFont(descriptor: descriptor, size: size)

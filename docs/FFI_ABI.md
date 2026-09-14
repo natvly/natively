@@ -261,3 +261,14 @@ Canonical reparenting requires `REMOVE_CHILD(oldParent, child)` before `INSERT_C
 The C entry rejects a null buffer with -1. A buffer shorter than 16 bytes or a header payload-length mismatch returns -2. Record truncation returns -5; an unknown opcode aborts the whole batch with -6 and is never skipped; trailing bytes return -15; invalid UTF-8 returns -16. Unknown value tags and noncanonical boolean bytes return -12 in Swift. Frame non-finite values or negative dimensions return -13. Swift rejects non-finite double property values; decoded RECT/SIZE tags are representable but are not accepted by any current host property. Dart's decoder throws `NativelyWireFormatException` for framing/record errors rather than returning a host code; its BOOL parser currently accepts any nonzero byte and its standalone DOUBLE parser permits non-finite values. These decoder differences do not change what the native host accepts. Bounds safety assumes the caller supplies an actually readable buffer of the stated length.
 
 A non-empty `MutationBatch` crosses `natively_ios_apply_mutations` once. Empty batches do not cross the render boundary. Event callbacks, lifecycle operations, and test inspection are separate from mutation commits. `trigger_event` is low-level test injection returning 0 or -1, not proof of a UIKit action.
+
+## Bootstrap capability handshake (ADR-0010)
+
+Both hosts export `bool natively_<platform>_is_main_thread(void)` and
+`int32_t natively_<platform>_is_host_ready(void)`. Bootstrap requires both probes;
+missing capabilities or failed checks are rejected before host reset, callback
+registration, layout or mutation. iOS no longer uses the example-only
+`natively_spike_is_main_thread` symbol. These additive entry points do not change
+ABI v1 mutation encoding. Legacy hosts without the capability handshake are not
+compatible with the new composition root and must be rebuilt with its matching
+source distribution. Phase report exports are optional acceptance instrumentation.

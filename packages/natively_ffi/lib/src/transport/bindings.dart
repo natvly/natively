@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:io';
 
 /// Native C function signature for querying the host ABI version.
 typedef _AbiVersionC = Uint32 Function();
@@ -120,6 +121,33 @@ class NativelyFfiBindings {
           ? library.lookupFunction<_IsHostReadyC, NativeIsHostReadyFn>(
               '${prefix}_is_host_ready',
             )
+          : null,
+      isMainThread =
+          library.providesSymbol(
+            prefix == 'natively_android'
+                ? 'natively_android_is_main_thread'
+                : 'natively_ios_is_main_thread',
+          )
+          ? library.lookupFunction<Bool Function(), bool Function()>(
+              prefix == 'natively_android'
+                  ? 'natively_android_is_main_thread'
+                  : 'natively_ios_is_main_thread',
+            )
+          : null,
+      reportMetrics =
+          library.providesSymbol(
+            prefix == 'natively_android'
+                ? 'natively_phase5_report'
+                : 'natively_phase4_report',
+          )
+          ? library.lookupFunction<
+              Void Function(Int64, Int64),
+              void Function(int, int)
+            >(
+              prefix == 'natively_android'
+                  ? 'natively_phase5_report'
+                  : 'natively_phase4_report',
+            )
           : null;
 
   /// Creates FFI bindings for the iOS native host (`natively_ios_*`).
@@ -129,6 +157,19 @@ class NativelyFfiBindings {
   /// Creates FFI bindings for the Android native host (`natively_android_*`).
   factory NativelyFfiBindings.android(DynamicLibrary library) =>
       NativelyFfiBindings(library, prefix: 'natively_android');
+
+  /// Creates default FFI bindings for the current platform (iOS or Android).
+  ///
+  /// On Android, opens `libnatively_android.so`.
+  /// On iOS, resolves symbols from the process via `DynamicLibrary.process()`.
+  factory NativelyFfiBindings.fromPlatform() {
+    if (Platform.isAndroid) {
+      return NativelyFfiBindings.android(
+        DynamicLibrary.open('libnatively_android.so'),
+      );
+    }
+    return NativelyFfiBindings.ios(DynamicLibrary.process());
+  }
 
   /// Returns the host ABI version.
   final NativeAbiVersionFn abiVersion;
@@ -159,4 +200,10 @@ class NativelyFfiBindings {
 
   /// Startup readiness inspection: queries whether the host is ready for mutations.
   final NativeIsHostReadyFn? isHostReady;
+
+  /// Optional native host check: reports whether execution is on the platform main thread.
+  final bool Function()? isMainThread;
+
+  /// Optional instrumentation hook: reports commits and materialized count to native host.
+  final void Function(int commits, int materialized)? reportMetrics;
 }

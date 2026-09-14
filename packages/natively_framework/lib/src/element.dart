@@ -207,8 +207,17 @@ abstract class Element implements BuildContext {
   /// Inflates the given widget into a new element and mounts it as a child.
   Element inflateWidget(Widget newWidget, Object? newSlot) {
     final newChild = newWidget.createElement();
-    newChild.mount(this, newSlot);
-    return newChild;
+    try {
+      newChild.mount(this, newSlot);
+      return newChild;
+    } catch (_) {
+      // The parent has not published this child yet. It still owns cleanup of
+      // State created before an initial build failed.
+      if (newChild._lifecycleState == _ElementLifecycle.active) {
+        deactivateChild(newChild);
+      }
+      rethrow;
+    }
   }
 
   /// Deactivates and permanently unmounts the child element.

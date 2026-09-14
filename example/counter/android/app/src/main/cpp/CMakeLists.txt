@@ -21,20 +21,3 @@ target_link_libraries(
     natively_android
     ${log-lib}
 )
-
-add_library(
-    natively_spike
-    SHARED
-    ${NATIVELY_ROOT}/native/android/src/main/cpp/natively_android_jni.cpp
-)
-
-target_include_directories(
-    natively_spike
-    PUBLIC
-    ${NATIVELY_ROOT}/native/android/include
-)
-
-target_link_libraries(
-    natively_spike
-    ${log-lib}
-)

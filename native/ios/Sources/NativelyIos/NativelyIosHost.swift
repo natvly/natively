@@ -633,3 +633,13 @@ public func natively_ios_trigger_event(_ nodeId: UInt64, _ eventType: UnsafePoin
     }
     return NativelyIosHost.shared.triggerEvent(nodeId: nodeId, eventType: String(cString: eventType))
 }
+
+/// Bootstrap capability shared with the Android host; no view mutation occurs.
+@_cdecl("natively_ios_is_main_thread")
+public func natively_ios_is_main_thread() -> Bool { Thread.isMainThread }
+
+@_cdecl("natively_ios_is_host_ready")
+public func natively_ios_is_host_ready() -> Int32 {
+    guard Thread.isMainThread else { return 0 }
+    return NativelyIosHost.shared.rootView == nil ? 0 : 1
+}

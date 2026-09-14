@@ -47,6 +47,7 @@ const Map<String, Set<String>> approvedExternalProductionDependencies = {
   'natively_ffi': {},
   'natively_plugins': {},
   'natively_cli': {},
+  'natively': {},
 };
 
 /// Canonical repository / CI Dart SDK.
@@ -93,6 +94,7 @@ const List<String> expectedPackages = [
   'natively_ffi',
   'natively_plugins',
   'natively_cli',
+  'natively',
 ];
 
 void main(List<String> args) {
@@ -388,6 +390,7 @@ void _checkPackageMetadata(
 /// Phase 2 activates `natively_geometry`, `natively_layout`, and `natively_widgets`.
 /// Phase 3 activates `natively_native_model` and `natively_engine`.
 /// Phase 4 activates `natively_ffi` and minimal `natively_runtime` coordination.
+/// Pre-Phase-6 activates `natively` (canonical composition root) and `natively_cli`.
 /// Untouched future packages remain strictly protected by Phase 0 boundary checks until their respective phases.
 const Set<String> activatedPackages = {
   'natively_foundation',
@@ -399,6 +402,8 @@ const Set<String> activatedPackages = {
   'natively_engine',
   'natively_ffi',
   'natively_runtime',
+  'natively',
+  'natively_cli',
 };
 
 /// Validates that during Phase 0, a package's lib/ directory contains ONLY
@@ -453,10 +458,11 @@ List<HygieneViolation> validatePackageLibFiles(
   if (activatedPackages.contains(pkgName)) {
     for (final path in relativeDartFilePaths) {
       final normalized = path.replaceAll(r'\', '/');
-      final isPhase4TestingBarrel =
-          pkgName == 'natively_widgets' && normalized == 'lib/testing.dart';
+      final isTestingBarrel =
+          (pkgName == 'natively_widgets' || pkgName == 'natively') &&
+          normalized == 'lib/testing.dart';
       if (normalized != canonicalBarrel &&
-          !isPhase4TestingBarrel &&
+          !isTestingBarrel &&
           !normalized.startsWith('lib/src/')) {
         violations.add(
           HygieneViolation(

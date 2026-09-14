@@ -1,0 +1,101 @@
+import 'dart:io';
+
+import 'package:natively_cli/natively_cli.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late Directory temp;
+  late RuntimeCache cache;
+  const manifest = RuntimeManifest.canonical;
+
+  setUp(() {
+    temp = Directory.systemTemp.createTempSync('natively cache tests ');
+    cache = RuntimeCache(cacheRoot: '${temp.path}/cache');
+  });
+  tearDown(() => temp.deleteSync(recursive: true));
+
+  test('cache environment precedence is explicit, cache, home, user home', () {
+    const env = {
+      'NATIVELY_CACHE_DIR': '/cache',
+      'NATIVELY_HOME': '/natively',
+      'HOME': '/user',
+    };
+    expect(RuntimeCache.resolveCacheRoot('/explicit', env), '/explicit');
+    expect(RuntimeCache.resolveCacheRoot(null, env), '/cache');
+    expect(
+      RuntimeCache.resolveCacheRoot(null, {
+        'NATIVELY_HOME': '/natively',
+        'HOME': '/user',
+      }),
+      '/natively/runtimes',
+    );
+    expect(
+      RuntimeCache.resolveCacheRoot(null, {'HOME': '/user'}),
+      '/user/.natively/runtimes',
+    );
+  });
+
+  test('metadata and a launcher do not establish runtime verification', () {
+    final sdk = cache.getFlutterZeroDir(manifest)..createSync(recursive: true);
+    Directory('${sdk.path}/bin').createSync();
+    File('${sdk.path}/bin/flutter').writeAsStringSync('#!/bin/sh\n');
+    cache
+        .getMetadataFile(manifest)
+        .writeAsStringSync(
+          '{"status":"ready","flutterZeroRevision":"${manifest.flutterZeroRevision}"}',
+        );
+    expect(cache.verifyRuntime(manifest), isFalse);
+    cache.getMetadataFile(manifest).writeAsStringSync('invalid json');
+    expect(cache.verifyRuntime(manifest), isFalse);
+  });
+
+  test(
+    'failed replacement preserves installed directory byte-for-byte',
+    () async {
+      final installed = cache.getRuntimeDir(manifest)
+        ..createSync(recursive: true);
+      final marker = File('${installed.path}/previous-runtime')
+        ..writeAsStringSync('keep this runtime');
+      final invalidSource = Directory('${temp.path}/incomplete-source')
+        ..createSync();
+      await expectLater(
+        cache.repairRuntime(manifest, localSourceOverride: invalidSource.path),
+        throwsStateError,
+      );
+      expect(marker.readAsStringSync(), 'keep this runtime');
+      expect(cache.listCachedRuntimes().map((d) => d.path), [installed.path]);
+    },
+  );
+
+  test(
+    'wrong actual checkout is rejected even with expected metadata',
+    () async {
+      final source = Directory('${temp.path}/wrong revision')..createSync();
+      Process.runSync('git', ['init', source.path]);
+      File(
+        '${source.path}/tracked',
+      ).writeAsStringSync('independent wrong revision');
+      Process.runSync('git', ['add', '.'], workingDirectory: source.path);
+      Process.runSync('git', [
+        '-c',
+        'user.name=Test',
+        '-c',
+        'user.email=test@example.invalid',
+        'commit',
+        '-m',
+        'fixture',
+      ], workingDirectory: source.path);
+      await expectLater(
+        cache.ensureRuntime(manifest, localSourceOverride: source.path),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('revision mismatch'),
+          ),
+        ),
+      );
+      expect(cache.isRuntimeInstalled(manifest), isFalse);
+    },
+  );
+}

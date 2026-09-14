@@ -16,17 +16,7 @@ class MainActivity : Activity() {
     companion object {
         const val TAG = "NativelyMainActivity"
         init {
-            try {
-                System.loadLibrary("natively_android")
-                Log.i(TAG, "Successfully loaded libnatively_android.so")
-            } catch (e: UnsatisfiedLinkError) {
-                try {
-                    System.loadLibrary("natively_spike")
-                    Log.i(TAG, "Successfully loaded libnatively_spike.so")
-                } catch (e2: UnsatisfiedLinkError) {
-                    Log.e(TAG, "Failed to load natively library", e2)
-                }
-            }
+            System.loadLibrary("natively_android")
         }
     }
 

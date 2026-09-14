@@ -75,12 +75,13 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status | Notes |
 |---|---|---|
-| Flutter Zero runtime adapter | experimental | RuntimeAdapter / RuntimeSession; concrete pinned adapter in example/counter runner |
-| application bootstrap | experimental | Explicit NativeControlRoot, prepared platform container, one initial commit, explicit content mount |
+| Flutter Zero runtime adapter | experimental | RuntimeAdapter / RuntimeSession; concrete pinned adapter in the natively composition root |
+| canonical application bootstrap | experimental | Canonical `runApp(Widget app)` in `package:natively/natively.dart`; platform detection, C ABI bindings, engine, and root mount are internal (ADR-0008) |
+| managed runtime toolchain | experimental | Pinned Flutter Zero and engine content identity; verified generations with atomic link activation, identity/completeness checks, and documented legacy migration limits (ADRs 0009/0011) |
+| Natively CLI | experimental | Structured CLI suite: `create`, `run`, `build`, `doctor`, `devices`, `clean`, `test`, `runtime`, `version`, `format`, `analyze`, `pub` (`docs/CLI.md`) |
 | hot reload / reassemble | experimental | Schedules rebuild using retained tree; runtime unit tests; interactive tool validation remains separate |
 | hot restart / reset | experimental | Cancels pending flush, unregisters callback before callable close, disposes tree, resets engine/host |
 | VM service/debug integration | planned | Reuse substrate |
-| build/run integration | planned | Reuse Flutter Zero/Flutter tooling where practical |
 
 
 ## Native logical model
@@ -138,3 +139,42 @@ Phase 5 extends the canonical Counter vertical slice to Android, mapping the exa
 Native object identity is preserved across compatible property updates (`assertSame(initialTextView, updatedTextView)`). JNI threading enforces execution on the Android UI thread (`Looper.getMainLooper()`). Startup readiness guards against mutation delivery before `rootView` attachment (`HOST_NOT_READY` = -19).
 
 Tests: `test/native_integration/android_counter_vertical_slice_test.dart`; Robolectric unit tests (`NativelyDensityTest`, `NativelyWireDecoderTest`, `NativelyAndroidHostTest` - 23 passing tests); CMake compilation of `libnatively_android.so` across `arm64-v8a`, `armeabi-v7a`, `x86_64` and APK packaging via `./gradlew assembleDebug`. Native text measurement (Phase 6) and public Flex/Row/Column (Phase 7) remain outside this phase. No feature is promoted to `supported`.
+
+## Pre-Phase-6 scope and admission record
+
+Pre-Phase-6 establishes the canonical developer-facing application entry point:
+
+```dart
+import 'package:natively/natively.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+```
+
+Application code uses the `natively` composition root (ADR-0008). Bootstrap is
+transactional, verifies platform-thread/readiness capabilities before native
+side effects, and requires the pinned hot-restart hook. Runtime provisioning
+uses verified generation directories and atomic active-link replacement
+(ADR-0011); legacy real-directory migration is rollback-safe, not crash-atomic.
+Verification checks actual Git revision/cleanliness, manifest and engine identity,
+Dart executable/version, cache stamps and required artifacts. It does not claim
+per-binary cryptographic verification.
+
+`natively create` uses the local pre-release source snapshot in ADR-0010. Every
+transitive Natively package and canonical native host is contained in the generated
+project. No hosted package release is claimed. Run/build use the managed runtime;
+development commands validate their separate stable Dart SDK. `test --native` is
+unsupported and exits nonzero. See `docs/CLI.md` for exact contracts.
+
+Local repair evidence includes canonical Dart 3.13.2 repository verification,
+cold runtime provisioning, outside-repository dependency resolution, Android
+debug/release APK builds, iOS simulator build, emulator instrumentation and
+`RunnerTests.testCounterUIKitRoundTripRetainsObjects`. The updated GitHub workflow
+has **NOT VERIFIED** remote execution, so the gate remains in review. Detailed
+commands and limitations are in `docs/reports/pre_phase_6_repair_evidence.md`.
+
+The Counter's 200 × 120 bootstrap viewport and test-only two-slot fixture remain
+experimental limitations. General viewport/environment updates, intrinsic text
+measurement, public Flex/Row/Column, signing/release distribution and public
+package publication are not established here. No feature is promoted to supported.

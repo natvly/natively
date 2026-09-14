@@ -56,7 +56,7 @@ void main() {
         reason:
             'libNativelyIos.dylib must be built via `swift build --package-path native/ios` before running integration tests',
       );
-      dylib = DynamicLibrary.open(file.path);
+      dylib = DynamicLibrary.open(file.absolute.path);
       bindings = NativelyFfiBindings(dylib);
     });
 

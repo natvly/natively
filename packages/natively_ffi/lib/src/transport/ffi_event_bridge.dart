@@ -34,7 +34,14 @@ class FfiEventBridge {
     _callable = NativeCallable<NativeEventCallback>.isolateLocal(
       _nativeCallback,
     );
-    bindings.registerEventDispatcher(_callable.nativeFunction);
+    try {
+      bindings.registerEventDispatcher(_callable.nativeFunction);
+    } catch (_) {
+      // Registration may have stored the pointer before reporting failure.
+      bindings.registerEventDispatcher(nullptr);
+      _callable.close();
+      rethrow;
+    }
   }
 
   /// Low-level FFI bindings to the native host.

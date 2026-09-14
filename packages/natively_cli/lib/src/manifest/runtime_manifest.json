@@ -1,0 +1,9 @@
+{
+  "manifestSchemaVersion": "1.0.0",
+  "nativelyVersion": "0.1.0",
+  "flutterZeroRemote": "https://github.com/knopp/flutter_zero.git",
+  "flutterZeroRevision": "851a7be53b09c99a7ca52a5f32e5b627592ba1de",
+  "flutterEngineRevision": "4d75e2f08def56953383c330651a2101544b8836",
+  "compatibleDartSdkVersion": "3.14.0-95.1.beta",
+  "flutterStorageBaseUrl": "https://engine.flutter0.dev"
+}

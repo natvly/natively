@@ -10,9 +10,9 @@ class SceneDelegate: FlutterSceneDelegate {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
     guard let windowScene = scene as? UIWindowScene else { return }
 
-    print("[iOS Host] SceneDelegate willConnectTo windowScene, setting up SpikeViewController")
+    print("[iOS Host] SceneDelegate willConnectTo windowScene, setting up NativelyViewController")
     let win = UIWindow(windowScene: windowScene)
-    let vc = SpikeViewController()
+    let vc = NativelyViewController()
     win.rootViewController = vc
     self.window = win
     win.makeKeyAndVisible()

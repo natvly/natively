@@ -1,0 +1,108 @@
+# Natively CLI reference
+
+This is an experimental, local source-distribution workflow. Use stable Dart
+`>=3.12.0 <4.0.0` to run `bin/natively`; repository verification uses exactly
+Dart 3.13.2. Public hosted Natively packages are not available. The licence and
+public-release decisions remain separate.
+
+## Create, resolve, run and build
+
+```sh
+natively create "My Counter"
+cd "My Counter"
+natively pub get
+natively run -d <device-id>
+natively build apk --debug
+natively build ios --debug --simulator
+```
+
+`create <directory> [--output <parent>]` copies the matching CLI source checkout's
+canonical Counter platform projects and a self-contained `natively_sdk/` source
+snapshot (ADR-0010). It includes all transitive Natively packages, Gradle wrapper,
+JNI/CMake integration, Xcode project/workspace and canonical native host sources.
+Dependencies are project-local relative paths. The completed project does not
+need the original checkout. The pre-release CLI itself still runs from its source
+distribution. `--natively-path` is not supported.
+
+The Counter deliberately uses the existing test-only two-slot Phase 4 fixture;
+it is not a public Row/Column implementation. Native leaf sizing and bootstrap
+viewport remain limited to the existing experimental 200 × 120 slice. General
+viewport/environment updates and intrinsic text measurement are not supported.
+
+`run` and `build` resolve and verify the managed runtime before invoking it.
+They pin the engine artifact content hash and storage origin as well as the
+Flutter Zero revision. The underlying tooling generates local SDK configurations;
+the CLI does not overwrite `local.properties` or `Generated.xcconfig` with
+incomplete values. `build` accepts only `apk` and `ios`; remaining arguments are
+platform build options. An iOS simulator build produces an app, not an archive.
+Release signing and App Store distribution are not established by debug acceptance.
+
+## Runtime cache
+
+Precedence, highest first:
+
+1. Explicit `RuntimeCache(cacheRoot: ...)` in tooling/tests.
+2. `NATIVELY_CACHE_DIR`: the runtimes directory itself.
+3. `NATIVELY_HOME/runtimes`.
+4. `$HOME/.natively/runtimes`.
+
+No user-supplied `FLUTTER_ROOT` or global Flutter installation is required.
+`NATIVELY_LOCAL_FLUTTER_ZERO` is an optional local source used for testing; it
+receives the same revision and completeness checks and never bypasses validation.
+
+| Command | Actual behavior |
+|---|---|
+| `runtime info` | Shows pinned identities, cache location and installed/verified status. |
+| `runtime verify` | Checks manifest metadata, actual Git HEAD and tracked-file cleanliness, engine content identity/stamps, embedded Dart version, executable tooling and required artifact files. Returns nonzero if missing or invalid. |
+| `runtime repair` | Stages and provisions a complete replacement with `precache`, writes metadata, verifies it, then activates it. |
+| `runtime list` | Lists public runtime entries; private staging/generation directories are excluded. |
+| `runtime prune` | Deletes inactive runtime entries and unreferenced generations; protects the active runtime/generation. |
+| `runtime prune --force` | Explicit, noninteractive authorization to remove every runtime entry, including the active one. Do not run while builds use superseded generations. |
+
+Verification is identity and completeness validation, **not cryptographic
+checksum/signature verification of every installed binary**. Git metadata is
+required. A metadata-only installation is invalid. Runtime precache provides
+Dart and engine artifacts; Android SDK, JDK, Xcode, Gradle dependencies and
+application pub dependencies have their own installation/build requirements.
+
+New installations use verified generation directories and a relative active
+symlink. Repair atomically renames a new link over the active link (ADR-0011).
+Old generations remain until prune. Commands receive resolved generation paths.
+Legacy real-directory migration preserves a backup and rolls back ordinary
+activation failures; that one-time migration is not a crash-atomic exchange.
+Provisioning is serialized within the process and with a filesystem lock.
+
+## Development SDK commands
+
+`format [paths/options]`, `analyze [paths/options]`, `pub <arguments>` and
+`test [paths/options]` use `NATIVELY_DART`, if supplied, otherwise the Dart
+executable running the CLI. They validate the stable supported SDK range before
+execution. They do not blindly execute `dart` from PATH and do not substitute
+Flutter Zero's beta SDK. For canonical formatting/verification use Dart 3.13.2.
+
+`test` runs Dart tests only. `test --native` exits 64 with a clear unsupported
+message. Real native acceptance uses `connectedDebugAndroidTest` and simulator
+XCTest; Gradle unit/Robolectric tests are a separate layer. See
+`tool/accept_generated.sh` and `.github/workflows/platform-ci.yaml`.
+
+## Diagnostics and maintenance
+
+`doctor` reports ready, warning and blocking checks for the manifest,
+development Dart, managed runtime, Xcode/simulator availability on macOS,
+Android SDK/platform 36, NDK 28.2.13676358, CMake 3.22.1, adb, Java 17+ and
+project Gradle wrapper files. It does not execute a Gradle build. Missing
+mandatory Android components are blocking. An absent managed runtime is a
+warning because run/build provisions it. No Podfile/CocoaPods dependency exists
+in the generated baseline. Signing, SDK licences, device trust and every possible
+platform configuration are not certified by doctor; successful builds and native
+tests remain required.
+
+`devices [--machine]` returns normalized iOS/Android device information. Managed
+runtime discovery requires successful verification; platform tool discovery is
+available as a fallback. Malformed discovery output is reported as an error.
+
+`clean` removes project build and dependency-resolution artifacts, never the
+runtime cache. Failed removals return nonzero. `--all` is unsupported.
+
+`version` (also `--version`/`-v`) reports CLI/framework/runtime identities.
+`--help`/`-h` displays command or runtime subcommand usage.

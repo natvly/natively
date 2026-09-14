@@ -2,6 +2,7 @@
 #define NATIVELY_IOS_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -115,6 +116,10 @@ uint64_t natively_ios_view_count(void);
  * @return 0 on success, -1 if the node or event registration is not present.
  */
 int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
+
+/** Required bootstrap capabilities; neither call mutates the view tree. */
+bool natively_ios_is_main_thread(void);
+int32_t natively_ios_is_host_ready(void);
 
 #ifdef __cplusplus
 }

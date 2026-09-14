@@ -20,6 +20,7 @@ analyzer:
   exclude:
     - spikes/flutter_zero/spike_app/**
     - example/counter/**
+    - packages/natively/lib/src/hot_restart_real.dart
     
   language:
     # Disallow implicit downcasts and implicit dynamic behaviour.

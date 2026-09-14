@@ -21,3 +21,4 @@ export 'src/commands/test.dart';
 export 'src/commands/version.dart';
 export 'src/default_runner.dart';
 export 'src/manifest/runtime_manifest.dart';
+export 'src/runtime/runtime_progress.dart';

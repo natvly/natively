@@ -3,6 +3,8 @@ import 'dart:io';
 import '../cache/runtime_cache.dart';
 import '../command_runner.dart';
 import '../manifest/runtime_manifest.dart';
+import '../runtime/runtime_progress.dart';
+import '../terminal/runtime_progress_renderer.dart';
 
 /// Builds platform application artifacts using the managed toolchain.
 class BuildCommand extends NativelyCommand {
@@ -36,11 +38,18 @@ class BuildCommand extends NativelyCommand {
     }
 
     final target = args.first;
-    return execute(
-      target: target,
-      extraArgs: args.sublist(1),
-      onProgress: onOut,
-    );
+    final out = onOut ?? print;
+    final renderer = RuntimeProgressRenderer(onLine: out);
+    try {
+      return await execute(
+        target: target,
+        extraArgs: args.sublist(1),
+        onProgress: out,
+        onRuntimeProgress: renderer.render,
+      );
+    } finally {
+      renderer.finish();
+    }
   }
 
   Future<int> execute({
@@ -48,6 +57,7 @@ class BuildCommand extends NativelyCommand {
     String? workingDirectory,
     List<String> extraArgs = const [],
     void Function(String message)? onProgress,
+    RuntimeProgressCallback? onRuntimeProgress,
   }) async {
     if (!['apk', 'ios'].contains(target)) {
       throw ArgumentError('Unsupported build target: $target');
@@ -64,7 +74,8 @@ class BuildCommand extends NativelyCommand {
     onProgress?.call('Resolving Natively runtime...');
     final runtimePath = await cache.ensureRuntime(
       manifest,
-      onProgress: onProgress,
+      onProgress: onRuntimeProgress == null ? onProgress : null,
+      onProgressEvent: onRuntimeProgress,
     );
 
     final flutterBin = '$runtimePath/bin/flutter';

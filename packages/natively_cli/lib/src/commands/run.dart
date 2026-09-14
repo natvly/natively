@@ -3,6 +3,8 @@ import 'dart:io';
 import '../cache/runtime_cache.dart';
 import '../command_runner.dart';
 import '../manifest/runtime_manifest.dart';
+import '../runtime/runtime_progress.dart';
+import '../terminal/runtime_progress_renderer.dart';
 
 /// Prepares and launches a Natively application using the managed toolchain.
 class RunCommand extends NativelyCommand {
@@ -39,7 +41,18 @@ class RunCommand extends NativelyCommand {
         extraArgs.add(args[i]);
       }
     }
-    return execute(device: device, extraArgs: extraArgs, onProgress: onOut);
+    final out = onOut ?? print;
+    final renderer = RuntimeProgressRenderer(onLine: out);
+    try {
+      return await execute(
+        device: device,
+        extraArgs: extraArgs,
+        onProgress: out,
+        onRuntimeProgress: renderer.render,
+      );
+    } finally {
+      renderer.finish();
+    }
   }
 
   Future<int> execute({
@@ -48,6 +61,7 @@ class RunCommand extends NativelyCommand {
     String? targetPlatform,
     List<String> extraArgs = const [],
     void Function(String message)? onProgress,
+    RuntimeProgressCallback? onRuntimeProgress,
   }) async {
     final projectDir = Directory(workingDirectory ?? Directory.current.path);
     final pubspecFile = File('${projectDir.path}/pubspec.yaml');
@@ -61,7 +75,8 @@ class RunCommand extends NativelyCommand {
     onProgress?.call('Resolving Natively runtime...');
     final runtimePath = await cache.ensureRuntime(
       manifest,
-      onProgress: onProgress,
+      onProgress: onRuntimeProgress == null ? onProgress : null,
+      onProgressEvent: onRuntimeProgress,
     );
 
     // Prepare platform files.

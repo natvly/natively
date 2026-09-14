@@ -3,7 +3,10 @@ import 'dart:io';
 import 'package:natively_cli/natively_cli.dart';
 
 /// A synthetic toolchain for filesystem transaction tests, never platform evidence.
-RuntimeManifest createRuntimeFixture(Directory source) {
+RuntimeManifest createRuntimeFixture(
+  Directory source, {
+  String flutterScript = '#!/bin/sh\nexit 0\n',
+}) {
   source.createSync(recursive: true);
   void file(String path, String content) {
     final target = File('${source.path}/$path');
@@ -11,7 +14,7 @@ RuntimeManifest createRuntimeFixture(Directory source) {
     target.writeAsStringSync(content);
   }
 
-  file('bin/flutter', '#!/bin/sh\nexit 0\n');
+  file('bin/flutter', flutterScript);
   file(
     'bin/cache/dart-sdk/bin/dart',
     '#!/bin/sh\necho "Dart SDK version: 3.14.0-95.1.beta (beta)"\n',

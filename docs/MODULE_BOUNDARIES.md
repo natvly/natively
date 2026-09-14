@@ -126,6 +126,37 @@ Native hosts MUST NOT depend on:
 - Element lifecycle internals
 - Flutter-like layout semantics
 
+## Third-party package boundaries
+
+Third-party packages must depend only on explicitly public extension APIs.
+
+The default dependency direction for third-party Dart packages is:
+
+```text
+third-party package
+        |
+        v
+package:natively
+```
+
+Internal repository packages are not automatically public extension points merely because they have Dart package boundaries.
+
+Unless an accepted ADR explicitly promotes a public contract, third-party packages MUST NOT depend directly on:
+
+- `natively_engine`
+- `natively_runtime`
+- `natively_ffi`
+- `natively_native_model`
+- private native-host headers or implementation files
+- Flutter Zero libraries or implementation details
+- phase-specific acceptance or diagnostic symbols
+
+`natively_plugins` owns future plugin registration contracts, but it is not yet an admitted public dependency for third-party packages.
+
+A proposal that requires external access to an internal package must first define the public abstraction, compatibility rules, and ownership in an ADR.
+
+See `docs/PACKAGE_ECOSYSTEM.md`.
+
 ## Public vs internal API
 
 Each package should expose a minimal public barrel.
@@ -183,6 +214,7 @@ A helper belongs with the responsibility it serves.
 | Runtime substrate isolation & RuntimeAdapter | runtime |
 | Hot reload / restart lifecycle hooks | runtime |
 | Plugin registration contract | plugins |
+| Third-party Dart package dependency surface | `package:natively` |
 | CLI commands | cli |
 | Application entrypoint (`runApp`) & composition root | natively |
 

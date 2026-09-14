@@ -13,7 +13,8 @@ class CreateCommand extends NativelyCommand {
   @override
   String get description => 'Create a self-contained Natively Counter project.';
   @override
-  String get usage => 'natively create <directory> [--output <parent>]';
+  String get usage =>
+      'natively create <directory> [--output <parent>] [--org <reverse-dns>]';
 
   @override
   Future<int> run(
@@ -21,22 +22,27 @@ class CreateCommand extends NativelyCommand {
     void Function(String)? onOut,
     void Function(String)? onErr,
   }) async {
-    if (args.isEmpty ||
-        (args.length != 1 && !(args.length == 3 && args[1] == '--output'))) {
+    final parsed = _parseArguments(args);
+    if (parsed == null) {
       (onErr ?? print)('Usage: $usage');
       return 1;
     }
     await execute(
-      appName: args.first,
-      outputDir: args.length == 3 ? args[2] : null,
+      appName: parsed.appName,
+      outputDir: parsed.outputDir,
+      organization: parsed.organization,
     );
     (onOut ?? print)(
-      'Created ${args.first}. Run natively pub get, then natively run.',
+      'Created ${parsed.appName}. Run natively pub get, then natively run.',
     );
     return 0;
   }
 
-  Future<void> execute({required String appName, String? outputDir}) async {
+  Future<void> execute({
+    required String appName,
+    String? outputDir,
+    String organization = 'com.example',
+  }) async {
     final target = Directory(
       outputDir == null ? appName : '$outputDir/$appName',
     ).absolute;
@@ -48,7 +54,8 @@ class CreateCommand extends NativelyCommand {
     // grammars. Keep the snake_case Dart package name, but derive an
     // underscore-free reverse-DNS identifier for Android and iOS.
     final identifierSegment = name.replaceAll('_', '');
-    final applicationId = 'com.natively.$identifierSegment';
+    final normalizedOrganization = _validateOrganization(organization);
+    final applicationId = '$normalizedOrganization.$identifierSegment';
     final displayName = _displayName(basename);
     if (target.existsSync() && target.listSync().isNotEmpty) {
       throw StateError('Target directory is not empty: ${target.path}');
@@ -212,6 +219,51 @@ ${packages.map((p) => '  $p:\n    path: natively_sdk/packages/$p').join('\n')}
     }
   }
 
+  _CreateArguments? _parseArguments(List<String> args) {
+    if (args.isEmpty || args.first.startsWith('--')) return null;
+
+    String? outputDir;
+    var organization = 'com.example';
+    var organizationSeen = false;
+    var index = 1;
+    while (index < args.length) {
+      final option = args[index];
+      if (option != '--output' && option != '--org') return null;
+      if (index + 1 >= args.length || args[index + 1].startsWith('--')) {
+        return null;
+      }
+      final value = args[index + 1];
+      if (option == '--output') {
+        if (outputDir != null) return null;
+        outputDir = value;
+      } else {
+        if (organizationSeen) return null;
+        organizationSeen = true;
+        organization = value;
+      }
+      index += 2;
+    }
+
+    return _CreateArguments(
+      appName: args.first,
+      outputDir: outputDir,
+      organization: organization,
+    );
+  }
+
+  String _validateOrganization(String value) {
+    final organization = value.trim().toLowerCase();
+    final reverseDns = RegExp(r'^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+$');
+    if (!reverseDns.hasMatch(organization)) {
+      throw ArgumentError.value(
+        value,
+        'organization',
+        'Expected reverse-DNS notation such as com.example or com.acme',
+      );
+    }
+    return organization;
+  }
+
   String _displayName(String basename) {
     final words = basename
         .trim()
@@ -236,4 +288,16 @@ ${packages.map((p) => '  $p:\n    path: natively_sdk/packages/$p').join('\n')}
     target.parent.createSync(recursive: true);
     source.copySync(target.path);
   }
+}
+
+class _CreateArguments {
+  const _CreateArguments({
+    required this.appName,
+    required this.outputDir,
+    required this.organization,
+  });
+
+  final String appName;
+  final String? outputDir;
+  final String organization;
 }

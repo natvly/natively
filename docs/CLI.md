@@ -9,6 +9,8 @@ public-release decisions remain separate.
 
 ```sh
 natively create "My Counter"
+# Or choose your own reverse-DNS organization:
+# natively create "My Counter" --org com.acme
 cd "My Counter"
 natively pub get
 natively run -d <device-id>
@@ -16,13 +18,26 @@ natively build apk --debug
 natively build ios --debug --simulator
 ```
 
-`create <directory> [--output <parent>]` copies the matching CLI source checkout's
-canonical Counter platform projects and a self-contained `natively_sdk/` source
+`create <directory> [--output <parent>] [--org <reverse-dns>]` copies the matching
+CLI source checkout's canonical Counter platform projects and a self-contained `natively_sdk/` source
 snapshot (ADR-0010). It includes all transitive Natively packages, Gradle wrapper,
 JNI/CMake integration, Xcode project/workspace and canonical native host sources.
 Dependencies are project-local relative paths. The completed project does not
 need the original checkout. The pre-release CLI itself still runs from its source
 distribution. `--natively-path` is not supported.
+
+Application identifiers default to `com.example.<appname>` for both Android and
+iOS. The app-name segment is derived from the Dart package name with underscores
+removed. Use `--org` to set the reverse-DNS organization prefix, for example:
+
+```sh
+natively create "My Cool App" --org com.acme
+```
+
+This creates the Dart package `my_cool_app` with Android/iOS application identifier
+`com.acme.mycoolapp`. Organization values are normalized to lowercase and must use
+reverse-DNS segments containing letters and digits, such as `com.example`,
+`com.acme`, or `ng.com.adeal`.
 
 The Counter deliberately uses the existing test-only two-slot Phase 4 fixture;
 it is not a public Row/Column implementation. Native leaf sizing and bootstrap

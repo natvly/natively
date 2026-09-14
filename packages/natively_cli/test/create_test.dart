@@ -77,12 +77,12 @@ void main() {
         final androidBuild = File(
           '${projectDir.path}/android/app/build.gradle.kts',
         ).readAsStringSync();
-        expect(androidBuild, contains('namespace = "com.natively.mycoolapp"'));
+        expect(androidBuild, contains('namespace = "com.example.mycoolapp"'));
         expect(
           androidBuild,
-          contains('applicationId = "com.natively.mycoolapp"'),
+          contains('applicationId = "com.example.mycoolapp"'),
         );
-        expect(androidBuild, isNot(contains('com.natively.my_cool_app')));
+        expect(androidBuild, isNot(contains('com.example.my_cool_app')));
 
         // Check ios structure
         expect(
@@ -108,15 +108,15 @@ void main() {
         ).readAsStringSync();
         expect(
           xcodeProject,
-          contains('PRODUCT_BUNDLE_IDENTIFIER = com.natively.mycoolapp;'),
+          contains('PRODUCT_BUNDLE_IDENTIFIER = com.example.mycoolapp;'),
         );
         expect(
           xcodeProject,
           contains(
-            'PRODUCT_BUNDLE_IDENTIFIER = com.natively.mycoolapp.RunnerTests;',
+            'PRODUCT_BUNDLE_IDENTIFIER = com.example.mycoolapp.RunnerTests;',
           ),
         );
-        expect(xcodeProject, isNot(contains('com.natively.my_cool_app')));
+        expect(xcodeProject, isNot(contains('com.example.my_cool_app')));
 
         expect(
           File('${projectDir.path}/ios/Flutter/Debug.xcconfig').existsSync(),
@@ -129,6 +129,84 @@ void main() {
         expect(gitignore.readAsStringSync(), contains('local.properties'));
       },
     );
+
+    test(
+      'supports --org for Android and iOS application identifiers',
+      () async {
+        final output = Directory('${tempDir.path}/custom org');
+        output.createSync(recursive: true);
+        final stdout = <String>[];
+        final stderr = <String>[];
+
+        const command = CreateCommand();
+        final exitCode = await command.run(
+          ['Acme App', '--org', 'com.acme', '--output', output.path],
+          onOut: stdout.add,
+          onErr: stderr.add,
+        );
+
+        expect(exitCode, 0);
+        expect(stderr, isEmpty);
+        final projectDir = Directory('${output.path}/Acme App');
+        final androidBuild = File(
+          '${projectDir.path}/android/app/build.gradle.kts',
+        ).readAsStringSync();
+        expect(androidBuild, contains('namespace = "com.acme.acmeapp"'));
+        expect(androidBuild, contains('applicationId = "com.acme.acmeapp"'));
+
+        final xcodeProject = File(
+          '${projectDir.path}/ios/Runner.xcodeproj/project.pbxproj',
+        ).readAsStringSync();
+        expect(
+          xcodeProject,
+          contains('PRODUCT_BUNDLE_IDENTIFIER = com.acme.acmeapp;'),
+        );
+        expect(
+          xcodeProject,
+          contains('PRODUCT_BUNDLE_IDENTIFIER = com.acme.acmeapp.RunnerTests;'),
+        );
+      },
+    );
+
+    test('normalizes --org to lowercase', () async {
+      const command = CreateCommand();
+      await command.execute(
+        appName: 'Demo App',
+        outputDir: tempDir.path,
+        organization: 'COM.Acme',
+      );
+
+      final projectDir = Directory('${tempDir.path}/Demo App');
+      final androidBuild = File(
+        '${projectDir.path}/android/app/build.gradle.kts',
+      ).readAsStringSync();
+      expect(androidBuild, contains('applicationId = "com.acme.demoapp"'));
+    });
+
+    test('rejects invalid --org values', () async {
+      const command = CreateCommand();
+      await expectLater(
+        () => command.execute(
+          appName: 'bad_org',
+          outputDir: tempDir.path,
+          organization: 'com.bad-org',
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('rejects duplicate --org options', () async {
+      const command = CreateCommand();
+      final stderr = <String>[];
+      final exitCode = await command.run(
+        ['demo', '--org', 'com.example', '--org', 'com.acme'],
+        onOut: (_) {},
+        onErr: stderr.add,
+      );
+
+      expect(exitCode, 1);
+      expect(stderr.single, contains('Usage: natively create'));
+    });
 
     test('rejects creating in existing non-empty directory', () async {
       final existingDir = Directory('${tempDir.path}/existing_app')

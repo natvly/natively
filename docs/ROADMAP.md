@@ -572,6 +572,8 @@ Those remain subsequent roadmap phases.
 The purpose of this gate is specifically to complete the public bootstrap and distribution story before Phase 6 adds more framework functionality.
 ## Phase 6: Native text measurement & foundational text styling
 
+**Status: COMPLETE**
+
 Phase 6 replaces fake/explicit production text sizing with native text measurement
 while preserving Dart-owned structural layout.
 
@@ -778,23 +780,20 @@ the production native host is intentionally not present.
 
 ### Exit criteria
 
-- no production character-width heuristics
-- layout observes deterministic/synchronous measurement semantics
-- cache hits avoid native measurement
-- cache misses can be resolved without exposing async intrinsic layout semantics
-- native measurement transport is cached and batch-oriented where applicable
-- measurement and rendered style use the same effective native style resolution
-- foundational `TextStyle` exists with every admitted property explicitly
-  classified as measurement-affecting or render-only
-- `color` is supported as a render-only text property
-- changing only text color does not invalidate measurement
-- changing text or a measurement-affecting style property invalidates the
-  appropriate cached measurement
-- render-only style updates preserve compatible native control identity
-- iOS and Android measurement paths are independently tested
-- cache design can incorporate future Phase 9 environment identity/invalidation
-  without redesigning the measurement architecture
-- measurement remains a leaf capability, not ownership of structural layout
+- [x] no production character-width heuristics (prohibited in production; fake measurement retained only in test harness)
+- [x] layout observes deterministic/synchronous measurement semantics (no `Future<Size>` or post-mount geometry pop-in)
+- [x] cache hits avoid native measurement (verified in `text_measurement_regression_test.dart` and benchmarks: 0 FFI calls)
+- [x] cache misses can be resolved without exposing async intrinsic layout semantics (coalesced into synchronous batch dispatch)
+- [x] native measurement transport is cached and batch-oriented where applicable (`CachedIntrinsicMeasurementService` + wire protocol v1 `NATM`/`NATR`)
+- [x] measurement and rendered style use the same effective native style resolution (`NativelyTextStyleResolver.swift` and `NativelyTextStyleResolver.kt`)
+- [x] foundational `TextStyle` exists with every admitted property explicitly classified as measurement-affecting or render-only (`fontSize`, `fontWeight`, `fontStyle`, `fontFamily` vs `color`)
+- [x] `color` is supported as a render-only text property (emits `textColor` native property mutation without touching layout)
+- [x] changing only text color does not invalidate measurement (Scenario A regression test passing)
+- [x] changing text or a measurement-affecting style property invalidates the appropriate cached measurement (Scenarios B & C regression tests passing)
+- [x] render-only style updates preserve compatible native control identity (stable `NativeNodeId` and live `UILabel`/`TextView` instances)
+- [x] iOS and Android measurement paths are independently tested (21 Swift tests in `native/ios` and 25 unit tests in `native/android`)
+- [x] cache design can incorporate future Phase 9 environment identity/invalidation without redesigning the measurement architecture (`EnvironmentIdentity` extension point)
+- [x] measurement remains a leaf capability, not ownership of structural layout (constraints go down, sizes go up, parents set positions)
 
 ## Phase 7: Flex
 

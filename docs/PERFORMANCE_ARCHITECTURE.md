@@ -406,7 +406,7 @@ layout.
 
 Production character-count or average-character-width heuristics are prohibited.
 
-This remains deferred to the native text measurement phase.
+Phase 6 implements this leaf capability via `CachedIntrinsicMeasurementService`, a bounded LRU cache, shared native style resolution, and batch-oriented binary FFI transport.
 
 ---
 
@@ -515,7 +515,7 @@ A risk is never removed merely because its owning feature has not started.
 | **PERF-003** | Excessive Dart/native boundary crossings | Canonical batch-oriented transport contract; contiguous binary buffer commit | Phase 4 | `MITIGATED` | Verified in test/benchmark: N mutations produce exactly 1 FFI commit call |
 | **PERF-004** | JSON/string-heavy production transport | Non-JSON binary Little-Endian wire protocol v1; packed binary primitive fields | Phase 4 | `MITIGATED` | Cross-language ABI golden vectors and encoder/decoder benchmarks |
 | **PERF-005** | Excessive native view hierarchy depth | Layout-only nodes remain virtual; identity layers remain separate | Phase 4 | `MITIGATED` | Real iOS host vertical-slice test proving layout-only wrappers create zero platform views |
-| **PERF-006** | Native text measurement overhead or invalidation causing avoidable host calls/relayout | Synchronous layout semantics, cache-first lookup, batched misses, measurement/render style identity, and render-only invalidation rules documented | Phase 6 | `DEFERRED` | Cache hit/miss tests and benchmarks; batched miss benchmark; prove render-only color change causes no measurement call/relayout; representative iOS/Android native measurement profiling |
+| **PERF-006** | Native text measurement overhead or invalidation causing avoidable host calls/relayout | Synchronous layout semantics, cache-first lookup, batched misses over binary wire protocol v1, measurement/render style separation, and render-only invalidation | Phase 6 | `MITIGATED` | Cache hit/miss tests and benchmarks (1 hit p50=1.0μs, 1000 hits p50=96.0μs); batched miss benchmark (10 misses in 1 FFI crossing p50=8.0μs); regression tests proving render-only color change causes 0 measurement calls and 0 structural relayouts; real native iOS (21 Swift tests) and Android (25 unit tests) test suites passing. Representative physical-device profiling remains before VALIDATED. |
 | **PERF-007** | Eager large-list materialisation | Virtualisation contract documented | Scrolling/list phase | `DEFERRED` | Large-list live-object/scroll benchmarks |
 | **PERF-008** | Temporary allocation / GC pressure | Persistent AVL snapshot map and `NativeNode` collection sharing avoid complete map/node cloning for local updates | Pre-Phase-4 + later profiling | `MITIGATED` | AOT allocation profiling and end-to-end local-update benchmark |
 | **PERF-009** | Expensive atomic native commit implementation | Two-phase native commit: Phase A decode & pre-validate, Phase B apply without full tree cloning | Phase 4 | `MITIGATED` | Native host atomic rollback test proving zero partial mutations on rejected batch |
@@ -554,3 +554,52 @@ The local workload exercises `DelegateNativeTreeMaterializer.materialiseIncremen
 The native host still constructs shadow registry/hierarchy state for atomic validation; native validation therefore retains tree-size cost. The Dart local-update path is incremental, but this does not establish end-to-end O(k) UIKit performance. Representative UIKit performance and allocation profiling remain open.
 
 The real Flutter Zero Counter simulator acceptance in `example/counter` proves UIKit action ingress, deferred Dart setState, one-node materialisation, one second render commit and retained UILabel/UIButton object identity. It is a correctness test, not a representative device performance benchmark. The feasibility spike under `spikes/flutter_zero/spike_app` remains dedicated to Phase -1 feasibility and does not host Phase 4 acceptance. See `phase_4_implementation_report.md` for the exact trace and validation layers.
+
+---
+
+## Phase 6 measurements — 2026-09-14
+
+Phase 6 introduces native text measurement and foundational text styling.
+
+Actual environment: Apple M1 Max, MacBookPro18,2, 32 GiB; macOS 26.6.2 (25G83). The suite was executed with standalone Dart **3.12.2** via `dart run benchmark/run_all.dart`.
+
+The benchmark harness adheres to the methodology specified in Section 16:
+1. **Warmup iterations** (50 warmups) before measuring so JIT compilation, caching, and allocations stabilize.
+2. **Repeated iterations** (200 measured samples).
+3. **Distribution reporting** with median / p50 and p95.
+4. **Boundary tracking** measuring exact host boundary crossings, cache hits, and cache misses.
+
+### 1. Measurement Cache & Boundary Crossings
+
+| Workload | p50 (microseconds) | p95 (microseconds) | Host Crossings | Cache Hits | Cache Misses |
+|---|---:|---:|---:|---:|---:|
+| 1 Text cache miss | 3.0 | 3.0 | 1 per sample | 0 | 1 |
+| 1 Text cache hit | 1.0 | 1.0 | 0 | 1 per sample | 0 |
+| 100 identical cache hits | 32.0 | 84.0 | 0 | 100 per sample | 0 |
+| 1,000 identical cache hits | 96.0 | 106.0 | 0 | 1,000 per sample | 0 |
+| Batched 10 uncached requests | 8.0 | 10.0 | 1 per sample | 0 | 10 |
+
+**Observations**:
+- Cache hits require **0 host crossings** and execute purely in Dart memory at < 100 ns per lookup in 1,000-hit loops.
+- 10 uncached text requests coalesce into **exactly 1 host boundary crossing**, avoiding 1-call-per-leaf FFI round trips.
+
+### 2. Binary Wire Protocol Serialization Cost (FFI Layer)
+
+| Operation | Buffer Size | p50 (microseconds) | p95 (microseconds) |
+|---|---:|---:|---:|
+| Encode 20 measurement requests | 1,206 bytes | 12.0 | 14.0 |
+| Decode 20 measurement results | 576 bytes | 6.0 | 6.0 |
+
+**Observations**:
+- The binary wire protocol v1 (magic `NATM` / `NATR`) achieves sub-microsecond packing per text node without any production JSON or reflection.
+
+### 3. Invalidation & Reconciliation Invariants
+
+| Operation | p50 (microseconds) | p95 (microseconds) | Host Crossings | Hits | Misses |
+|---|---:|---:|---:|---:|---:|
+| Render-only color toggle | 7.0 | 8.0 | 0 | 0 | 0 |
+| Measurement-affecting font size change | 13.0 | 37.0 | 1 (miss) / 0 (hit) | 1 | 0 (cached) |
+
+**Observations**:
+- Changing `color` produces **zero measurements and zero host crossings**, executing purely as a native property update without touching layout.
+- Changing `fontSize` invalidates the metric identity, updating layout geometry while preserving the compatible `NativeNodeId` and live platform control identity.

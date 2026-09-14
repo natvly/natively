@@ -121,6 +121,26 @@ int32_t natively_ios_trigger_event(uint64_t node_id, const char* event_type);
 bool natively_ios_is_main_thread(void);
 int32_t natively_ios_is_host_ready(void);
 
+/**
+ * Measures a batch of text measurement requests.
+ *
+ * @param request_bytes Contiguous binary buffer starting with 16-byte NATM header.
+ * @param request_len Length of request buffer in bytes.
+ * @param response_bytes Output buffer allocated by caller to receive the NATR binary response.
+ * @param response_capacity Total allocated capacity of response_bytes.
+ * @param out_response_len Pointer to uint64_t where actual written response bytes length will be stored.
+ *
+ * @return 0 (NATIVELY_OK) on success, or a negative int32_t host error code on failure.
+ * Threading: Must be invoked on the iOS main UI thread.
+ */
+int32_t natively_ios_measure_text(
+    const uint8_t* request_bytes,
+    uint64_t request_len,
+    uint8_t* response_bytes,
+    uint64_t response_capacity,
+    uint64_t* out_response_len
+);
+
 #ifdef __cplusplus
 }
 #endif

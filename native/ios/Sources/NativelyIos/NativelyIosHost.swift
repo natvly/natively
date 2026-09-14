@@ -46,6 +46,8 @@ public class UIView: NSObject {
 
 public class UILabel: UIView {
     public var text: String?
+    public var textColor: UIColor?
+    public var font: Any?
 }
 
 public class UIControl: UIView {}
@@ -136,6 +138,14 @@ public final class NativelyIosHost {
     private var recognizers: [EventKey: NativelyTapGestureRecognizer] = [:]
     private var registeredEvents = Set<EventKey>()
     private var mountedContentRoot: UInt64?
+
+    private struct LabelStyle {
+        var family: String?
+        var size: Double = 14.0
+        var weight: UInt16 = 400
+        var style: UInt8 = 0
+    }
+    private var labelStyles: [UInt64: LabelStyle] = [:]
 
     public init() {}
 
@@ -350,6 +360,7 @@ public final class NativelyIosHost {
                 registry[id]?.removeFromSuperview()
                 registry.removeValue(forKey: id)
                 childrenMap.removeValue(forKey: id)
+                labelStyles.removeValue(forKey: id)
                 if mountedContentRoot == id {
                     mountedContentRoot = nil
                 }
@@ -384,7 +395,7 @@ public final class NativelyIosHost {
                 registry[id]!.frame = CGRect(x: x, y: y, width: w, height: h)
 
             case .setProperty(let id, let name, let value):
-                applyProperty(registry[id]!, name: name, value: value)
+                applyProperty(registry[id]!, nodeId: id, name: name, value: value)
 
             case .registerEvent(let id, let eventType):
                 registerEvent(id, eventType)
@@ -424,13 +435,43 @@ public final class NativelyIosHost {
                 if case .nullValue = value { return true }
             }
 
+        case "textColor":
+            if viewType == nil || viewType == "UILabel" {
+                if case .colorValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "fontSize":
+            if viewType == nil || viewType == "UILabel" {
+                if case .doubleValue(let d) = value { return d > 0 }
+                if case .nullValue = value { return true }
+            }
+
+        case "fontWeight":
+            if viewType == nil || viewType == "UILabel" {
+                if case .intValue(let w) = value { return w >= 100 && w <= 900 }
+                if case .nullValue = value { return true }
+            }
+
+        case "fontStyle":
+            if viewType == nil || viewType == "UILabel" {
+                if case .intValue(let s) = value { return s == 0 || s == 1 }
+                if case .nullValue = value { return true }
+            }
+
+        case "fontFamily":
+            if viewType == nil || viewType == "UILabel" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
         default:
             break
         }
         return false
     }
 
-    private func applyProperty(_ view: UIView, name: String, value: NativelyValue) {
+    private func applyProperty(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) {
         switch (name, value) {
         case ("backgroundColor", .colorValue(let argb)):
             let a = CGFloat((argb >> 24) & 0xff) / 255.0
@@ -474,9 +515,82 @@ public final class NativelyIosHost {
             (view as? UIButton)?.setTitle(nil, for: 0)
             #endif
 
+        case ("textColor", .colorValue(let argb)):
+            (view as? UILabel)?.textColor = NativelyTextStyleResolver.resolveColor(argb)
+
+        case ("textColor", .nullValue):
+            (view as? UILabel)?.textColor = nil
+
+        case ("fontSize", .doubleValue(let d)):
+            var style = labelStyles[nodeId] ?? LabelStyle()
+            style.size = d
+            labelStyles[nodeId] = style
+            updateLabelFont(view, style: style)
+
+        case ("fontSize", .nullValue):
+            var style = labelStyles[nodeId] ?? LabelStyle()
+            style.size = 14.0
+            labelStyles[nodeId] = style
+            updateLabelFont(view, style: style)
+
+        case ("fontWeight", .intValue(let w)):
+            var style = labelStyles[nodeId] ?? LabelStyle()
+            style.weight = UInt16(w)
+            labelStyles[nodeId] = style
+            updateLabelFont(view, style: style)
+
+        case ("fontWeight", .nullValue):
+            var style = labelStyles[nodeId] ?? LabelStyle()
+            style.weight = 400
+            labelStyles[nodeId] = style
+            updateLabelFont(view, style: style)
+
+        case ("fontStyle", .intValue(let s)):
+            var style = labelStyles[nodeId] ?? LabelStyle()
+            style.style = UInt8(s)
+            labelStyles[nodeId] = style
+            updateLabelFont(view, style: style)
+
+        case ("fontStyle", .nullValue):
+            var style = labelStyles[nodeId] ?? LabelStyle()
+            style.style = 0
+            labelStyles[nodeId] = style
+            updateLabelFont(view, style: style)
+
+        case ("fontFamily", .stringValue(let family)):
+            var style = labelStyles[nodeId] ?? LabelStyle()
+            style.family = family
+            labelStyles[nodeId] = style
+            updateLabelFont(view, style: style)
+
+        case ("fontFamily", .nullValue):
+            var style = labelStyles[nodeId] ?? LabelStyle()
+            style.family = nil
+            labelStyles[nodeId] = style
+            updateLabelFont(view, style: style)
+
         default:
             break
         }
+    }
+
+    private func updateLabelFont(_ view: UIView, style: LabelStyle) {
+        guard let label = view as? UILabel else { return }
+        #if canImport(UIKit)
+        label.font = NativelyTextStyleResolver.resolveFont(
+            fontFamily: style.family,
+            fontSize: style.size,
+            fontWeight: style.weight,
+            fontStyle: style.style
+        )
+        #else
+        label.font = NativelyTextStyleResolver.resolveCTFont(
+            fontFamily: style.family,
+            fontSize: style.size,
+            fontWeight: style.weight,
+            fontStyle: style.style
+        )
+        #endif
     }
 
     // MARK: - Event Registration & Teardown
@@ -564,6 +678,7 @@ public final class NativelyIosHost {
         registry.removeAll()
         childrenMap.removeAll()
         nodeParents.removeAll()
+        labelStyles.removeAll()
         mountedContentRoot = nil
         eventDispatcher = nil
     }

@@ -30,11 +30,12 @@ data class EventKey(val nodeId: Long, val eventType: String)
  * - Clean event teardown: Events must be unregistered before deleting an owning node.
  */
 class NativelyAndroidHost(
-    private val contextProvider: () -> Context?,
+    val contextProvider: () -> Context?,
     private val mainThreadChecker: () -> Boolean = {
         Looper.myLooper() != null && Looper.myLooper() == Looper.getMainLooper()
     }
 ) {
+    val context: Context? get() = contextProvider()
     companion object {
         @JvmStatic
         var shared: NativelyAndroidHost = NativelyAndroidHost({ null })
@@ -55,6 +56,14 @@ class NativelyAndroidHost(
      * Registered event listeners and keys.
      */
     val registeredEvents = HashSet<EventKey>()
+
+    data class TextViewStyle(
+        var family: String? = null,
+        var size: Double = 14.0,
+        var weight: Int = 400,
+        var style: Int = 0
+    )
+    val textStyles = HashMap<Long, TextViewStyle>()
 
     /**
      * Externally owned platform container root view, held weakly or directly.
@@ -359,6 +368,7 @@ class NativelyAndroidHost(
                     val view = registry.remove(cmd.id)
                     (view?.parent as? ViewGroup)?.removeView(view)
                     childrenMap.remove(cmd.id)
+                    textStyles.remove(cmd.id)
                     if (mountedContentRoot == cmd.id) {
                         mountedContentRoot = null
                     }
@@ -414,7 +424,7 @@ class NativelyAndroidHost(
 
                 is NativelyCommand.SetProperty -> {
                     val view = registry[cmd.id] ?: continue
-                    applyProperty(view, cmd.name, cmd.value)
+                    applyProperty(view, cmd.id, cmd.name, cmd.value)
                 }
 
                 is NativelyCommand.RegisterEvent -> {
@@ -465,11 +475,21 @@ class NativelyAndroidHost(
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "title" -> (viewType == null || isButtonType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "textColor" -> (viewType == null || isTextType(viewType)) &&
+                    (value is NativelyValue.ColorValue || value is NativelyValue.NullValue)
+            "fontSize" -> (viewType == null || isTextType(viewType)) &&
+                    ((value is NativelyValue.DoubleValue && value.value > 0.0) || value is NativelyValue.NullValue)
+            "fontWeight" -> (viewType == null || isTextType(viewType)) &&
+                    ((value is NativelyValue.IntValue && value.value in 100..900) || value is NativelyValue.NullValue)
+            "fontStyle" -> (viewType == null || isTextType(viewType)) &&
+                    ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
+            "fontFamily" -> (viewType == null || isTextType(viewType)) &&
+                    (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             else -> false
         }
     }
 
-    private fun applyProperty(view: View, name: String, value: NativelyValue) {
+    private fun applyProperty(view: View, nodeId: Long, name: String, value: NativelyValue) {
         when (name) {
             "backgroundColor" -> when (value) {
                 is NativelyValue.ColorValue -> view.setBackgroundColor(value.argb.toInt())
@@ -500,7 +520,80 @@ class NativelyAndroidHost(
                 is NativelyValue.NullValue -> (view as? Button)?.text = ""
                 else -> {}
             }
+
+            "textColor" -> when (value) {
+                is NativelyValue.ColorValue -> (view as? TextView)?.setTextColor(NativelyTextStyleResolver.resolveColor(value.argb))
+                is NativelyValue.NullValue -> (view as? TextView)?.setTextColor(Color.BLACK)
+                else -> {}
+            }
+
+            "fontSize" -> when (value) {
+                is NativelyValue.DoubleValue -> {
+                    val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
+                    style.size = value.value
+                    updateTextViewFont(view, style)
+                }
+                is NativelyValue.NullValue -> {
+                    val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
+                    style.size = 14.0
+                    updateTextViewFont(view, style)
+                }
+                else -> {}
+            }
+
+            "fontWeight" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
+                    style.weight = value.value.toInt()
+                    updateTextViewFont(view, style)
+                }
+                is NativelyValue.NullValue -> {
+                    val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
+                    style.weight = 400
+                    updateTextViewFont(view, style)
+                }
+                else -> {}
+            }
+
+            "fontStyle" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
+                    style.style = value.value.toInt()
+                    updateTextViewFont(view, style)
+                }
+                is NativelyValue.NullValue -> {
+                    val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
+                    style.style = 0
+                    updateTextViewFont(view, style)
+                }
+                else -> {}
+            }
+
+            "fontFamily" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
+                    style.family = value.value
+                    updateTextViewFont(view, style)
+                }
+                is NativelyValue.NullValue -> {
+                    val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
+                    style.family = null
+                    updateTextViewFont(view, style)
+                }
+                else -> {}
+            }
         }
+    }
+
+    private fun updateTextViewFont(view: View, style: TextViewStyle) {
+        val textView = view as? TextView ?: return
+        textView.typeface = NativelyTextStyleResolver.resolveTypeface(
+            contextProvider(),
+            style.family,
+            style.weight,
+            style.style
+        )
+        textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, style.size.toFloat())
     }
 
     // -------------------------------------------------------------------------
@@ -561,6 +654,7 @@ class NativelyAndroidHost(
         registry.clear()
         childrenMap.clear()
         nodeParents.clear()
+        textStyles.clear()
         mountedContentRoot = null
         eventDispatcher = null
         explicitDensity = null

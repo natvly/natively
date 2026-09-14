@@ -8,7 +8,8 @@ import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_framework/natively_framework.dart';
 
 class _BenchmarkElement extends Element {
-  _BenchmarkElement({required int depth, required Widget widget}) : super(widget) {
+  _BenchmarkElement({required int depth, required Widget widget})
+    : super(widget) {
     _depthOverride = depth;
   }
 
@@ -40,8 +41,12 @@ void main() {
   // Warm up JIT
   _runBenchmark(size: 100, warmUp: true);
 
-  stdout.writeln('| Dirty Elements | Schedule Time | Flush Time | Total Time | Rebuilds |');
-  stdout.writeln('|---------------:|--------------:|-----------:|-----------:|---------:|');
+  stdout.writeln(
+    '| Dirty Elements | Schedule Time | Flush Time | Total Time | Rebuilds |',
+  );
+  stdout.writeln(
+    '|---------------:|--------------:|-----------:|-----------:|---------:|',
+  );
 
   for (final size in sizes) {
     final result = _runBenchmark(size: size, warmUp: false);
@@ -76,9 +81,10 @@ _BenchmarkResult _runBenchmark({required int size, required bool warmUp}) {
 
   for (var i = 0; i < size; i++) {
     final depth = (i % 30) + 1;
-    final element = _BenchmarkElement(depth: depth, widget: const _BenchmarkWidget())
-      ..assignScheduler(queue)
-      ..simulateMount();
+    final element =
+        _BenchmarkElement(depth: depth, widget: const _BenchmarkWidget())
+          ..assignScheduler(queue)
+          ..simulateMount();
     elements.add(element);
   }
 

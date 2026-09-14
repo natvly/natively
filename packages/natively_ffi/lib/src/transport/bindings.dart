@@ -76,6 +76,26 @@ typedef _IsHostReadyC = Int32 Function();
 /// Dart signature for querying host readiness.
 typedef NativeIsHostReadyFn = int Function();
 
+/// Native C function signature for native text measurement batch.
+typedef _MeasureTextC =
+    Int32 Function(
+      Pointer<Uint8> requestBytes,
+      Uint64 requestLen,
+      Pointer<Uint8> responseBytes,
+      Uint64 responseCapacity,
+      Pointer<Uint64> outResponseLen,
+    );
+
+/// Dart signature for native text measurement batch.
+typedef NativeMeasureTextFn =
+    int Function(
+      Pointer<Uint8> requestBytes,
+      int requestLen,
+      Pointer<Uint8> responseBytes,
+      int responseCapacity,
+      Pointer<Uint64> outResponseLen,
+    );
+
 /// Direct FFI bindings to the canonical Natively C host ABI.
 ///
 /// Encapsulates all dynamic function lookups from the native host library
@@ -148,6 +168,11 @@ class NativelyFfiBindings {
                   ? 'natively_phase5_report'
                   : 'natively_phase4_report',
             )
+          : null,
+      measureText = library.providesSymbol('${prefix}_measure_text')
+          ? library.lookupFunction<_MeasureTextC, NativeMeasureTextFn>(
+              '${prefix}_measure_text',
+            )
           : null;
 
   /// Creates FFI bindings for the iOS native host (`natively_ios_*`).
@@ -203,6 +228,9 @@ class NativelyFfiBindings {
 
   /// Optional native host check: reports whether execution is on the platform main thread.
   final bool Function()? isMainThread;
+
+  /// Native text measurement API: measures a batch of text requests on the host platform.
+  final NativeMeasureTextFn? measureText;
 
   /// Optional instrumentation hook: reports commits and materialized count to native host.
   final void Function(int commits, int materialized)? reportMetrics;

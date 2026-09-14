@@ -20,6 +20,8 @@ export 'src/intrinsic_measurement.dart'
         MeasurementResult;
 export 'src/layout_node.dart' show LayoutNode;
 export 'src/layout_owner.dart' show LayoutOwner;
+export 'src/measurement_cache.dart'
+    show CachedIntrinsicMeasurementService, MeasurementCache;
 export 'src/padding_layout_node.dart' show PaddingLayoutNode;
 export 'src/parent_data.dart' show BoxParentData, ParentData;
 export 'src/single_child_layout_node.dart' show SingleChildLayoutNode;

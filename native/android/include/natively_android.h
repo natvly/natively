@@ -53,6 +53,26 @@ uint32_t natively_android_abi_version(void);
 int32_t natively_android_apply_mutations(const uint8_t* buffer, uint64_t length);
 
 /**
+ * Measures a batch of text requests from a binary NATM wire buffer and writes
+ * the results into a NATR binary response buffer.
+ *
+ * @param request_bytes Borrowed pointer to Little-Endian NATM request buffer.
+ * @param request_len Total length of request buffer in bytes.
+ * @param response_bytes Destination pointer for Little-Endian NATR response buffer.
+ * @param response_capacity Total allocated capacity of response buffer in bytes.
+ * @param out_response_len Out pointer receiving the actual number of bytes written to response_bytes.
+ *
+ * @return 0 on success, or negative error code on failure.
+ */
+int32_t natively_android_measure_text(
+    const uint8_t* request_bytes,
+    uint64_t request_len,
+    uint8_t* response_bytes,
+    uint64_t response_capacity,
+    uint64_t* out_response_len
+);
+
+/**
  * Registers or unregisters the native event dispatcher callback.
  * Pass NULL to unregister the dispatcher.
  *

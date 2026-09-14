@@ -33,6 +33,14 @@ object NativelyAndroidBridge {
     }
 
     /**
+     * Invoked from C++ natively_android_measure_text.
+     */
+    @JvmStatic
+    fun measureText(requestBuffer: ByteBuffer, responseBuffer: ByteBuffer): Long {
+        return NativelyMeasurementHost.measureBatch(requestBuffer, responseBuffer)
+    }
+
+    /**
      * Invoked from C++ natively_android_mount_content_root.
      */
     @JvmStatic

@@ -9,6 +9,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 
+import 'ffi_measurement_service.dart';
 import 'hot_restart_stub.dart' if (dart.library.ui) 'hot_restart_real.dart';
 
 /// Default initial viewport size for the root layout container.
@@ -25,16 +26,19 @@ bool _bootstrapping = false;
 NativelyFfiBindings? _testBindingsOverride;
 RuntimeAdapter? _testAdapterOverride;
 Size? _testViewportSizeOverride;
+IntrinsicMeasurementService? _testMeasurementServiceOverride;
 
 /// For testing only: injects mock bindings and adapter.
 void setBootstrapTestOverrides({
   NativelyFfiBindings? bindings,
   RuntimeAdapter? adapter,
   Size? viewportSize,
+  IntrinsicMeasurementService? measurementService,
 }) {
   _testBindingsOverride = bindings;
   _testAdapterOverride = adapter;
   _testViewportSizeOverride = viewportSize;
+  _testMeasurementServiceOverride = measurementService;
 }
 
 /// For testing only: clears test overrides.
@@ -42,6 +46,7 @@ void clearBootstrapTestOverrides() {
   _testBindingsOverride = null;
   _testAdapterOverride = null;
   _testViewportSizeOverride = null;
+  _testMeasurementServiceOverride = null;
 }
 
 /// For testing only: returns the current active session.
@@ -105,6 +110,8 @@ class NativelySession {
     required this.rootElement,
     required this.runtimeSession,
     required this.eventBridge,
+    required this.measurementService,
+    this.measurementCache,
     this.reportMetrics,
   });
 
@@ -115,6 +122,8 @@ class NativelySession {
   final NativeControlRootElement rootElement;
   final RuntimeSession runtimeSession;
   final FfiEventBridge eventBridge;
+  final IntrinsicMeasurementService measurementService;
+  final MeasurementCache? measurementCache;
   final MetricsReportFn? reportMetrics;
   bool _isClosed = false;
 
@@ -123,7 +132,9 @@ class NativelySession {
   /// Deterministically updates the root widget for repeated [runApp] calls.
   void updateRoot(Widget newApp) {
     if (_isClosed) return;
-    rootElement.update(NativeControlRoot(child: newApp));
+    rootElement.update(
+      NativeControlRoot(child: newApp, measurementService: measurementService),
+    );
     rootElement.markNeedsBuild();
     runtimeSession.requestFlush();
   }
@@ -133,6 +144,7 @@ class NativelySession {
     if (_isClosed) return;
     _isClosed = true;
     if (identical(_activeSession, this)) _activeSession = null;
+    measurementCache?.clear();
     runtimeSession.close();
   }
 }
@@ -203,13 +215,43 @@ void _runApp(Widget app) {
   // 5. Reset host state before initial mount.
   bindings.reset();
 
-  // 6. Assemble engine and layout pipeline.
+  // 6. Assemble engine, layout pipeline, and measurement service.
   final consumer = FfiMutationConsumer(bindings: bindings);
   final layoutOwner = LayoutOwner();
   final engine = NativelyEngine(consumer: consumer, layoutOwner: layoutOwner);
 
+  final MeasurementCache? measurementCache;
+  final IntrinsicMeasurementService measurementService;
+
+  if (_testMeasurementServiceOverride != null) {
+    measurementService = _testMeasurementServiceOverride!;
+    measurementCache = null;
+  } else if (bindings.measureText != null) {
+    measurementCache = MeasurementCache();
+    final ffiService = FfiMeasurementService(bindings: bindings);
+    measurementService = CachedIntrinsicMeasurementService(
+      delegate: ffiService,
+      cache: measurementCache,
+    );
+  } else if (_testBindingsOverride != null) {
+    final fake = FakeIntrinsicMeasurementService();
+    fake.setHandler(
+      (req) => MeasurementResult(
+        size: Size(req.content.length * 8.0, req.fontSize * 1.2),
+      ),
+    );
+    measurementService = fake;
+    measurementCache = null;
+  } else {
+    measurementCache = null;
+    measurementService = const _NoOpMeasurementService();
+  }
+
   // 7. Mount root element.
-  final root = NativeControlRoot(child: app).createElement();
+  final root = NativeControlRoot(
+    child: app,
+    measurementService: measurementService,
+  ).createElement();
   engine.rootElement = root;
   FfiEventBridge? pendingBridge;
   RuntimeSession? pendingRuntime;
@@ -313,6 +355,8 @@ void _runApp(Widget app) {
       rootElement: root,
       runtimeSession: runtimeSession,
       eventBridge: eventBridge,
+      measurementService: measurementService,
+      measurementCache: measurementCache,
       reportMetrics: reportMetrics,
     );
 
@@ -349,5 +393,21 @@ void _runApp(Widget app) {
       bindings.reset();
     }
     rethrow;
+  }
+}
+
+class _NoOpMeasurementService implements IntrinsicMeasurementService {
+  const _NoOpMeasurementService();
+
+  @override
+  MeasurementResult measure(MeasurementRequest request) {
+    throw UnsupportedError(
+      'Text layout requires native text measurement support on the host.',
+    );
+  }
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {
+    return requests.map(measure).toList();
   }
 }

@@ -62,7 +62,7 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status | iOS | Android |
 |---|---|---|---|
-| Text | experimental | UILabel; `Text(data, key:)`, finite tight constraints only, no typography/measurement | TextView; `Text(data, key:)`, finite tight constraints only, no typography/measurement |
+| Text | experimental | UILabel; `Text(data, {Key? key, TextStyle? style})`, native intrinsic measurement via `NativelyTextStyleResolver`, foundational `TextStyle`, loose & unconstrained sizing | TextView; `Text(data, {Key? key, TextStyle? style})`, native intrinsic measurement via `NativelyTextStyleResolver`, foundational `TextStyle`, loose & unconstrained sizing |
 | Button | experimental | UIButton; Natively-specific `title` / required `onPressed`, finite tight constraints | Button; Natively-specific `title` / required `onPressed`, finite tight constraints |
 | TextField | planned | UITextField | EditText |
 | Switch | planned | UISwitch | native switch |
@@ -175,6 +175,26 @@ has **NOT VERIFIED** remote execution, so the gate remains in review. Detailed
 commands and limitations are in `docs/reports/pre_phase_6_repair_evidence.md`.
 
 The Counter's 200 × 120 bootstrap viewport and test-only two-slot fixture remain
-experimental limitations. General viewport/environment updates, intrinsic text
-measurement, public Flex/Row/Column, signing/release distribution and public
-package publication are not established here. No feature is promoted to supported.
+experimental limitations. General viewport/environment updates, public Flex/Row/Column,
+signing/release distribution and public package publication are not established here.
+No feature is promoted to supported.
+
+## Phase 6 scope and admission record
+
+Phase 6 introduces native text measurement and foundational text styling for `Text`,
+eliminating character-count/average-character-width heuristics in production while
+preserving Dart ownership of structural layout.
+
+Foundational `TextStyle` is admitted with explicit property classification:
+- **Measurement-affecting**: `fontSize` (default 14.0), `fontWeight`, `fontStyle`, `fontFamily`. Changing any of these invalidates metric identity (`hasSameMetrics == false`), requiring a new measurement (or cache lookup) and structural relayout.
+- **Render-only**: `color`. Changing only color retains identical metric identity (`hasSameMetrics == true`), preserves cached intrinsic measurement, bypasses structural layout, and emits only an incremental `textColor` property mutation to the live platform control (`UILabel` / `TextView`) with stable `NativeNodeId`.
+
+Measurement execution model (ADR-0012):
+- **Synchronous layout contract**: Layout requires text size, measurement is resolved, layout finalises deterministically. No `Future<Size>` or post-mount geometry pop-in is exposed.
+- **Dart-side bounded LRU caching**: `MeasurementCache` caches intrinsic `Size` keyed by text content, `TextMetricsIdentity`, max width, and environment identity. Cache hits require 0 FFI calls and execute in pure Dart memory (< 100 ns).
+- **Batch-oriented transport**: Uncached misses coalesce during the layout pass and are resolved in a single binary FFI handoff (`natively_ios_measure_text` / `natively_android_measure_text`) using wire protocol v1 (`NATM` / `NATR`).
+- **Shared native style resolution**: `NativelyTextStyleResolver.swift` on iOS and `NativelyTextStyleResolver.kt` on Android are shared between measurement routines and live control configuration (`UILabel` / `TextView`), preventing metric drift.
+
+Tests: `test/layout/text_measurement_regression_test.dart` (color no-remeasure, font size remeasure, content remeasure, cache reuse, batched misses); `packages/natively_layout` test suite; `packages/natively_ffi` wire protocol tests; Swift host tests (`NativelyMeasurementTests.swift` - 21 tests); Android Robolectric unit tests (`NativelyMeasurementTest.kt` - 25 tests).
+
+Public Flex/Row/Column (Phase 7), live environment propagation (Phase 9), and text input/editing (Phase 11) remain outside this phase. No feature is promoted to `supported`.

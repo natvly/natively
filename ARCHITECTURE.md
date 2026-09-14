@@ -19,7 +19,6 @@ Natively should:
 - remain understandable to human maintainers
 - support independent testing of framework semantics without booting a native host
 - allow runtime and transport implementations to evolve without contaminating widget and layout APIs
-- support third-party packages through explicit public extension points without exposing engine, runtime, FFI, or host internals
 
 ## Non-goals
 
@@ -123,8 +122,6 @@ tool/
 
 See `docs/MODULE_BOUNDARIES.md` for dependency rules.
 
-See `docs/PACKAGE_ECOSYSTEM.md` for third-party Dart package and future native plugin rules.
-
 ## Ownership
 
 ### `natively_foundation`
@@ -212,25 +209,6 @@ Owns the pipeline that:
 
 It must not contain UIKit- or Android-specific semantics.
 
-### `natively_plugins`
-
-Owns the future public contracts for third-party native extension points, including:
-
-- plugin discovery metadata
-- plugin registration contracts
-- native-view registration contracts
-- method and event registration contracts
-- plugin lifecycle participation
-- plugin compatibility/version negotiation
-
-`natively_plugins` is an architectural owner, not a declaration that the plugin API is currently supported.
-
-Until the package/plugin ecosystem gate is completed, third-party packages MUST NOT depend on `natively_plugins`, `natively_ffi`, `natively_runtime`, `natively_engine`, private native-host headers, or Flutter Zero internals unless an accepted ADR explicitly promotes a public extension point.
-
-Dart-only third-party packages should depend on the public `package:natively` API.
-
-See `docs/PACKAGE_ECOSYSTEM.md`.
-
 ### `natively_runtime`
 
 Owns:
@@ -292,44 +270,59 @@ Own:
 - native intrinsic measurement
 - platform event capture
 - platform lifecycle integration
+- full native-window/display metrics ingress
+- platform safe-area/system-inset observation
 - native scrolling/navigation where specified
 
 They do not own Natively structural layout semantics.
 
-## Third-party package architecture
+### Viewport, edge-to-edge, and environment insets
 
-Natively distinguishes between:
+Natively's root viewport represents the full drawable native application window,
+not the platform safe rectangle.
 
-1. Dart-only packages that compose public Natively APIs.
-2. Native packages/plugins that require iOS or Android integration.
-
-Dart-only packages may be developed against the public `package:natively` API.
-
-Native package/plugin support requires a dedicated public contract for discovery, registration, build integration, lifecycle, native-view integration, and compatibility negotiation. That contract is not yet part of the supported surface.
-
-Third-party packages MUST NOT bypass the canonical mutation pipeline, take ownership of Natively structural layout, hook Flutter Zero directly, or treat internal packages as public extension APIs.
-
-Package-defined native views, when admitted, must still flow through:
+The host reports environment metrics to Dart; it does not globally apply them as
+layout padding.
 
 ```text
-Widget
-  |
-  v
-Element
-  |
-  v
-Natively native model
-  |
-  v
-canonical mutation pipeline
-  |
-  v
-registered native implementation
+iOS full root view / Android edge-to-edge window
+                     |
+                     v
+            full Natively viewport
+                     +
+              environment metrics
+              /       |        \
+     safe-area     cutout      IME
+      insets       insets     insets
+                     |
+                     v
+               Dart layout
+                     |
+             optional SafeArea
 ```
 
-They must not introduce a parallel renderer.
+This establishes the following permanent ownership rules:
 
-See `docs/PACKAGE_ECOSYSTEM.md`.
+- edge-to-edge is a root-window/viewport capability
+- safe-area avoidance is an opt-in subtree layout policy
+- system bars, display cutouts, gesture/navigation regions and keyboard/IME
+  occlusion are environment inputs
+- content that does not consume safe-area insets may intentionally draw behind
+  system UI
+- `SafeArea` or equivalent layout primitives consume environment data in Dart
+- UIKit safe-area layout guides and Android native layout managers must not become
+  authoritative for Natively structural geometry
+- environment changes must invalidate only dependants that consume the changed
+  values
+
+Platform mapping:
+
+- iOS: the host supplies the full root-view size plus `safeAreaInsets`
+- Android: the host uses an edge-to-edge root and supplies `WindowInsets`-derived
+  status-bar, navigation/gesture, display-cutout and IME information
+
+The public environment API is not frozen here. Phase 9 owns its final shape and
+conformance behaviour.
 
 ## Trees
 
@@ -458,7 +451,7 @@ The runtime adapter may own:
 - reload/reassemble notification
 - restart/reset notification
 - VM/platform-thread integration assumptions
-- environment ingress
+- environment ingress for viewport/display metrics and platform insets
 - development lifecycle hooks
 
 It must not own:

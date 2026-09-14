@@ -52,6 +52,17 @@ natively_runtime
 
 natively_cli
     -> public package metadata/tooling APIs
+
+natively (composition root, ADR-0008)
+    -> foundation
+    -> geometry
+    -> framework
+    -> layout
+    -> native_model
+    -> widgets
+    -> engine
+    -> runtime
+    -> ffi
 ```
 
 ## Consumers of `natively_runtime`
@@ -173,6 +184,7 @@ A helper belongs with the responsibility it serves.
 | Hot reload / restart lifecycle hooks | runtime |
 | Plugin registration contract | plugins |
 | CLI commands | cli |
+| Application entrypoint (`runApp`) & composition root | natively |
 
 ## Boundary tests
 

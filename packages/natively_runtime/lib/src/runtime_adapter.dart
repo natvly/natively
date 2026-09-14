@@ -51,20 +51,34 @@ class RuntimeSession {
   void requestFlush() {
     if (_closed || _pending) return;
     _pending = true;
-    adapter.schedule(() {
+    try {
+      adapter.schedule(() {
+        _pending = false;
+        if (_closed) return;
+        engine.flush();
+        afterFlush?.call();
+      });
+    } catch (_) {
       _pending = false;
-      if (_closed) return;
-      engine.flush();
-      afterFlush?.call();
-    });
+      rethrow;
+    }
   }
 
   void close() {
     if (_closed) return;
     _closed = true;
-    closeEvents();
-    disposeTree();
-    engine.reset();
-    resetHost();
+    _pending = false;
+    // Teardown must attempt every owned resource even if one destructor fails.
+    final failures = <Object>[];
+    for (final release in [closeEvents, disposeTree, engine.reset, resetHost]) {
+      try {
+        release();
+      } catch (error) {
+        failures.add(error);
+      }
+    }
+    if (failures.isNotEmpty) {
+      throw StateError('Runtime teardown failed: ${failures.join('; ')}');
+    }
   }
 }

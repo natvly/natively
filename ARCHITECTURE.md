@@ -109,6 +109,7 @@ packages/
   natively_ffi/
   natively_plugins/
   natively_cli/
+  natively/
 
 native/
   ios/
@@ -248,6 +249,17 @@ Owns:
 - FFI transport
 
 It does not decide what a `Row` or `Text` means.
+
+### `natively`
+
+Owns:
+
+- canonical application entrypoint (`void runApp(Widget app)`)
+- application-level composition root assembling framework, layout, engine, runtime, and FFI transport
+- public barrel file re-exporting developer-facing widgets, layout, geometry, and lifecycle APIs
+- transparent platform detection, library resolution, and host initialization
+
+See ADR-0008.
 
 ### Native hosts
 

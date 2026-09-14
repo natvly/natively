@@ -1,0 +1,223 @@
+import 'dart:io';
+
+import 'package:natively_cli/natively_cli.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late Directory tempDir;
+
+  setUp(() {
+    tempDir = Directory.systemTemp.createTempSync('natively_create_test_');
+  });
+
+  tearDown(() {
+    try {
+      tempDir.deleteSync(recursive: true);
+    } catch (_) {}
+  });
+
+  group('CreateCommand', () {
+    test(
+      'scaffolds complete Natively project in path with spaces outside repository',
+      () async {
+        final outputWithSpaces = Directory('${tempDir.path}/path with spaces');
+        outputWithSpaces.createSync(recursive: true);
+
+        const command = CreateCommand();
+        await command.execute(
+          appName: 'My Cool App',
+          outputDir: outputWithSpaces.path,
+        );
+
+        final projectDir = Directory('${outputWithSpaces.path}/My Cool App');
+        expect(projectDir.existsSync(), isTrue);
+
+        // Check pubspec.yaml
+        final pubspec = File('${projectDir.path}/pubspec.yaml');
+        expect(pubspec.existsSync(), isTrue);
+        final pubspecContent = pubspec.readAsStringSync();
+        expect(pubspecContent, contains('name: my_cool_app'));
+        expect(
+          pubspecContent,
+          contains('path: natively_sdk/packages/natively'),
+        );
+
+        // Check lib/main.dart
+        final mainDart = File('${projectDir.path}/lib/main.dart');
+        expect(mainDart.existsSync(), isTrue);
+        final mainContent = mainDart.readAsStringSync();
+        expect(
+          mainContent,
+          contains("import 'package:natively/natively.dart';"),
+        );
+        expect(mainContent, contains('runApp(const CounterApp());'));
+
+        // Check android structure
+        expect(
+          File('${projectDir.path}/android/settings.gradle.kts').existsSync(),
+          isTrue,
+        );
+        expect(
+          File('${projectDir.path}/android/build.gradle.kts').existsSync(),
+          isTrue,
+        );
+        expect(
+          File('${projectDir.path}/android/app/build.gradle.kts').existsSync(),
+          isTrue,
+        );
+        final androidManifest = File(
+          '${projectDir.path}/android/app/src/main/AndroidManifest.xml',
+        );
+        expect(androidManifest.existsSync(), isTrue);
+        expect(
+          androidManifest.readAsStringSync(),
+          contains('android:label="My Cool App"'),
+        );
+
+        final androidBuild = File(
+          '${projectDir.path}/android/app/build.gradle.kts',
+        ).readAsStringSync();
+        expect(androidBuild, contains('namespace = "com.example.mycoolapp"'));
+        expect(
+          androidBuild,
+          contains('applicationId = "com.example.mycoolapp"'),
+        );
+        expect(androidBuild, isNot(contains('com.example.my_cool_app')));
+
+        // Check ios structure
+        expect(
+          File('${projectDir.path}/ios/Runner/AppDelegate.swift').existsSync(),
+          isTrue,
+        );
+        final infoPlist = File('${projectDir.path}/ios/Runner/Info.plist');
+        expect(infoPlist.existsSync(), isTrue);
+        final infoPlistContent = infoPlist.readAsStringSync();
+        expect(
+          infoPlistContent,
+          contains(
+            '<key>CFBundleDisplayName</key>\n\t<string>My Cool App</string>',
+          ),
+        );
+        expect(
+          infoPlistContent,
+          contains('<key>CFBundleName</key>\n\t<string>mycoolapp</string>'),
+        );
+
+        final xcodeProject = File(
+          '${projectDir.path}/ios/Runner.xcodeproj/project.pbxproj',
+        ).readAsStringSync();
+        expect(
+          xcodeProject,
+          contains('PRODUCT_BUNDLE_IDENTIFIER = com.example.mycoolapp;'),
+        );
+        expect(
+          xcodeProject,
+          contains(
+            'PRODUCT_BUNDLE_IDENTIFIER = com.example.mycoolapp.RunnerTests;',
+          ),
+        );
+        expect(xcodeProject, isNot(contains('com.example.my_cool_app')));
+
+        expect(
+          File('${projectDir.path}/ios/Flutter/Debug.xcconfig').existsSync(),
+          isTrue,
+        );
+
+        // Check .gitignore
+        final gitignore = File('${projectDir.path}/.gitignore');
+        expect(gitignore.existsSync(), isTrue);
+        expect(gitignore.readAsStringSync(), contains('local.properties'));
+      },
+    );
+
+    test(
+      'supports --org for Android and iOS application identifiers',
+      () async {
+        final output = Directory('${tempDir.path}/custom org');
+        output.createSync(recursive: true);
+        final stdout = <String>[];
+        final stderr = <String>[];
+
+        const command = CreateCommand();
+        final exitCode = await command.run(
+          ['Acme App', '--org', 'com.acme', '--output', output.path],
+          onOut: stdout.add,
+          onErr: stderr.add,
+        );
+
+        expect(exitCode, 0);
+        expect(stderr, isEmpty);
+        final projectDir = Directory('${output.path}/Acme App');
+        final androidBuild = File(
+          '${projectDir.path}/android/app/build.gradle.kts',
+        ).readAsStringSync();
+        expect(androidBuild, contains('namespace = "com.acme.acmeapp"'));
+        expect(androidBuild, contains('applicationId = "com.acme.acmeapp"'));
+
+        final xcodeProject = File(
+          '${projectDir.path}/ios/Runner.xcodeproj/project.pbxproj',
+        ).readAsStringSync();
+        expect(
+          xcodeProject,
+          contains('PRODUCT_BUNDLE_IDENTIFIER = com.acme.acmeapp;'),
+        );
+        expect(
+          xcodeProject,
+          contains('PRODUCT_BUNDLE_IDENTIFIER = com.acme.acmeapp.RunnerTests;'),
+        );
+      },
+    );
+
+    test('normalizes --org to lowercase', () async {
+      const command = CreateCommand();
+      await command.execute(
+        appName: 'Demo App',
+        outputDir: tempDir.path,
+        organization: 'COM.Acme',
+      );
+
+      final projectDir = Directory('${tempDir.path}/Demo App');
+      final androidBuild = File(
+        '${projectDir.path}/android/app/build.gradle.kts',
+      ).readAsStringSync();
+      expect(androidBuild, contains('applicationId = "com.acme.demoapp"'));
+    });
+
+    test('rejects invalid --org values', () async {
+      const command = CreateCommand();
+      await expectLater(
+        () => command.execute(
+          appName: 'bad_org',
+          outputDir: tempDir.path,
+          organization: 'com.bad-org',
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('rejects duplicate --org options', () async {
+      const command = CreateCommand();
+      final stderr = <String>[];
+      final exitCode = await command.run(
+        ['demo', '--org', 'com.example', '--org', 'com.acme'],
+        onOut: (_) {},
+        onErr: stderr.add,
+      );
+
+      expect(exitCode, 1);
+      expect(stderr.single, contains('Usage: natively create'));
+    });
+
+    test('rejects creating in existing non-empty directory', () async {
+      final existingDir = Directory('${tempDir.path}/existing_app')
+        ..createSync(recursive: true);
+      File('${existingDir.path}/conflict.txt').writeAsStringSync('occupied');
+
+      const command = CreateCommand();
+      await expectLater(
+        () => command.execute(appName: 'existing_app', outputDir: tempDir.path),
+        throwsA(isA<StateError>()),
+      );
+    });
+  });
+}

@@ -111,3 +111,16 @@ If `dart --version` does not report `3.13.2`, correct `PATH` or invoke the
 intended SDK explicitly before treating local verification results as
 canonical. The minimum SDK range can be used for a smoke check, but it does
 not replace the canonical quality gate.
+
+## CLI development commands
+
+`natively format`, `analyze`, `pub` and `test` use `NATIVELY_DART` when set,
+otherwise the Dart executable running the CLI. They validate a stable SDK within
+`>=3.12.0 <4.0.0`; beta/runtime SDKs are rejected. Canonical repository verification
+still requires exactly 3.13.2. This compatibility check does not claim that every
+accepted SDK version is the canonical formatter.
+
+Managed run/build uses the separately pinned embedded runtime SDK. Runtime
+verification checks its executable version, engine content identity, cache stamps,
+required artifacts and actual Git revision. See `docs/CLI.md` for cache environment
+precedence and the difference between completeness checks and cryptographic checks.

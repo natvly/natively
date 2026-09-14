@@ -278,3 +278,18 @@ The `example/counter` runner prepares its native platform container before engin
 Reassemble marks the retained Element subtree for rebuilding and schedules a flush. Restart/shutdown closes native event ingress first, disposes Elements, resets engine state and resets the host. Queued callbacks observe the closed session and do no further work. Host reset also clears its dispatcher pointer; stale NativeCallable pointers are never intentionally retained across restart. Native changes still require rebuilding the app.
 
 This is the narrow Counter integration, not a general runApp/service/plugin system. Automatic scheduling for arbitrary external application work beyond the demonstrated event/reassemble paths is not yet promised. Runtime unit tests cover coalescing, reassembly and cancellation/reset ordering; host tests cover callback/root clearing; RunnerTests in `example/counter` covers the actual UIKit event-to-deferred-Dart-flush path. Interactive hot reload/restart and physical-device validation of this new slice have not been performed in this run.
+
+## Transactional application bootstrap repair
+
+The concrete Flutter Zero adapter now lives behind `RuntimeAdapter` in the
+`natively` composition package (ADR-0008), rather than the Counter application.
+ABI, platform-thread and readiness checks precede native side effects. The
+composition root remains private until lifecycle installation, initial scheduling,
+commit and content mounting succeed. Failure closes callbacks/hooks, tears down
+owned Elements and engine state, and resets the host. Failed child inflation
+unmounts a child whose initial build threw before its parent recorded ownership.
+
+The pinned Flutter Zero hot-restart registration is required. Missing capability
+fails loudly; the standalone VM stub reports absence. The adapter unregisters its
+exact restart listener during cleanup. The VM reassemble extension is registered
+once and dispatches through a replaceable callback cleared on teardown.

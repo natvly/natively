@@ -23,6 +23,18 @@ private func testEventDispatcher(
 
 final class NativelyIosTests: XCTestCase {
 
+    func testBootstrapThreadCapability() {
+        XCTAssertEqual(natively_ios_is_main_thread(), Thread.isMainThread)
+        let checked = expectation(description: "background thread is rejected")
+        DispatchQueue.global().async {
+            XCTAssertFalse(natively_ios_is_main_thread())
+            XCTAssertEqual(natively_ios_is_host_ready(), 0)
+            checked.fulfill()
+        }
+        wait(for: [checked], timeout: 5)
+    }
+
+
     override func setUp() {
         super.setUp()
         NativelyIosHost.shared.reset()

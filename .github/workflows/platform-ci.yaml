@@ -20,37 +20,16 @@ jobs:
       - name: Checkout Natively
         uses: actions/checkout@v4
 
-      - name: Install Flutter Zero
-        run: |
-          git clone https://github.com/knopp/flutter_zero.git "$HOME/flutter_zero"
-          cd "$HOME/flutter_zero"
-          git checkout 851a7be53b09c99a7ca52a5f32e5b627592ba1de
+      - name: Set up canonical development Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
 
-      - name: Add Flutter Zero to PATH and Environment
-        run: |
-          echo "$HOME/flutter_zero/bin" >> "$GITHUB_PATH"
-          echo "FLUTTER_ROOT=$HOME/flutter_zero" >> "$GITHUB_ENV"
-
-      - name: Verify Flutter Zero revision
-        run: |
-          cd "$HOME/flutter_zero"
-          test "$(git rev-parse HEAD)" = "851a7be53b09c99a7ca52a5f32e5b627592ba1de"
-
-      - name: Verify Dart runtime
-        run: |
-          which dart
-          dart --version
-
-      - name: Resolve Counter dependencies
-        working-directory: example/counter
+      - name: Resolve CLI dependencies
         run: dart pub get
 
-      - name: Prepare iOS build configuration
-        working-directory: example/counter
-        run: |
-          # These source configs include Generated.xcconfig; config-only does not create them.
-          git ls-files --error-unmatch ios/Flutter/Debug.xcconfig ios/Flutter/Release.xcconfig
-          flutter build ios --debug --simulator --config-only
+      - name: Cold managed-runtime and generated iOS build acceptance
+        run: ./tool/accept_generated.sh ios
 
       - name: List available simulators
         run: xcrun simctl list devices available
@@ -58,7 +37,7 @@ jobs:
       - name: Run iOS native acceptance
         run: |
           xcodebuild test \
-            -workspace example/counter/ios/Runner.xcworkspace \
+            -workspace "$NATIVELY_ACCEPTANCE_APP/ios/Runner.xcworkspace" \
             -scheme Runner \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 
@@ -85,44 +64,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Flutter Zero
-        run: |
-          git clone https://github.com/knopp/flutter_zero.git "$HOME/flutter_zero"
-          cd "$HOME/flutter_zero"
-          git checkout 851a7be53b09c99a7ca52a5f32e5b627592ba1de
+      - name: Set up canonical development Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
 
-      - name: Add Flutter Zero to PATH and Environment
-        run: |
-          echo "$HOME/flutter_zero/bin" >> "$GITHUB_PATH"
-          echo "FLUTTER_ROOT=$HOME/flutter_zero" >> "$GITHUB_ENV"
-          echo "FLUTTER_STORAGE_BASE_URL=https://engine.flutter0.dev" >> "$GITHUB_ENV"
-
-      - name: Verify Flutter Zero revision
-        run: |
-          cd "$HOME/flutter_zero"
-          test "$(git rev-parse HEAD)" = "851a7be53b09c99a7ca52a5f32e5b627592ba1de"
-
-      - name: Verify Dart runtime
-        run: |
-          which dart
-          dart --version
-
-      - name: Resolve Counter dependencies
-        working-directory: example/counter
+      - name: Resolve CLI dependencies
         run: dart pub get
 
-      - name: Prepare Android build configuration
-        working-directory: example/counter/android
-        run: |
-          echo "flutter.sdk=$FLUTTER_ROOT" > local.properties
-
-      - name: Run Android host unit and Robolectric tests
-        working-directory: example/counter/android
-        run: ./gradlew testDebugUnitTest --no-daemon
-
-      - name: Assemble Android APK with native library
-        working-directory: example/counter/android
-        run: ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
+      - name: Cold managed-runtime and generated Android build acceptance
+        run: ./tool/accept_generated.sh android
 
       - name: Enable KVM acceleration
         run: |
@@ -138,7 +89,7 @@ jobs:
           arch: x86_64
           target: aosp_atd
           disable-animations: true
-          working-directory: example/counter/android
+          working-directory: ${{ env.NATIVELY_ACCEPTANCE_APP }}/android
           script: >-
             trap 'adb logcat -d > "$RUNNER_TEMP/android-acceptance-logcat.txt"' EXIT;
             ./gradlew connectedDebugAndroidTest --no-daemon
@@ -149,7 +100,7 @@ jobs:
         with:
           name: android-acceptance-results
           path: |
-            example/counter/build/app/reports/androidTests/
-            example/counter/build/app/outputs/androidTest-results/
-            example/counter/build/app/reports/tests/
+            ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/reports/androidTests/
+            ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/outputs/androidTest-results/
+            ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/reports/tests/
             ${{ runner.temp }}/android-acceptance-logcat.txt

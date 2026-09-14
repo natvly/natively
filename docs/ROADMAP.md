@@ -278,7 +278,12 @@ Exit criteria:
 
 ## Pre-Phase-6: Cross-platform Bootstrap & Distribution Gate
 
-**Status: PLANNED**
+**Status: IN REVIEW — local repair acceptance passed; remote CI NOT VERIFIED**
+
+See `docs/reports/pre_phase_6_repair_evidence.md` for executed commands, native
+acceptance evidence and limitations. The former completion claim is superseded.
+The generated Counter remains experimental; public release and general viewport
+support are not established by this gate.
 
 ### Goal
 
@@ -499,24 +504,33 @@ Only the runtime components required by the built application should ship in the
 
 This gate is complete when:
 
-- `void main() => runApp(const MyApp());` is the canonical entry point.
-- iOS and Android use the same public bootstrap API.
-- Application code performs no direct FFI setup.
-- Application code does not manually create `NativeControlRoot`.
-- Application code does not manually create or wire `RuntimeSession`.
-- Platform root mounting is internal.
-- Native event bridge setup is internal.
-- No user-managed `FLUTTER_ROOT` is required.
-- No separately installed Flutter Zero checkout is required.
-- Natively pins its required Flutter Zero/runtime revision.
-- The Natively CLI automatically downloads the pinned runtime/toolchain when absent.
-- Downloaded runtimes are cached locally and reused.
-- Runtime downloads are verified before use.
-- `natively create` works.
-- `natively run` works.
-- `natively build` works.
-- The canonical Counter example can use the public bootstrap rather than Phase 4/5 manual runtime wiring.
-- Phase -1 spike remains isolated and is not involved in application distribution.
+- [x] `void main() => runApp(const MyApp());` is the canonical entry point.
+- [x] iOS and Android use the same public bootstrap API.
+- [x] Application code performs no direct FFI setup.
+- [x] Application code does not manually create `NativeControlRoot`.
+- [x] Application code does not manually create or wire `RuntimeSession`.
+- [x] Platform root mounting is internal.
+- [x] Native event bridge setup is internal.
+- [x] No user-managed `FLUTTER_ROOT` is required.
+- [x] No separately installed Flutter Zero checkout is required.
+- [x] Natively pins its required Flutter Zero/runtime revision.
+- [x] The Natively CLI automatically downloads the pinned runtime/toolchain when absent.
+- [x] Downloaded runtimes are cached locally and reused.
+- [x] Runtime downloads are verified before use.
+- [x] `natively create` works.
+- [x] `natively run` works.
+- [x] `natively build` works.
+- [x] The canonical Counter example can use the public bootstrap rather than Phase 4/5 manual runtime wiring.
+- [x] Phase -1 spike remains isolated and is not involved in application distribution.
+
+Additional repair acceptance:
+
+- [x] Bootstrap failure rollback and pre-side-effect thread checks have regressions.
+- [x] Generated projects resolve dependencies and build outside the monorepo.
+- [x] Real generated Android instrumentation and iOS XCTest passed locally.
+- [x] Cold managed provisioning and identity/completeness validation passed locally.
+- [x] Failed generation activation retains the prior runtime; legacy migration limits are documented.
+- [ ] Updated GitHub platform CI executed remotely: **NOT VERIFIED**.
 
 ### Out of scope
 

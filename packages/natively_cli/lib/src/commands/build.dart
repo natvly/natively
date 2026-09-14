@@ -1,0 +1,89 @@
+import 'dart:io';
+
+import '../cache/runtime_cache.dart';
+import '../command_runner.dart';
+import '../manifest/runtime_manifest.dart';
+
+/// Builds platform application artifacts using the managed toolchain.
+class BuildCommand extends NativelyCommand {
+  BuildCommand({RuntimeCache? cache, RuntimeManifest? manifest})
+    : cache = cache ?? RuntimeCache(),
+      manifest = manifest ?? RuntimeManifest.canonical;
+
+  final RuntimeCache cache;
+  final RuntimeManifest manifest;
+
+  @override
+  String get name => 'build';
+
+  @override
+  String get description => 'Build platform application artifacts (apk, ios).';
+
+  @override
+  String get usage => 'natively build <apk|ios> [arguments]';
+
+  @override
+  Future<int> run(
+    List<String> args, {
+    void Function(String line)? onOut,
+    void Function(String line)? onErr,
+  }) async {
+    final err = onErr ?? print;
+
+    if (args.isEmpty) {
+      err('Usage: $usage');
+      return 1;
+    }
+
+    final target = args.first;
+    return execute(
+      target: target,
+      extraArgs: args.sublist(1),
+      onProgress: onOut,
+    );
+  }
+
+  Future<int> execute({
+    required String target,
+    String? workingDirectory,
+    List<String> extraArgs = const [],
+    void Function(String message)? onProgress,
+  }) async {
+    if (!['apk', 'ios'].contains(target)) {
+      throw ArgumentError('Unsupported build target: $target');
+    }
+    final projectDir = Directory(workingDirectory ?? Directory.current.path);
+    final pubspecFile = File('${projectDir.path}/pubspec.yaml');
+    if (!pubspecFile.existsSync()) {
+      throw StateError(
+        'No pubspec.yaml found in ${projectDir.path}. '
+        'Run this command from a Natively project directory.',
+      );
+    }
+
+    onProgress?.call('Resolving Natively runtime...');
+    final runtimePath = await cache.ensureRuntime(
+      manifest,
+      onProgress: onProgress,
+    );
+
+    final flutterBin = '$runtimePath/bin/flutter';
+    final args = ['build', target, ...extraArgs];
+
+    onProgress?.call('Building $target via managed runtime...');
+    final process = await Process.start(
+      flutterBin,
+      args,
+      workingDirectory: projectDir.path,
+      mode: ProcessStartMode.inheritStdio,
+      environment: {
+        'FLUTTER_ROOT': runtimePath,
+        'FLUTTER_STORAGE_BASE_URL': manifest.flutterStorageBaseUrl,
+        'FLUTTER_PREBUILT_ENGINE_VERSION': manifest.flutterEngineRevision,
+        'FLUTTER_REALM': '',
+      },
+    );
+
+    return process.exitCode;
+  }
+}

@@ -4,6 +4,34 @@ import 'package:test/test.dart';
 
 void main() {
   test(
+    'teardown attempts remaining resources and reports cleanup failures',
+    () {
+      final events = <String>[];
+      final adapter = _Runtime();
+      final engine = NativelyEngine();
+      final session = RuntimeSession(
+        adapter: adapter,
+        engine: engine,
+        reassembleTree: () {},
+        closeEvents: () {
+          events.add('unregister');
+          throw StateError('close failed');
+        },
+        disposeTree: () => events.add('dispose'),
+        resetHost: () => events.add('reset'),
+      );
+      session.start();
+      session.requestFlush();
+      expect(session.close, throwsStateError);
+      expect(events, ['unregister', 'dispose', 'reset']);
+      adapter.queue.removeAt(0)();
+      session.close();
+      expect(events, ['unregister', 'dispose', 'reset']);
+      expect(engine.committedSnapshot.isEmpty, isTrue);
+    },
+  );
+
+  test(
     'flushes coalesce, reassemble preserves session, restart cancels queued work',
     () {
       final adapter = _Runtime();

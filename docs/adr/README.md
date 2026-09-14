@@ -44,3 +44,8 @@ If a decision needs to change:
 - ADR-0005: Flutter Zero as the Initial Runtime and Tooling Substrate
 - ADR-0006: Native-First Capability Model
 - ADR-0007: Prefer Native Animation Execution
+- ADR-0008: Canonical Application Package and Composition Root (`package:natively`)
+- ADR-0009: Pinned Runtime Toolchain Provisioning and Cache Architecture
+
+- ADR-0010: Pre-release source distribution and stable host handshake (accepted 2026-09-13)
+- ADR-0011: Atomic runtime generation activation (accepted 2026-09-13)

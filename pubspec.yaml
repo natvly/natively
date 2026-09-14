@@ -17,6 +17,7 @@ workspace:
   - packages/natively_ffi
   - packages/natively_plugins
   - packages/natively_cli
+  - packages/natively
   - tool/conformance
 
 dev_dependencies:

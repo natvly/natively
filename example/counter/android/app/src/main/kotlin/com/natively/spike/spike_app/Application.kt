@@ -5,7 +5,7 @@ import io.flutter.FlutterInjector
 
 class Application : Application() {
     companion object {
-        const val ENGINE_ID = "natively_spike_engine"
+        const val ENGINE_ID = "natively_engine"
     }
 
     override fun onCreate() {

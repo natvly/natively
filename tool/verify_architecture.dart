@@ -37,15 +37,24 @@ const Map<String, Set<String>> allowedPackageDependencies = {
   },
   'natively_runtime': {'natively_foundation', 'natively_engine'},
   'natively_cli': {'natively_foundation'},
+  'natively': {
+    'natively_foundation',
+    'natively_geometry',
+    'natively_framework',
+    'natively_layout',
+    'natively_native_model',
+    'natively_widgets',
+    'natively_engine',
+    'natively_runtime',
+    'natively_ffi',
+  },
 };
 
 /// Packages permitted to import dart:ffi (only FFI transport packages).
 const Set<String> packagesAllowedFfi = {'natively_ffi'};
 
 /// Packages permitted to import dart:ui (pure framework packages must not).
-const Set<String> packagesAllowedDartUi = {
-  // No production package is currently permitted to import dart:ui.
-};
+const Set<String> packagesAllowedDartUi = {'natively'};
 
 /// Validates that all production packages under packages/ match the authoritative set.
 ///
@@ -386,7 +395,8 @@ List<Violation> validateDartSourceContent(
     }
 
     // 4. Check internal package dependency graph in imports/exports.
-    if (uri.startsWith('package:natively_')) {
+    if (uri.startsWith('package:natively_') ||
+        uri.startsWith('package:natively/')) {
       final importedPkg = uri.substring('package:'.length).split('/').first;
       if (importedPkg != pkgName && !allowed.contains(importedPkg)) {
         violations.add(

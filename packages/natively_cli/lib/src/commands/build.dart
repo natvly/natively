@@ -39,7 +39,12 @@ class BuildCommand extends NativelyCommand {
 
     final target = args.first;
     final out = onOut ?? print;
-    final renderer = RuntimeProgressRenderer(onLine: out);
+    final writesDirectlyToTerminal = onOut == null;
+    final renderer = RuntimeProgressRenderer(
+      onLine: out,
+      useColor: writesDirectlyToTerminal ? null : false,
+      interactive: writesDirectlyToTerminal && stdout.hasTerminal,
+    );
     try {
       return await execute(
         target: target,

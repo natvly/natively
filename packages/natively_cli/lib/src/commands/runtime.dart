@@ -159,7 +159,9 @@ class RuntimeRepairCommand extends NativelyCommand {
     final err = onErr ?? print;
     final activeCache = cache ?? RuntimeCache();
     final activeManifest = manifest ?? RuntimeManifest.canonical;
+    final writesDirectlyToTerminal = onOut == null;
     final useColor =
+        writesDirectlyToTerminal &&
         !args.contains('--no-color') &&
         !Platform.environment.containsKey('NO_COLOR') &&
         Platform.environment['TERM'] != 'dumb' &&
@@ -168,7 +170,7 @@ class RuntimeRepairCommand extends NativelyCommand {
       onLine: out,
       verbose: args.contains('--verbose'),
       useColor: useColor,
-      interactive: stdout.hasTerminal,
+      interactive: writesDirectlyToTerminal && stdout.hasTerminal,
     );
 
     out(_heading('Natively Runtime Setup', useColor: useColor));

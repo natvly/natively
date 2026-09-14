@@ -1,9 +1,32 @@
+import 'dart:ffi';
 import 'dart:typed_data';
 
 import 'package:natively_ffi/natively_ffi.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'transport rejects a nonzero per-result status before returning metrics',
+    () {
+      final transport = FfiMeasurementTransport(
+        bindings: _MeasurementBindings(),
+      );
+      expect(
+        () => transport.measureBatch([
+          const NativeMeasurementRequest(content: 'failure'),
+        ]),
+        throwsA(
+          isA<NativelyHostException>().having(
+            (e) => e.errorCode,
+            'errorCode',
+            -13,
+          ),
+        ),
+      );
+      expect(transport.nativeCrossingCount, 1);
+    },
+  );
+
   group('NativelyMeasurementEncoder & Decoder', () {
     const encoder = NativelyMeasurementEncoder();
     const decoder = NativelyMeasurementDecoder();
@@ -158,4 +181,28 @@ void main() {
       );
     });
   });
+}
+
+// Injects an independently constructed NATR failure, exercising transport
+// handling rather than only decoding a status field.
+class _MeasurementBindings implements NativelyFfiBindings {
+  @override
+  NativeMeasureTextFn get measureText =>
+      (request, requestLength, response, capacity, length) {
+        final bytes = ByteData(44)
+          ..setUint32(0, 0x5254414E, Endian.little)
+          ..setUint32(4, 1, Endian.little)
+          ..setUint32(8, 1, Endian.little)
+          ..setUint32(12, 28, Endian.little)
+          ..setFloat64(16, 20, Endian.little)
+          ..setFloat64(24, 14, Endian.little)
+          ..setFloat64(32, 10, Endian.little)
+          ..setInt32(40, -13, Endian.little);
+        response.asTypedList(44).setAll(0, bytes.buffer.asUint8List());
+        length.value = 44;
+        return 0;
+      };
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

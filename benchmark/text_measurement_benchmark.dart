@@ -14,7 +14,11 @@
 // Separates:
 //   - Dart cache/identity cost
 //   - Binary wire encoding/decoding cost
-//   - Native measurement service overhead
+//   - Synthetic cache/batch service overhead
+//
+// IMPORTANT: cache miss/hit timings below use a fake Dart delegate. They do not
+// measure FFI, UIKit/CoreText, or Android text-layout execution time. Binary
+// wire encoding/decoding is measured separately.
 
 import 'dart:io';
 import 'dart:typed_data';
@@ -139,7 +143,9 @@ void main() {
     fontSize: 16.0,
   );
 
-  stdout.writeln('--- 1. Measurement Cache & Host Crossing Overhead ---');
+  stdout.writeln(
+    '--- 1. Measurement Cache & Synthetic Delegate Crossing Overhead ---',
+  );
 
   // 1. Single Text Cache Miss
   final missResult = _measureWorkload(

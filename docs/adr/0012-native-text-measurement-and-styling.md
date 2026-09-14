@@ -47,14 +47,16 @@ Measurement requests cross the C ABI via a contiguous Little-Endian binary proto
 - Unconstrained dimensions are represented explicitly as `-1.0` (avoiding non-canonical infinity representations).
 - All length fields and string byte counts are length-bounded and validated.
 
-### 4. Controlled Two-Pass Measurement Resolution
-When uncached text measurements are encountered during layout flushing:
-1. **Pass 1 (Discovery & Collection)**: Layout identifies uncached `MeasurementRequest`s and records them in the pending batch.
-2. **Batch Native Dispatch**: The pending batch is packed into a single binary buffer and dispatched across the FFI boundary in **exactly one** native host crossing.
-3. **Cache Population**: Results are written into the `MeasurementCache`.
-4. **Pass 2 (Deterministic Layout)**: Affected layout nodes execute layout with guaranteed cache hits.
+### 4. Batch-Capable Measurement Transport
+The measurement service exposes both single-request and batch-request operations.
 
-For isolated single-node layout (e.g. testing or ad-hoc queries), the service also supports synchronous single-item FFI resolution.
+- `measure(request)` preserves the synchronous leaf-layout contract for a request whose geometry is needed immediately.
+- `measureBatch(requests)` resolves independently known uncached requests in one packed host crossing.
+- `CachedIntrinsicMeasurementService.measureBatch` deduplicates identical misses before crossing the host boundary.
+
+The current Phase 6 layout tree does **not** claim that arbitrary uncached text leaves discovered through generic recursive layout automatically coalesce into one host crossing. Child constraints can depend on earlier measured sizes, so a generic speculative discovery pass would risk incorrect constraints.
+
+Any future multi-child layout algorithm that can prove several intrinsic requests are independent may use `measureBatch` directly. Phase 7 Flex must review whether and where such batching is safe before freezing its hot path.
 
 ### 5. Threading and Reentrancy
 - Host measurement occurs strictly on the platform UI thread (`main` thread).
@@ -86,20 +88,20 @@ Measurement and control configuration share the identical platform style resolut
 - Zero visual pop-in or asynchronous layout jitter.
 - Exact native text metrics matching real platform typography.
 - Cache hits require 0 FFI calls.
-- N uncached text nodes resolve in 1 batched FFI call.
+- Independently known uncached requests can resolve in one batched FFI call; identical misses within a batch are deduplicated.
 - Color updates generate minimal native property mutations with zero relayout.
 - Clean separation between pure Dart layout algorithms and platform-specific measurement.
 
 ### Costs
 - Native hosts must implement binary decoders for the measurement protocol.
-- Layout engine coordinates two-pass resolution for batch misses.
+- Multi-child layout algorithms must explicitly batch only requests whose constraints are independently known.
 - Native host test suites must verify font resolution and text measurement across platforms.
 
 ## Alternatives Considered
 
 1. **Yoga with C++ Text Measurement**: Rejected by ADR-0001.
 2. **Asynchronous Post-Mount Measurement (`Future<Size>`)**: Rejected due to layout jumping, flickering, and breaking Flutter-like synchronous layout invariants.
-3. **One Synchronous FFI Call Per Text**: Rejected due to unacceptable boundary crossing overhead on large text trees.
+3. **Unconditional One-Call-Per-Leaf Design**: Rejected. Cache hits stay in Dart, the transport is batch-capable, and future multi-child algorithms must batch independent misses where correctness permits.
 4. **Character-Width Heuristics (`length * charWidth`)**: Rejected as fragile, inaccurate, and incompatible with native typography.
 
 ## Reversal Conditions

@@ -10,6 +10,50 @@ import 'package:natively_geometry/natively_geometry.dart';
 
 import 'layout_node.dart';
 
+/// Canonical identity for every text-style input that can affect intrinsic geometry.
+///
+/// This is the single source of truth used by widget/layout invalidation and
+/// measurement cache identity. Render-only properties such as text color do not
+/// belong here.
+class TextMetricsIdentity {
+  /// Creates a canonical text metrics identity.
+  const TextMetricsIdentity({
+    this.fontFamily,
+    this.fontSize = 14.0,
+    this.fontWeight = FontWeight.normal,
+    this.fontStyle = FontStyle.normal,
+  });
+
+  /// Platform font family, or null for the platform default.
+  final String? fontFamily;
+
+  /// Effective logical font size.
+  final double fontSize;
+
+  /// Effective font weight.
+  final FontWeight fontWeight;
+
+  /// Effective font style.
+  final FontStyle fontStyle;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TextMetricsIdentity &&
+          other.fontFamily == fontFamily &&
+          other.fontSize == fontSize &&
+          other.fontWeight == fontWeight &&
+          other.fontStyle == fontStyle);
+
+  @override
+  int get hashCode => Object.hash(fontFamily, fontSize, fontWeight, fontStyle);
+
+  @override
+  String toString() =>
+      'TextMetricsIdentity(fontFamily: $fontFamily, fontSize: $fontSize, '
+      'fontWeight: $fontWeight, fontStyle: $fontStyle)';
+}
+
 /// Encapsulates parameters for an intrinsic measurement query.
 class MeasurementRequest {
   /// Creates a measurement request.
@@ -81,10 +125,7 @@ class MeasurementRequest {
     return identical(this, other) ||
         (other is MeasurementRequest &&
             other.content == content &&
-            other.fontFamily == fontFamily &&
-            other.fontSize == fontSize &&
-            other.fontWeight == fontWeight &&
-            other.fontStyle == fontStyle &&
+            other.textMetricsIdentity == textMetricsIdentity &&
             other.lineHeight == lineHeight &&
             other.maxLines == maxLines &&
             other.wrappingMode == wrappingMode &&
@@ -99,10 +140,7 @@ class MeasurementRequest {
   @override
   int get hashCode => Object.hash(
     content,
-    fontFamily,
-    fontSize,
-    fontWeight,
-    fontStyle,
+    textMetricsIdentity,
     lineHeight,
     maxLines,
     wrappingMode,
@@ -112,6 +150,14 @@ class MeasurementRequest {
     locale,
     environmentVersion,
     _mapHashCode(properties),
+  );
+
+  /// Canonical measurement-affecting text style for this request.
+  TextMetricsIdentity get textMetricsIdentity => TextMetricsIdentity(
+    fontFamily: fontFamily,
+    fontSize: fontSize,
+    fontWeight: fontWeight ?? FontWeight.normal,
+    fontStyle: fontStyle ?? FontStyle.normal,
   );
 
   @override
@@ -261,6 +307,24 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
   set measurementService(IntrinsicMeasurementService value) {
     if (_measurementService == value) return;
     _measurementService = value;
+    markNeedsLayout();
+  }
+
+  /// Canonical measurement-affecting style identity for this leaf.
+  TextMetricsIdentity get textMetricsIdentity => TextMetricsIdentity(
+    fontFamily: _fontFamily,
+    fontSize: _fontSize,
+    fontWeight: _fontWeight ?? FontWeight.normal,
+    fontStyle: _fontStyle ?? FontStyle.normal,
+  );
+
+  /// Replaces all measurement-affecting style inputs atomically.
+  set textMetricsIdentity(TextMetricsIdentity value) {
+    if (textMetricsIdentity == value) return;
+    _fontFamily = value.fontFamily;
+    _fontSize = value.fontSize;
+    _fontWeight = value.fontWeight;
+    _fontStyle = value.fontStyle;
     markNeedsLayout();
   }
 

@@ -3,6 +3,8 @@ package com.natively.android
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.util.TypedValue
+import android.widget.TextView
 
 /**
  * Shared text-style resolution for native Android measurement and TextView rendering.
@@ -37,6 +39,45 @@ object NativelyTextStyleResolver {
             }
             Typeface.create(baseTypeface, styleFlags)
         }
+    }
+
+
+    /**
+     * Resolves Natively logical font size to physical pixels. Phase 6 keeps
+     * system font scaling out of the effective style until Phase 9 supplies a
+     * text-scale environment identity, so measurement and rendering both use
+     * ordinary display density rather than SP/scaledDensity.
+     */
+    fun resolveTextSizePx(
+        fontSize: Double,
+        density: Float,
+        textScaleFactor: Double = 1.0
+    ): Float {
+        val effectiveSize = (if (fontSize > 0.0) fontSize else 14.0) *
+            (if (textScaleFactor > 0.0) textScaleFactor else 1.0)
+        return (effectiveSize * density).toFloat()
+    }
+
+    /** Applies the exact effective metric style used by measurement. */
+    fun applyMetricStyle(
+        textView: TextView,
+        context: Context?,
+        fontFamily: String?,
+        fontSize: Double,
+        fontWeight: Int,
+        fontStyle: Int,
+        density: Float
+    ) {
+        textView.typeface = resolveTypeface(
+            context,
+            fontFamily,
+            fontWeight,
+            fontStyle
+        )
+        textView.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            resolveTextSizePx(fontSize, density)
+        )
     }
 
     fun resolveColor(argb: Long): Int {

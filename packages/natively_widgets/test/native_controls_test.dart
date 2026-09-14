@@ -1,3 +1,4 @@
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
@@ -5,6 +6,42 @@ import 'package:natively_widgets/testing.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'measured text under unchanged tight geometry materializes only itself',
+    () {
+      final service = FakeIntrinsicMeasurementService()
+        ..setHandler((_) => const MeasurementResult(size: Size(60, 18)));
+      final root = NativeControlRoot(
+        measurementService: service,
+        child: const Text('Count: 0'),
+      ).createElement();
+      root.mount(null, null);
+      final owner = LayoutOwner();
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(200, 50)));
+      final before = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      root.update(
+        NativeControlRoot(
+          measurementService: service,
+          child: const Text('Count: 1'),
+        ),
+      );
+      owner.flushLayout();
+      final after = root.materialiseIncremental(before);
+      expect(root.materializedNodeCount, 1);
+      expect(
+        after[const NativeNodeId(1)]!.frame,
+        before[const NativeNodeId(1)]!.frame,
+      );
+      expect(
+        identical(after[const NativeNodeId(0)], before[const NativeNodeId(0)]),
+        isTrue,
+      );
+    },
+  );
+
   test(
     'compatible Button replacement invokes latest closure without native change',
     () {
@@ -108,6 +145,26 @@ void main() {
       () => root.layoutNode.layout(BoxConstraints.tight(const Size(100, 50))),
       throwsStateError,
     );
+  });
+
+  group('Text effective metric style', () {
+    test(
+      'default Text emits the same effective metric defaults it measures',
+      () {
+        const text = Text('Hello');
+        expect(text.properties['fontSize'], const NativeDoubleValue(14.0));
+        expect(text.properties['fontWeight'], const NativeIntValue(400));
+        expect(text.properties['fontStyle'], const NativeIntValue(0));
+        expect(text.properties.containsKey('fontFamily'), isFalse);
+      },
+    );
+
+    test('color is excluded from canonical measurement identity', () {
+      const black = TextStyle(fontSize: 16.0, color: Colors.black);
+      const red = TextStyle(fontSize: 16.0, color: Colors.red);
+      expect(black.metricsIdentity, red.metricsIdentity);
+      expect(black.hasSameMetrics(red), isTrue);
+    });
   });
 }
 

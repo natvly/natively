@@ -4,6 +4,46 @@ import 'package:test/test.dart';
 
 void main() {
   group('MeasurementCache', () {
+    test('rejects non-positive capacity', () {
+      for (final capacity in [0, -1]) {
+        expect(
+          () => MeasurementCache(maxEntries: capacity),
+          throwsArgumentError,
+        );
+      }
+    });
+
+    test('replacing an entry promotes it without evicting another entry', () {
+      final cache = MeasurementCache(maxEntries: 2);
+      const a = MeasurementRequest(content: 'a');
+      const b = MeasurementRequest(content: 'b');
+      const c = MeasurementRequest(content: 'c');
+      const first = MeasurementResult(size: Size(10, 10));
+      const replacement = MeasurementResult(size: Size(20, 10));
+      cache.put(a, first);
+      cache.put(b, first);
+      cache.put(a, replacement);
+      expect(cache.count, 2);
+      expect(cache.contains(b), isTrue);
+      cache.put(c, first);
+      expect(cache.contains(b), isFalse);
+      expect(cache.get(a), replacement);
+    });
+
+    test('canonicalises unspecified metric defaults in cache identity', () {
+      const implicit = MeasurementRequest(content: 'Same');
+      const explicit = MeasurementRequest(
+        content: 'Same',
+        fontSize: 14.0,
+        fontWeight: FontWeight.normal,
+        fontStyle: FontStyle.normal,
+      );
+
+      expect(implicit, explicit);
+      expect(implicit.hashCode, explicit.hashCode);
+      expect(implicit.textMetricsIdentity, explicit.textMetricsIdentity);
+    });
+
     test('tracks hits, misses, and count accurately', () {
       final cache = MeasurementCache(maxEntries: 10);
       const req1 = MeasurementRequest(content: 'Text 1', fontSize: 16.0);
@@ -49,6 +89,24 @@ void main() {
       expect(cache.contains(req2), isTrue);
       expect(cache.contains(req3), isTrue);
     });
+
+    test('promotes cache hits so eviction is true LRU', () {
+      final cache = MeasurementCache(maxEntries: 2);
+      const req1 = MeasurementRequest(content: '1');
+      const req2 = MeasurementRequest(content: '2');
+      const req3 = MeasurementRequest(content: '3');
+
+      cache.put(req1, const MeasurementResult(size: Size(10.0, 10.0)));
+      cache.put(req2, const MeasurementResult(size: Size(20.0, 20.0)));
+
+      // Touch req1 so req2 becomes least-recently-used.
+      expect(cache.get(req1), isNotNull);
+      cache.put(req3, const MeasurementResult(size: Size(30.0, 30.0)));
+
+      expect(cache.contains(req1), isTrue);
+      expect(cache.contains(req2), isFalse);
+      expect(cache.contains(req3), isTrue);
+    });
   });
 
   group('CachedIntrinsicMeasurementService', () {
@@ -81,6 +139,35 @@ void main() {
       expect(cachedService.cache.hits, 1);
     });
 
+    test('deduplicates identical uncached requests within one batch', () {
+      final fake = FakeIntrinsicMeasurementService();
+      final requestedBatches = <List<MeasurementRequest>>[];
+      fake.setHandler((req) {
+        return MeasurementResult(size: Size(req.content.length * 10.0, 20.0));
+      });
+      final trackingDelegate = _TrackingMeasurementService(
+        fake,
+        requestedBatches,
+      );
+      final cachedService = CachedIntrinsicMeasurementService(
+        delegate: trackingDelegate,
+      );
+
+      const repeated = MeasurementRequest(content: 'Same');
+      const unique = MeasurementRequest(content: 'Different');
+      final results = cachedService.measureBatch([
+        repeated,
+        repeated,
+        unique,
+        repeated,
+      ]);
+
+      expect(results.length, 4);
+      expect(requestedBatches.length, 1);
+      expect(requestedBatches.single, [repeated, unique]);
+      expect(results[0], results[1]);
+      expect(results[0], results[3]);
+    });
     test('batches only uncached misses in measureBatch', () {
       final fake = FakeIntrinsicMeasurementService();
       final requestedBatches = <List<MeasurementRequest>>[];

@@ -317,6 +317,7 @@ class NativelyMeasurementHostTest {
         assertNotNull(initialTextView)
         assertEquals("Hello Natively", initialTextView?.text?.toString())
         assertEquals(0xFFFF0000.toInt(), initialTextView?.currentTextColor)
+        assertEquals(20.0 * host.density, initialTextView?.textSize?.toDouble() ?: -1.0, 0.5)
 
         // Step 2: Update ONLY textColor to green (render-only property)
         val payload2 = ByteBuffer.allocate(256).order(ByteOrder.LITTLE_ENDIAN)

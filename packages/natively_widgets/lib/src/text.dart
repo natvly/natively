@@ -23,24 +23,22 @@ class Text extends NativeControl {
 
   @override
   Map<String, NativeValue> get properties {
-    final map = <String, NativeValue>{'text': NativeStringValue(data)};
-    final s = style;
-    if (s != null) {
-      if (s.color != null) {
-        map['textColor'] = NativeColorValue(s.color!.value);
-      }
-      if (s.fontSize != null) {
-        map['fontSize'] = NativeDoubleValue(s.fontSize!);
-      }
-      if (s.fontWeight != null) {
-        map['fontWeight'] = NativeIntValue(s.fontWeight!.value);
-      }
-      if (s.fontStyle != null) {
-        map['fontStyle'] = NativeIntValue(s.fontStyle!.index);
-      }
-      if (s.fontFamily != null) {
-        map['fontFamily'] = NativeStringValue(s.fontFamily!);
-      }
+    final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
+    final map = <String, NativeValue>{
+      'text': NativeStringValue(data),
+      // Emit effective metric defaults as real native properties so the live
+      // control cannot silently use platform defaults that differ from the
+      // style used for intrinsic measurement.
+      'fontSize': NativeDoubleValue(metrics.fontSize),
+      'fontWeight': NativeIntValue(metrics.fontWeight.value),
+      'fontStyle': NativeIntValue(metrics.fontStyle.index),
+    };
+    if (metrics.fontFamily != null) {
+      map['fontFamily'] = NativeStringValue(metrics.fontFamily!);
+    }
+    final color = style?.color;
+    if (color != null) {
+      map['textColor'] = NativeColorValue(color.value);
     }
     return map;
   }
@@ -51,15 +49,26 @@ class Text extends NativeControl {
     if (service == null) {
       return NativeLeafLayoutNode(() => root.markNativeGeometryChanged());
     }
-    return IntrinsicLeafLayoutNode(
+    final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
+    Size? lastSize;
+    late final IntrinsicLeafLayoutNode node;
+    node = IntrinsicLeafLayoutNode(
       content: data,
       measurementService: service,
-      fontSize: style?.fontSize ?? 14.0,
-      fontWeight: style?.fontWeight,
-      fontStyle: style?.fontStyle,
-      fontFamily: style?.fontFamily,
-      onLayout: () => root.markNativeGeometryChanged(),
+      fontSize: metrics.fontSize,
+      fontWeight: metrics.fontWeight,
+      fontStyle: metrics.fontStyle,
+      fontFamily: metrics.fontFamily,
+      onLayout: () {
+        // A metric change still measures, but tight constraints can leave the
+        // native frame unchanged. Invalidate geometry only after resolving it.
+        if (lastSize != node.size) {
+          lastSize = node.size;
+          root.markNativeGeometryChanged();
+        }
+      },
     );
+    return node;
   }
 
   @override
@@ -69,20 +78,13 @@ class Text extends NativeControl {
       if (service != null && !identical(node.measurementService, service)) {
         node.measurementService = service;
       }
+      final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
       final metricsChanged =
-          node.content != data ||
-          node.fontSize != (style?.fontSize ?? 14.0) ||
-          node.fontWeight != style?.fontWeight ||
-          node.fontStyle != style?.fontStyle ||
-          node.fontFamily != style?.fontFamily;
+          node.content != data || node.textMetricsIdentity != metrics;
 
       if (metricsChanged) {
         node.content = data;
-        node.fontSize = style?.fontSize ?? 14.0;
-        node.fontWeight = style?.fontWeight;
-        node.fontStyle = style?.fontStyle;
-        node.fontFamily = style?.fontFamily;
-        root.markNativeGeometryChanged();
+        node.textMetricsIdentity = metrics;
       }
     }
   }

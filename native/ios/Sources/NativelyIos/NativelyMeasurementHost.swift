@@ -121,10 +121,15 @@ public enum NativelyMeasurementHost {
             let maxH = (maxHeight >= 0.0) ? CGFloat(maxHeight) : CGFloat.greatestFiniteMagnitude
             let constraintSize = CGSize(width: maxW, height: maxH)
             let nsStr = content as NSString
+            let paragraphStyle = NSMutableParagraphStyle()
+            paragraphStyle.lineBreakMode = .byWordWrapping
             let rect = nsStr.boundingRect(
                 with: constraintSize,
                 options: [.usesLineFragmentOrigin, .usesFontLeading],
-                attributes: [.font: font],
+                attributes: [
+                    .font: font,
+                    .paragraphStyle: paragraphStyle,
+                ],
                 context: nil
             )
             measuredWidth = Double(ceil(rect.width))

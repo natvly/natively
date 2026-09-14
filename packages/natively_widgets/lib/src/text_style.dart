@@ -1,4 +1,5 @@
 import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_layout/natively_layout.dart';
 
 /// An immutable description of the style to use when painting or measuring text.
 ///
@@ -47,22 +48,22 @@ class TextStyle {
   /// This is a **measurement-affecting** property.
   final String? fontFamily;
 
+  /// Canonical effective measurement identity, including Natively defaults.
+  TextMetricsIdentity get metricsIdentity => TextMetricsIdentity(
+    fontFamily: fontFamily,
+    fontSize: fontSize ?? 14.0,
+    fontWeight: fontWeight ?? FontWeight.normal,
+    fontStyle: fontStyle ?? FontStyle.normal,
+  );
+
   /// Whether this style shares identical measurement metrics with [other].
   ///
   /// Compares only measurement-affecting properties ([fontSize], [fontWeight],
   /// [fontStyle], [fontFamily]), ignoring render-only properties like [color].
   bool hasSameMetrics(TextStyle? other) {
     if (identical(this, other)) return true;
-    if (other == null) {
-      return fontSize == null &&
-          fontWeight == null &&
-          fontStyle == null &&
-          fontFamily == null;
-    }
-    return fontSize == other.fontSize &&
-        fontWeight == other.fontWeight &&
-        fontStyle == other.fontStyle &&
-        fontFamily == other.fontFamily;
+    return metricsIdentity ==
+        (other?.metricsIdentity ?? const TextMetricsIdentity());
   }
 
   /// Creates a copy of this text style with the given fields replaced.

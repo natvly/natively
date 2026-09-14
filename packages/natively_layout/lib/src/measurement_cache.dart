@@ -3,6 +3,8 @@
 // Conforms to docs/LAYOUT.md, docs/PERFORMANCE_ARCHITECTURE.md (PERF-006),
 // and ADR-0012.
 
+import 'dart:collection';
+
 import 'intrinsic_measurement.dart';
 
 /// In-memory cache for native leaf intrinsic measurement results.
@@ -12,12 +14,21 @@ import 'intrinsic_measurement.dart';
 /// Render-only properties (such as color) are excluded by design.
 class MeasurementCache {
   /// Creates a measurement cache with an optional [maxEntries] boundary.
-  MeasurementCache({this.maxEntries = 1000});
+  MeasurementCache({this.maxEntries = 1000}) {
+    if (maxEntries <= 0) {
+      throw ArgumentError.value(
+        maxEntries,
+        'maxEntries',
+        'must be greater than zero',
+      );
+    }
+  }
 
   /// Maximum number of cached measurement results before eviction.
   final int maxEntries;
 
-  final Map<MeasurementRequest, MeasurementResult> _entries = {};
+  final LinkedHashMap<MeasurementRequest, MeasurementResult> _entries =
+      LinkedHashMap<MeasurementRequest, MeasurementResult>();
   int _hits = 0;
   int _misses = 0;
 
@@ -34,8 +45,11 @@ class MeasurementCache {
   ///
   /// Increments [hits] on hit, or [misses] on miss.
   MeasurementResult? get(MeasurementRequest request) {
-    final result = _entries[request];
+    final result = _entries.remove(request);
     if (result != null) {
+      // Promote on every hit so eviction is true least-recently-used rather
+      // than insertion-order FIFO.
+      _entries[request] = result;
       _hits++;
       return result;
     }
@@ -47,7 +61,9 @@ class MeasurementCache {
   ///
   /// If the cache exceeds [maxEntries], the oldest entry is evicted.
   void put(MeasurementRequest request, MeasurementResult result) {
-    if (_entries.length >= maxEntries && !_entries.containsKey(request)) {
+    // Updating an existing entry also promotes it to most-recently-used.
+    _entries.remove(request);
+    if (_entries.length >= maxEntries) {
       _entries.remove(_entries.keys.first);
     }
     _entries[request] = result;
@@ -101,8 +117,10 @@ class CachedIntrinsicMeasurementService implements IntrinsicMeasurementService {
     if (requests.isEmpty) return const [];
 
     final results = List<MeasurementResult?>.filled(requests.length, null);
-    final misses = <MeasurementRequest>[];
-    final missIndices = <int>[];
+
+    // Deduplicate equal misses inside one batch. Large text trees often contain
+    // repeated labels; identical requests must be measured once and fanned out.
+    final missIndices = <MeasurementRequest, List<int>>{};
 
     for (var i = 0; i < requests.length; i++) {
       final req = requests[i];
@@ -110,23 +128,25 @@ class CachedIntrinsicMeasurementService implements IntrinsicMeasurementService {
       if (cached != null) {
         results[i] = cached;
       } else {
-        misses.add(req);
-        missIndices.add(i);
+        missIndices.putIfAbsent(req, () => <int>[]).add(i);
       }
     }
 
-    if (misses.isNotEmpty) {
-      final fetched = delegate.measureBatch(misses);
-      if (fetched.length != misses.length) {
+    if (missIndices.isNotEmpty) {
+      final uniqueMisses = missIndices.keys.toList(growable: false);
+      final fetched = delegate.measureBatch(uniqueMisses);
+      if (fetched.length != uniqueMisses.length) {
         throw StateError(
-          'Measurement service returned ${fetched.length} results for ${misses.length} requests.',
+          'Measurement service returned ${fetched.length} results for ${uniqueMisses.length} unique requests.',
         );
       }
-      for (var j = 0; j < misses.length; j++) {
-        final req = misses[j];
+      for (var j = 0; j < uniqueMisses.length; j++) {
+        final req = uniqueMisses[j];
         final res = fetched[j];
         cache.put(req, res);
-        results[missIndices[j]] = res;
+        for (final index in missIndices[req]!) {
+          results[index] = res;
+        }
       }
     }
 

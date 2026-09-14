@@ -102,9 +102,11 @@ object NativelyMeasurementHost {
             val maxLines = requestBuffer.int
             val textScaleFactor = requestBuffer.double
 
-            val effectiveScale = if (textScaleFactor > 0.0) textScaleFactor else 1.0
-            val effectiveSize = (if (fontSize > 0.0) fontSize else 14.0) * effectiveScale
-            val fontSizePx = (effectiveSize * density).toFloat()
+            val fontSizePx = NativelyTextStyleResolver.resolveTextSizePx(
+                fontSize = fontSize,
+                density = density,
+                textScaleFactor = textScaleFactor
+            )
 
             val typeface = NativelyTextStyleResolver.resolveTypeface(
                 context,
@@ -180,6 +182,8 @@ object NativelyMeasurementHost {
             val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, widthPx)
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                 .setIncludePad(false)
+                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
             if (maxLines > 0) {
                 builder.setMaxLines(maxLines)
             }

@@ -347,7 +347,14 @@ public final class NativelyIosHost {
                 let view: UIView
                 switch type {
                 case "UILabel":
-                    view = UILabel()
+                    let label = UILabel()
+                    #if canImport(UIKit)
+                    // Match Phase 6 intrinsic measurement semantics: unconstrained
+                    // line count with word wrapping under finite width.
+                    label.numberOfLines = 0
+                    label.lineBreakMode = .byWordWrapping
+                    #endif
+                    view = label
                 case "UIButton":
                     view = UIButton()
                 default:

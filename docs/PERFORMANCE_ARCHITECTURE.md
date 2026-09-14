@@ -515,7 +515,7 @@ A risk is never removed merely because its owning feature has not started.
 | **PERF-003** | Excessive Dart/native boundary crossings | Canonical batch-oriented transport contract; contiguous binary buffer commit | Phase 4 | `MITIGATED` | Verified in test/benchmark: N mutations produce exactly 1 FFI commit call |
 | **PERF-004** | JSON/string-heavy production transport | Non-JSON binary Little-Endian wire protocol v1; packed binary primitive fields | Phase 4 | `MITIGATED` | Cross-language ABI golden vectors and encoder/decoder benchmarks |
 | **PERF-005** | Excessive native view hierarchy depth | Layout-only nodes remain virtual; identity layers remain separate | Phase 4 | `MITIGATED` | Real iOS host vertical-slice test proving layout-only wrappers create zero platform views |
-| **PERF-006** | Native text measurement overhead or invalidation causing avoidable host calls/relayout | Synchronous layout semantics, cache-first lookup, batched misses over binary wire protocol v1, measurement/render style separation, and render-only invalidation | Phase 6 | `MITIGATED` | Cache hit/miss tests and benchmarks (1 hit p50=1.0μs, 1000 hits p50=96.0μs); batched miss benchmark (10 misses in 1 FFI crossing p50=8.0μs); regression tests proving render-only color change causes 0 measurement calls and 0 structural relayouts; real native iOS (21 Swift tests) and Android (25 unit tests) test suites passing. Representative physical-device profiling remains before VALIDATED. |
+| **PERF-006** | Native text measurement overhead or invalidation causing avoidable host calls/relayout | Synchronous layout semantics, true LRU cache, deduplicated batch-capable binary transport, canonical text-metrics identity, shared measurement/render style defaults, and render-only invalidation | Phase 6 | `OPEN` | Repaired canonical cache/invalidation suites, real iOS simulator XCTest and Android connected instrumentation passed on 2026-09-14, including fresh generated apps (see `docs/reports/phase_6_repair_acceptance.md`). Synthetic Dart `measureBatch` benchmarks prove transport batching only; they do not prove generic recursive layout coalesces arbitrary leaves. Phase 7 must batch independently constrained misses where safe and profile representative native measurement cost before this risk can move to `MITIGATED`/`VALIDATED`. |
 | **PERF-007** | Eager large-list materialisation | Virtualisation contract documented | Scrolling/list phase | `DEFERRED` | Large-list live-object/scroll benchmarks |
 | **PERF-008** | Temporary allocation / GC pressure | Persistent AVL snapshot map and `NativeNode` collection sharing avoid complete map/node cloning for local updates | Pre-Phase-4 + later profiling | `MITIGATED` | AOT allocation profiling and end-to-end local-update benchmark |
 | **PERF-009** | Expensive atomic native commit implementation | Two-phase native commit: Phase A decode & pre-validate, Phase B apply without full tree cloning | Phase 4 | `MITIGATED` | Native host atomic rollback test proving zero partial mutations on rejected batch |
@@ -557,21 +557,21 @@ The real Flutter Zero Counter simulator acceptance in `example/counter` proves U
 
 ---
 
-## Phase 6 measurements — 2026-09-14
+## Phase 6 historical synthetic measurements — 2026-09-14
 
-Phase 6 introduces native text measurement and foundational text styling.
+The following timings predate the repair and are retained as historical diagnostics only. They are not performance evidence for the repaired implementation. Cache and invalidation workloads use fake Dart delegates, not native measurement. PERF-006 remains OPEN for representative native profiling.
 
 Actual environment: Apple M1 Max, MacBookPro18,2, 32 GiB; macOS 26.6.2 (25G83). The suite was executed with standalone Dart **3.12.2** via `dart run benchmark/run_all.dart`.
 
-The benchmark harness adheres to the methodology specified in Section 16:
+The historical JIT harness includes these parts of Section 16; it does not establish release/AOT or representative native performance:
 1. **Warmup iterations** (50 warmups) before measuring so JIT compilation, caching, and allocations stabilize.
 2. **Repeated iterations** (200 measured samples).
 3. **Distribution reporting** with median / p50 and p95.
-4. **Boundary tracking** measuring exact host boundary crossings, cache hits, and cache misses.
+4. **Boundary tracking** counting synthetic delegate invocations, cache hits, and cache misses.
 
 ### 1. Measurement Cache & Boundary Crossings
 
-| Workload | p50 (microseconds) | p95 (microseconds) | Host Crossings | Cache Hits | Cache Misses |
+| Workload | p50 (microseconds) | p95 (microseconds) | Synthetic delegate calls | Cache Hits | Cache Misses |
 |---|---:|---:|---:|---:|---:|
 | 1 Text cache miss | 3.0 | 3.0 | 1 per sample | 0 | 1 |
 | 1 Text cache hit | 1.0 | 1.0 | 0 | 1 per sample | 0 |
@@ -580,8 +580,9 @@ The benchmark harness adheres to the methodology specified in Section 16:
 | Batched 10 uncached requests | 8.0 | 10.0 | 1 per sample | 0 | 10 |
 
 **Observations**:
-- Cache hits require **0 host crossings** and execute purely in Dart memory at < 100 ns per lookup in 1,000-hit loops.
-- 10 uncached text requests coalesce into **exactly 1 host boundary crossing**, avoiding 1-call-per-leaf FFI round trips.
+- Cache hits require **0 host crossings** and execute purely in Dart memory in this synthetic benchmark.
+- The 10-request row explicitly calls `measureBatch`; it proves the batch transport performs one delegate/host-style crossing for an already formed batch. It does **not** prove that generic recursive production layout automatically coalesces ten arbitrary text leaves.
+- These cache/miss timings use a fake Dart measurement delegate and therefore are not UIKit/Android native measurement timings.
 
 ### 2. Binary Wire Protocol Serialization Cost (FFI Layer)
 
@@ -595,11 +596,11 @@ The benchmark harness adheres to the methodology specified in Section 16:
 
 ### 3. Invalidation & Reconciliation Invariants
 
-| Operation | p50 (microseconds) | p95 (microseconds) | Host Crossings | Hits | Misses |
+| Operation | p50 (microseconds) | p95 (microseconds) | Synthetic measurement calls | Hits | Misses |
 |---|---:|---:|---:|---:|---:|
 | Render-only color toggle | 7.0 | 8.0 | 0 | 0 | 0 |
 | Measurement-affecting font size change | 13.0 | 37.0 | 1 (miss) / 0 (hit) | 1 | 0 (cached) |
 
 **Observations**:
-- Changing `color` produces **zero measurements and zero host crossings**, executing purely as a native property update without touching layout.
+- Changing `color` produces **zero measurements and zero measurement crossings**. The render-property mutation still crosses the native mutation transport; it does not require structural layout.
 - Changing `fontSize` invalidates the metric identity, updating layout geometry while preserving the compatible `NativeNodeId` and live platform control identity.

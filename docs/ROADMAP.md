@@ -572,10 +572,12 @@ Those remain subsequent roadmap phases.
 The purpose of this gate is specifically to complete the public bootstrap and distribution story before Phase 6 adds more framework functionality.
 ## Phase 6: Native text measurement & foundational text styling
 
-**Status: COMPLETE**
+**Status: IN PROGRESS — repair review**
 
 Phase 6 replaces fake/explicit production text sizing with native text measurement
 while preserving Dart-owned structural layout.
+
+Repair verification completed on 2026-09-14: canonical verification, Swift and Android unit tests, real Counter XCTest/instrumentation, and both fresh generated-app builds and native acceptance passed. See `docs/reports/phase_6_repair_acceptance.md`. The status remains IN PROGRESS pending acceptance of the completion recommendation; this report does not promote public APIs or close PERF-006. Generic cross-node batching remains limited to independently known constraints.
 
 Native measurement is a **leaf capability**. UIKit and Android may determine the
 intrinsic size of a text leaf, but they must not own Natively structural layout,
@@ -783,7 +785,7 @@ the production native host is intentionally not present.
 - [x] no production character-width heuristics (prohibited in production; fake measurement retained only in test harness)
 - [x] layout observes deterministic/synchronous measurement semantics (no `Future<Size>` or post-mount geometry pop-in)
 - [x] cache hits avoid native measurement (verified in `text_measurement_regression_test.dart` and benchmarks: 0 FFI calls)
-- [x] cache misses can be resolved without exposing async intrinsic layout semantics (coalesced into synchronous batch dispatch)
+- [x] cache misses can be resolved without exposing async intrinsic layout semantics (synchronous single-request resolution or an explicit independently constrained batch)
 - [x] native measurement transport is cached and batch-oriented where applicable (`CachedIntrinsicMeasurementService` + wire protocol v1 `NATM`/`NATR`)
 - [x] measurement and rendered style use the same effective native style resolution (`NativelyTextStyleResolver.swift` and `NativelyTextStyleResolver.kt`)
 - [x] foundational `TextStyle` exists with every admitted property explicitly classified as measurement-affecting or render-only (`fontSize`, `fontWeight`, `fontStyle`, `fontFamily` vs `color`)
@@ -791,9 +793,27 @@ the production native host is intentionally not present.
 - [x] changing only text color does not invalidate measurement (Scenario A regression test passing)
 - [x] changing text or a measurement-affecting style property invalidates the appropriate cached measurement (Scenarios B & C regression tests passing)
 - [x] render-only style updates preserve compatible native control identity (stable `NativeNodeId` and live `UILabel`/`TextView` instances)
-- [x] iOS and Android measurement paths are independently tested (21 Swift tests in `native/ios` and 25 unit tests in `native/android`)
-- [x] cache design can incorporate future Phase 9 environment identity/invalidation without redesigning the measurement architecture (`EnvironmentIdentity` extension point)
+- [x] iOS and Android measurement paths are independently tested (21 macOS Swift tests, Android Robolectric host tests, and real UIKit/TextView wrapping comparisons in platform acceptance)
+- [x] cache design can incorporate future Phase 9 environment identity/invalidation without redesigning the measurement architecture (`MeasurementRequest.environmentVersion` extension point)
 - [x] measurement remains a leaf capability, not ownership of structural layout (constraints go down, sizes go up, parents set positions)
+
+
+### Post-review repair acceptance checklist — 2026-09-14
+
+- [x] Canonical formatter, strict analyzer, architecture/hygiene, root, conformance and all package suites pass (`./tool/verify.sh`).
+- [x] Swift package tests: 21 passed, zero failures (macOS/CoreText; separate from UIKit acceptance).
+- [x] Android unit tests: 35 passed, zero failures.
+- [x] Real iOS Simulator RunnerTests: 2 passed, including retained control identity/local update and UIKit wrapping comparison.
+- [x] Real Android connected instrumentation: 2 passed, including retained control identity/default density and TextView wrapping comparison.
+- [x] Completely fresh `natively create` application: project-local dependencies resolve and both native applications build.
+- [x] Generated Xcode source phase includes and compiles `NativelyTextStyleResolver.swift` and `NativelyMeasurementHost.swift`.
+- [x] Generated Android build compiles both measurement/style Kotlin classes.
+- [x] Generated application native acceptance: 2 XCTest tests and 2 Android connected tests pass; generated Android unit suite also passes all 35 tests.
+- [x] Canonical metric identity, equivalent defaults, true LRU, duplicate miss deduplication, render-only colour invalidation and per-result failure handling covered by source review/regressions.
+- [x] Documentation limits batching claims to explicit independent batches; historical synthetic timings are not claimed as repaired native performance.
+- [ ] Representative physical-device native measurement profiling (PERF-006 remains OPEN; not established by simulator correctness).
+
+Recommendation: Phase 6 can return to COMPLETE for this tested functional scope, with PERF-006 and the documented Phase 7/9 work retained separately. No public API is promoted from experimental.
 
 ## Phase 7: Flex
 

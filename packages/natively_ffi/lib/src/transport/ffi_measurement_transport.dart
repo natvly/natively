@@ -130,6 +130,16 @@ class FfiMeasurementTransport {
         );
       }
 
+      for (var i = 0; i < decodedResults.length; i++) {
+        final result = decodedResults[i];
+        if (result.status != 0) {
+          throw NativelyHostException(
+            result.status,
+            'Native host measurement result #$i failed with error code ${result.status}',
+          );
+        }
+      }
+
       return decodedResults;
     } finally {
       _free(reqPtr);

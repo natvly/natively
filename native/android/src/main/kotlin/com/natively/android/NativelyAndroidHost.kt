@@ -2,7 +2,9 @@ package com.natively.android
 
 import android.content.Context
 import android.graphics.Color
+import android.os.Build
 import android.os.Looper
+import android.text.Layout
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -354,6 +356,10 @@ class NativelyAndroidHost(
                         isTextType(cmd.type) -> TextView(context).apply {
                             setPadding(0, 0, 0, 0)
                             includeFontPadding = false
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                                hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+                            }
                         }
                         isButtonType(cmd.type) -> Button(context).apply {
                             setPadding(0, 0, 0, 0)
@@ -587,13 +593,15 @@ class NativelyAndroidHost(
 
     private fun updateTextViewFont(view: View, style: TextViewStyle) {
         val textView = view as? TextView ?: return
-        textView.typeface = NativelyTextStyleResolver.resolveTypeface(
-            contextProvider(),
-            style.family,
-            style.weight,
-            style.style
+        NativelyTextStyleResolver.applyMetricStyle(
+            textView = textView,
+            context = contextProvider(),
+            fontFamily = style.family,
+            fontSize = style.size,
+            fontWeight = style.weight,
+            fontStyle = style.style,
+            density = density
         )
-        textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, style.size.toFloat())
     }
 
     // -------------------------------------------------------------------------

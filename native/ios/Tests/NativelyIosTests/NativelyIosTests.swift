@@ -23,6 +23,26 @@ private func testEventDispatcher(
 
 final class NativelyIosTests: XCTestCase {
 
+    #if canImport(UIKit)
+    func testCustomFamilyResolvesWeightAndStyleTogether() {
+        let font = NativelyTextStyleResolver.resolveFont(
+            fontFamily: "Helvetica Neue",
+            fontSize: 18,
+            fontWeight: 700,
+            fontStyle: 1
+        )
+        XCTAssertEqual(font.familyName, "Helvetica Neue")
+        XCTAssertTrue(
+            font.fontDescriptor.symbolicTraits.contains(.traitBold),
+            "Requested custom-family weight must resolve a bold face: \(font.fontName)"
+        )
+        XCTAssertTrue(
+            font.fontDescriptor.symbolicTraits.contains(.traitItalic),
+            "Requested custom-family style must resolve an italic face: \(font.fontName)"
+        )
+    }
+    #endif
+
     func testBootstrapThreadCapability() {
         XCTAssertEqual(natively_ios_is_main_thread(), Thread.isMainThread)
         let checked = expectation(description: "background thread is rejected")
@@ -725,5 +745,312 @@ final class NativelyIosTests: XCTestCase {
         header.append(Data(bytes: &payLen, count: 4))
 
         return header + payload
+    }
+
+    // MARK: - Native Text Measurement Test Helpers
+
+    struct MeasurementTestRequest {
+        let text: String
+        let maxWidth: Double
+        let maxHeight: Double
+        let fontSize: Double
+        let fontWeight: UInt16
+        let fontStyle: UInt8
+        let fontFamily: String?
+        let maxLines: Int32
+        let textScaleFactor: Double
+
+        init(
+            text: String,
+            maxWidth: Double = -1.0,
+            maxHeight: Double = -1.0,
+            fontSize: Double = 14.0,
+            fontWeight: UInt16 = 400,
+            fontStyle: UInt8 = 0,
+            fontFamily: String? = nil,
+            maxLines: Int32 = -1,
+            textScaleFactor: Double = 1.0
+        ) {
+            self.text = text
+            self.maxWidth = maxWidth
+            self.maxHeight = maxHeight
+            self.fontSize = fontSize
+            self.fontWeight = fontWeight
+            self.fontStyle = fontStyle
+            self.fontFamily = fontFamily
+            self.maxLines = maxLines
+            self.textScaleFactor = textScaleFactor
+        }
+    }
+
+    struct MeasurementTestResult {
+        let width: Double
+        let height: Double
+        let baseline: Double
+        let status: Int32
+    }
+
+    private func encodeMeasurementRequests(_ requests: [MeasurementTestRequest]) -> Data {
+        var payload = Data()
+        for req in requests {
+            let textBytes = Array(req.text.utf8)
+            var textLenLE = UInt16(textBytes.count).littleEndian
+            payload.append(Data(bytes: &textLenLE, count: 2))
+            payload.append(contentsOf: textBytes)
+
+            var fontSizeLE = req.fontSize.bitPattern.littleEndian
+            payload.append(Data(bytes: &fontSizeLE, count: 8))
+
+            var fontWeightLE = req.fontWeight.littleEndian
+            payload.append(Data(bytes: &fontWeightLE, count: 2))
+
+            payload.append(req.fontStyle)
+
+            let familyBytes = req.fontFamily != nil ? Array(req.fontFamily!.utf8) : []
+            var familyLenLE = UInt16(familyBytes.count).littleEndian
+            payload.append(Data(bytes: &familyLenLE, count: 2))
+            payload.append(contentsOf: familyBytes)
+
+            var maxWLE = req.maxWidth.bitPattern.littleEndian
+            payload.append(Data(bytes: &maxWLE, count: 8))
+
+            var maxHLE = req.maxHeight.bitPattern.littleEndian
+            payload.append(Data(bytes: &maxHLE, count: 8))
+
+            var maxLinesLE = req.maxLines.littleEndian
+            payload.append(Data(bytes: &maxLinesLE, count: 4))
+
+            var scaleLE = req.textScaleFactor.bitPattern.littleEndian
+            payload.append(Data(bytes: &scaleLE, count: 8))
+        }
+
+        var header = Data()
+        var magic = UInt32(0x4D54414E).littleEndian // NATM
+        var version = UInt32(1).littleEndian
+        var count = UInt32(requests.count).littleEndian
+        var payLen = UInt32(payload.count).littleEndian
+        header.append(Data(bytes: &magic, count: 4))
+        header.append(Data(bytes: &version, count: 4))
+        header.append(Data(bytes: &count, count: 4))
+        header.append(Data(bytes: &payLen, count: 4))
+
+        return header + payload
+    }
+
+    private func decodeMeasurementResults(_ data: Data) -> [MeasurementTestResult] {
+        guard data.count >= 16 else { return [] }
+        var magic: UInt32 = 0
+        var version: UInt32 = 0
+        var countU32: UInt32 = 0
+        withUnsafeMutableBytes(of: &magic) { $0.copyBytes(from: data[0..<4]) }
+        withUnsafeMutableBytes(of: &version) { $0.copyBytes(from: data[4..<8]) }
+        withUnsafeMutableBytes(of: &countU32) { $0.copyBytes(from: data[8..<12]) }
+
+        XCTAssertEqual(UInt32(littleEndian: magic), 0x5254414E) // NATR
+        XCTAssertEqual(UInt32(littleEndian: version), 1)
+
+        let count = Int(UInt32(littleEndian: countU32))
+        var results: [MeasurementTestResult] = []
+        var offset = 16
+        for _ in 0..<count {
+            guard offset + 28 <= data.count else { break }
+            var wBits: UInt64 = 0
+            var hBits: UInt64 = 0
+            var bBits: UInt64 = 0
+            var statusLE: Int32 = 0
+            withUnsafeMutableBytes(of: &wBits) { $0.copyBytes(from: data[offset..<offset+8]) }
+            withUnsafeMutableBytes(of: &hBits) { $0.copyBytes(from: data[offset+8..<offset+16]) }
+            withUnsafeMutableBytes(of: &bBits) { $0.copyBytes(from: data[offset+16..<offset+24]) }
+            withUnsafeMutableBytes(of: &statusLE) { $0.copyBytes(from: data[offset+24..<offset+28]) }
+
+            results.append(MeasurementTestResult(
+                width: Double(bitPattern: UInt64(littleEndian: wBits)),
+                height: Double(bitPattern: UInt64(littleEndian: hBits)),
+                baseline: Double(bitPattern: UInt64(littleEndian: bBits)),
+                status: Int32(littleEndian: statusLE)
+            ))
+            offset += 28
+        }
+        return results
+    }
+
+    // MARK: - Native Text Measurement Tests
+
+    func testNativeTextMeasurementBasicAsciiAndProportional() {
+        let requests = [
+            MeasurementTestRequest(text: "iiii", fontSize: 16.0),
+            MeasurementTestRequest(text: "WWWW", fontSize: 16.0),
+        ]
+        let reqData = encodeMeasurementRequests(requests)
+        var outBuf = [UInt8](repeating: 0, count: 16 + 2 * 28)
+
+        var outLen: UInt64 = 0
+        let status = reqData.withUnsafeBytes { reqPtr in
+            outBuf.withUnsafeMutableBytes { outPtr in
+                natively_ios_measure_text(
+                    reqPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(reqData.count),
+                    outPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(outPtr.count),
+                    &outLen
+                )
+            }
+        }
+
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(outLen, UInt64(16 + 2 * 28))
+        let results = decodeMeasurementResults(Data(outBuf))
+        XCTAssertEqual(results.count, 2)
+        XCTAssertEqual(results[0].status, 0)
+        XCTAssertEqual(results[1].status, 0)
+
+        // WWWW must be strictly wider than iiii on proportional system font
+        XCTAssertGreaterThan(results[1].width, results[0].width)
+        XCTAssertGreaterThan(results[0].width, 0)
+        XCTAssertGreaterThan(results[0].height, 0)
+    }
+
+    func testNativeTextMeasurementUnicodeAndEmoji() {
+        let requests = [
+            MeasurementTestRequest(text: "Hello 🌍🚀", fontSize: 18.0),
+        ]
+        let reqData = encodeMeasurementRequests(requests)
+        var outBuf = [UInt8](repeating: 0, count: 16 + 1 * 28)
+        var outLen: UInt64 = 0
+
+        let status = reqData.withUnsafeBytes { reqPtr in
+            outBuf.withUnsafeMutableBytes { outPtr in
+                natively_ios_measure_text(
+                    reqPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(reqData.count),
+                    outPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(outPtr.count),
+                    &outLen
+                )
+            }
+        }
+
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(outLen, UInt64(16 + 28))
+        let results = decodeMeasurementResults(Data(outBuf))
+        XCTAssertEqual(results.count, 1)
+        XCTAssertGreaterThan(results[0].width, 20.0)
+        XCTAssertGreaterThan(results[0].height, 10.0)
+    }
+
+    func testNativeTextMeasurementFontSizeScaling() {
+        let requests = [
+            MeasurementTestRequest(text: "Scaling Text", fontSize: 12.0),
+            MeasurementTestRequest(text: "Scaling Text", fontSize: 24.0),
+        ]
+        let reqData = encodeMeasurementRequests(requests)
+        var outBuf = [UInt8](repeating: 0, count: 16 + 2 * 28)
+        var outLen: UInt64 = 0
+
+        let status = reqData.withUnsafeBytes { reqPtr in
+            outBuf.withUnsafeMutableBytes { outPtr in
+                natively_ios_measure_text(
+                    reqPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(reqData.count),
+                    outPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(outPtr.count),
+                    &outLen
+                )
+            }
+        }
+
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(outLen, UInt64(16 + 2 * 28))
+        let results = decodeMeasurementResults(Data(outBuf))
+        XCTAssertEqual(results.count, 2)
+        XCTAssertGreaterThan(results[1].width, results[0].width)
+        XCTAssertGreaterThan(results[1].height, results[0].height)
+    }
+
+    func testNativeTextMeasurementConstrainedWidth() {
+        let longText = "The quick brown fox jumps over the lazy dog and runs across the field into the distant mountains."
+        let requests = [
+            MeasurementTestRequest(text: longText, maxWidth: -1.0, fontSize: 16.0),
+            MeasurementTestRequest(text: longText, maxWidth: 80.0, fontSize: 16.0),
+        ]
+        let reqData = encodeMeasurementRequests(requests)
+        var outBuf = [UInt8](repeating: 0, count: 16 + 2 * 28)
+        var outLen: UInt64 = 0
+
+        let status = reqData.withUnsafeBytes { reqPtr in
+            outBuf.withUnsafeMutableBytes { outPtr in
+                natively_ios_measure_text(
+                    reqPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(reqData.count),
+                    outPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(outPtr.count),
+                    &outLen
+                )
+            }
+        }
+
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(outLen, UInt64(16 + 2 * 28))
+        let results = decodeMeasurementResults(Data(outBuf))
+        XCTAssertEqual(results.count, 2)
+        // Constrained width should be <= 80 (or wrapped) and multi-line height >= unconstrained height
+        XCTAssertLessThanOrEqual(results[1].width, 80.0)
+        XCTAssertGreaterThan(results[1].height, results[0].height)
+    }
+
+    func testNativeTextMeasurementMalformedBuffer() {
+        var outBuf = [UInt8](repeating: 0, count: 100)
+        var outLen: UInt64 = 0
+        // Null pointer
+        let nullRes = natively_ios_measure_text(nil, 0, outBuf.withUnsafeMutableBufferPointer { $0.baseAddress }, 100, &outLen)
+        XCTAssertEqual(nullRes, -1)
+
+        // Truncated buffer
+        let badData = [UInt8](repeating: 0, count: 8)
+        let truncRes = badData.withUnsafeBufferPointer { reqPtr in
+            outBuf.withUnsafeMutableBufferPointer { outPtr in
+                natively_ios_measure_text(reqPtr.baseAddress, 8, outPtr.baseAddress, 100, &outLen)
+            }
+        }
+        XCTAssertEqual(truncRes, NativelyWireError.invalidLength.rawValue)
+    }
+
+    func testLabelTextColorAndFontPropertyMutations() {
+        // Step 1: Create UILabel with text, color, and font
+        let createCommands: [NativelyCommand] = [
+            .createNode(id: 1, viewType: "UILabel"),
+            .setProperty(id: 1, name: "text", value: .stringValue("Hello Natively")),
+            .setProperty(id: 1, name: "textColor", value: .colorValue(0xFFFF0000)), // Red
+            .setProperty(id: 1, name: "fontSize", value: .doubleValue(20.0)),
+            .setProperty(id: 1, name: "fontWeight", value: .intValue(700)),
+        ]
+        let batch1 = buildBatchBuffer(commands: createCommands)
+        let res1 = batch1.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch1.count))
+        }
+        XCTAssertEqual(res1, 0)
+
+        guard let initialLabel = NativelyIosHost.shared.registry[1] as? UILabel else {
+            XCTFail("Expected UILabel in registry")
+            return
+        }
+        XCTAssertEqual(initialLabel.text, "Hello Natively")
+
+        // Step 2: Update ONLY textColor (render-only change)
+        let colorUpdate: [NativelyCommand] = [
+            .setProperty(id: 1, name: "textColor", value: .colorValue(0xFF00FF00)), // Green
+        ]
+        let batch2 = buildBatchBuffer(commands: colorUpdate)
+        let res2 = batch2.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch2.count))
+        }
+        XCTAssertEqual(res2, 0)
+
+        // Retained object identity: exact same instance preserved
+        guard let updatedLabel = NativelyIosHost.shared.registry[1] as? UILabel else {
+            XCTFail("Expected UILabel in registry")
+            return
+        }
+        XCTAssertTrue(initialLabel === updatedLabel, "UILabel instance MUST be preserved across color change")
     }
 }

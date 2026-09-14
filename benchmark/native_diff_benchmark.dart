@@ -168,9 +168,7 @@ void _runTreeBenchmarks(
     final batch = differ.diff(
       previous: previous,
       next: next,
-      changeSet: NativeChangeSet(
-        structureChangedParentIds: {treeData.rootId},
-      ),
+      changeSet: NativeChangeSet(structureChangedParentIds: {treeData.rootId}),
       metrics: metrics,
     );
     diffWatch.stop();
@@ -289,16 +287,17 @@ void _addPropertyPercentageScenario({
 }) {
   final candidateCount = previous.nodeCount - 1;
   if (candidateCount <= 0) return;
-  final count = (candidateCount * percentage).round().clamp(1, candidateCount).toInt();
+  final count = (candidateCount * percentage)
+      .round()
+      .clamp(1, candidateCount)
+      .toInt();
   final changedIds = <NativeNodeId>{};
   final changedNodes = <NativeNode>[];
   for (var i = 1; i <= count; i++) {
     final id = NativeNodeId(i);
     changedIds.add(id);
     changedNodes.add(
-      previous[id]!.copyWith(
-        properties: {'count': NativeValue.int(i * 10)},
-      ),
+      previous[id]!.copyWith(properties: {'count': NativeValue.int(i * 10)}),
     );
   }
 

@@ -31,6 +31,48 @@ Fallback/debug cost:
 
 This is a proportional-work invariant, not a claim that every operation is mathematically `O(k)`. Persistent-map lookup, deterministic ordering, changed-parent child-list work, and ancestor traversal can add logarithmic or local structural factors.
 
+### Hot-path boundary rule
+
+Performance-sensitive architecture must also obey this permanent rule:
+
+> Do not place avoidable per-node, per-frame, or per-event cross-boundary work on a hot path when the same work can be cached, batched, coalesced, delegated to the native platform, or avoided entirely.
+
+This applies to, at minimum:
+
+- text measurement
+- native mutations
+- event delivery
+- scrolling
+- keyboard choreography
+- animations
+- large collections
+- future package/plugin host integration
+
+The rule does not mean “push everything native”. Ownership remains explicit:
+
+```text
+Dart owns:
+  Widget/Element/State semantics
+  reconciliation
+  structural layout
+  desired native state
+
+Native owns, where explicitly admitted:
+  actual platform objects
+  native text shaping/measurement
+  native scrolling mechanics
+  keyboard/platform choreography
+  continuous platform behaviour that would otherwise require avoidable
+  per-frame round trips
+```
+
+Native ownership of a continuous platform capability must not silently transfer
+Natively structural-layout or framework-state ownership to the host.
+
+A feature is not considered performance-ready merely because it is functionally
+correct. Its design must also demonstrate that the abstraction does not impose an
+avoidable scaling or cross-boundary tax on the feature's hot path.
+
 ---
 
 ## 3. Reference Architecture Study
@@ -270,16 +312,101 @@ The exact binary ABI is Phase 4 work.
 
 ## 14. Future Native Text Measurement Contract
 
+Native-dependent text measurement must preserve deterministic layout semantics
+while avoiding avoidable native-boundary work.
+
+From the point of view of Natively layout, intrinsic text measurement is a
+synchronous dependency:
+
+```text
+layout needs text size
+        ↓
+resolve measurement
+        ↓
+continue/finalise layout
+```
+
+The public/internal layout contract must not require guessed geometry to be
+mounted and corrected later through a naive asynchronous `Future<Size>` style
+contract.
+
+Synchronous layout semantics do **not** require one native call per `Text`.
+
+The preferred execution model is:
+
+```text
+layout pass
+    ↓
+measurement cache lookup
+    ├── hit → Size, no native call
+    └── miss
+          ↓
+      collect requests
+          ↓
+      batch native measurement where practical
+          ↓
+      populate cache
+          ↓
+      continue or deterministically rerun affected layout work
+```
+
 Native-dependent measurement must support:
 
 - complete cache keys containing every metric-affecting input
 - reuse of identical measurement results
+- cache hits that remain entirely in Dart
 - invalidation when any metric-affecting input changes
 - batching of uncached native measurements where practical
+- explicit host-thread requirements
+- deterministic mapping of batch results back to requesting text leaves
+- failure/reentrancy behaviour that does not silently fall back to guessed metrics
+- shared effective text-style resolution between measurement and rendering
 
-Inputs include content, font family/size/weight/style, width constraints, line limits, locale/direction, wrapping behaviour, and environment text scale/version where applicable.
+Inputs include content, font family/size/weight/style, width constraints, line
+limits, locale/direction, wrapping behaviour, and environment text scale/version
+where applicable.
 
-This remains deferred to the native text measurement phase.
+Text-style invalidation must distinguish between:
+
+1. **measurement-affecting properties**, and
+2. **render-only properties**.
+
+For example:
+
+```text
+text changes
+    → measurement invalidated
+
+fontSize changes
+    → measurement invalidated
+
+available width changes
+    → measurement invalidated
+
+color changes
+    → measurement remains valid
+    → native render-property update only
+```
+
+A render-only style update must not trigger native remeasurement or structural
+relayout solely because the style object changed.
+
+Measurement and rendering must use the same effective native font/style
+resolution. Separate conversion logic that can measure one effective style and
+render another is prohibited.
+
+The cache identity must be extensible to future environment inputs such as text
+scale, directionality, locale, and platform typography generation without
+requiring a redesign of the measurement architecture.
+
+Native text measurement remains a **leaf capability**. UIKit and Android may
+determine intrinsic text geometry, but they must not become authoritative for
+Natively parent positioning, flex allocation, subtree geometry, or structural
+layout.
+
+Production character-count or average-character-width heuristics are prohibited.
+
+Phase 6 implements this leaf capability via `CachedIntrinsicMeasurementService`, a bounded LRU cache, shared native style resolution, and batch-oriented binary FFI transport.
 
 ---
 
@@ -388,15 +515,21 @@ A risk is never removed merely because its owning feature has not started.
 | **PERF-003** | Excessive Dart/native boundary crossings | Canonical batch-oriented transport contract; contiguous binary buffer commit | Phase 4 | `MITIGATED` | Verified in test/benchmark: N mutations produce exactly 1 FFI commit call |
 | **PERF-004** | JSON/string-heavy production transport | Non-JSON binary Little-Endian wire protocol v1; packed binary primitive fields | Phase 4 | `MITIGATED` | Cross-language ABI golden vectors and encoder/decoder benchmarks |
 | **PERF-005** | Excessive native view hierarchy depth | Layout-only nodes remain virtual; identity layers remain separate | Phase 4 | `MITIGATED` | Real iOS host vertical-slice test proving layout-only wrappers create zero platform views |
-| **PERF-006** | Native text measurement overhead | Cache/batching contract documented | Text measurement phase | `DEFERRED` | Cache hit/miss and batched native-measurement benchmarks |
+| **PERF-006** | Native text measurement overhead or invalidation causing avoidable host calls/relayout | Synchronous layout semantics, true LRU cache, deduplicated batch-capable binary transport, canonical text-metrics identity, shared measurement/render style defaults, and render-only invalidation | Phase 6 | `OPEN` | Repaired canonical cache/invalidation suites, real iOS simulator XCTest and Android connected instrumentation passed on 2026-09-14, including fresh generated apps (see `docs/reports/phase_6_repair_acceptance.md`). Synthetic Dart `measureBatch` benchmarks prove transport batching only; they do not prove generic recursive layout coalesces arbitrary leaves. Phase 7 must batch independently constrained misses where safe and profile representative native measurement cost before this risk can move to `MITIGATED`/`VALIDATED`. |
 | **PERF-007** | Eager large-list materialisation | Virtualisation contract documented | Scrolling/list phase | `DEFERRED` | Large-list live-object/scroll benchmarks |
 | **PERF-008** | Temporary allocation / GC pressure | Persistent AVL snapshot map and `NativeNode` collection sharing avoid complete map/node cloning for local updates | Pre-Phase-4 + later profiling | `MITIGATED` | AOT allocation profiling and end-to-end local-update benchmark |
 | **PERF-009** | Expensive atomic native commit implementation | Two-phase native commit: Phase A decode & pre-validate, Phase B apply without full tree cloning | Phase 4 | `MITIGATED` | Native host atomic rollback test proving zero partial mutations on rejected batch |
 | **PERF-010** | Work propagating through unnecessary phases | Separate dirty/layout/native domains; incremental materialisation & diffing emits minimal MutationBatch | Phase 4 | `MITIGATED` | Local update on 1,000-node tree emits exactly 2 mutations to 1 affected node |
+| **PERF-011** | Avoidable per-node/per-frame/per-event cross-boundary work on future hot paths | Permanent hot-path boundary rule requires caching, batching, coalescing, native delegation where appropriate, or elimination while preserving Dart semantic/structural ownership | All performance-sensitive phases | `OPEN` | Each owning phase must provide deterministic crossing-count/invalidation tests plus representative release/AOT profiling for its hot path before closure |
 
 ### Risk Register Rule
 
 Every performance-sensitive PR must review affected `PERF-*` entries. A risk moves to `VALIDATED` only when the required deterministic checks and representative measurements for that layer exist.
+
+`PERF-011` is cross-cutting. New phases that introduce continuous platform behaviour
+or a new Dart/native hot path must explicitly state how they avoid unnecessary
+round trips and whether the work is cached, batched, coalesced, delegated, or
+eliminated.
 
 ---
 
@@ -421,3 +554,53 @@ The local workload exercises `DelegateNativeTreeMaterializer.materialiseIncremen
 The native host still constructs shadow registry/hierarchy state for atomic validation; native validation therefore retains tree-size cost. The Dart local-update path is incremental, but this does not establish end-to-end O(k) UIKit performance. Representative UIKit performance and allocation profiling remain open.
 
 The real Flutter Zero Counter simulator acceptance in `example/counter` proves UIKit action ingress, deferred Dart setState, one-node materialisation, one second render commit and retained UILabel/UIButton object identity. It is a correctness test, not a representative device performance benchmark. The feasibility spike under `spikes/flutter_zero/spike_app` remains dedicated to Phase -1 feasibility and does not host Phase 4 acceptance. See `phase_4_implementation_report.md` for the exact trace and validation layers.
+
+---
+
+## Phase 6 historical synthetic measurements — 2026-09-14
+
+The following timings predate the repair and are retained as historical diagnostics only. They are not performance evidence for the repaired implementation. Cache and invalidation workloads use fake Dart delegates, not native measurement. PERF-006 remains OPEN for representative native profiling.
+
+Actual environment: Apple M1 Max, MacBookPro18,2, 32 GiB; macOS 26.6.2 (25G83). The suite was executed with standalone Dart **3.12.2** via `dart run benchmark/run_all.dart`.
+
+The historical JIT harness includes these parts of Section 16; it does not establish release/AOT or representative native performance:
+1. **Warmup iterations** (50 warmups) before measuring so JIT compilation, caching, and allocations stabilize.
+2. **Repeated iterations** (200 measured samples).
+3. **Distribution reporting** with median / p50 and p95.
+4. **Boundary tracking** counting synthetic delegate invocations, cache hits, and cache misses.
+
+### 1. Measurement Cache & Boundary Crossings
+
+| Workload | p50 (microseconds) | p95 (microseconds) | Synthetic delegate calls | Cache Hits | Cache Misses |
+|---|---:|---:|---:|---:|---:|
+| 1 Text cache miss | 3.0 | 3.0 | 1 per sample | 0 | 1 |
+| 1 Text cache hit | 1.0 | 1.0 | 0 | 1 per sample | 0 |
+| 100 identical cache hits | 32.0 | 84.0 | 0 | 100 per sample | 0 |
+| 1,000 identical cache hits | 96.0 | 106.0 | 0 | 1,000 per sample | 0 |
+| Batched 10 uncached requests | 8.0 | 10.0 | 1 per sample | 0 | 10 |
+
+**Observations**:
+- Cache hits require **0 host crossings** and execute purely in Dart memory in this synthetic benchmark.
+- The 10-request row explicitly calls `measureBatch`; it proves the batch transport performs one delegate/host-style crossing for an already formed batch. It does **not** prove that generic recursive production layout automatically coalesces ten arbitrary text leaves.
+- These cache/miss timings use a fake Dart measurement delegate and therefore are not UIKit/Android native measurement timings.
+
+### 2. Binary Wire Protocol Serialization Cost (FFI Layer)
+
+| Operation | Buffer Size | p50 (microseconds) | p95 (microseconds) |
+|---|---:|---:|---:|
+| Encode 20 measurement requests | 1,206 bytes | 12.0 | 14.0 |
+| Decode 20 measurement results | 576 bytes | 6.0 | 6.0 |
+
+**Observations**:
+- The binary wire protocol v1 (magic `NATM` / `NATR`) achieves sub-microsecond packing per text node without any production JSON or reflection.
+
+### 3. Invalidation & Reconciliation Invariants
+
+| Operation | p50 (microseconds) | p95 (microseconds) | Synthetic measurement calls | Hits | Misses |
+|---|---:|---:|---:|---:|---:|
+| Render-only color toggle | 7.0 | 8.0 | 0 | 0 | 0 |
+| Measurement-affecting font size change | 13.0 | 37.0 | 1 (miss) / 0 (hit) | 1 | 0 (cached) |
+
+**Observations**:
+- Changing `color` produces **zero measurements and zero measurement crossings**. The render-property mutation still crosses the native mutation transport; it does not require structural layout.
+- Changing `fontSize` invalidates the metric identity, updating layout geometry while preserving the compatible `NativeNodeId` and live platform control identity.

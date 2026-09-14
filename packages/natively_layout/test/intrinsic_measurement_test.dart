@@ -38,6 +38,22 @@ void main() {
       );
     });
 
+    test('maxHeight is a post-measure constraint, not intrinsic identity', () {
+      const shortHeight = MeasurementRequest(
+        content: 'Hello',
+        maxWidth: 120.0,
+        maxHeight: 20.0,
+      );
+      const tallHeight = MeasurementRequest(
+        content: 'Hello',
+        maxWidth: 120.0,
+        maxHeight: 200.0,
+      );
+
+      expect(shortHeight, tallHeight);
+      expect(shortHeight.hashCode, tallHeight.hashCode);
+    });
+
     test('request equality includes all measurement-affecting inputs', () {
       const base = MeasurementRequest(
         content: 'Hello',

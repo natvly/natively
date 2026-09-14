@@ -3,6 +3,41 @@ import 'dart:io';
 import 'package:natively_cli/natively_cli.dart';
 import 'package:test/test.dart';
 
+class _ProgressRuntimeCache extends RuntimeCache {
+  _ProgressRuntimeCache({required super.cacheRoot});
+
+  @override
+  Future<String> repairRuntime(
+    RuntimeManifest manifest, {
+    void Function(String message)? onProgress,
+    RuntimeProgressCallback? onProgressEvent,
+    String? localSourceOverride,
+  }) async {
+    onProgressEvent?.call(
+      const RuntimeProgressEvent(
+        kind: RuntimeProgressKind.stage,
+        message: 'Downloading Flutter Zero',
+        stage: 1,
+        totalStages: 5,
+      ),
+    );
+    onProgressEvent?.call(
+      const RuntimeProgressEvent(
+        kind: RuntimeProgressKind.process,
+        message: 'Receiving objects: 50% (5/10)',
+        source: 'git',
+      ),
+    );
+    onProgressEvent?.call(
+      const RuntimeProgressEvent(
+        kind: RuntimeProgressKind.success,
+        message: 'Natively runtime ready',
+      ),
+    );
+    return '/tmp/natively-runtime/flutter-zero';
+  }
+}
+
 void main() {
   group('RuntimeCommand', () {
     late Directory tempDir;
@@ -140,6 +175,42 @@ void main() {
       final text = outLines.join('\n');
       expect(text, contains('WARNING: "--force" specified'));
       expect(text, contains('Pruned 1 cached runtime(s)'));
+    });
+
+    test('repair supports deterministic no-colour progress output', () async {
+      final progressCache = _ProgressRuntimeCache(cacheRoot: tempDir.path);
+      final cmd = RuntimeCommand(cache: progressCache, manifest: manifest);
+      final outLines = <String>[];
+      final errLines = <String>[];
+
+      final code = await cmd.run(
+        ['repair', '--no-color'],
+        onOut: outLines.add,
+        onErr: errLines.add,
+      );
+
+      expect(code, 0);
+      expect(errLines, isEmpty);
+      final text = outLines.join('\n');
+      expect(text, contains('Natively Runtime Setup'));
+      expect(text, contains('[1/5] Downloading Flutter Zero'));
+      expect(text, contains('Receiving objects: 50%'));
+      expect(text, contains('Runtime successfully repaired and verified'));
+      expect(text, isNot(contains('\x1B[')));
+    });
+
+    test('repair rejects unknown presentation flags', () async {
+      final cmd = RuntimeCommand(cache: cache, manifest: manifest);
+      final errLines = <String>[];
+
+      final code = await cmd.run(
+        ['repair', '--rainbow'],
+        onOut: (_) {},
+        onErr: errLines.add,
+      );
+
+      expect(code, 64);
+      expect(errLines.single, contains('natively runtime repair'));
     });
   });
 }

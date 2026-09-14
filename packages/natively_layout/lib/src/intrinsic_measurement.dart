@@ -2,12 +2,57 @@
 
 // Intrinsic measurement contracts for Natively layout.
 //
-// Conforms to docs/LAYOUT.md. Establishes the architectural boundary for
+// Conforms to docs/LAYOUT.md and ADR-0012. Establishes the architectural boundary for
 // leaf measurement without native/platform dependencies.
 
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_geometry/natively_geometry.dart';
 
 import 'layout_node.dart';
+
+/// Canonical identity for every text-style input that can affect intrinsic geometry.
+///
+/// This is the single source of truth used by widget/layout invalidation and
+/// measurement cache identity. Render-only properties such as text color do not
+/// belong here.
+class TextMetricsIdentity {
+  /// Creates a canonical text metrics identity.
+  const TextMetricsIdentity({
+    this.fontFamily,
+    this.fontSize = 14.0,
+    this.fontWeight = FontWeight.normal,
+    this.fontStyle = FontStyle.normal,
+  });
+
+  /// Platform font family, or null for the platform default.
+  final String? fontFamily;
+
+  /// Effective logical font size.
+  final double fontSize;
+
+  /// Effective font weight.
+  final FontWeight fontWeight;
+
+  /// Effective font style.
+  final FontStyle fontStyle;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TextMetricsIdentity &&
+          other.fontFamily == fontFamily &&
+          other.fontSize == fontSize &&
+          other.fontWeight == fontWeight &&
+          other.fontStyle == fontStyle);
+
+  @override
+  int get hashCode => Object.hash(fontFamily, fontSize, fontWeight, fontStyle);
+
+  @override
+  String toString() =>
+      'TextMetricsIdentity(fontFamily: $fontFamily, fontSize: $fontSize, '
+      'fontWeight: $fontWeight, fontStyle: $fontStyle)';
+}
 
 /// Encapsulates parameters for an intrinsic measurement query.
 class MeasurementRequest {
@@ -39,10 +84,10 @@ class MeasurementRequest {
   final double fontSize;
 
   /// Font weight (e.g. bold, normal).
-  final String? fontWeight;
+  final FontWeight? fontWeight;
 
   /// Font style (e.g. italic, normal).
-  final String? fontStyle;
+  final FontStyle? fontStyle;
 
   /// Line height multiplier.
   final double? lineHeight;
@@ -56,7 +101,11 @@ class MeasurementRequest {
   /// Maximum available width for layout wrapping.
   final double maxWidth;
 
-  /// Maximum available height.
+  /// Maximum available height from the surrounding Dart layout constraint.
+  ///
+  /// Phase 6 intrinsic text shaping is width-driven. This value is applied by
+  /// Dart when the measured intrinsic size is constrained, and therefore does
+  /// not participate in measurement cache identity.
   final double maxHeight;
 
   /// Accessibility text scaling factor.
@@ -80,15 +129,11 @@ class MeasurementRequest {
     return identical(this, other) ||
         (other is MeasurementRequest &&
             other.content == content &&
-            other.fontFamily == fontFamily &&
-            other.fontSize == fontSize &&
-            other.fontWeight == fontWeight &&
-            other.fontStyle == fontStyle &&
+            other.textMetricsIdentity == textMetricsIdentity &&
             other.lineHeight == lineHeight &&
             other.maxLines == maxLines &&
             other.wrappingMode == wrappingMode &&
             other.maxWidth == maxWidth &&
-            other.maxHeight == maxHeight &&
             other.textScaleFactor == textScaleFactor &&
             other.locale == locale &&
             other.environmentVersion == environmentVersion &&
@@ -98,19 +143,23 @@ class MeasurementRequest {
   @override
   int get hashCode => Object.hash(
     content,
-    fontFamily,
-    fontSize,
-    fontWeight,
-    fontStyle,
+    textMetricsIdentity,
     lineHeight,
     maxLines,
     wrappingMode,
     maxWidth,
-    maxHeight,
     textScaleFactor,
     locale,
     environmentVersion,
     _mapHashCode(properties),
+  );
+
+  /// Canonical measurement-affecting text style for this request.
+  TextMetricsIdentity get textMetricsIdentity => TextMetricsIdentity(
+    fontFamily: fontFamily,
+    fontSize: fontSize,
+    fontWeight: fontWeight ?? FontWeight.normal,
+    fontStyle: fontStyle ?? FontStyle.normal,
   );
 
   @override
@@ -171,11 +220,14 @@ class MeasurementResult {
 
 /// Abstract contract for leaf intrinsic measurement.
 ///
-/// Implemented by fake test services in Phase 2, and connected to native host
-/// measurement in Phase 6.
+/// Implemented by fake test services in tests, and connected to native host
+/// measurement in production.
 abstract interface class IntrinsicMeasurementService {
   /// Measures the intrinsic dimensions for the given [request].
   MeasurementResult measure(MeasurementRequest request);
+
+  /// Measures a batch of intrinsic dimensions for the given [requests].
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests);
 }
 
 /// A deterministic in-memory fake measurement service for unit and layout tests.
@@ -209,6 +261,11 @@ class FakeIntrinsicMeasurementService implements IntrinsicMeasurementService {
       'No fake intrinsic measurement registered for request: $request',
     );
   }
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {
+    return requests.map(measure).toList();
+  }
 }
 
 /// A leaf layout node that delegates sizing to an [IntrinsicMeasurementService].
@@ -218,13 +275,26 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
     required String content,
     required IntrinsicMeasurementService measurementService,
     double fontSize = 14.0,
+    FontWeight? fontWeight,
+    FontStyle? fontStyle,
+    String? fontFamily,
+    this.onLayout,
   }) : _content = content,
        _measurementService = measurementService,
-       _fontSize = fontSize;
+       _fontSize = fontSize,
+       _fontWeight = fontWeight,
+       _fontStyle = fontStyle,
+       _fontFamily = fontFamily;
+
+  /// Optional callback invoked after layout completes.
+  void Function()? onLayout;
 
   String _content;
   IntrinsicMeasurementService _measurementService;
   double _fontSize;
+  FontWeight? _fontWeight;
+  FontStyle? _fontStyle;
+  String? _fontFamily;
 
   /// The content string to measure.
   String get content => _content;
@@ -242,6 +312,24 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
     markNeedsLayout();
   }
 
+  /// Canonical measurement-affecting style identity for this leaf.
+  TextMetricsIdentity get textMetricsIdentity => TextMetricsIdentity(
+    fontFamily: _fontFamily,
+    fontSize: _fontSize,
+    fontWeight: _fontWeight ?? FontWeight.normal,
+    fontStyle: _fontStyle ?? FontStyle.normal,
+  );
+
+  /// Replaces all measurement-affecting style inputs atomically.
+  set textMetricsIdentity(TextMetricsIdentity value) {
+    if (textMetricsIdentity == value) return;
+    _fontFamily = value.fontFamily;
+    _fontSize = value.fontSize;
+    _fontWeight = value.fontWeight;
+    _fontStyle = value.fontStyle;
+    markNeedsLayout();
+  }
+
   /// Font size input.
   double get fontSize => _fontSize;
   set fontSize(double value) {
@@ -250,16 +338,44 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
     markNeedsLayout();
   }
 
+  /// Font weight input.
+  FontWeight? get fontWeight => _fontWeight;
+  set fontWeight(FontWeight? value) {
+    if (_fontWeight == value) return;
+    _fontWeight = value;
+    markNeedsLayout();
+  }
+
+  /// Font style input.
+  FontStyle? get fontStyle => _fontStyle;
+  set fontStyle(FontStyle? value) {
+    if (_fontStyle == value) return;
+    _fontStyle = value;
+    markNeedsLayout();
+  }
+
+  /// Font family input.
+  String? get fontFamily => _fontFamily;
+  set fontFamily(String? value) {
+    if (_fontFamily == value) return;
+    _fontFamily = value;
+    markNeedsLayout();
+  }
+
   @override
   void performLayout() {
     final request = MeasurementRequest(
       content: _content,
       fontSize: _fontSize,
+      fontWeight: _fontWeight,
+      fontStyle: _fontStyle,
+      fontFamily: _fontFamily,
       maxWidth: constraints!.maxWidth,
       maxHeight: constraints!.maxHeight,
     );
     final result = _measurementService.measure(request);
     size = constraints!.constrain(result.size);
+    onLayout?.call();
   }
 
   @override

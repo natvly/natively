@@ -11,7 +11,8 @@ export 'src/button.dart';
 export 'src/center.dart';
 export 'src/layout_element.dart';
 export 'src/native_control.dart'
-    show NativeControlRoot, NativeControlRootElement;
+    show NativeControlElement, NativeControlRoot, NativeControlRootElement;
 export 'src/padding.dart';
 export 'src/sized_box.dart';
 export 'src/text.dart';
+export 'src/text_style.dart';

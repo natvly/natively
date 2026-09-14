@@ -69,6 +69,21 @@ void main() {
         ),
         SetPropertyMutation(
           id: NativeNodeId(1),
+          name: 'fontSize',
+          value: NativeDoubleValue(14.0),
+        ),
+        SetPropertyMutation(
+          id: NativeNodeId(1),
+          name: 'fontStyle',
+          value: NativeIntValue(0),
+        ),
+        SetPropertyMutation(
+          id: NativeNodeId(1),
+          name: 'fontWeight',
+          value: NativeIntValue(400),
+        ),
+        SetPropertyMutation(
+          id: NativeNodeId(1),
           name: 'text',
           value: NativeStringValue('Count: 0'),
         ),
@@ -96,6 +111,9 @@ void main() {
       expect(before[const NativeNodeId(2)]!.viewType.value, 'UIButton');
       expect(before[const NativeNodeId(1)]!.properties, {
         'text': const NativeStringValue('Count: 0'),
+        'fontSize': const NativeDoubleValue(14.0),
+        'fontStyle': const NativeIntValue(0),
+        'fontWeight': const NativeIntValue(400),
       });
       expect(before[const NativeNodeId(2)]!.properties, {
         'title': const NativeStringValue('Increment'),

@@ -11,6 +11,13 @@ abstract class NativeControl extends Widget {
   Map<String, NativeValue> get properties;
   Map<String, void Function()> get callbacks => const {};
 
+  /// Creates the layout node for this native leaf control.
+  LayoutNode createLayoutNode(NativeControlRootElement root) =>
+      NativeLeafLayoutNode(() => root.markNativeGeometryChanged());
+
+  /// Updates the existing [node] for this native leaf control.
+  void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {}
+
   @override
   NativeControlElement createElement() => NativeControlElement(this);
 }
@@ -19,10 +26,17 @@ class NativeControlElement extends LayoutElement {
   NativeControlElement(NativeControl super.widget);
   late final NativeNodeId nativeId;
   late final NativeControlRootElement _root;
+  LayoutNode? _layoutNode;
+
   @override
-  late final LayoutNode layoutNode = _NativeLeafLayoutNode(
-    () => _root.markNativeGeometryChanged(),
-  );
+  LayoutNode get layoutNode {
+    assert(
+      _layoutNode != null,
+      'NativeControlElement.layoutNode accessed before mount',
+    );
+    return _layoutNode!;
+  }
+
   NativeControl get control => widget as NativeControl;
 
   @override
@@ -36,6 +50,7 @@ class NativeControlElement extends LayoutElement {
       throw StateError('Native controls require a NativeControlRoot.');
     }
     _root = ancestor;
+    _layoutNode = control.createLayoutNode(_root);
     nativeId = _root._ids.allocate();
     _root._controls[nativeId] = this;
     _root.markNativeGeometryChanged();
@@ -54,6 +69,7 @@ class NativeControlElement extends LayoutElement {
   void update(NativeControl newWidget) {
     final old = control;
     super.update(newWidget);
+    newWidget.updateLayoutNode(layoutNode, _root);
     if (!_sameMap(old.properties, newWidget.properties)) {
       _root._properties.add(nativeId);
     }
@@ -72,18 +88,19 @@ class NativeControlElement extends LayoutElement {
     final parentNode = layoutNode.parent;
     if (parentNode is SingleChildLayoutNode) parentNode.child = null;
     super.unmount();
+    _layoutNode = null;
   }
 }
 
-class _NativeLeafLayoutNode extends LayoutNode {
-  _NativeLeafLayoutNode(this.onLayout);
+class NativeLeafLayoutNode extends LayoutNode {
+  NativeLeafLayoutNode(this.onLayout);
   final void Function() onLayout;
   @override
   void performLayout() {
     final c = constraints!;
     if (!c.isTight || !c.maxWidth.isFinite || !c.maxHeight.isFinite) {
       throw StateError(
-        'Phase 4 native controls require finite tight constraints; intrinsic measurement is unsupported.',
+        'Native controls without an IntrinsicMeasurementService require finite tight constraints; intrinsic measurement is unsupported.',
       );
     }
     size = Size(c.maxWidth, c.maxHeight);
@@ -97,7 +114,15 @@ class _NativeLeafLayoutNode extends LayoutNode {
 /// Application composition boundary for the experimental native leaf adapter.
 /// Layout wrappers remain virtual; this explicit content container is native.
 class NativeControlRoot extends SingleChildLayoutWidget {
-  const NativeControlRoot({super.key, required Widget super.child});
+  const NativeControlRoot({
+    super.key,
+    required Widget super.child,
+    this.measurementService,
+  });
+
+  /// Optional intrinsic measurement service for native text sizing.
+  final IntrinsicMeasurementService? measurementService;
+
   @override
   LayoutNode createLayoutNode() => SizedBoxLayoutNode();
   @override
@@ -111,6 +136,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   NativeControlRootElement(NativeControlRoot super.widget) {
     nativeId = _ids.allocate();
   }
+
+  /// The active measurement service configured on the root, if any.
+  IntrinsicMeasurementService? get measurementService =>
+      (widget as NativeControlRoot).measurementService;
   final NativeNodeIdAllocator _ids = NativeNodeIdAllocator();
   late final NativeNodeId nativeId;
   final Map<NativeNodeId, NativeControlElement> _controls = {};

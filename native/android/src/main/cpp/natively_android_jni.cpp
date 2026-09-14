@@ -20,6 +20,7 @@ static jmethodID s_reset_mid = nullptr;
 static jmethodID s_view_count_mid = nullptr;
 static jmethodID s_trigger_event_mid = nullptr;
 static jmethodID s_is_host_ready_mid = nullptr;
+static jmethodID s_measure_text_mid = nullptr;
 
 // Acceptance test instrumentation
 static int64_t s_commit_count = 0;
@@ -56,6 +57,8 @@ static void ensure_bridge_class(JNIEnv* env) {
 
             s_apply_mutations_mid = env->GetStaticMethodID(
                 s_bridge_class, "applyMutations", "(Ljava/nio/ByteBuffer;)I");
+            s_measure_text_mid = env->GetStaticMethodID(
+                s_bridge_class, "measureText", "(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)J");
             s_mount_content_root_mid = env->GetStaticMethodID(
                 s_bridge_class, "mountContentRoot", "(J)I");
             s_reset_mid = env->GetStaticMethodID(
@@ -164,6 +167,57 @@ int32_t natively_android_apply_mutations(const uint8_t* buffer, uint64_t length)
     release_jni_env(attached);
 
     return (int32_t)result;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_measure_text(
+    const uint8_t* request_bytes,
+    uint64_t request_len,
+    uint8_t* response_bytes,
+    uint64_t response_capacity,
+    uint64_t* out_response_len
+) {
+    if (request_bytes == nullptr || response_bytes == nullptr || out_response_len == nullptr) {
+        return -1; // NATIVELY_ERROR_NULL_POINTER
+    }
+    if (request_len < 16) {
+        return -2; // NATIVELY_ERROR_INVALID_LENGTH
+    }
+    if (gettid() != getpid()) {
+        return -14; // NATIVELY_ERROR_THREAD_VIOLATION
+    }
+
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) {
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_measure_text_mid == nullptr) {
+        release_jni_env(attached);
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+
+    jobject req_direct = env->NewDirectByteBuffer((void*)request_bytes, request_len);
+    jobject resp_direct = env->NewDirectByteBuffer((void*)response_bytes, response_capacity);
+    if (req_direct == nullptr || resp_direct == nullptr) {
+        if (req_direct) env->DeleteLocalRef(req_direct);
+        if (resp_direct) env->DeleteLocalRef(resp_direct);
+        release_jni_env(attached);
+        return -1;
+    }
+
+    jlong result = env->CallStaticLongMethod(s_bridge_class, s_measure_text_mid, req_direct, resp_direct);
+    env->DeleteLocalRef(req_direct);
+    env->DeleteLocalRef(resp_direct);
+    release_jni_env(attached);
+
+    if (result < 0) {
+        return (int32_t)result;
+    }
+    *out_response_len = (uint64_t)result;
+    return 0; // NATIVELY_OK
 }
 
 __attribute__((visibility("default")))

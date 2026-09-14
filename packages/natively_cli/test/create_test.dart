@@ -117,6 +117,24 @@ void main() {
           ),
         );
         expect(xcodeProject, isNot(contains('com.example.my_cool_app')));
+        expect(xcodeProject, contains('NativelyTextStyleResolver.swift'));
+        expect(xcodeProject, contains('NativelyMeasurementHost.swift'));
+        for (final source in [
+          'NativelyTextStyleResolver.swift',
+          'NativelyMeasurementHost.swift',
+        ]) {
+          expect(xcodeProject, contains('$source in Sources'));
+          expect(
+            File(
+              '${projectDir.path}/natively_sdk/native/ios/Sources/NativelyIos/$source',
+            ).existsSync(),
+            isTrue,
+          );
+        }
+        final scheme = File(
+          '${projectDir.path}/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme',
+        );
+        expect(scheme.readAsStringSync(), contains('RunnerTests.xctest'));
 
         expect(
           File('${projectDir.path}/ios/Flutter/Debug.xcconfig').existsSync(),

@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import '../cache/runtime_cache.dart';
 import '../command_runner.dart';
 import '../manifest/runtime_manifest.dart';
+import '../terminal/runtime_progress_renderer.dart';
 
 /// Shows information about the active Natively managed runtime.
 class RuntimeInfoCommand extends NativelyCommand {
@@ -138,7 +141,7 @@ class RuntimeRepairCommand extends NativelyCommand {
       'Safely re-download and verify the managed runtime.';
 
   @override
-  String get usage => 'natively runtime repair';
+  String get usage => 'natively runtime repair [--verbose] [--no-color]';
 
   @override
   Future<int> run(
@@ -146,7 +149,9 @@ class RuntimeRepairCommand extends NativelyCommand {
     void Function(String line)? onOut,
     void Function(String line)? onErr,
   }) async {
-    if (args.isNotEmpty) {
+    final allowed = {'--verbose', '--no-color'};
+    if (args.any((arg) => !allowed.contains(arg)) ||
+        args.toSet().length != args.length) {
       (onErr ?? print)('Usage: $usage');
       return 64;
     }
@@ -154,21 +159,57 @@ class RuntimeRepairCommand extends NativelyCommand {
     final err = onErr ?? print;
     final activeCache = cache ?? RuntimeCache();
     final activeManifest = manifest ?? RuntimeManifest.canonical;
+    final writesDirectlyToTerminal = onOut == null;
+    final useColor =
+        writesDirectlyToTerminal &&
+        !args.contains('--no-color') &&
+        !Platform.environment.containsKey('NO_COLOR') &&
+        Platform.environment['TERM'] != 'dumb' &&
+        stdout.supportsAnsiEscapes;
+    final renderer = RuntimeProgressRenderer(
+      onLine: out,
+      verbose: args.contains('--verbose'),
+      useColor: useColor,
+      interactive: writesDirectlyToTerminal && stdout.hasTerminal,
+    );
 
-    out('Repairing Natively runtime "${activeManifest.runtimeId}"...');
+    out(_heading('Natively Runtime Setup', useColor: useColor));
+    out('Runtime  ${activeManifest.runtimeId}');
+    out('');
 
     try {
       final path = await activeCache.repairRuntime(
         activeManifest,
-        onProgress: out,
+        onProgressEvent: renderer.render,
       );
-      out('\n✓ Runtime successfully repaired and verified at: $path');
+      renderer.finish();
+      out('');
+      out(
+        '${_successMark(useColor)} Runtime successfully repaired and verified',
+      );
+      out('  $path');
       return 0;
     } catch (e) {
-      err('\n✗ Runtime repair failed: $e');
+      renderer.finish();
+      err('\n${_failureMark(useColor)} Runtime repair failed: $e');
       return 1;
     }
   }
+}
+
+String _heading(String value, {required bool useColor}) {
+  if (!useColor) return value;
+  return '\x1B[1;36m$value\x1B[0m';
+}
+
+String _successMark(bool useColor) {
+  if (!useColor) return '✓';
+  return '\x1B[32m✓\x1B[0m';
+}
+
+String _failureMark(bool useColor) {
+  if (!useColor) return '✗';
+  return '\x1B[31m✗\x1B[0m';
 }
 
 /// Lists all installed Natively-managed runtimes in cache.

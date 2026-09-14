@@ -5,6 +5,79 @@ import XCTest
 
 final class RunnerTests: XCTestCase {
   @MainActor
+  func testCustomFamilyResolvesWeightAndStyleTogether() {
+    let font = NativelyTextStyleResolver.resolveFont(
+      fontFamily: "Helvetica Neue",
+      fontSize: 18,
+      fontWeight: 700,
+      fontStyle: 1
+    )
+
+    XCTAssertEqual(font.familyName, "Helvetica Neue")
+    XCTAssertTrue(
+      font.fontDescriptor.symbolicTraits.contains(.traitBold),
+      "Requested custom-family weight must resolve a bold face: \(font.fontName)"
+    )
+    XCTAssertTrue(
+      font.fontDescriptor.symbolicTraits.contains(.traitItalic),
+      "Requested custom-family style must resolve an italic face: \(font.fontName)"
+    )
+  }
+
+  @MainActor
+  func testMeasurementMatchesUIKitWrapping() {
+    for text in ["Words wrap across several lines of native text", "Wide WWW and narrow iii — café 🚀"] {
+      for width in [CGFloat(55), CGFloat(120)] {
+        let label = UILabel()
+        label.text = text
+        label.font = UIFont.systemFont(ofSize: 14, weight: .regular)
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        let expected = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+
+        // Independent NATM vector, exercising the actual exported host query.
+        var payload = Data()
+        func append<T: FixedWidthInteger>(_ value: T) {
+          var little = value.littleEndian
+          withUnsafeBytes(of: &little) { payload.append(contentsOf: $0) }
+        }
+        append(UInt16(text.utf8.count))
+        payload.append(contentsOf: text.utf8)
+        append(Double(14).bitPattern)
+        append(UInt16(400))
+        append(UInt8(0))
+        append(UInt16(0))
+        append(Double(width).bitPattern)
+        append(Double(-1).bitPattern)
+        append(Int32(0))
+        append(Double(1).bitPattern)
+        var request = Data()
+        for value in [UInt32(0x4D54414E), 1, 1, UInt32(payload.count)] {
+          var little = value.littleEndian
+          withUnsafeBytes(of: &little) { request.append(contentsOf: $0) }
+        }
+        request.append(payload)
+        var response = [UInt8](repeating: 0, count: 44)
+        var length: UInt64 = 0
+        let status = request.withUnsafeBytes { bytes in
+          response.withUnsafeMutableBufferPointer { output in
+            natively_ios_measure_text(bytes.baseAddress!.assumingMemoryBound(to: UInt8.self), UInt64(request.count), output.baseAddress!, 44, &length)
+          }
+        }
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(length, 44)
+        let measured = response.withUnsafeBytes { bytes in
+          CGSize(width: Double(bitPattern: UInt64(littleEndian: bytes.loadUnaligned(fromByteOffset: 16, as: UInt64.self))),
+                 height: Double(bitPattern: UInt64(littleEndian: bytes.loadUnaligned(fromByteOffset: 24, as: UInt64.self))))
+        }
+        XCTAssertEqual(measured.width, ceil(expected.width), accuracy: 1, "\(text), width=\(width)")
+        XCTAssertEqual(measured.height, ceil(expected.height), accuracy: 1, "\(text), width=\(width)")
+      }
+    }
+    print("PHASE6 UIKIT MEASUREMENT PASSED: native NATM query matches UILabel wrapping")
+  }
+
+  @MainActor
   func testCounterUIKitRoundTripRetainsObjects() {
     let ready = NSPredicate { _, _ in phase4CommitCount == 1 }
 
@@ -25,6 +98,9 @@ final class RunnerTests: XCTestCase {
 
     XCTAssertEqual(label.text, "Count: 0")
     XCTAssertEqual(button.title(for: .normal), "Increment")
+    XCTAssertEqual(label.numberOfLines, 0)
+    XCTAssertEqual(label.lineBreakMode, .byWordWrapping)
+    XCTAssertEqual(label.font.pointSize, 14.0, accuracy: 0.01)
 
     XCTAssertEqual(
       label.frame,

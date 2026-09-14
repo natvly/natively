@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:natively_cli/natively_cli.dart';
 import 'package:test/test.dart';
 
+import 'support/runtime_fixture.dart';
+
 void main() {
   late Directory temp;
   late RuntimeCache cache;
@@ -98,4 +100,43 @@ void main() {
       expect(cache.isRuntimeInstalled(manifest), isFalse);
     },
   );
+  test('provisioning streams structured artefact progress', () async {
+    final source = Directory('${temp.path}/progress-source');
+    final progressManifest = createRuntimeFixture(
+      source,
+      flutterScript: '''#!/bin/sh
+printf 'Downloading runtime artefact... 25%%\\r'
+printf 'Downloading runtime artefact... 100%%\\n'
+exit 0
+''',
+    );
+    final events = <RuntimeProgressEvent>[];
+
+    await cache.repairRuntime(
+      progressManifest,
+      localSourceOverride: source.path,
+      onProgressEvent: events.add,
+    );
+
+    expect(
+      events.where((event) => event.kind == RuntimeProgressKind.stage),
+      isNotEmpty,
+    );
+    expect(
+      events.any(
+        (event) =>
+            event.kind == RuntimeProgressKind.process &&
+            event.message.contains('25%'),
+      ),
+      isTrue,
+    );
+    expect(
+      events.any(
+        (event) =>
+            event.kind == RuntimeProgressKind.success &&
+            event.message == 'Natively runtime ready',
+      ),
+      isTrue,
+    );
+  });
 }

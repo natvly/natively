@@ -140,6 +140,9 @@ class _MockBindings implements NativelyFfiBindings {
       () => mainThread;
 
   @override
+  NativeMeasureTextFn? get measureText => null;
+
+  @override
   void Function(int commits, int materialized)? get reportMetrics => null;
 }
 

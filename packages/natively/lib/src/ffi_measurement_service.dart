@@ -1,0 +1,99 @@
+import 'package:natively_ffi/natively_ffi.dart';
+import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_layout/natively_layout.dart';
+
+/// Production measurement service connecting Natively layout with platform host text measurement.
+///
+/// Implements [IntrinsicMeasurementService]. Conforms to ADR-0012, docs/LAYOUT.md, and docs/MODULE_BOUNDARIES.md.
+/// Delegates binary framing and ABI calls to [FfiMeasurementTransport] without directly importing `dart:ffi`.
+class FfiMeasurementService implements IntrinsicMeasurementService {
+  FfiMeasurementService({
+    required NativelyFfiBindings bindings,
+    FfiMeasurementTransport? transport,
+  }) : transport = transport ?? FfiMeasurementTransport(bindings: bindings);
+
+  /// The active FFI measurement transport.
+  final FfiMeasurementTransport transport;
+
+  /// Number of host FFI crossings made for measurement.
+  int get nativeCrossingCount => transport.nativeCrossingCount;
+
+  /// Total number of leaves measured across the host boundary.
+  int get measuredLeafCount => transport.measuredLeafCount;
+
+  /// Resets instrumentation counters.
+  void resetMetrics() => transport.resetMetrics();
+
+  @override
+  MeasurementResult measure(MeasurementRequest request) {
+    return measureBatch([request]).first;
+  }
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {
+    if (requests.isEmpty) return const [];
+
+    for (final request in requests) {
+      _validatePhase6Request(request);
+    }
+
+    final nativeRequests = requests.map((req) {
+      return NativeMeasurementRequest(
+        content: req.content,
+        fontSize: req.fontSize,
+        fontWeight: req.fontWeight?.value ?? 0,
+        fontStyle: req.fontStyle == FontStyle.italic ? 1 : 0,
+        fontFamily: req.fontFamily ?? '',
+        maxWidth: req.maxWidth.isFinite ? req.maxWidth : -1.0,
+        // Phase 6 intrinsic measurement is width-driven. Height constraints are
+        // applied by Dart after the intrinsic result returns, so both hosts see
+        // an unconstrained measurement height and cannot diverge here.
+        maxHeight: -1.0,
+        maxLines: req.maxLines ?? -1,
+        textScaleFactor: req.textScaleFactor,
+      );
+    }).toList();
+
+    final results = transport.measureBatch(nativeRequests);
+
+    return results.map((r) {
+      return MeasurementResult(
+        size: Size(r.width, r.height),
+        baseline: r.baseline,
+      );
+    }).toList();
+  }
+}
+
+void _validatePhase6Request(MeasurementRequest request) {
+  if (request.lineHeight != null) {
+    throw UnsupportedError(
+      'Phase 6 production text measurement does not support lineHeight yet.',
+    );
+  }
+  if (request.maxLines != null) {
+    throw UnsupportedError(
+      'Phase 6 production text measurement does not support maxLines yet.',
+    );
+  }
+  if (request.wrappingMode != null) {
+    throw UnsupportedError(
+      'Phase 6 production text measurement does not expose wrappingMode yet.',
+    );
+  }
+  if (request.textScaleFactor != 1.0) {
+    throw UnsupportedError(
+      'Dynamic text scaling is owned by Phase 9; Phase 6 requires textScaleFactor == 1.0.',
+    );
+  }
+  if (request.locale != null) {
+    throw UnsupportedError(
+      'Locale-aware production text measurement is owned by a later environment/typography phase.',
+    );
+  }
+  if (request.properties.isNotEmpty) {
+    throw UnsupportedError(
+      'Phase 6 production text measurement does not accept arbitrary measurement properties.',
+    );
+  }
+}

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../manifest/runtime_manifest.dart';
+import '../runtime/runtime_progress.dart';
 
 /// Manages local toolchain caching, integrity verification, and provisioning.
 class RuntimeCache {
@@ -149,6 +150,7 @@ class RuntimeCache {
   Future<String> ensureRuntime(
     RuntimeManifest manifest, {
     void Function(String)? onProgress,
+    RuntimeProgressCallback? onProgressEvent,
     String? localSourceOverride,
     bool replace = false,
   }) async {
@@ -167,6 +169,7 @@ class RuntimeCache {
         return await _provisionRuntime(
           manifest,
           onProgress: onProgress,
+          onProgressEvent: onProgressEvent,
           localSourceOverride: localSourceOverride,
           replace: replace,
         );
@@ -184,6 +187,7 @@ class RuntimeCache {
   Future<String> _provisionRuntime(
     RuntimeManifest manifest, {
     void Function(String message)? onProgress,
+    RuntimeProgressCallback? onProgressEvent,
     String? localSourceOverride,
     bool replace = false,
   }) async {
@@ -207,12 +211,25 @@ class RuntimeCache {
     }
 
     if (!replace && isRuntimeVerified(manifest)) {
-      onProgress?.call('Using verified cached runtime (${manifest.runtimeId})');
+      _emitProgress(
+        onProgress: onProgress,
+        onProgressEvent: onProgressEvent,
+        event: RuntimeProgressEvent(
+          kind: RuntimeProgressKind.cacheHit,
+          message: 'Using verified cached runtime (${manifest.runtimeId})',
+        ),
+      );
       return getFlutterZeroDir(manifest).resolveSymbolicLinksSync();
     }
 
-    onProgress?.call(
-      'Runtime ${manifest.runtimeId} not found or corrupted locally. Provisioning...',
+    _emitProgress(
+      onProgress: onProgress,
+      onProgressEvent: onProgressEvent,
+      event: RuntimeProgressEvent(
+        kind: RuntimeProgressKind.info,
+        message:
+            'Runtime ${manifest.runtimeId} not found or corrupted locally. Provisioning...',
+      ),
     );
 
     final targetDir = getRuntimeDir(manifest);
@@ -236,31 +253,68 @@ class RuntimeCache {
           'Configured local runtime source does not exist: $localSource',
         );
       }
+      final totalStages = Platform.isMacOS ? 5 : 4;
       if (localSource != null) {
-        onProgress?.call('Provisioning from local source: $localSource');
+        _emitProgress(
+          onProgress: onProgress,
+          onProgressEvent: onProgressEvent,
+          event: RuntimeProgressEvent(
+            kind: RuntimeProgressKind.stage,
+            message: 'Copying local Flutter Zero runtime',
+            stage: 1,
+            totalStages: totalStages,
+          ),
+        );
         _copyDirectory(Directory(localSource), flutterZeroTarget);
       } else {
-        onProgress?.call(
-          'Downloading pinned runtime from ${manifest.flutterZeroRemote}...',
+        _emitProgress(
+          onProgress: onProgress,
+          onProgressEvent: onProgressEvent,
+          event: RuntimeProgressEvent(
+            kind: RuntimeProgressKind.stage,
+            message: 'Downloading Flutter Zero',
+            stage: 1,
+            totalStages: totalStages,
+          ),
         );
-        final cloneResult = await Process.run('git', [
-          'clone',
-          manifest.flutterZeroRemote,
-          flutterZeroTarget.path,
-        ]);
+        final cloneResult = await _runStreamingProcess(
+          'git',
+          [
+            'clone',
+            '--progress',
+            manifest.flutterZeroRemote,
+            flutterZeroTarget.path,
+          ],
+          source: 'git',
+          onProgress: onProgress,
+          onProgressEvent: onProgressEvent,
+        );
         if (cloneResult.exitCode != 0) {
           throw StateError(
             'Failed to clone Flutter Zero from ${manifest.flutterZeroRemote}:\n${cloneResult.stderr}',
           );
         }
+      }
 
-        onProgress?.call(
-          'Checking out revision ${manifest.flutterZeroRevision}...',
+      _emitProgress(
+        onProgress: onProgress,
+        onProgressEvent: onProgressEvent,
+        event: RuntimeProgressEvent(
+          kind: RuntimeProgressKind.stage,
+          message: 'Checking pinned runtime revision',
+          stage: 2,
+          totalStages: totalStages,
+        ),
+      );
+      if (localSource == null) {
+        final checkoutResult = await _runStreamingProcess(
+          'git',
+          ['checkout', manifest.flutterZeroRevision],
+          workingDirectory: flutterZeroTarget.path,
+          source: 'git',
+          onProgress: onProgress,
+          onProgressEvent: onProgressEvent,
         );
-        final checkoutResult = await Process.run('git', [
-          'checkout',
-          manifest.flutterZeroRevision,
-        ], workingDirectory: flutterZeroTarget.path);
         if (checkoutResult.exitCode != 0) {
           throw StateError(
             'Failed to checkout revision ${manifest.flutterZeroRevision}:\n${checkoutResult.stderr}',
@@ -291,22 +345,74 @@ class RuntimeCache {
         }
       }
 
-      onProgress?.call('Provisioning Dart and platform engine artefacts...');
-      final provision = await Process.run(
-        '${flutterZeroTarget.path}/bin/flutter',
-        ['precache', '--android', if (Platform.isMacOS) '--ios'],
-        environment: {
-          'FLUTTER_ROOT': flutterZeroTarget.path,
-          'FLUTTER_STORAGE_BASE_URL': manifest.flutterStorageBaseUrl,
-          'FLUTTER_PREBUILT_ENGINE_VERSION': manifest.flutterEngineRevision,
-          'FLUTTER_REALM': '',
-        },
+      final toolchainEnvironment = {
+        'FLUTTER_ROOT': flutterZeroTarget.path,
+        'FLUTTER_STORAGE_BASE_URL': manifest.flutterStorageBaseUrl,
+        'FLUTTER_PREBUILT_ENGINE_VERSION': manifest.flutterEngineRevision,
+        'FLUTTER_REALM': '',
+      };
+
+      _emitProgress(
+        onProgress: onProgress,
+        onProgressEvent: onProgressEvent,
+        event: RuntimeProgressEvent(
+          kind: RuntimeProgressKind.stage,
+          message: 'Downloading Dart SDK and Android engine artefacts',
+          stage: 3,
+          totalStages: totalStages,
+        ),
       );
-      if (provision.exitCode != 0) {
-        throw StateError('Toolchain provisioning failed: ${provision.stderr}');
+      final androidProvision = await _runStreamingProcess(
+        '${flutterZeroTarget.path}/bin/flutter',
+        ['precache', '--android'],
+        environment: toolchainEnvironment,
+        source: 'android',
+        onProgress: onProgress,
+        onProgressEvent: onProgressEvent,
+      );
+      if (androidProvision.exitCode != 0) {
+        throw StateError(
+          'Android toolchain provisioning failed: ${androidProvision.stderr}',
+        );
       }
 
-      onProgress?.call('Writing runtime metadata...');
+      if (Platform.isMacOS) {
+        _emitProgress(
+          onProgress: onProgress,
+          onProgressEvent: onProgressEvent,
+          event: RuntimeProgressEvent(
+            kind: RuntimeProgressKind.stage,
+            message: 'Downloading iOS engine artefacts',
+            stage: 4,
+            totalStages: totalStages,
+          ),
+        );
+        final iosProvision = await _runStreamingProcess(
+          '${flutterZeroTarget.path}/bin/flutter',
+          ['precache', '--ios'],
+          environment: toolchainEnvironment,
+          source: 'ios',
+          onProgress: onProgress,
+          onProgressEvent: onProgressEvent,
+        );
+        if (iosProvision.exitCode != 0) {
+          throw StateError(
+            'iOS toolchain provisioning failed: ${iosProvision.stderr}',
+          );
+        }
+      }
+
+      _emitProgress(
+        onProgress: onProgress,
+        onProgressEvent: onProgressEvent,
+        event: RuntimeProgressEvent(
+          kind: RuntimeProgressKind.stage,
+          message: 'Verifying and installing runtime',
+          stage: totalStages,
+          totalStages: totalStages,
+        ),
+      );
+      _emitLegacyProgress(onProgress, 'Writing runtime metadata...');
       // Write metadata file.
       final metadataFile = File('${stagingDir.path}/metadata.json');
       metadataFile.writeAsStringSync(
@@ -348,7 +454,14 @@ class RuntimeCache {
         if (activation.existsSync()) activation.deleteSync();
       }
       // Superseded generations remain available to running commands until prune.
-      onProgress?.call('Runtime ready.');
+      _emitProgress(
+        onProgress: onProgress,
+        onProgressEvent: onProgressEvent,
+        event: const RuntimeProgressEvent(
+          kind: RuntimeProgressKind.success,
+          message: 'Natively runtime ready',
+        ),
+      );
 
       return getFlutterZeroDir(manifest).resolveSymbolicLinksSync();
     } catch (e) {
@@ -446,14 +559,149 @@ class RuntimeCache {
   Future<String> repairRuntime(
     RuntimeManifest manifest, {
     void Function(String message)? onProgress,
+    RuntimeProgressCallback? onProgressEvent,
     String? localSourceOverride,
   }) async {
     return ensureRuntime(
       manifest,
       onProgress: onProgress,
+      onProgressEvent: onProgressEvent,
       localSourceOverride: localSourceOverride,
       replace: true,
     );
+  }
+
+  Future<_StreamingProcessResult> _runStreamingProcess(
+    String executable,
+    List<String> arguments, {
+    String? workingDirectory,
+    Map<String, String>? environment,
+    required String source,
+    void Function(String message)? onProgress,
+    RuntimeProgressCallback? onProgressEvent,
+  }) async {
+    final process = await Process.start(
+      executable,
+      arguments,
+      workingDirectory: workingDirectory,
+      environment: environment,
+    );
+    final stdoutBuffer = StringBuffer();
+    final stderrBuffer = StringBuffer();
+
+    Future<void> forward(Stream<List<int>> stream, StringBuffer capture) async {
+      final pending = StringBuffer();
+      await for (final chunk in stream.transform(utf8.decoder)) {
+        pending.write(chunk);
+        var text = pending.toString();
+        var boundary = _nextOutputBoundary(text);
+        while (boundary >= 0) {
+          final line = text.substring(0, boundary);
+          final separatorLength =
+              boundary + 1 < text.length &&
+                  text.codeUnitAt(boundary) == 13 &&
+                  text.codeUnitAt(boundary + 1) == 10
+              ? 2
+              : 1;
+          text = text.substring(boundary + separatorLength);
+          _emitProcessLine(
+            line,
+            source: source,
+            capture: capture,
+            onProgress: onProgress,
+            onProgressEvent: onProgressEvent,
+          );
+          boundary = _nextOutputBoundary(text);
+        }
+        pending
+          ..clear()
+          ..write(text);
+      }
+      final tail = pending.toString();
+      if (tail.isNotEmpty) {
+        _emitProcessLine(
+          tail,
+          source: source,
+          capture: capture,
+          onProgress: onProgress,
+          onProgressEvent: onProgressEvent,
+        );
+      }
+    }
+
+    await Future.wait([
+      forward(process.stdout, stdoutBuffer),
+      forward(process.stderr, stderrBuffer),
+    ]);
+    final exitCode = await process.exitCode;
+    return _StreamingProcessResult(
+      exitCode: exitCode,
+      stdout: stdoutBuffer.toString(),
+      stderr: stderrBuffer.toString(),
+    );
+  }
+
+  int _nextOutputBoundary(String value) {
+    final newline = value.indexOf('\n');
+    final carriageReturn = value.indexOf('\r');
+    if (newline < 0) return carriageReturn;
+    if (carriageReturn < 0) return newline;
+    return newline < carriageReturn ? newline : carriageReturn;
+  }
+
+  void _emitProcessLine(
+    String rawLine, {
+    required String source,
+    required StringBuffer capture,
+    void Function(String message)? onProgress,
+    RuntimeProgressCallback? onProgressEvent,
+  }) {
+    final line = rawLine.trim();
+    if (line.isEmpty) return;
+    capture.writeln(line);
+    final event = RuntimeProgressEvent(
+      kind: RuntimeProgressKind.process,
+      message: line,
+      source: source,
+    );
+    onProgressEvent?.call(event);
+    if (_isMeaningfulProcessProgress(line)) {
+      onProgress?.call(line);
+    }
+  }
+
+  bool _isMeaningfulProcessProgress(String line) {
+    final lower = line.toLowerCase();
+    return RegExp(r'\b\d{1,3}%').hasMatch(line) ||
+        lower.contains('downloading') ||
+        lower.contains('downloaded') ||
+        lower.contains('receiving objects') ||
+        lower.contains('resolving deltas') ||
+        lower.contains('compressing objects') ||
+        lower.contains('building flutter tool') ||
+        lower.contains('material fonts') ||
+        lower.contains('flutter_patched_sdk') ||
+        lower.contains('sky_engine') ||
+        lower.contains('gen_snapshot') ||
+        lower.contains('unzip') ||
+        lower.contains('extract') ||
+        lower.contains('install');
+  }
+
+  void _emitProgress({
+    required void Function(String message)? onProgress,
+    required RuntimeProgressCallback? onProgressEvent,
+    required RuntimeProgressEvent event,
+  }) {
+    onProgressEvent?.call(event);
+    _emitLegacyProgress(onProgress, event.message);
+  }
+
+  void _emitLegacyProgress(
+    void Function(String message)? onProgress,
+    String message,
+  ) {
+    onProgress?.call(message);
   }
 
   void _copyDirectory(Directory source, Directory destination) {
@@ -468,4 +716,16 @@ class RuntimeCache {
       }
     }
   }
+}
+
+class _StreamingProcessResult {
+  const _StreamingProcessResult({
+    required this.exitCode,
+    required this.stdout,
+    required this.stderr,
+  });
+
+  final int exitCode;
+  final String stdout;
+  final String stderr;
 }

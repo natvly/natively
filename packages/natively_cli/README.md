@@ -37,3 +37,18 @@ Per `ARCHITECTURE.md` and `docs/MODULE_BOUNDARIES.md`, `natively_cli` owns:
 - `natively_plugins`
 - `dart:ffi`
 - `dart:ui`
+
+## Runtime provisioning progress
+
+`natively runtime repair` streams managed-runtime provisioning instead of hiding
+long-running subprocess output. Interactive terminals receive coloured stage
+output and live transfer updates when the underlying tool reports percentages
+or transfer rates.
+
+Useful flags:
+
+- `--verbose` shows all runtime provisioning subprocess output.
+- `--no-color` disables ANSI colours.
+- Setting the standard `NO_COLOR` environment variable also disables colours.
+
+Captured/non-interactive output remains line-oriented so CI logs are readable.

@@ -19,38 +19,108 @@ public enum NativelyTextStyleResolver {
     ) -> UIFont {
         let size = CGFloat(fontSize > 0.0 ? fontSize : 14.0)
         let weight = resolveFontWeight(fontWeight)
-        var font: UIFont
+        let wantsItalic = fontStyle == 1
 
-        if let family = fontFamily, !family.isEmpty {
-            // Resolve family, weight and style as one effective descriptor. A
-            // plain UIFont(name:size:) lookup can silently pin the regular face
-            // and ignore the requested weight.
-            let familyDescriptor = UIFontDescriptor(fontAttributes: [
-                .family: family,
-                .traits: [UIFontDescriptor.TraitKey.weight: weight],
-            ])
-            let familyCandidate = UIFont(descriptor: familyDescriptor, size: size)
-
-            if familyCandidate.familyName.caseInsensitiveCompare(family) == .orderedSame {
-                font = familyCandidate
-            } else if let exact = UIFont(name: family, size: size) {
-                let weightedDescriptor = exact.fontDescriptor.addingAttributes([
-                    .traits: [UIFontDescriptor.TraitKey.weight: weight],
-                ])
-                font = UIFont(descriptor: weightedDescriptor, size: size)
-            } else {
-                font = UIFont.systemFont(ofSize: size, weight: weight)
-            }
-        } else {
-            font = UIFont.systemFont(ofSize: size, weight: weight)
+        if let family = fontFamily, !family.isEmpty,
+           let familyFont = resolveFamilyFont(
+               family: family,
+               size: size,
+               weight: weight,
+               italic: wantsItalic
+           ) {
+            return familyFont
         }
 
-        if fontStyle == 1 { // italic
-            if let descriptor = font.fontDescriptor.withSymbolicTraits(.traitItalic) {
+        var font = UIFont.systemFont(ofSize: size, weight: weight)
+        if wantsItalic {
+            let traits = font.fontDescriptor.symbolicTraits.union(.traitItalic)
+            if let descriptor = font.fontDescriptor.withSymbolicTraits(traits) {
                 font = UIFont(descriptor: descriptor, size: size)
             }
         }
         return font
+    }
+
+    /// Resolves an installed face within a requested family using UIKit's
+    /// descriptor metadata rather than relying on PostScript face-name text.
+    ///
+    /// Weight and style are selected together so applying italic cannot drop
+    /// the previously selected weight.
+    private static func resolveFamilyFont(
+        family: String,
+        size: CGFloat,
+        weight: UIFont.Weight,
+        italic: Bool
+    ) -> UIFont? {
+        let names = UIFont.fontNames(forFamilyName: family)
+
+        var bestFont: UIFont?
+        var bestScore = CGFloat.greatestFiniteMagnitude
+
+        for name in names {
+            guard let candidate = UIFont(name: name, size: size) else {
+                continue
+            }
+
+            let descriptor = candidate.fontDescriptor
+            let traitDictionary =
+                descriptor.object(forKey: .traits)
+                as? [UIFontDescriptor.TraitKey: Any]
+
+            let candidateWeight: CGFloat
+            if let number = traitDictionary?[.weight] as? NSNumber {
+                candidateWeight = CGFloat(truncating: number)
+            } else if descriptor.symbolicTraits.contains(.traitBold) {
+                candidateWeight = UIFont.Weight.bold.rawValue
+            } else {
+                candidateWeight = UIFont.Weight.regular.rawValue
+            }
+
+            let candidateItalic =
+                descriptor.symbolicTraits.contains(.traitItalic)
+
+            var score = abs(candidateWeight - weight.rawValue)
+            if candidateItalic != italic {
+                // UIFont weight raw values occupy a much smaller range, so
+                // this forces a matching style to win whenever one exists.
+                score += 10.0
+            }
+
+            if score < bestScore {
+                bestScore = score
+                bestFont = candidate
+            }
+        }
+
+        if var font = bestFont {
+            if italic &&
+                !font.fontDescriptor.symbolicTraits.contains(.traitItalic) {
+                let traits =
+                    font.fontDescriptor.symbolicTraits.union(.traitItalic)
+                if let descriptor =
+                    font.fontDescriptor.withSymbolicTraits(traits) {
+                    font = UIFont(descriptor: descriptor, size: size)
+                }
+            }
+            return font
+        }
+
+        // Compatibility fallback when the caller supplied an exact
+        // PostScript/face name rather than a family name.
+        if var exact = UIFont(name: family, size: size) {
+            if italic &&
+                !exact.fontDescriptor.symbolicTraits.contains(.traitItalic) {
+                let traits =
+                    exact.fontDescriptor.symbolicTraits.union(.traitItalic)
+                if let descriptor =
+                    exact.fontDescriptor.withSymbolicTraits(traits) {
+                    exact = UIFont(descriptor: descriptor, size: size)
+                }
+            }
+            return exact
+        }
+
+        return nil
     }
 
     public static func resolveFontWeight(_ weight: UInt16) -> UIFont.Weight {

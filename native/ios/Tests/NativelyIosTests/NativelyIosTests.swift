@@ -32,8 +32,14 @@ final class NativelyIosTests: XCTestCase {
             fontStyle: 1
         )
         XCTAssertEqual(font.familyName, "Helvetica Neue")
-        XCTAssertTrue(font.fontDescriptor.symbolicTraits.contains(.traitItalic))
-        XCTAssertTrue(font.fontName.lowercased().contains("bold"))
+        XCTAssertTrue(
+            font.fontDescriptor.symbolicTraits.contains(.traitBold),
+            "Requested custom-family weight must resolve a bold face: \(font.fontName)"
+        )
+        XCTAssertTrue(
+            font.fontDescriptor.symbolicTraits.contains(.traitItalic),
+            "Requested custom-family style must resolve an italic face: \(font.fontName)"
+        )
     }
     #endif
 

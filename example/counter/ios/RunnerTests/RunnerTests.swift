@@ -14,10 +14,13 @@ final class RunnerTests: XCTestCase {
     )
 
     XCTAssertEqual(font.familyName, "Helvetica Neue")
-    XCTAssertTrue(font.fontDescriptor.symbolicTraits.contains(.traitItalic))
     XCTAssertTrue(
-      font.fontName.lowercased().contains("bold"),
-      "Requested custom-family weight must select a bold face: \(font.fontName)"
+      font.fontDescriptor.symbolicTraits.contains(.traitBold),
+      "Requested custom-family weight must resolve a bold face: \(font.fontName)"
+    )
+    XCTAssertTrue(
+      font.fontDescriptor.symbolicTraits.contains(.traitItalic),
+      "Requested custom-family style must resolve an italic face: \(font.fontName)"
     )
   }
 

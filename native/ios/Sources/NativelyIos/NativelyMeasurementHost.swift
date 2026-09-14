@@ -97,7 +97,7 @@ public enum NativelyMeasurementHost {
 
             // Read maxWidth (8), maxHeight (8), maxLines (4), textScaleFactor (8)
             guard let maxWidth = readDoubleLE(reqBuffer, at: &inOffset),
-                  let maxHeight = readDoubleLE(reqBuffer, at: &inOffset),
+                  let _ = readDoubleLE(reqBuffer, at: &inOffset), // maxHeight: Dart applies this constraint after intrinsic measurement.
                   let _ = readInt32LE(reqBuffer, at: &inOffset),
                   let textScaleFactor = readDoubleLE(reqBuffer, at: &inOffset) else {
                 return -5

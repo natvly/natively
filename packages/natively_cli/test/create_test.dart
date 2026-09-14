@@ -65,22 +65,59 @@ void main() {
           File('${projectDir.path}/android/app/build.gradle.kts').existsSync(),
           isTrue,
         );
-        expect(
-          File(
-            '${projectDir.path}/android/app/src/main/AndroidManifest.xml',
-          ).existsSync(),
-          isTrue,
+        final androidManifest = File(
+          '${projectDir.path}/android/app/src/main/AndroidManifest.xml',
         );
+        expect(androidManifest.existsSync(), isTrue);
+        expect(
+          androidManifest.readAsStringSync(),
+          contains('android:label="My Cool App"'),
+        );
+
+        final androidBuild = File(
+          '${projectDir.path}/android/app/build.gradle.kts',
+        ).readAsStringSync();
+        expect(androidBuild, contains('namespace = "com.natively.mycoolapp"'));
+        expect(
+          androidBuild,
+          contains('applicationId = "com.natively.mycoolapp"'),
+        );
+        expect(androidBuild, isNot(contains('com.natively.my_cool_app')));
 
         // Check ios structure
         expect(
           File('${projectDir.path}/ios/Runner/AppDelegate.swift').existsSync(),
           isTrue,
         );
+        final infoPlist = File('${projectDir.path}/ios/Runner/Info.plist');
+        expect(infoPlist.existsSync(), isTrue);
+        final infoPlistContent = infoPlist.readAsStringSync();
         expect(
-          File('${projectDir.path}/ios/Runner/Info.plist').existsSync(),
-          isTrue,
+          infoPlistContent,
+          contains(
+            '<key>CFBundleDisplayName</key>\n\t<string>My Cool App</string>',
+          ),
         );
+        expect(
+          infoPlistContent,
+          contains('<key>CFBundleName</key>\n\t<string>mycoolapp</string>'),
+        );
+
+        final xcodeProject = File(
+          '${projectDir.path}/ios/Runner.xcodeproj/project.pbxproj',
+        ).readAsStringSync();
+        expect(
+          xcodeProject,
+          contains('PRODUCT_BUNDLE_IDENTIFIER = com.natively.mycoolapp;'),
+        );
+        expect(
+          xcodeProject,
+          contains(
+            'PRODUCT_BUNDLE_IDENTIFIER = com.natively.mycoolapp.RunnerTests;',
+          ),
+        );
+        expect(xcodeProject, isNot(contains('com.natively.my_cool_app')));
+
         expect(
           File('${projectDir.path}/ios/Flutter/Debug.xcconfig').existsSync(),
           isTrue,

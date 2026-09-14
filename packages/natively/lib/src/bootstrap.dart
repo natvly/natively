@@ -279,8 +279,27 @@ void _runApp(Widget app) {
         teardown(root);
       },
       closeEvents: () {
-        if (adapter is DefaultRuntimeAdapter) adapter.removeLifecycleHooks();
-        eventBridge.close();
+        // Lifecycle hooks and the FFI event bridge are independently owned
+        // teardown resources. Always attempt both so a lifecycle cleanup
+        // failure cannot leave a callable native event dispatcher installed.
+        final failures = <Object>[];
+        if (adapter is DefaultRuntimeAdapter) {
+          try {
+            adapter.removeLifecycleHooks();
+          } catch (error) {
+            failures.add(error);
+          }
+        }
+        try {
+          eventBridge.close();
+        } catch (error) {
+          failures.add(error);
+        }
+        if (failures.isNotEmpty) {
+          throw StateError(
+            'Bootstrap event teardown failed: ${failures.join('; ')}',
+          );
+        }
       },
       resetHost: bindings.reset,
       afterFlush: afterFlush,

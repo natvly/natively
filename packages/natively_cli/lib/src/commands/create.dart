@@ -43,6 +43,13 @@ class CreateCommand extends NativelyCommand {
     final basename = target.uri.pathSegments.where((s) => s.isNotEmpty).last;
     var name = basename.toLowerCase().replaceAll(RegExp('[^a-z0-9_]'), '_');
     if (!RegExp('^[a-z]').hasMatch(name)) name = 'app_$name';
+
+    // Dart package names and native application identifiers have different
+    // grammars. Keep the snake_case Dart package name, but derive an
+    // underscore-free reverse-DNS identifier for Android and iOS.
+    final identifierSegment = name.replaceAll('_', '');
+    final applicationId = 'com.natively.$identifierSegment';
+    final displayName = _displayName(basename);
     if (target.existsSync() && target.listSync().isNotEmpty) {
       throw StateError('Target directory is not empty: ${target.path}');
     }
@@ -143,9 +150,26 @@ ${packages.map((p) => '  $p:\n    path: natively_sdk/packages/$p').join('\n')}
               '../../../../native/android',
               '../../natively_sdk/native/android',
             )
-            .replaceAll('com.natively.spike.spike_app', 'com.natively.$name')
-            .replaceAll('com.natively.example.counter', 'com.natively.$name')
+            .replaceAll('com.natively.spike.spike_app', applicationId)
+            .replaceAll('com.natively.example.counter', applicationId)
             .replaceAll(RegExp(r'\s*DEVELOPMENT_TEAM = [^;]+;'), '');
+        if (file.path.endsWith('/AndroidManifest.xml')) {
+          text = text.replaceFirst(
+            'android:label="Counter"',
+            'android:label="${_xmlEscape(displayName)}"',
+          );
+        }
+        if (file.path.endsWith('/Runner/Info.plist')) {
+          text = text
+              .replaceFirst(
+                '<key>CFBundleDisplayName</key>\n\t<string>Counter</string>',
+                '<key>CFBundleDisplayName</key>\n\t<string>${_xmlEscape(displayName)}</string>',
+              )
+              .replaceFirst(
+                '<key>CFBundleName</key>\n\t<string>counter</string>',
+                '<key>CFBundleName</key>\n\t<string>$identifierSegment</string>',
+              );
+        }
         if (file.path.endsWith('/cpp/CMakeLists.txt')) {
           text = text.replaceAll(
             '../../../../../../..',
@@ -187,6 +211,26 @@ ${packages.map((p) => '  $p:\n    path: natively_sdk/packages/$p').join('\n')}
       if (staging.existsSync()) staging.deleteSync(recursive: true);
     }
   }
+
+  String _displayName(String basename) {
+    final words = basename
+        .trim()
+        .split(RegExp(r'[\s_-]+'))
+        .where((word) => word.isNotEmpty);
+    final display = words
+        .map(
+          (word) => '${word.substring(0, 1).toUpperCase()}${word.substring(1)}',
+        )
+        .join(' ');
+    return display.isEmpty ? 'Natively App' : display;
+  }
+
+  String _xmlEscape(String value) => value
+      .replaceAll('&', '&amp;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&apos;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
 
   void _copy(File source, File target) {
     target.parent.createSync(recursive: true);

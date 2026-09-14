@@ -46,6 +46,28 @@ class _FakeAdapter implements RuntimeAdapter {
   }
 }
 
+class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
+  _ThrowingLifecycleAdapter() : super(runsOnPlatformThread: true);
+
+  final List<void Function()> scheduled = [];
+  bool removalAttempted = false;
+
+  @override
+  void schedule(void Function() callback) => scheduled.add(callback);
+
+  @override
+  void installLifecycleHooks({
+    required void Function() reassemble,
+    required void Function() restart,
+  }) {}
+
+  @override
+  void removeLifecycleHooks() {
+    removalAttempted = true;
+    throw StateError('injected lifecycle teardown failure');
+  }
+}
+
 class _MockBindings implements NativelyFfiBindings {
   _MockBindings({this.abiVer = 1, this.hostReady = 1, this.mainThread = true});
   final bool mainThread;
@@ -291,6 +313,23 @@ void main() {
         expect(mockBindings.applyCount, 2);
       },
     );
+
+    test('event bridge closes even when lifecycle hook removal fails', () {
+      final bindings = _MockBindings();
+      final adapter = _ThrowingLifecycleAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+      runApp(const _TestWidget(title: 'First'));
+      final session = activeSessionForTesting;
+      expect(session, isNotNull);
+      expect(bindings.dispatcherRegistered, isTrue);
+
+      expect(session!.close, throwsStateError);
+
+      expect(adapter.removalAttempted, isTrue);
+      expect(bindings.dispatcherRegistered, isFalse);
+      expect(activeSessionForTesting, isNull);
+    });
 
     test('hot restart clears session and resets host', () {
       final mockBindings = _MockBindings();

@@ -205,7 +205,7 @@ Exit criteria:
 
 ## Phase 4: iOS vertical slice
 
-**Status: COMPLETED**
+**Status: COMPLETE**
 
 Implement:
 
@@ -249,7 +249,7 @@ Exit criteria:
 
 ## Phase 5: Android vertical slice
 
-**Status: COMPLETED**
+**Status: COMPLETE**
 
 Implement equivalent Android host through:
 
@@ -278,10 +278,13 @@ Exit criteria:
 
 ## Pre-Phase-6: Cross-platform Bootstrap & Distribution Gate
 
-**Status: IN REVIEW — local repair acceptance passed; remote CI NOT VERIFIED**
+**Status: COMPLETE**
 
 See `docs/reports/pre_phase_6_repair_evidence.md` for executed commands, native
-acceptance evidence and limitations. The former completion claim is superseded.
+acceptance evidence, distribution acceptance, and documented limitations. Local
+verification, generated-app distribution acceptance, real iOS/Android native
+acceptance, and the updated GitHub platform CI have all passed.
+
 The generated Counter remains experimental; public release and general viewport
 support are not established by this gate.
 
@@ -500,6 +503,32 @@ The full Flutter Zero SDK should not simply be copied into every generated appli
 
 Only the runtime components required by the built application should ship in the final app bundle.
 
+### Package ecosystem boundary
+
+The project-local `natively_sdk/` source snapshot embedded in apps created with
+`natively create` is an intentional pre-release distribution mechanism for this
+gate.
+
+It does **not** establish the final third-party package/plugin ecosystem.
+
+Pre-Phase-6 does not freeze:
+
+- public third-party package dependency/versioning policy
+- native plugin discovery or auto-registration
+- native plugin build integration
+- a public plugin registrar
+- third-party native-view registration
+- plugin lifecycle APIs
+- plugin ABI/version compatibility rules
+- final Natively package publication/distribution
+
+Dart-only third-party packages should ultimately depend on the public
+`package:natively` surface rather than internal engine, runtime, FFI, native-host,
+or Flutter Zero implementation packages.
+
+The final package and native-plugin model is defined by the architectural
+direction in `docs/PACKAGE_ECOSYSTEM.md` and is admitted in Phase 13.
+
 ### Acceptance criteria
 
 This gate is complete when:
@@ -526,11 +555,11 @@ This gate is complete when:
 Additional repair acceptance:
 
 - [x] Bootstrap failure rollback and pre-side-effect thread checks have regressions.
-- [x] Generated projects resolve dependencies and build outside the monorepo.
-- [x] Real generated Android instrumentation and iOS XCTest passed locally.
+- [x] Apps created with `natively create` resolve dependencies and build outside the monorepo.
+- [x] Real Android instrumentation and iOS XCTest for apps created with `natively create` passed locally.
 - [x] Cold managed provisioning and identity/completeness validation passed locally.
 - [x] Failed generation activation retains the prior runtime; legacy migration limits are documented.
-- [ ] Updated GitHub platform CI executed remotely: **NOT VERIFIED**.
+- [x] Updated GitHub platform CI executed remotely and passed.
 
 ### Out of scope
 
@@ -544,6 +573,7 @@ This gate does not require:
 Those remain subsequent roadmap phases.
 
 The purpose of this gate is specifically to complete the public bootstrap and distribution story before Phase 6 adds more framework functionality.
+
 ## Phase 6: Native text measurement
 
 Implement:
@@ -687,28 +717,238 @@ The specification must decide:
 
 Do not implement navigation before the ADR is accepted.
 
-## Phase 13: Plugin SDK
+## Phase 13: Package & Plugin Ecosystem
 
-Freeze only after core ABI patterns are proven.
+Freeze native plugin APIs only after core framework, runtime, host, and ABI
+patterns are proven.
+
+See `docs/PACKAGE_ECOSYSTEM.md`.
+
+This phase establishes two supported extension categories:
+
+1. Dart-only Natively packages that compose the public `package:natively` API.
+2. Native Natively packages/plugins that integrate platform-native behaviour
+   through explicit Natively-owned extension contracts.
+
+### Public package dependency policy
+
+Define and verify:
+
+- the supported dependency surface for third-party Dart packages
+- how third-party packages declare Natively version compatibility
+- how application and package dependency resolution avoids incompatible duplicate
+  Natively framework instances
+- the transition from the Pre-Phase-6 project-local `natively_sdk/` snapshot to
+  the intended package distribution model
+- which internal packages remain implementation details
+
+Default rule:
+
+```text
+third-party package
+        ↓
+package:natively
+```
+
+Third-party packages must not treat `natively_engine`, `natively_runtime`,
+`natively_ffi`, native-host internals, or Flutter Zero as public extension APIs.
+
+### Dart-only package support
+
+Prove that an external Dart-only package can:
+
+- depend only on the public Natively API
+- define reusable Natively widgets and framework behaviour
+- be consumed by an app created with `natively create`
+- resolve and build outside the Natively repository
+- work on iOS and Android without native package integration
+
+### Native plugin manifest and discovery
 
 Define:
 
-- plugin registration
-- lifecycle
-- capability declaration
-- FFI/native integration boundaries
-- event delivery
-- versioning
-- compatibility rules
+- plugin manifest/schema
+- supported platform declarations
+- plugin discovery after package resolution
+- validation of plugin metadata
+- deterministic generated registration
+- unsupported-platform behaviour
+- duplicate registration/type errors
+
+Flutter Zero must remain an internal implementation detail rather than the
+public plugin API.
+
+### Plugin registration contract
+
+Define a Natively-owned plugin registration API for capabilities such as:
+
+- native-view type registration
+- native method registration
+- native event registration
+- capability declaration/querying
+- selected lifecycle participation
+
+Plugins must not manipulate raw mutation buffers, private C ABI wire structures,
+internal callback registries, engine reconciliation state, or native node tables
+directly.
+
+### Native-view integration
+
+Define how a package-provided native view participates in:
+
+```text
+Widget
+  ↓
+Element
+  ↓
+NativeNode
+  ↓
+canonical mutation pipeline
+  ↓
+registered native implementation
+  ├── UIKit view
+  └── Android View
+```
+
+Package-defined native views must not introduce a parallel renderer.
+
+Natively retains structural layout ownership. Native packages may provide
+explicitly admitted leaf measurement capabilities, but must not make Auto Layout,
+Android layout managers, Compose, Yoga, or another system authoritative for the
+Natively structural tree.
+
+### Plugin lifecycle
+
+Define selected public lifecycle contracts for native packages, including where
+appropriate:
+
+- registration
+- application start
+- reassemble
+- hot restart
+- host recreation
+- shutdown/disposal
+- foreground/background transitions
+
+Plugins must receive lifecycle through Natively-owned abstractions and must not
+hook Flutter Zero internals directly.
+
+### Platform build integration
+
+Define deterministic package-native integration for:
+
+- Android Gradle builds
+- JNI/CMake where required
+- Kotlin/Java sources
+- iOS Xcode builds
+- Swift/Objective-C sources
+- native dependency resolution
+- generated plugin registration
+
+Ordinary package installation must not require application developers to
+manually edit native host files.
+
+### Versioning and compatibility
+
+Define and distinguish as needed:
+
+- Natively framework API compatibility
+- native host ABI compatibility
+- plugin API compatibility
+- native-view/plugin protocol compatibility
+
+Incompatible native plugins must fail clearly before undefined native behaviour
+or crashes.
+
+### Package testing harness
+
+Provide test infrastructure for package authors covering:
+
+- Dart-only package tests
+- plugin manifest validation
+- registration tests
+- native-view integration tests
+- lifecycle tests
+- compatibility/version mismatch tests
+- iOS and Android native acceptance
+
+### External package acceptance
+
+Create an external Dart-only fixture package outside the Natively repository and
+prove:
+
+```text
+external Dart package
+        ↓
+public package:natively only
+        ↓
+app created with natively create
+        ↓
+iOS + Android build/acceptance
+```
+
+Create an external native fixture package outside the Natively repository with:
+
+- a Dart widget/API
+- an Android native View
+- an iOS native UIView
+
+Prove:
+
+```text
+package resolution
+        ↓
+plugin discovery
+        ↓
+native build integration
+        ↓
+registration
+        ↓
+native view creation
+        ↓
+Dart-owned geometry
+        ↓
+native event
+        ↓
+Dart callback
+        ↓
+State update
+        ↓
+canonical mutation pipeline
+```
+
+The same logical package API must work on iOS and Android.
+
+### Architectural constraints
 
 Do not make the plugin layer a dependency sink.
 
+Third-party packages and plugins must not:
+
+- bypass framework reconciliation
+- bypass the native model or canonical mutation pipeline
+- take ownership of Natively structural layout
+- depend directly on private FFI transport
+- depend directly on runtime implementation details
+- hook Flutter Zero as a public API
+- use phase-specific acceptance symbols as production contracts
+
+Any new extension point that crosses an existing module boundary requires an ADR
+before the affected architecture is frozen.
+
 Exit criteria:
 
-- ABI versioning strategy exists
-- plugin ownership boundaries are documented
-- plugins cannot bypass framework/native-model invariants
-- example plugin works on iOS and Android
+- public third-party package dependency policy is documented and tested
+- an external Dart-only Natively package works on iOS and Android
+- plugin manifest and discovery contracts are versioned
+- plugin registration ownership boundaries are documented and machine-enforced
+- native package build integration works without manual application host edits
+- package-defined native views use the canonical native model/mutation pipeline
+- plugin lifecycle contracts are deterministic and tested
+- plugin/framework/host compatibility failures are explicit
+- ABI/plugin versioning strategy exists
+- external native fixture plugin works on iOS and Android
+- plugins cannot bypass framework, layout, native-model, runtime, or transport invariants
 
 ## Release policy
 
@@ -720,6 +960,8 @@ Do not call Natively beta until:
 - both native hosts run canonical apps
 - native text measurement is production-ready
 - ABI versioning exists
+- third-party package dependency and plugin compatibility rules are explicit
+- external Dart-only and native package acceptance is backed by reproducible fixtures
 - unsupported surface is explicit
 - compatibility claims are backed by conformance fixtures
 - startup/reset/reentrancy behaviour is documented and tested

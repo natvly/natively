@@ -1,0 +1,40 @@
+{
+  "id": "flex_missing_direction_row_start_center_1",
+  "category": "flex",
+  "description": "Absent text direction under selected alignment and child count.",
+  "input": {
+    "primitive": "Row",
+    "parameters": {
+      "main_axis_alignment": "start",
+      "cross_axis_alignment": "center",
+      "children": [
+        {
+          "type": "fixed",
+          "width": 20,
+          "height": 10
+        }
+      ]
+    },
+    "incoming_constraints": {
+      "min_width": 100,
+      "max_width": 100,
+      "min_height": 80,
+      "max_height": 80
+    }
+  },
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-14T23:01:14.268963Z",
+    "generator": "tool/flutter_flex_oracle/generate.py"
+  },
+  "expected_result": {
+    "is_error": true,
+    "error_type": "_AssertionError",
+    "oracle_error": "Horizontal RenderFlex with MainAxisAlignment.start has a null textDirection, so the alignment cannot be resolved.\n'package:flutter/src/rendering/flex.dart':\nFailed assertion: line 600 pos 13: 'textDirection != null'",
+    "error_message_contains": "textDirection"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "flex_mixed_fixed_and_flex",
+  "category": "flex",
+  "description": "Row with mixed fixed (100x40) and Expanded(flex: 1) children correctly allocates remaining space to flex child.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-14T23:01:14.269395Z",
+    "generator": "tool/flutter_flex_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Row",
+    "parameters": {
+      "main_axis_alignment": "start",
+      "cross_axis_alignment": "center",
+      "main_axis_size": "max",
+      "children": [
+        {
+          "type": "fixed",
+          "width": 100.0,
+          "height": 40.0
+        },
+        {
+          "type": "expanded",
+          "flex": 1,
+          "fit": "tight",
+          "width": 20.0,
+          "height": 40.0
+        }
+      ],
+      "text_direction": "ltr"
+    },
+    "incoming_constraints": {
+      "min_width": 300.0,
+      "max_width": 300.0,
+      "min_height": 50.0,
+      "max_height": 50.0
+    }
+  },
+  "expected_result": {
+    "width": 300.0,
+    "height": 50.0,
+    "incoming_constraints": {
+      "min_width": 300.0,
+      "max_width": 300.0,
+      "min_height": 50.0,
+      "max_height": 50.0
+    },
+    "children": [
+      {
+        "width": 100.0,
+        "height": 40.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": "infinity",
+          "min_height": 0.0,
+          "max_height": 50.0
+        },
+        "offset_x": 0.0,
+        "offset_y": 5.0
+      },
+      {
+        "width": 200.0,
+        "height": 40.0,
+        "incoming_constraints": {
+          "min_width": 200.0,
+          "max_width": 200.0,
+          "min_height": 0.0,
+          "max_height": 50.0
+        },
+        "offset_x": 100.0,
+        "offset_y": 5.0
+      }
+    ],
+    "is_error": false
+  }
+}

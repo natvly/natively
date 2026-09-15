@@ -80,7 +80,7 @@ void main() {
     },
   );
   test(
-    'virtual padding geometry changes use full fallback and retain label ID',
+    'virtual padding geometry changes materialize only affected native frames',
     () {
       final root = const NativeControlRoot(
         child: Padding(padding: EdgeInsets.all(10), child: Text('a')),
@@ -104,7 +104,13 @@ void main() {
         after[const NativeNodeId(1)]!.frame,
         const Rect.fromLTWH(20, 20, 160, 60),
       );
-      expect(root.changeSet.isFullRebuild, isTrue);
+      expect(root.changeSet.isFullRebuild, isFalse);
+      expect(root.changeSet.frameChangedNodeIds, {const NativeNodeId(1)});
+      expect(root.materializedNodeCount, 1);
+      expect(
+        identical(after[const NativeNodeId(0)], before[const NativeNodeId(0)]),
+        isTrue,
+      );
     },
   );
   test('failed commit base can be retried after dirty flags were consumed', () {

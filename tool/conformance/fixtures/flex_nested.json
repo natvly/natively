@@ -1,0 +1,174 @@
+{
+  "id": "flex_nested",
+  "category": "flex",
+  "description": "Nested Flex: Column(children: [Row(children: [Expanded, Expanded]), Expanded(child: Column(...))]).",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-14T23:01:14.270588Z",
+    "generator": "tool/flutter_flex_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Column",
+    "parameters": {
+      "main_axis_alignment": "start",
+      "cross_axis_alignment": "stretch",
+      "main_axis_size": "max",
+      "children": [
+        {
+          "type": "nested_flex",
+          "primitive": "Row",
+          "parameters": {
+            "main_axis_alignment": "start",
+            "cross_axis_alignment": "center",
+            "main_axis_size": "max",
+            "children": [
+              {
+                "type": "expanded",
+                "flex": 1,
+                "fit": "tight",
+                "width": 20.0,
+                "height": 40.0
+              },
+              {
+                "type": "expanded",
+                "flex": 1,
+                "fit": "tight",
+                "width": 20.0,
+                "height": 40.0
+              }
+            ],
+            "text_direction": "ltr"
+          }
+        },
+        {
+          "type": "nested_flex",
+          "primitive": "Column",
+          "flex": 1,
+          "fit": "tight",
+          "parameters": {
+            "main_axis_alignment": "start",
+            "cross_axis_alignment": "stretch",
+            "main_axis_size": "max",
+            "children": [
+              {
+                "type": "expanded",
+                "flex": 1,
+                "fit": "tight",
+                "width": 100.0,
+                "height": 10.0
+              },
+              {
+                "type": "expanded",
+                "flex": 1,
+                "fit": "tight",
+                "width": 100.0,
+                "height": 10.0
+              }
+            ],
+            "text_direction": "ltr"
+          }
+        }
+      ],
+      "text_direction": "ltr"
+    },
+    "incoming_constraints": {
+      "min_width": 200.0,
+      "max_width": 200.0,
+      "min_height": 200.0,
+      "max_height": 200.0
+    }
+  },
+  "expected_result": {
+    "width": 200.0,
+    "height": 200.0,
+    "incoming_constraints": {
+      "min_width": 200.0,
+      "max_width": 200.0,
+      "min_height": 200.0,
+      "max_height": 200.0
+    },
+    "children": [
+      {
+        "width": 200.0,
+        "height": 40.0,
+        "incoming_constraints": {
+          "min_width": 200.0,
+          "max_width": 200.0,
+          "min_height": 0.0,
+          "max_height": "infinity"
+        },
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "children": [
+          {
+            "width": 100.0,
+            "height": 40.0,
+            "incoming_constraints": {
+              "min_width": 100.0,
+              "max_width": 100.0,
+              "min_height": 0.0,
+              "max_height": "infinity"
+            },
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          {
+            "width": 100.0,
+            "height": 40.0,
+            "incoming_constraints": {
+              "min_width": 100.0,
+              "max_width": 100.0,
+              "min_height": 0.0,
+              "max_height": "infinity"
+            },
+            "offset_x": 100.0,
+            "offset_y": 0.0
+          }
+        ]
+      },
+      {
+        "width": 200.0,
+        "height": 160.0,
+        "incoming_constraints": {
+          "min_width": 200.0,
+          "max_width": 200.0,
+          "min_height": 160.0,
+          "max_height": 160.0
+        },
+        "offset_x": 0.0,
+        "offset_y": 40.0,
+        "children": [
+          {
+            "width": 200.0,
+            "height": 80.0,
+            "incoming_constraints": {
+              "min_width": 200.0,
+              "max_width": 200.0,
+              "min_height": 80.0,
+              "max_height": 80.0
+            },
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          {
+            "width": 200.0,
+            "height": 80.0,
+            "incoming_constraints": {
+              "min_width": 200.0,
+              "max_width": 200.0,
+              "min_height": 80.0,
+              "max_height": 80.0
+            },
+            "offset_x": 0.0,
+            "offset_y": 80.0
+          }
+        ]
+      }
+    ],
+    "is_error": false
+  }
+}

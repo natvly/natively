@@ -12,13 +12,32 @@ export 'package:natively_geometry/natively_geometry.dart'
     show Alignment, EdgeInsets, Offset, Rect, Size;
 export 'package:natively_layout/natively_layout.dart'
     show
+        Axis,
         CachedIntrinsicMeasurementService,
+        CrossAxisAlignment,
+        FlexFit,
         IntrinsicMeasurementService,
+        MainAxisAlignment,
+        MainAxisSize,
         MeasurementCache,
         MeasurementRequest,
-        MeasurementResult;
+        MeasurementResult,
+        TextDirection,
+        VerticalDirection;
 export 'package:natively_widgets/natively_widgets.dart'
-    show Align, Button, Center, Padding, SizedBox, Text, TextStyle;
+    show
+        Align,
+        Button,
+        Center,
+        Column,
+        Expanded,
+        Flex,
+        Flexible,
+        Padding,
+        Row,
+        SizedBox,
+        Text,
+        TextStyle;
 
 export 'src/bootstrap.dart' show runApp;
 export 'src/ffi_measurement_service.dart' show FfiMeasurementService;

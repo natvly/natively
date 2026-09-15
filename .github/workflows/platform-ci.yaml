@@ -4,11 +4,9 @@ on:
   push:
     branches:
       - main
-      - 'phase/**'
   pull_request:
     branches:
       - main
-      - 'phase/**'
   workflow_dispatch:
 
 jobs:
@@ -40,6 +38,13 @@ jobs:
             -workspace "$NATIVELY_ACCEPTANCE_APP/ios/Runner.xcworkspace" \
             -scheme Runner \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+
+      - name: Smoke launch generated iOS app
+        run: >-
+          dart tool/smoke_launch_generated.dart
+          --app "$NATIVELY_ACCEPTANCE_APP"
+          --cli "$GITHUB_WORKSPACE/bin/natively"
+          --device "iPhone 17 Pro"
 
   android:
     name: Android Native Acceptance
@@ -92,7 +97,11 @@ jobs:
           working-directory: ${{ env.NATIVELY_ACCEPTANCE_APP }}/android
           script: >-
             trap 'adb logcat -d > "$RUNNER_TEMP/android-acceptance-logcat.txt"' EXIT;
-            ./gradlew connectedDebugAndroidTest --no-daemon
+            ./gradlew connectedDebugAndroidTest --no-daemon;
+            dart "$GITHUB_WORKSPACE/tool/smoke_launch_generated.dart"
+            --app "$NATIVELY_ACCEPTANCE_APP"
+            --cli "$GITHUB_WORKSPACE/bin/natively"
+            --device emulator-5554
 
       - name: Upload Android acceptance results
         if: always()

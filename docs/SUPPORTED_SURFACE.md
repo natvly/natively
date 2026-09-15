@@ -50,10 +50,11 @@ Public API documentation and marketing must not claim more support than this fil
 | Padding | experimental | Flutter fixture (`padding_basic.json`) |
 | Align | experimental | Flutter fixture (`align_center.json`) |
 | Center | experimental | Flutter fixture (`nested_acceptance_001.json`) |
-| Row | planned | Flutter fixture |
-| Column | planned | Flutter fixture |
-| Flexible | planned | Flutter fixture |
-| Expanded | planned | Flutter fixture |
+| Row | experimental | Flutter fixtures (`flex_row_basic.json`, `flex_spacing.json`, `flex_main_axis_alignment_*.json`, `flex_cross_axis_alignment_*.json`, `flex_main_axis_size_min.json`) |
+| Column | experimental | Flutter fixtures (`flex_column_basic.json`, `flex_multiple_flex_factors.json`, `flex_unbounded_error.json`) |
+| Flexible | experimental | Flutter fixtures (`flex_loose_flexible.json`) |
+| Expanded | experimental | Flutter fixtures (`flex_tight_expanded.json`, `flex_mixed_fixed_and_flex.json`, `flex_nested.json`) |
+| Flex | experimental | Pure Dart FlexLayoutNode, MultiChildLayoutNode, ParentDataWidget<FlexParentData> (ADR-0013) |
 | Stack | planned | Flutter fixture |
 | Positioned | planned | Flutter fixture |
 | Container | planned | composition semantics |
@@ -200,3 +201,31 @@ Tests: `test/layout/text_measurement_regression_test.dart` (color no-remeasure, 
 Public Flex/Row/Column (Phase 7), live environment propagation (Phase 9), and text input/editing (Phase 11) remain outside this phase. No feature is promoted to `supported`.
 
 Phase 6 repair limitations: Android uses display density, not system SP scaling, until Phase 9 supplies live environment invalidation. Public line limits, wrapping controls, locale/direction, letter spacing, line height, and text editing are not admitted. Native platform font substitution remains platform-dependent. Representative physical-device native measurement profiling remains open as PERF-006.
+
+## Phase 7 scope and admission record
+
+Phase 7 implements Natively's Flex layout system: `Flex`, `Row`, `Column`, `Flexible`, `Expanded`, `Axis`, `FlexFit`, `MainAxisSize`, `MainAxisAlignment`, and `CrossAxisAlignment` (ADR-0013).
+
+Semantics implemented:
+- **Pure Dart structural layout**: Implemented in `packages/natively_layout` via `FlexLayoutNode` and `MultiChildLayoutNode`. Structural layout authority remains strictly in Dart. No Yoga, UIKit Auto Layout, UIStackView, Android LinearLayout, ConstraintLayout, or Compose is used.
+- **Proportional space distribution**: Non-flex children are laid out first under appropriate constraints. Remaining main-axis space is partitioned among flex children according to their integer flex factors and `FlexFit` (`tight` or `loose`).
+- **MainAxisAlignment**: `start`, `end`, `center`, `spaceBetween`, `spaceAround`, `spaceEvenly`, and `spacing`.
+- **CrossAxisAlignment**: `start`, `end`, `center`, `stretch`. `CrossAxisAlignment.baseline` is explicitly unsupported in Phase 7 and throws `UnsupportedError`.
+- **Directionality**: Explicit `textDirection` (`ltr`, `rtl`) and `verticalDirection` (`down`, `up`) are supported. `verticalDirection` defaults to `down`. `textDirection` has no implicit LTR fallback: it may remain null for direction-independent layouts and fails deterministically when horizontal ordering or start/end semantics require a direction. Inherited ambient `Directionality` is deferred to Phase 9.
+- **Unbounded constraints**: Configurations that require expansion into an unbounded main axis fail loudly. The Flutter-valid shrink-wrap case `MainAxisSize.min` + loose `Flexible` is supported under an unbounded main axis; tight `Expanded` and `MainAxisSize.max` expansion remain errors.
+- **Layout-only virtualization**: `Flex`, `Row`, `Column`, `Flexible`, and `Expanded` produce 0 `NativeNode`s and 0 native platform views (`UIView` / Android `View`).
+- **Phase 6 text measurement integration**: Flex passes structural constraints to leaf text nodes, composing directly with `IntrinsicMeasurementService`.
+- **Mutation minimality**: Layout-only geometry changes (e.g. changing `MainAxisAlignment`, padding, or flex factor) materialize only affected native frames and emit frame mutations while preserving `NativeNodeId` and native control instances. Flattened native membership/order changes retain the canonical full-materialization fallback for correctness.
+- **Explicitly unsupported surface**:
+  - `clipBehavior`: unsupported in Phase 7 (clipping pipeline is planned for later rendering phases). Not admitted in public constructors.
+  - `textBaseline`: unsupported in Phase 7 (text baseline layout ABI is planned for later text phases). Not admitted in public constructors.
+  - `CrossAxisAlignment.baseline`: explicitly throws `UnsupportedError`.
+  - Ambient inherited `Directionality`: deferred to Phase 9.
+
+Tests:
+- `packages/natively_layout` unit tests (`flex_layout_test.dart`, `flex_unbounded_test.dart`, `flex_property_test.dart`, `flex_direction_test.dart`).
+- `packages/natively_widgets` tests (`flex_widget_test.dart`, `flex_text_measurement_test.dart`, `flex_mutation_minimality_test.dart`, `flex_lifecycle_test.dart`).
+- `test/native_integration/flex_acceptance_test.dart` (end-to-end Column, Row, Expanded, Flexible, Text, Button tree with native identity preservation).
+- 46 Flutter 3.47.2 conformance fixtures in `tool/conformance/fixtures/` covering basic row/column, empty flex, single child, multiple flex factors, loose flexible, tight expanded, mixed fixed/flex, main-axis alignments, cross-axis alignments, stretch, main axis size min, spacing, nested flex, zero-size child, missing direction permutations, and unbounded error handling.
+- Full performance benchmark suite in `benchmark/flex_benchmark.dart` verifying $O(\text{affected children})$ scaling and 0 object recreations.
+- Canonical test verification (`./tool/verify.sh`).

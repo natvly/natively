@@ -599,6 +599,12 @@ Known deferral:
 
 ## Phase 7: Flex
 
+**Status: IN REVIEW — final cleanup patch requires canonical verification**
+
+Compatibility note: Phase completion records the architectural and multi-child layout milestone.
+The public Phase 7 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`
+per Natively policy until prolonged real-world usage and full baseline conformance prove stability.
+
 Implement:
 
 - Flex
@@ -614,12 +620,18 @@ Implement:
 
 Exit criteria:
 
-- extensive Flutter conformance suite
-- property tests
-- nested flex tests
+- extensive Flutter conformance suite (46 fixtures covering all supported semantics and error cases)
+- property tests (`flex_property_test.dart`)
+- nested flex tests (`flex_layout_test.dart`, `flex_nested.json`, `flex_acceptance_test.dart`)
 - Row and Column behaviour match supported Flutter semantics
 - Expanded/Flexible behaviour matches supported Flutter semantics
-- unbounded constraint failures are tested explicitly
+- unbounded constraint failures are tested explicitly (`flex_unbounded_test.dart`, `flex_unbounded_error.json`)
+- pure Dart layout kernel authority preserved (no Yoga, UIStackView, or LinearLayout)
+- complete layout virtualization (0 NativeNodes for Flex, Row, Column, Flexible, Expanded)
+- native control identity preserved across state updates and layout changes
+- layout-only geometry changes use precise affected-frame materialization; structural native membership/order changes retain the full fallback
+- generated iOS and Android applications pass native acceptance and explicit launch smoke tests
+- Phase 7 benchmark source, methodology, and recorded evidence agree after the final cleanup run
 
 ## Phase 8: Stack
 

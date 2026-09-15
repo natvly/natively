@@ -1,0 +1,210 @@
+// Flex, Row, Column, and Expanded widget tests for Natively widgets.
+//
+// Conforms to docs/NODE_MODEL.md and docs/RECONCILIATION.md.
+
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+void _noop() {}
+
+void main() {
+  test('Row preserves missing direction on creation and update', () {
+    final missing = const Row(
+      children: [SizedBox(width: 10, height: 10)],
+    ).createElement()..mount(null, null);
+    expect(
+      () =>
+          missing.layoutNode.layout(BoxConstraints.tight(const Size(100, 40))),
+      throwsStateError,
+    );
+    final independent = const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [SizedBox(width: 10, height: 10)],
+    ).createElement()..mount(null, null);
+    independent.layoutNode.layout(BoxConstraints.tight(const Size(100, 40)));
+    final row = const Row(
+      textDirection: TextDirection.rtl,
+      children: [SizedBox(width: 10, height: 10)],
+    ).createElement()..mount(null, null);
+    row.layoutNode.layout(BoxConstraints.tight(const Size(100, 40)));
+    row.update(const Row(children: [SizedBox(width: 10, height: 10)]));
+    expect((row.layoutNode as FlexLayoutNode).textDirection, isNull);
+    expect(
+      () => row.layoutNode.layout(BoxConstraints.tight(const Size(100, 40))),
+      throwsStateError,
+    );
+  });
+
+  group('Flex, Row, Column Widgets', () {
+    test('Row and Column layout-only nodes are virtualized (0 NativeNodes)', () {
+      final service = FakeIntrinsicMeasurementService()
+        ..setHandler((_) => const MeasurementResult(size: Size(60, 18)));
+
+      final root = NativeControlRoot(
+        measurementService: service,
+        child: Column(
+          textDirection: TextDirection.ltr,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                textDirection: TextDirection.ltr,
+                children: [
+                  const Text('Child 1'),
+                  const Expanded(child: Text('Child 2')),
+                ],
+              ),
+            ),
+            const SizedBox(
+              width: 100,
+              height: 40,
+              child: Button(title: 'Action', onPressed: _noop),
+            ),
+          ],
+        ),
+      ).createElement();
+
+      final owner = LayoutOwner();
+      root.mount(null, null);
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 200)));
+
+      final snapshot = root.materialise(root);
+
+      // Total NativeNodes: 1 root (UIView) + 2 Text (UILabel) + 1 Button (UIButton) = 4
+      // Column, Padding, Row, Expanded MUST NOT produce NativeNodes!
+      expect(snapshot.nodeCount, 4);
+      final viewTypes =
+          snapshot.nodes.values.map((n) => n.viewType.value).toList()..sort();
+      expect(viewTypes, ['UIButton', 'UILabel', 'UILabel', 'UIView']);
+    });
+
+    test(
+      'reconciles and preserves keyed child identity across reordering in Row',
+      () {
+        final service = FakeIntrinsicMeasurementService()
+          ..setHandler((_) => const MeasurementResult(size: Size(60, 18)));
+        final key1 = const ValueKey('k1');
+        final key2 = const ValueKey('k2');
+
+        final root = NativeControlRoot(
+          measurementService: service,
+          child: Row(
+            textDirection: TextDirection.ltr,
+            children: [
+              Text('First', key: key1),
+              Text('Second', key: key2),
+            ],
+          ),
+        ).createElement();
+
+        final owner = LayoutOwner();
+        root.mount(null, null);
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(200, 50)));
+
+        final initialSnapshot = root.materialise(root);
+        final text1Id = initialSnapshot.nodes.values
+            .firstWhere(
+              (n) => n.properties['text'] == const NativeStringValue('First'),
+            )
+            .id;
+        final text2Id = initialSnapshot.nodes.values
+            .firstWhere(
+              (n) => n.properties['text'] == const NativeStringValue('Second'),
+            )
+            .id;
+
+        // Reorder children in Row
+        root.update(
+          NativeControlRoot(
+            measurementService: service,
+            child: Row(
+              textDirection: TextDirection.ltr,
+              children: [
+                Text('Second', key: key2),
+                Text('First', key: key1),
+              ],
+            ),
+          ),
+        );
+
+        root.layoutNode.layout(BoxConstraints.tight(const Size(200, 50)));
+        final updatedSnapshot = root.materialise(root);
+
+        // Node IDs must be preserved by key identity
+        expect(
+          updatedSnapshot.nodes.values
+              .firstWhere(
+                (n) => n.properties['text'] == const NativeStringValue('First'),
+              )
+              .id,
+          equals(text1Id),
+        );
+        expect(
+          updatedSnapshot.nodes.values
+              .firstWhere(
+                (n) =>
+                    n.properties['text'] == const NativeStringValue('Second'),
+              )
+              .id,
+          equals(text2Id),
+        );
+      },
+    );
+
+    test(
+      'updating flex factor on Expanded marks layout dirty and recalculates frames',
+      () {
+        final root = const NativeControlRoot(
+          child: Row(
+            textDirection: TextDirection.ltr,
+            children: [
+              Expanded(flex: 1, child: SizedBox(height: 50)),
+              Expanded(flex: 1, child: SizedBox(height: 50)),
+            ],
+          ),
+        ).createElement();
+
+        final owner = LayoutOwner();
+        root.mount(null, null);
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(200, 50)));
+
+        final flexNode =
+            (root.layoutNode as SizedBoxLayoutNode).child! as FlexLayoutNode;
+        expect(flexNode.children[0].size.width, 100.0);
+        expect(flexNode.children[1].size.width, 100.0);
+
+        // Update flex ratio to 1:3
+        root.update(
+          const NativeControlRoot(
+            child: Row(
+              textDirection: TextDirection.ltr,
+              children: [
+                Expanded(flex: 1, child: SizedBox(height: 50)),
+                Expanded(flex: 3, child: SizedBox(height: 50)),
+              ],
+            ),
+          ),
+        );
+
+        expect(flexNode.needsLayout, isTrue);
+        owner.flushLayout();
+
+        expect(flexNode.children[0].size.width, 50.0);
+        expect(flexNode.children[1].size.width, 150.0);
+      },
+    );
+
+    test('negative flex factor fails loudly with assertion error', () {
+      expect(
+        () => Flexible(flex: -1, child: const SizedBox()),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+  });
+}

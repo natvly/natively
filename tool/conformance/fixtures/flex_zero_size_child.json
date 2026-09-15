@@ -1,0 +1,78 @@
+{
+  "id": "flex_zero_size_child",
+  "category": "flex",
+  "description": "Row handles zero-sized children gracefully without arithmetic error or incorrect offsets.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-14T23:01:14.290363Z",
+    "generator": "tool/flutter_flex_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Row",
+    "parameters": {
+      "main_axis_alignment": "start",
+      "cross_axis_alignment": "center",
+      "main_axis_size": "max",
+      "children": [
+        {
+          "type": "fixed",
+          "width": 0.0,
+          "height": 0.0
+        },
+        {
+          "type": "fixed",
+          "width": 50.0,
+          "height": 30.0
+        }
+      ],
+      "text_direction": "ltr"
+    },
+    "incoming_constraints": {
+      "min_width": 200.0,
+      "max_width": 200.0,
+      "min_height": 50.0,
+      "max_height": 50.0
+    }
+  },
+  "expected_result": {
+    "width": 200.0,
+    "height": 50.0,
+    "incoming_constraints": {
+      "min_width": 200.0,
+      "max_width": 200.0,
+      "min_height": 50.0,
+      "max_height": 50.0
+    },
+    "children": [
+      {
+        "width": 0.0,
+        "height": 0.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": "infinity",
+          "min_height": 0.0,
+          "max_height": 50.0
+        },
+        "offset_x": 0.0,
+        "offset_y": 25.0
+      },
+      {
+        "width": 50.0,
+        "height": 30.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": "infinity",
+          "min_height": 0.0,
+          "max_height": 50.0
+        },
+        "offset_x": 0.0,
+        "offset_y": 10.0
+      }
+    ],
+    "is_error": false
+  }
+}

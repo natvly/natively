@@ -11,6 +11,16 @@ export 'package:natively_geometry/natively_geometry.dart'
 
 export 'src/align_layout_node.dart' show AlignLayoutNode, CenterLayoutNode;
 export 'src/box_constraints.dart' show BoxConstraints;
+export 'src/flex_enums.dart'
+    show
+        Axis,
+        CrossAxisAlignment,
+        FlexFit,
+        MainAxisAlignment,
+        MainAxisSize,
+        TextDirection,
+        VerticalDirection;
+export 'src/flex_layout_node.dart' show FlexLayoutNode;
 export 'src/intrinsic_measurement.dart'
     show
         FakeIntrinsicMeasurementService,
@@ -23,7 +33,8 @@ export 'src/layout_node.dart' show LayoutNode;
 export 'src/layout_owner.dart' show LayoutOwner;
 export 'src/measurement_cache.dart'
     show CachedIntrinsicMeasurementService, MeasurementCache;
+export 'src/multi_child_layout_node.dart' show MultiChildLayoutNode;
 export 'src/padding_layout_node.dart' show PaddingLayoutNode;
-export 'src/parent_data.dart' show BoxParentData, ParentData;
+export 'src/parent_data.dart' show BoxParentData, FlexParentData, ParentData;
 export 'src/single_child_layout_node.dart' show SingleChildLayoutNode;
 export 'src/sized_box_layout_node.dart' show SizedBoxLayoutNode;

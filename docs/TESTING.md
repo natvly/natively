@@ -237,6 +237,13 @@ scrolling
 
 These are smoke tests, not substitutes for layer-specific tests.
 
+Generated distribution acceptance has two distinct layers:
+
+- `tool/accept_generated.sh <ios|android>` proves cold managed-runtime provisioning, generated dependency isolation, builds, and generated native test artifacts.
+- `tool/smoke_launch_generated.dart` launches that generated application through the public `natively run` path on an already available simulator/emulator/device, waits for the Dart VM service, then exits cleanly. Platform CI runs this launch smoke after generated native XCTest/instrumentation acceptance.
+
+A successful build alone must not be described as generated-app launch acceptance.
+
 ## Visual tests
 
 Useful for:

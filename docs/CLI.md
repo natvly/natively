@@ -97,8 +97,10 @@ Flutter Zero's beta SDK. For canonical formatting/verification use Dart 3.13.2.
 
 `test` runs Dart tests only. `test --native` exits 64 with a clear unsupported
 message. Real native acceptance uses `connectedDebugAndroidTest` and simulator
-XCTest; Gradle unit/Robolectric tests are a separate layer. See
-`tool/accept_generated.sh` and `.github/workflows/platform-ci.yaml`.
+XCTest; Gradle unit/Robolectric tests are a separate layer. Generated build
+acceptance is handled by `tool/accept_generated.sh`; platform CI then uses
+`tool/smoke_launch_generated.dart` to prove the generated app actually launches
+through `natively run`. See `.github/workflows/platform-ci.yaml`.
 
 ## Diagnostics and maintenance
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Distribution acceptance uses only the Natively CLI and an isolated cold cache.
+# Distribution build acceptance uses only the Natively CLI and an isolated cold cache.
+# Platform CI performs a separate generated-app launch smoke after native tests.
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 target="${1:?Usage: tool/accept_generated.sh android|ios}"
 case "$target" in android|ios) ;; *) exit 64 ;; esac

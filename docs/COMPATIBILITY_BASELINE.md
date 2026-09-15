@@ -69,6 +69,11 @@ Do not overwrite historical oracle results silently.
 
 Natively may eventually support conformance profiles across multiple Flutter versions, but the default development baseline must remain singular and explicit.
 
+## Tooling and Local Provenance Note
+
+The oracle generator in `tool/flutter_flex_oracle/` verifies and records conformance against the pinned Flutter 3.47.2 / Dart 3.13.2 baseline. When local developer workstations have different Flutter versions (e.g., Flutter 3.44.8), the oracle generator will refuse to regenerate fixtures until pointed to an exact Flutter 3.47.2 SDK via `--flutter <path>`. This guarantees fixtures in `tool/conformance/fixtures/` cannot accidentally absorb unpinned local versions.
+
+
 ## Compatibility claim
 
 Preferred wording:

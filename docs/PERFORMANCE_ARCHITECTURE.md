@@ -510,7 +510,7 @@ A risk is never removed merely because its owning feature has not started.
 
 | ID | Risk | Protection / current state | Owner | Status | Validation before `VALIDATED` |
 |---|---|---|---|---|---|
-| **PERF-001** | Full-tree native materialisation/diff for local updates | Optional incremental materialisation, persistent snapshots, `NativeChangeSet`, incremental differ, full oracle retained | Pre-Phase-4 | `MITIGATED` | Local verification plus AOT end-to-end snapshot+diff benchmarks showing local-update scaling |
+| **PERF-001** | Full-tree native materialisation/diff for local updates | Incremental materialisation, persistent snapshots, `NativeChangeSet`, incremental differ, precise layout-subtree frame invalidation, full structural oracle retained | Pre-Phase-4 + Phase 7 | `MITIGATED` | Local verification plus AOT end-to-end snapshot+diff benchmarks showing local-update scaling |
 | **PERF-002** | Quadratic dirty scheduling | Both `ProductionDirtyQueue` and `LayoutOwner` use ordered depth/sequence buckets; depth changes are re-bucketed | Pre-Phase-4 | `VALIDATED` | Local deterministic tests and AOT scheduling benchmarks |
 | **PERF-003** | Excessive Dart/native boundary crossings | Canonical batch-oriented transport contract; contiguous binary buffer commit | Phase 4 | `MITIGATED` | Verified in test/benchmark: N mutations produce exactly 1 FFI commit call |
 | **PERF-004** | JSON/string-heavy production transport | Non-JSON binary Little-Endian wire protocol v1; packed binary primitive fields | Phase 4 | `MITIGATED` | Cross-language ABI golden vectors and encoder/decoder benchmarks |
@@ -604,3 +604,23 @@ The historical JIT harness includes these parts of Section 16; it does not estab
 **Observations**:
 - Changing `color` produces **zero measurements and zero measurement crossings**. The render-property mutation still crosses the native mutation transport; it does not require structural layout.
 - Changing `fontSize` invalidates the metric identity, updating layout geometry while preserving the compatible `NativeNodeId` and live platform control identity.
+
+## Phase 7 benchmark methodology
+
+Phase 7 adds Flex layout benchmarks in `benchmark/flex_benchmark.dart`. The benchmark source is the canonical methodology and currently uses **5 warmup iterations and 50 measured iterations** per workload. It covers:
+
+- Row with 100 and 1,000 non-flex children
+- Column with 100 and 1,000 non-flex children
+- mixed fixed/flex children
+- nested Flex
+- local alignment updates
+- local flex-factor updates
+- Flex with 50 cached Text measurements
+
+The cached-text workload now wraps its fake delegate with `CachedIntrinsicMeasurementService`, explicitly marks intrinsic leaves dirty with unchanged measurement keys, and measures the resulting cache-hit relayout. Delegate crossings during the measured cache-hit loop must therefore remain zero. This is a synthetic Dart cache benchmark, not representative UIKit/Android native measurement evidence.
+
+Phase 7 layout-only geometry invalidation now records the smallest safe relayout-boundary subtree and incrementally rematerializes only native frames beneath that subtree. Native membership/order changes still use the canonical full-materialization fallback. Deterministic mutation tests cover local alignment/flex-factor frame updates and zero native-object recreation.
+
+The earlier hard-coded Phase 7 wall-clock table was removed because it disagreed with another report and the cached-text workload semantics changed during final review. **Do not copy stale timing numbers back into this document.** After this cleanup patch, rerun `dart run benchmark/run_all.dart` on the canonical benchmark environment and record one internally consistent result set, including hardware, OS, Dart SDK, warmup count, measured iteration count, p50/p95, mutation counts, and recreation counts.
+
+**PERF-006 remains `OPEN`** pending representative physical-device native text-measurement profiling. Synthetic cache timings and simulator correctness do not close it.

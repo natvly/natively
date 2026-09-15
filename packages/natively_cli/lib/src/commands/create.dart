@@ -188,6 +188,9 @@ ${packages.map((p) => '  $p:\n    path: natively_sdk/packages/$p').join('\n')}
       File('${staging.path}/.gitignore').writeAsStringSync(
         'build/\n.dart_tool/\nandroid/local.properties\nandroid/.gradle/\nios/Flutter/Generated.xcconfig\nios/Flutter/flutter_export_environment.sh\n',
       );
+      File('${staging.path}/analysis_options.yaml').writeAsStringSync(
+        'analyzer:\n  exclude:\n    - natively_sdk/**/hot_restart_real.dart\n',
+      );
       final revision = Process.runSync('git', [
         'rev-parse',
         'HEAD',

@@ -1,0 +1,79 @@
+{
+  "id": "flex_unbounded_min_column_loose",
+  "category": "flex",
+  "description": "Unbounded minimum-size Flex with a flexible child.",
+  "input": {
+    "primitive": "Column",
+    "parameters": {
+      "text_direction": "ltr",
+      "main_axis_size": "min",
+      "spacing": 7,
+      "children": [
+        {
+          "type": "fixed",
+          "width": 20,
+          "height": 30
+        },
+        {
+          "type": "flexible",
+          "flex": 2,
+          "fit": "loose",
+          "width": 40,
+          "height": 50
+        }
+      ]
+    },
+    "incoming_constraints": {
+      "min_width": 0,
+      "max_width": 100,
+      "min_height": 0,
+      "max_height": "infinity"
+    }
+  },
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-14T23:01:14.287316Z",
+    "generator": "tool/flutter_flex_oracle/generate.py"
+  },
+  "expected_result": {
+    "width": 40.0,
+    "height": 87.0,
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 100.0,
+      "min_height": 0.0,
+      "max_height": "infinity"
+    },
+    "children": [
+      {
+        "width": 20.0,
+        "height": 30.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": 100.0,
+          "min_height": 0.0,
+          "max_height": "infinity"
+        },
+        "offset_x": 10.0,
+        "offset_y": 0.0
+      },
+      {
+        "width": 40.0,
+        "height": 50.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": 100.0,
+          "min_height": 0.0,
+          "max_height": "infinity"
+        },
+        "offset_x": 0.0,
+        "offset_y": 37.0
+      }
+    ],
+    "is_error": false
+  }
+}

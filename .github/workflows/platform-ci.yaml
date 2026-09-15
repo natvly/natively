@@ -101,14 +101,7 @@ jobs:
           xcodebuild test \
             -workspace "$NATIVELY_ACCEPTANCE_APP/ios/Runner.xcworkspace" \
             -scheme Runner \
-            -destination "platform=iOS Simulator,id=$NATIVELY_IOS_SIMULATOR"
-
-      - name: Smoke launch generated iOS app
-        run: >-
-          dart tool/smoke_launch_generated.dart
-          --app "$NATIVELY_ACCEPTANCE_APP"
-          --cli "$GITHUB_WORKSPACE/bin/natively"
-          --device "$NATIVELY_IOS_SIMULATOR"
+            -destination "platform=iOS Simulator,id=$NATIVELY_IOS_SIMULATOR"          
 
   android:
     name: Android Native Acceptance

@@ -29,22 +29,86 @@ jobs:
       - name: Cold managed-runtime and generated iOS build acceptance
         run: ./tool/accept_generated.sh ios
 
-      - name: List available simulators
-        run: xcrun simctl list devices available
+      - name: Select and boot iOS simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SIMULATOR_UDID="$(
+            xcrun simctl list devices available -j | python3 -c '
+          import json
+          import re
+          import sys
+
+          data = json.load(sys.stdin)
+          candidates = []
+
+          for runtime, devices in data.get("devices", {}).items():
+              match = re.search(r"iOS-(\d+)(?:-(\d+))?(?:-(\d+))?", runtime)
+              if not match:
+                  continue
+
+              version = tuple(int(part or 0) for part in match.groups())
+
+              for device in devices:
+                  if (
+                      device.get("isAvailable", False)
+                      and device.get("name", "").startswith("iPhone")
+                  ):
+                      candidates.append((version, device))
+
+          if not candidates:
+              raise SystemExit("No available iPhone simulator found.")
+
+          preferred = [
+              "iPhone 17 Pro",
+              "iPhone 17",
+              "iPhone 16 Pro",
+              "iPhone 16",
+          ]
+
+          # Prefer the newest installed iOS runtime, then the preferred model order.
+          candidates.sort(key=lambda item: item[0], reverse=True)
+
+          newest_version = candidates[0][0]
+          newest = [
+              device
+              for version, device in candidates
+              if version == newest_version
+          ]
+
+          for name in preferred:
+              for device in newest:
+                  if device["name"] == name:
+                      print(device["udid"])
+                      raise SystemExit(0)
+
+          print(newest[0]["udid"])
+          '
+          )"
+
+          echo "Selected iOS simulator: $SIMULATOR_UDID"
+
+          xcrun simctl boot "$SIMULATOR_UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+
+          echo "NATIVELY_IOS_SIMULATOR=$SIMULATOR_UDID" >> "$GITHUB_ENV"
+
+          xcrun simctl list devices
 
       - name: Run iOS native acceptance
         run: |
           xcodebuild test \
             -workspace "$NATIVELY_ACCEPTANCE_APP/ios/Runner.xcworkspace" \
             -scheme Runner \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+            -destination "platform=iOS Simulator,id=$NATIVELY_IOS_SIMULATOR"
 
       - name: Smoke launch generated iOS app
         run: >-
           dart tool/smoke_launch_generated.dart
           --app "$NATIVELY_ACCEPTANCE_APP"
           --cli "$GITHUB_WORKSPACE/bin/natively"
-          --device "iPhone 17 Pro"
+          --device "$NATIVELY_IOS_SIMULATOR"
 
   android:
     name: Android Native Acceptance

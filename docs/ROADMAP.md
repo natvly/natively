@@ -599,7 +599,7 @@ Known deferral:
 
 ## Phase 7: Flex
 
-**Status: IN REVIEW — final cleanup patch requires canonical verification**
+**Status: COMPLETE**
 
 Compatibility note: Phase completion records the architectural and multi-child layout milestone.
 The public Phase 7 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`

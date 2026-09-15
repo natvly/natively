@@ -2,6 +2,8 @@
 //
 // Conforms to docs/LAYOUT.md and Flutter 3.47.2 compatibility baseline.
 
+import 'dart:async';
+
 import 'package:natively_layout/natively_layout.dart';
 import 'package:test/test.dart';
 
@@ -35,6 +37,73 @@ void main() {
         });
       }
     }
+    test('finite Row overflow is diagnosed without throwing', () {
+      final flex = FlexLayoutNode(
+        textDirection: TextDirection.ltr,
+        direction: Axis.horizontal,
+      );
+      flex.addChild(SizedBoxLayoutNode(width: 80, height: 20));
+      flex.addChild(SizedBoxLayoutNode(width: 70, height: 20));
+
+      final debugMessages = <String>[];
+      runZoned<void>(
+        () => flex.layout(BoxConstraints.tight(const Size(100, 40))),
+        zoneSpecification: ZoneSpecification(
+          print: (self, parent, zone, line) {
+            debugMessages.add(line);
+          },
+        ),
+      );
+
+      expect(flex.hasOverflow, isTrue);
+      expect(flex.overflowDiagnostic, isNotNull);
+      expect(flex.overflowDiagnostic!.axis, Axis.horizontal);
+      expect(flex.overflowDiagnostic!.edge, FlexOverflowEdge.right);
+      expect(flex.overflowDiagnostic!.overflow, 50.0);
+      expect(flex.overflowDiagnostic!.availableMainAxisExtent, 100.0);
+      expect(flex.overflowDiagnostic!.requiredMainAxisExtent, 150.0);
+      expect(debugMessages, hasLength(1));
+      expect(debugMessages.single, startsWith('[Natively.Layout] '));
+      expect(
+        debugMessages.single,
+        contains('overflowed by 50.0 logical pixels on the right'),
+      );
+    });
+
+    test('overflow edge follows RTL/up direction and clears after relayout', () {
+      final horizontal = FlexLayoutNode(
+        textDirection: TextDirection.rtl,
+        direction: Axis.horizontal,
+      );
+      final first = SizedBoxLayoutNode(width: 80, height: 20);
+      final second = SizedBoxLayoutNode(width: 70, height: 20);
+      horizontal.addChild(first);
+      horizontal.addChild(second);
+      final owner = LayoutOwner();
+      horizontal.attach(owner);
+      horizontal.layout(BoxConstraints.tight(const Size(100, 40)));
+
+      expect(horizontal.overflowDiagnostic!.edge, FlexOverflowEdge.left);
+
+      first.width = 30;
+      second.width = 30;
+      owner.flushLayout();
+      expect(horizontal.hasOverflow, isFalse);
+      expect(horizontal.overflowDiagnostic, isNull);
+
+      final vertical = FlexLayoutNode(
+        textDirection: TextDirection.ltr,
+        direction: Axis.vertical,
+        verticalDirection: VerticalDirection.up,
+      );
+      vertical.addChild(SizedBoxLayoutNode(width: 20, height: 80));
+      vertical.addChild(SizedBoxLayoutNode(width: 20, height: 70));
+      vertical.layout(BoxConstraints.tight(const Size(40, 100)));
+
+      expect(vertical.overflowDiagnostic!.edge, FlexOverflowEdge.top);
+      expect(vertical.overflowDiagnostic!.overflow, 50.0);
+    });
+
     test('child view stays live and rejects external mutations', () {
       final flex = FlexLayoutNode(textDirection: TextDirection.ltr);
       final view = flex.children;

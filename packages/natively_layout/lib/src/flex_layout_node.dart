@@ -14,6 +14,39 @@ import 'layout_node.dart';
 import 'multi_child_layout_node.dart';
 import 'parent_data.dart';
 
+/// Describes a finite-main-axis Flex overflow.
+///
+/// Overflow is a valid layout result, not a structural contract failure. In
+/// debug builds Natively reports this diagnostic while preserving deterministic
+/// geometry, matching Flutter's distinction between overflow and invalid
+/// ParentData/layout contracts.
+class FlexOverflowDiagnostic {
+  const FlexOverflowDiagnostic({
+    required this.axis,
+    required this.edge,
+    required this.overflow,
+    required this.availableMainAxisExtent,
+    required this.requiredMainAxisExtent,
+  });
+
+  final Axis axis;
+  final FlexOverflowEdge edge;
+  final double overflow;
+  final double availableMainAxisExtent;
+  final double requiredMainAxisExtent;
+
+  String get message =>
+      'A Natively Flex overflowed by ${overflow.toStringAsFixed(1)} logical '
+      'pixels on the ${edge.name}. direction=${axis.name}, '
+      'available=${availableMainAxisExtent.toStringAsFixed(1)}, '
+      'required=${requiredMainAxisExtent.toStringAsFixed(1)}. '
+      'For a Row with wide children, consider wrapping children that should '
+      'share the available width in Flexible or Expanded.';
+
+  @override
+  String toString() => message;
+}
+
 /// A [LayoutNode] that implements the Flexbox layout algorithm for Row and Column.
 ///
 /// Lays out its children along a given [direction] (main axis), allocating remaining
@@ -44,6 +77,15 @@ class FlexLayoutNode extends MultiChildLayoutNode {
       );
     }
   }
+
+  FlexOverflowDiagnostic? _overflowDiagnostic;
+  String? _debugLastReportedMessage;
+
+  /// The most recent main-axis overflow, or `null` when the Flex fits.
+  FlexOverflowDiagnostic? get overflowDiagnostic => _overflowDiagnostic;
+
+  /// Whether the most recent layout exceeded a finite main-axis extent.
+  bool get hasOverflow => _overflowDiagnostic != null;
 
   Axis _direction;
   Axis get direction => _direction;
@@ -304,6 +346,33 @@ class FlexLayoutNode extends MultiChildLayoutNode {
         ? Size(containerMainAxisExtent, containerCrossAxisExtent)
         : Size(containerCrossAxisExtent, containerMainAxisExtent);
 
+    final requiredMainAxisExtent = allocatedMainAxisExtent + totalSpacing;
+    final overflowAmount = maxMainAxis.isFinite
+        ? math.max(0.0, requiredMainAxisExtent - containerMainAxisExtent)
+        : 0.0;
+    if (overflowAmount > 0.0) {
+      final FlexOverflowEdge edge;
+      if (isHorizontal) {
+        edge = _textDirection == TextDirection.rtl
+            ? FlexOverflowEdge.left
+            : FlexOverflowEdge.right;
+      } else {
+        edge = _verticalDirection == VerticalDirection.up
+            ? FlexOverflowEdge.top
+            : FlexOverflowEdge.bottom;
+      }
+      _overflowDiagnostic = FlexOverflowDiagnostic(
+        axis: _direction,
+        edge: edge,
+        overflow: overflowAmount,
+        availableMainAxisExtent: containerMainAxisExtent,
+        requiredMainAxisExtent: requiredMainAxisExtent,
+      );
+    } else {
+      _overflowDiagnostic = null;
+    }
+    _debugReportOverflow();
+
     // 7. Position children according to MainAxisAlignment and CrossAxisAlignment.
     final actualRemainingSpace = math.max(
       0.0,
@@ -397,6 +466,27 @@ class FlexLayoutNode extends MultiChildLayoutNode {
         data.offset = offset;
       }
     }
+  }
+
+  void _debugReportOverflow() {
+    assert(() {
+      final diagnostic = _overflowDiagnostic;
+      if (diagnostic == null) {
+        _debugLastReportedMessage = null;
+        return true;
+      }
+
+      final message = diagnostic.message;
+      if (_debugLastReportedMessage != message) {
+        // `dart:developer.log` is not guaranteed to surface in the terminal
+        // stream used by the Flutter Zero/Natively runner. `print` writes to
+        // the isolate's stdout stream and is therefore the reliable debug
+        // console path. The surrounding assert keeps this debug-only.
+        print('[Natively.Layout] $message');
+        _debugLastReportedMessage = message;
+      }
+      return true;
+    }());
   }
 
   @override

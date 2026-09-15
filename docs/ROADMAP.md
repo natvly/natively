@@ -599,7 +599,7 @@ Known deferral:
 
 ## Phase 7: Flex
 
-**Status: COMPLETE**
+**Status: IN REVIEW — final cleanup patch requires canonical verification**
 
 Compatibility note: Phase completion records the architectural and multi-child layout milestone.
 The public Phase 7 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`
@@ -632,6 +632,8 @@ Exit criteria:
 - layout-only geometry changes use precise affected-frame materialization; structural native membership/order changes retain the full fallback
 - generated iOS and Android applications pass native acceptance and explicit launch smoke tests
 - Phase 7 benchmark source, methodology, and recorded evidence agree after the final cleanup run
+- finite main-axis Flex overflow is detected and printed to the debug console with a `[Natively.Layout]` prefix without changing Flutter-compatible layout semantics; visual overflow decoration is deferred
+- failed rebuild/layout work remains retryable after exceptions; unresolved geometry cannot reach native materialisation
 
 ## Phase 8: Stack
 

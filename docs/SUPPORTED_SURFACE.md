@@ -54,7 +54,7 @@ Public API documentation and marketing must not claim more support than this fil
 | Column | experimental | Flutter fixtures (`flex_column_basic.json`, `flex_multiple_flex_factors.json`, `flex_unbounded_error.json`) |
 | Flexible | experimental | Flutter fixtures (`flex_loose_flexible.json`) |
 | Expanded | experimental | Flutter fixtures (`flex_tight_expanded.json`, `flex_mixed_fixed_and_flex.json`, `flex_nested.json`) |
-| Flex | experimental | Pure Dart FlexLayoutNode, MultiChildLayoutNode, ParentDataWidget<FlexParentData> (ADR-0013) |
+| Flex | experimental | Pure Dart FlexLayoutNode, MultiChildLayoutNode, ParentDataWidget<FlexParentData> (ADR-0013); finite main-axis overflow is recorded as `FlexOverflowDiagnostic` and reported in debug builds without changing layout semantics |
 | Stack | planned | Flutter fixture |
 | Positioned | planned | Flutter fixture |
 | Container | planned | composition semantics |
@@ -205,6 +205,18 @@ Phase 6 repair limitations: Android uses display density, not system SP scaling,
 ## Phase 7 scope and admission record
 
 Phase 7 implements Natively's Flex layout system: `Flex`, `Row`, `Column`, `Flexible`, `Expanded`, `Axis`, `FlexFit`, `MainAxisSize`, `MainAxisAlignment`, and `CrossAxisAlignment` (ADR-0013).
+
+Ordinary finite-axis overflow is treated as a valid layout result rather than a
+structural exception. `FlexLayoutNode` records the overflow amount/physical edge
+and prints a `[Natively.Layout]` diagnostic to the debug console. Phase 7 does
+not add an on-screen overflow stripe; visual debug decoration is deferred. Wide
+non-flex Row children therefore retain
+Flutter-compatible unbounded main-axis measurement semantics; developers should
+use `Flexible`/`Expanded` when children must share a finite Row width.
+
+Failed rebuild/layout work remains scheduled for deterministic retry. Native
+materialisation rejects unresolved geometry, so a developer-facing layout error
+cannot cascade into a secondary `LayoutNode.size` assertion after hot reload.
 
 Semantics implemented:
 - **Pure Dart structural layout**: Implemented in `packages/natively_layout` via `FlexLayoutNode` and `MultiChildLayoutNode`. Structural layout authority remains strictly in Dart. No Yoga, UIKit Auto Layout, UIStackView, Android LinearLayout, ConstraintLayout, or Compose is used.

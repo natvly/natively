@@ -119,14 +119,65 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(label.lineBreakMode, .byWordWrapping)
     XCTAssertEqual(label.font.pointSize, 14.0, accuracy: 0.01)
 
-    XCTAssertEqual(
-      label.frame,
-      CGRect(x: 0, y: 0, width: 200, height: 50)
-    )
+    // The current Counter is:
+    // Center -> Padding(top: 55, left/right: 16)
+    // -> Column(mainAxisSize: .min, spacing: 10)
+    // -> Text + SizedBox(200 x 50, Button).
+    //
+    // Validate the layout semantics rather than stale Phase 4 fixed frames.
+
+    XCTAssertGreaterThan(label.frame.width, 0)
+    XCTAssertGreaterThan(label.frame.height, 0)
 
     XCTAssertEqual(
-      button.frame,
-      CGRect(x: 0, y: 70, width: 200, height: 50)
+      button.frame.width,
+      200,
+      accuracy: 0.5
+    )
+    XCTAssertEqual(
+      button.frame.height,
+      50,
+      accuracy: 0.5
+    )
+
+    // Center keeps the visible Column children horizontally centred.
+    XCTAssertEqual(
+      label.frame.midX,
+      root.bounds.midX,
+      accuracy: 1.0
+    )
+    XCTAssertEqual(
+      button.frame.midX,
+      root.bounds.midX,
+      accuracy: 1.0
+    )
+
+    // Column spacing.
+    XCTAssertEqual(
+      button.frame.minY - label.frame.maxY,
+      10,
+      accuracy: 1.0
+    )
+
+    // Center centres the Padding box. The asymmetric top padding then
+    // offsets the visible Column content inside that box.
+    let topPadding: CGFloat = 55
+    let spacing: CGFloat = 10
+
+    let paddedSubtreeHeight =
+      topPadding
+      + label.frame.height
+      + spacing
+      + button.frame.height
+
+    let expectedLabelTop =
+      (root.bounds.height - paddedSubtreeHeight) / 2
+      + topPadding
+
+    XCTAssertEqual(
+      label.frame.minY,
+      expectedLabelTop,
+      accuracy: 1.0
     )
 
     XCTAssertTrue(root.superview === host.rootView)

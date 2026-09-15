@@ -89,3 +89,6 @@ enum TextDirection {
   /// The text flows from left to right (e.g. English, French).
   ltr,
 }
+
+/// The physical edge on which a Flex overflow extends.
+enum FlexOverflowEdge { left, right, top, bottom }

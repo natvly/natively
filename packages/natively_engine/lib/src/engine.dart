@@ -176,6 +176,13 @@ class NativelyEngine {
       if (metrics != null) {
         metrics.layoutNodesLaidOut += laidOut;
       }
+      if (layoutOwner?.hasPendingLayout ?? false) {
+        throw StateError(
+          'NativelyEngine cannot materialise native state while layout work '
+          'remains pending. All structural layout must resolve before native '
+          'materialisation begins.',
+        );
+      }
 
       // Step 3: Materialise next desired native logical state. A mounted
       // framework root requires an explicit materializer; silently treating a

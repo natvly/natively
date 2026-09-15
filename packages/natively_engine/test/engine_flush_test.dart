@@ -40,6 +40,31 @@ class _TestElement extends Element {
   }
 }
 
+class _AlwaysPendingLayoutOwner extends LayoutOwner {
+  @override
+  bool get hasPendingLayout => true;
+
+  @override
+  int flushLayout({int maxIterations = 1000}) => 0;
+}
+
+class _ToggleFailureLayoutNode extends LayoutNode {
+  bool shouldThrow = false;
+  int layoutCount = 0;
+
+  @override
+  void performLayout() {
+    layoutCount++;
+    if (shouldThrow) {
+      throw StateError('simulated layout failure');
+    }
+    size = constraints!.smallest;
+  }
+
+  @override
+  void visitChildren(void Function(LayoutNode child) visitor) {}
+}
+
 class _TestWidget extends Widget {
   const _TestWidget();
 
@@ -113,6 +138,70 @@ void main() {
         expect(batch2[0], isA<SetPropertyMutation>());
       },
     );
+
+    test('pending layout guard blocks native materialisation', () {
+      var materialiseCalls = 0;
+      final engine = NativelyEngine(
+        layoutOwner: _AlwaysPendingLayoutOwner(),
+        materializer: DelegateNativeTreeMaterializer((_) {
+          materialiseCalls++;
+          return const NativeTreeSnapshot.empty();
+        }),
+      );
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+
+      expect(
+        () => engine.flush(),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.toString(),
+            'message',
+            contains('layout work remains pending'),
+          ),
+        ),
+      );
+      expect(materialiseCalls, 0);
+      expect(engine.state, EngineState.idle);
+    });
+
+    test('layout failure aborts materialisation and remains retryable', () {
+      final layoutOwner = LayoutOwner();
+      final layoutNode = _ToggleFailureLayoutNode();
+      layoutNode.attach(layoutOwner);
+      layoutNode.layout(
+        const BoxConstraints.tightFor(width: 10.0, height: 10.0),
+      );
+
+      var materialiseCalls = 0;
+      final engine = NativelyEngine(
+        layoutOwner: layoutOwner,
+        materializer: DelegateNativeTreeMaterializer((_) {
+          materialiseCalls++;
+          return const NativeTreeSnapshot.empty();
+        }),
+      );
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+
+      layoutNode.shouldThrow = true;
+      layoutNode.markNeedsLayout();
+
+      expect(() => engine.flush(), throwsStateError);
+      expect(materialiseCalls, 0);
+      expect(layoutOwner.hasPendingLayout, isTrue);
+      expect(layoutNode.needsLayout, isTrue);
+      expect(engine.state, EngineState.idle);
+
+      layoutNode.shouldThrow = false;
+      engine.flush();
+
+      expect(layoutOwner.hasPendingLayout, isFalse);
+      expect(layoutNode.needsLayout, isFalse);
+      expect(materialiseCalls, 1);
+    });
 
     test('no-op flush produces no mutations and does not call consumer', () {
       final consumer = _MockConsumer();

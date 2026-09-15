@@ -1,7 +1,6 @@
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 
-/// The canonical Counter StatefulWidget.
 class Counter extends StatefulWidget {
   const Counter({super.key});
 

@@ -202,7 +202,17 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         ?.call();
   }
 
+  void _requireResolvedGeometry(LayoutNode node) {
+    if (node.needsLayout || !node.hasSize) {
+      throw StateError(
+        'Cannot materialise native geometry for unresolved layout node $node. '
+        'Layout must complete successfully before native materialisation.',
+      );
+    }
+  }
+
   Rect _frame(LayoutNode node) {
+    _requireResolvedGeometry(node);
     var offset = Offset.zero;
     LayoutNode? current = node;
     while (current != null && current != layoutNode) {
@@ -230,12 +240,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     eventTypes: element.control.callbacks.keys.toSet(),
   );
 
-  NativeNode _rootNode({List<NativeNodeId>? children}) => NativeNode(
-    id: nativeId,
-    viewType: const NativeViewType('UIView'),
-    frame: Rect.fromLTWH(0, 0, layoutNode.size.width, layoutNode.size.height),
-    children: children,
-  );
+  NativeNode _rootNode({List<NativeNodeId>? children}) {
+    _requireResolvedGeometry(layoutNode);
+    return NativeNode(
+      id: nativeId,
+      viewType: const NativeViewType('UIView'),
+      frame: Rect.fromLTWH(0, 0, layoutNode.size.width, layoutNode.size.height),
+      children: children,
+    );
+  }
 
   /// Full materialisation remains available as an independent diff oracle.
   NativeTreeSnapshot materialise(Element rootElement) {

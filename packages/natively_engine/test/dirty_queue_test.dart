@@ -156,6 +156,33 @@ void main() {
       expect(queue.hasScheduledWork, isFalse);
     });
 
+    test('failed rebuild remains dirty and scheduled for retry', () {
+      final queue = ProductionDirtyQueue();
+      final element = _FakeElement(widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount();
+
+      var shouldThrow = true;
+      element.onRebuild = () {
+        if (shouldThrow) {
+          throw StateError('simulated rebuild failure');
+        }
+      };
+
+      element.markNeedsBuild();
+      expect(() => queue.flush(), throwsStateError);
+      expect(element.dirty, isTrue);
+      expect(queue.hasScheduledWork, isTrue);
+      expect(queue.scheduledCount, 1);
+
+      shouldThrow = false;
+      final rebuilt = queue.flush();
+
+      expect(rebuilt, 1);
+      expect(element.dirty, isFalse);
+      expect(queue.hasScheduledWork, isFalse);
+    });
+
     test('reentrant flush throws StateError', () {
       final queue = ProductionDirtyQueue();
       final element = _FakeElement(widget: const _TestWidget())

@@ -16,11 +16,12 @@ export 'src/flex_enums.dart'
         Axis,
         CrossAxisAlignment,
         FlexFit,
+        FlexOverflowEdge,
         MainAxisAlignment,
         MainAxisSize,
         TextDirection,
         VerticalDirection;
-export 'src/flex_layout_node.dart' show FlexLayoutNode;
+export 'src/flex_layout_node.dart' show FlexLayoutNode, FlexOverflowDiagnostic;
 export 'src/intrinsic_measurement.dart'
     show
         FakeIntrinsicMeasurementService,

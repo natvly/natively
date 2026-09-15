@@ -239,10 +239,11 @@ These are smoke tests, not substitutes for layer-specific tests.
 
 Generated distribution acceptance has two distinct layers:
 
-- `tool/accept_generated.sh <ios|android>` proves cold managed-runtime provisioning, generated dependency isolation, builds, and generated native test artifacts.
+- `tool/accept_generated.sh <ios|android>` defaults to **cold** acceptance: it provisions the pinned managed runtime into an isolated empty `NATIVELY_HOME`, verifies generated dependency isolation, builds the fresh generated app, and produces generated native test artifacts. Platform CI uses this mode.
+- `tool/accept_generated.sh <ios|android> --warm` is the cheaper local-development variant. It still creates a fresh generated app and performs the same dependency-isolation/build checks, but reuses the developer's existing **verified** managed runtime cache. It never runs `runtime repair`; if the cache is missing or invalid it fails and asks the developer to repair it explicitly.
 - `tool/smoke_launch_generated.dart` launches that generated application through the public `natively run` path on an already available simulator/emulator/device, waits for the Dart VM service, then exits cleanly. Platform CI runs this launch smoke after generated native XCTest/instrumentation acceptance.
 
-A successful build alone must not be described as generated-app launch acceptance.
+Use warm acceptance while iterating on framework/layout changes that do not alter runtime provisioning. Run the default cold acceptance before merging changes that affect distribution, runtime identity/provisioning, templates, or release acceptance. A successful build alone must not be described as generated-app launch acceptance.
 
 ## Visual tests
 

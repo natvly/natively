@@ -127,6 +127,25 @@ void main() {
     expect(root.changeSet.isFullRebuild, isTrue);
   });
   test(
+    'native materialisation rejects unresolved layout geometry explicitly',
+    () {
+      final root = const NativeControlRoot(child: Text('a')).createElement();
+      root.mount(null, null);
+
+      expect(
+        () => root.materialiseIncremental(const NativeTreeSnapshot.empty()),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.toString(),
+            'message',
+            contains('Layout must complete successfully'),
+          ),
+        ),
+      );
+    },
+  );
+
+  test(
     'native measurement is never guessed under loose or unbounded constraints',
     () {
       for (final constraints in [

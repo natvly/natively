@@ -55,17 +55,42 @@ Public API documentation and marketing must not claim more support than this fil
 | Flexible | experimental | Flutter fixtures (`flex_loose_flexible.json`) |
 | Expanded | experimental | Flutter fixtures (`flex_tight_expanded.json`, `flex_mixed_fixed_and_flex.json`, `flex_nested.json`) |
 | Flex | experimental | Pure Dart FlexLayoutNode, MultiChildLayoutNode, ParentDataWidget<FlexParentData> (ADR-0013); finite main-axis overflow is recorded as `FlexOverflowDiagnostic` and reported in debug builds without changing layout semantics |
-| Stack | planned | Flutter fixture |
-| Positioned | planned | Flutter fixture |
-| Container | planned | composition semantics |
+| Stack | planned | Phase 8; Flutter 3.47.2 conformance fixtures |
+| Positioned | planned | Phase 8; ParentData/positioning fixtures |
+| Container | planned | Phase 9; composition over existing layout + decoration primitives |
+
+## Decoration and painting
+
+| Feature | Status | Requirement |
+|---|---|---|
+| BoxDecoration | planned | Phase 9; admitted native-equivalent decoration properties must have iOS/Android rendering parity tests |
+| DecoratedBox | planned | Phase 9; decoration remains separate from child control semantics where required |
+| BorderSide / Border | planned | Phase 9 foundational box-decoration surface |
+| Radius / BorderRadius | planned | Phase 9 foundational rounded-box surface |
+| BoxShape | planned | Phase 9; exact supported shapes explicitly classified |
+| gradients / shadows / decoration images | planned | Phase 9 must explicitly admit or defer each surface rather than silently approximate |
+
+## Environment and display
+
+| Feature | Status | Requirement |
+|---|---|---|
+| live root viewport metrics | planned | Phase 10; replace fixed bootstrap root size with native logical viewport |
+| SafeArea / system insets | planned | Phase 10; Dart-owned subtree response to iOS safeAreaInsets / Android WindowInsets |
+| edge-to-edge root window | planned | Phase 10; full drawable root viewport on iOS/Android |
+| text scale | planned | Phase 10; participates in text measurement identity/invalidation |
+| inherited directionality | planned | Phase 10; environment dependency tracking and targeted invalidation |
+| device / viewport orientation | planned | Phase 10; portrait/landscape state plus rotation/resize propagation |
+| preferred/supported orientation policy | planned | Phase 10; public orientation-lock API only after lifecycle/policy contract is specified |
 
 ## Native controls
 
 | Feature | Status | iOS | Android |
 |---|---|---|---|
-| Text | experimental | UILabel; `Text(data, {Key? key, TextStyle? style})`, native intrinsic measurement via `NativelyTextStyleResolver`, foundational `TextStyle`, loose & unconstrained sizing | TextView; `Text(data, {Key? key, TextStyle? style})`, native intrinsic measurement via `NativelyTextStyleResolver`, foundational `TextStyle`, loose & unconstrained sizing |
+| Text | experimental | UILabel; native intrinsic measurement + foundational `TextStyle`; plain `Text` is currently non-selectable | TextView; native intrinsic measurement + foundational `TextStyle`; plain `Text` is currently non-selectable |
 | Button | experimental | UIButton; Natively-specific `title` / required `onPressed`, finite tight constraints | Button; Natively-specific `title` / required `onPressed`, finite tight constraints |
-| TextField | planned | UITextField | EditText |
+| read-only selectable text / selection area | planned | Phase 12; public surface to be frozen by selection ADR | Phase 12; public surface to be frozen by selection ADR |
+| Clipboard | planned | Phase 12 selection/copy integration | Phase 12 selection/copy integration |
+| TextField | planned | Phase 13; UITextField or admitted native editing control | Phase 13; EditText or admitted native editing control |
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
 | ScrollView | planned | UIScrollView | ScrollView |
@@ -198,9 +223,9 @@ Measurement execution model (ADR-0012):
 
 Tests: `test/layout/text_measurement_regression_test.dart` (color no-remeasure, font size remeasure, content remeasure, cache reuse, batched misses); `packages/natively_layout` test suite; `packages/natively_ffi` wire protocol tests; macOS Swift host tests (`NativelyIosTests.swift`, 21 tests); Android Robolectric tests (`NativelyMeasurementHostTest.kt` and the other host suites); real Counter RunnerTests and Android connected instrumentation, including comparisons with UIKit/TextView wrapping. See `docs/reports/phase_6_repair_acceptance.md` for executed evidence.
 
-Public Flex/Row/Column (Phase 7), live environment propagation (Phase 9), and text input/editing (Phase 11) remain outside this phase. No feature is promoted to `supported`.
+Public Flex/Row/Column (Phase 7), box decoration/Container composition (Phase 9), live environment propagation (Phase 10), read-only text selection (Phase 12), and text input/editing (Phase 13) remain outside this phase. No feature is promoted to `supported`.
 
-Phase 6 repair limitations: Android uses display density, not system SP scaling, until Phase 9 supplies live environment invalidation. Public line limits, wrapping controls, locale/direction, letter spacing, line height, and text editing are not admitted. Native platform font substitution remains platform-dependent. Representative physical-device native measurement profiling remains open as PERF-006.
+Phase 6 repair limitations: Android uses display density, not system SP scaling, until Phase 10 supplies live environment invalidation. Public line limits, wrapping controls, locale/direction, letter spacing, line height, and text editing are not admitted. Native platform font substitution remains platform-dependent. Representative physical-device native measurement profiling remains open as PERF-006.
 
 ## Phase 7 scope and admission record
 
@@ -223,7 +248,7 @@ Semantics implemented:
 - **Proportional space distribution**: Non-flex children are laid out first under appropriate constraints. Remaining main-axis space is partitioned among flex children according to their integer flex factors and `FlexFit` (`tight` or `loose`).
 - **MainAxisAlignment**: `start`, `end`, `center`, `spaceBetween`, `spaceAround`, `spaceEvenly`, and `spacing`.
 - **CrossAxisAlignment**: `start`, `end`, `center`, `stretch`. `CrossAxisAlignment.baseline` is explicitly unsupported in Phase 7 and throws `UnsupportedError`.
-- **Directionality**: Explicit `textDirection` (`ltr`, `rtl`) and `verticalDirection` (`down`, `up`) are supported. `verticalDirection` defaults to `down`. `textDirection` has no implicit LTR fallback: it may remain null for direction-independent layouts and fails deterministically when horizontal ordering or start/end semantics require a direction. Inherited ambient `Directionality` is deferred to Phase 9.
+- **Directionality**: Explicit `textDirection` (`ltr`, `rtl`) and `verticalDirection` (`down`, `up`) are supported. `verticalDirection` defaults to `down`. `textDirection` has no implicit LTR fallback: it may remain null for direction-independent layouts and fails deterministically when horizontal ordering or start/end semantics require a direction. Inherited ambient `Directionality` is deferred to Phase 10.
 - **Unbounded constraints**: Configurations that require expansion into an unbounded main axis fail loudly. The Flutter-valid shrink-wrap case `MainAxisSize.min` + loose `Flexible` is supported under an unbounded main axis; tight `Expanded` and `MainAxisSize.max` expansion remain errors.
 - **Layout-only virtualization**: `Flex`, `Row`, `Column`, `Flexible`, and `Expanded` produce 0 `NativeNode`s and 0 native platform views (`UIView` / Android `View`).
 - **Phase 6 text measurement integration**: Flex passes structural constraints to leaf text nodes, composing directly with `IntrinsicMeasurementService`.
@@ -232,7 +257,7 @@ Semantics implemented:
   - `clipBehavior`: unsupported in Phase 7 (clipping pipeline is planned for later rendering phases). Not admitted in public constructors.
   - `textBaseline`: unsupported in Phase 7 (text baseline layout ABI is planned for later text phases). Not admitted in public constructors.
   - `CrossAxisAlignment.baseline`: explicitly throws `UnsupportedError`.
-  - Ambient inherited `Directionality`: deferred to Phase 9.
+  - Ambient inherited `Directionality`: deferred to Phase 10.
 
 Tests:
 - `packages/natively_layout` unit tests (`flex_layout_test.dart`, `flex_unbounded_test.dart`, `flex_property_test.dart`, `flex_direction_test.dart`).

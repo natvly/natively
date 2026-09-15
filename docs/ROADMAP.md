@@ -524,7 +524,7 @@ Dart-only third-party packages should ultimately depend on the public
 or Flutter Zero implementation packages.
 
 The final package and native-plugin model is defined by the architectural
-direction in `docs/PACKAGE_ECOSYSTEM.md` and is admitted in Phase 15.
+direction in `docs/PACKAGE_ECOSYSTEM.md` and is admitted in Phase 16.
 
 ### Acceptance criteria
 
@@ -919,22 +919,190 @@ Exit criteria:
 
 ## Phase 14: Navigation
 
-Create a dedicated ADR/spec before implementation.
+**Status: PLANNED; public APIs below are illustrative proposals.**
 
-The specification must decide:
+Create and accept a dedicated navigation ADR/spec before implementation. Navigation
+precedes Phase 15 visual design and must work without a Scaffold, app bar or tab bar.
 
-- navigation state ownership
-- route identity
-- native navigation-controller interaction
-- lifecycle semantics
-- back behaviour
-- restoration expectations
-- transition ownership
-- deep-link integration boundaries
+### Ownership and extension contract
 
-Do not implement navigation before the ADR is accepted.
+- `Navigator` owns the authoritative Dart page stack, page identity, lifecycle,
+  reconciliation and disposal. Support imperative operations and declarative pages
+  through one consistent state model.
+- A public router abstraction connects location changes, deep links and back events
+  to navigation state. `NativelyApp.router` accepts that abstraction, not only the
+  built-in concrete implementation.
+- The built-in path router is named `Router`, not `AppRouter`. It supplies nested
+  path matching, parameters, redirects and location-to-page-stack construction.
+- Third-party package developers can implement alternative routers using the same
+  public hooks as the built-in router, without importing engine/runtime internals
+  or reimplementing native navigation. Prove this contract in Phase 14; broader
+  package distribution and compatibility acceptance belongs to Phase 16.
+- Native hosts perform agreed presentation transitions and platform back gestures.
+  They must not maintain a competing authoritative route stack.
+- Dart retains structural layout ownership. Specify the boundary between native
+  controller presentation, page-root viewport metrics and Dart child geometry.
 
-## Phase 15: Package & Plugin Ecosystem
+### Routing surface and nested routes
+
+The ADR must specify push, pop, replace, removal, typed route results, unknown
+locations, parameter decoding/validation, redirects, asynchronous navigation races,
+route identity and restoration expectations before freezing the API.
+
+Illustrative syntax, not implemented or guaranteed to compile:
+
+```dart
+final router = Router(
+  routes: [
+    Route(
+      path: '/store/:storeId',
+      builder: (state) => StorePage(
+        storeId: state.pathParameter('storeId'),
+      ),
+      routes: [
+        Route(
+          path: 'product/:productId',
+          builder: (state) => ProductPage(
+            storeId: state.pathParameter('storeId'),
+            productId: state.pathParameter('productId'),
+          ),
+        ),
+      ],
+    ),
+  ],
+);
+
+NativelyApp.router(router: router);
+```
+
+Required proposed semantics:
+
+- Child paths are relative and inherit ancestor path parameters. Specify collision
+  rules for repeated parameter names.
+- `go('/store/42/product/100')` constructs the matched hierarchy: StorePage(42)
+  below ProductPage(42, 100). A cold-start deep link constructs that same stack.
+- Popping the product returns to `/store/42` and updates the router location.
+- Compatible navigation within store 42 preserves its existing page state.
+  Changing `storeId` follows the explicitly specified route identity policy.
+- A separately declared `/` route is not automatically placed below every route.
+- Specify how `push` differs from hierarchy-replacing `go`, including duplicate
+  destinations and imperative/declarative reconciliation.
+- Nested paths do not inherently require nested navigators or visually nested
+  widgets. Specify shell layouts and independent tab stacks separately; explicitly
+  admit or defer their public APIs before closing the phase.
+
+### Native navigation and acceptance
+
+Specify native controller integration, page visibility, focus/keyboard hand-off,
+selection cleanup, event ordering and hot restart. Native transitions and their
+interactive correctness belong here, even though their visual styling evolves in
+Phase 15.
+
+The back protocol must cover iOS interactive swipe completion/cancellation and
+Android system/predictive-back integration on supported platform versions. A
+cancelled gesture retains the route; a completed transition commits exactly once.
+Define back eligibility before an interactive gesture begins and test races with
+programmatic navigation.
+
+Exit criteria:
+
+- accepted ADR documents ownership, router contract, identity and supported scope
+- push/pop/replace, results and declarative reconciliation are deterministic
+- nested parameters and cold/warm deep links have page-stack acceptance tests
+- redirects preserve intended destinations through authentication where supported
+- cancelled/completed native back transitions keep Dart and native state coherent
+- compatible pages preserve state and native identity; removed pages dispose once
+- focus, keyboard, selection and callbacks follow route lifecycle correctly
+- a minimal alternative router works entirely through public extension points
+- pages navigate on both native hosts without Scaffold or navigation chrome
+- restoration, shell routes and other deferred capabilities are explicitly listed
+
+## Phase 15: Theme and Adaptive Design Systems
+
+**Status: PLANNED; component names and signatures remain proposals.**
+
+One phase owns the theme foundation, optional Scaffold, Material 3 Expressive on
+Android and iOS Liquid Glass. Implement in internal stages so the common contracts
+are proven before platform-specific styling is frozen.
+
+Dependencies: layout primitives, Phase 9 decoration/composition, Phase 10 viewport
+and environment, Phase 11 scrolling, Phase 13 input and Phase 14 navigation.
+
+### Stage 1: Theme foundation
+
+- inherited theme propagation with precise dependency tracking/invalidation
+- colour, typography, shape, spacing and component tokens
+- light/dark mode, system appearance changes and explicit application overrides
+- platform-adaptive defaults and component-level overrides
+- accessibility preferences, text scaling, contrast and reduced-motion policies
+- explicit platform/version capability and fallback policy
+
+Theme changes must invalidate measurement when typography or other metrics change,
+while render-only changes avoid unnecessary layout and native recreation.
+
+### Stage 2: Optional Scaffold and screen composition
+
+`Scaffold` is an optional screen-composition widget. Routes can present any widget
+without requiring Scaffold. Scaffold does not own routing or a second page stack.
+
+Define:
+
+- body, top-bar and bottom-bar slots
+- floating-action placement and page-level overlay coordination
+- safe-area consumption and keyboard-avoidance policies
+- body extension behind translucent bars and explicit content insets
+- interaction with scrolling, text scale, rotation and viewport changes
+- page lifecycle integration without coupling navigation to visual components
+
+Reuse existing Dart layout/composition primitives. Do not introduce an independent
+layout engine. Add native wrappers only where their semantic purpose is documented.
+Native chrome must report occupied/obscured regions through an explicit contract;
+test that Scaffold, bars and SafeArea do not apply the same inset twice.
+
+### Stage 3: Adaptive controls and platform design systems
+
+Revisit the foundational text-only Button explicitly. It is not the final content
+or styling contract.
+
+Define and implement the admitted surface for:
+
+- text, icon, icon-with-label, loading indicator and arbitrary button child content
+- convenient text-only construction alongside richer content, with clear exclusivity
+  rules and compatibility/migration policy
+- button variants, sizes, shapes and pressed/focused/disabled/selected/loading states
+- app/top bars, tab/bottom bars and other admitted adaptive controls
+- Material 3 Expressive appearance and interaction on Android
+- Liquid Glass appearance and interaction on supported iOS versions
+- native feedback, component animations, accessibility and semantic actions
+
+Specify how custom button content integrates with native control measurement,
+hit-testing, focus, state feedback and accessibility before freezing its API.
+Do not assume any arbitrary subtree can be inserted into a native control unchanged.
+
+Verify current native APIs and dependencies during implementation. Record supported
+OS/SDK versions and explicit fallbacks. Preserve genuine native material/control
+behaviour where supported rather than substituting a generic blur or rounded box.
+Dart continues to own structural layout; platform-owned control internals and
+presentation effects require explicit boundaries.
+
+Navigation transitions and back correctness remain Phase 14 responsibilities.
+This phase styles navigation chrome and integrates it with Scaffold without
+changing the routing contract. Classify additional controls and advanced effects
+as supported or deferred instead of implicitly promising an entire component set.
+
+Exit criteria:
+
+- theme changes propagate precisely, including metric-changing typography updates
+- optional Scaffold works with and without bars, with correct inset consumption
+- full-screen routes work without Scaffold
+- keyboard, rotation, scrolling and translucent-bar composition are tested
+- richer Button content and state changes preserve compatible native identity
+- admitted controls have real iOS and Android visual/interaction acceptance
+- platform capabilities, fallbacks and accessibility behaviour are documented/tested
+- built-in and third-party routers remain independent of visual design components
+- supported surface documentation distinguishes implemented APIs from proposals
+
+## Phase 16: Package & Plugin Ecosystem
 
 Freeze native plugin APIs only after core framework, runtime, host, and ABI
 patterns are proven.

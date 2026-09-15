@@ -104,8 +104,24 @@ class LayoutOwner {
           node.constraints != null,
           'Dirty node queued for layout has null constraints: $node',
         );
-        node.layout(node.constraints!, parentUsesSize: true);
-        laidOut++;
+        try {
+          node.layout(node.constraints!, parentUsesSize: true);
+          laidOut++;
+        } catch (_) {
+          // A failed layout is still dirty work. Restore the same scheduling
+          // sequence so a corrected hot-reload/rebuild can retry deterministically
+          // instead of losing the relayout boundary and materialising stale or
+          // unresolved geometry.
+          if (node.owner == this && node.needsLayout) {
+            final restored = _ScheduledLayoutNode(
+              depth: node.depth,
+              sequence: record.sequence,
+            );
+            _scheduled[node] = restored;
+            _bucket(restored.depth)[restored.sequence] = node;
+          }
+          rethrow;
+        }
       }
     }
     return laidOut;

@@ -50,3 +50,4 @@ If a decision needs to change:
 - ADR-0010: Pre-release source distribution and stable host handshake (accepted 2026-09-13)
 - ADR-0011: Atomic runtime generation activation (accepted 2026-09-13)
 - ADR-0012: Native Text Measurement and Foundational Styling Architecture (accepted 2026-09-14)
+- ADR-0013: Flex Layout, Multi-Child LayoutNode, and ParentData Architecture (accepted 2026-09-14)

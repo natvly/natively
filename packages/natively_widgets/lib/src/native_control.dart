@@ -53,15 +53,8 @@ class NativeControlElement extends LayoutElement {
     _layoutNode = control.createLayoutNode(_root);
     nativeId = _root._ids.allocate();
     _root._controls[nativeId] = this;
-    _root.markNativeGeometryChanged();
-    ancestor = parent;
-    while (ancestor != null && ancestor is! LayoutElement) {
-      ancestor = ancestor.parent;
-    }
-    if (ancestor is LayoutElement &&
-        ancestor.layoutNode is SingleChildLayoutNode) {
-      (ancestor.layoutNode as SingleChildLayoutNode).child = layoutNode;
-    }
+    _root.markNativeStructureChanged();
+    attachToLayoutHost();
     performRebuild();
   }
 
@@ -84,9 +77,13 @@ class NativeControlElement extends LayoutElement {
   @override
   void unmount() {
     _root._controls.remove(nativeId);
-    _root.markNativeGeometryChanged();
+    _root.markNativeStructureChanged();
     final parentNode = layoutNode.parent;
-    if (parentNode is SingleChildLayoutNode) parentNode.child = null;
+    if (parentNode is SingleChildLayoutNode) {
+      parentNode.child = null;
+    } else if (parentNode is MultiChildLayoutNode) {
+      parentNode.removeChild(layoutNode);
+    }
     super.unmount();
     _layoutNode = null;
   }
@@ -143,6 +140,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final NativeNodeIdAllocator _ids = NativeNodeIdAllocator();
   late final NativeNodeId nativeId;
   final Map<NativeNodeId, NativeControlElement> _controls = {};
+  final Set<NativeNodeId> _frames = {};
   final Set<NativeNodeId> _properties = {};
   final Set<NativeNodeId> _events = {};
   bool _full = true;
@@ -152,7 +150,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   int materializedNodeCount = 0;
   NativeChangeSet get changeSet => _lastChanges;
   bool get hasPendingNativeChanges =>
-      _full || _properties.isNotEmpty || _events.isNotEmpty;
+      _full ||
+      _frames.isNotEmpty ||
+      _properties.isNotEmpty ||
+      _events.isNotEmpty;
 
   @override
   void mount(Element? parent, Object? newSlot) {
@@ -165,8 +166,34 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   }
 
   @override
-  void markNativeGeometryChanged() {
+  void markNativeGeometryChanged([LayoutElement? source]) {
+    if (_full) return;
+
+    // Direct native-leaf measurement callbacks do not currently carry their
+    // owning Element. Conservatively mark all existing native frames in that
+    // case, while still avoiding full logical-tree materialization.
+    if (source == null) {
+      _frames.add(nativeId);
+      _frames.addAll(_controls.keys);
+      return;
+    }
+
+    if (identical(source, this)) {
+      _frames.add(nativeId);
+    }
+    _collectNativeFrameIds(source);
+  }
+
+  @override
+  void markNativeStructureChanged() {
     _full = true;
+  }
+
+  void _collectNativeFrameIds(Element element) {
+    if (element is NativeControlElement) {
+      _frames.add(element.nativeId);
+    }
+    element.visitChildren(_collectNativeFrameIds);
   }
 
   /// Resolves a stable descriptor against the latest callback configuration.
@@ -175,7 +202,17 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         ?.call();
   }
 
+  void _requireResolvedGeometry(LayoutNode node) {
+    if (node.needsLayout || !node.hasSize) {
+      throw StateError(
+        'Cannot materialise native geometry for unresolved layout node $node. '
+        'Layout must complete successfully before native materialisation.',
+      );
+    }
+  }
+
   Rect _frame(LayoutNode node) {
+    _requireResolvedGeometry(node);
     var offset = Offset.zero;
     LayoutNode? current = node;
     while (current != null && current != layoutNode) {
@@ -203,6 +240,16 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     eventTypes: element.control.callbacks.keys.toSet(),
   );
 
+  NativeNode _rootNode({List<NativeNodeId>? children}) {
+    _requireResolvedGeometry(layoutNode);
+    return NativeNode(
+      id: nativeId,
+      viewType: const NativeViewType('UIView'),
+      frame: Rect.fromLTWH(0, 0, layoutNode.size.width, layoutNode.size.height),
+      children: children,
+    );
+  }
+
   /// Full materialisation remains available as an independent diff oracle.
   NativeTreeSnapshot materialise(Element rootElement) {
     if (!identical(rootElement, this)) {
@@ -211,15 +258,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     return NativeTreeSnapshot(
       rootId: nativeId,
       nodes: {
-        nativeId: NativeNode(
-          id: nativeId,
-          viewType: const NativeViewType('UIView'),
-          frame: Rect.fromLTWH(
-            0,
-            0,
-            layoutNode.size.width,
-            layoutNode.size.height,
-          ),
+        nativeId: _rootNode(
           children: _orderedControls().map((e) => e.nativeId).toList(),
         ),
         for (final element in _controls.values)
@@ -251,11 +290,63 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       _lastChanges = NativeChangeSet.full;
       materializedNodeCount = next.nodeCount;
     } else {
-      final ids = {..._properties, ..._events};
+      // Geometry invalidation is intentionally conservative: a relayout boundary
+      // may include native descendants whose frames ultimately remain unchanged.
+      // Resolve the candidate frames against the committed snapshot before
+      // publishing NativeChangeSet metadata so incremental diffing only inspects
+      // nodes whose frame actually changed.
+      final changedFrames = <NativeNodeId, Rect>{};
+      for (final id in _frames) {
+        final existing = previous[id];
+        if (existing == null) {
+          throw StateError(
+            'Incremental native materialization referenced unknown node $id.',
+          );
+        }
+
+        final Rect frame;
+        if (id == nativeId) {
+          frame = _rootNode().frame;
+        } else {
+          final element = _controls[id];
+          if (element == null) {
+            throw StateError(
+              'Incremental native materialization referenced detached node $id.',
+            );
+          }
+          frame = _frame(element.layoutNode);
+        }
+
+        if (frame != existing.frame) {
+          changedFrames[id] = frame;
+        }
+      }
+
+      final frameChangedNodeIds = changedFrames.keys.toSet();
+      final ids = {...frameChangedNodeIds, ..._properties, ..._events};
+
       next = previous.update(
         upsertNodes: ids.map((id) {
-          final element = _controls[id]!;
-          return previous[id]!.copyWith(
+          final existing = previous[id];
+          if (existing == null) {
+            throw StateError(
+              'Incremental native materialization referenced unknown node $id.',
+            );
+          }
+
+          if (id == nativeId) {
+            return existing.copyWith(frame: changedFrames[id]);
+          }
+
+          final element = _controls[id];
+          if (element == null) {
+            throw StateError(
+              'Incremental native materialization referenced detached node $id.',
+            );
+          }
+
+          return existing.copyWith(
+            frame: changedFrames[id],
             properties: _properties.contains(id)
                 ? element.control.properties
                 : null,
@@ -266,6 +357,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         }),
       );
       _lastChanges = NativeChangeSet(
+        frameChangedNodeIds: frameChangedNodeIds,
         propertyChangedNodeIds: _properties,
         eventChangedNodeIds: _events,
       );
@@ -274,6 +366,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     _lastBase = previous;
     _lastDesired = next;
     _full = false;
+    _frames.clear();
     _properties.clear();
     _events.clear();
     return next;

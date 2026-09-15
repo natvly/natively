@@ -13,7 +13,7 @@ import 'ffi_measurement_service.dart';
 import 'hot_restart_stub.dart' if (dart.library.ui) 'hot_restart_real.dart';
 
 /// Default initial viewport size for the root layout container.
-const Size defaultInitialViewportSize = Size(200.0, 120.0);
+const Size defaultInitialViewportSize = Size(400.0, 800.0);
 
 /// Signature for reporting instrumentation metrics (commits, materialized nodes).
 typedef MetricsReportFn = void Function(int commits, int materialized);

@@ -570,258 +570,40 @@ This gate does not require:
 Those remain subsequent roadmap phases.
 
 The purpose of this gate is specifically to complete the public bootstrap and distribution story before Phase 6 adds more framework functionality.
-## Phase 6: Native text measurement & foundational text styling
-
-**Status: IN PROGRESS — repair review**
-
-Phase 6 replaces fake/explicit production text sizing with native text measurement
-while preserving Dart-owned structural layout.
-
-Repair verification completed on 2026-09-14: canonical verification, Swift and Android unit tests, real Counter XCTest/instrumentation, and both fresh generated-app builds and native acceptance passed. See `docs/reports/phase_6_repair_acceptance.md`. The status remains IN PROGRESS pending acceptance of the completion recommendation; this report does not promote public APIs or close PERF-006. Generic cross-node batching remains limited to independently known constraints.
-
-Native measurement is a **leaf capability**. UIKit and Android may determine the
-intrinsic size of a text leaf, but they must not own Natively structural layout,
-parent positioning, flex allocation, or subtree geometry.
-
-### Measurement execution model
-
-Before implementation, define and test the text-measurement execution model.
-
-The layout contract should remain synchronous and deterministic from the point of
-view of Natively layout:
-
-```text
-layout needs text size
-        ↓
-resolve measurement
-        ↓
-continue/finalise layout
-```
-
-Do not expose a naive `Future<Size>` intrinsic-measurement contract that requires
-mounting guessed geometry and correcting it later.
-
-Synchronous layout semantics do **not** imply one FFI call per `Text`.
-
-Prefer:
-
-```text
-layout pass
-    ↓
-measurement cache lookup
-    ├── hit → Size
-    └── miss
-          ↓
-      collect requests
-          ↓
-      batch native measurement
-          ↓
-      populate cache
-          ↓
-      continue or deterministically rerun affected layout work
-```
-
-The exact internal pass/batching mechanism must be documented before the public
-measurement contract is frozen.
-
-The design must define:
-
-- cache-hit behaviour
-- cache-miss behaviour
-- batch formation
-- expected FFI crossings per measurement pass
-- required platform thread for host measurement
-- reentrancy rules
-- failure behaviour
-- how unresolved measurements are represented internally, if needed
-- how affected layout work resumes after a measurement batch
-
-### Foundational `TextStyle`
-
-Introduce the first deliberate text-style model needed to prove correct
-measurement/render invalidation.
-
-Keep the public surface intentionally small and limited to properties required by
-this phase.
-
-Initial properties may include:
-
-- `color`
-- `fontSize`
-- `fontWeight`
-- `fontStyle`
-- `fontFamily`
-- `letterSpacing`
-- `height`
-
-Do not attempt to implement the complete Flutter `TextStyle` API in this phase.
-
-Every admitted style property must be classified as either:
-
-1. **measurement-affecting**, or
-2. **render-only**.
-
-Conceptually:
-
-```text
-TextStyle
-    ├── measurement identity
-    │     ├── fontSize
-    │     ├── fontWeight
-    │     ├── fontStyle
-    │     ├── fontFamily
-    │     ├── letterSpacing
-    │     └── height
-    │
-    └── render-only state
-          └── color
-```
-
-The exact classification must be based on actual platform text behaviour rather
-than assumption.
-
-### Measurement/style identity contract
-
-Measurement and rendering must use the same effective native text-style
-resolution.
-
-Do not maintain separate style-conversion logic that can cause one style to be
-measured and another to be rendered.
-
-Conceptually:
-
-```text
-Natively TextStyle
-        ↓
-shared native style resolution
-        ├── measurement
-        └── rendering
-```
-
-The measurement identity must include every input that can change intrinsic text
-geometry and exclude properties that cannot affect intrinsic size.
-
-At minimum, the measurement model must account for the admitted equivalents of:
-
-- text content
-- measurement-affecting text style
-- width constraint
-- line-count constraint where supported
-- relevant platform/environment identity
-
-The cache design must be extensible to future environment inputs such as text
-scale, directionality, locale, and platform typography changes without requiring
-a new measurement architecture in Phase 9.
-
-Phase 9 remains responsible for introducing the full environment propagation and
-invalidation signals.
-
-Until those later semantics are admitted, the Phase 6 production measurement path
-must fail loudly rather than silently ignore `lineHeight`, `maxLines`, explicit
-wrapping modes, non-default text scale, locale, or arbitrary measurement
-properties. `maxHeight` remains a Dart post-measure constraint rather than part of
-intrinsic text identity.
-
-### Native host measurement
+## Phase 6: Native text measurement
 
 Implement:
 
-- platform-neutral measurement request/result model
-- iOS host text measurement
-- Android host text measurement
-- platform text-style adapters shared by measurement and rendering
-- batch-oriented measurement transport where practical
-- deterministic mapping from native measurement results back to requesting text
-  leaves
+- measurement request model
+- host measurement
+- platform text measurement adapters
+- cache
+- invalidation
+- measurement/style identity contract
 
-iOS and Android may return different intrinsic sizes for the same logical
-text/style when native platform typography differs.
+Exit criteria:
 
-Natively must preserve native text behaviour rather than manufacture
-cross-platform pixel equality.
+- no production character-width heuristics
+- measurement and rendered style are guaranteed to match
+- iOS and Android measurement paths are independently tested
+- measurement cache invalidates when relevant style/environment inputs change
+- measurement remains a leaf capability, not ownership of structural layout
 
-### Measurement cache and invalidation
+Known deferral:
 
-Implement a measurement cache whose identity is based only on
-measurement-affecting inputs.
-
-Examples:
-
-```text
-text changes
-    → invalidate measurement
-
-fontSize changes
-    → invalidate measurement
-
-fontWeight changes
-    → invalidate measurement when native metrics can change
-
-available width changes
-    → invalidate measurement
-
-color changes
-    → do NOT invalidate measurement
-    → emit native render-property update only
-```
-
-A render-only style change must preserve:
-
-- cached intrinsic measurement
-- compatible Element identity
-- compatible native control identity
-
-while still producing the required native property mutation.
-
-### Performance constraints
-
-Production text measurement must not:
-
-- use character-count/average-character-width heuristics
-- perform an unconditional native measurement for every `Text` on every frame
-- introduce one avoidable FFI crossing per text leaf when requests can be batched
-- invalidate cached measurement for render-only changes
-- allow native hosts to take ownership of structural layout
-
-Fake measurement may remain available for isolated framework/layout tests where
-the production native host is intentionally not present.
-
-### Exit criteria
-
-- [x] no production character-width heuristics (prohibited in production; fake measurement retained only in test harness)
-- [x] layout observes deterministic/synchronous measurement semantics (no `Future<Size>` or post-mount geometry pop-in)
-- [x] cache hits avoid native measurement (verified in `text_measurement_regression_test.dart` and benchmarks: 0 FFI calls)
-- [x] cache misses can be resolved without exposing async intrinsic layout semantics (synchronous single-request resolution or an explicit independently constrained batch)
-- [x] native measurement transport is cached and batch-oriented where applicable (`CachedIntrinsicMeasurementService` + wire protocol v1 `NATM`/`NATR`)
-- [x] measurement and rendered style use the same effective native style resolution (`NativelyTextStyleResolver.swift` and `NativelyTextStyleResolver.kt`)
-- [x] foundational `TextStyle` exists with every admitted property explicitly classified as measurement-affecting or render-only (`fontSize`, `fontWeight`, `fontStyle`, `fontFamily` vs `color`)
-- [x] `color` is supported as a render-only text property (emits `textColor` native property mutation without touching layout)
-- [x] changing only text color does not invalidate measurement (Scenario A regression test passing)
-- [x] changing text or a measurement-affecting style property invalidates the appropriate cached measurement (Scenarios B & C regression tests passing)
-- [x] render-only style updates preserve compatible native control identity (stable `NativeNodeId` and live `UILabel`/`TextView` instances)
-- [x] iOS and Android measurement paths are independently tested (21 macOS Swift tests, Android Robolectric host tests, and real UIKit/TextView wrapping comparisons in platform acceptance)
-- [x] cache design can incorporate future Phase 9 environment identity/invalidation without redesigning the measurement architecture (`MeasurementRequest.environmentVersion` extension point)
-- [x] measurement remains a leaf capability, not ownership of structural layout (constraints go down, sizes go up, parents set positions)
-- [ ] Phase 6-unadmitted measurement inputs fail loudly, `maxHeight` is post-measure only, and custom-family weight/style semantics pass the real UIKit acceptance after final contract hardening
-
-### Post-review repair acceptance checklist — 2026-09-14
-
-- [x] Canonical formatter, strict analyzer, architecture/hygiene, root, conformance and all package suites pass (`./tool/verify.sh`).
-- [x] Swift package tests: 21 passed, zero failures (macOS/CoreText; separate from UIKit acceptance).
-- [x] Android unit tests: 35 passed, zero failures.
-- [x] Real iOS Simulator RunnerTests: 2 passed, including retained control identity/local update and UIKit wrapping comparison.
-- [x] Real Android connected instrumentation: 2 passed, including retained control identity/default density and TextView wrapping comparison.
-- [x] Completely fresh `natively create` application: project-local dependencies resolve and both native applications build.
-- [x] Generated Xcode source phase includes and compiles `NativelyTextStyleResolver.swift` and `NativelyMeasurementHost.swift`.
-- [x] Generated Android build compiles both measurement/style Kotlin classes.
-- [x] Generated application native acceptance: 2 XCTest tests and 2 Android connected tests pass; generated Android unit suite also passes all 35 tests.
-- [x] Canonical metric identity, equivalent defaults, true LRU, duplicate miss deduplication, render-only colour invalidation and per-result failure handling covered by source review/regressions.
-- [x] Documentation limits batching claims to explicit independent batches; historical synthetic timings are not claimed as repaired native performance.
-- [ ] Representative physical-device native measurement profiling (PERF-006 remains OPEN; not established by simulator correctness).
-
-Recommendation: Phase 6 can return to COMPLETE for this tested functional scope, with PERF-006 and the documented Phase 7/9 work retained separately. No public API is promoted from experimental.
+- full device viewport propagation, edge-to-edge window ownership, system-bar/cutout
+  insets, safe-area semantics, and keyboard/IME insets are Phase 9 responsibilities
+- Phase 6 physical-device validation may use the admitted fixed bootstrap viewport;
+  clipping/placement caused by missing environment insets is not text-measurement
+  correctness evidence
 
 ## Phase 7: Flex
+
+**Status: IN REVIEW — final cleanup patch requires canonical verification**
+
+Compatibility note: Phase completion records the architectural and multi-child layout milestone.
+The public Phase 7 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`
+per Natively policy until prolonged real-world usage and full baseline conformance prove stability.
 
 Implement:
 
@@ -838,12 +620,20 @@ Implement:
 
 Exit criteria:
 
-- extensive Flutter conformance suite
-- property tests
-- nested flex tests
+- extensive Flutter conformance suite (46 fixtures covering all supported semantics and error cases)
+- property tests (`flex_property_test.dart`)
+- nested flex tests (`flex_layout_test.dart`, `flex_nested.json`, `flex_acceptance_test.dart`)
 - Row and Column behaviour match supported Flutter semantics
 - Expanded/Flexible behaviour matches supported Flutter semantics
-- unbounded constraint failures are tested explicitly
+- unbounded constraint failures are tested explicitly (`flex_unbounded_test.dart`, `flex_unbounded_error.json`)
+- pure Dart layout kernel authority preserved (no Yoga, UIStackView, or LinearLayout)
+- complete layout virtualization (0 NativeNodes for Flex, Row, Column, Flexible, Expanded)
+- native control identity preserved across state updates and layout changes
+- layout-only geometry changes use precise affected-frame materialization; structural native membership/order changes retain the full fallback
+- generated iOS and Android applications pass native acceptance and explicit launch smoke tests
+- Phase 7 benchmark source, methodology, and recorded evidence agree after the final cleanup run
+- finite main-axis Flex overflow is detected and printed to the debug console with a `[Natively.Layout]` prefix without changing Flutter-compatible layout semantics; visual overflow decoration is deferred
+- failed rebuild/layout work remains retryable after exceptions; unresolved geometry cannot reach native materialisation
 
 ## Phase 8: Stack
 
@@ -864,27 +654,79 @@ Exit criteria:
 
 ## Phase 9: Environment and insets
 
+Phase 9 establishes the canonical full-window environment model for Natively.
+
+The native root viewport must represent the full drawable application window. System
+safe areas and obscured regions are environment data; they must not globally shrink
+the Natively root viewport.
+
+Conceptually:
+
+```text
+native application window
+        ↓
+full Natively root viewport
+        +
+environment metrics
+  ├── safe-area/system-bar insets
+  ├── display cutout/notch insets
+  ├── navigation/gesture insets
+  ├── keyboard/IME insets
+  ├── text scale
+  └── directionality
+        ↓
+widgets consume only the environment values they depend on
+```
+
+`SafeArea` is therefore a subtree layout policy, not a host/root-view policy.
+Content that does not opt into safe-area avoidance must remain capable of drawing
+behind system UI.
+
+Platform responsibilities:
+
+- iOS host supplies the full root-view size and current `safeAreaInsets`
+- Android host uses an edge-to-edge root window and supplies `WindowInsets`
+  information for status bars, navigation/gesture areas, display cutouts and IME
+- Dart owns the structural response to those metrics, including `SafeArea`
+- native hosts must not make UIKit safe-area layout guides, Android layout managers,
+  Compose, or any other native layout system authoritative for Natively geometry
+
 Implement:
 
+- full native viewport/display-size propagation
+- edge-to-edge root-window support
 - safe area
-- keyboard
+- status-bar/system-bar insets
+- navigation/gesture insets
+- display cutout/notch insets
+- keyboard/IME insets
 - text scale
 - directionality
-- locale/typography environment inputs where required by admitted text semantics
-- environment invalidation
+- environment dependency tracking and invalidation
 - display metrics propagation
-
-Phase 9 supplies the live environment signals used by the Phase 6 text
-measurement identity/cache. It must extend that identity rather than replacing
-the Phase 6 measurement architecture.
+- lifecycle propagation for viewport/inset changes such as rotation, resize and
+  system UI changes
 
 Exit criteria:
 
-- environment changes invalidate only affected layout/render state
-- safe-area changes propagate correctly
-- keyboard inset changes are tested
-- text scale participates in measurement invalidation
+- the Natively root viewport spans the full native application window on iOS and
+  Android rather than the safe rectangle
+- Android edge-to-edge rendering is verified on modern Android behaviour, including
+  Android 15/16 system-bar handling
+- content outside `SafeArea` can intentionally render behind system bars/cutouts
+- `SafeArea` keeps opted-in content clear of the relevant iOS and Android system UI
+  without globally shrinking the root viewport
+- iOS safe-area changes around status-bar/cutout/home-indicator regions propagate
+  correctly
+- Android status-bar, navigation/gesture and display-cutout inset changes propagate
+  correctly
+- keyboard/IME insets are distinct from persistent safe-area/system-bar insets and
+  are tested independently
+- viewport/inset changes invalidate only environment-dependent layout/render state
+- text scale participates in text-measurement cache identity/invalidation
 - directionality-dependent layout is tested
+- rotation/resizing and other display-metric changes update the environment without
+  recreating compatible native controls unnecessarily
 
 ## Phase 10: Scrolling
 

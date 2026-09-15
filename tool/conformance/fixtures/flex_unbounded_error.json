@@ -1,0 +1,44 @@
+{
+  "id": "flex_unbounded_error",
+  "category": "flex",
+  "description": "Column with Expanded child under unbounded height constraints fails loudly with a clear error.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-14T23:01:14.286535Z",
+    "generator": "tool/flutter_flex_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Column",
+    "parameters": {
+      "main_axis_alignment": "start",
+      "cross_axis_alignment": "center",
+      "main_axis_size": "max",
+      "children": [
+        {
+          "type": "expanded",
+          "flex": 1,
+          "fit": "tight",
+          "width": 50.0,
+          "height": 30.0
+        }
+      ],
+      "text_direction": "ltr"
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 200.0,
+      "min_height": 0.0,
+      "max_height": "infinity"
+    }
+  },
+  "expected_result": {
+    "is_error": true,
+    "error_type": "FlutterError",
+    "oracle_error": "RenderFlex children have non-zero flex but incoming height constraints are unbounded.\nWhen a column is in a parent that does not provide a finite height constraint, for example if it is in a vertical scrollable, it will try to shrink-wrap its children along the vertical axis. Setting a flex on a child (e.g. using Expanded) indicates that the child is to expand to fill the remaining space in the vertical direction.\nThese two directives are mutually exclusive. If a parent is to shrink-wrap its child, the child cannot simultaneously expand to fit its parent.\nConsider setting mainAxisSize to MainAxisSize.min and using FlexFit.loose fits for the flexible children (using Flexible rather than Expanded). This will allow the flexible children to size themselves to less than the infinite remaining space they would otherwise be forced to take, and then will cause the RenderFlex to shrink-wrap the children rather than expanding to fit the maximum constraints provided by the parent.\nIf this message did not help you determine the problem, consider using debugDumpRenderTree():\n  https://flutter.dev/to/debug-render-layer\n  https://api.flutter.dev/flutter/rendering/debugDumpRenderTree.html\nThe affected RenderFlex is:\n  RenderFlex#6f07a NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE DETACHED(parentData: MISSING, constraints: BoxConstraints(0.0<=w<=200.0, 0.0<=h<=Infinity), size: MISSING, direction: vertical, mainAxisAlignment: start, mainAxisSize: max, crossAxisAlignment: center, textDirection: ltr, verticalDirection: down, spacing: 0.0)\nThe creator information is set to:\n  null\nSee also: https://flutter.dev/unbounded-constraints\nIf none of the above helps enough to fix this problem, please don't hesitate to file a bug:\n  https://github.com/flutter/flutter/issues/new?template=02_bug.yml",
+    "error_message_contains": "unbounded"
+  }
+}

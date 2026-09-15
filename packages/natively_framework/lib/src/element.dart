@@ -88,8 +88,16 @@ abstract class Element implements BuildContext {
     if (_lifecycleState != _ElementLifecycle.active || (!_dirty && !force)) {
       return;
     }
-    performRebuild();
-    assert(!_dirty);
+    try {
+      performRebuild();
+      assert(!_dirty);
+    } catch (_) {
+      // Rebuild failure must not silently consume dirty work. The production
+      // scheduler restores the original queue record, and the element remains
+      // dirty so a corrected hot reload/update can retry it.
+      _dirty = true;
+      rethrow;
+    }
   }
 
   /// Cause the widget to update itself.

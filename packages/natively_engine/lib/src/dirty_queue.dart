@@ -108,7 +108,26 @@ class ProductionDirtyQueue implements ElementScheduler {
               'Possible circular setState loop detected.',
             );
           }
-          element.rebuild();
+          try {
+            element.rebuild();
+          } catch (_) {
+            // Failed rebuilds remain pending. Preserve first-scheduled FIFO
+            // ordering even if the failing rebuild changed depth or attempted
+            // to reschedule itself before throwing.
+            final replacement = _scheduled.remove(element);
+            if (replacement != null) {
+              _removeFromBucket(replacement.depth, replacement.sequence);
+            }
+            if (element.mounted && element.dirty) {
+              final restored = _ScheduledElement(
+                depth: element.depth,
+                sequence: record.sequence,
+              );
+              _scheduled[element] = restored;
+              _bucket(restored.depth)[restored.sequence] = element;
+            }
+            rethrow;
+          }
         }
       }
       return rebuilds;

@@ -7,7 +7,10 @@ import 'package:test/test.dart';
 void main() {
   group('ConformanceFixture Schema', () {
     test('parses canonical schema_v1_template.json', () {
-      final file = File('tool/conformance/fixtures/schema_v1_template.json');
+      final file =
+          File('tool/conformance/fixtures/schema_v1_template.json').existsSync()
+          ? File('tool/conformance/fixtures/schema_v1_template.json')
+          : File('fixtures/schema_v1_template.json');
       expect(file.existsSync(), isTrue, reason: 'Template fixture must exist');
 
       final jsonMap =

@@ -1,0 +1,78 @@
+{
+  "id": "flex_column_basic",
+  "category": "flex",
+  "description": "Column with two fixed children under loose constraints: Column(children: [40x50, 60x30]) in constraints (0..200, 0..400).",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-14T23:01:14.244388Z",
+    "generator": "tool/flutter_flex_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Column",
+    "parameters": {
+      "main_axis_alignment": "start",
+      "cross_axis_alignment": "center",
+      "main_axis_size": "max",
+      "children": [
+        {
+          "type": "fixed",
+          "width": 40.0,
+          "height": 50.0
+        },
+        {
+          "type": "fixed",
+          "width": 60.0,
+          "height": 30.0
+        }
+      ],
+      "text_direction": "ltr"
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 200.0,
+      "min_height": 0.0,
+      "max_height": 400.0
+    }
+  },
+  "expected_result": {
+    "width": 60.0,
+    "height": 400.0,
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 200.0,
+      "min_height": 0.0,
+      "max_height": 400.0
+    },
+    "children": [
+      {
+        "width": 40.0,
+        "height": 50.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": 200.0,
+          "min_height": 0.0,
+          "max_height": "infinity"
+        },
+        "offset_x": 10.0,
+        "offset_y": 0.0
+      },
+      {
+        "width": 60.0,
+        "height": 30.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": 200.0,
+          "min_height": 0.0,
+          "max_height": "infinity"
+        },
+        "offset_x": 0.0,
+        "offset_y": 50.0
+      }
+    ],
+    "is_error": false
+  }
+}

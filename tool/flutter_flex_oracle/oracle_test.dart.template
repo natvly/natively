@@ -1,0 +1,118 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+double number(Object? value, [double fallback = 0]) =>
+    value == 'infinity' ? double.infinity : (value as num?)?.toDouble() ?? fallback;
+
+Object finite(double value) => value.isInfinite ? 'infinity' : value;
+
+Map<String, Object> constraintsJson(BoxConstraints c) => {
+  'min_width': finite(c.minWidth), 'max_width': finite(c.maxWidth),
+  'min_height': finite(c.minHeight), 'max_height': finite(c.maxHeight),
+};
+
+RenderFlex buildFlex(String primitive, Map<String, dynamic> p) {
+  final node = RenderFlex(
+    direction: primitive == 'Column' || p['direction'] == 'vertical'
+        ? Axis.vertical : Axis.horizontal,
+    mainAxisAlignment: MainAxisAlignment.values.byName(p['main_axis_alignment'] as String? ?? 'start'),
+    mainAxisSize: MainAxisSize.values.byName(p['main_axis_size'] as String? ?? 'max'),
+    crossAxisAlignment: CrossAxisAlignment.values.byName(p['cross_axis_alignment'] as String? ?? 'center'),
+    textDirection: p['text_direction'] == null ? null
+        : TextDirection.values.byName(p['text_direction'] as String),
+    verticalDirection: VerticalDirection.values.byName(p['vertical_direction'] as String? ?? 'down'),
+    spacing: number(p['spacing']),
+  );
+  for (final raw in p['children'] as List<dynamic>? ?? []) {
+    final child = raw as Map<String, dynamic>;
+    final RenderBox box;
+    if (child['type'] == 'nested_flex') {
+      box = buildFlex(child['primitive'] as String? ?? 'Flex', child['parameters'] as Map<String, dynamic>);
+    } else {
+      box = RenderConstrainedBox(additionalConstraints: BoxConstraints.tightFor(
+        width: (child['width'] as num?)?.toDouble(),
+        height: (child['height'] as num?)?.toDouble(),
+      ));
+    }
+    node.add(box);
+    final data = box.parentData! as FlexParentData;
+    data.flex = (child['flex'] as num?)?.toInt() ?? (child['type'] == 'expanded' ? 1 : 0);
+    data.fit = FlexFit.values.byName(child['fit'] as String? ??
+        (child['type'] == 'expanded' ? 'tight' : 'loose'));
+  }
+  return node;
+}
+
+Map<String, dynamic> capture(RenderBox node, {bool root = false}) {
+  final result = <String, dynamic>{
+    'width': node.size.width, 'height': node.size.height,
+    'incoming_constraints': constraintsJson(node.constraints),
+  };
+  if (!root) {
+    final offset = (node.parentData! as BoxParentData).offset;
+    result.addAll({'offset_x': offset.dx, 'offset_y': offset.dy});
+  }
+  if (node is RenderFlex) {
+    final children = <Map<String, dynamic>>[];
+    for (var child = node.firstChild; child != null; child = node.childAfter(child)) {
+      children.add(capture(child));
+    }
+    result['children'] = children;
+  }
+  return result;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('record pinned Flutter Flex geometry and errors', () {
+    final sdk = jsonDecode(File('sdk.json').readAsStringSync()) as Map<String, dynamic>;
+    final directory = Directory(Platform.environment['FLEX_FIXTURES_DIR']!);
+    final files = directory.listSync().whereType<File>()
+        .where((file) => file.path.split('/').last.startsWith('flex_') && file.path.endsWith('.json'))
+        .toList()..sort((a, b) => a.path.compareTo(b.path));
+    for (final file in files) {
+      final fixture = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final input = fixture['input'] as Map<String, dynamic>;
+      final c = input['incoming_constraints'] as Map<String, dynamic>;
+      final constraints = BoxConstraints(
+        minWidth: number(c['min_width']), maxWidth: number(c['max_width'], double.infinity),
+        minHeight: number(c['min_height']), maxHeight: number(c['max_height'], double.infinity),
+      );
+      final errors = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      RenderFlex? node;
+      Map<String, dynamic> result;
+      try {
+        FlutterError.onError = errors.add;
+        node = buildFlex(input['primitive'] as String, input['parameters'] as Map<String, dynamic>);
+        node.layout(constraints);
+        if (errors.isEmpty) {
+          result = capture(node, root: true)..['is_error'] = false;
+        } else {
+          final message = errors.first.exceptionAsString();
+          result = {'is_error': true, 'error_type': errors.first.exception.runtimeType.toString(),
+            'oracle_error': message,
+            'error_message_contains': message.contains('unbounded') ? 'unbounded' : 'textDirection'};
+        }
+      } finally {
+        FlutterError.onError = previous;
+        node?.dispose();
+      }
+      fixture['oracle'] = {
+        'flutter_version': sdk['frameworkVersion'],
+        'dart_version': sdk['dartSdkVersion'].toString().split(' ').first,
+        'framework_revision': sdk['frameworkRevision'],
+        'engine_revision': sdk['engineRevision'],
+        'fixture_schema_version': 1,
+        'generation_date': DateTime.now().toUtc().toIso8601String(),
+        'generator': 'tool/flutter_flex_oracle/generate.py',
+      };
+      fixture['expected_result'] = result;
+      file.writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(fixture)}\n');
+    }
+  });
+}

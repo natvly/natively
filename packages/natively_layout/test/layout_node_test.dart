@@ -262,6 +262,33 @@ void main() {
       expect(layoutOrder, [first, second]);
     });
 
+    test('LayoutOwner restores failed layout work for deterministic retry', () {
+      final owner = LayoutOwner();
+      final node = MockLayoutNode(fixedSize: const Size(20.0, 20.0));
+      node.attach(owner);
+      const constraints = BoxConstraints.tightFor(width: 20.0, height: 20.0);
+      node.layout(constraints);
+
+      node.onPerformLayout = (_) {
+        throw StateError('simulated layout failure');
+      };
+      node.markNeedsLayout();
+
+      expect(() => owner.flushLayout(), throwsStateError);
+      expect(node.needsLayout, isTrue);
+      expect(owner.hasPendingLayout, isTrue);
+      expect(owner.pendingLayoutCount, 1);
+
+      node.onPerformLayout = (current) {
+        current.size = const Size(20.0, 20.0);
+      };
+      final laidOut = owner.flushLayout();
+
+      expect(laidOut, 1);
+      expect(node.needsLayout, isFalse);
+      expect(owner.hasPendingLayout, isFalse);
+    });
+
     test('LayoutOwner handles large dirty sets without selection scans', () {
       final owner = LayoutOwner();
       const constraints = BoxConstraints.tightFor(width: 10.0, height: 10.0);

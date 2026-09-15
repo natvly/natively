@@ -7,6 +7,8 @@
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
+import 'parent_data_widget.dart';
+
 /// Contract for elements that host a persistent [LayoutNode].
 abstract class LayoutElement extends Element {
   /// Creates a layout-bearing element for the given [widget].
@@ -15,12 +17,91 @@ abstract class LayoutElement extends Element {
   /// The layout node owned by this element.
   LayoutNode get layoutNode;
 
-  /// Notifies the native adapter when virtual layout geometry or membership changes.
-  void markNativeGeometryChanged() {
+  /// Attaches a newly created layout root through component-only ancestors.
+  /// Hosts receive the direct Element branch even before mount publishes its
+  /// descendant, so replacement does not depend on a stale child traversal.
+  void attachToLayoutHost() {
+    Element branch = this;
+    Element? ancestor = parent;
+    final dataElements = <ParentDataElement>[];
+    while (ancestor != null && ancestor is! LayoutElement) {
+      if (ancestor is ParentDataElement) dataElements.add(ancestor);
+      branch = ancestor;
+      ancestor = ancestor.parent;
+    }
+    if (ancestor is LayoutElement) {
+      ancestor.attachLayoutChild(this, branch);
+      for (final data in dataElements) {
+        data.applyToLayoutChild(layoutNode);
+      }
+      // Child replacement can change the host's own size/positioning and move
+      // siblings. Start invalidation at the host so its established relayout
+      // boundary determines the safe affected subtree.
+      ancestor.markNativeGeometryChanged();
+    }
+  }
+
+  /// Adopts the layout root belonging to a direct Element [branch].
+  /// Multi-child hosts override this to preserve their branch order.
+  void attachLayoutChild(LayoutElement child, Element branch) {
+    final node = layoutNode;
+    if (node is SingleChildLayoutNode) {
+      node.child = child.layoutNode;
+    } else {
+      // Historical test-only hosts synchronize their own child collections.
+      node.setupParentData(child.layoutNode);
+    }
+  }
+
+  /// Notifies the native adapter when virtual layout geometry changes.
+  ///
+  /// [source] identifies the smallest layout-bearing subtree whose native leaf
+  /// frames may have changed. Keeping that source while walking through
+  /// component-only ancestors lets the root materializer update just those
+  /// native leaves instead of falling back to complete materialization.
+  void markNativeGeometryChanged([LayoutElement? source]) {
+    final origin = source ?? _geometryInvalidationBoundary();
     Element? ancestor = parent;
     while (ancestor != null) {
       if (ancestor is LayoutElement) {
-        ancestor.markNativeGeometryChanged();
+        ancestor.markNativeGeometryChanged(origin);
+        return;
+      }
+      ancestor = ancestor.parent;
+    }
+  }
+
+  LayoutElement _geometryInvalidationBoundary() {
+    final boundary = layoutNode.relayoutBoundary;
+    if (boundary == null || identical(boundary, layoutNode)) {
+      return this;
+    }
+
+    var highestLayout = this;
+    Element? ancestor = parent;
+    while (ancestor != null) {
+      if (ancestor is LayoutElement) {
+        highestLayout = ancestor;
+        if (identical(ancestor.layoutNode, boundary)) {
+          return ancestor;
+        }
+      }
+      ancestor = ancestor.parent;
+    }
+
+    // A stale/missing Element mapping must never narrow invalidation unsafely.
+    // Conservatively use the highest reachable layout host.
+    return highestLayout;
+  }
+
+  /// Notifies the native adapter that flattened native child membership or
+  /// ordering may have changed. Structural changes deliberately retain the
+  /// canonical full-materialization fallback.
+  void markNativeStructureChanged() {
+    Element? ancestor = parent;
+    while (ancestor != null) {
+      if (ancestor is LayoutElement) {
+        ancestor.markNativeStructureChanged();
         return;
       }
       ancestor = ancestor.parent;
@@ -72,7 +153,7 @@ class SingleChildLayoutElement extends LayoutElement {
     super.mount(parent, newSlot);
     final layoutWidget = widget as SingleChildLayoutWidget;
     _layoutNode = layoutWidget.createLayoutNode();
-    _attachLayoutNode();
+    attachToLayoutHost();
     _child = updateChild(_child, layoutWidget.child, null);
   }
 
@@ -101,13 +182,6 @@ class SingleChildLayoutElement extends LayoutElement {
     }
   }
 
-  void _attachLayoutNode() {
-    final ancestor = _findAncestorLayoutNode();
-    if (ancestor is SingleChildLayoutNode) {
-      ancestor.child = _layoutNode;
-    }
-  }
-
   void _detachLayoutNode() {
     final node = _layoutNode;
     if (node == null) {
@@ -121,6 +195,8 @@ class SingleChildLayoutElement extends LayoutElement {
     if (layoutParent is SingleChildLayoutNode &&
         identical(layoutParent.child, node)) {
       layoutParent.child = null;
+    } else if (layoutParent is MultiChildLayoutNode) {
+      layoutParent.removeChild(node);
     } else if (node.owner != null) {
       node.detach();
     }
@@ -128,16 +204,5 @@ class SingleChildLayoutElement extends LayoutElement {
     if (node is SingleChildLayoutNode) {
       node.child = null;
     }
-  }
-
-  LayoutNode? _findAncestorLayoutNode() {
-    Element? ancestor = parent;
-    while (ancestor != null) {
-      if (ancestor is LayoutElement) {
-        return ancestor.layoutNode;
-      }
-      ancestor = ancestor.parent;
-    }
-    return null;
   }
 }

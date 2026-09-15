@@ -6,6 +6,7 @@
 import 'dart:io';
 
 import 'dirty_queue_benchmark.dart' as dirty_queue;
+import 'flex_benchmark.dart' as flex_benchmark;
 import 'ios_transport_benchmark.dart' as ios_transport;
 import 'layout_owner_benchmark.dart' as layout_owner;
 import 'native_diff_benchmark.dart' as native_diff;
@@ -25,4 +26,6 @@ void main() {
   ios_transport.main();
   stdout.writeln();
   text_measurement.main();
+  stdout.writeln();
+  flex_benchmark.main();
 }

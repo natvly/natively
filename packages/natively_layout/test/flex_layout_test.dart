@@ -70,39 +70,42 @@ void main() {
       );
     });
 
-    test('overflow edge follows RTL/up direction and clears after relayout', () {
-      final horizontal = FlexLayoutNode(
-        textDirection: TextDirection.rtl,
-        direction: Axis.horizontal,
-      );
-      final first = SizedBoxLayoutNode(width: 80, height: 20);
-      final second = SizedBoxLayoutNode(width: 70, height: 20);
-      horizontal.addChild(first);
-      horizontal.addChild(second);
-      final owner = LayoutOwner();
-      horizontal.attach(owner);
-      horizontal.layout(BoxConstraints.tight(const Size(100, 40)));
+    test(
+      'overflow edge follows RTL/up direction and clears after relayout',
+      () {
+        final horizontal = FlexLayoutNode(
+          textDirection: TextDirection.rtl,
+          direction: Axis.horizontal,
+        );
+        final first = SizedBoxLayoutNode(width: 80, height: 20);
+        final second = SizedBoxLayoutNode(width: 70, height: 20);
+        horizontal.addChild(first);
+        horizontal.addChild(second);
+        final owner = LayoutOwner();
+        horizontal.attach(owner);
+        horizontal.layout(BoxConstraints.tight(const Size(100, 40)));
 
-      expect(horizontal.overflowDiagnostic!.edge, FlexOverflowEdge.left);
+        expect(horizontal.overflowDiagnostic!.edge, FlexOverflowEdge.left);
 
-      first.width = 30;
-      second.width = 30;
-      owner.flushLayout();
-      expect(horizontal.hasOverflow, isFalse);
-      expect(horizontal.overflowDiagnostic, isNull);
+        first.width = 30;
+        second.width = 30;
+        owner.flushLayout();
+        expect(horizontal.hasOverflow, isFalse);
+        expect(horizontal.overflowDiagnostic, isNull);
 
-      final vertical = FlexLayoutNode(
-        textDirection: TextDirection.ltr,
-        direction: Axis.vertical,
-        verticalDirection: VerticalDirection.up,
-      );
-      vertical.addChild(SizedBoxLayoutNode(width: 20, height: 80));
-      vertical.addChild(SizedBoxLayoutNode(width: 20, height: 70));
-      vertical.layout(BoxConstraints.tight(const Size(40, 100)));
+        final vertical = FlexLayoutNode(
+          textDirection: TextDirection.ltr,
+          direction: Axis.vertical,
+          verticalDirection: VerticalDirection.up,
+        );
+        vertical.addChild(SizedBoxLayoutNode(width: 20, height: 80));
+        vertical.addChild(SizedBoxLayoutNode(width: 20, height: 70));
+        vertical.layout(BoxConstraints.tight(const Size(40, 100)));
 
-      expect(vertical.overflowDiagnostic!.edge, FlexOverflowEdge.top);
-      expect(vertical.overflowDiagnostic!.overflow, 50.0);
-    });
+        expect(vertical.overflowDiagnostic!.edge, FlexOverflowEdge.top);
+        expect(vertical.overflowDiagnostic!.overflow, 50.0);
+      },
+    );
 
     test('child view stays live and rejects external mutations', () {
       final flex = FlexLayoutNode(textDirection: TextDirection.ltr);

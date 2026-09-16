@@ -10,6 +10,7 @@ import 'flex_benchmark.dart' as flex_benchmark;
 import 'ios_transport_benchmark.dart' as ios_transport;
 import 'layout_owner_benchmark.dart' as layout_owner;
 import 'native_diff_benchmark.dart' as native_diff;
+import 'stack_benchmark.dart' as stack_benchmark;
 import 'text_measurement_benchmark.dart' as text_measurement;
 
 void main() {
@@ -28,4 +29,6 @@ void main() {
   text_measurement.main();
   stdout.writeln();
   flex_benchmark.main();
+  stdout.writeln();
+  stack_benchmark.main();
 }

@@ -1,0 +1,59 @@
+{
+  "id": "stack_alignment_bottom_center",
+  "category": "stack",
+  "description": "Stack with Alignment.bottomCenter places child horizontally centered at bottom.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-15T12:00:00.000Z",
+    "generator": "tool/flutter_stack_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Stack",
+    "parameters": {
+      "alignment": "bottomCenter",
+      "fit": "loose",
+      "children": [
+        {
+          "type": "fixed",
+          "width": 60.0,
+          "height": 40.0
+        }
+      ]
+    },
+    "incoming_constraints": {
+      "min_width": 200.0,
+      "max_width": 200.0,
+      "min_height": 200.0,
+      "max_height": 200.0
+    }
+  },
+  "expected_result": {
+    "width": 200.0,
+    "height": 200.0,
+    "incoming_constraints": {
+      "min_width": 200.0,
+      "max_width": 200.0,
+      "min_height": 200.0,
+      "max_height": 200.0
+    },
+    "children": [
+      {
+        "width": 60.0,
+        "height": 40.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": 200.0,
+          "min_height": 0.0,
+          "max_height": 200.0
+        },
+        "offset_x": 70.0,
+        "offset_y": 160.0
+      }
+    ],
+    "is_error": false
+  }
+}

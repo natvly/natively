@@ -468,6 +468,99 @@ class NativelyAndroidHostTest {
         // Host state must remain untouched
         assertEquals(0, host.registry.size)
     }
+
+    @Test
+    fun testStackNativeLayoutAcceptance() {
+        host.density = 1.0f
+
+        // Binary wire batch produced by Dart Stack layout kernel and BinaryMutationBatchEncoder
+        val initialBatch = byteArrayOf(
+            78.toByte(), 65.toByte(), 84.toByte(), 86.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 21.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 71.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 6.toByte(), 0.toByte(), 85.toByte(), 73.toByte(), 86.toByte(), 105.toByte(), 101.toByte(), 119.toByte(), 1.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 0.toByte(), 85.toByte(), 73.toByte(), 76.toByte(), 97.toByte(), 98.toByte(), 101.toByte(), 108.toByte(), 1.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 0.toByte(), 85.toByte(), 73.toByte(), 76.toByte(), 97.toByte(), 98.toByte(), 101.toByte(), 108.toByte(), 1.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 8.toByte(), 0.toByte(), 85.toByte(), 73.toByte(), 66.toByte(), 117.toByte(), 116.toByte(), 116.toByte(), 111.toByte(), 110.toByte(), 6.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), (-64).toByte(), 114.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), (-64).toByte(), 114.toByte(), 64.toByte(), 6.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 73.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 89.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 105.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 89.toByte(), 64.toByte(), 6.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 52.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 73.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 84.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 52.toByte(), 64.toByte(), 6.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 32.toByte(), 103.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), (-128).toByte(), 109.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 89.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 70.toByte(), 64.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 8.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 83.toByte(), 105.toByte(), 122.toByte(), 101.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 44.toByte(), 64.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 9.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 83.toByte(), 116.toByte(), 121.toByte(), 108.toByte(), 101.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 10.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 87.toByte(), 101.toByte(), 105.toByte(), 103.toByte(), 104.toByte(), 116.toByte(), 2.toByte(), (-112).toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 4.toByte(), 0.toByte(), 116.toByte(), 101.toByte(), 120.toByte(), 116.toByte(), 4.toByte(), 19.toByte(), 0.toByte(), 66.toByte(), 97.toByte(), 99.toByte(), 107.toByte(), 103.toByte(), 114.toByte(), 111.toByte(), 117.toByte(), 110.toByte(), 100.toByte(), 32.toByte(), 76.toByte(), 97.toByte(), 121.toByte(), 101.toByte(), 114.toByte(), 58.toByte(), 32.toByte(), 48.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 8.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 83.toByte(), 105.toByte(), 122.toByte(), 101.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 44.toByte(), 64.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 9.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 83.toByte(), 116.toByte(), 121.toByte(), 108.toByte(), 101.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 10.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 87.toByte(), 101.toByte(), 105.toByte(), 103.toByte(), 104.toByte(), 116.toByte(), 2.toByte(), (-112).toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 4.toByte(), 0.toByte(), 116.toByte(), 101.toByte(), 120.toByte(), 116.toByte(), 4.toByte(), 10.toByte(), 0.toByte(), 79.toByte(), 118.toByte(), 101.toByte(), 114.toByte(), 108.toByte(), 97.toByte(), 121.toByte(), 58.toByte(), 32.toByte(), 48.toByte(), 7.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 5.toByte(), 0.toByte(), 116.toByte(), 105.toByte(), 116.toByte(), 108.toByte(), 101.toByte(), 4.toByte(), 6.toByte(), 0.toByte(), 84.toByte(), 97.toByte(), 112.toByte(), 32.toByte(), 77.toByte(), 101.toByte(), 8.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 9.toByte(), 0.toByte(), 111.toByte(), 110.toByte(), 80.toByte(), 114.toByte(), 101.toByte(), 115.toByte(), 115.toByte(), 101.toByte(), 100.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte()
+        )
+
+        val initialBuf = ByteBuffer.wrap(initialBatch).order(ByteOrder.LITTLE_ENDIAN)
+        val initialRes = host.applyMutations(initialBuf)
+        assertEquals(NativelyWireError.OK, initialRes)
+        assertEquals(NativelyWireError.OK, host.mountContentRoot(0))
+
+        // Virtualization: exactly 4 native nodes exist (Stack and Positioned produce 0 native views)
+        assertEquals(4, host.registry.size)
+        val root = host.registry[0] as NativelyViewGroup
+        val background = host.registry[1] as TextView
+        val overlay = host.registry[2] as TextView
+        val button = host.registry[3] as Button
+
+        // Overlapping child order in ViewGroup: [background, overlay, button]
+        assertEquals(3, root.childCount)
+        assertSame(background, root.getChildAt(0))
+        assertSame(overlay, root.getChildAt(1))
+        assertSame(button, root.getChildAt(2))
+
+        // Verify exact Dart-computed Stack frames:
+        val bgLp = background.layoutParams as NativelyViewGroup.LayoutParams
+        assertEquals(50, bgLp.x)
+        assertEquals(100, bgLp.y)
+        assertEquals(200, bgLp.width)
+        assertEquals(100, bgLp.height)
+        assertEquals("Background Layer: 0", background.text.toString())
+
+        val overlayLp = overlay.layoutParams as NativelyViewGroup.LayoutParams
+        assertEquals(20, overlayLp.x)
+        assertEquals(50, overlayLp.y)
+        assertEquals(80, overlayLp.width)
+        assertEquals(20, overlayLp.height)
+        assertEquals("Overlay: 0", overlay.text.toString())
+
+        val buttonLp = button.layoutParams as NativelyViewGroup.LayoutParams
+        assertEquals(185, buttonLp.x)
+        assertEquals(236, buttonLp.y)
+        assertEquals(100, buttonLp.width)
+        assertEquals(44, buttonLp.height)
+        assertEquals("Tap Me", button.text.toString())
+
+        // Verify button click event
+        var eventFired = false
+        host.eventDispatcher = { nodeId, eventType, _ ->
+            if (nodeId == 3L && eventType == "onPressed") {
+                eventFired = true
+            }
+        }
+        assertTrue(button.performClick())
+        assertTrue(eventFired)
+
+        // Apply update batch: text updates on Background and Overlay
+        val updateBatch = byteArrayOf(
+            78.toByte(), 65.toByte(), 84.toByte(), 86.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 65.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 4.toByte(), 0.toByte(), 116.toByte(), 101.toByte(), 120.toByte(), 116.toByte(), 4.toByte(), 19.toByte(), 0.toByte(), 66.toByte(), 97.toByte(), 99.toByte(), 107.toByte(), 103.toByte(), 114.toByte(), 111.toByte(), 117.toByte(), 110.toByte(), 100.toByte(), 32.toByte(), 76.toByte(), 97.toByte(), 121.toByte(), 101.toByte(), 114.toByte(), 58.toByte(), 32.toByte(), 49.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 4.toByte(), 0.toByte(), 116.toByte(), 101.toByte(), 120.toByte(), 116.toByte(), 4.toByte(), 10.toByte(), 0.toByte(), 79.toByte(), 118.toByte(), 101.toByte(), 114.toByte(), 108.toByte(), 97.toByte(), 121.toByte(), 58.toByte(), 32.toByte(), 49.toByte()
+        )
+        val updateBuf = ByteBuffer.wrap(updateBatch).order(ByteOrder.LITTLE_ENDIAN)
+        val updateRes = host.applyMutations(updateBuf)
+        assertEquals(NativelyWireError.OK, updateRes)
+
+        // Verify view retention (0 recreations)
+        assertSame(root, host.registry[0])
+        assertSame(background, host.registry[1])
+        assertSame(overlay, host.registry[2])
+        assertSame(button, host.registry[3])
+        assertEquals(4, host.registry.size)
+
+        // Verify updated text while frames remain untouched
+        assertEquals("Background Layer: 1", background.text.toString())
+        assertEquals("Overlay: 1", overlay.text.toString())
+
+        val buttonLpAfter = button.layoutParams as NativelyViewGroup.LayoutParams
+        assertEquals(185, buttonLpAfter.x)
+        assertEquals(236, buttonLpAfter.y)
+        assertEquals(100, buttonLpAfter.width)
+        assertEquals(44, buttonLpAfter.height)
+
+        val bgLpAfter = background.layoutParams as NativelyViewGroup.LayoutParams
+        assertEquals(50, bgLpAfter.x)
+        assertEquals(100, bgLpAfter.y)
+        assertEquals(200, bgLpAfter.width)
+        assertEquals(100, bgLpAfter.height)
+
+        host.reset()
+    }
 }
 
 /** Replaces only the native endpoint; bridge init/reset and host dispatch remain real. */

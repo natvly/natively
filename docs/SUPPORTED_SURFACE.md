@@ -55,8 +55,8 @@ Public API documentation and marketing must not claim more support than this fil
 | Flexible | experimental | Flutter fixtures (`flex_loose_flexible.json`) |
 | Expanded | experimental | Flutter fixtures (`flex_tight_expanded.json`, `flex_mixed_fixed_and_flex.json`, `flex_nested.json`) |
 | Flex | experimental | Pure Dart FlexLayoutNode, MultiChildLayoutNode, ParentDataWidget<FlexParentData> (ADR-0013); finite main-axis overflow is recorded as `FlexOverflowDiagnostic` and reported in debug builds without changing layout semantics |
-| Stack | planned | Phase 8; Flutter 3.47.2 conformance fixtures |
-| Positioned | planned | Phase 8; ParentData/positioning fixtures |
+| Stack | experimental | Pure Dart StackLayoutNode, MultiChildLayoutNode, ParentDataWidget<StackParentData> (ADR-0014); Flutter 3.47.2 fixtures |
+| Positioned | experimental | Pure Dart virtual ParentDataWidget<StackParentData>; 0 LayoutNodes, 0 native wrapper views (ADR-0014) |
 | Container | planned | Phase 9; composition over existing layout + decoration primitives |
 
 ## Decoration and painting
@@ -266,3 +266,37 @@ Tests:
 - 46 Flutter 3.47.2 conformance fixtures in `tool/conformance/fixtures/` covering basic row/column, empty flex, single child, multiple flex factors, loose flexible, tight expanded, mixed fixed/flex, main-axis alignments, cross-axis alignments, stretch, main axis size min, spacing, nested flex, zero-size child, missing direction permutations, and unbounded error handling.
 - Full performance benchmark suite in `benchmark/flex_benchmark.dart` verifying $O(\text{affected children})$ scaling and 0 object recreations.
 - Canonical test verification (`./tool/verify.sh`).
+
+## Phase 8: Stack
+
+Phase 8 introduces Natively's multi-child overlapping layout system: `Stack`, `Positioned`, `StackParentData`, and `StackFit` (ADR-0014).
+
+Semantics implemented:
+- **Pure Dart structural layout**: Implemented in `packages/natively_layout` via `StackLayoutNode` and `MultiChildLayoutNode`. Structural layout authority remains strictly in Dart. No UIKit Auto Layout, UIStackView, Android FrameLayout, LinearLayout, ConstraintLayout, or Compose is used.
+- **Two-pass layout algorithm**:
+  - Non-positioned children are measured first according to `StackFit` (`loose`, `expand`, `passthrough`). Stack size is derived from non-positioned children (or `constraints.smallest` / `constraints.biggest` when empty or only positioned children are present).
+  - Positioned children are measured second, with constraints derived from Stack dimensions and explicit positioning arguments (`top`, `right`, `bottom`, `left`, `width`, `height`).
+- **StackFit**: `loose`, `expand`, `passthrough` matching Flutter 3.47.2 baseline semantics.
+- **Alignment**: Absolute alignments (`topLeft`, `topCenter`, `topRight`, `centerLeft`, `center`, `centerRight`, `bottomLeft`, `bottomCenter`, `bottomRight`). Applied to non-positioned children and partially positioned children along unpositioned axes.
+- **Partially positioned children**: Children may be positioned along arbitrary combinations of edges (e.g. `left` only, `right` + `bottom`, `left` + `width`, `top` + `height`).
+- **Incompatible parameter validation**: Supplying conflicting constraints (`left` + `right` + `width`, or `top` + `bottom` + `height`) fails loudly by throwing `ArgumentError`.
+- **Layout-only virtualization**: `Stack` and `Positioned` produce 0 `NativeNode`s and 0 native platform views (`UIView` / Android `View`).
+- **Child ordering / overlap**: Dart child list order defines overlapping z-order. Later children appear on top in UIKit (`subviews`) and Android (`ViewGroup`). Native view object identity is preserved across reorders.
+- **Mutation minimality**: Local position/size changes (e.g. `left: 10 -> 20`) on a positioned child emit only the affected child's `SetFrameMutation` without recreating native views or relayout of unaffected siblings.
+- **Explicitly unsupported surface**:
+  - `clipBehavior`: unsupported in Phase 8 (visual clipping is deferred to Phase 9/10). Stack geometry is deterministic regardless of overflow; children positioned outside Stack bounds retain their exact computed geometry without clipping.
+  - `PositionedDirectional`: deferred to Phase 10 alongside ambient inherited `Directionality`.
+
+Tests:
+- `packages/natively_layout` unit tests (`stack_layout_test.dart`, `stack_property_test.dart`).
+- `packages/natively_widgets` tests (`stack_widget_test.dart`, `stack_lifecycle_test.dart`).
+- `test/mutation/stack_mutation_minimality_test.dart` (7 minimality and native identity tests).
+- `test/native_integration/stack_acceptance_test.dart` (end-to-end Stack layout acceptance).
+- 39 Flutter 3.47.2 conformance fixtures in `tool/conformance/fixtures/` covering empty stack, single/multiple non-positioned children, all 9 alignments, loose/expand/passthrough fits, only-positioned, mixed, edge permutations, nested stacks, stack inside flex, flex inside stack, zero-size children, tight/loose/unbounded constraints, overlapping children, and parent data updates.
+- 10 performance benchmarks in `benchmark/stack_benchmark.dart` verifying $O(\text{affected children})$ scaling and 0 object recreations.
+- Native unit and integration tests:
+  - Swift package tests: `swift test --package-path native/ios` (21 tests).
+  - iOS Simulator XCTest: `RunnerTests.testStackNativeLayoutAcceptance()` on iPhone 17.
+  - Android JVM unit tests: `./gradlew testDebugUnitTest`.
+  - Android connected instrumentation tests: `CounterAcceptanceTest.testStackNativeLayoutAcceptance()` on Android emulator.
+- Generated app acceptance: `./tool/accept_generated.sh ios --warm` and `./tool/accept_generated.sh android --warm`.

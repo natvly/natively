@@ -1,0 +1,42 @@
+{
+  "id": "stack_unbounded_error",
+  "category": "stack",
+  "description": "Stack under unbounded constraints with only positioned children fails deterministically.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-15T12:00:00.000Z",
+    "generator": "tool/flutter_stack_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Stack",
+    "parameters": {
+      "alignment": "topLeft",
+      "fit": "loose",
+      "children": [
+        {
+          "type": "fixed",
+          "positioned": true,
+          "left": 10.0,
+          "top": 10.0,
+          "width": 50.0,
+          "height": 50.0
+        }
+      ]
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": "infinity",
+      "min_height": 0.0,
+      "max_height": "infinity"
+    }
+  },
+  "expected_result": {
+    "is_error": true,
+    "error_type": "StateError",
+    "error_message_contains": "unbounded"
+  }
+}

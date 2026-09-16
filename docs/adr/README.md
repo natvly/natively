@@ -51,3 +51,4 @@ If a decision needs to change:
 - ADR-0011: Atomic runtime generation activation (accepted 2026-09-13)
 - ADR-0012: Native Text Measurement and Foundational Styling Architecture (accepted 2026-09-14)
 - ADR-0013: Flex Layout, Multi-Child LayoutNode, and ParentData Architecture (accepted 2026-09-14)
+- ADR-0014: Stack Layout, Positioned Virtualization, and Overlapping Child Architecture (accepted 2026-09-16)

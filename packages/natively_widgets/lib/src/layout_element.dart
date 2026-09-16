@@ -31,8 +31,18 @@ abstract class LayoutElement extends Element {
     }
     if (ancestor is LayoutElement) {
       ancestor.attachLayoutChild(this, branch);
-      for (final data in dataElements) {
-        data.applyToLayoutChild(layoutNode);
+      if (dataElements.isEmpty) {
+        final parentData = layoutNode.parentData;
+        if (parentData is StackParentData) {
+          parentData.reset();
+        } else if (parentData is FlexParentData) {
+          parentData.flex = 0;
+          parentData.fit = FlexFit.loose;
+        }
+      } else {
+        for (final data in dataElements) {
+          data.applyToLayoutChild(layoutNode);
+        }
       }
       // Child replacement can change the host's own size/positioning and move
       // siblings. Start invalidation at the host so its established relayout

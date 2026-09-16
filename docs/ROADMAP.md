@@ -637,6 +637,12 @@ Exit criteria:
 
 ## Phase 8: Stack
 
+**Status: COMPLETE**
+
+Compatibility note: Phase completion records the architectural and multi-child layout milestone.
+The public Phase 8 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`
+per Natively policy until prolonged real-world usage and full baseline conformance prove stability.
+
 Implement:
 
 - Stack
@@ -659,15 +665,16 @@ Architectural requirements:
 
 Exit criteria:
 
-- Stack geometry matches supported Flutter 3.47.2 fixtures
-- positioned, partially positioned, and non-positioned child interactions are tested
-- parent data updates are tested
-- overlapping child order is deterministic
-- positioned child movement emits only the necessary frame changes and does not
-  unnecessarily recreate native controls
-- layout-only Stack/Positioned objects remain virtual where their semantics do not
-  require a native platform object
-- unsupported clipping/overflow surface is classified explicitly
+- [x] Stack geometry matches supported Flutter 3.47.2 fixtures (39 fixtures covering empty stack, non-positioned, positioned, mixed, alignments, fits, partial positioning, edge permutations, nesting)
+- [x] positioned, partially positioned, and non-positioned child interactions are tested
+- [x] parent data updates are tested (`stack_lifecycle_test.dart`)
+- [x] overlapping child order is deterministic and preserved in native view hosts (UIKit subviews and Android ViewGroup)
+- [x] positioned child movement emits only the necessary frame changes (1 SetFrameMutation) and does not recreate native controls (`stack_mutation_minimality_test.dart`)
+- [x] layout-only Stack/Positioned objects remain virtual with 0 NativeNodes and 0 native wrapper views
+- [x] unsupported clipping/overflow surface is classified explicitly (visual clipping deferred to Phase 9/10; geometry is deterministic; `PositionedDirectional` deferred to Phase 10)
+- [x] real native acceptance passes on iOS (`RunnerTests.testStackNativeLayoutAcceptance`) and Android (`NativelyAndroidHostTest.testStackNativeLayoutAcceptance`)
+- [x] cold/warm generated application distribution acceptance passes for both iOS and Android
+- [x] Phase 8 benchmarks recorded and verified (10 workloads across 100/1,000 children and updates)
 
 ## Phase 9: Box decoration and Container composition
 

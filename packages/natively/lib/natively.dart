@@ -22,6 +22,8 @@ export 'package:natively_layout/natively_layout.dart'
         MeasurementCache,
         MeasurementRequest,
         MeasurementResult,
+        StackFit,
+        StackParentData,
         TextDirection,
         VerticalDirection;
 export 'package:natively_widgets/natively_widgets.dart'
@@ -34,8 +36,10 @@ export 'package:natively_widgets/natively_widgets.dart'
         Flex,
         Flexible,
         Padding,
+        Positioned,
         Row,
         SizedBox,
+        Stack,
         Text,
         TextStyle;
 

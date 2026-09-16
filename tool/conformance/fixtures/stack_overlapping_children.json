@@ -1,0 +1,99 @@
+{
+  "id": "stack_overlapping_children",
+  "category": "stack",
+  "description": "Stack with overlapping children preserves correct child order and layout positions.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "851a7be53b09c99a7ca52a5f32e5b627592ba1de",
+    "engine_revision": "4d75e2f08def56953383c330651a2101544b8836",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-15T12:00:00.000Z",
+    "generator": "tool/flutter_stack_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Stack",
+    "parameters": {
+      "alignment": "topLeft",
+      "fit": "loose",
+      "children": [
+        {
+          "type": "fixed",
+          "width": 100.0,
+          "height": 100.0
+        },
+        {
+          "type": "fixed",
+          "positioned": true,
+          "left": 20.0,
+          "top": 20.0,
+          "width": 60.0,
+          "height": 60.0
+        },
+        {
+          "type": "fixed",
+          "positioned": true,
+          "left": 40.0,
+          "top": 40.0,
+          "width": 80.0,
+          "height": 80.0
+        }
+      ]
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 300.0,
+      "min_height": 0.0,
+      "max_height": 300.0
+    }
+  },
+  "expected_result": {
+    "width": 100.0,
+    "height": 100.0,
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 300.0,
+      "min_height": 0.0,
+      "max_height": 300.0
+    },
+    "children": [
+      {
+        "width": 100.0,
+        "height": 100.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": 300.0,
+          "min_height": 0.0,
+          "max_height": 300.0
+        },
+        "offset_x": 0.0,
+        "offset_y": 0.0
+      },
+      {
+        "width": 60.0,
+        "height": 60.0,
+        "incoming_constraints": {
+          "min_width": 60.0,
+          "max_width": 60.0,
+          "min_height": 60.0,
+          "max_height": 60.0
+        },
+        "offset_x": 20.0,
+        "offset_y": 20.0
+      },
+      {
+        "width": 80.0,
+        "height": 80.0,
+        "incoming_constraints": {
+          "min_width": 80.0,
+          "max_width": 80.0,
+          "min_height": 80.0,
+          "max_height": 80.0
+        },
+        "offset_x": 40.0,
+        "offset_y": 40.0
+      }
+    ],
+    "is_error": false
+  }
+}

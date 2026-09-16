@@ -39,3 +39,48 @@ class FlexParentData extends BoxParentData {
   String toString() =>
       'FlexParentData(offset: $offset, flex: $flex, fit: $fit)';
 }
+
+/// Parent data used by [StackLayoutNode] to communicate positioned child constraints.
+class StackParentData extends BoxParentData {
+  /// The distance that the child's top edge should be placed from the top of the stack.
+  double? top;
+
+  /// The distance that the child's right edge should be placed from the right of the stack.
+  double? right;
+
+  /// The distance that the child's bottom edge should be placed from the bottom of the stack.
+  double? bottom;
+
+  /// The distance that the child's left edge should be placed from the left of the stack.
+  double? left;
+
+  /// The child's width.
+  double? width;
+
+  /// The child's height.
+  double? height;
+
+  /// Whether this child has any non-null positioning parameter.
+  bool get isPositioned =>
+      top != null ||
+      right != null ||
+      bottom != null ||
+      left != null ||
+      width != null ||
+      height != null;
+
+  /// Resets all positioning properties to null.
+  void reset() {
+    top = null;
+    right = null;
+    bottom = null;
+    left = null;
+    width = null;
+    height = null;
+    offset = Offset.zero;
+  }
+
+  @override
+  String toString() =>
+      'StackParentData(offset: $offset, top: $top, right: $right, bottom: $bottom, left: $left, width: $width, height: $height)';
+}

@@ -1,0 +1,101 @@
+{
+  "id": "stack_inside_row_column",
+  "category": "stack",
+  "description": "Stack composition inside a Row with Flex siblings.",
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-15T12:00:00.000Z",
+    "generator": "tool/flutter_stack_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Row",
+    "parameters": {
+      "main_axis_alignment": "start",
+      "cross_axis_alignment": "center",
+      "main_axis_size": "min",
+      "text_direction": "ltr",
+      "children": [
+        {
+          "type": "fixed",
+          "width": 50.0,
+          "height": 100.0
+        },
+        {
+          "type": "nested_stack",
+          "parameters": {
+            "alignment": "topLeft",
+            "fit": "loose",
+            "children": [
+              {
+                "type": "fixed",
+                "width": 100.0,
+                "height": 80.0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 300.0,
+      "min_height": 0.0,
+      "max_height": 100.0
+    }
+  },
+  "expected_result": {
+    "width": 150.0,
+    "height": 100.0,
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 300.0,
+      "min_height": 0.0,
+      "max_height": 100.0
+    },
+    "children": [
+      {
+        "width": 50.0,
+        "height": 100.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": "infinity",
+          "min_height": 0.0,
+          "max_height": 100.0
+        },
+        "offset_x": 0.0,
+        "offset_y": 0.0
+      },
+      {
+        "width": 100.0,
+        "height": 80.0,
+        "incoming_constraints": {
+          "min_width": 0.0,
+          "max_width": "infinity",
+          "min_height": 0.0,
+          "max_height": 100.0
+        },
+        "offset_x": 50.0,
+        "offset_y": 10.0,
+        "children": [
+          {
+            "width": 100.0,
+            "height": 80.0,
+            "incoming_constraints": {
+              "min_width": 0.0,
+              "max_width": "infinity",
+              "min_height": 0.0,
+              "max_height": 100.0
+            },
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          }
+        ]
+      }
+    ],
+    "is_error": false
+  }
+}

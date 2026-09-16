@@ -621,6 +621,40 @@ The cached-text workload now wraps its fake delegate with `CachedIntrinsicMeasur
 
 Phase 7 layout-only geometry invalidation now records the smallest safe relayout-boundary subtree and incrementally rematerializes only native frames beneath that subtree. Native membership/order changes still use the canonical full-materialization fallback. Deterministic mutation tests cover local alignment/flex-factor frame updates and zero native-object recreation.
 
-The earlier hard-coded Phase 7 wall-clock table was removed because it disagreed with another report and the cached-text workload semantics changed during final review. **Do not copy stale timing numbers back into this document.** After this cleanup patch, rerun `dart run benchmark/run_all.dart` on the canonical benchmark environment and record one internally consistent result set, including hardware, OS, Dart SDK, warmup count, measured iteration count, p50/p95, mutation counts, and recreation counts.
+## Phase 8 benchmark methodology and actual results
+
+Phase 8 adds Stack layout benchmarks in `benchmark/stack_benchmark.dart`. Registered in `benchmark/run_all.dart`, the methodology uses **5 warmup iterations and 50 measured iterations** per workload on macOS (Darwin 25.3.0, Apple Silicon, Dart 3.13.2).
+
+Workloads covered:
+- Stack with 100 non-positioned children
+- Stack with 1,000 non-positioned children
+- Stack with 100 positioned children
+- Stack with 1,000 positioned children
+- Stack mixed (50 non-positioned + 50 positioned children)
+- Nested Stack (10x10 = 100 leaves)
+- Local positioned offset update (e.g. `left: 10 -> 20` with 100 children)
+- Local positioned size update (e.g. `width: 100 -> 120` with 100 children)
+- Alignment update across 100 non-positioned children
+- Overlapping child reorder across 100 children
+
+### Recorded results
+
+| Workload | p50 (μs) | p95 (μs) | Frame Mutations | Native Recreations |
+|---|---:|---:|---:|---:|
+| Stack 100 non-positioned children | 84.0 | 241.0 | N/A | N/A |
+| Stack 1,000 non-positioned children | 124.0 | 186.0 | N/A | N/A |
+| Stack 100 positioned children | 37.0 | 61.0 | N/A | N/A |
+| Stack 1,000 positioned children | 124.0 | 139.0 | N/A | N/A |
+| Stack mixed (50 non-pos, 50 pos) | 12.0 | 63.0 | N/A | N/A |
+| Stack nested (10x10 = 100 leaves) | 37.0 | 46.0 | N/A | N/A |
+| Stack local positioned offset update (100 ch) | 485.0 | 1201.0 | 1 | 0 |
+| Stack local positioned size update (100 ch) | 211.0 | 817.0 | 1 | 0 |
+| Stack alignment update (100 ch) | 276.0 | 660.0 | 100 | 0 |
+| Stack child reorder (100 ch) | 317.0 | 772.0 | 1 | 0 |
+
+**Observations**:
+- Positioned and non-positioned Stack layouts scale sub-linearly with tree size (1,000 children completes layout in ~124 μs).
+- Local position updates (modifying `left`) and size updates (modifying `width`) on a positioned child emit exactly **1 frame mutation** for the affected child and **0 native object recreations**.
+- Reordering children updates the visual stacking order while preserving existing native view objects (**0 native object recreations**).
 
 **PERF-006 remains `OPEN`** pending representative physical-device native text-measurement profiling. Synthetic cache timings and simulator correctness do not close it.

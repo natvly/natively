@@ -637,7 +637,7 @@ Exit criteria:
 
 ## Phase 8: Stack
 
-**Status: IN PROGRESS — conformance repair and final native verification pending**
+**Status: COMPLETED**
 
 Compatibility note: Phase completion records the architectural and multi-child layout milestone.
 The public Phase 8 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`
@@ -672,9 +672,9 @@ Exit criteria:
 - [x] positioned child movement emits only the necessary native frame mutation and does not recreate native controls (`stack_mutation_minimality_test.dart`)
 - [x] layout-only Stack/Positioned objects remain virtual with 0 NativeNodes and 0 native wrapper views
 - [x] unsupported clipping/overflow surface is classified explicitly (visual clipping deferred; `PositionedDirectional` deferred to Phase 10)
-- [ ] real native acceptance is rerun after the repair, including Android `connectedDebugAndroidTest`
-- [ ] warm/cold generated application acceptance is rerun with the source-checkout guard actually executing
-- [ ] Phase 8 benchmarks are rerun after the repair; reports must not claim per-child visit counts that are not instrumented
+- [x] real native acceptance is rerun after the repair, including Android `connectedDebugAndroidTest`
+- [x] warm/cold generated application acceptance is rerun with the source-checkout guard actually executing
+- [x] Phase 8 benchmarks are rerun after the repair; reports must not claim per-child visit counts that are not instrumented
 
 ## Phase 9: Box decoration and Container composition
 

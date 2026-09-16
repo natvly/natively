@@ -55,17 +55,42 @@ Public API documentation and marketing must not claim more support than this fil
 | Flexible | experimental | Flutter fixtures (`flex_loose_flexible.json`) |
 | Expanded | experimental | Flutter fixtures (`flex_tight_expanded.json`, `flex_mixed_fixed_and_flex.json`, `flex_nested.json`) |
 | Flex | experimental | Pure Dart FlexLayoutNode, MultiChildLayoutNode, ParentDataWidget<FlexParentData> (ADR-0013); finite main-axis overflow is recorded as `FlexOverflowDiagnostic` and reported in debug builds without changing layout semantics |
-| Stack | planned | Flutter fixture |
-| Positioned | planned | Flutter fixture |
-| Container | planned | composition semantics |
+| Stack | experimental | Pure Dart StackLayoutNode, MultiChildLayoutNode, ParentDataWidget<StackParentData> (ADR-0014); Phase 8 Stack oracle fixtures pinned to Flutter 3.44.8 / Dart 3.12.2 |
+| Positioned | experimental | Pure Dart virtual ParentDataWidget<StackParentData>; 0 LayoutNodes, 0 native wrapper views (ADR-0014) |
+| Container | planned | Phase 9; composition over existing layout + decoration primitives |
+
+## Decoration and painting
+
+| Feature | Status | Requirement |
+|---|---|---|
+| BoxDecoration | planned | Phase 9; admitted native-equivalent decoration properties must have iOS/Android rendering parity tests |
+| DecoratedBox | planned | Phase 9; decoration remains separate from child control semantics where required |
+| BorderSide / Border | planned | Phase 9 foundational box-decoration surface |
+| Radius / BorderRadius | planned | Phase 9 foundational rounded-box surface |
+| BoxShape | planned | Phase 9; exact supported shapes explicitly classified |
+| gradients / shadows / decoration images | planned | Phase 9 must explicitly admit or defer each surface rather than silently approximate |
+
+## Environment and display
+
+| Feature | Status | Requirement |
+|---|---|---|
+| live root viewport metrics | planned | Phase 10; replace fixed bootstrap root size with native logical viewport |
+| SafeArea / system insets | planned | Phase 10; Dart-owned subtree response to iOS safeAreaInsets / Android WindowInsets |
+| edge-to-edge root window | planned | Phase 10; full drawable root viewport on iOS/Android |
+| text scale | planned | Phase 10; participates in text measurement identity/invalidation |
+| inherited directionality | planned | Phase 10; environment dependency tracking and targeted invalidation |
+| device / viewport orientation | planned | Phase 10; portrait/landscape state plus rotation/resize propagation |
+| preferred/supported orientation policy | planned | Phase 10; public orientation-lock API only after lifecycle/policy contract is specified |
 
 ## Native controls
 
 | Feature | Status | iOS | Android |
 |---|---|---|---|
-| Text | experimental | UILabel; `Text(data, {Key? key, TextStyle? style})`, native intrinsic measurement via `NativelyTextStyleResolver`, foundational `TextStyle`, loose & unconstrained sizing | TextView; `Text(data, {Key? key, TextStyle? style})`, native intrinsic measurement via `NativelyTextStyleResolver`, foundational `TextStyle`, loose & unconstrained sizing |
+| Text | experimental | UILabel; native intrinsic measurement + foundational `TextStyle`; plain `Text` is currently non-selectable | TextView; native intrinsic measurement + foundational `TextStyle`; plain `Text` is currently non-selectable |
 | Button | experimental | UIButton; Natively-specific `title` / required `onPressed`, finite tight constraints | Button; Natively-specific `title` / required `onPressed`, finite tight constraints |
-| TextField | planned | UITextField | EditText |
+| read-only selectable text / selection area | planned | Phase 12; public surface to be frozen by selection ADR | Phase 12; public surface to be frozen by selection ADR |
+| Clipboard | planned | Phase 12 selection/copy integration | Phase 12 selection/copy integration |
+| TextField | planned | Phase 13; UITextField or admitted native editing control | Phase 13; EditText or admitted native editing control |
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
 | ScrollView | planned | UIScrollView | ScrollView |
@@ -198,9 +223,9 @@ Measurement execution model (ADR-0012):
 
 Tests: `test/layout/text_measurement_regression_test.dart` (color no-remeasure, font size remeasure, content remeasure, cache reuse, batched misses); `packages/natively_layout` test suite; `packages/natively_ffi` wire protocol tests; macOS Swift host tests (`NativelyIosTests.swift`, 21 tests); Android Robolectric tests (`NativelyMeasurementHostTest.kt` and the other host suites); real Counter RunnerTests and Android connected instrumentation, including comparisons with UIKit/TextView wrapping. See `docs/reports/phase_6_repair_acceptance.md` for executed evidence.
 
-Public Flex/Row/Column (Phase 7), live environment propagation (Phase 9), and text input/editing (Phase 11) remain outside this phase. No feature is promoted to `supported`.
+Public Flex/Row/Column (Phase 7), box decoration/Container composition (Phase 9), live environment propagation (Phase 10), read-only text selection (Phase 12), and text input/editing (Phase 13) remain outside this phase. No feature is promoted to `supported`.
 
-Phase 6 repair limitations: Android uses display density, not system SP scaling, until Phase 9 supplies live environment invalidation. Public line limits, wrapping controls, locale/direction, letter spacing, line height, and text editing are not admitted. Native platform font substitution remains platform-dependent. Representative physical-device native measurement profiling remains open as PERF-006.
+Phase 6 repair limitations: Android uses display density, not system SP scaling, until Phase 10 supplies live environment invalidation. Public line limits, wrapping controls, locale/direction, letter spacing, line height, and text editing are not admitted. Native platform font substitution remains platform-dependent. Representative physical-device native measurement profiling remains open as PERF-006.
 
 ## Phase 7 scope and admission record
 
@@ -223,7 +248,7 @@ Semantics implemented:
 - **Proportional space distribution**: Non-flex children are laid out first under appropriate constraints. Remaining main-axis space is partitioned among flex children according to their integer flex factors and `FlexFit` (`tight` or `loose`).
 - **MainAxisAlignment**: `start`, `end`, `center`, `spaceBetween`, `spaceAround`, `spaceEvenly`, and `spacing`.
 - **CrossAxisAlignment**: `start`, `end`, `center`, `stretch`. `CrossAxisAlignment.baseline` is explicitly unsupported in Phase 7 and throws `UnsupportedError`.
-- **Directionality**: Explicit `textDirection` (`ltr`, `rtl`) and `verticalDirection` (`down`, `up`) are supported. `verticalDirection` defaults to `down`. `textDirection` has no implicit LTR fallback: it may remain null for direction-independent layouts and fails deterministically when horizontal ordering or start/end semantics require a direction. Inherited ambient `Directionality` is deferred to Phase 9.
+- **Directionality**: Explicit `textDirection` (`ltr`, `rtl`) and `verticalDirection` (`down`, `up`) are supported. `verticalDirection` defaults to `down`. `textDirection` has no implicit LTR fallback: it may remain null for direction-independent layouts and fails deterministically when horizontal ordering or start/end semantics require a direction. Inherited ambient `Directionality` is deferred to Phase 10.
 - **Unbounded constraints**: Configurations that require expansion into an unbounded main axis fail loudly. The Flutter-valid shrink-wrap case `MainAxisSize.min` + loose `Flexible` is supported under an unbounded main axis; tight `Expanded` and `MainAxisSize.max` expansion remain errors.
 - **Layout-only virtualization**: `Flex`, `Row`, `Column`, `Flexible`, and `Expanded` produce 0 `NativeNode`s and 0 native platform views (`UIView` / Android `View`).
 - **Phase 6 text measurement integration**: Flex passes structural constraints to leaf text nodes, composing directly with `IntrinsicMeasurementService`.
@@ -232,7 +257,7 @@ Semantics implemented:
   - `clipBehavior`: unsupported in Phase 7 (clipping pipeline is planned for later rendering phases). Not admitted in public constructors.
   - `textBaseline`: unsupported in Phase 7 (text baseline layout ABI is planned for later text phases). Not admitted in public constructors.
   - `CrossAxisAlignment.baseline`: explicitly throws `UnsupportedError`.
-  - Ambient inherited `Directionality`: deferred to Phase 9.
+  - Ambient inherited `Directionality`: deferred to Phase 10.
 
 Tests:
 - `packages/natively_layout` unit tests (`flex_layout_test.dart`, `flex_unbounded_test.dart`, `flex_property_test.dart`, `flex_direction_test.dart`).
@@ -241,3 +266,37 @@ Tests:
 - 46 Flutter 3.47.2 conformance fixtures in `tool/conformance/fixtures/` covering basic row/column, empty flex, single child, multiple flex factors, loose flexible, tight expanded, mixed fixed/flex, main-axis alignments, cross-axis alignments, stretch, main axis size min, spacing, nested flex, zero-size child, missing direction permutations, and unbounded error handling.
 - Full performance benchmark suite in `benchmark/flex_benchmark.dart` verifying $O(\text{affected children})$ scaling and 0 object recreations.
 - Canonical test verification (`./tool/verify.sh`).
+
+## Phase 8: Stack
+
+Phase 8 introduces Natively's multi-child overlapping layout system: `Stack`, `Positioned`, `StackParentData`, and `StackFit` (ADR-0014).
+
+Semantics implemented:
+- **Pure Dart structural layout**: Implemented in `packages/natively_layout` via `StackLayoutNode` and `MultiChildLayoutNode`. Structural layout authority remains strictly in Dart. No UIKit Auto Layout, UIStackView, Android FrameLayout, LinearLayout, ConstraintLayout, or Compose is used.
+- **Two-pass layout algorithm**:
+  - Non-positioned children are measured first according to `StackFit` (`loose`, `expand`, `passthrough`). An empty Stack uses finite `constraints.biggest` or falls back to `constraints.smallest`; a non-empty Stack containing only positioned children uses `constraints.biggest` and therefore requires bounded constraints.
+  - Positioned children are measured second. An axis is tight only when both opposing edges are supplied or an explicit positioned size is supplied; a single edge leaves that measurement axis unbounded.
+- **StackFit**: `loose`, `expand`, `passthrough` matched against the Phase 8 Stack oracle profile (Flutter 3.44.8 / Dart 3.12.2).
+- **Alignment**: Absolute alignments (`topLeft`, `topCenter`, `topRight`, `centerLeft`, `center`, `centerRight`, `bottomLeft`, `bottomCenter`, `bottomRight`). Applied to non-positioned children and partially positioned children along unpositioned axes.
+- **Partially positioned children**: Children may be positioned along arbitrary combinations of edges (e.g. `left` only, `right` + `bottom`, `left` + `width`, `top` + `height`).
+- **Incompatible parameter validation**: The public `Positioned` constructor asserts on conflicting combinations (`left` + `right` + `width`, or `top` + `bottom` + `height`); malformed low-level `StackParentData` is also rejected by the layout kernel as a Natively invariant.
+- **Layout-only virtualization**: `Stack` and `Positioned` produce 0 `NativeNode`s and 0 native platform views (`UIView` / Android `View`).
+- **Child ordering / overlap**: Dart child list order defines overlapping z-order. Later children appear on top in UIKit (`subviews`) and Android (`ViewGroup`). Native view object identity is preserved across reorders.
+- **Mutation minimality**: Local position/size changes preserve native identity and can emit only the affected child's `SetFrameMutation`. The owning Stack currently performs an O(N) layout scan; native materialisation/diff remains proportional to changed frames.
+- **Explicitly unsupported surface**:
+  - `clipBehavior`: unsupported in Phase 8 (visual clipping is deferred to Phase 9/10). Stack geometry is deterministic regardless of overflow; children positioned outside Stack bounds retain their exact computed geometry without clipping.
+  - `PositionedDirectional`: deferred to Phase 10 alongside ambient inherited `Directionality`.
+
+Tests:
+- `packages/natively_layout` unit tests (`stack_layout_test.dart`, `stack_property_test.dart`).
+- `packages/natively_widgets` tests (`stack_widget_test.dart`, `stack_lifecycle_test.dart`).
+- `test/mutation/stack_mutation_minimality_test.dart` (7 minimality and native identity tests).
+- `test/native_integration/stack_acceptance_test.dart` (end-to-end Stack layout acceptance).
+- Stack conformance fixtures are regenerated through a staged, validate-before-copy flow in `tool/flutter_stack_oracle/generate.py` from the exact Phase 8 Stack oracle profile: Flutter 3.44.8 / Dart 3.12.2, framework `058e0af2c2b57e369d905a03ac9748b0ebf543c6`, engine `0cd610717bde95fd88343c64f81c11ba4e5c0010`. This does not alter the repository-wide Flutter 3.47.2 / Dart 3.13.2 baseline used by non-Stack fixtures.
+- 10 performance benchmarks in `benchmark/stack_benchmark.dart`. Local update benchmarks report timings, mutation counts, and native recreation counts; they do not claim uninstrumented per-child visit counts.
+- Native unit and integration tests:
+  - Swift package tests: `swift test --package-path native/ios` (21 tests).
+  - iOS Simulator XCTest: `RunnerTests.testStackNativeLayoutAcceptance()` on iPhone 17.
+  - Android JVM unit tests: `./gradlew testDebugUnitTest`.
+  - Android connected instrumentation tests: `CounterAcceptanceTest.testStackNativeLayoutAcceptance()` on Android emulator.
+- Generated app acceptance: `./tool/accept_generated.sh ios --warm` and `./tool/accept_generated.sh android --warm`.

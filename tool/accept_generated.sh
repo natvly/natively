@@ -87,7 +87,15 @@ cd "$app"
 "$cli" pub get
 "$cli" runtime info
 
-if rg --fixed-strings "$repo" pubspec.yaml natively_sdk --glob pubspec.yaml; then
+source_checkout_reference=0
+while IFS= read -r generated_pubspec; do
+  if grep -F -q -- "$repo" "$generated_pubspec"; then
+    printf 'Generated source-checkout reference: %s\n' "$generated_pubspec" >&2
+    source_checkout_reference=1
+  fi
+done < <(find pubspec.yaml natively_sdk -type f -name pubspec.yaml -print 2>/dev/null)
+
+if [[ "$source_checkout_reference" -ne 0 ]]; then
   echo 'Generated dependencies reference the source checkout.' >&2
   exit 1
 fi

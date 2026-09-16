@@ -12,6 +12,23 @@ abstract final class PinnedBaseline {
   static const int currentSchemaVersion = 1;
 }
 
+/// Explicit behavioural oracle used only for Phase 8 Stack fixtures.
+abstract final class Phase8StackOracleBaseline {
+  /// Flutter version used to regenerate Phase 8 Stack fixtures.
+  static const String flutterVersion = '3.44.8';
+
+  /// Dart version bundled with the Stack oracle Flutter SDK.
+  static const String dartVersion = '3.12.2';
+
+  /// Exact Flutter framework revision used by the Stack oracle.
+  static const String frameworkRevision =
+      '058e0af2c2b57e369d905a03ac9748b0ebf543c6';
+
+  /// Exact Flutter engine revision used by the Stack oracle.
+  static const String engineRevision =
+      '0cd610717bde95fd88343c64f81c11ba4e5c0010';
+}
+
 /// Metadata identifying the compatibility oracle that generated the fixture.
 @immutable
 class OracleMetadata {
@@ -21,6 +38,9 @@ class OracleMetadata {
     required this.dartVersion,
     required this.fixtureSchemaVersion,
     required this.generationDate,
+    this.frameworkRevision,
+    this.engineRevision,
+    this.generator,
     this.notes,
   });
 
@@ -58,11 +78,29 @@ class OracleMetadata {
       throw const FormatException('Missing or invalid generation_date');
     }
 
+    final dynamic frameworkRevision = json['framework_revision'];
+    final dynamic engineRevision = json['engine_revision'];
+    final dynamic generator = json['generator'];
+    if (frameworkRevision != null &&
+        (frameworkRevision is! String || frameworkRevision.isEmpty)) {
+      throw const FormatException('Invalid framework_revision');
+    }
+    if (engineRevision != null &&
+        (engineRevision is! String || engineRevision.isEmpty)) {
+      throw const FormatException('Invalid engine_revision');
+    }
+    if (generator != null && (generator is! String || generator.isEmpty)) {
+      throw const FormatException('Invalid generator');
+    }
+
     return OracleMetadata(
       flutterVersion: flutter,
       dartVersion: dart,
       fixtureSchemaVersion: schemaVersion,
       generationDate: date,
+      frameworkRevision: frameworkRevision as String?,
+      engineRevision: engineRevision as String?,
+      generator: generator as String?,
       notes: json['notes'] as String?,
     );
   }
@@ -79,6 +117,15 @@ class OracleMetadata {
   /// ISO-8601 date when this fixture expectation was generated.
   final String generationDate;
 
+  /// Optional exact Flutter framework revision used by the oracle.
+  final String? frameworkRevision;
+
+  /// Optional exact Flutter engine revision used by the oracle.
+  final String? engineRevision;
+
+  /// Optional repository-relative generator identifier.
+  final String? generator;
+
   /// Optional context or notes about the environment.
   final String? notes;
 
@@ -88,6 +135,9 @@ class OracleMetadata {
     'dart_version': dartVersion,
     'fixture_schema_version': fixtureSchemaVersion,
     'generation_date': generationDate,
+    if (frameworkRevision != null) 'framework_revision': frameworkRevision,
+    if (engineRevision != null) 'engine_revision': engineRevision,
+    if (generator != null) 'generator': generator,
     if (notes != null) 'notes': notes,
   };
 
@@ -95,6 +145,13 @@ class OracleMetadata {
   bool get matchesPinnedBaseline =>
       flutterVersion == PinnedBaseline.flutterVersion &&
       dartVersion == PinnedBaseline.dartVersion;
+
+  /// Validates the exact Phase 8 Stack behavioural oracle profile.
+  bool get matchesPhase8StackOracleBaseline =>
+      flutterVersion == Phase8StackOracleBaseline.flutterVersion &&
+      dartVersion == Phase8StackOracleBaseline.dartVersion &&
+      frameworkRevision == Phase8StackOracleBaseline.frameworkRevision &&
+      engineRevision == Phase8StackOracleBaseline.engineRevision;
 }
 
 /// The observable result expected from evaluating a conformance fixture.
@@ -243,6 +300,21 @@ class ConformanceFixture {
 
   /// Observable result recorded from the oracle.
   final ObservableResult expectedResult;
+
+  /// Whether this fixture carries the expected oracle metadata for its category.
+  bool get matchesExpectedOracleBaseline => category == 'stack'
+      ? oracle.matchesPhase8StackOracleBaseline
+      : oracle.matchesPinnedBaseline;
+
+  /// Human-readable baseline used when reporting conformance failures.
+  String get expectedOracleBaselineDescription => category == 'stack'
+      ? 'Phase 8 Stack oracle: Flutter '
+            '${Phase8StackOracleBaseline.flutterVersion} / Dart '
+            '${Phase8StackOracleBaseline.dartVersion} '
+            '(framework ${Phase8StackOracleBaseline.frameworkRevision}, '
+            'engine ${Phase8StackOracleBaseline.engineRevision})'
+      : 'repository compatibility baseline: Flutter '
+            '${PinnedBaseline.flutterVersion} / Dart ${PinnedBaseline.dartVersion}';
 
   /// Serializes fixture to JSON.
   Map<String, dynamic> toJson() => <String, dynamic>{

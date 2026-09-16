@@ -67,18 +67,33 @@ Do not overwrite historical oracle results silently.
 
 ## Multiple baselines
 
-Natively may eventually support conformance profiles across multiple Flutter versions, but the default development baseline must remain singular and explicit.
+The default repository compatibility baseline remains singular and explicit: Flutter 3.47.2 / Dart 3.13.2. Historical and existing layout/Flex fixtures keep that provenance.
+
+Phase 8 Stack is an explicit, narrowly scoped exception. Its behavioural oracle profile is pinned independently to:
+
+```text
+Flutter:   3.44.8
+Dart:      3.12.2
+Framework: 058e0af2c2b57e369d905a03ac9748b0ebf543c6
+Engine:    0cd610717bde95fd88343c64f81c11ba4e5c0010
+```
+
+The Phase 8 Stack oracle intentionally uses Flutter 3.44.8 even though the repository-wide baseline is Flutter 3.47.2. This is acceptable for the currently supported Phase 8 surface because the relevant Flutter implementation was verified on 2026-09-16: `packages/flutter/lib/src/rendering/stack.dart` is byte-for-byte identical at the Flutter `3.44.8` and `3.47.2` tags, with both resolving to Git blob `4a50397da76a5b1a01ded80b249432f846e99220`. The executable `Positioned` definition is also unchanged between those releases, and the executable `Stack` widget definition is unchanged apart from documentation-only differences. No known behavioural divergence therefore exists between these two Flutter versions for the Stack/Positioned semantics covered by Phase 8.
+
+This equivalence is deliberately narrow. It must not be assumed for unrelated Flutter APIs or future Natively phases. If the supported Stack surface expands, or if a future Flutter baseline is adopted, the relevant upstream implementation must be compared again before reusing this oracle profile.
+
+This Stack profile does not change Natively's canonical development/CI SDK and must not be applied retroactively to non-Stack or historical fixtures. The conformance harness selects the required oracle profile by fixture category and validates the exact framework/engine revisions for Stack fixtures.
 
 ## Tooling and Local Provenance Note
 
-The oracle generator in `tool/flutter_flex_oracle/` verifies and records conformance against the pinned Flutter 3.47.2 / Dart 3.13.2 baseline. When local developer workstations have different Flutter versions (e.g., Flutter 3.44.8), the oracle generator will refuse to regenerate fixtures until pointed to an exact Flutter 3.47.2 SDK via `--flutter <path>`. This guarantees fixtures in `tool/conformance/fixtures/` cannot accidentally absorb unpinned local versions.
+`tool/flutter_flex_oracle/` continues to enforce the repository Flutter 3.47.2 / Dart 3.13.2 baseline. `tool/flutter_stack_oracle/` separately enforces the Phase 8 Stack profile above. Each generator must refuse an SDK that does not exactly match its own documented oracle profile.
 
 
 ## Compatibility claim
 
 Preferred wording:
 
-> Natively's supported Flutter-like layout APIs conform to the documented Natively fixture set generated against Flutter 3.47.2.
+> Natively's supported Flutter-like layout APIs conform to the documented Natively fixture set and each fixture category's explicitly pinned behavioural oracle profile.
 
 Avoid:
 

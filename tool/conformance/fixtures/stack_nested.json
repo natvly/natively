@@ -1,0 +1,90 @@
+{
+  "id": "stack_nested",
+  "category": "stack",
+  "description": "Nested Stack layout with positioned children in both outer and inner stacks.",
+  "oracle": {
+    "flutter_version": "3.44.8",
+    "dart_version": "3.12.2",
+    "framework_revision": "058e0af2c2b57e369d905a03ac9748b0ebf543c6",
+    "engine_revision": "0cd610717bde95fd88343c64f81c11ba4e5c0010",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-16T12:31:47.233260Z",
+    "generator": "tool/flutter_stack_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Stack",
+    "parameters": {
+      "alignment": "topLeft",
+      "fit": "loose",
+      "children": [
+        {
+          "type": "nested_stack",
+          "positioned": true,
+          "left": 20.0,
+          "top": 20.0,
+          "width": 200.0,
+          "height": 200.0,
+          "parameters": {
+            "alignment": "topLeft",
+            "fit": "loose",
+            "children": [
+              {
+                "type": "fixed",
+                "positioned": true,
+                "left": 10.0,
+                "top": 10.0,
+                "width": 50.0,
+                "height": 50.0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "incoming_constraints": {
+      "min_width": 300.0,
+      "max_width": 300.0,
+      "min_height": 300.0,
+      "max_height": 300.0
+    }
+  },
+  "expected_result": {
+    "width": 300.0,
+    "height": 300.0,
+    "incoming_constraints": {
+      "min_width": 300.0,
+      "max_width": 300.0,
+      "min_height": 300.0,
+      "max_height": 300.0
+    },
+    "children": [
+      {
+        "width": 200.0,
+        "height": 200.0,
+        "incoming_constraints": {
+          "min_width": 200.0,
+          "max_width": 200.0,
+          "min_height": 200.0,
+          "max_height": 200.0
+        },
+        "offset_x": 20.0,
+        "offset_y": 20.0,
+        "children": [
+          {
+            "width": 50.0,
+            "height": 50.0,
+            "incoming_constraints": {
+              "min_width": 50.0,
+              "max_width": 50.0,
+              "min_height": 50.0,
+              "max_height": 50.0
+            },
+            "offset_x": 10.0,
+            "offset_y": 10.0
+          }
+        ]
+      }
+    ],
+    "is_error": false
+  }
+}

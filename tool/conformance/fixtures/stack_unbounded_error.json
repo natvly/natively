@@ -1,0 +1,43 @@
+{
+  "id": "stack_unbounded_error",
+  "category": "stack",
+  "description": "Stack under unbounded constraints with only positioned children fails deterministically.",
+  "oracle": {
+    "flutter_version": "3.44.8",
+    "dart_version": "3.12.2",
+    "framework_revision": "058e0af2c2b57e369d905a03ac9748b0ebf543c6",
+    "engine_revision": "0cd610717bde95fd88343c64f81c11ba4e5c0010",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-16T12:31:47.233260Z",
+    "generator": "tool/flutter_stack_oracle/generate.py"
+  },
+  "input": {
+    "primitive": "Stack",
+    "parameters": {
+      "alignment": "topLeft",
+      "fit": "loose",
+      "children": [
+        {
+          "type": "fixed",
+          "positioned": true,
+          "left": 10.0,
+          "top": 10.0,
+          "width": 50.0,
+          "height": 50.0
+        }
+      ]
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": "infinity",
+      "min_height": 0.0,
+      "max_height": "infinity"
+    }
+  },
+  "expected_result": {
+    "is_error": true,
+    "error_type": "_AssertionError",
+    "oracle_error": "A Stack requires bounded constraints from its parent. This error commonly occurs when a Stack is placed inside a widget like Column, ListView, or other widgets that do not constrain their children. To fix this, wrap the Stack in a widget that provides finite height and width constraints, such as a SizedBox or ConstrainedBox. Use Expanded only if the parent is a Flex widget like Row or Column.\n'package:flutter/src/rendering/stack.dart':\nFailed assertion: line 666 pos 7: 'size.isFinite'",
+    "error_message_contains": "bounded constraints"
+  }
+}

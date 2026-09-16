@@ -1,0 +1,278 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+double number(Object? value, [double fallback = 0]) =>
+    value == 'infinity' ? double.infinity : (value as num?)?.toDouble() ?? fallback;
+
+Object finite(double value) => value.isInfinite ? 'infinity' : value;
+
+Map<String, Object> constraintsJson(BoxConstraints c) => {
+  'min_width': finite(c.minWidth),
+  'max_width': finite(c.maxWidth),
+  'min_height': finite(c.minHeight),
+  'max_height': finite(c.maxHeight),
+};
+
+RenderBox buildFixed(Map<String, dynamic> child, {required bool positioned}) {
+  final width = positioned
+      ? (child['child_width'] as num?)?.toDouble()
+      : (child['width'] as num?)?.toDouble();
+  final height = positioned
+      ? (child['child_height'] as num?)?.toDouble()
+      : (child['height'] as num?)?.toDouble();
+  return RenderConstrainedBox(
+    additionalConstraints: BoxConstraints.tightFor(
+      width: width,
+      height: height,
+    ),
+  );
+}
+
+RenderFlex buildFlex(String primitive, Map<String, dynamic> p) {
+  final node = RenderFlex(
+    direction: primitive == 'Column' || p['direction'] == 'vertical'
+        ? Axis.vertical
+        : Axis.horizontal,
+    mainAxisAlignment: MainAxisAlignment.values.byName(
+      p['main_axis_alignment'] as String? ?? 'start',
+    ),
+    mainAxisSize: MainAxisSize.values.byName(
+      p['main_axis_size'] as String? ?? 'max',
+    ),
+    crossAxisAlignment: CrossAxisAlignment.values.byName(
+      p['cross_axis_alignment'] as String? ?? 'center',
+    ),
+    textDirection: p['text_direction'] == null
+        ? null
+        : TextDirection.values.byName(p['text_direction'] as String),
+    verticalDirection: VerticalDirection.values.byName(
+      p['vertical_direction'] as String? ?? 'down',
+    ),
+    spacing: number(p['spacing']),
+  );
+
+  for (final raw in p['children'] as List<dynamic>? ?? []) {
+    final child = raw as Map<String, dynamic>;
+    final childType = child['type'] as String? ?? 'fixed';
+    final RenderBox box;
+    if (childType == 'nested_stack') {
+      box = buildStack(child['parameters'] as Map<String, dynamic>);
+    } else if (childType == 'nested_flex' ||
+        childType == 'nested_row' ||
+        childType == 'nested_column') {
+      final nestedPrimitive = childType == 'nested_row'
+          ? 'Row'
+          : childType == 'nested_column'
+              ? 'Column'
+              : child['primitive'] as String? ?? 'Flex';
+      box = buildFlex(
+        nestedPrimitive,
+        child['parameters'] as Map<String, dynamic>,
+      );
+    } else {
+      box = buildFixed(child, positioned: false);
+    }
+
+    node.add(box);
+    final data = box.parentData! as FlexParentData;
+    data.flex = (child['flex'] as num?)?.toInt() ??
+        (childType == 'expanded' ? 1 : 0);
+    data.fit = FlexFit.values.byName(
+      child['fit'] as String? ??
+          (childType == 'expanded' ? 'tight' : 'loose'),
+    );
+  }
+  return node;
+}
+
+RenderStack buildStack(Map<String, dynamic> p) {
+  final alignmentStr = p['alignment'] as String? ?? 'topLeft';
+  final Alignment alignment = switch (alignmentStr) {
+    'topLeft' => Alignment.topLeft,
+    'topCenter' => Alignment.topCenter,
+    'topRight' => Alignment.topRight,
+    'centerLeft' => Alignment.centerLeft,
+    'center' => Alignment.center,
+    'centerRight' => Alignment.centerRight,
+    'bottomLeft' => Alignment.bottomLeft,
+    'bottomCenter' => Alignment.bottomCenter,
+    'bottomRight' => Alignment.bottomRight,
+    _ => Alignment.topLeft,
+  };
+
+  final fitStr = p['fit'] as String? ?? 'loose';
+  final StackFit fit = switch (fitStr) {
+    'loose' => StackFit.loose,
+    'expand' => StackFit.expand,
+    'passthrough' => StackFit.passthrough,
+    _ => StackFit.loose,
+  };
+
+  final node = RenderStack(alignment: alignment, fit: fit);
+
+  for (final raw in p['children'] as List<dynamic>? ?? []) {
+    final child = raw as Map<String, dynamic>;
+    final childType = child['type'] as String? ?? 'fixed';
+    final positioned = child['positioned'] == true;
+    final RenderBox box;
+
+    if (childType == 'nested_stack') {
+      box = buildStack(child['parameters'] as Map<String, dynamic>);
+    } else if (childType == 'nested_flex' ||
+        childType == 'nested_row' ||
+        childType == 'nested_column') {
+      final nestedPrimitive = childType == 'nested_row'
+          ? 'Row'
+          : childType == 'nested_column'
+              ? 'Column'
+              : child['primitive'] as String? ?? 'Flex';
+      box = buildFlex(
+        nestedPrimitive,
+        child['parameters'] as Map<String, dynamic>,
+      );
+    } else {
+      box = buildFixed(child, positioned: positioned);
+    }
+
+    node.add(box);
+    final data = box.parentData! as StackParentData;
+    if (positioned) {
+      data.top = (child['top'] as num?)?.toDouble();
+      data.right = (child['right'] as num?)?.toDouble();
+      data.bottom = (child['bottom'] as num?)?.toDouble();
+      data.left = (child['left'] as num?)?.toDouble();
+      data.width = (child['width'] as num?)?.toDouble();
+      data.height = (child['height'] as num?)?.toDouble();
+    }
+  }
+  return node;
+}
+
+RenderBox buildRoot(Map<String, dynamic> input) {
+  final primitive = input['primitive'] as String;
+  final parameters = input['parameters'] as Map<String, dynamic>;
+  return switch (primitive) {
+    'Stack' => buildStack(parameters),
+    'Row' || 'Column' || 'Flex' => buildFlex(primitive, parameters),
+    _ => throw UnsupportedError('Unsupported Stack oracle primitive: $primitive'),
+  };
+}
+
+Map<String, dynamic> capture(RenderBox node, {bool root = false}) {
+  final result = <String, dynamic>{
+    'width': node.size.width,
+    'height': node.size.height,
+    'incoming_constraints': constraintsJson(node.constraints),
+  };
+  if (!root) {
+    final offset = (node.parentData! as BoxParentData).offset;
+    result.addAll({'offset_x': offset.dx, 'offset_y': offset.dy});
+  }
+
+  final children = <Map<String, dynamic>>[];
+  if (node is RenderStack) {
+    for (var child = node.firstChild;
+        child != null;
+        child = node.childAfter(child)) {
+      children.add(capture(child));
+    }
+  } else if (node is RenderFlex) {
+    for (var child = node.firstChild;
+        child != null;
+        child = node.childAfter(child)) {
+      children.add(capture(child));
+    }
+  }
+  if (children.isNotEmpty) {
+    result['children'] = children;
+  }
+  return result;
+}
+
+Map<String, dynamic> errorResult(Object error) {
+  final message = error.toString();
+  final result = <String, dynamic>{
+    'is_error': true,
+    'error_type': error.runtimeType.toString(),
+    'oracle_error': message,
+  };
+  if (message.contains('bounded constraints')) {
+    result['error_message_contains'] = 'bounded constraints';
+  } else if (message.contains('textDirection')) {
+    result['error_message_contains'] = 'textDirection';
+  }
+  return result;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('record pinned Flutter Stack geometry and errors', () {
+    final sdk =
+        jsonDecode(File('sdk.json').readAsStringSync()) as Map<String, dynamic>;
+    final directory = Directory(Platform.environment['STACK_FIXTURES_DIR']!);
+    final files = directory
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.json'))
+        .where((file) {
+          final fixture =
+              jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+          return fixture['category'] == 'stack';
+        })
+        .toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+
+    final generatedAt = DateTime.now().toUtc().toIso8601String();
+    for (final file in files) {
+      final fixture =
+          jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final input = fixture['input'] as Map<String, dynamic>;
+      final c = input['incoming_constraints'] as Map<String, dynamic>;
+      final constraints = BoxConstraints(
+        minWidth: number(c['min_width']),
+        maxWidth: number(c['max_width'], double.infinity),
+        minHeight: number(c['min_height']),
+        maxHeight: number(c['max_height'], double.infinity),
+      );
+
+      final errors = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      RenderBox? node;
+      Map<String, dynamic> result;
+      try {
+        FlutterError.onError = errors.add;
+        node = buildRoot(input);
+        node.layout(constraints);
+        if (errors.isEmpty) {
+          result = capture(node, root: true)..['is_error'] = false;
+        } else {
+          result = errorResult(errors.first.exception);
+          result['oracle_error'] = errors.first.exceptionAsString();
+        }
+      } catch (error) {
+        result = errorResult(error);
+      } finally {
+        FlutterError.onError = previous;
+        node?.dispose();
+      }
+
+      fixture['oracle'] = {
+        'flutter_version': sdk['frameworkVersion'],
+        'dart_version': sdk['dartSdkVersion'].toString().split(' ').first,
+        'framework_revision': sdk['frameworkRevision'],
+        'engine_revision': sdk['engineRevision'],
+        'fixture_schema_version': 1,
+        'generation_date': generatedAt,
+        'generator': 'tool/flutter_stack_oracle/generate.py',
+      };
+      fixture['expected_result'] = result;
+      file.writeAsStringSync(
+        '${const JsonEncoder.withIndent('  ').convert(fixture)}\n',
+      );
+    }
+  });
+}

@@ -1,6 +1,8 @@
 // Layout conformance runner for Natively Phase 2.
 //
-// Evaluates externally recorded Flutter 3.47.2 / Dart 3.13.2 fixtures against Natively layout.
+// Evaluates pinned Flutter oracle fixtures against Natively layout.
+// Most fixtures use the repository 3.47.2 / 3.13.2 baseline; Phase 8 Stack
+// fixtures use their separately pinned 3.44.8 / 3.12.2 oracle profile.
 
 import 'dart:convert';
 import 'dart:io';
@@ -30,12 +32,12 @@ void main() {
       final fixture = ConformanceFixture.fromJson(jsonMap);
 
       test('Fixture ${fixture.id}: ${fixture.description}', () {
-        // Assert oracle baseline compliance
+        // Assert the explicit oracle profile for this fixture category.
         expect(
-          fixture.oracle.matchesPinnedBaseline,
+          fixture.matchesExpectedOracleBaseline,
           isTrue,
           reason:
-              'Oracle must match pinned Flutter 3.47.2 / Dart 3.13.2 baseline',
+              'Oracle must match ${fixture.expectedOracleBaselineDescription}',
         );
 
         final incomingConstraintsJson =
@@ -156,6 +158,14 @@ void main() {
               jsonMap['expected_result'] as Map<String, dynamic>,
             );
 
+          case 'Stack':
+            _runAndVerifyStack(
+              params,
+              constraints,
+              fixture,
+              jsonMap['expected_result'] as Map<String, dynamic>,
+            );
+
           default:
             throw UnsupportedError(
               'Unsupported conformance primitive: $primitive',
@@ -243,6 +253,10 @@ FlexLayoutNode _buildFlexNode(String primitive, Map<String, dynamic> params) {
     if (childType == 'nested_flex') {
       childNode = _buildFlexNode(
         rawChild['primitive'] as String? ?? 'Flex',
+        rawChild['parameters'] as Map<String, dynamic>? ?? {},
+      );
+    } else if (childType == 'nested_stack') {
+      childNode = _buildStackNode(
         rawChild['parameters'] as Map<String, dynamic>? ?? {},
       );
     } else {
@@ -341,10 +355,206 @@ void _verifyFlexGeometry(
     final children = expected['children'] as List<dynamic>;
     expect(node.childCount, children.length);
     for (var i = 0; i < children.length; i++) {
-      _verifyFlexGeometry(
+      _verifyNodeGeometry(
         node.children[i],
         children[i] as Map<String, dynamic>,
       );
     }
+  }
+}
+
+void _verifyNodeGeometry(
+  LayoutNode node,
+  Map<String, dynamic> expected, {
+  bool root = false,
+}) {
+  if (node is FlexLayoutNode) {
+    _verifyFlexGeometry(node, expected, root: root);
+  } else if (node is StackLayoutNode) {
+    _verifyStackGeometry(node, expected, root: root);
+  } else {
+    expect(
+      node.size.width,
+      closeTo((expected['width'] as num).toDouble(), 0.001),
+    );
+    expect(
+      node.size.height,
+      closeTo((expected['height'] as num).toDouble(), 0.001),
+    );
+    final input = expected['incoming_constraints'] as Map<String, dynamic>?;
+    if (input != null) {
+      final c = node.constraints!;
+      Object number(double value) => value.isInfinite ? 'infinity' : value;
+      expect({
+        'min_width': number(c.minWidth),
+        'max_width': number(c.maxWidth),
+        'min_height': number(c.minHeight),
+        'max_height': number(c.maxHeight),
+      }, input);
+    }
+    if (!root) {
+      final offset = (node.parentData! as BoxParentData).offset;
+      expect(
+        offset.dx,
+        closeTo((expected['offset_x'] as num).toDouble(), 0.001),
+      );
+      expect(
+        offset.dy,
+        closeTo((expected['offset_y'] as num).toDouble(), 0.001),
+      );
+    }
+  }
+}
+
+StackLayoutNode _buildStackNode(Map<String, dynamic> params) {
+  final alignmentStr = params['alignment'] as String? ?? 'topLeft';
+  final alignment = switch (alignmentStr) {
+    'topLeft' => Alignment.topLeft,
+    'topCenter' => Alignment.topCenter,
+    'topRight' => Alignment.topRight,
+    'centerLeft' => Alignment.centerLeft,
+    'center' => Alignment.center,
+    'centerRight' => Alignment.centerRight,
+    'bottomLeft' => Alignment.bottomLeft,
+    'bottomCenter' => Alignment.bottomCenter,
+    'bottomRight' => Alignment.bottomRight,
+    _ => Alignment.topLeft,
+  };
+
+  final fitStr = params['fit'] as String? ?? 'loose';
+  final fit = switch (fitStr) {
+    'loose' => StackFit.loose,
+    'expand' => StackFit.expand,
+    'passthrough' => StackFit.passthrough,
+    _ => StackFit.loose,
+  };
+
+  final node = StackLayoutNode(alignment: alignment, fit: fit);
+
+  final rawChildren = params['children'] as List<dynamic>? ?? [];
+  for (final rawChild in rawChildren) {
+    if (rawChild is! Map<String, dynamic>) continue;
+    final childType = rawChild['type'] as String? ?? 'fixed';
+    final LayoutNode childNode;
+    if (childType == 'nested_stack') {
+      childNode = _buildStackNode(
+        rawChild['parameters'] as Map<String, dynamic>? ?? {},
+      );
+    } else if (childType == 'nested_row' ||
+        childType == 'nested_column' ||
+        childType == 'nested_flex') {
+      final prim = childType == 'nested_row'
+          ? 'Row'
+          : (childType == 'nested_column'
+                ? 'Column'
+                : (rawChild['primitive'] as String? ?? 'Flex'));
+      childNode = _buildFlexNode(
+        prim,
+        rawChild['parameters'] as Map<String, dynamic>? ?? {},
+      );
+    } else {
+      final childW =
+          (rawChild['child_width'] as num?)?.toDouble() ??
+          (rawChild['positioned'] != true
+              ? (rawChild['width'] as num?)?.toDouble()
+              : null);
+      final childH =
+          (rawChild['child_height'] as num?)?.toDouble() ??
+          (rawChild['positioned'] != true
+              ? (rawChild['height'] as num?)?.toDouble()
+              : null);
+      childNode = SizedBoxLayoutNode(width: childW, height: childH);
+    }
+
+    final isPositioned = rawChild['positioned'] as bool? ?? false;
+    final parentData = StackParentData();
+    if (isPositioned) {
+      parentData.left = (rawChild['left'] as num?)?.toDouble();
+      parentData.top = (rawChild['top'] as num?)?.toDouble();
+      parentData.right = (rawChild['right'] as num?)?.toDouble();
+      parentData.bottom = (rawChild['bottom'] as num?)?.toDouble();
+      if (rawChild.containsKey('width')) {
+        parentData.width = (rawChild['width'] as num?)?.toDouble();
+      }
+      if (rawChild.containsKey('height')) {
+        parentData.height = (rawChild['height'] as num?)?.toDouble();
+      }
+    }
+    childNode.parentData = parentData;
+    node.add(childNode);
+  }
+
+  return node;
+}
+
+void _runAndVerifyStack(
+  Map<String, dynamic> params,
+  BoxConstraints constraints,
+  ConformanceFixture fixture,
+  Map<String, dynamic> expected,
+) {
+  if (fixture.expectedResult.isError) {
+    expect(
+      () {
+        final node = _buildStackNode(params);
+        final owner = LayoutOwner();
+        node.attach(owner);
+        node.layout(constraints);
+      },
+      throwsA(
+        predicate((e) {
+          if (fixture.expectedResult.errorMessageContains != null) {
+            return e.toString().contains(
+              fixture.expectedResult.errorMessageContains!,
+            );
+          }
+          return true;
+        }),
+      ),
+    );
+    return;
+  }
+
+  final node = _buildStackNode(params);
+  final owner = LayoutOwner();
+  node.attach(owner);
+  node.layout(constraints);
+
+  _verifyStackGeometry(node, expected, root: true);
+}
+
+void _verifyStackGeometry(
+  StackLayoutNode node,
+  Map<String, dynamic> expected, {
+  bool root = false,
+}) {
+  expect(
+    node.size.width,
+    closeTo((expected['width'] as num).toDouble(), 0.001),
+  );
+  expect(
+    node.size.height,
+    closeTo((expected['height'] as num).toDouble(), 0.001),
+  );
+  final input = expected['incoming_constraints'] as Map<String, dynamic>?;
+  if (input != null) {
+    final c = node.constraints!;
+    Object number(double value) => value.isInfinite ? 'infinity' : value;
+    expect({
+      'min_width': number(c.minWidth),
+      'max_width': number(c.maxWidth),
+      'min_height': number(c.minHeight),
+      'max_height': number(c.maxHeight),
+    }, input);
+  }
+  if (!root) {
+    final offset = (node.parentData! as BoxParentData).offset;
+    expect(offset.dx, closeTo((expected['offset_x'] as num).toDouble(), 0.001));
+    expect(offset.dy, closeTo((expected['offset_y'] as num).toDouble(), 0.001));
+  }
+  final children = expected['children'] as List<dynamic>? ?? const <dynamic>[];
+  expect(node.childCount, children.length);
+  for (var i = 0; i < children.length; i++) {
+    _verifyNodeGeometry(node.children[i], children[i] as Map<String, dynamic>);
   }
 }

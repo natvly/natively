@@ -524,7 +524,7 @@ Dart-only third-party packages should ultimately depend on the public
 or Flutter Zero implementation packages.
 
 The final package and native-plugin model is defined by the architectural
-direction in `docs/PACKAGE_ECOSYSTEM.md` and is admitted in Phase 13.
+direction in `docs/PACKAGE_ECOSYSTEM.md` and is admitted in Phase 16.
 
 ### Acceptance criteria
 
@@ -592,14 +592,14 @@ Exit criteria:
 Known deferral:
 
 - full device viewport propagation, edge-to-edge window ownership, system-bar/cutout
-  insets, safe-area semantics, and keyboard/IME insets are Phase 9 responsibilities
+  insets, safe-area semantics, keyboard/IME insets, and device-orientation propagation are Phase 10 responsibilities
 - Phase 6 physical-device validation may use the admitted fixed bootstrap viewport;
   clipping/placement caused by missing environment insets is not text-measurement
   correctness evidence
 
 ## Phase 7: Flex
 
-**Status: IN REVIEW — final cleanup patch requires canonical verification**
+**Status: COMPLETE**
 
 Compatibility note: Phase completion records the architectural and multi-child layout milestone.
 The public Phase 7 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`
@@ -630,12 +630,18 @@ Exit criteria:
 - complete layout virtualization (0 NativeNodes for Flex, Row, Column, Flexible, Expanded)
 - native control identity preserved across state updates and layout changes
 - layout-only geometry changes use precise affected-frame materialization; structural native membership/order changes retain the full fallback
-- generated iOS and Android applications pass native acceptance and explicit launch smoke tests
+- generated iOS applications pass cold managed-runtime build acceptance and real Runner XCTest on a booted simulator; generated Android applications additionally pass connected acceptance and explicit launch smoke tests
 - Phase 7 benchmark source, methodology, and recorded evidence agree after the final cleanup run
 - finite main-axis Flex overflow is detected and printed to the debug console with a `[Natively.Layout]` prefix without changing Flutter-compatible layout semantics; visual overflow decoration is deferred
 - failed rebuild/layout work remains retryable after exceptions; unresolved geometry cannot reach native materialisation
 
 ## Phase 8: Stack
+
+**Status: IN PROGRESS — conformance repair and final native verification pending**
+
+Compatibility note: Phase completion records the architectural and multi-child layout milestone.
+The public Phase 8 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`
+per Natively policy until prolonged real-world usage and full baseline conformance prove stability.
 
 Implement:
 
@@ -644,17 +650,96 @@ Implement:
 - Stack parent data
 - alignment
 - positioned/non-positioned child interaction
-- overflow behaviour for supported surface
+- partially positioned children
+- child paint/native order semantics for overlapping children
+- overflow behaviour for the supported surface
+- clipping surface classification without giving native hosts structural layout authority
+
+Architectural requirements:
+
+- `Stack` remains a Dart-owned structural layout primitive
+- `Positioned` is a virtual ParentData widget and must not create a native wrapper view
+- Phase 7 multi-child lifecycle, ParentData, incremental frame invalidation, and
+  native identity machinery must be reused rather than duplicated
+- native UIKit/Android layout systems must not calculate Stack geometry
 
 Exit criteria:
 
-- Stack geometry matches supported Flutter fixtures
-- parent data updates are tested
-- positioned child movement does not unnecessarily recreate native controls
+- [ ] Stack geometry matches regenerated Phase 8 Stack oracle fixtures pinned to Flutter 3.44.8 / Dart 3.12.2 after the positioned-constraint/oracle repair
+- [x] positioned, partially positioned, and non-positioned child interactions are tested
+- [x] parent data updates are tested (`stack_lifecycle_test.dart`)
+- [x] overlapping child order is deterministic and covered by native host tests
+- [x] positioned child movement emits only the necessary native frame mutation and does not recreate native controls (`stack_mutation_minimality_test.dart`)
+- [x] layout-only Stack/Positioned objects remain virtual with 0 NativeNodes and 0 native wrapper views
+- [x] unsupported clipping/overflow surface is classified explicitly (visual clipping deferred; `PositionedDirectional` deferred to Phase 10)
+- [ ] real native acceptance is rerun after the repair, including Android `connectedDebugAndroidTest`
+- [ ] warm/cold generated application acceptance is rerun with the source-checkout guard actually executing
+- [ ] Phase 8 benchmarks are rerun after the repair; reports must not claim per-child visit counts that are not instrumented
 
-## Phase 9: Environment and insets
+## Phase 9: Box decoration and Container composition
 
-Phase 9 establishes the canonical full-window environment model for Natively.
+Phase 9 adds the first general-purpose box-decoration surface. Decoration is
+rendering/native-state work, not a new structural layout authority.
+
+Implement:
+
+- `BoxDecoration`
+- `DecoratedBox`
+- `Container`
+- foundational border primitives required by the admitted `BoxDecoration` surface
+  (`BorderSide`, `Border`, `BorderRadius`/`Radius`, and `BoxShape` or equivalent)
+- background colour
+- border
+- border radius / shape
+- explicit classification of gradients, shadows, images, blend modes, and complex
+  clipping as supported or deferred
+- `Container` composition over existing layout primitives rather than a duplicate
+  layout algorithm
+
+`Container` should primarily compose existing semantics such as:
+
+```text
+margin
+  ↓
+constraints / width / height
+  ↓
+decoration
+  ↓
+padding
+  ↓
+alignment
+  ↓
+child
+```
+
+Exact composition order must be proven against the supported Flutter surface rather
+than inferred from this conceptual diagram.
+
+Architectural requirements:
+
+- simple decoration may map to native view/layer properties where semantics match
+- a decorative native wrapper is allowed when decoration must remain semantically
+  separate from the child's own native control
+- decoration must not be implemented by mutating an unrelated child control in ways
+  that change that control's semantics
+- native hosts apply Dart-authored decoration state; they do not become layout
+  authorities
+- `Container` must not introduce an independent layout engine
+
+Exit criteria:
+
+- supported `BoxDecoration` properties have deterministic iOS and Android rendering
+  tests
+- `DecoratedBox` preserves child layout semantics and native identity
+- `Container` composition matches the admitted Flutter fixtures
+- render-only decoration changes avoid unnecessary structural relayout
+- geometry-affecting `Container` updates invalidate only the necessary layout scope
+- unsupported decoration properties fail or remain unavailable explicitly rather
+  than silently approximating semantics
+
+## Phase 10: Environment, viewport, insets and device orientation
+
+Phase 10 establishes the canonical full-window environment model for Natively.
 
 The native root viewport must represent the full drawable application window. System
 safe areas and obscured regions are environment data; they must not globally shrink
@@ -668,12 +753,14 @@ native application window
 full Natively root viewport
         +
 environment metrics
+  ├── viewport/display metrics
   ├── safe-area/system-bar insets
   ├── display cutout/notch insets
   ├── navigation/gesture insets
   ├── keyboard/IME insets
   ├── text scale
-  └── directionality
+  ├── directionality
+  └── device/viewport orientation
         ↓
 widgets consume only the environment values they depend on
 ```
@@ -682,18 +769,25 @@ widgets consume only the environment values they depend on
 Content that does not opt into safe-area avoidance must remain capable of drawing
 behind system UI.
 
+Device orientation is environment/lifecycle data, not structural layout authority.
+Rotation must update viewport metrics, insets, and orientation coherently before
+dependent Dart layout consumes the new environment.
+
 Platform responsibilities:
 
-- iOS host supplies the full root-view size and current `safeAreaInsets`
-- Android host uses an edge-to-edge root window and supplies `WindowInsets`
-  information for status bars, navigation/gesture areas, display cutouts and IME
-- Dart owns the structural response to those metrics, including `SafeArea`
+- iOS host supplies the full root-view size, current `safeAreaInsets`, display
+  metrics, and orientation/rotation lifecycle changes
+- Android host uses an edge-to-edge root window and supplies `WindowInsets`,
+  display metrics, and orientation/configuration changes
+- Dart owns the structural response to those metrics, including `SafeArea` and any
+  orientation-dependent widget behaviour
 - native hosts must not make UIKit safe-area layout guides, Android layout managers,
   Compose, or any other native layout system authoritative for Natively geometry
 
 Implement:
 
 - full native viewport/display-size propagation
+- replacement of bootstrap fixed root dimensions with live logical viewport metrics
 - edge-to-edge root-window support
 - safe area
 - status-bar/system-bar insets
@@ -701,11 +795,15 @@ Implement:
 - display cutout/notch insets
 - keyboard/IME insets
 - text scale
-- directionality
+- inherited directionality/environment dependency propagation
+- current portrait/landscape viewport orientation
+- device rotation/orientation change propagation
 - environment dependency tracking and invalidation
 - display metrics propagation
-- lifecycle propagation for viewport/inset changes such as rotation, resize and
-  system UI changes
+- lifecycle propagation for viewport/inset changes such as rotation, resize,
+  multi-window changes, and system UI changes
+- specification of supported/preferred orientation policy before exposing any
+  public orientation-lock API
 
 Exit criteria:
 
@@ -725,10 +823,14 @@ Exit criteria:
 - viewport/inset changes invalidate only environment-dependent layout/render state
 - text scale participates in text-measurement cache identity/invalidation
 - directionality-dependent layout is tested
-- rotation/resizing and other display-metric changes update the environment without
-  recreating compatible native controls unnecessarily
+- portrait ↔ landscape rotation updates viewport size, insets, and orientation
+  coherently before dependent layout is committed
+- orientation/resize changes preserve compatible Element, LayoutNode, NativeNode,
+  and native platform-view identity where semantics permit
+- any supported/preferred orientation policy is tested independently from merely
+  observing the current orientation
 
-## Phase 10: Scrolling
+## Phase 11: Scrolling
 
 Start with a simple native scroll container.
 
@@ -751,16 +853,61 @@ Exit criteria:
 - scroll offset/events are observable from Dart
 - no lazy-list API is frozen prematurely
 
-## Phase 11: Native text input
+## Phase 12: Read-only text selection and clipboard
 
-Text input requires its own lifecycle/focus/selection specification.
+Plain `Text` is intentionally non-selectable at the current surface. Phase 12 adds
+a dedicated read-only selection capability rather than silently changing the
+semantics of every `Text` widget.
+
+Create an ADR/spec before freezing whether the public surface is `SelectableText`,
+`SelectionArea`, both, or another Natively-specific composition.
+
+Define and implement:
+
+- read-only text selection model
+- selection range representation
+- selection gestures
+- selection handles / platform affordances
+- copy and select-all actions
+- clipboard integration
+- context-menu/action lifecycle
+- native-to-Dart selection event ordering
+- hot-reload/hot-restart selection lifecycle
+- accessibility semantics for selected text
+- explicit boundary between single-control native selection and any future
+  cross-widget selection region
+
+Architectural requirements:
+
+- iOS and Android may use native selection capabilities where they preserve the
+  admitted Natively semantics
+- platform controls may own platform-native gesture/handle mechanics, but selection
+  state and framework lifecycle contracts must remain explicit
+- plain `Text` remains non-selectable unless the public selection surface opts it in
+- the design must be reusable by Phase 13 text input rather than creating two
+  incompatible selection models
+
+Exit criteria:
+
+- users can select and copy read-only text on iOS and Android through the admitted
+  public selection surface
+- selection ranges round-trip deterministically where Dart observes them
+- native selection UI does not recreate compatible text controls unnecessarily
+- copy/select-all and clipboard behaviour are independently tested
+- hot reload/restart does not leave stale selection state or native callbacks
+- Phase 13 can reuse the same foundational selection model
+
+## Phase 13: Native text input
+
+Text input requires its own lifecycle/focus/editing specification and must build on
+the selection foundations established in Phase 12.
 
 Do not treat it as merely Text plus an event callback.
 
 Implement only after defining:
 
 - focus ownership
-- selection model
+- editable selection model
 - editing state
 - IME interaction
 - composing ranges
@@ -774,25 +921,195 @@ Exit criteria:
 - selection and composing state round-trip correctly
 - native controls remain the actual platform text-input controls
 - reentrancy and update ordering are tested
+- text input reuses the shared selection/clipboard foundations rather than defining
+  incompatible semantics
 
-## Phase 12: Navigation
+## Phase 14: Navigation
 
-Create a dedicated ADR/spec before implementation.
+**Status: PLANNED; public APIs below are illustrative proposals.**
 
-The specification must decide:
+Create and accept a dedicated navigation ADR/spec before implementation. Navigation
+precedes Phase 15 visual design and must work without a Scaffold, app bar or tab bar.
 
-- navigation state ownership
-- route identity
-- native navigation-controller interaction
-- lifecycle semantics
-- back behaviour
-- restoration expectations
-- transition ownership
-- deep-link integration boundaries
+### Ownership and extension contract
 
-Do not implement navigation before the ADR is accepted.
+- `Navigator` owns the authoritative Dart page stack, page identity, lifecycle,
+  reconciliation and disposal. Support imperative operations and declarative pages
+  through one consistent state model.
+- A public router abstraction connects location changes, deep links and back events
+  to navigation state. `NativelyApp.router` accepts that abstraction, not only the
+  built-in concrete implementation.
+- The built-in path router is named `Router`, not `AppRouter`. It supplies nested
+  path matching, parameters, redirects and location-to-page-stack construction.
+- Third-party package developers can implement alternative routers using the same
+  public hooks as the built-in router, without importing engine/runtime internals
+  or reimplementing native navigation. Prove this contract in Phase 14; broader
+  package distribution and compatibility acceptance belongs to Phase 16.
+- Native hosts perform agreed presentation transitions and platform back gestures.
+  They must not maintain a competing authoritative route stack.
+- Dart retains structural layout ownership. Specify the boundary between native
+  controller presentation, page-root viewport metrics and Dart child geometry.
 
-## Phase 13: Package & Plugin Ecosystem
+### Routing surface and nested routes
+
+The ADR must specify push, pop, replace, removal, typed route results, unknown
+locations, parameter decoding/validation, redirects, asynchronous navigation races,
+route identity and restoration expectations before freezing the API.
+
+Illustrative syntax, not implemented or guaranteed to compile:
+
+```dart
+final router = Router(
+  routes: [
+    Route(
+      path: '/store/:storeId',
+      builder: (state) => StorePage(
+        storeId: state.pathParameter('storeId'),
+      ),
+      routes: [
+        Route(
+          path: 'product/:productId',
+          builder: (state) => ProductPage(
+            storeId: state.pathParameter('storeId'),
+            productId: state.pathParameter('productId'),
+          ),
+        ),
+      ],
+    ),
+  ],
+);
+
+NativelyApp.router(router: router);
+```
+
+Required proposed semantics:
+
+- Child paths are relative and inherit ancestor path parameters. Specify collision
+  rules for repeated parameter names.
+- `go('/store/42/product/100')` constructs the matched hierarchy: StorePage(42)
+  below ProductPage(42, 100). A cold-start deep link constructs that same stack.
+- Popping the product returns to `/store/42` and updates the router location.
+- Compatible navigation within store 42 preserves its existing page state.
+  Changing `storeId` follows the explicitly specified route identity policy.
+- A separately declared `/` route is not automatically placed below every route.
+- Specify how `push` differs from hierarchy-replacing `go`, including duplicate
+  destinations and imperative/declarative reconciliation.
+- Nested paths do not inherently require nested navigators or visually nested
+  widgets. Specify shell layouts and independent tab stacks separately; explicitly
+  admit or defer their public APIs before closing the phase.
+
+### Native navigation and acceptance
+
+Specify native controller integration, page visibility, focus/keyboard hand-off,
+selection cleanup, event ordering and hot restart. Native transitions and their
+interactive correctness belong here, even though their visual styling evolves in
+Phase 15.
+
+The back protocol must cover iOS interactive swipe completion/cancellation and
+Android system/predictive-back integration on supported platform versions. A
+cancelled gesture retains the route; a completed transition commits exactly once.
+Define back eligibility before an interactive gesture begins and test races with
+programmatic navigation.
+
+Exit criteria:
+
+- accepted ADR documents ownership, router contract, identity and supported scope
+- push/pop/replace, results and declarative reconciliation are deterministic
+- nested parameters and cold/warm deep links have page-stack acceptance tests
+- redirects preserve intended destinations through authentication where supported
+- cancelled/completed native back transitions keep Dart and native state coherent
+- compatible pages preserve state and native identity; removed pages dispose once
+- focus, keyboard, selection and callbacks follow route lifecycle correctly
+- a minimal alternative router works entirely through public extension points
+- pages navigate on both native hosts without Scaffold or navigation chrome
+- restoration, shell routes and other deferred capabilities are explicitly listed
+
+## Phase 15: Theme and Adaptive Design Systems
+
+**Status: PLANNED; component names and signatures remain proposals.**
+
+One phase owns the theme foundation, optional Scaffold, Material 3 Expressive on
+Android and iOS Liquid Glass. Implement in internal stages so the common contracts
+are proven before platform-specific styling is frozen.
+
+Dependencies: layout primitives, Phase 9 decoration/composition, Phase 10 viewport
+and environment, Phase 11 scrolling, Phase 13 input and Phase 14 navigation.
+
+### Stage 1: Theme foundation
+
+- inherited theme propagation with precise dependency tracking/invalidation
+- colour, typography, shape, spacing and component tokens
+- light/dark mode, system appearance changes and explicit application overrides
+- platform-adaptive defaults and component-level overrides
+- accessibility preferences, text scaling, contrast and reduced-motion policies
+- explicit platform/version capability and fallback policy
+
+Theme changes must invalidate measurement when typography or other metrics change,
+while render-only changes avoid unnecessary layout and native recreation.
+
+### Stage 2: Optional Scaffold and screen composition
+
+`Scaffold` is an optional screen-composition widget. Routes can present any widget
+without requiring Scaffold. Scaffold does not own routing or a second page stack.
+
+Define:
+
+- body, top-bar and bottom-bar slots
+- floating-action placement and page-level overlay coordination
+- safe-area consumption and keyboard-avoidance policies
+- body extension behind translucent bars and explicit content insets
+- interaction with scrolling, text scale, rotation and viewport changes
+- page lifecycle integration without coupling navigation to visual components
+
+Reuse existing Dart layout/composition primitives. Do not introduce an independent
+layout engine. Add native wrappers only where their semantic purpose is documented.
+Native chrome must report occupied/obscured regions through an explicit contract;
+test that Scaffold, bars and SafeArea do not apply the same inset twice.
+
+### Stage 3: Adaptive controls and platform design systems
+
+Revisit the foundational text-only Button explicitly. It is not the final content
+or styling contract.
+
+Define and implement the admitted surface for:
+
+- text, icon, icon-with-label, loading indicator and arbitrary button child content
+- convenient text-only construction alongside richer content, with clear exclusivity
+  rules and compatibility/migration policy
+- button variants, sizes, shapes and pressed/focused/disabled/selected/loading states
+- app/top bars, tab/bottom bars and other admitted adaptive controls
+- Material 3 Expressive appearance and interaction on Android
+- Liquid Glass appearance and interaction on supported iOS versions
+- native feedback, component animations, accessibility and semantic actions
+
+Specify how custom button content integrates with native control measurement,
+hit-testing, focus, state feedback and accessibility before freezing its API.
+Do not assume any arbitrary subtree can be inserted into a native control unchanged.
+
+Verify current native APIs and dependencies during implementation. Record supported
+OS/SDK versions and explicit fallbacks. Preserve genuine native material/control
+behaviour where supported rather than substituting a generic blur or rounded box.
+Dart continues to own structural layout; platform-owned control internals and
+presentation effects require explicit boundaries.
+
+Navigation transitions and back correctness remain Phase 14 responsibilities.
+This phase styles navigation chrome and integrates it with Scaffold without
+changing the routing contract. Classify additional controls and advanced effects
+as supported or deferred instead of implicitly promising an entire component set.
+
+Exit criteria:
+
+- theme changes propagate precisely, including metric-changing typography updates
+- optional Scaffold works with and without bars, with correct inset consumption
+- full-screen routes work without Scaffold
+- keyboard, rotation, scrolling and translucent-bar composition are tested
+- richer Button content and state changes preserve compatible native identity
+- admitted controls have real iOS and Android visual/interaction acceptance
+- platform capabilities, fallbacks and accessibility behaviour are documented/tested
+- built-in and third-party routers remain independent of visual design components
+- supported surface documentation distinguishes implemented APIs from proposals
+
+## Phase 16: Package & Plugin Ecosystem
 
 Freeze native plugin APIs only after core framework, runtime, host, and ABI
 patterns are proven.
@@ -838,205 +1155,25 @@ Prove that an external Dart-only package can:
 - resolve and build outside the Natively repository
 - work on iOS and Android without native package integration
 
-### Native plugin manifest and discovery
+### Native package/plugin support
 
-Define:
+Before admitting native plugins, create a dedicated ADR that defines:
 
-- plugin manifest/schema
-- supported platform declarations
-- plugin discovery after package resolution
-- validation of plugin metadata
-- deterministic generated registration
-- unsupported-platform behaviour
-- duplicate registration/type errors
-
-Flutter Zero must remain an internal implementation detail rather than the
-public plugin API.
-
-### Plugin registration contract
-
-Define a Natively-owned plugin registration API for capabilities such as:
-
-- native-view type registration
-- native method registration
-- native event registration
-- capability declaration/querying
-- selected lifecycle participation
-
-Plugins must not manipulate raw mutation buffers, private C ABI wire structures,
-internal callback registries, engine reconciliation state, or native node tables
-directly.
-
-### Native-view integration
-
-Define how a package-provided native view participates in:
-
-```text
-Widget
-  ↓
-Element
-  ↓
-NativeNode
-  ↓
-canonical mutation pipeline
-  ↓
-registered native implementation
-  ├── UIKit view
-  └── Android View
-```
-
-Package-defined native views must not introduce a parallel renderer.
-
-Natively retains structural layout ownership. Native packages may provide
-explicitly admitted leaf measurement capabilities, but must not make Auto Layout,
-Android layout managers, Compose, Yoga, or another system authoritative for the
-Natively structural tree.
-
-### Plugin lifecycle
-
-Define selected public lifecycle contracts for native packages, including where
-appropriate:
-
-- registration
-- application start
-- reassemble
-- hot restart
-- host recreation
-- shutdown/disposal
-- foreground/background transitions
-
-Plugins must receive lifecycle through Natively-owned abstractions and must not
-hook Flutter Zero internals directly.
-
-### Platform build integration
-
-Define deterministic package-native integration for:
-
-- Android Gradle builds
-- JNI/CMake where required
-- Kotlin/Java sources
-- iOS Xcode builds
-- Swift/Objective-C sources
-- native dependency resolution
-- generated plugin registration
-
-Ordinary package installation must not require application developers to
-manually edit native host files.
-
-### Versioning and compatibility
-
-Define and distinguish as needed:
-
-- Natively framework API compatibility
-- native host ABI compatibility
-- plugin API compatibility
-- native-view/plugin protocol compatibility
-
-Incompatible native plugins must fail clearly before undefined native behaviour
-or crashes.
-
-### Package testing harness
-
-Provide test infrastructure for package authors covering:
-
-- Dart-only package tests
-- plugin manifest validation
-- registration tests
-- native-view integration tests
-- lifecycle tests
-- compatibility/version mismatch tests
-- iOS and Android native acceptance
-
-### External package acceptance
-
-Create an external Dart-only fixture package outside the Natively repository and
-prove:
-
-```text
-external Dart package
-        ↓
-public package:natively only
-        ↓
-app created with natively create
-        ↓
-iOS + Android build/acceptance
-```
-
-Create an external native fixture package outside the Natively repository with:
-
-- a Dart widget/API
-- an Android native View
-- an iOS native UIView
-
-Prove:
-
-```text
-package resolution
-        ↓
-plugin discovery
-        ↓
-native build integration
-        ↓
-registration
-        ↓
-native view creation
-        ↓
-Dart-owned geometry
-        ↓
-native event
-        ↓
-Dart callback
-        ↓
-State update
-        ↓
-canonical mutation pipeline
-```
-
-The same logical package API must work on iOS and Android.
-
-### Architectural constraints
-
-Do not make the plugin layer a dependency sink.
-
-Third-party packages and plugins must not:
-
-- bypass framework reconciliation
-- bypass the native model or canonical mutation pipeline
-- take ownership of Natively structural layout
-- depend directly on private FFI transport
-- depend directly on runtime implementation details
-- hook Flutter Zero as a public API
-- use phase-specific acceptance symbols as production contracts
-
-Any new extension point that crosses an existing module boundary requires an ADR
-before the affected architecture is frozen.
+- plugin discovery/registration
+- lifecycle
+- platform capability declaration
+- native build integration
+- ABI/version compatibility
+- event delivery
+- binary transport integration
+- native-view registration rules
+- interaction with hot reload/hot restart
+- package signing/distribution expectations where relevant
 
 Exit criteria:
 
-- public third-party package dependency policy is documented and tested
-- an external Dart-only Natively package works on iOS and Android
-- plugin manifest and discovery contracts are versioned
-- plugin registration ownership boundaries are documented and machine-enforced
-- native package build integration works without manual application host edits
-- package-defined native views use the canonical native model/mutation pipeline
-- plugin lifecycle contracts are deterministic and tested
-- plugin/framework/host compatibility failures are explicit
-- ABI/plugin versioning strategy exists
-- external native fixture plugin works on iOS and Android
-- plugins cannot bypass framework, layout, native-model, runtime, or transport invariants
-
-## Release policy
-
-Do not call Natively beta until:
-
-- lifecycle is stable
-- core layout invariants are stable
-- mutation pipeline is stable
-- both native hosts run canonical apps
-- native text measurement is production-ready
-- ABI versioning exists
-- third-party package dependency and plugin compatibility rules are explicit
-- external Dart-only and native package acceptance is backed by reproducible fixtures
-- unsupported surface is explicit
-- compatibility claims are backed by conformance fixtures
-- startup/reset/reentrancy behaviour is documented and tested
+- external Dart-only package acceptance passes outside the Natively monorepo
+- native plugin architecture has an accepted ADR before public APIs are frozen
+- an example native plugin can integrate through Natively-owned contracts without
+  importing Flutter Zero internals
+- package versioning and compatibility rules are documented and tested

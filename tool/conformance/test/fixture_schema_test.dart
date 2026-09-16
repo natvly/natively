@@ -73,5 +73,33 @@ void main() {
         expect(metadata.matchesPinnedBaseline, isFalse);
       },
     );
+
+    test('accepts exact Phase 8 Stack oracle metadata', () {
+      const metadata = OracleMetadata(
+        flutterVersion: '3.44.8',
+        dartVersion: '3.12.2',
+        fixtureSchemaVersion: 1,
+        generationDate: '2026-09-16T00:00:00Z',
+        frameworkRevision: '058e0af2c2b57e369d905a03ac9748b0ebf543c6',
+        engineRevision: '0cd610717bde95fd88343c64f81c11ba4e5c0010',
+        generator: 'tool/flutter_stack_oracle/generate.py',
+      );
+
+      expect(metadata.matchesPinnedBaseline, isFalse);
+      expect(metadata.matchesPhase8StackOracleBaseline, isTrue);
+    });
+
+    test('rejects Stack oracle metadata with the wrong revision', () {
+      const metadata = OracleMetadata(
+        flutterVersion: '3.44.8',
+        dartVersion: '3.12.2',
+        fixtureSchemaVersion: 1,
+        generationDate: '2026-09-16T00:00:00Z',
+        frameworkRevision: 'wrong-framework-revision',
+        engineRevision: '0cd610717bde95fd88343c64f81c11ba4e5c0010',
+      );
+
+      expect(metadata.matchesPhase8StackOracleBaseline, isFalse);
+    });
   });
 }

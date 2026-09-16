@@ -14,6 +14,8 @@ export 'package:natively_layout/natively_layout.dart'
         FlexParentData,
         MainAxisAlignment,
         MainAxisSize,
+        StackFit,
+        StackParentData,
         TextDirection,
         VerticalDirection;
 
@@ -28,5 +30,6 @@ export 'src/native_control.dart'
 export 'src/padding.dart';
 export 'src/parent_data_widget.dart';
 export 'src/sized_box.dart';
+export 'src/stack.dart';
 export 'src/text.dart';
 export 'src/text_style.dart';

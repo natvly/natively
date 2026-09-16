@@ -637,7 +637,7 @@ Exit criteria:
 
 ## Phase 8: Stack
 
-**Status: COMPLETE**
+**Status: IN PROGRESS — conformance repair and final native verification pending**
 
 Compatibility note: Phase completion records the architectural and multi-child layout milestone.
 The public Phase 8 compatibility surface remains `experimental` in `docs/SUPPORTED_SURFACE.md`
@@ -665,16 +665,16 @@ Architectural requirements:
 
 Exit criteria:
 
-- [x] Stack geometry matches supported Flutter 3.47.2 fixtures (39 fixtures covering empty stack, non-positioned, positioned, mixed, alignments, fits, partial positioning, edge permutations, nesting)
+- [ ] Stack geometry matches regenerated Phase 8 Stack oracle fixtures pinned to Flutter 3.44.8 / Dart 3.12.2 after the positioned-constraint/oracle repair
 - [x] positioned, partially positioned, and non-positioned child interactions are tested
 - [x] parent data updates are tested (`stack_lifecycle_test.dart`)
-- [x] overlapping child order is deterministic and preserved in native view hosts (UIKit subviews and Android ViewGroup)
-- [x] positioned child movement emits only the necessary frame changes (1 SetFrameMutation) and does not recreate native controls (`stack_mutation_minimality_test.dart`)
+- [x] overlapping child order is deterministic and covered by native host tests
+- [x] positioned child movement emits only the necessary native frame mutation and does not recreate native controls (`stack_mutation_minimality_test.dart`)
 - [x] layout-only Stack/Positioned objects remain virtual with 0 NativeNodes and 0 native wrapper views
-- [x] unsupported clipping/overflow surface is classified explicitly (visual clipping deferred to Phase 9/10; geometry is deterministic; `PositionedDirectional` deferred to Phase 10)
-- [x] real native acceptance passes on iOS (`RunnerTests.testStackNativeLayoutAcceptance`) and Android (`NativelyAndroidHostTest.testStackNativeLayoutAcceptance`)
-- [x] cold/warm generated application distribution acceptance passes for both iOS and Android
-- [x] Phase 8 benchmarks recorded and verified (10 workloads across 100/1,000 children and updates)
+- [x] unsupported clipping/overflow surface is classified explicitly (visual clipping deferred; `PositionedDirectional` deferred to Phase 10)
+- [ ] real native acceptance is rerun after the repair, including Android `connectedDebugAndroidTest`
+- [ ] warm/cold generated application acceptance is rerun with the source-checkout guard actually executing
+- [ ] Phase 8 benchmarks are rerun after the repair; reports must not claim per-child visit counts that are not instrumented
 
 ## Phase 9: Box decoration and Container composition
 

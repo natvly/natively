@@ -18,7 +18,6 @@ class Stack extends MultiChildLayoutWidget {
   const Stack({
     super.key,
     this.alignment = Alignment.topLeft,
-    this.textDirection,
     this.fit = StackFit.loose,
     super.children,
   });
@@ -26,18 +25,12 @@ class Stack extends MultiChildLayoutWidget {
   /// How to align the non-positioned and partially-positioned children in the stack.
   final Alignment alignment;
 
-  /// The text direction with which to resolve direction-sensitive alignments.
-  final TextDirection? textDirection;
-
   /// How to size the non-positioned children in the stack.
   final StackFit fit;
 
   @override
-  LayoutNode createLayoutNode() => StackLayoutNode(
-    alignment: alignment,
-    textDirection: textDirection,
-    fit: fit,
-  );
+  LayoutNode createLayoutNode() =>
+      StackLayoutNode(alignment: alignment, fit: fit);
 
   @override
   void updateLayoutNode(
@@ -45,7 +38,6 @@ class Stack extends MultiChildLayoutWidget {
     covariant StackLayoutNode layoutNode,
   ) {
     layoutNode.alignment = alignment;
-    layoutNode.textDirection = textDirection;
     layoutNode.fit = fit;
   }
 }

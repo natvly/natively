@@ -23,20 +23,21 @@ void main() {
       },
     );
 
-    test('empty Stack under unbounded constraints throws StateError', () {
-      final stack = StackLayoutNode();
-      expect(
-        () => stack.layout(
+    test(
+      'empty Stack uses constraints.smallest when constraints.biggest is not finite',
+      () {
+        final stack = StackLayoutNode();
+        stack.layout(
           const BoxConstraints(
-            minWidth: 0,
+            minWidth: 30,
             maxWidth: double.infinity,
-            minHeight: 0,
+            minHeight: 20,
             maxHeight: 100,
           ),
-        ),
-        throwsStateError,
-      );
-    });
+        );
+        expect(stack.size, const Size(30, 20));
+      },
+    );
 
     test(
       'single non-positioned child shrink-wraps under loose constraints',
@@ -306,6 +307,51 @@ void main() {
       },
     );
 
+    test('single left/top anchors leave measurement axes unbounded', () {
+      final stack = StackLayoutNode();
+      final base = SizedBoxLayoutNode(width: 200, height: 200);
+      final positioned = SizedBoxLayoutNode(width: 500, height: 300);
+      positioned.parentData = StackParentData()
+        ..left = 15
+        ..top = 25;
+
+      stack.addChild(base);
+      stack.addChild(positioned);
+      stack.layout(const BoxConstraints(maxWidth: 200, maxHeight: 200));
+
+      expect(
+        positioned.constraints,
+        const BoxConstraints(),
+        reason:
+            'A single edge positions the child but must not cap its natural size.',
+      );
+      expect(positioned.size, const Size(500, 300));
+      expect(
+        (positioned.parentData! as StackParentData).offset,
+        const Offset(15, 25),
+      );
+    });
+
+    test('single right/bottom anchors leave measurement axes unbounded', () {
+      final stack = StackLayoutNode();
+      final base = SizedBoxLayoutNode(width: 200, height: 200);
+      final positioned = SizedBoxLayoutNode(width: 250, height: 220);
+      positioned.parentData = StackParentData()
+        ..right = 10
+        ..bottom = 20;
+
+      stack.addChild(base);
+      stack.addChild(positioned);
+      stack.layout(const BoxConstraints(maxWidth: 200, maxHeight: 200));
+
+      expect(positioned.constraints, const BoxConstraints());
+      expect(positioned.size, const Size(250, 220));
+      expect(
+        (positioned.parentData! as StackParentData).offset,
+        const Offset(-60, -40),
+      );
+    });
+
     test(
       'conflicting horizontal constraints (left + right + width) throws ArgumentError',
       () {
@@ -392,6 +438,8 @@ void main() {
 
         stack.layout(const BoxConstraints(maxWidth: 100, maxHeight: 100));
         expect(stack.size, const Size(100, 100));
+        expect(overflowing.size, const Size(50, 50));
+        expect(overflowing.constraints, const BoxConstraints());
         expect(
           (overflowing.parentData! as StackParentData).offset,
           const Offset(150, -20),

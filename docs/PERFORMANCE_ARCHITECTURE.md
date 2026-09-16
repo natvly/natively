@@ -623,6 +623,8 @@ Phase 7 layout-only geometry invalidation now records the smallest safe relayout
 
 ## Phase 8 benchmark methodology and actual results
 
+> Repair note (2026-09-16): the previously reported `Visited` field in the Stack benchmark was not instrumented and has been removed. The timings below are historical pre-repair measurements and must be rerun before Phase 8 completion. The current Stack layout algorithm scans its child list O(N) when the Stack is invalidated; incremental native materialisation and mutation emission remain precise to changed native frames.
+
 Phase 8 adds Stack layout benchmarks in `benchmark/stack_benchmark.dart`. Registered in `benchmark/run_all.dart`, the methodology uses **5 warmup iterations and 50 measured iterations** per workload on macOS (Darwin 25.3.0, Apple Silicon, Dart 3.13.2).
 
 Workloads covered:
@@ -653,8 +655,8 @@ Workloads covered:
 | Stack child reorder (100 ch) | 317.0 | 772.0 | 1 | 0 |
 
 **Observations**:
-- Positioned and non-positioned Stack layouts scale sub-linearly with tree size (1,000 children completes layout in ~124 μs).
-- Local position updates (modifying `left`) and size updates (modifying `width`) on a positioned child emit exactly **1 frame mutation** for the affected child and **0 native object recreations**.
-- Reordering children updates the visual stacking order while preserving existing native view objects (**0 native object recreations**).
+- Full Stack layout is O(N) in the number of direct Stack children when the Stack is invalidated.
+- The historical local-update runs emitted exactly **1 frame mutation** for the affected child and **0 native object recreations**; these measurements must be rerun after the conformance repair.
+- Reordering preserves native view object identity while updating native order.
 
 **PERF-006 remains `OPEN`** pending representative physical-device native text-measurement profiling. Synthetic cache timings and simulator correctness do not close it.

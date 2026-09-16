@@ -9,7 +9,6 @@ import 'dart:math' as math;
 import 'package:natively_geometry/natively_geometry.dart';
 
 import 'box_constraints.dart';
-import 'flex_enums.dart';
 import 'layout_node.dart';
 import 'multi_child_layout_node.dart';
 import 'parent_data.dart';
@@ -25,10 +24,8 @@ class StackLayoutNode extends MultiChildLayoutNode {
   /// Creates a [StackLayoutNode].
   StackLayoutNode({
     Alignment alignment = Alignment.topLeft,
-    TextDirection? textDirection,
     StackFit fit = StackFit.loose,
   }) : _alignment = alignment,
-       _textDirection = textDirection,
        _fit = fit;
 
   Alignment _alignment;
@@ -38,16 +35,6 @@ class StackLayoutNode extends MultiChildLayoutNode {
   set alignment(Alignment value) {
     if (_alignment == value) return;
     _alignment = value;
-    markNeedsLayout();
-  }
-
-  TextDirection? _textDirection;
-
-  /// The text direction with which to resolve direction-sensitive alignments.
-  TextDirection? get textDirection => _textDirection;
-  set textDirection(TextDirection? value) {
-    if (_textDirection == value) return;
-    _textDirection = value;
     markNeedsLayout();
   }
 
@@ -80,13 +67,8 @@ class StackLayoutNode extends MultiChildLayoutNode {
     var hasNonPositionedChildren = false;
 
     if (children.isEmpty) {
-      if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) {
-        throw StateError(
-          'An empty Stack cannot determine its size under unbounded constraints: $constraints. '
-          'Provide bounded constraints or non-positioned children.',
-        );
-      }
-      size = constraints.biggest;
+      final biggest = constraints.biggest;
+      size = biggest.isFinite ? biggest : constraints.smallest;
       return;
     }
 
@@ -159,60 +141,7 @@ class StackLayoutNode extends MultiChildLayoutNode {
           );
         }
 
-        // Derive horizontal constraints.
-        final double minChildWidth;
-        final double maxChildWidth;
-        if (parentData.left != null && parentData.right != null) {
-          final w = math.max(
-            0.0,
-            size.width - parentData.right! - parentData.left!,
-          );
-          minChildWidth = w;
-          maxChildWidth = w;
-        } else if (parentData.width != null) {
-          minChildWidth = parentData.width!;
-          maxChildWidth = parentData.width!;
-        } else {
-          minChildWidth = 0.0;
-          if (parentData.left != null) {
-            maxChildWidth = math.max(0.0, size.width - parentData.left!);
-          } else if (parentData.right != null) {
-            maxChildWidth = math.max(0.0, size.width - parentData.right!);
-          } else {
-            maxChildWidth = size.width;
-          }
-        }
-
-        // Derive vertical constraints.
-        final double minChildHeight;
-        final double maxChildHeight;
-        if (parentData.top != null && parentData.bottom != null) {
-          final h = math.max(
-            0.0,
-            size.height - parentData.bottom! - parentData.top!,
-          );
-          minChildHeight = h;
-          maxChildHeight = h;
-        } else if (parentData.height != null) {
-          minChildHeight = parentData.height!;
-          maxChildHeight = parentData.height!;
-        } else {
-          minChildHeight = 0.0;
-          if (parentData.top != null) {
-            maxChildHeight = math.max(0.0, size.height - parentData.top!);
-          } else if (parentData.bottom != null) {
-            maxChildHeight = math.max(0.0, size.height - parentData.bottom!);
-          } else {
-            maxChildHeight = size.height;
-          }
-        }
-
-        final childConstraints = BoxConstraints(
-          minWidth: minChildWidth,
-          maxWidth: maxChildWidth,
-          minHeight: minChildHeight,
-          maxHeight: maxChildHeight,
-        );
+        final childConstraints = parentData.positionedChildConstraints(size);
 
         child.layout(childConstraints, parentUsesSize: true);
 

@@ -38,7 +38,6 @@ class BenchmarkStats {
     required this.iterations,
     required this.p50Us,
     required this.p95Us,
-    required this.childrenVisited,
     required this.measurementCrossings,
     required this.mutationsEmitted,
     required this.recreations,
@@ -49,7 +48,6 @@ class BenchmarkStats {
   final int iterations;
   final double p50Us;
   final double p95Us;
-  final int childrenVisited;
   final int measurementCrossings;
   final int mutationsEmitted;
   final int recreations;
@@ -59,7 +57,6 @@ BenchmarkStats _calculateStats({
   required String name,
   required int workloadSize,
   required List<double> samplesUs,
-  required int childrenVisited,
   int measurementCrossings = 0,
   int mutationsEmitted = 0,
   int recreations = 0,
@@ -73,7 +70,6 @@ BenchmarkStats _calculateStats({
     iterations: samplesUs.length,
     p50Us: p50,
     p95Us: p95,
-    childrenVisited: childrenVisited,
     measurementCrossings: measurementCrossings,
     mutationsEmitted: mutationsEmitted,
     recreations: recreations,
@@ -234,12 +230,7 @@ BenchmarkStats _benchNonPositioned({
     samples.add(sw.elapsedMicroseconds.toDouble());
   }
 
-  return _calculateStats(
-    name: name,
-    workloadSize: count,
-    samplesUs: samples,
-    childrenVisited: count,
-  );
+  return _calculateStats(name: name, workloadSize: count, samplesUs: samples);
 }
 
 BenchmarkStats _benchPositioned({
@@ -284,12 +275,7 @@ BenchmarkStats _benchPositioned({
     samples.add(sw.elapsedMicroseconds.toDouble());
   }
 
-  return _calculateStats(
-    name: name,
-    workloadSize: count,
-    samplesUs: samples,
-    childrenVisited: count,
-  );
+  return _calculateStats(name: name, workloadSize: count, samplesUs: samples);
 }
 
 BenchmarkStats _benchMixed({
@@ -338,12 +324,7 @@ BenchmarkStats _benchMixed({
     samples.add(sw.elapsedMicroseconds.toDouble());
   }
 
-  return _calculateStats(
-    name: name,
-    workloadSize: count,
-    samplesUs: samples,
-    childrenVisited: count,
-  );
+  return _calculateStats(name: name, workloadSize: count, samplesUs: samples);
 }
 
 BenchmarkStats _benchNested({
@@ -399,7 +380,6 @@ BenchmarkStats _benchNested({
     name: name,
     workloadSize: outerCount * innerCount,
     samplesUs: samples,
-    childrenVisited: outerCount * innerCount,
   );
 }
 
@@ -478,7 +458,6 @@ BenchmarkStats _benchLocalOffsetUpdate({
     name: name,
     workloadSize: count,
     samplesUs: samples,
-    childrenVisited: 1,
     mutationsEmitted: lastBatch.mutations.length,
     recreations: recreations,
   );
@@ -559,7 +538,6 @@ BenchmarkStats _benchLocalSizeUpdate({
     name: name,
     workloadSize: count,
     samplesUs: samples,
-    childrenVisited: 1,
     mutationsEmitted: lastBatch.mutations.length,
     recreations: recreations,
   );
@@ -636,7 +614,6 @@ BenchmarkStats _benchAlignmentUpdate({
     name: name,
     workloadSize: count,
     samplesUs: samples,
-    childrenVisited: count,
     mutationsEmitted: lastBatch.mutations.length,
     recreations: recreations,
   );
@@ -718,7 +695,6 @@ BenchmarkStats _benchChildReorder({
     name: name,
     workloadSize: count,
     samplesUs: samples,
-    childrenVisited: count,
     mutationsEmitted: lastBatch.mutations.length,
     recreations: recreations,
   );
@@ -726,10 +702,10 @@ BenchmarkStats _benchChildReorder({
 
 void _printTable(List<BenchmarkStats> results) {
   stdout.writeln(
-    '| Benchmark Workload                  | Size  | p50 (μs) | p95 (μs) | Visited | Crossings | Mutations | Recreations |',
+    '| Benchmark Workload                  | Size  | p50 (μs) | p95 (μs) | Crossings | Mutations | Recreations |',
   );
   stdout.writeln(
-    '|:------------------------------------|------:|---------:|---------:|--------:|----------:|----------:|------------:|',
+    '|:------------------------------------|------:|---------:|---------:|----------:|----------:|------------:|',
   );
   for (final r in results) {
     stdout.writeln(
@@ -737,7 +713,6 @@ void _printTable(List<BenchmarkStats> results) {
       '${r.workloadSize.toString().padLeft(5)} | '
       '${r.p50Us.toStringAsFixed(1).padLeft(8)} | '
       '${r.p95Us.toStringAsFixed(1).padLeft(8)} | '
-      '${r.childrenVisited.toString().padLeft(7)} | '
       '${r.measurementCrossings.toString().padLeft(9)} | '
       '${r.mutationsEmitted.toString().padLeft(9)} | '
       '${r.recreations.toString().padLeft(11)} |',

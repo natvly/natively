@@ -1,6 +1,8 @@
 // Layout conformance runner for Natively Phase 2.
 //
-// Evaluates externally recorded Flutter 3.47.2 / Dart 3.13.2 fixtures against Natively layout.
+// Evaluates pinned Flutter oracle fixtures against Natively layout.
+// Most fixtures use the repository 3.47.2 / 3.13.2 baseline; Phase 8 Stack
+// fixtures use their separately pinned 3.44.8 / 3.12.2 oracle profile.
 
 import 'dart:convert';
 import 'dart:io';
@@ -30,12 +32,12 @@ void main() {
       final fixture = ConformanceFixture.fromJson(jsonMap);
 
       test('Fixture ${fixture.id}: ${fixture.description}', () {
-        // Assert oracle baseline compliance
+        // Assert the explicit oracle profile for this fixture category.
         expect(
-          fixture.oracle.matchesPinnedBaseline,
+          fixture.matchesExpectedOracleBaseline,
           isTrue,
           reason:
-              'Oracle must match pinned Flutter 3.47.2 / Dart 3.13.2 baseline',
+              'Oracle must match ${fixture.expectedOracleBaselineDescription}',
         );
 
         final incomingConstraintsJson =
@@ -550,7 +552,7 @@ void _verifyStackGeometry(
     expect(offset.dx, closeTo((expected['offset_x'] as num).toDouble(), 0.001));
     expect(offset.dy, closeTo((expected['offset_y'] as num).toDouble(), 0.001));
   }
-  final children = expected['children'] as List<dynamic>;
+  final children = expected['children'] as List<dynamic>? ?? const <dynamic>[];
   expect(node.childCount, children.length);
   for (var i = 0; i < children.length; i++) {
     _verifyNodeGeometry(node.children[i], children[i] as Map<String, dynamic>);

@@ -2,8 +2,11 @@
 //
 // Conforms to docs/NODE_MODEL.md and docs/LAYOUT.md.
 
+import 'dart:math' as math;
+
 import 'package:natively_geometry/natively_geometry.dart';
 
+import 'box_constraints.dart';
 import 'flex_enums.dart';
 
 /// Base class for parent data stored on child layout nodes by their parent.
@@ -68,6 +71,31 @@ class StackParentData extends BoxParentData {
       left != null ||
       width != null ||
       height != null;
+
+  /// Computes the constraints a Stack gives this positioned child.
+  ///
+  /// Flutter-compatible Stack semantics only constrain an axis when both
+  /// opposing edges are specified or an explicit size is provided. A single
+  /// edge such as [left] or [top] positions the child but leaves that axis
+  /// unbounded for measurement.
+  BoxConstraints positionedChildConstraints(Size stackSize) {
+    assert(
+      isPositioned,
+      'positionedChildConstraints requires positioned data.',
+    );
+
+    final resolvedWidth = left != null && right != null
+        ? math.max(0.0, stackSize.width - left! - right!)
+        : width;
+    final resolvedHeight = top != null && bottom != null
+        ? math.max(0.0, stackSize.height - top! - bottom!)
+        : height;
+
+    return BoxConstraints.tightFor(
+      width: resolvedWidth,
+      height: resolvedHeight,
+    );
+  }
 
   /// Resets all positioning properties to null.
   void reset() {

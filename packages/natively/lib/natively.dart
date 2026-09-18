@@ -9,10 +9,19 @@ export 'package:natively_foundation/natively_foundation.dart'
 export 'package:natively_framework/natively_framework.dart'
     show BuildContext, Element, State, StatefulWidget, StatelessWidget, Widget;
 export 'package:natively_geometry/natively_geometry.dart'
-    show Alignment, EdgeInsets, Offset, Rect, Size;
+    show
+        Alignment,
+        BorderRadius,
+        EdgeInsets,
+        Matrix4,
+        Offset,
+        Radius,
+        Rect,
+        Size;
 export 'package:natively_layout/natively_layout.dart'
     show
         Axis,
+        BoxConstraints,
         CachedIntrinsicMeasurementService,
         CrossAxisAlignment,
         FlexFit,
@@ -29,19 +38,53 @@ export 'package:natively_layout/natively_layout.dart'
 export 'package:natively_widgets/natively_widgets.dart'
     show
         Align,
+        AssetImage,
+        BlendMode,
+        BlurStyle,
+        Border,
+        BorderSide,
+        BorderStyle,
+        BoxDecoration,
+        BoxFit,
+        BoxShadow,
+        BoxShape,
         Button,
         Center,
+        Clip,
+        ClipOval,
+        ClipRect,
+        ClipRRect,
         Column,
+        ConstrainedBox,
+        Container,
+        DecoratedBox,
+        Decoration,
+        DecorationImage,
+        DecorationPosition,
         Expanded,
+        FileImage,
         Flex,
         Flexible,
+        Gradient,
+        GradientRotation,
+        GradientTransform,
+        ImageProvider,
+        ImageRepeat,
+        LimitedBox,
+        LinearGradient,
+        MemoryImage,
+        NetworkImage,
         Padding,
         Positioned,
+        RadialGradient,
         Row,
         SizedBox,
         Stack,
+        SweepGradient,
         Text,
-        TextStyle;
+        TextStyle,
+        TileMode,
+        Transform;
 
 export 'src/bootstrap.dart' show runApp;
 export 'src/ffi_measurement_service.dart' show FfiMeasurementService;

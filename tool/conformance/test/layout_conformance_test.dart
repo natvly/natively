@@ -8,7 +8,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:natively_conformance/conformance.dart';
+import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -160,6 +162,14 @@ void main() {
 
           case 'Stack':
             _runAndVerifyStack(
+              params,
+              constraints,
+              fixture,
+              jsonMap['expected_result'] as Map<String, dynamic>,
+            );
+
+          case 'Container':
+            _runAndVerifyContainer(
               params,
               constraints,
               fixture,
@@ -557,4 +567,136 @@ void _verifyStackGeometry(
   for (var i = 0; i < children.length; i++) {
     _verifyNodeGeometry(node.children[i], children[i] as Map<String, dynamic>);
   }
+}
+
+Widget _buildContainerWidget(Map<String, dynamic> params) {
+  final width = (params['width'] as num?)?.toDouble();
+  final height = (params['height'] as num?)?.toDouble();
+
+  final alignmentStr = params['alignment'] as String?;
+  final alignment = alignmentStr == null
+      ? null
+      : switch (alignmentStr) {
+          'center' => Alignment.center,
+          'topLeft' => Alignment.topLeft,
+          'topRight' => Alignment.topRight,
+          'bottomLeft' => Alignment.bottomLeft,
+          'bottomRight' => Alignment.bottomRight,
+          'topCenter' => Alignment.topCenter,
+          'bottomCenter' => Alignment.bottomCenter,
+          'centerLeft' => Alignment.centerLeft,
+          'centerRight' => Alignment.centerRight,
+          _ => Alignment.center,
+        };
+
+  EdgeInsets? padding;
+  if (params.containsKey('padding')) {
+    final p = params['padding'];
+    if (p is num) {
+      padding = EdgeInsets.all(p.toDouble());
+    } else if (p is Map<String, dynamic>) {
+      padding = EdgeInsets.fromLTRB(
+        (p['left'] as num?)?.toDouble() ?? 0.0,
+        (p['top'] as num?)?.toDouble() ?? 0.0,
+        (p['right'] as num?)?.toDouble() ?? 0.0,
+        (p['bottom'] as num?)?.toDouble() ?? 0.0,
+      );
+    }
+  }
+
+  EdgeInsets? margin;
+  if (params.containsKey('margin')) {
+    final m = params['margin'];
+    if (m is num) {
+      margin = EdgeInsets.all(m.toDouble());
+    } else if (m is Map<String, dynamic>) {
+      margin = EdgeInsets.fromLTRB(
+        (m['left'] as num?)?.toDouble() ?? 0.0,
+        (m['top'] as num?)?.toDouble() ?? 0.0,
+        (m['right'] as num?)?.toDouble() ?? 0.0,
+        (m['bottom'] as num?)?.toDouble() ?? 0.0,
+      );
+    }
+  }
+
+  BoxDecoration? decoration;
+  if (params.containsKey('decoration')) {
+    final d = params['decoration'] as Map<String, dynamic>;
+    Border? border;
+    if (d.containsKey('border_width')) {
+      border = Border.all(width: (d['border_width'] as num).toDouble());
+    }
+    BorderRadius? borderRadius;
+    if (d.containsKey('border_radius')) {
+      borderRadius = BorderRadius.circular(
+        (d['border_radius'] as num).toDouble(),
+      );
+    }
+    decoration = BoxDecoration(border: border, borderRadius: borderRadius);
+  }
+
+  BoxConstraints? boxConstraints;
+  if (params.containsKey('constraints')) {
+    final c = params['constraints'] as Map<String, dynamic>;
+    boxConstraints = BoxConstraints(
+      minWidth: (c['min_width'] as num?)?.toDouble() ?? 0.0,
+      maxWidth: c['max_width'] == 'infinity' || c['max_width'] == null
+          ? double.infinity
+          : (c['max_width'] as num).toDouble(),
+      minHeight: (c['min_height'] as num?)?.toDouble() ?? 0.0,
+      maxHeight: c['max_height'] == 'infinity' || c['max_height'] == null
+          ? double.infinity
+          : (c['max_height'] as num).toDouble(),
+    );
+  }
+
+  Widget? child;
+  if (params.containsKey('child')) {
+    final rawChild = params['child'] as Map<String, dynamic>;
+    final childType = rawChild['type'] as String? ?? 'fixed';
+    if (childType == 'nested_container') {
+      child = _buildContainerWidget(
+        rawChild['parameters'] as Map<String, dynamic>? ?? {},
+      );
+    } else {
+      final childW = (rawChild['width'] as num?)?.toDouble();
+      final childH = (rawChild['height'] as num?)?.toDouble();
+      child = SizedBox(width: childW, height: childH);
+    }
+  }
+
+  return Container(
+    width: width,
+    height: height,
+    alignment: alignment,
+    padding: padding,
+    margin: margin,
+    decoration: decoration,
+    constraints: boxConstraints,
+    child: child,
+  );
+}
+
+void _runAndVerifyContainer(
+  Map<String, dynamic> params,
+  BoxConstraints constraints,
+  ConformanceFixture fixture,
+  Map<String, dynamic> expected,
+) {
+  final widget = _buildContainerWidget(params);
+  final root = NativeControlRoot(child: widget).createElement();
+  final owner = LayoutOwner();
+  root.mount(null, null);
+  root.layoutNode.attach(owner);
+  root.layoutNode.layout(constraints);
+
+  final resolvedSize = root.layoutNode.size;
+  expect(
+    resolvedSize.width,
+    closeTo((expected['width'] as num).toDouble(), 0.001),
+  );
+  expect(
+    resolvedSize.height,
+    closeTo((expected['height'] as num).toDouble(), 0.001),
+  );
 }

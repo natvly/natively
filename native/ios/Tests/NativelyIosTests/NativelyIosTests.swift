@@ -7,6 +7,7 @@ import UIKit
 private var sReceivedNodeId: UInt64 = 0
 private var sReceivedEventType: String = ""
 private var sEventCount: Int = 0
+private var sReceivedPayload = Data()
 
 private func testEventDispatcher(
     nodeId: UInt64,
@@ -17,6 +18,11 @@ private func testEventDispatcher(
     sReceivedNodeId = nodeId
     if let ptr = eventTypePtr {
         sReceivedEventType = String(cString: ptr)
+    }
+    if let payload, payloadLen > 0 {
+        sReceivedPayload = Data(bytes: payload, count: Int(payloadLen))
+    } else {
+        sReceivedPayload = Data()
     }
     sEventCount += 1
 }
@@ -1052,5 +1058,384 @@ final class NativelyIosTests: XCTestCase {
             return
         }
         XCTAssertTrue(initialLabel === updatedLabel, "UILabel instance MUST be preserved across color change")
+    }
+
+    func testBoxDecorationPropertiesAndObjectIdentity() {
+        NativelyIosHost.shared.reset()
+
+        // Step 1: Create decorated UIView
+        let createCommands: [NativelyCommand] = [
+            .createNode(id: 100, viewType: "UIView"),
+            .setProperty(id: 100, name: "backgroundColor", value: .colorValue(0xFF0000FF)),
+            .setProperty(id: 100, name: "borderWidth", value: .doubleValue(2.0)),
+            .setProperty(id: 100, name: "borderColor", value: .colorValue(0xFF000000)),
+            .setProperty(id: 100, name: "borderRadius", value: .doubleValue(12.0)),
+            .setProperty(id: 100, name: "clipBehavior", value: .intValue(1)),
+            .setProperty(id: 100, name: "shadows", value: .stringValue("4278190080,2.0,4.0,8.0,0.0,0")),
+        ]
+        let batch1 = buildBatchBuffer(commands: createCommands)
+        let res1 = batch1.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch1.count))
+        }
+        XCTAssertEqual(res1, 0)
+
+        guard let initialView = NativelyIosHost.shared.registry[100] else {
+            XCTFail("Expected UIView in registry")
+            return
+        }
+        XCTAssertEqual(
+            initialView.layer.borderWidth,
+            0,
+            "Background BoxDecoration borders must not use CALayer.borderWidth because that paints above child UIViews"
+        )
+        XCTAssertEqual(initialView.layer.cornerRadius, 12.0)
+        XCTAssertTrue(initialView.clipsToBounds)
+        guard let initialDecorationState = NativelyIosHost.shared.getDecorationState(nodeId: 100) else {
+            return XCTFail("Expected decoration state for node 100")
+        }
+        XCTAssertEqual(initialDecorationState.borderLayers.count, 1)
+        XCTAssertTrue(initialDecorationState.borderLayers[0].superlayer === initialDecorationState.backgroundLayer)
+
+        // Step 2: Update only borderRadius (incremental visual mutation)
+        let updateCommands: [NativelyCommand] = [
+            .setProperty(id: 100, name: "borderRadius", value: .doubleValue(24.0)),
+        ]
+        let batch2 = buildBatchBuffer(commands: updateCommands)
+        let res2 = batch2.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch2.count))
+        }
+        XCTAssertEqual(res2, 0)
+
+        guard let updatedView = NativelyIosHost.shared.registry[100] else {
+            XCTFail("Expected UIView in registry")
+            return
+        }
+        XCTAssertEqual(updatedView.layer.cornerRadius, 24.0)
+        XCTAssertTrue(initialView === updatedView, "UIView instance MUST be preserved across decoration updates")
+    }
+
+    func testInvalidMemoryDecorationImageRecordsActionableError() {
+        sReceivedEventType = ""
+        sReceivedPayload = Data()
+        sEventCount = 0
+        NativelyIosHost.shared.eventDispatcher = testEventDispatcher
+
+        NativelyIosHost.shared.reset()
+
+        let batch = buildBatchBuffer(commands: [
+            .createNode(id: 189, viewType: "UIView"),
+            .setFrame(id: 189, x: 0, y: 0, width: 100, height: 100),
+            .setProperty(
+                id: 189,
+                name: "imageUri",
+                value: .stringValue("memory:not-valid-base64@@")
+            ),
+        ])
+
+        XCTAssertEqual(
+            batch.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) },
+            .ok
+        )
+
+        guard let state = NativelyIosHost.shared.getDecorationState(nodeId: 189) else {
+            return XCTFail("Expected decoration state")
+        }
+        XCTAssertNil(state.loadedImage)
+        XCTAssertNotNil(state.imageError)
+        XCTAssertTrue(state.imageError?.contains("MemoryImage") == true)
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedEventType, "__natively_diagnostic__")
+        XCTAssertTrue(String(data: sReceivedPayload, encoding: .utf8)?.contains("MemoryImage") == true)
+    }
+
+    func testLinearRadialSweepGradientsAndTransforms() {
+        NativelyIosHost.shared.reset()
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 200, viewType: "UIView"),
+            .setFrame(id: 200, x: 0, y: 0, width: 200, height: 100),
+            .setProperty(id: 200, name: "gradientType", value: .stringValue("linear,-1.0,0.0,1.0,0.0,0,1.5707963267948966")),
+            .setProperty(id: 200, name: "gradientColors", value: .stringValue("4294901760,4278190335")),
+            .setProperty(id: 200, name: "gradientStops", value: .stringValue("0.0,1.0")),
+        ]
+        let batch = buildBatchBuffer(commands: commands)
+        let res = batch.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch.count))
+        }
+        XCTAssertEqual(res, 0)
+
+        guard let state = NativelyIosHost.shared.getDecorationState(nodeId: 200) else {
+            XCTFail("Expected decoration state for node 200")
+            return
+        }
+        XCTAssertNotNil(state.gradientLayer)
+        XCTAssertEqual(state.gradientLayer?.type, .axial)
+        XCTAssertEqual(state.gradientLayer?.colors?.count, 2)
+        XCTAssertEqual(state.gradientLayer?.locations?.count, 2)
+
+        // Radial gradient mutation
+        let radialCommands: [NativelyCommand] = [
+            .setProperty(id: 200, name: "gradientType", value: .stringValue("radial,0.0,0.0,0.5,0.0,0.0,0.0,0")),
+        ]
+        let batchRadial = buildBatchBuffer(commands: radialCommands)
+        _ = batchRadial.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batchRadial.count))
+        }
+        XCTAssertEqual(state.gradientLayer?.type, .radial)
+
+        // Sweep gradient mutation
+        let sweepCommands: [NativelyCommand] = [
+            .setProperty(id: 200, name: "gradientType", value: .stringValue("sweep,0.0,0.0,0.0,6.283185307179586,0")),
+        ]
+        let batchSweep = buildBatchBuffer(commands: sweepCommands)
+        _ = batchSweep.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batchSweep.count))
+        }
+        XCTAssertEqual(state.gradientLayer?.type, .conic)
+    }
+
+    func testMultipleShadowsAndSpread() {
+        NativelyIosHost.shared.reset()
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 201, viewType: "UIView"),
+            .setFrame(id: 201, x: 0, y: 0, width: 100, height: 100),
+            .setProperty(id: 201, name: "shadows", value: .stringValue("4278190080,2.0,4.0,8.0,1.0,0;4286578816,-2.0,-4.0,10.0,2.0,0")),
+        ]
+        let batch = buildBatchBuffer(commands: commands)
+        let res = batch.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch.count))
+        }
+        XCTAssertEqual(res, 0)
+
+        guard let state = NativelyIosHost.shared.getDecorationState(nodeId: 201) else {
+            XCTFail("Expected decoration state for node 201")
+            return
+        }
+        XCTAssertEqual(state.shadowLayers.count, 2)
+        XCTAssertEqual(state.shadowLayers[0].shadowOffset.width, 2.0)
+        XCTAssertEqual(state.shadowLayers[0].shadowOffset.height, 4.0)
+        XCTAssertEqual(state.shadowLayers[1].shadowOffset.width, -2.0)
+        XCTAssertEqual(state.shadowLayers[1].shadowOffset.height, -4.0)
+    }
+
+    func testAsymmetricBordersAndAsymmetricRadii() {
+        NativelyIosHost.shared.reset()
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 202, viewType: "UIView"),
+            .setFrame(id: 202, x: 0, y: 0, width: 100, height: 100),
+            .setProperty(id: 202, name: "borders", value: .stringValue("1.0,4294901760,1;2.0,4278190335,1;3.0,4278255360,1;4.0,4294967040,1")),
+            .setProperty(id: 202, name: "borderRadiusCorners", value: .stringValue("4.0,4.0,8.0,8.0,12.0,12.0,16.0,16.0")),
+        ]
+        let batch = buildBatchBuffer(commands: commands)
+        let res = batch.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch.count))
+        }
+        XCTAssertEqual(res, 0)
+
+        guard let state = NativelyIosHost.shared.getDecorationState(nodeId: 202) else {
+            XCTFail("Expected decoration state for node 202")
+            return
+        }
+        XCTAssertEqual(state.borderLayers.count, 4)
+        XCTAssertEqual(state.borderRadiusCorners?.count, 8)
+    }
+
+    func testUniformBorderUsesDecorationPlaneAndFollowsForegroundPosition() {
+        NativelyIosHost.shared.reset()
+
+        let initial = buildBatchBuffer(commands: [
+            .createNode(id: 212, viewType: "UIView"),
+            .setFrame(id: 212, x: 0, y: 0, width: 120, height: 80),
+            .setProperty(id: 212, name: "borderWidth", value: .doubleValue(4.0)),
+            .setProperty(id: 212, name: "borderColor", value: .colorValue(0xFF0000FF)),
+            .setProperty(id: 212, name: "borderRadius", value: .doubleValue(16.0)),
+        ])
+        XCTAssertEqual(
+            initial.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) },
+            .ok
+        )
+
+        guard let view = NativelyIosHost.shared.registry[212],
+              let state = NativelyIosHost.shared.getDecorationState(nodeId: 212) else {
+            return XCTFail("Missing uniform-border view/state")
+        }
+
+        XCTAssertEqual(view.layer.borderWidth, 0)
+        XCTAssertEqual(state.borderLayers.count, 1)
+        XCTAssertTrue(state.borderLayers[0].superlayer === state.backgroundLayer)
+        XCTAssertEqual(state.backgroundLayer?.zPosition, -1000)
+
+        let foreground = buildBatchBuffer(commands: [
+            .setProperty(id: 212, name: "isForeground", value: .boolValue(true)),
+        ])
+        XCTAssertEqual(
+            foreground.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) },
+            .ok
+        )
+        XCTAssertEqual(view.layer.borderWidth, 0)
+        XCTAssertEqual(state.borderLayers.count, 1)
+        XCTAssertTrue(state.borderLayers[0].superlayer === state.foregroundLayer)
+        XCTAssertEqual(state.foregroundLayer?.zPosition, 1000)
+
+        let background = buildBatchBuffer(commands: [
+            .setProperty(id: 212, name: "isForeground", value: .boolValue(false)),
+        ])
+        XCTAssertEqual(
+            background.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) },
+            .ok
+        )
+        XCTAssertEqual(state.borderLayers.count, 1)
+        XCTAssertTrue(state.borderLayers[0].superlayer === state.backgroundLayer)
+    }
+
+    func testForegroundDecorationOrdering() {
+        NativelyIosHost.shared.reset()
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 203, viewType: "UIView"),
+            .createNode(id: 204, viewType: "UIView"),
+            .insertChild(parentId: 203, childId: 204, index: 0),
+            .setFrame(id: 203, x: 0, y: 0, width: 100, height: 100),
+            .setFrame(id: 204, x: 10, y: 10, width: 80, height: 80),
+            .setProperty(id: 203, name: "backgroundColor", value: .colorValue(0x88FF0000)),
+            .setProperty(id: 203, name: "isForeground", value: .boolValue(true)),
+        ]
+        let batch = buildBatchBuffer(commands: commands)
+        let res = batch.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch.count))
+        }
+        XCTAssertEqual(res, 0)
+
+        guard let state = NativelyIosHost.shared.getDecorationState(nodeId: 203) else {
+            XCTFail("Expected decoration state for node 203")
+            return
+        }
+        XCTAssertTrue(state.isForeground)
+        XCTAssertNotNil(state.foregroundLayer)
+        XCTAssertEqual(state.foregroundLayer?.zPosition, 1000)
+    }
+
+    func testDecorationLayersReparentBetweenBackgroundAndForeground() {
+        NativelyIosHost.shared.reset()
+        let initial: [NativelyCommand] = [
+            .createNode(id: 207, viewType: "UIView"),
+            .setFrame(id: 207, x: 0, y: 0, width: 100, height: 100),
+            .setProperty(id: 207, name: "gradientType", value: .stringValue("linear,-1.0,0.0,1.0,0.0,0")),
+            .setProperty(id: 207, name: "gradientColors", value: .stringValue("4294901760,4278190335")),
+        ]
+        let buffer = buildBatchBuffer(commands: initial)
+        XCTAssertEqual(buffer.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) }, .ok)
+        guard let view = NativelyIosHost.shared.registry[207],
+              let state = NativelyIosHost.shared.getDecorationState(nodeId: 207),
+              let gradient = state.gradientLayer else { return XCTFail("Missing gradient state") }
+        XCTAssertTrue(gradient.superlayer === state.backgroundLayer)
+        XCTAssertTrue(state.backgroundLayer?.superlayer === view.layer)
+        XCTAssertEqual(state.backgroundLayer?.zPosition, -1000)
+
+        let foreground = buildBatchBuffer(commands: [
+            .setProperty(id: 207, name: "isForeground", value: .boolValue(true)),
+        ])
+        XCTAssertEqual(foreground.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) }, .ok)
+        XCTAssertTrue(gradient.superlayer === state.foregroundLayer)
+
+        let background = buildBatchBuffer(commands: [
+            .setProperty(id: 207, name: "isForeground", value: .boolValue(false)),
+        ])
+        XCTAssertEqual(background.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) }, .ok)
+        XCTAssertTrue(gradient.superlayer === state.backgroundLayer)
+        XCTAssertTrue(state.backgroundLayer?.superlayer === view.layer)
+
+        // Exercise the same ownership transition for a retained decoration
+        // image layer, rather than proving the fix only for gradients.
+        let transparentPng = Data(base64Encoded:
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL7WQAAAABJRU5ErkJggg==")!
+        state.loadedImage = UIImage(data: transparentPng)
+        NativelyIosHost.shared.applyDecorationLayers(view: view, nodeId: 207)
+        guard let image = state.imageLayer else { return XCTFail("Missing image layer") }
+        XCTAssertTrue(image.superlayer === state.backgroundLayer)
+
+        XCTAssertEqual(foreground.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) }, .ok)
+        XCTAssertTrue(image.superlayer === state.foregroundLayer)
+        XCTAssertEqual(background.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) }, .ok)
+        XCTAssertTrue(image.superlayer === state.backgroundLayer)
+    }
+
+    func testRemovingBackgroundColorClearsUIViewAndBackgroundBlendModesAreDeferred() {
+        NativelyIosHost.shared.reset()
+        let create = buildBatchBuffer(commands: [
+            .createNode(id: 208, viewType: "UIView"),
+            .setFrame(id: 208, x: 0, y: 0, width: 100, height: 100),
+            .setProperty(id: 208, name: "backgroundColor", value: .colorValue(0xFFFF0000)),
+        ])
+        XCTAssertEqual(create.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) }, .ok)
+        guard let view = NativelyIosHost.shared.registry[208] else { return XCTFail("Missing view") }
+        XCTAssertNotNil(view.backgroundColor)
+        let remove = buildBatchBuffer(commands: [
+            .setProperty(id: 208, name: "backgroundColor", value: .nullValue),
+        ])
+        XCTAssertEqual(remove.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) }, .ok)
+        XCTAssertNil(view.backgroundColor)
+
+        for mode in 0...28 {
+            let unsupported = buildBatchBuffer(commands: [
+                .setProperty(id: 208, name: "backgroundBlendMode", value: .intValue(Int64(mode))),
+            ])
+            XCTAssertEqual(
+                unsupported.withUnsafeBytes { NativelyIosHost.shared.applyMutations(buffer: $0) },
+                .invalidPropertyType,
+                "Phase 9 must reject backgroundBlendMode ordinal \(mode) rather than rely on unsupported iOS compositingFilter semantics"
+            )
+        }
+    }
+
+    func testTransformRotationPivotAlignmentAndOrigin() {
+        NativelyIosHost.shared.reset()
+
+        // 90-degree Z rotation matrix column-major:
+        // cos(pi/2)=0, sin(pi/2)=1, -sin(pi/2)=-1
+        // col0: [0, 1, 0, 0]
+        // col1: [-1, 0, 0, 0]
+        // col2: [0, 0, 1, 0]
+        // col3: [0, 0, 0, 1]
+        let matrixString = "0.0,1.0,0.0,0.0,-1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0"
+        let commands: [NativelyCommand] = [
+            .createNode(id: 205, viewType: "UIView"),
+            .setFrame(id: 205, x: 0, y: 0, width: 100, height: 100),
+            .setProperty(id: 205, name: "transform", value: .stringValue(matrixString)),
+            .setProperty(id: 205, name: "transformAlignment", value: .stringValue("0.0,0.0")),
+        ]
+        let batch = buildBatchBuffer(commands: commands)
+        let res = batch.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch.count))
+        }
+        XCTAssertEqual(res, 0)
+
+        guard let view = NativelyIosHost.shared.registry[205] else {
+            XCTFail("Expected UIView in registry")
+            return
+        }
+        XCTAssertEqual(view.layer.transform.m12, 1.0, accuracy: 0.001)
+        XCTAssertEqual(view.layer.transform.m21, -1.0, accuracy: 0.001)
+    }
+
+    func testResourceCleanupOnNodeDeletion() {
+        NativelyIosHost.shared.reset()
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 206, viewType: "UIView"),
+            .setFrame(id: 206, x: 0, y: 0, width: 100, height: 100),
+            .setProperty(id: 206, name: "gradientType", value: .stringValue("linear,-1.0,0.0,1.0,0.0,0")),
+            .setProperty(id: 206, name: "gradientColors", value: .stringValue("4294901760,4278190335")),
+            .setProperty(id: 206, name: "shadows", value: .stringValue("4278190080,2.0,4.0,8.0,0.0,0")),
+            .deleteNode(id: 206),
+        ]
+        let batch = buildBatchBuffer(commands: commands)
+        let res = batch.withUnsafeBytes {
+            natively_ios_apply_mutations($0.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(batch.count))
+        }
+        XCTAssertEqual(res, 0)
+        XCTAssertNil(NativelyIosHost.shared.getDecorationState(nodeId: 206))
     }
 }

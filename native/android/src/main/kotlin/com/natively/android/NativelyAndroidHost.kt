@@ -1,14 +1,25 @@
 package com.natively.android
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.Path
 import android.os.Build
+import android.os.Handler
 import android.os.Looper
 import android.text.Layout
+import android.util.Base64
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.Button
 import android.widget.TextView
+import java.net.HttpURLConnection
+import java.net.URL
 import java.nio.ByteBuffer
 
 /**
@@ -66,6 +77,51 @@ class NativelyAndroidHost(
         var style: Int = 0
     )
     val textStyles = HashMap<Long, TextViewStyle>()
+
+    data class BorderSideConfig(val width: Double = 0.0, val color: Long = 0L, val style: Int = 1)
+    data class ShadowConfig(val color: Long = 0L, val dx: Double = 0.0, val dy: Double = 0.0, val blur: Double = 0.0, val spread: Double = 0.0, val style: Int = 0)
+
+    class NodeDecorationState {
+        var backgroundColor: Long? = null
+        var borderWidth: Double? = null
+        var borderColor: Long? = null
+        var borderStyle: Int = 1
+        var perSideBorders: Array<BorderSideConfig>? = null
+        var borderRadius: Double = 0.0
+        var borderRadiusCorners: FloatArray? = null
+        var shape: Int = 0
+        var isClipOval: Boolean = false
+        var clipBehavior: Int = 0
+        var gradientType: String? = null
+        var gradientColors: String? = null
+        var gradientStops: String? = null
+        var shadows = ArrayList<ShadowConfig>()
+        var imageUri: String? = null
+        // DecorationImage without a centre slice defaults to BoxFit.scaleDown.
+        var imageFit: Int = 6
+        var imageRepeat: Int = 3
+        var imageOpacity: Double = 1.0
+        var imageScale: Double = 1.0
+        var imageAlignment: Pair<Double, Double> = 0.0 to 0.0
+        var backgroundBlendMode: Int? = null
+        var isForeground: Boolean = false
+        var rawTransformString: String? = null
+        var transformAlignment: Pair<Double, Double>? = null
+        var transformOrigin: Pair<Double, Double>? = null
+        var transformHitTests: Boolean = true
+
+        var bitmap: Bitmap? = null
+        var imageError: String? = null
+        var decorationDrawable: NativelyBoxDecorationDrawable? = null
+    }
+
+    val decorationStates = HashMap<Long, NodeDecorationState>()
+
+    fun getDecorationState(nodeId: Long): NodeDecorationState? = decorationStates[nodeId]
+
+    fun getOrCreateDecorationState(nodeId: Long): NodeDecorationState {
+        return decorationStates.getOrPut(nodeId) { NodeDecorationState() }
+    }
 
     /**
      * Externally owned platform container root view, held weakly or directly.
@@ -371,6 +427,7 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.DeleteNode -> {
+                    cleanupNodeResources(cmd.id)
                     val view = registry.remove(cmd.id)
                     (view?.parent as? ViewGroup)?.removeView(view)
                     childrenMap.remove(cmd.id)
@@ -426,6 +483,8 @@ class NativelyAndroidHost(
                         view.layoutParams = lp
                         view.layout(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height)
                     }
+                    applyDecoration(view, cmd.id)
+                    applyTransform(view, cmd.id)
                 }
 
                 is NativelyCommand.SetProperty -> {
@@ -491,15 +550,93 @@ class NativelyAndroidHost(
                     ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
             "fontFamily" -> (viewType == null || isTextType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "borderWidth" -> (value is NativelyValue.DoubleValue && value.value >= 0.0) || value is NativelyValue.NullValue
+            "borderColor" -> value is NativelyValue.ColorValue || value is NativelyValue.NullValue
+            "borderStyle" -> value is NativelyValue.IntValue || value is NativelyValue.NullValue
+            "borders" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
+            "borderRadius" -> (value is NativelyValue.DoubleValue && value.value >= 0.0) || value is NativelyValue.NullValue
+            "borderRadiusCorners" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
+            "shape" -> (value is NativelyValue.IntValue && value.value in 0L..2L) || value is NativelyValue.NullValue
+            "clipOval" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
+            "clipBehavior" -> (value is NativelyValue.IntValue && value.value in 0L..1L) || value is NativelyValue.NullValue
+            "transform" -> when (value) {
+                is NativelyValue.StringValue -> isSupported2dTransform(value.value)
+                is NativelyValue.NullValue -> true
+                else -> false
+            }
+            "transformAlignment", "transformOrigin" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
+            "transformHitTests" -> (value is NativelyValue.BoolValue && value.value) || value is NativelyValue.NullValue
+            "gradientType" -> when (value) {
+                is NativelyValue.StringValue -> isSupportedGradientDescriptor(value.value)
+                is NativelyValue.NullValue -> true
+                else -> false
+            }
+            "gradientColors", "gradientStops" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
+            "shadows" -> when (value) {
+                is NativelyValue.StringValue -> hasOnlyNormalBlurStyles(value.value)
+                is NativelyValue.NullValue -> true
+                else -> false
+            }
+            "imageUri" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
+            "imageFit" -> (value is NativelyValue.IntValue && value.value in 0L..6L) || value is NativelyValue.NullValue
+            "imageRepeat" -> (value is NativelyValue.IntValue && value.value in 0L..3L) || value is NativelyValue.NullValue
+            "imageOpacity" -> (value is NativelyValue.DoubleValue && value.value in 0.0..1.0) || value is NativelyValue.NullValue
+            "imageScale" -> (value is NativelyValue.DoubleValue && value.value > 0.0) || value is NativelyValue.NullValue
+            "imageAlignment" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
+            "backgroundBlendMode" -> value is NativelyValue.NullValue
+            "isForeground" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             else -> false
         }
     }
 
+    private fun isSupported2dTransform(serialized: String): Boolean {
+        val m = serialized.split(',').mapNotNull { it.toDoubleOrNull() }
+        if (m.size != 16 || m.any { !it.isFinite() }) return false
+        val e = 1e-9
+        if (kotlin.math.abs(m[2]) > e || kotlin.math.abs(m[3]) > e ||
+            kotlin.math.abs(m[6]) > e || kotlin.math.abs(m[7]) > e ||
+            kotlin.math.abs(m[8]) > e || kotlin.math.abs(m[9]) > e ||
+            kotlin.math.abs(m[10] - 1.0) > e || kotlin.math.abs(m[11]) > e ||
+            kotlin.math.abs(m[14]) > e || kotlin.math.abs(m[15] - 1.0) > e) return false
+        return kotlin.math.abs(m[0] * m[4] + m[1] * m[5]) <= e
+    }
+
+    private fun isSupportedGradientDescriptor(descriptor: String): Boolean {
+        val p = descriptor.split(',')
+        fun tileAt(index: Int) = p.getOrNull(index)?.toIntOrNull() == 0
+        return when (p.firstOrNull()) {
+            "linear" -> p.size in 6..7 && tileAt(5)
+            "radial" -> p.size in 8..9 && tileAt(7) &&
+                p[1].toDoubleOrNull() == p[4].toDoubleOrNull() &&
+                p[2].toDoubleOrNull() == p[5].toDoubleOrNull() &&
+                p[6].toDoubleOrNull() == 0.0
+            "sweep" -> p.size in 6..7 && tileAt(5) &&
+                ((p[4].toDoubleOrNull() ?: return false) -
+                    (p[3].toDoubleOrNull() ?: return false) - 2.0 * Math.PI).let { kotlin.math.abs(it) <= 1e-9 }
+            else -> false
+        }
+    }
+
+    private fun hasOnlyNormalBlurStyles(serialized: String): Boolean =
+        serialized.split(';').all { record ->
+            val parts = record.split(',')
+            parts.size >= 4 && (parts.getOrNull(5)?.toIntOrNull() ?: 0) == 0
+        }
+
+
     private fun applyProperty(view: View, nodeId: Long, name: String, value: NativelyValue) {
         when (name) {
             "backgroundColor" -> when (value) {
-                is NativelyValue.ColorValue -> view.setBackgroundColor(value.argb.toInt())
-                is NativelyValue.NullValue -> view.setBackgroundColor(Color.TRANSPARENT)
+                is NativelyValue.ColorValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.backgroundColor = value.argb
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.backgroundColor = null
+                    applyDecoration(view, nodeId)
+                }
                 else -> {}
             }
 
@@ -588,8 +725,891 @@ class NativelyAndroidHost(
                 }
                 else -> {}
             }
+
+            "borderWidth" -> when (value) {
+                is NativelyValue.DoubleValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderWidth = value.value
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderWidth = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "borderColor" -> when (value) {
+                is NativelyValue.ColorValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderColor = value.argb
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderColor = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "borderStyle" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderStyle = value.value.toInt()
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderStyle = 1
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "borders" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    val sideStrings = value.value.split(";")
+                    if (sideStrings.size == 4) {
+                        fun parseSide(str: String): BorderSideConfig {
+                            val parts = str.split(",")
+                            if (parts.size == 3) {
+                                val w = parts[0].toDoubleOrNull() ?: 0.0
+                                val c = parts[1].toLongOrNull() ?: 0L
+                                val st = parts[2].toIntOrNull() ?: 1
+                                return BorderSideConfig(w, c, st)
+                            }
+                            return BorderSideConfig()
+                        }
+                        state.perSideBorders = arrayOf(
+                            parseSide(sideStrings[0]),
+                            parseSide(sideStrings[1]),
+                            parseSide(sideStrings[2]),
+                            parseSide(sideStrings[3])
+                        )
+                    }
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.perSideBorders = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "borderRadius" -> when (value) {
+                is NativelyValue.DoubleValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderRadius = value.value
+                    state.borderRadiusCorners = null
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderRadius = 0.0
+                    state.borderRadiusCorners = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "borderRadiusCorners" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    val corners = value.value.split(",").mapNotNull { it.toFloatOrNull() }
+                    if (corners.size == 8) {
+                        state.borderRadiusCorners = corners.toFloatArray()
+                    }
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.borderRadiusCorners = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "shape" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.shape = value.value.toInt()
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.shape = 0
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "clipOval" -> when (value) {
+                is NativelyValue.BoolValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.isClipOval = value.value
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.isClipOval = false
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "clipBehavior" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.clipBehavior = value.value.toInt()
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.clipBehavior = 0
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "gradientType" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.gradientType = value.value
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.gradientType = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "gradientColors" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.gradientColors = value.value
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.gradientColors = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "gradientStops" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.gradientStops = value.value
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.gradientStops = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "shadows" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    val parts = value.value.split(";")
+                    val list = ArrayList<ShadowConfig>()
+                    for (item in parts) {
+                        val sub = item.split(",")
+                        if (sub.size >= 5) {
+                            val color = sub[0].toLongOrNull() ?: 0L
+                            val dx = sub[1].toDoubleOrNull() ?: 0.0
+                            val dy = sub[2].toDoubleOrNull() ?: 0.0
+                            val blur = sub[3].toDoubleOrNull() ?: 0.0
+                            val spread = if (sub.size >= 6) sub[4].toDoubleOrNull() ?: 0.0 else 0.0
+                            val style = if (sub.size >= 6) sub[5].toIntOrNull() ?: 0 else 0
+                            list.add(ShadowConfig(color, dx, dy, blur, spread, style))
+                        }
+                    }
+                    state.shadows = list
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.shadows.clear()
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "imageUri" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageUri = value.value
+                    loadImage(value.value, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageUri = null
+                    state.bitmap = null
+                    state.imageError = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "imageFit" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageFit = value.value.toInt()
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageFit = 6
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "imageRepeat" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageRepeat = value.value.toInt()
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageRepeat = 3
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "imageOpacity" -> when (value) {
+                is NativelyValue.DoubleValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageOpacity = value.value
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageOpacity = 1.0
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "imageScale" -> when (value) {
+                is NativelyValue.DoubleValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageScale = value.value
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageScale = 1.0
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "imageAlignment" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    val p = value.value.split(",").mapNotNull { it.toDoubleOrNull() }
+                    if (p.size == 2) {
+                        state.imageAlignment = p[0] to p[1]
+                    }
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.imageAlignment = 0.0 to 0.0
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "backgroundBlendMode" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.backgroundBlendMode = value.value.toInt()
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.backgroundBlendMode = null
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "isForeground" -> when (value) {
+                is NativelyValue.BoolValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.isForeground = value.value
+                    applyDecoration(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.isForeground = false
+                    applyDecoration(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "transform" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.rawTransformString = value.value
+                    applyTransform(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.rawTransformString = null
+                    applyTransform(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "transformAlignment" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    val p = value.value.split(",").mapNotNull { it.toDoubleOrNull() }
+                    if (p.size == 2) {
+                        state.transformAlignment = p[0] to p[1]
+                    }
+                    applyTransform(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.transformAlignment = null
+                    applyTransform(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "transformOrigin" -> when (value) {
+                is NativelyValue.StringValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    val p = value.value.split(",").mapNotNull { it.toDoubleOrNull() }
+                    if (p.size == 2) {
+                        state.transformOrigin = p[0] to p[1]
+                    }
+                    applyTransform(view, nodeId)
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.transformOrigin = null
+                    applyTransform(view, nodeId)
+                }
+                else -> {}
+            }
+
+            "transformHitTests" -> when (value) {
+                is NativelyValue.BoolValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.transformHitTests = value.value
+                }
+                is NativelyValue.NullValue -> {
+                    val state = getOrCreateDecorationState(nodeId)
+                    state.transformHitTests = true
+                }
+                else -> {}
+            }
         }
     }
+
+    fun applyDecoration(view: View, nodeId: Long) {
+        val state = decorationStates[nodeId] ?: return
+        val currentDensity = density
+        val drawable = state.decorationDrawable ?: NativelyBoxDecorationDrawable(currentDensity).also {
+            state.decorationDrawable = it
+        }
+        drawable.updateDensity(currentDensity)
+
+        drawable.backgroundColor = state.backgroundColor?.toInt()
+        drawable.shape = state.shape
+        drawable.isClipOval = state.isClipOval
+        drawable.borderRadius = NativelyDensity.toDevicePixels(state.borderRadius, currentDensity).toFloat()
+        drawable.borderRadiusCorners = state.borderRadiusCorners?.map { NativelyDensity.toDevicePixels(it.toDouble(), currentDensity).toFloat() }?.toFloatArray()
+        drawable.borderWidth = NativelyDensity.toDevicePixels(state.borderWidth ?: 0.0, currentDensity).toFloat()
+        drawable.borderColor = state.borderColor?.toInt()
+        drawable.borderStyle = state.borderStyle
+        drawable.perSideBorders = state.perSideBorders
+        drawable.gradientType = state.gradientType
+        drawable.gradientColors = state.gradientColors?.split(",")?.mapNotNull { it.toLongOrNull()?.toInt() }?.toIntArray()
+        drawable.gradientStops = state.gradientStops?.takeIf { it.isNotEmpty() }?.split(",")?.mapNotNull { it.toFloatOrNull() }?.toFloatArray()
+        drawable.shadows = state.shadows
+        drawable.bitmap = state.bitmap
+        drawable.imageFit = state.imageFit
+        drawable.imageRepeat = state.imageRepeat
+        drawable.imageOpacity = state.imageOpacity.toFloat()
+        drawable.imageScale = state.imageScale.toFloat()
+        drawable.imageAlignment = state.imageAlignment
+        drawable.backgroundBlendMode = state.backgroundBlendMode
+
+        if (state.isForeground) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                view.foreground = drawable
+            }
+            if (view.background === drawable) {
+                view.background = null
+            }
+        } else {
+            view.background = drawable
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (view.foreground === drawable) {
+                    view.foreground = null
+                }
+            }
+        }
+
+        // Clipping
+        if (state.clipBehavior != 0) {
+            if (state.shape == 1) {
+                view.outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(v: View, outline: Outline) {
+                        val shortestSide = Math.min(v.width, v.height)
+                        val left = (v.width - shortestSide) / 2
+                        val top = (v.height - shortestSide) / 2
+                        outline.setOval(left, top, left + shortestSide, top + shortestSide)
+                    }
+                }
+                view.clipToOutline = true
+            } else if (state.shape == 2 || state.isClipOval) {
+                view.outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(v: View, outline: Outline) {
+                        outline.setOval(0, 0, v.width, v.height)
+                    }
+                }
+                view.clipToOutline = true
+            } else if (state.borderRadiusCorners != null) {
+                // Asymmetric corners: delegate clip path to parent ViewGroup
+                (view.parent as? NativelyViewGroup)?.setChildClipPath(view, drawable.currentPath)
+                if (view is NativelyViewGroup) {
+                    view.customClipPath = drawable.currentPath
+                    view.clipBehavior = state.clipBehavior
+                }
+            } else if (state.borderRadius > 0.0) {
+                val rPx = NativelyDensity.toDevicePixels(state.borderRadius, currentDensity).toFloat()
+                view.outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(v: View, outline: Outline) {
+                        outline.setRoundRect(0, 0, v.width, v.height, rPx)
+                    }
+                }
+                view.clipToOutline = true
+            } else {
+                view.outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(v: View, outline: Outline) {
+                        outline.setRect(0, 0, v.width, v.height)
+                    }
+                }
+                view.clipToOutline = true
+            }
+            if (view is NativelyViewGroup) {
+                view.clipBehavior = state.clipBehavior
+            }
+        } else {
+            view.outlineProvider = ViewOutlineProvider.BACKGROUND
+            view.clipToOutline = false
+            (view.parent as? NativelyViewGroup)?.setChildClipPath(view, null)
+            if (view is NativelyViewGroup) {
+                view.clipBehavior = 0
+                view.customClipPath = null
+            }
+        }
+    }
+
+    fun applyTransform(view: View, nodeId: Long) {
+        val state = decorationStates[nodeId]
+        val s = state?.rawTransformString
+        if (s == null) {
+            view.rotation = 0f
+            view.scaleX = 1f
+            view.scaleY = 1f
+            view.translationX = 0f
+            view.translationY = 0f
+            return
+        }
+
+        val nums = s.split(",").mapNotNull { it.toDoubleOrNull() }
+        if (nums.size != 16) return
+
+        // Reject unsupported 3D / perspective transforms
+        if (Math.abs(nums[2]) > 1e-5 || Math.abs(nums[6]) > 1e-5 ||
+            Math.abs(nums[8]) > 1e-5 || Math.abs(nums[9]) > 1e-5 ||
+            Math.abs(nums[10] - 1.0) > 1e-5 ||
+            Math.abs(nums[3]) > 1e-5 || Math.abs(nums[7]) > 1e-5 ||
+            Math.abs(nums[11]) > 1e-5 || Math.abs(nums[15] - 1.0) > 1e-5) {
+            return
+        }
+
+        val a = nums[0]
+        val b = nums[1]
+        val c = nums[4]
+        val d = nums[5]
+
+        val det = a * d - b * c
+        val rotRad: Double
+        val sx: Float
+        val sy: Float
+
+        if (a < 0 && d >= 0 && det < 0) {
+            sx = -Math.hypot(a, b).toFloat()
+            sy = Math.hypot(c, d).toFloat()
+            rotRad = Math.atan2(-b, -a)
+        } else if (d < 0 && a >= 0 && det < 0) {
+            sx = Math.hypot(a, b).toFloat()
+            sy = -Math.hypot(c, d).toFloat()
+            rotRad = Math.atan2(b, a)
+        } else if (a < 0 && d < 0 && det > 0 && Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6) {
+            sx = a.toFloat()
+            sy = d.toFloat()
+            rotRad = 0.0
+        } else {
+            sx = Math.hypot(a, b).toFloat()
+            sy = if (det < 0) -Math.hypot(c, d).toFloat() else Math.hypot(c, d).toFloat()
+            rotRad = Math.atan2(b, a)
+        }
+        val rotDeg = Math.toDegrees(rotRad).toFloat()
+
+        val currentDensity = density
+        val tx = NativelyDensity.toDevicePixels(nums[12], currentDensity).toFloat()
+        val ty = NativelyDensity.toDevicePixels(nums[13], currentDensity).toFloat()
+
+        val width = view.width.toFloat()
+        val height = view.height.toFloat()
+        val align = state.transformAlignment
+        val orig = state.transformOrigin
+
+        val pivotX = if (align != null) {
+            ((align.first + 1.0) / 2.0 * width).toFloat() + (orig?.let { NativelyDensity.toDevicePixels(it.first, currentDensity).toFloat() } ?: 0f)
+        } else if (orig != null) {
+            NativelyDensity.toDevicePixels(orig.first, currentDensity).toFloat()
+        } else {
+            0f
+        }
+
+        val pivotY = if (align != null) {
+            ((align.second + 1.0) / 2.0 * height).toFloat() + (orig?.let { NativelyDensity.toDevicePixels(it.second, currentDensity).toFloat() } ?: 0f)
+        } else if (orig != null) {
+            NativelyDensity.toDevicePixels(orig.second, currentDensity).toFloat()
+        } else {
+            0f
+        }
+
+        view.pivotX = pivotX
+        view.pivotY = pivotY
+        view.rotation = rotDeg
+        view.scaleX = sx
+        view.scaleY = sy
+        view.translationX = tx
+        view.translationY = ty
+    }
+
+    private fun imageLogLabel(uri: String): String {
+        if (!uri.startsWith("http://") && !uri.startsWith("https://")) {
+            return uri
+        }
+        return try {
+            val url = URL(uri)
+            buildString {
+                append(url.protocol)
+                append("://")
+                append(url.host)
+                if (url.port != -1) {
+                    append(":")
+                    append(url.port)
+                }
+                append(url.path)
+            }
+        } catch (_: Throwable) {
+            uri.substringBefore("?").substringBefore("#")
+        }
+    }
+
+    private fun emitImageDiagnostic(nodeId: Long, message: String) {
+        val dispatcher = eventDispatcher
+        if (dispatcher != null) {
+            dispatcher(
+                nodeId,
+                "__natively_diagnostic__",
+                message.toByteArray(Charsets.UTF_8)
+            )
+            return
+        }
+
+        // Fallback for host-only tests or startup paths without a Dart callback.
+        Log.e("NativelyImage", message)
+    }
+
+    private fun reportImageError(
+        state: NodeDecorationState,
+        nodeId: Long,
+        uri: String,
+        reason: String
+    ) {
+        val message = "Natively Image Error [node=$nodeId] ${imageLogLabel(uri)}: $reason"
+        state.imageError = message
+        emitImageDiagnostic(nodeId, message)
+    }
+
+    private fun decodeImageBytes(bytes: ByteArray): Bitmap? {
+        if (bytes.isEmpty()) return null
+
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { return it }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return try {
+                val source = ImageDecoder.createSource(ByteBuffer.wrap(bytes))
+                ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }
+            } catch (_: Throwable) {
+                null
+            }
+        }
+
+        return null
+    }
+
+    private fun completeImageLoad(
+        view: View,
+        state: NodeDecorationState,
+        nodeId: Long,
+        uri: String,
+        bitmap: Bitmap?
+    ) {
+        if (registry[nodeId] !== view || state.imageUri != uri) return
+
+        if (bitmap == null) {
+            reportImageError(
+                state = state,
+                nodeId = nodeId,
+                uri = uri,
+                reason = "Downloaded/read bytes could not be decoded as a supported image."
+            )
+        } else {
+            state.bitmap = bitmap
+            state.imageError = null
+        }
+        applyDecoration(view, nodeId)
+    }
+
+    private fun loadImage(uri: String, nodeId: Long) {
+        val view = registry[nodeId] ?: return
+        val state = getOrCreateDecorationState(nodeId)
+
+        // A new provider must not leave the previous provider's bitmap visible.
+        state.bitmap = null
+        state.imageError = null
+
+        when {
+            uri.startsWith("memory:") -> {
+                val base64 = uri.removePrefix("memory:")
+                try {
+                    val bytes = Base64.decode(base64, Base64.DEFAULT)
+                    val bitmap = decodeImageBytes(bytes)
+                    if (bitmap == null) {
+                        reportImageError(
+                            state,
+                            nodeId,
+                            uri,
+                            "MemoryImage bytes are not a decodable image."
+                        )
+                    } else {
+                        state.bitmap = bitmap
+                    }
+                } catch (error: Throwable) {
+                    reportImageError(
+                        state,
+                        nodeId,
+                        uri,
+                        "MemoryImage base64 payload is invalid (${error.message ?: error.javaClass.simpleName})."
+                    )
+                }
+                applyDecoration(view, nodeId)
+            }
+
+            uri.startsWith("file://") -> {
+                val path = uri.removePrefix("file://")
+                val file = java.io.File(path)
+                if (!file.isFile) {
+                    reportImageError(
+                        state,
+                        nodeId,
+                        uri,
+                        "FileImage path does not exist or is not a file: \"$path\"."
+                    )
+                } else {
+                    val bitmap = try {
+                        decodeImageBytes(file.readBytes())
+                    } catch (error: Throwable) {
+                        reportImageError(
+                            state,
+                            nodeId,
+                            uri,
+                            "Failed to read FileImage \"$path\" (${error.message ?: error.javaClass.simpleName})."
+                        )
+                        null
+                    }
+                    if (bitmap != null) {
+                        state.bitmap = bitmap
+                    } else if (state.imageError == null) {
+                        reportImageError(
+                            state,
+                            nodeId,
+                            uri,
+                            "FileImage \"$path\" could not be decoded."
+                        )
+                    }
+                }
+                applyDecoration(view, nodeId)
+            }
+
+            uri.startsWith("asset://") -> {
+                val assetName = uri.removePrefix("asset://")
+                val context = contextProvider()
+                if (context == null) {
+                    reportImageError(
+                        state,
+                        nodeId,
+                        uri,
+                        "Android Context is unavailable while resolving asset \"$assetName\"."
+                    )
+                } else {
+                    try {
+                        val bytes = context.assets.open(assetName).use { it.readBytes() }
+                        val bitmap = decodeImageBytes(bytes)
+                        if (bitmap == null) {
+                            reportImageError(
+                                state,
+                                nodeId,
+                                uri,
+                                "Asset \"$assetName\" exists but could not be decoded as an image."
+                            )
+                        } else {
+                            state.bitmap = bitmap
+                        }
+                    } catch (error: Throwable) {
+                        reportImageError(
+                            state,
+                            nodeId,
+                            uri,
+                            "Asset \"$assetName\" was not found/read from the Android asset bundle. " +
+                                "Expected it under android/app/src/main/assets/. " +
+                                "(${error.message ?: error.javaClass.simpleName})"
+                        )
+                    }
+                }
+                applyDecoration(view, nodeId)
+            }
+
+            uri.startsWith("http://") || uri.startsWith("https://") -> {
+                // Clear any previous image immediately while the new request resolves.
+                applyDecoration(view, nodeId)
+
+                Thread {
+                    var conn: HttpURLConnection? = null
+                    try {
+                        conn = URL(uri).openConnection() as HttpURLConnection
+                        conn.doInput = true
+                        conn.instanceFollowRedirects = true
+                        conn.connectTimeout = 15_000
+                        conn.readTimeout = 20_000
+                        conn.setRequestProperty(
+                            "Accept",
+                            "image/png,image/jpeg,image/webp,image/gif,*/*;q=0.5"
+                        )
+                        conn.setRequestProperty("User-Agent", "Natively/0.1")
+                        conn.connect()
+
+                        val status = conn.responseCode
+                        val contentType = conn.contentType ?: "unknown"
+                        if (status !in 200..299) {
+                            Handler(Looper.getMainLooper()).post {
+                                if (registry[nodeId] === view && state.imageUri == uri) {
+                                    reportImageError(
+                                        state,
+                                        nodeId,
+                                        uri,
+                                        "NetworkImage request failed with HTTP $status " +
+                                            "(Content-Type: $contentType)."
+                                    )
+                                    applyDecoration(view, nodeId)
+                                }
+                            }
+                            return@Thread
+                        }
+
+                        val bytes = conn.inputStream.use { it.readBytes() }
+                        val bitmap = decodeImageBytes(bytes)
+
+                        Handler(Looper.getMainLooper()).post {
+                            if (registry[nodeId] === view && state.imageUri == uri) {
+                                if (bitmap == null) {
+                                    reportImageError(
+                                        state,
+                                        nodeId,
+                                        uri,
+                                        "NetworkImage response could not be decoded " +
+                                            "(HTTP $status, Content-Type: $contentType, ${bytes.size} bytes)."
+                                    )
+                                    applyDecoration(view, nodeId)
+                                } else {
+                                    state.bitmap = bitmap
+                                    state.imageError = null
+                                    applyDecoration(view, nodeId)
+                                }
+                            }
+                        }
+                    } catch (error: Throwable) {
+                        Handler(Looper.getMainLooper()).post {
+                            if (registry[nodeId] === view && state.imageUri == uri) {
+                                reportImageError(
+                                    state,
+                                    nodeId,
+                                    uri,
+                                    "NetworkImage request failed " +
+                                        "(${error.message ?: error.javaClass.simpleName})."
+                                )
+                                applyDecoration(view, nodeId)
+                            }
+                        }
+                    } finally {
+                        conn?.disconnect()
+                    }
+                }.start()
+            }
+
+            else -> {
+                reportImageError(
+                    state,
+                    nodeId,
+                    uri,
+                    "Unsupported image URI scheme."
+                )
+                applyDecoration(view, nodeId)
+            }
+        }
+    }
+
+    fun cleanupNodeResources(nodeId: Long) {
+        val state = decorationStates.remove(nodeId) ?: return
+        state.bitmap = null
+        state.decorationDrawable = null
+        val view = registry[nodeId]
+        if (view != null) {
+            (view.parent as? NativelyViewGroup)?.setChildClipPath(view, null)
+        }
+    }
+
+
 
     private fun updateTextViewFont(view: View, style: TextViewStyle) {
         val textView = view as? TextView ?: return
@@ -656,6 +1676,9 @@ class NativelyAndroidHost(
         for (key in ArrayList(registeredEvents)) {
             unregisterEvent(key.nodeId, key.eventType)
         }
+        for (id in ArrayList(registry.keys)) {
+            cleanupNodeResources(id)
+        }
         for (view in registry.values) {
             (view.parent as? ViewGroup)?.removeView(view)
         }
@@ -663,6 +1686,7 @@ class NativelyAndroidHost(
         childrenMap.clear()
         nodeParents.clear()
         textStyles.clear()
+        decorationStates.clear()
         mountedContentRoot = null
         eventDispatcher = null
         explicitDensity = null

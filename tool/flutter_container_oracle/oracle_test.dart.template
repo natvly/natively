@@ -1,0 +1,201 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+double number(Object? value, [double fallback = 0]) =>
+    value == 'infinity' ? double.infinity : (value as num?)?.toDouble() ?? fallback;
+
+Object finite(double value) => value.isInfinite ? 'infinity' : value;
+
+Widget buildContainerWidget(Map<String, dynamic> params) {
+  final width = (params['width'] as num?)?.toDouble();
+  final height = (params['height'] as num?)?.toDouble();
+
+  final alignmentStr = params['alignment'] as String?;
+  final alignment = alignmentStr == null
+      ? null
+      : switch (alignmentStr) {
+          'center' => Alignment.center,
+          'topLeft' => Alignment.topLeft,
+          'topRight' => Alignment.topRight,
+          'bottomLeft' => Alignment.bottomLeft,
+          'bottomRight' => Alignment.bottomRight,
+          'topCenter' => Alignment.topCenter,
+          'bottomCenter' => Alignment.bottomCenter,
+          'centerLeft' => Alignment.centerLeft,
+          'centerRight' => Alignment.centerRight,
+          _ => Alignment.center,
+        };
+
+  EdgeInsets? padding;
+  if (params.containsKey('padding')) {
+    final p = params['padding'];
+    if (p is num) {
+      padding = EdgeInsets.all(p.toDouble());
+    } else if (p is Map<String, dynamic>) {
+      padding = EdgeInsets.fromLTRB(
+        (p['left'] as num?)?.toDouble() ?? 0.0,
+        (p['top'] as num?)?.toDouble() ?? 0.0,
+        (p['right'] as num?)?.toDouble() ?? 0.0,
+        (p['bottom'] as num?)?.toDouble() ?? 0.0,
+      );
+    }
+  }
+
+  EdgeInsets? margin;
+  if (params.containsKey('margin')) {
+    final m = params['margin'];
+    if (m is num) {
+      margin = EdgeInsets.all(m.toDouble());
+    } else if (m is Map<String, dynamic>) {
+      margin = EdgeInsets.fromLTRB(
+        (m['left'] as num?)?.toDouble() ?? 0.0,
+        (m['top'] as num?)?.toDouble() ?? 0.0,
+        (m['right'] as num?)?.toDouble() ?? 0.0,
+        (m['bottom'] as num?)?.toDouble() ?? 0.0,
+      );
+    }
+  }
+
+  BoxDecoration? decoration;
+  if (params.containsKey('decoration')) {
+    final d = params['decoration'] as Map<String, dynamic>;
+    Border? border;
+    if (d.containsKey('border_width')) {
+      border = Border.all(width: (d['border_width'] as num).toDouble());
+    }
+    BorderRadius? borderRadius;
+    if (d.containsKey('border_radius')) {
+      borderRadius =
+          BorderRadius.circular((d['border_radius'] as num).toDouble());
+    }
+    decoration = BoxDecoration(
+      border: border,
+      borderRadius: borderRadius,
+    );
+  }
+
+  BoxConstraints? boxConstraints;
+  if (params.containsKey('constraints')) {
+    final c = params['constraints'] as Map<String, dynamic>;
+    boxConstraints = BoxConstraints(
+      minWidth: (c['min_width'] as num?)?.toDouble() ?? 0.0,
+      maxWidth: c['max_width'] == 'infinity' || c['max_width'] == null
+          ? double.infinity
+          : (c['max_width'] as num).toDouble(),
+      minHeight: (c['min_height'] as num?)?.toDouble() ?? 0.0,
+      maxHeight: c['max_height'] == 'infinity' || c['max_height'] == null
+          ? double.infinity
+          : (c['max_height'] as num).toDouble(),
+    );
+  }
+
+  Widget? child;
+  if (params.containsKey('child')) {
+    final rawChild = params['child'] as Map<String, dynamic>;
+    final childType = rawChild['type'] as String? ?? 'fixed';
+    if (childType == 'nested_container') {
+      child = buildContainerWidget(
+        rawChild['parameters'] as Map<String, dynamic>? ?? {},
+      );
+    } else {
+      final childW = (rawChild['width'] as num?)?.toDouble();
+      final childH = (rawChild['height'] as num?)?.toDouble();
+      child = SizedBox(width: childW, height: childH);
+    }
+  }
+
+  return Container(
+    width: width,
+    height: height,
+    alignment: alignment,
+    padding: padding,
+    margin: margin,
+    decoration: decoration,
+    constraints: boxConstraints,
+    child: child,
+  );
+}
+
+void main() {
+  testWidgets('record pinned Flutter Container geometry', (tester) async {
+    final sdk =
+        jsonDecode(File('sdk.json').readAsStringSync()) as Map<String, dynamic>;
+    final directory = Directory(Platform.environment['CONTAINER_FIXTURES_DIR']!);
+    final files = directory
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.json'))
+        .where((file) {
+          final fixture =
+              jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+          return fixture['category'] == 'container';
+        })
+        .toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+
+    final generatedAt = DateTime.now().toUtc().toIso8601String();
+    for (final file in files) {
+      final fixture =
+          jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final input = fixture['input'] as Map<String, dynamic>;
+      final c = input['incoming_constraints'] as Map<String, dynamic>;
+      final minWidth = number(c['min_width']);
+      final maxWidth = number(c['max_width'], double.infinity);
+      final minHeight = number(c['min_height']);
+      final maxHeight = number(c['max_height'], double.infinity);
+
+      final containerWidget = buildContainerWidget(
+        input['parameters'] as Map<String, dynamic>? ?? {},
+      );
+
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: minWidth,
+                maxWidth: maxWidth,
+                minHeight: minHeight,
+                maxHeight: maxHeight,
+              ),
+              child: KeyedSubtree(
+                key: key,
+                child: containerWidget,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final renderBox = key.currentContext!.findRenderObject() as RenderBox;
+      final size = renderBox.size;
+
+      final updatedFixture = Map<String, dynamic>.from(fixture);
+      updatedFixture['oracle'] = <String, dynamic>{
+        'flutter_version': sdk['frameworkVersion'] ?? sdk['flutterVersion'],
+        'dart_version': (sdk['dartSdkVersion'] as String).split(' ').first,
+        'framework_revision': sdk['frameworkRevision'],
+        'engine_revision': sdk['engineRevision'],
+        'fixture_schema_version': 1,
+        'generation_date': generatedAt,
+        'generator': 'tool/flutter_container_oracle/generate.dart',
+      };
+
+      updatedFixture['expected_result'] = <String, dynamic>{
+        'width': size.width,
+        'height': size.height,
+        'is_error': false,
+      };
+
+      file.writeAsStringSync(
+        const JsonEncoder.withIndent('  ').convert(updatedFixture) + '\n',
+      );
+    }
+  });
+}

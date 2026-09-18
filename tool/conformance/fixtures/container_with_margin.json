@@ -1,0 +1,38 @@
+{
+  "id": "container_with_margin",
+  "category": "container",
+  "description": "Container with margin surrounding inner box",
+  "oracle": {
+    "flutter_version": "3.44.8",
+    "dart_version": "3.12.2",
+    "framework_revision": "058e0af2c2b57e369d905a03ac9748b0ebf543c6",
+    "engine_revision": "0cd610717bde95fd88343c64f81c11ba4e5c0010",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-16T18:38:26.734422Z",
+    "generator": "tool/flutter_container_oracle/generate.dart"
+  },
+  "input": {
+    "primitive": "Container",
+    "parameters": {
+      "margin": {
+        "left": 12.0,
+        "top": 8.0,
+        "right": 12.0,
+        "bottom": 8.0
+      },
+      "width": 80.0,
+      "height": 60.0
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 300.0,
+      "min_height": 0.0,
+      "max_height": 300.0
+    }
+  },
+  "expected_result": {
+    "width": 104.0,
+    "height": 76.0,
+    "is_error": false
+  }
+}

@@ -358,4 +358,165 @@ void main() {
       expect(const Alignment(0.5, 0.2).toString(), 'Alignment(0.5, 0.2)');
     });
   });
+
+  group('Radius', () {
+    test('construction and properties', () {
+      const r1 = Radius.circular(12.0);
+      expect(r1.x, 12.0);
+      expect(r1.y, 12.0);
+
+      const r2 = Radius.elliptical(8.0, 16.0);
+      expect(r2.x, 8.0);
+      expect(r2.y, 16.0);
+
+      expect(Radius.zero, const Radius.circular(0.0));
+    });
+
+    test('arithmetic and lerp', () {
+      const r1 = Radius.elliptical(10.0, 20.0);
+      const r2 = Radius.elliptical(4.0, 5.0);
+
+      expect(-r1, const Radius.elliptical(-10.0, -20.0));
+      expect(r1 + r2, const Radius.elliptical(14.0, 25.0));
+      expect(r1 - r2, const Radius.elliptical(6.0, 15.0));
+      expect(r1 * 2.0, const Radius.elliptical(20.0, 40.0));
+      expect(r1 / 2.0, const Radius.elliptical(5.0, 10.0));
+      expect(r1 ~/ 3.0, const Radius.elliptical(3.0, 6.0));
+      expect(r1 % 7.0, const Radius.elliptical(3.0, 6.0));
+
+      expect(Radius.lerp(null, null, 0.5), isNull);
+      expect(
+        Radius.lerp(null, const Radius.circular(10.0), 0.5),
+        const Radius.circular(5.0),
+      );
+      expect(
+        Radius.lerp(const Radius.circular(10.0), null, 0.5),
+        const Radius.circular(5.0),
+      );
+      expect(
+        Radius.lerp(
+          const Radius.circular(10.0),
+          const Radius.circular(20.0),
+          0.5,
+        ),
+        const Radius.circular(15.0),
+      );
+    });
+
+    test('equality and toString', () {
+      expect(const Radius.circular(10.0), const Radius.elliptical(10.0, 10.0));
+      expect(
+        const Radius.circular(10.0).hashCode,
+        const Radius.elliptical(10.0, 10.0).hashCode,
+      );
+      expect(const Radius.circular(10.0).toString(), 'Radius.circular(10.0)');
+      expect(
+        const Radius.elliptical(10.0, 20.0).toString(),
+        'Radius.elliptical(10.0, 20.0)',
+      );
+    });
+  });
+
+  group('BorderRadius', () {
+    test('constructors and properties', () {
+      final brAll = BorderRadius.circular(16.0);
+      expect(brAll.topLeft, const Radius.circular(16.0));
+      expect(brAll.topRight, const Radius.circular(16.0));
+      expect(brAll.bottomLeft, const Radius.circular(16.0));
+      expect(brAll.bottomRight, const Radius.circular(16.0));
+      expect(brAll.isUniform, isTrue);
+      expect(brAll.isZero, isFalse);
+
+      expect(BorderRadius.zero.isZero, isTrue);
+
+      const brVert = BorderRadius.vertical(
+        top: Radius.circular(8.0),
+        bottom: Radius.circular(4.0),
+      );
+      expect(brVert.topLeft, const Radius.circular(8.0));
+      expect(brVert.topRight, const Radius.circular(8.0));
+      expect(brVert.bottomLeft, const Radius.circular(4.0));
+      expect(brVert.bottomRight, const Radius.circular(4.0));
+
+      const brHoriz = BorderRadius.horizontal(
+        left: Radius.circular(10.0),
+        right: Radius.circular(5.0),
+      );
+      expect(brHoriz.topLeft, const Radius.circular(10.0));
+      expect(brHoriz.bottomLeft, const Radius.circular(10.0));
+      expect(brHoriz.topRight, const Radius.circular(5.0));
+      expect(brHoriz.bottomRight, const Radius.circular(5.0));
+    });
+
+    test('arithmetic and lerp', () {
+      final b1 = BorderRadius.circular(10.0);
+      final b2 = BorderRadius.circular(5.0);
+
+      expect(-b1, BorderRadius.circular(-10.0));
+      expect(b1 + b2, BorderRadius.circular(15.0));
+      expect(b1 - b2, BorderRadius.circular(5.0));
+      expect(b1 * 2.0, BorderRadius.circular(20.0));
+      expect(b1 / 2.0, BorderRadius.circular(5.0));
+
+      expect(BorderRadius.lerp(null, null, 0.5), isNull);
+      expect(
+        BorderRadius.lerp(null, BorderRadius.circular(10.0), 0.5),
+        BorderRadius.circular(5.0),
+      );
+      expect(
+        BorderRadius.lerp(BorderRadius.circular(10.0), null, 0.5),
+        BorderRadius.circular(5.0),
+      );
+      expect(
+        BorderRadius.lerp(
+          BorderRadius.circular(10.0),
+          BorderRadius.circular(20.0),
+          0.5,
+        ),
+        BorderRadius.circular(15.0),
+      );
+    });
+  });
+
+  group('Matrix4', () {
+    test('identity and constructors', () {
+      final id = Matrix4.identity();
+      expect(id.isIdentity(), isTrue);
+
+      final trans = Matrix4.translationValues(10.0, 20.0, 30.0);
+      expect(trans.isIdentity(), isFalse);
+      expect(trans.storage[12], 10.0);
+      expect(trans.storage[13], 20.0);
+      expect(trans.storage[14], 30.0);
+
+      final scale = Matrix4.diagonal3Values(2.0, 3.0, 4.0);
+      expect(scale.storage[0], 2.0);
+      expect(scale.storage[5], 3.0);
+      expect(scale.storage[10], 4.0);
+      expect(scale.storage[15], 1.0);
+    });
+
+    test('translate, scale, rotateZ, and map point', () {
+      final m = Matrix4.identity();
+      m.translate(10.0, 20.0);
+      expect(m.map(const Offset(5.0, 5.0)), const Offset(15.0, 25.0));
+
+      final scaleM = Matrix4.identity()..scale(2.0, 3.0);
+      expect(scaleM.map(const Offset(4.0, 5.0)), const Offset(8.0, 15.0));
+
+      final rotM = Matrix4.rotationZ(math.pi / 2.0);
+      final mapped = rotM.map(const Offset(1.0, 0.0));
+      expect(mapped.dx, closeTo(0.0, 1e-10));
+      expect(mapped.dy, closeTo(1.0, 1e-10));
+    });
+
+    test('multiplication', () {
+      final t = Matrix4.translationValues(10.0, 20.0, 0.0);
+      final s = Matrix4.diagonal3Values(2.0, 2.0, 1.0);
+      final combined = t * s; // translation applied, then scale
+      final p = combined.map(const Offset(5.0, 5.0));
+      // (5 * 2) + 10 = 20, (5 * 2) + 20 = 30
+      expect(p, const Offset(20.0, 30.0));
+    });
+  });
 }

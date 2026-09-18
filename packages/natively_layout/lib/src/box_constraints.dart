@@ -121,6 +121,21 @@ class BoxConstraints {
   /// The smallest size that satisfies the constraints.
   Size get smallest => Size(constrainWidth(0.0), constrainHeight(0.0));
 
+  /// Returns new box constraints that tighten [minWidth] and/or [maxWidth]
+  /// to [width] if given, and [minHeight] and/or [maxHeight] to [height] if given.
+  BoxConstraints tighten({double? width, double? height}) {
+    return BoxConstraints(
+      minWidth: width == null ? minWidth : width.clamp(minWidth, maxWidth),
+      maxWidth: width == null ? maxWidth : width.clamp(minWidth, maxWidth),
+      minHeight: height == null
+          ? minHeight
+          : height.clamp(minHeight, maxHeight),
+      maxHeight: height == null
+          ? maxHeight
+          : height.clamp(minHeight, maxHeight),
+    );
+  }
+
   /// Returns the width closest to the given [width] that satisfies the constraints.
   double constrainWidth([double width = double.infinity]) {
     assert(!width.isNaN, 'Width cannot be NaN');

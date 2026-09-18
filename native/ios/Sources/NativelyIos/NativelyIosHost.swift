@@ -1,20 +1,171 @@
 import Foundation
 import CoreGraphics
+#if canImport(QuartzCore)
+import QuartzCore
+#endif
 
 #if canImport(UIKit)
 import UIKit
+
+public class NativelyLabel: UILabel {
+    public override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
+        var rect = super.textRect(forBounds: bounds, limitedToNumberOfLines: numberOfLines)
+        rect.origin.y = bounds.origin.y
+        return rect
+    }
+
+    public override func drawText(in rect: CGRect) {
+        let actualRect = textRect(forBounds: rect, limitedToNumberOfLines: numberOfLines)
+        super.drawText(in: actualRect)
+    }
+}
 #else
 // Non-UIKit stub types for compilation and unit testing on macOS.
 public class UIColor: NSObject {
-    public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
+    public let red: CGFloat
+    public let green: CGFloat
+    public let blue: CGFloat
+    public let alpha: CGFloat
+    public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {
+        self.red = red; self.green = green; self.blue = blue; self.alpha = alpha
+    }
+    public var cgColor: CGColor? {
+        #if canImport(CoreGraphics)
+        return CGColor(red: red, green: green, blue: blue, alpha: alpha)
+        #else
+        return nil
+        #endif
+    }
+}
+
+public struct CAGradientLayerType: RawRepresentable, Equatable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public static let axial = CAGradientLayerType(rawValue: "axial")
+    public static let radial = CAGradientLayerType(rawValue: "radial")
+    public static let conic = CAGradientLayerType(rawValue: "conic")
+}
+
+public struct CALayerContentsGravity: RawRepresentable, Equatable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public static let resize = CALayerContentsGravity(rawValue: "resize")
+    public static let resizeAspect = CALayerContentsGravity(rawValue: "resizeAspect")
+    public static let resizeAspectFill = CALayerContentsGravity(rawValue: "resizeAspectFill")
+}
+
+public class CALayer: NSObject {
+    public var borderWidth: CGFloat = 0
+    public var borderColor: CGColor?
+    public var cornerRadius: CGFloat = 0
+    public var shadowColor: CGColor?
+    public var shadowOffset: CGSize = .zero
+    public var shadowRadius: CGFloat = 0
+    public var shadowOpacity: Float = 0
+    public var masksToBounds: Bool = false
+    public var contents: Any?
+    public var contentsGravity: CALayerContentsGravity = .resize
+    public var backgroundColor: CGColor?
+    public var sublayers: [CALayer]?
+    public weak var superlayer: CALayer?
+    public var zPosition: CGFloat = 0
+    public var opacity: Float = 1.0
+    public var frame: CGRect = .zero
+    public var bounds: CGRect = .zero
+    public var mask: CALayer?
+    public var shadowPath: CGPath?
+    public var transform: CATransform3D = CATransform3DIdentity
+    public var compositingFilter: Any?
+
+    public func addSublayer(_ layer: CALayer) {
+        layer.removeFromSuperlayer()
+        layer.superlayer = self
+        if var list = sublayers {
+            list.append(layer)
+            sublayers = list
+        } else {
+            sublayers = [layer]
+        }
+    }
+    public func insertSublayer(_ layer: CALayer, at index: UInt32) {
+        layer.removeFromSuperlayer()
+        layer.superlayer = self
+        if var list = sublayers {
+            let idx = min(Int(index), list.count)
+            list.insert(layer, at: idx)
+            sublayers = list
+        } else {
+            sublayers = [layer]
+        }
+    }
+    public func removeFromSuperlayer() {
+        if var list = superlayer?.sublayers {
+            list.removeAll { $0 === self }
+            superlayer?.sublayers = list
+        }
+        superlayer = nil
+    }
+}
+
+public class CAGradientLayer: CALayer {
+    public var colors: [Any]?
+    public var locations: [NSNumber]?
+    public var startPoint: CGPoint = .zero
+    public var endPoint: CGPoint = .zero
+    public var type: CAGradientLayerType = .axial
+}
+
+public struct CAShapeLayerFillRule: RawRepresentable, Equatable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+
+    public static let nonZero = CAShapeLayerFillRule(rawValue: "non-zero")
+    public static let evenOdd = CAShapeLayerFillRule(rawValue: "even-odd")
+}
+
+public class CAShapeLayer: CALayer {
+    public var path: CGPath?
+    public var strokeColor: CGColor?
+    public var fillColor: CGColor?
+    public var lineWidth: CGFloat = 0
+    public var fillRule: CAShapeLayerFillRule = .nonZero
+}
+
+public class UIBezierPath: NSObject {
+    public var cgPath: CGPath
+    public init(rect: CGRect = .zero) {
+        self.cgPath = CGPath(rect: rect, transform: nil)
+    }
+    public init(ovalIn: CGRect) {
+        self.cgPath = CGPath(ellipseIn: ovalIn, transform: nil)
+    }
+    public init(roundedRect: CGRect, cornerRadius: CGFloat) {
+        self.cgPath = CGPath(roundedRect: roundedRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+    }
+    public func move(to: CGPoint) {}
+    public func addLine(to: CGPoint) {}
+    public func addQuadCurve(to: CGPoint, controlPoint: CGPoint) {}
+    public func close() {}
+}
+
+public class UIImage: NSObject {
+    public var cgImage: CGImage?
+    public init?(data: Data) {}
+    public init?(contentsOfFile: String) {}
+    public init?(named: String) {}
 }
 
 public class UIView: NSObject {
-    public var frame: CGRect = .zero
+    public var frame: CGRect = .zero {
+        didSet { bounds = CGRect(origin: .zero, size: frame.size) }
+    }
+    public var bounds: CGRect = .zero
     public var isHidden = false
     public var alpha: CGFloat = 1
     public var backgroundColor: UIColor?
     public var isUserInteractionEnabled = true
+    public var clipsToBounds: Bool = false
+    public var layer: CALayer = CALayer()
     public weak var superview: UIView?
     public private(set) var subviews: [UIView] = []
 
@@ -49,6 +200,8 @@ public class UILabel: UIView {
     public var textColor: UIColor?
     public var font: Any?
 }
+
+public class NativelyLabel: UILabel {}
 
 public class UIControl: UIView {}
 
@@ -146,6 +299,996 @@ public final class NativelyIosHost {
         var style: UInt8 = 0
     }
     private var labelStyles: [UInt64: LabelStyle] = [:]
+
+    public struct BorderSideConfig {
+        public var width: Double = 0
+        public var color: UInt32 = 0
+        public var style: Int = 1
+    }
+
+    public struct ShadowConfig {
+        public var color: UInt32 = 0
+        public var dx: Double = 0
+        public var dy: Double = 0
+        public var blur: Double = 0
+        public var spread: Double = 0
+        public var style: Int = 0
+    }
+
+    public final class NodeDecorationState {
+        public var backgroundColor: UInt32?
+        public var borderWidth: Double?
+        public var borderColor: UInt32?
+        public var borderStyle: Int = 1
+        public var perSideBorders: (top: BorderSideConfig, right: BorderSideConfig, bottom: BorderSideConfig, left: BorderSideConfig)?
+        public var borderRadius: Double = 0.0
+        public var borderRadiusCorners: [Double]?
+        public var shape: Int = 0
+        public var clipBehavior: Int = 0
+        public var gradientType: String?
+        public var gradientColors: String?
+        public var gradientStops: String?
+        public var shadows: [ShadowConfig] = []
+        public var imageUri: String?
+        // DecorationImage defaults to BoxFit.scaleDown when it has no centre slice.
+        public var imageFit: Int = 6
+        public var imageRepeat: Int = 3
+        public var imageOpacity: Double = 1.0
+        public var imageScale: Double = 1.0
+        public var imageAlignment: CGPoint = .zero
+        public var backgroundBlendMode: Int?
+        public var isForeground: Bool = false
+        public var isClipOval: Bool = false
+        public var rawTransformString: String?
+        public var transformAlignment: CGPoint?
+        public var transformOrigin: CGPoint?
+        public var transformHitTests: Bool = true
+
+        public var gradientLayer: CAGradientLayer?
+        public var colorLayer: CALayer?
+        public var shadowLayers: [CALayer] = []
+        public var borderLayers: [CALayer] = []
+        public var imageLayer: CALayer?
+        public var backgroundLayer: CALayer?
+        public var foregroundLayer: CALayer?
+        public var maskLayer: CAShapeLayer?
+        public var loadedImage: UIImage?
+        public var imageTask: URLSessionDataTask?
+        public var imageError: String?
+    }
+    private var decorationStates: [UInt64: NodeDecorationState] = [:]
+
+    public func getDecorationState(nodeId: UInt64) -> NodeDecorationState? {
+        return decorationStates[nodeId]
+    }
+
+    private func getOrCreateDecorationState(nodeId: UInt64) -> NodeDecorationState {
+        if let state = decorationStates[nodeId] {
+            return state
+        }
+        let state = NodeDecorationState()
+        decorationStates[nodeId] = state
+        return state
+    }
+
+    public func cleanupNodeResources(_ id: UInt64) {
+        guard let state = decorationStates.removeValue(forKey: id) else { return }
+        state.gradientLayer?.removeFromSuperlayer()
+        state.gradientLayer = nil
+        state.colorLayer?.removeFromSuperlayer()
+        state.colorLayer = nil
+        for layer in state.shadowLayers {
+            layer.removeFromSuperlayer()
+        }
+        state.shadowLayers.removeAll()
+        for layer in state.borderLayers {
+            layer.removeFromSuperlayer()
+        }
+        state.borderLayers.removeAll()
+        state.imageLayer?.removeFromSuperlayer()
+        state.imageLayer = nil
+        state.backgroundLayer?.removeFromSuperlayer()
+        state.backgroundLayer = nil
+        state.foregroundLayer?.removeFromSuperlayer()
+        state.foregroundLayer = nil
+        state.maskLayer?.removeFromSuperlayer()
+        state.maskLayer = nil
+        state.loadedImage = nil
+        state.imageTask?.cancel()
+        state.imageTask = nil
+    }
+
+    public func argbToUIColor(_ argb: UInt32) -> UIColor {
+        let a = CGFloat((argb >> 24) & 0xff) / 255.0
+        let r = CGFloat((argb >> 16) & 0xff) / 255.0
+        let g = CGFloat((argb >> 8) & 0xff) / 255.0
+        let b = CGFloat(argb & 0xff) / 255.0
+        return UIColor(red: r, green: g, blue: b, alpha: a)
+    }
+
+    public func buildAsymmetricPath(rect: CGRect, state: NodeDecorationState, radiusInset: CGFloat = 0) -> CGPath {
+        if state.shape == 1 {
+            let shortestSide = min(rect.width, rect.height)
+            let circleRect = CGRect(
+                x: rect.midX - shortestSide / 2.0,
+                y: rect.midY - shortestSide / 2.0,
+                width: shortestSide,
+                height: shortestSide
+            )
+            return CGPath(ellipseIn: circleRect, transform: nil)
+        }
+        if state.shape == 2 || state.isClipOval {
+            return CGPath(ellipseIn: rect, transform: nil)
+        }
+        if let corners = state.borderRadiusCorners, corners.count == 8 {
+            let path = CGMutablePath()
+            let tlX = max(0, CGFloat(corners[0]) - radiusInset)
+            let tlY = max(0, CGFloat(corners[1]) - radiusInset)
+            let trX = max(0, CGFloat(corners[2]) - radiusInset)
+            let trY = max(0, CGFloat(corners[3]) - radiusInset)
+            let brX = max(0, CGFloat(corners[4]) - radiusInset)
+            let brY = max(0, CGFloat(corners[5]) - radiusInset)
+            let blX = max(0, CGFloat(corners[6]) - radiusInset)
+            let blY = max(0, CGFloat(corners[7]) - radiusInset)
+
+            let minX = rect.minX, maxX = rect.maxX
+            let minY = rect.minY, maxY = rect.maxY
+
+            let k: CGFloat = 0.5522847498307935
+            let invK = 1.0 - k
+
+            path.move(to: CGPoint(x: minX + tlX, y: minY))
+            path.addLine(to: CGPoint(x: maxX - trX, y: minY))
+            path.addCurve(to: CGPoint(x: maxX, y: minY + trY),
+                          control1: CGPoint(x: maxX - trX * invK, y: minY),
+                          control2: CGPoint(x: maxX, y: minY + trY * invK))
+            path.addLine(to: CGPoint(x: maxX, y: maxY - brY))
+            path.addCurve(to: CGPoint(x: maxX - brX, y: maxY),
+                          control1: CGPoint(x: maxX, y: maxY - brY * invK),
+                          control2: CGPoint(x: maxX - brX * invK, y: maxY))
+            path.addLine(to: CGPoint(x: minX + blX, y: maxY))
+            path.addCurve(to: CGPoint(x: minX, y: maxY - blY),
+                          control1: CGPoint(x: minX + blX * invK, y: maxY),
+                          control2: CGPoint(x: minX, y: maxY - blY * invK))
+            path.addLine(to: CGPoint(x: minX, y: minY + tlY))
+            path.addCurve(to: CGPoint(x: minX + tlX, y: minY),
+                          control1: CGPoint(x: minX, y: minY + tlY * invK),
+                          control2: CGPoint(x: minX + tlX * invK, y: minY))
+            path.closeSubpath()
+            return path
+        } else if state.borderRadius > 0 {
+            let radius = max(0, CGFloat(state.borderRadius) - radiusInset)
+            return CGPath(
+                roundedRect: rect,
+                cornerWidth: radius,
+                cornerHeight: radius,
+                transform: nil
+            )
+        } else {
+            return CGPath(rect: rect, transform: nil)
+        }
+    }
+
+    private func imageLogLabel(_ uri: String) -> String {
+        guard uri.hasPrefix("http://") || uri.hasPrefix("https://"),
+              var components = URLComponents(string: uri) else {
+            return uri
+        }
+        components.query = nil
+        components.fragment = nil
+        return components.string ?? uri
+    }
+
+    private static let diagnosticEventType = "__natively_diagnostic__"
+
+    private func emitImageDiagnostic(_ message: String, nodeId: UInt64) {
+        // Native stdout/stderr/unified logging is not reliably forwarded by the
+        // managed Flutter runtime. Prefer the already-registered native-to-Dart
+        // callback so diagnostics are emitted by Dart and are therefore visible
+        // in `natively run` from the first application commit onward.
+        if let eventDispatcher {
+            let bytes = Array(message.utf8)
+            Self.diagnosticEventType.withCString { eventType in
+                bytes.withUnsafeBytes { rawBuffer in
+                    let payload = rawBuffer.bindMemory(to: UInt8.self).baseAddress
+                    eventDispatcher(nodeId, eventType, payload, UInt64(bytes.count))
+                }
+            }
+            return
+        }
+
+        // Fallback for host-only tests or startup paths that do not yet have a
+        // Dart dispatcher installed.
+        if let data = (message + "\n").data(using: .utf8) {
+            FileHandle.standardError.write(data)
+        }
+    }
+
+    @discardableResult
+    private func reportImageError(
+        state: NodeDecorationState,
+        nodeId: UInt64,
+        uri: String,
+        reason: String
+    ) -> String {
+        let message = "Natively Image Error [node=\(nodeId)] \(imageLogLabel(uri)): \(reason)"
+        state.imageError = message
+        emitImageDiagnostic(message, nodeId: nodeId)
+        return message
+    }
+
+    private func bundledAssetImage(named assetName: String, nodeId: UInt64) -> UIImage? {
+        let normalized = assetName.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        var candidates: [String] = [normalized]
+
+        let basename = URL(fileURLWithPath: normalized).lastPathComponent
+        if basename != normalized && !basename.isEmpty {
+            candidates.append(basename)
+        }
+
+        for candidate in candidates {
+            if let image = UIImage(named: candidate) {
+                if candidate != normalized {
+                    emitImageDiagnostic(
+                        "Natively Image Warning [node=\(nodeId)]: asset \"\(assetName)\" " +
+                            "resolved as bundled resource \"\(candidate)\". " +
+                            "Prefer AssetImage(\"\(candidate)\").",
+                        nodeId: nodeId
+                    )
+                }
+                return image
+            }
+
+            if let resourceRoot = Bundle.main.resourceURL {
+                let url = resourceRoot.appendingPathComponent(candidate)
+                if FileManager.default.fileExists(atPath: url.path),
+                   let image = UIImage(contentsOfFile: url.path) {
+                    return image
+                }
+            }
+        }
+
+        return nil
+    }
+
+    private func loadImage(uri: String, nodeId: UInt64) {
+        guard let view = registry[nodeId] else { return }
+        let state = getOrCreateDecorationState(nodeId: nodeId)
+        state.imageTask?.cancel()
+        state.imageTask = nil
+
+        // A provider change must not leave stale pixels from the previous image.
+        state.loadedImage = nil
+        state.imageError = nil
+
+        if uri.hasPrefix("http://") || uri.hasPrefix("https://") {
+            guard let url = URL(string: uri) else {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: uri,
+                    reason: "NetworkImage URL is invalid."
+                )
+                applyDecorationLayers(view: view, nodeId: nodeId)
+                return
+            }
+
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 20
+            request.setValue(
+                "image/png,image/jpeg,image/webp,image/gif,*/*;q=0.5",
+                forHTTPHeaderField: "Accept"
+            )
+            request.setValue("Natively/0.1", forHTTPHeaderField: "User-Agent")
+
+            // Remove the previous image immediately while loading.
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+            let task = URLSession.shared.dataTask(with: request) { [weak self, weak view] data, response, error in
+                guard let self, let view else { return }
+
+                DispatchQueue.main.async {
+                    guard self.registry[nodeId] === view, state.imageUri == uri else { return }
+
+                    if let error {
+                        self.reportImageError(
+                            state: state,
+                            nodeId: nodeId,
+                            uri: uri,
+                            reason: "NetworkImage request failed (\(error.localizedDescription))."
+                        )
+                        self.applyDecorationLayers(view: view, nodeId: nodeId)
+                        return
+                    }
+
+                    let http = response as? HTTPURLResponse
+                    let status = http?.statusCode
+                    let contentType = http?.value(forHTTPHeaderField: "Content-Type") ?? "unknown"
+
+                    if let status, !(200...299).contains(status) {
+                        self.reportImageError(
+                            state: state,
+                            nodeId: nodeId,
+                            uri: uri,
+                            reason: "NetworkImage request failed with HTTP \(status) " +
+                                "(Content-Type: \(contentType))."
+                        )
+                        self.applyDecorationLayers(view: view, nodeId: nodeId)
+                        return
+                    }
+
+                    guard let data, !data.isEmpty else {
+                        self.reportImageError(
+                            state: state,
+                            nodeId: nodeId,
+                            uri: uri,
+                            reason: "NetworkImage response contained no image bytes " +
+                                "(Content-Type: \(contentType))."
+                        )
+                        self.applyDecorationLayers(view: view, nodeId: nodeId)
+                        return
+                    }
+
+                    guard let image = UIImage(data: data) else {
+                        let statusText = status.map(String.init) ?? "unknown"
+                        self.reportImageError(
+                            state: state,
+                            nodeId: nodeId,
+                            uri: uri,
+                            reason: "NetworkImage response could not be decoded " +
+                                "(HTTP \(statusText), Content-Type: \(contentType), \(data.count) bytes)."
+                        )
+                        self.applyDecorationLayers(view: view, nodeId: nodeId)
+                        return
+                    }
+
+                    state.loadedImage = image
+                    state.imageError = nil
+                    self.applyDecorationLayers(view: view, nodeId: nodeId)
+                }
+            }
+            state.imageTask = task
+            task.resume()
+
+        } else if uri.hasPrefix("asset://") {
+            let assetName = String(uri.dropFirst("asset://".count))
+            if let image = bundledAssetImage(named: assetName, nodeId: nodeId) {
+                state.loadedImage = image
+                state.imageError = nil
+            } else {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: uri,
+                    reason: "Asset \"\(assetName)\" was not found in the iOS application bundle. " +
+                        "A file placed under ios/Runner is not bundled automatically; " +
+                        "add it to the Runner target / Copy Bundle Resources. " +
+                        "Use the runtime asset name (for example AssetImage(\"sitting.jpg\")), " +
+                        "not the source-tree path."
+                )
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        } else if uri.hasPrefix("file://") {
+            let filePath = String(uri.dropFirst("file://".count))
+            if !FileManager.default.fileExists(atPath: filePath) {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: uri,
+                    reason: "FileImage path does not exist: \"\(filePath)\"."
+                )
+            } else if let image = UIImage(contentsOfFile: filePath) {
+                state.loadedImage = image
+                state.imageError = nil
+            } else {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: uri,
+                    reason: "FileImage \"\(filePath)\" could not be decoded."
+                )
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        } else if uri.hasPrefix("memory:") {
+            let base64 = String(uri.dropFirst("memory:".count))
+            guard let data = Data(base64Encoded: base64) else {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: uri,
+                    reason: "MemoryImage base64 payload is invalid."
+                )
+                applyDecorationLayers(view: view, nodeId: nodeId)
+                return
+            }
+
+            if let image = UIImage(data: data) {
+                state.loadedImage = image
+                state.imageError = nil
+            } else {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: uri,
+                    reason: "MemoryImage bytes are not a decodable image."
+                )
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        } else if uri.hasPrefix("data:") {
+            guard let commaIndex = uri.firstIndex(of: ",") else {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: "data:",
+                    reason: "Data image URI is malformed."
+                )
+                applyDecorationLayers(view: view, nodeId: nodeId)
+                return
+            }
+
+            let base64 = String(uri[uri.index(after: commaIndex)...])
+            guard let data = Data(base64Encoded: base64) else {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: "data:",
+                    reason: "Data image URI contains invalid base64."
+                )
+                applyDecorationLayers(view: view, nodeId: nodeId)
+                return
+            }
+
+            if let image = UIImage(data: data) {
+                state.loadedImage = image
+                state.imageError = nil
+            } else {
+                reportImageError(
+                    state: state,
+                    nodeId: nodeId,
+                    uri: "data:",
+                    reason: "Data image URI bytes could not be decoded."
+                )
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        } else {
+            reportImageError(
+                state: state,
+                nodeId: nodeId,
+                uri: uri,
+                reason: "Unsupported image URI scheme."
+            )
+            applyDecorationLayers(view: view, nodeId: nodeId)
+        }
+    }
+
+    public func calculateImageDestRect(bounds: CGRect, imgSize: CGSize, fit: Int, alignment: CGPoint) -> CGRect {
+        let bw = imgSize.width
+        let bh = imgSize.height
+        if bw <= 0 || bh <= 0 { return bounds }
+
+        let scaleX = bounds.width / bw
+        let scaleY = bounds.height / bh
+
+        let targetW: CGFloat
+        let targetH: CGFloat
+
+        switch fit {
+        case 0: // fill
+            targetW = bounds.width
+            targetH = bounds.height
+        case 1: // contain
+            let s = min(scaleX, scaleY)
+            targetW = bw * s
+            targetH = bh * s
+        case 2: // cover
+            let s = max(scaleX, scaleY)
+            targetW = bw * s
+            targetH = bh * s
+        case 3: // fitWidth
+            targetW = bounds.width
+            targetH = bh * scaleX
+        case 4: // fitHeight
+            targetW = bw * scaleY
+            targetH = bounds.height
+        case 5: // none
+            targetW = bw
+            targetH = bh
+        case 6: // scaleDown
+            let s = min(1.0, min(scaleX, scaleY))
+            targetW = bw * s
+            targetH = bh * s
+        default:
+            targetW = bounds.width
+            targetH = bounds.height
+        }
+
+        let left = bounds.minX + (bounds.width - targetW) / 2.0 + alignment.x * (bounds.width - targetW) / 2.0
+        let top = bounds.minY + (bounds.height - targetH) / 2.0 + alignment.y * (bounds.height - targetH) / 2.0
+
+        return CGRect(x: left, y: top, width: targetW, height: targetH)
+    }
+
+    public func applyDecorationLayers(view: UIView, nodeId: UInt64) {
+        guard let state = decorationStates[nodeId] else { return }
+        let bounds = view.bounds
+        let path = buildAsymmetricPath(rect: bounds, state: state)
+
+        // 1. Decoration paint planes.
+        //
+        // UIKit inserts a subview's backing CALayer into view.layer when the
+        // child is attached. Phase 9 properties are commonly applied before
+        // INSERT_CHILD, so attaching background decoration layers directly to
+        // view.layer makes their final paint order depend on mutation order.
+        //
+        // Keep background and foreground decoration in explicit retained
+        // planes instead:
+        //
+        //   background decoration (z = -1000)
+        //   native child UIView layers (z = 0)
+        //   foreground decoration (z = +1000)
+        //
+        // This makes Flutter's DecoratedBox.position semantics independent of
+        // whether SET_PROPERTY or INSERT_CHILD happened first.
+        if state.isForeground {
+            state.backgroundLayer?.removeFromSuperlayer()
+            state.backgroundLayer = nil
+
+            if state.foregroundLayer == nil {
+                let fg = CALayer()
+                fg.zPosition = 1000
+                view.layer.addSublayer(fg)
+                state.foregroundLayer = fg
+            } else if state.foregroundLayer?.superlayer !== view.layer {
+                state.foregroundLayer?.removeFromSuperlayer()
+                if let fg = state.foregroundLayer {
+                    view.layer.addSublayer(fg)
+                }
+            }
+
+            state.foregroundLayer?.frame = bounds
+            view.backgroundColor = nil
+            if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
+                state.foregroundLayer?.backgroundColor = argbToUIColor(bg).cgColor
+            } else {
+                state.foregroundLayer?.backgroundColor = nil
+            }
+        } else {
+            state.foregroundLayer?.removeFromSuperlayer()
+            state.foregroundLayer = nil
+
+            if state.backgroundLayer == nil {
+                let bg = CALayer()
+                bg.zPosition = -1000
+                view.layer.insertSublayer(bg, at: 0)
+                state.backgroundLayer = bg
+            } else if state.backgroundLayer?.superlayer !== view.layer {
+                state.backgroundLayer?.removeFromSuperlayer()
+                if let bg = state.backgroundLayer {
+                    view.layer.insertSublayer(bg, at: 0)
+                }
+            }
+
+            state.backgroundLayer?.frame = bounds
+            if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
+                view.backgroundColor = argbToUIColor(bg)
+            } else {
+                // Removing a decoration colour must not leave UIKit's previous
+                // UIView background behind.
+                view.backgroundColor = nil
+            }
+        }
+
+        let hostLayer: CALayer = state.isForeground
+            ? (state.foregroundLayer ?? view.layer)
+            : (state.backgroundLayer ?? view.layer)
+
+        // A compositing filter must be scoped to decoration paint, rather than
+        // UIView/CALayer ownership that also contains child content.  A plain
+        // UIColor background cannot carry that filter, so it becomes a retained
+        // decoration sublayer only while a background blend mode is active.
+        if let bg = state.backgroundColor, state.backgroundBlendMode != nil {
+            let cl = state.colorLayer ?? CALayer()
+            cl.frame = bounds
+            cl.backgroundColor = argbToUIColor(bg).cgColor
+            cl.mask = {
+                let mask = CAShapeLayer()
+                mask.path = path
+                return mask
+            }()
+            if cl.superlayer !== hostLayer {
+                cl.removeFromSuperlayer()
+                hostLayer.insertSublayer(cl, at: 0)
+            }
+            state.colorLayer = cl
+        } else {
+            state.colorLayer?.removeFromSuperlayer()
+            state.colorLayer = nil
+        }
+
+        // 2. Background Color (applied in foreground logic above)
+
+        // 3. Transform with pivot / alignment / origin
+        if let s = state.rawTransformString {
+            let nums = s.split(separator: ",").compactMap { Double($0) }
+            if nums.count == 16 {
+                var m = CATransform3DIdentity
+                m.m11 = CGFloat(nums[0])
+                m.m12 = CGFloat(nums[1])
+                m.m13 = CGFloat(nums[2])
+                m.m14 = CGFloat(nums[3])
+                m.m21 = CGFloat(nums[4])
+                m.m22 = CGFloat(nums[5])
+                m.m23 = CGFloat(nums[6])
+                m.m24 = CGFloat(nums[7])
+                m.m31 = CGFloat(nums[8])
+                m.m32 = CGFloat(nums[9])
+                m.m33 = CGFloat(nums[10])
+                m.m34 = CGFloat(nums[11])
+                m.m41 = CGFloat(nums[12])
+                m.m42 = CGFloat(nums[13])
+                m.m43 = CGFloat(nums[14])
+                m.m44 = CGFloat(nums[15])
+
+                let anchorX = bounds.width * 0.5
+                let anchorY = bounds.height * 0.5
+                let pivotX = (state.transformAlignment != nil ? (CGFloat(state.transformAlignment!.x + 1.0) / 2.0 * bounds.width) : 0) + (state.transformOrigin != nil ? CGFloat(state.transformOrigin!.x) : 0)
+                let pivotY = (state.transformAlignment != nil ? (CGFloat(state.transformAlignment!.y + 1.0) / 2.0 * bounds.height) : 0) + (state.transformOrigin != nil ? CGFloat(state.transformOrigin!.y) : 0)
+
+                var t = CATransform3DMakeTranslation(pivotX - anchorX, pivotY - anchorY, 0)
+                t = CATransform3DConcat(m, t)
+                t = CATransform3DTranslate(t, -(pivotX - anchorX), -(pivotY - anchorY), 0)
+                view.layer.transform = t
+            }
+        } else {
+            view.layer.transform = CATransform3DIdentity
+        }
+
+        // 4. Corner radius on the owning view.
+        //
+        // Borders are intentionally NOT rendered through view.layer.borderWidth.
+        // CALayer's built-in border paints above subview layers, which violates
+        // Flutter DecoratedBox.background ordering: a child must be able to
+        // paint over a background border. All Phase 9 borders are rendered into
+        // the selected background/foreground decoration plane below.
+        let isUniformRect = state.shape == 0 && state.borderRadiusCorners == nil
+        view.layer.cornerRadius = isUniformRect ? CGFloat(state.borderRadius) : 0
+        view.layer.borderWidth = 0
+        view.layer.borderColor = nil
+
+        // 5. Clipping
+        if state.clipBehavior != 0 {
+            let mask = state.maskLayer ?? CAShapeLayer()
+            mask.frame = bounds
+            mask.path = path
+            view.layer.mask = mask
+            view.clipsToBounds = true
+            state.maskLayer = mask
+        } else {
+            if view.layer.mask === state.maskLayer {
+                view.layer.mask = nil
+            }
+            state.maskLayer = nil
+            view.clipsToBounds = false
+        }
+
+        // 5. Multiple Shadows
+        for sl in state.shadowLayers {
+            sl.removeFromSuperlayer()
+        }
+        state.shadowLayers.removeAll()
+
+        if !state.shadows.isEmpty {
+            for shadow in state.shadows {
+                let sl = CALayer()
+                sl.frame = bounds
+                let c = argbToUIColor(shadow.color)
+                sl.shadowColor = c.cgColor
+                sl.shadowOpacity = Float((shadow.color >> 24) & 0xFF) / 255.0
+                sl.shadowOffset = CGSize(width: CGFloat(shadow.dx), height: CGFloat(shadow.dy))
+                sl.shadowRadius = CGFloat(shadow.blur / 2.0)
+                if shadow.spread != 0 {
+                    let spreadRect = bounds.insetBy(dx: -CGFloat(shadow.spread), dy: -CGFloat(shadow.spread))
+                    sl.shadowPath = buildAsymmetricPath(rect: spreadRect, state: state)
+                } else {
+                    sl.shadowPath = path
+                }
+                hostLayer.insertSublayer(sl, at: 0)
+                state.shadowLayers.append(sl)
+            }
+        }
+
+        // 6. Gradient
+        if let gType = state.gradientType, let gColors = state.gradientColors {
+            let gl = state.gradientLayer ?? CAGradientLayer()
+            gl.frame = bounds
+            let colorInts = gColors.split(separator: ",").compactMap { UInt32($0) }
+            gl.colors = colorInts.compactMap { argbToUIColor($0).cgColor }
+
+            if let gStops = state.gradientStops, !gStops.isEmpty {
+                let stops = gStops.split(separator: ",").compactMap { Double($0) }
+                gl.locations = stops.map { NSNumber(value: $0) }
+            } else {
+                gl.locations = nil
+            }
+
+            let parts = gType.split(separator: ",")
+            let kind = String(parts.first ?? "")
+            if kind == "linear" {
+                gl.type = .axial
+                if parts.count >= 6,
+                   let bx = Double(parts[1]), let by = Double(parts[2]),
+                   let ex = Double(parts[3]), let ey = Double(parts[4]) {
+                    gl.startPoint = CGPoint(x: (CGFloat(bx) + 1.0) / 2.0, y: (CGFloat(by) + 1.0) / 2.0)
+                    gl.endPoint = CGPoint(x: (CGFloat(ex) + 1.0) / 2.0, y: (CGFloat(ey) + 1.0) / 2.0)
+                }
+                if parts.count >= 7, let rot = Double(parts[6]), rot != 0 {
+                    gl.transform = CATransform3DMakeRotation(CGFloat(rot), 0, 0, 1)
+                } else {
+                    gl.transform = CATransform3DIdentity
+                }
+            } else if kind == "radial" {
+                gl.type = .radial
+                if parts.count >= 4,
+                   let cx = Double(parts[1]), let cy = Double(parts[2]),
+                   let r = Double(parts[3]) {
+                    let center = CGPoint(x: (CGFloat(cx) + 1.0) / 2.0, y: (CGFloat(cy) + 1.0) / 2.0)
+                    gl.startPoint = center
+                    let shortestSide = min(bounds.width, bounds.height)
+                    let rx = CGFloat(r) * shortestSide / max(1.0, bounds.width)
+                    let ry = CGFloat(r) * shortestSide / max(1.0, bounds.height)
+                    gl.endPoint = CGPoint(x: center.x + rx, y: center.y + ry)
+                }
+                if parts.count >= 9, let rot = Double(parts[8]), rot != 0 {
+                    gl.transform = CATransform3DMakeRotation(CGFloat(rot), 0, 0, 1)
+                } else {
+                    gl.transform = CATransform3DIdentity
+                }
+            } else if kind == "sweep" {
+                gl.type = .conic
+                if parts.count >= 3,
+                   let cx = Double(parts[1]), let cy = Double(parts[2]) {
+                    gl.startPoint = CGPoint(x: (CGFloat(cx) + 1.0) / 2.0, y: (CGFloat(cy) + 1.0) / 2.0)
+                    gl.endPoint = CGPoint(x: 1.0, y: 0.5)
+                    var rot = 0.0
+                    if parts.count >= 5, let startAngle = Double(parts[3]) {
+                        rot = startAngle
+                    }
+                    if parts.count >= 7, let r = Double(parts[6]) {
+                        rot += r
+                    }
+                    if rot != 0 {
+                        gl.transform = CATransform3DMakeRotation(CGFloat(rot), 0, 0, 1)
+                    } else {
+                        gl.transform = CATransform3DIdentity
+                    }
+                }
+            }
+
+            let gMask = CAShapeLayer()
+            gMask.path = path
+            gl.mask = gMask
+
+            // The same decoration state may move between the background view
+            // layer and the retained foreground layer.  A non-nil superlayer
+            // does not establish that it is still owned by the correct host.
+            if gl.superlayer !== hostLayer {
+                gl.removeFromSuperlayer()
+                hostLayer.insertSublayer(gl, at: UInt32(state.colorLayer != nil ? 1 : 0))
+            }
+            state.gradientLayer = gl
+        } else {
+            state.gradientLayer?.removeFromSuperlayer()
+            state.gradientLayer = nil
+        }
+
+        // 7. Decoration Image
+        if let img = state.loadedImage {
+            let il = state.imageLayer ?? CALayer()
+            il.sublayers?.removeAll()
+            let rawSize = CGSize(width: CGFloat(img.cgImage?.width ?? 100), height: CGFloat(img.cgImage?.height ?? 100))
+            let sFactor = CGFloat(max(0.001, state.imageScale))
+            let logicalSize = CGSize(width: rawSize.width / sFactor, height: rawSize.height / sFactor)
+            let destRect = calculateImageDestRect(bounds: bounds, imgSize: logicalSize, fit: state.imageFit, alignment: state.imageAlignment)
+
+            il.frame = bounds
+            il.opacity = Float(state.imageOpacity)
+
+            switch state.imageRepeat {
+            case 0: // repeat (both X and Y)
+                il.contents = nil
+                if destRect.width > 0 && destRect.height > 0 {
+                    var x = destRect.minX
+                    while x > bounds.minX { x -= destRect.width }
+                    while x < bounds.maxX {
+                        var y = destRect.minY
+                        while y > bounds.minY { y -= destRect.height }
+                        while y < bounds.maxY {
+                            let tile = CALayer()
+                            tile.frame = CGRect(x: x, y: y, width: destRect.width, height: destRect.height)
+                            tile.contents = img.cgImage
+                            tile.contentsGravity = .resize
+                            il.addSublayer(tile)
+                            y += destRect.height
+                        }
+                        x += destRect.width
+                    }
+                }
+            case 1: // repeatX
+                il.contents = nil
+                if destRect.width > 0 && destRect.height > 0 {
+                    var x = destRect.minX
+                    while x > bounds.minX { x -= destRect.width }
+                    while x < bounds.maxX {
+                        let tile = CALayer()
+                        tile.frame = CGRect(x: x, y: destRect.minY, width: destRect.width, height: destRect.height)
+                        tile.contents = img.cgImage
+                        tile.contentsGravity = .resize
+                        il.addSublayer(tile)
+                        x += destRect.width
+                    }
+                }
+            case 2: // repeatY
+                il.contents = nil
+                if destRect.width > 0 && destRect.height > 0 {
+                    var y = destRect.minY
+                    while y > bounds.minY { y -= destRect.height }
+                    while y < bounds.maxY {
+                        let tile = CALayer()
+                        tile.frame = CGRect(x: destRect.minX, y: y, width: destRect.width, height: destRect.height)
+                        tile.contents = img.cgImage
+                        tile.contentsGravity = .resize
+                        il.addSublayer(tile)
+                        y += destRect.height
+                    }
+                }
+            default: // noRepeat (3)
+                il.contents = nil
+                let single = CALayer()
+                single.frame = destRect
+                single.contents = img.cgImage
+                single.contentsGravity = .resize
+                il.addSublayer(single)
+            }
+
+            let imgMask = CAShapeLayer()
+            imgMask.path = path
+            il.mask = imgMask
+
+            if il.superlayer !== hostLayer {
+                il.removeFromSuperlayer()
+                hostLayer.insertSublayer(il, at: UInt32(state.gradientLayer != nil ? 1 : 0))
+            }
+            state.imageLayer = il
+        } else {
+            state.imageLayer?.removeFromSuperlayer()
+            state.imageLayer = nil
+        }
+
+        // 8. Borders
+        for b in state.borderLayers {
+            b.removeFromSuperlayer()
+        }
+        state.borderLayers.removeAll()
+
+        if let borders = state.perSideBorders {
+            if borders.top.width > 0 && borders.top.style == 1 {
+                let tl = CAShapeLayer()
+                let p = CGMutablePath()
+                p.move(to: CGPoint(x: bounds.minX, y: bounds.minY + CGFloat(borders.top.width / 2.0)))
+                p.addLine(to: CGPoint(x: bounds.maxX, y: bounds.minY + CGFloat(borders.top.width / 2.0)))
+                tl.path = p
+                tl.lineWidth = CGFloat(borders.top.width)
+                tl.strokeColor = argbToUIColor(borders.top.color).cgColor
+                tl.fillColor = nil
+                hostLayer.addSublayer(tl)
+                state.borderLayers.append(tl)
+            }
+            if borders.right.width > 0 && borders.right.style == 1 {
+                let rl = CAShapeLayer()
+                let p = CGMutablePath()
+                p.move(to: CGPoint(x: bounds.maxX - CGFloat(borders.right.width / 2.0), y: bounds.minY))
+                p.addLine(to: CGPoint(x: bounds.maxX - CGFloat(borders.right.width / 2.0), y: bounds.maxY))
+                rl.path = p
+                rl.lineWidth = CGFloat(borders.right.width)
+                rl.strokeColor = argbToUIColor(borders.right.color).cgColor
+                rl.fillColor = nil
+                hostLayer.addSublayer(rl)
+                state.borderLayers.append(rl)
+            }
+            if borders.bottom.width > 0 && borders.bottom.style == 1 {
+                let bl = CAShapeLayer()
+                let p = CGMutablePath()
+                p.move(to: CGPoint(x: bounds.minX, y: bounds.maxY - CGFloat(borders.bottom.width / 2.0)))
+                p.addLine(to: CGPoint(x: bounds.maxX, y: bounds.maxY - CGFloat(borders.bottom.width / 2.0)))
+                bl.path = p
+                bl.lineWidth = CGFloat(borders.bottom.width)
+                bl.strokeColor = argbToUIColor(borders.bottom.color).cgColor
+                bl.fillColor = nil
+                hostLayer.addSublayer(bl)
+                state.borderLayers.append(bl)
+            }
+            if borders.left.width > 0 && borders.left.style == 1 {
+                let ll = CAShapeLayer()
+                let p = CGMutablePath()
+                p.move(to: CGPoint(x: bounds.minX + CGFloat(borders.left.width / 2.0), y: bounds.minY))
+                p.addLine(to: CGPoint(x: bounds.minX + CGFloat(borders.left.width / 2.0), y: bounds.maxY))
+                ll.path = p
+                ll.lineWidth = CGFloat(borders.left.width)
+                ll.strokeColor = argbToUIColor(borders.left.color).cgColor
+                ll.fillColor = nil
+                hostLayer.addSublayer(ll)
+                state.borderLayers.append(ll)
+            }
+        } else if let w = state.borderWidth, w > 0, state.borderStyle == 1, let argb = state.borderColor {
+            // Flutter's default BorderSide is inside-aligned. Render the
+            // uniform border as a filled outer-minus-inner ring in the active
+            // decoration paint plane. Besides matching the geometry more
+            // closely, this makes background borders paint below child UIViews
+            // and foreground borders paint above them.
+            let width = CGFloat(w)
+            let ringPath = CGMutablePath()
+            ringPath.addPath(path)
+
+            let innerRect = bounds.insetBy(dx: width, dy: width)
+            if innerRect.width > 0, innerRect.height > 0 {
+                ringPath.addPath(
+                    buildAsymmetricPath(
+                        rect: innerRect,
+                        state: state,
+                        radiusInset: width
+                    )
+                )
+            }
+
+            let bl = CAShapeLayer()
+            bl.frame = bounds
+            bl.path = ringPath
+            bl.fillRule = .evenOdd
+            bl.fillColor = argbToUIColor(argb).cgColor
+            bl.strokeColor = nil
+            hostLayer.addSublayer(bl)
+            state.borderLayers.append(bl)
+        }
+
+        // 9. Blend Mode.  The filter belongs to the decoration paint layers,
+        // never view.layer: the latter would blend child content as well.
+        if let bm = state.backgroundBlendMode {
+            let filterName: String?
+            switch bm {
+            case 0: filterName = "clear"
+            case 1: filterName = "copy"
+            case 3: filterName = nil // normal srcOver
+            case 11: filterName = "xor"
+            case 12: filterName = "plusLighter"
+            case 14: filterName = "screenBlendMode"
+            case 15: filterName = "overlayBlendMode"
+            case 16: filterName = "darkenBlendMode"
+            case 17: filterName = "lightenBlendMode"
+            case 18: filterName = "colorDodgeBlendMode"
+            case 19: filterName = "colorBurnBlendMode"
+            case 20: filterName = "hardLightBlendMode"
+            case 21: filterName = "softLightBlendMode"
+            case 22: filterName = "differenceBlendMode"
+            case 23: filterName = "exclusionBlendMode"
+            case 24: filterName = "multiplyBlendMode"
+            case 25: filterName = "hueBlendMode"
+            case 26: filterName = "saturationBlendMode"
+            case 27: filterName = "colorBlendMode"
+            case 28: filterName = "luminosityBlendMode"
+            default: filterName = nil
+            }
+            state.colorLayer?.compositingFilter = filterName
+            state.gradientLayer?.compositingFilter = filterName
+            state.imageLayer?.compositingFilter = nil
+        } else {
+            state.colorLayer?.compositingFilter = nil
+            state.gradientLayer?.compositingFilter = nil
+        }
+    }
 
     public init() {}
 
@@ -347,7 +1490,7 @@ public final class NativelyIosHost {
                 let view: UIView
                 switch type {
                 case "UILabel":
-                    let label = UILabel()
+                    let label = NativelyLabel()
                     #if canImport(UIKit)
                     // Match Phase 6 intrinsic measurement semantics: unconstrained
                     // line count with word wrapping under finite width.
@@ -364,6 +1507,7 @@ public final class NativelyIosHost {
                 childrenMap[id] = []
 
             case .deleteNode(let id):
+                cleanupNodeResources(id)
                 registry[id]?.removeFromSuperview()
                 registry.removeValue(forKey: id)
                 childrenMap.removeValue(forKey: id)
@@ -399,7 +1543,9 @@ public final class NativelyIosHost {
                 childrenMap[parentId] = list
 
             case .setFrame(let id, let x, let y, let w, let h):
-                registry[id]!.frame = CGRect(x: x, y: y, width: w, height: h)
+                let view = registry[id]!
+                view.frame = CGRect(x: x, y: y, width: w, height: h)
+                applyDecorationLayers(view: view, nodeId: id)
 
             case .setProperty(let id, let name, let value):
                 applyProperty(registry[id]!, nodeId: id, name: name, value: value)
@@ -415,6 +1561,55 @@ public final class NativelyIosHost {
     }
 
     // MARK: - Property Validation & Application
+
+    /// Keeps the ABI admission contract equal to Android View's 2D transform
+    /// surface. UIKit could accept richer CATransform3D values, but admitting
+    /// them here would make the cross-platform API silently asymmetric.
+    private func isSupported2DTransform(_ serialized: String) -> Bool {
+        let values = serialized.split(separator: ",").compactMap { Double($0) }
+        guard values.count == 16, values.allSatisfy({ $0.isFinite }) else { return false }
+        let e = 1e-9
+        guard abs(values[2]) <= e, abs(values[3]) <= e,
+              abs(values[6]) <= e, abs(values[7]) <= e,
+              abs(values[8]) <= e, abs(values[9]) <= e,
+              abs(values[10] - 1) <= e, abs(values[11]) <= e,
+              abs(values[14]) <= e, abs(values[15] - 1) <= e else { return false }
+        // The two 2D basis vectors must be orthogonal; otherwise the matrix
+        // contains shear that Android View cannot represent with scale/rotate.
+        return abs(values[0] * values[4] + values[1] * values[5]) <= e
+    }
+
+    private func isSupportedGradientDescriptor(_ descriptor: String) -> Bool {
+        let p = descriptor.split(separator: ",").map(String.init)
+        func tileIsClamp(_ index: Int) -> Bool {
+            guard p.indices.contains(index), let tile = Int(p[index]) else { return false }
+            return tile == 0
+        }
+        switch p.first {
+        case "linear":
+            return (p.count == 6 || p.count == 7) && tileIsClamp(5)
+        case "radial":
+            guard (p.count == 8 || p.count == 9), tileIsClamp(7),
+                  let cx = Double(p[1]), let cy = Double(p[2]),
+                  let fx = Double(p[4]), let fy = Double(p[5]),
+                  let focalRadius = Double(p[6]) else { return false }
+            return cx == fx && cy == fy && focalRadius == 0
+        case "sweep":
+            guard (p.count == 6 || p.count == 7), tileIsClamp(5),
+                  let start = Double(p[3]), let end = Double(p[4]) else { return false }
+            return abs((end - start) - 2.0 * Double.pi) <= 1e-9
+        default:
+            return false
+        }
+    }
+
+    private func hasOnlyNormalBlurStyles(_ serialized: String) -> Bool {
+        return serialized.split(separator: ";").allSatisfy { record in
+            let fields = record.split(separator: ",")
+            guard fields.count >= 4 else { return false }
+            return fields.count < 6 || Int(fields[5]) == 0
+        }
+    }
 
     private func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
         switch name {
@@ -472,6 +1667,100 @@ public final class NativelyIosHost {
                 if case .nullValue = value { return true }
             }
 
+        case "borderWidth":
+            if case .doubleValue(let d) = value { return d >= 0 }
+            if case .nullValue = value { return true }
+
+        case "borderColor":
+            if case .colorValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "borderStyle":
+            if case .intValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "borders":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "borderRadius":
+            if case .doubleValue(let d) = value { return d >= 0 }
+            if case .nullValue = value { return true }
+
+        case "borderRadiusCorners":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "shape":
+            if case .intValue(let s) = value { return s >= 0 && s <= 2 }
+            if case .nullValue = value { return true }
+
+        case "clipOval":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "clipBehavior":
+            if case .intValue(let c) = value { return c >= 0 && c <= 1 }
+            if case .nullValue = value { return true }
+
+        case "transform":
+            if case .stringValue(let s) = value { return isSupported2DTransform(s) }
+            if case .nullValue = value { return true }
+
+        case "transformAlignment", "transformOrigin":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "transformHitTests":
+            if case .boolValue(let b) = value { return b }
+            if case .nullValue = value { return true }
+
+        case "gradientType":
+            if case .stringValue(let descriptor) = value { return isSupportedGradientDescriptor(descriptor) }
+            if case .nullValue = value { return true }
+
+        case "gradientColors", "gradientStops":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "shadows":
+            if case .stringValue(let serialized) = value { return hasOnlyNormalBlurStyles(serialized) }
+            if case .nullValue = value { return true }
+
+        case "imageUri":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "imageFit":
+            if case .intValue(let fit) = value { return fit >= 0 && fit <= 6 }
+            if case .nullValue = value { return true }
+
+        case "imageRepeat":
+            if case .intValue(let repeatMode) = value { return repeatMode >= 0 && repeatMode <= 3 }
+            if case .nullValue = value { return true }
+
+        case "imageOpacity":
+            if case .doubleValue(let d) = value { return d >= 0 && d <= 1 }
+            if case .nullValue = value { return true }
+
+        case "imageScale":
+            if case .doubleValue(let d) = value { return d > 0 }
+            if case .nullValue = value { return true }
+
+        case "imageAlignment":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "backgroundBlendMode":
+            // Phase 9 defers background blend modes on iOS. Core Animation's
+            // compositingFilter is not an admitted iOS rendering contract here,
+            // so only property removal is accepted.
+            if case .nullValue = value { return true }
+
+        case "isForeground":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
         default:
             break
         }
@@ -481,14 +1770,14 @@ public final class NativelyIosHost {
     private func applyProperty(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) {
         switch (name, value) {
         case ("backgroundColor", .colorValue(let argb)):
-            let a = CGFloat((argb >> 24) & 0xff) / 255.0
-            let r = CGFloat((argb >> 16) & 0xff) / 255.0
-            let g = CGFloat((argb >> 8) & 0xff) / 255.0
-            let b = CGFloat(argb & 0xff) / 255.0
-            view.backgroundColor = UIColor(red: r, green: g, blue: b, alpha: a)
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.backgroundColor = argb
+            applyDecorationLayers(view: view, nodeId: nodeId)
 
         case ("backgroundColor", .nullValue):
-            view.backgroundColor = nil
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.backgroundColor = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
 
         case ("opacity", .doubleValue(let d)):
             view.alpha = CGFloat(d)
@@ -576,10 +1865,306 @@ public final class NativelyIosHost {
             labelStyles[nodeId] = style
             updateLabelFont(view, style: style)
 
+        case ("borderWidth", .doubleValue(let d)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderWidth = d
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderWidth", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderWidth = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderColor", .colorValue(let argb)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderColor = argb
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderColor", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderColor = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderStyle", .intValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderStyle = Int(s)
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderStyle", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderStyle = 1
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borders", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            let sideStrings = s.split(separator: ";")
+            if sideStrings.count == 4 {
+                func parseSide(_ str: Substring) -> BorderSideConfig {
+                    let parts = str.split(separator: ",")
+                    if parts.count == 3, let w = Double(parts[0]), let c = UInt32(parts[1]), let st = Int(parts[2]) {
+                        return BorderSideConfig(width: w, color: c, style: st)
+                    }
+                    return BorderSideConfig()
+                }
+                state.perSideBorders = (
+                    top: parseSide(sideStrings[0]),
+                    right: parseSide(sideStrings[1]),
+                    bottom: parseSide(sideStrings[2]),
+                    left: parseSide(sideStrings[3])
+                )
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borders", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.perSideBorders = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderRadius", .doubleValue(let d)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderRadius = d
+            state.borderRadiusCorners = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderRadius", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderRadius = 0
+            state.borderRadiusCorners = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderRadiusCorners", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            let corners = s.split(separator: ",").compactMap { Double($0) }
+            if corners.count == 8 {
+                state.borderRadiusCorners = corners
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("borderRadiusCorners", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.borderRadiusCorners = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("shape", .intValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.shape = Int(s)
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("shape", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.shape = 0
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("clipBehavior", .intValue(let c)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.clipBehavior = Int(c)
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("clipBehavior", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.clipBehavior = 0
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("gradientType", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.gradientType = s
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("gradientType", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.gradientType = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("gradientColors", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.gradientColors = s
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("gradientColors", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.gradientColors = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("gradientStops", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.gradientStops = s
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("gradientStops", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.gradientStops = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("shadows", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            let parts = s.split(separator: ";")
+            var shadows: [ShadowConfig] = []
+            for item in parts {
+                let sub = item.split(separator: ",")
+                if sub.count >= 4,
+                   let argb = UInt32(sub[0]),
+                   let dx = Double(sub[1]),
+                   let dy = Double(sub[2]),
+                   let blur = Double(sub[3]) {
+                    let spread = sub.count >= 5 ? (Double(sub[4]) ?? 0.0) : 0.0
+                    let style = sub.count >= 6 ? (Int(sub[5]) ?? 0) : 0
+                    shadows.append(ShadowConfig(color: argb, dx: dx, dy: dy, blur: blur, spread: spread, style: style))
+                }
+            }
+            state.shadows = shadows
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("shadows", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.shadows.removeAll()
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("clipOval", .boolValue(let b)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.isClipOval = b
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("clipOval", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.isClipOval = false
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageUri", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageUri = s
+            loadImage(uri: s, nodeId: nodeId)
+
+        case ("imageUri", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageUri = nil
+            state.loadedImage = nil
+            state.imageError = nil
+            state.imageTask?.cancel()
+            state.imageTask = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageFit", .intValue(let f)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageFit = Int(f)
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageFit", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageFit = 6
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageRepeat", .intValue(let r)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageRepeat = Int(r)
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageRepeat", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageRepeat = 3
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageOpacity", .doubleValue(let d)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageOpacity = d
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageOpacity", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageOpacity = 1.0
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageScale", .doubleValue(let d)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageScale = d
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageScale", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageScale = 1.0
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageAlignment", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            let p = s.split(separator: ",").compactMap { Double($0) }
+            if p.count == 2 {
+                state.imageAlignment = CGPoint(x: p[0], y: p[1])
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("imageAlignment", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.imageAlignment = .zero
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("backgroundBlendMode", .intValue(let m)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.backgroundBlendMode = Int(m)
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("backgroundBlendMode", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.backgroundBlendMode = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("isForeground", .boolValue(let b)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.isForeground = b
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("isForeground", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.isForeground = false
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("transform", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.rawTransformString = s
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("transform", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.rawTransformString = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("transformAlignment", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            let parts = s.split(separator: ",").compactMap { Double($0) }
+            if parts.count == 2 {
+                state.transformAlignment = CGPoint(x: parts[0], y: parts[1])
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("transformAlignment", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.transformAlignment = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("transformOrigin", .stringValue(let s)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            let parts = s.split(separator: ",").compactMap { Double($0) }
+            if parts.count == 2 {
+                state.transformOrigin = CGPoint(x: parts[0], y: parts[1])
+            }
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("transformOrigin", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.transformOrigin = nil
+            applyDecorationLayers(view: view, nodeId: nodeId)
+
+        case ("transformHitTests", .boolValue(let b)):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.transformHitTests = b
+
+        case ("transformHitTests", .nullValue):
+            let state = getOrCreateDecorationState(nodeId: nodeId)
+            state.transformHitTests = true
+
         default:
             break
         }
     }
+
 
     private func updateLabelFont(_ view: UIView, style: LabelStyle) {
         guard let label = view as? UILabel else { return }
@@ -679,6 +2264,9 @@ public final class NativelyIosHost {
         for key in Array(registeredEvents) {
             unregisterEvent(key.nodeId, key.eventType)
         }
+        for id in Array(registry.keys) {
+            cleanupNodeResources(id)
+        }
         for view in registry.values {
             view.removeFromSuperview()
         }
@@ -686,6 +2274,7 @@ public final class NativelyIosHost {
         childrenMap.removeAll()
         nodeParents.removeAll()
         labelStyles.removeAll()
+        decorationStates.removeAll()
         mountedContentRoot = nil
         eventDispatcher = nil
     }

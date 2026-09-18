@@ -524,7 +524,7 @@ Dart-only third-party packages should ultimately depend on the public
 or Flutter Zero implementation packages.
 
 The final package and native-plugin model is defined by the architectural
-direction in `docs/PACKAGE_ECOSYSTEM.md` and is admitted in Phase 16.
+direction in `docs/PACKAGE_ECOSYSTEM.md` and is admitted in Phase 17.
 
 ### Acceptance criteria
 
@@ -678,6 +678,8 @@ Exit criteria:
 
 ## Phase 9: Box decoration and Container composition
 
+**Status: IN PROGRESS**
+
 Phase 9 adds the first general-purpose box-decoration surface. Decoration is
 rendering/native-state work, not a new structural layout authority.
 
@@ -736,6 +738,13 @@ Exit criteria:
 - geometry-affecting `Container` updates invalidate only the necessary layout scope
 - unsupported decoration properties fail or remain unavailable explicitly rather
   than silently approximating semantics
+
+Current Phase 9 repair admission is intentionally narrower than Flutter's full
+painting API: generic `ClipPath`, save-layer clipping, non-normal shadow blur
+styles, non-clamp gradient tiles, focal radial gradients, partial sweep ranges,
+generic gradient transforms, unimplemented blend modes, and non-2D transforms
+remain deferred. Phase 9 remains **IN PROGRESS** until its targeted repair
+acceptance is complete.
 
 ## Phase 10: Environment, viewport, insets and device orientation
 
@@ -944,7 +953,7 @@ precedes Phase 15 visual design and must work without a Scaffold, app bar or tab
 - Third-party package developers can implement alternative routers using the same
   public hooks as the built-in router, without importing engine/runtime internals
   or reimplementing native navigation. Prove this contract in Phase 14; broader
-  package distribution and compatibility acceptance belongs to Phase 16.
+  package distribution and compatibility acceptance belongs to Phase 17.
 - Native hosts perform agreed presentation transitions and platform back gestures.
   They must not maintain a competing authoritative route stack.
 - Dart retains structural layout ownership. Specify the boundary between native
@@ -1109,7 +1118,220 @@ Exit criteria:
 - built-in and third-party routers remain independent of visual design components
 - supported surface documentation distinguishes implemented APIs from proposals
 
-## Phase 16: Package & Plugin Ecosystem
+## Phase 16: Platform-Specific UI Authoring
+
+**Status: PLANNED; file-resolution rules, API names and signatures remain proposals.**
+
+Phase 16 adds an optional platform-first authoring layer for screens or components
+that should deliberately follow iOS or Android design idioms more closely than the
+portable `package:natively` surface.
+
+The default Natively programming model remains cross-platform. Platform-specific
+source files are an escape hatch, not a requirement and not a replacement for the
+portable widget API.
+
+Dependencies: Phase 10 environment and viewport semantics, Phase 11 scrolling,
+Phase 13 input, Phase 14 navigation and Phase 15 theme/adaptive design systems.
+
+### Stage 1: Platform-specific source resolution
+
+Create and accept a dedicated ADR/spec before freezing source-resolution behaviour.
+The target developer experience is conceptually:
+
+```text
+profile_screen.dart
+profile_screen.ios.dart
+profile_screen.android.dart
+```
+
+with deterministic target selection:
+
+```text
+iOS build
+    profile_screen.ios.dart
+        ↓ fallback when no iOS override exists
+    profile_screen.dart
+
+Android build
+    profile_screen.android.dart
+        ↓ fallback when no Android override exists
+    profile_screen.dart
+```
+
+Application code should continue to depend on one logical screen/component import
+rather than performing runtime platform checks throughout the widget tree.
+
+The ADR must define:
+
+- exact filename precedence and fallback rules
+- how stable logical imports resolve without requiring application-level
+  `Platform.isIOS` / `Platform.isAndroid` branches
+- whether resolution is implemented by the Natively CLI/build graph, generated
+  entry points, package configuration or another deterministic build-time mechanism
+- package-boundary behaviour and whether platform variants may live in dependencies
+- diagnostics for missing, conflicting or incompatible variants
+- symbol/API compatibility expectations between fallback and platform overrides
+- hot reload, hot restart and incremental-build behaviour
+- test-target selection and deterministic CI coverage for both platforms
+- analyser, formatter, IDE and language-server behaviour before the feature is
+  considered stable
+
+Do not require users to understand or edit generated resolution machinery directly.
+The final mechanism must remain reproducible under `natively run`, `natively build`
+and generated-project CI.
+
+### Stage 2: iOS-native authoring surface
+
+Introduce an iOS-specific Dart authoring surface whose concepts intentionally feel
+familiar to SwiftUI developers while remaining valid Dart.
+
+Illustrative import and API shape only:
+
+```dart
+import 'package:natively/swiftui.dart';
+
+class SettingsScreen extends SwiftUIView {
+  @override
+  View body() {
+    return NavigationStack(
+      content: List(
+        children: [
+          Section(
+            header: Text('Account'),
+            children: [
+              NavigationLink(
+                destination: ProfileScreen(),
+                label: Text('Profile'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+The admitted surface may include concepts such as:
+
+- `VStack`, `HStack` and `ZStack`
+- `Text`, `Image` and `Button`
+- `NavigationStack` and `NavigationLink`
+- `List`, `Section` and `ScrollView`
+- SwiftUI-like modifier composition where Dart syntax can represent it clearly
+- iOS-specific presentation, navigation chrome and control variants admitted by
+  the underlying Natively runtime
+
+The API should preserve iOS-native behaviour and terminology where practical rather
+than presenting a generic cross-platform control with an iOS skin.
+
+### Stage 3: Android-native authoring surface
+
+Introduce an Android-specific Dart authoring surface whose concepts intentionally
+feel familiar to Jetpack Compose developers while remaining valid Dart.
+
+Illustrative import and API shape only:
+
+```dart
+import 'package:natively/compose.dart';
+
+class SettingsScreen extends Composable {
+  @override
+  Widget content() {
+    return Scaffold(
+      topBar: TopAppBar(
+        title: Text('Settings'),
+      ),
+      content: LazyColumn(
+        modifier: Modifier()
+            .fillMaxSize()
+            .padding(16),
+        children: [
+          Text('Account'),
+        ],
+      ),
+    );
+  }
+}
+```
+
+The admitted surface may include concepts such as:
+
+- `Column`, `Row` and `Box`
+- `Text`, `Image` and `Button`
+- `Scaffold`, app bars and floating actions
+- `LazyColumn` / `LazyRow` where Phase 11's lazy-list architecture supports them
+- `Modifier` composition
+- `MaterialTheme` and Android-specific controls/design-system behaviour admitted
+  by Phase 15
+
+The API should preserve Android-native behaviour and terminology where practical
+rather than presenting a generic cross-platform control with an Android skin.
+
+### Shared lifecycle and interoperability contract
+
+Platform-specific screens remain part of the same Natively application lifecycle.
+They must integrate with the established framework/runtime contracts rather than
+forming independent application frameworks inside one process.
+
+Specify:
+
+- Element/State ownership and disposal across portable and platform-specific screens
+- navigation interoperability with Phase 14, including route results and back
+  gestures
+- environment propagation, safe areas/insets, text scale and orientation
+- focus, selection, keyboard/IME and clipboard interoperability
+- theme/design-system hand-off from Phase 15
+- event ordering and native callback reentrancy
+- native identity preservation across compatible rebuilds
+- transitions between portable `package:natively` screens and platform-specific
+  screens without duplicating route or lifecycle state
+
+A platform-specific source override should be able to replace only the screen or
+component that needs it. The rest of the application may continue to use portable
+Natively widgets and shared Dart business logic.
+
+### Architectural boundary
+
+This phase changes the authoring experience, not Natively's existing ownership model
+by default.
+
+- Dart remains authoritative for Natively structural layout semantics unless a
+  separately accepted ADR explicitly introduces a different ownership boundary.
+- `package:natively/swiftui.dart` and `package:natively/compose.dart` must map as
+  directly as practical to genuine platform concepts, but must not silently make
+  SwiftUI or Jetpack Compose independent competing layout/navigation authorities.
+- Direct hosting of SwiftUI or Compose subtrees, if later admitted, requires an
+  explicit specification for layout, measurement, lifecycle, state, navigation,
+  accessibility and native-view ownership rather than being implied by API naming.
+- Platform-specific APIs must not be thin visual aliases that behave materially
+  differently from the native concepts their names imply.
+- Shared Dart models, services, state and domain logic must remain reusable from
+  portable, iOS-specific and Android-specific UI code.
+
+### Exit criteria
+
+- accepted ADR defines deterministic `.ios.dart` / `.android.dart` resolution,
+  fallback behaviour, diagnostics and build/analyser integration
+- a generated application can mix portable screens with iOS- and Android-specific
+  overrides without application-level runtime platform branching
+- iOS builds select iOS overrides and Android builds select Android overrides while
+  the portable `.dart` implementation remains the fallback
+- hot reload/restart and incremental builds select the correct target sources
+- the initial `swiftui.dart` surface demonstrates native-feeling iOS composition,
+  navigation and control behaviour on a real iOS host
+- the initial `compose.dart` surface demonstrates native-feeling Android composition,
+  navigation and control behaviour on a real Android host
+- portable and platform-specific screens interoperate through the same navigation,
+  lifecycle, environment, focus/input and state contracts
+- compatible updates preserve native identity and do not create duplicate native or
+  route ownership
+- the supported surface clearly distinguishes SwiftUI/Compose-inspired Dart APIs
+  from APIs or semantics that Natively does not implement
+- source-resolution and authoring contracts are proven before Phase 17 freezes
+  third-party package/plugin integration rules
+
+## Phase 17: Package & Plugin Ecosystem
 
 Freeze native plugin APIs only after core framework, runtime, host, and ABI
 patterns are proven.

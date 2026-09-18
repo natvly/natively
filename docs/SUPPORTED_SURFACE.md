@@ -40,6 +40,9 @@ Public API documentation and marketing must not claim more support than this fil
 | Rect | experimental | Value type geometric operations and derived rects (Phase 2) |
 | EdgeInsets | experimental | Inset arithmetic, size/rect deflation, non-negative assertions (Phase 2) |
 | Alignment | experimental | Fractional coordinates and alongOffset positioning (Phase 2) |
+| Radius | experimental | Circular, elliptical, arithmetic, and lerp methods (Phase 9) |
+| BorderRadius | experimental | 4-corner radii, symmetric, arithmetic, and lerp methods (Phase 9) |
+| Matrix4 | experimental | 4x4 column-major affine/projective transformation matrix with wire serialization (Phase 9) |
 
 ## Layout
 
@@ -57,18 +60,21 @@ Public API documentation and marketing must not claim more support than this fil
 | Flex | experimental | Pure Dart FlexLayoutNode, MultiChildLayoutNode, ParentDataWidget<FlexParentData> (ADR-0013); finite main-axis overflow is recorded as `FlexOverflowDiagnostic` and reported in debug builds without changing layout semantics |
 | Stack | experimental | Pure Dart StackLayoutNode, MultiChildLayoutNode, ParentDataWidget<StackParentData> (ADR-0014); Phase 8 Stack oracle fixtures pinned to Flutter 3.44.8 / Dart 3.12.2 |
 | Positioned | experimental | Pure Dart virtual ParentDataWidget<StackParentData>; 0 LayoutNodes, 0 native wrapper views (ADR-0014) |
-| Container | planned | Phase 9; composition over existing layout + decoration primitives |
+| Container | experimental | Pure Dart composition over existing layout and decoration primitives (LimitedBox -> Align -> Padding -> decoration-derived clip -> DecoratedBox -> ConstrainedBox -> Padding margin -> Transform); 0 NativeNodes when unadorned; Phase 9 Container oracle fixtures |
 
 ## Decoration and painting
 
 | Feature | Status | Requirement |
 |---|---|---|
-| BoxDecoration | planned | Phase 9; admitted native-equivalent decoration properties must have iOS/Android rendering parity tests |
-| DecoratedBox | planned | Phase 9; decoration remains separate from child control semantics where required |
-| BorderSide / Border | planned | Phase 9 foundational box-decoration surface |
-| Radius / BorderRadius | planned | Phase 9 foundational rounded-box surface |
-| BoxShape | planned | Phase 9; exact supported shapes explicitly classified |
-| gradients / shadows / decoration images | planned | Phase 9 must explicitly admit or defer each surface rather than silently approximate |
+| BoxDecoration | experimental | Color, border, borderRadius, shape, normal boxShadow, clamp gradients, image, documented blend subset; iOS/Android rendering parity tests (Phase 9) |
+| DecoratedBox | experimental | Transparent ProxyLayoutNode; maps visual properties to ABI v1 wire format (Phase 9) |
+| BorderSide / Border | experimental | Solid borders with color and width; dimensions EdgeInsets; uniform and asymmetric (Phase 9) |
+| Radius / BorderRadius | experimental | Uniform and asymmetric corner radii (Phase 9) |
+| BoxShape | experimental | BoxShape.rectangle, BoxShape.circle (Phase 9) |
+| gradients / shadows / decoration images | experimental | Clamp LinearGradient/RadialGradient/full-turn SweepGradient; normal BoxShadow; DecorationImage with Network/Asset/File/Memory ImageProviders (Phase 9) |
+| Transform | experimental | Transform.rotate, Transform.translate, Transform.scale with finite 2D matrix storage and proxy layout (Phase 9) |
+| Clipping | experimental | ClipRect, ClipRRect, ClipOval, Container decoration clipping, Stack.clipBehavior; arbitrary ClipPath deferred (Phase 9) |
+| Apple Liquid Glass | unsupported | Strictly deferred to Phase 15 |
 
 ## Environment and display
 
@@ -299,4 +305,45 @@ Tests:
   - iOS Simulator XCTest: `RunnerTests.testStackNativeLayoutAcceptance()` on iPhone 17.
   - Android JVM unit tests: `./gradlew testDebugUnitTest`.
   - Android connected instrumentation tests: `CounterAcceptanceTest.testStackNativeLayoutAcceptance()` on Android emulator.
+- Generated app acceptance: `./tool/accept_generated.sh ios --warm` and `./tool/accept_generated.sh android --warm`.
+
+## Phase 9: Box Decoration and Container Composition
+
+Phase 9 establishes Natively's generic box rendering and container composition model (`Container`, `DecoratedBox`, `BoxDecoration`, `Transform`, clipping) (ADR-0015).
+
+Semantics implemented:
+- **Pure Dart structural composition**: `Container` composes existing layout and decoration primitives (`LimitedBox -> Align -> Padding -> decoration-derived clip -> DecoratedBox -> ConstrainedBox -> Padding margin -> Transform`). Structural layout authority remains strictly in Dart; no UIKit Auto Layout, UIStackView, Android LinearLayout, ConstraintLayout, Compose, or Yoga is used.
+- **Layout-only virtualization**: An unadorned `Container` produces 0 `NativeNode`s and 0 native platform views (`UIView` / Android `View`).
+- **Proxy layout nodes**: `DecoratedBox`, `Transform`, `ClipRect`, `ClipRRect`, and `ClipOval` use `ProxyLayoutNode` for single-child pass-through layout without altering child geometry. Generic `ClipPath` is not a public Phase 9 primitive.
+- **Visual decoration model**:
+  - `BoxDecoration`: background colour, `Border` (`BorderSide`), `BorderRadius` (`Radius`), `BoxShape` (`rectangle`, `circle`), normal `BoxShadow` (blur, spread, offset, color), clamp `LinearGradient`/`RadialGradient`/full-turn `SweepGradient`, `DecorationImage` with `ImageProvider` hierarchy (`NetworkImage`, `AssetImage`, `FileImage`, `MemoryImage`), `Container.foregroundDecoration`; `backgroundBlendMode` is deferred in Phase 9.
+- **Clipping infrastructure**: `ClipRect`, `ClipRRect`, `ClipOval`, decoration-derived clipping, and resolution of Phase 8 `Stack.clipBehavior`. Phase 9 admits clipping geometry only: `Clip.hardEdge` and `Clip.antiAlias` normalise to the same native clip operation, while exact clip-quality fidelity and `Clip.antiAliasWithSaveLayer` are deferred.
+- **Transform support**: `Transform` (.rotate, .translate, .scale, alignment) backed by 4x4 column-major matrix storage (`Matrix4`) for finite 2D rotation/translation/non-uniform scale/reflection matrices only.
+- **Mutation minimality and native identity**:
+  - Render-only changes (colors, gradients, shadows, borders with zero padding change) preserve `needsLayout == false`, avoid layout invalidations, avoid native object recreations, and emit minimal `SetPropertyMutation`s.
+  - Geometry-affecting changes (margin, padding, border width changes) invalidate only the necessary layout scope and emit minimal `SetFrameMutation`s.
+- **Explicitly unsupported surface**:
+  - `ShapeDecoration` color↔gradient interpolation: unsupported in Phase 9 (`gradient.dart` `Gradient.fromColor()` added in Flutter 3.47.2 commit `b79192e7...` for `ShapeDecoration` is explicitly outside Phase 9 scope).
+  - Apple Liquid Glass: strictly deferred to Phase 15.
+  - Generic arbitrary `ClipPath`/`CustomClipper`, `Clip.antiAliasWithSaveLayer`, non-normal `BoxShadow` blur styles, and `DecorationImage.matchTextDirection` are deferred and fail explicitly.
+  - `backgroundBlendMode` is deferred entirely in Phase 9 and any non-null value fails explicitly.
+  - Gradient `TileMode.repeated`, `mirror`, and `decal`; radial focal/focalRadius; and partial sweep ranges are rejected. `GradientRotation` is the only admitted `GradientTransform`.
+  - Perspective, 3D, and sheared `Matrix4` values and `transformHitTests: false` are rejected.
+
+Tests:
+- Geometry tests: `packages/natively_geometry/test/geometry_test.dart` (29 tests).
+- Layout proxy & constraints: `packages/natively_layout/test/` (268 passing layout tests).
+- Widget integration & lifecycle:
+  - `packages/natively_widgets/test/box_decoration_test.dart` (8 tests).
+  - `packages/natively_widgets/test/clipping_test.dart` (5 tests).
+  - `packages/natively_widgets/test/transform_test.dart` (5 tests).
+  - `packages/natively_widgets/test/container_widget_test.dart` (7 tests).
+  - `packages/natively_widgets/test/container_lifecycle_test.dart` (3 tests).
+  - `packages/natively_widgets/test/container_mutation_minimality_test.dart` (3 tests).
+- Container conformance fixtures: 10 fixtures generated by `tool/flutter_container_oracle/generate.dart` against the exact Phase 9 Container oracle profile: Flutter 3.44.8 / Dart 3.12.2, framework `058e0af2c2b57e369d905a03ac9748b0ebf543c6`, engine `0cd610717bde95fd88343c64f81c11ba4e5c0010`.
+- Independent upstream verification: Core upstream files for `Container`, `BoxDecoration`, `Decoration`, borders, border radius, `BoxShadow`, `DecorationImage`, clipping, `BoxFit`, and proxy render objects are byte-for-byte identical between Flutter `3.44.8` and `3.47.2`. Relevant `Clip` widgets and `Transform` executable implementation are unchanged. One known upstream difference in `gradient.dart` (`Gradient.fromColor()`) affects only `ShapeDecoration` color↔gradient interpolation (`b79192e7...`), which explicitly does not affect `BoxDecoration` and is not part of the admitted Phase 9 surface. Equivalence is strictly limited to the Phase 9 behaviours actually verified.
+- Performance benchmarks: `benchmark/box_decoration_benchmark.dart` (100 unadorned Containers, 100/1000 DecoratedBoxes, render-only color mutations, Transform, ClipRRect).
+- Native host test suites:
+  - iOS Swift tests: `swift test --package-path native/ios` (22 tests passing).
+  - Android JVM unit tests: `./gradlew testDebugUnitTest` passing.
 - Generated app acceptance: `./tool/accept_generated.sh ios --warm` and `./tool/accept_generated.sh android --warm`.

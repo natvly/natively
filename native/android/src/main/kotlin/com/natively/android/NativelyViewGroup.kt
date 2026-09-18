@@ -22,6 +22,19 @@ open class NativelyViewGroup @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : ViewGroup(context, attrs, defStyleAttr) {
 
+    init {
+        // Flutter-style proxy/layout wrappers do not clip overflowing children
+        // unless an explicit clipping primitive asks them to. Android
+        // ViewGroup defaults clipChildren to true, which made Transform and
+        // other transparent Natively wrappers silently crop translated content
+        // even when Clip.none was requested.
+        //
+        // Keep platform clipping disabled here. Explicit Natively clipping is
+        // applied in dispatchDraw() from clipBehavior/customClipPath below.
+        clipChildren = false
+        clipToPadding = false
+    }
+
     /**
      * Exact layout parameters carrying Dart-calculated device pixel bounds.
      */
@@ -85,6 +98,90 @@ open class NativelyViewGroup @JvmOverloads constructor(
                 child.layout(lp.x, lp.y, lp.x + lp.width, lp.y + lp.height)
             }
         }
+    }
+
+    /**
+     * Phase 9 clipping ABI (0: none, 1: geometry clip).
+     * Dart normalises hardEdge and antiAlias to the same geometry clip; exact
+     * clip-quality fidelity and antiAliasWithSaveLayer are deferred.
+     */
+    var clipBehavior: Int = 0
+        set(value) {
+            field = value
+
+            // Never delegate this to ViewGroup.clipChildren. That flag clips to
+            // the rectangular ViewGroup bounds and also changes the semantics
+            // of otherwise transparent wrappers. Natively owns clipping
+            // explicitly in dispatchDraw(), where the requested decoration/
+            // rounded/oval path is available.
+            clipChildren = false
+            clipToPadding = false
+            invalidate()
+        }
+
+    /**
+     * Custom clip path for this view group itself (e.g. from Stack or ClipPath).
+     */
+    var customClipPath: android.graphics.Path? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    val childClipPaths = HashMap<View, android.graphics.Path>()
+
+    fun setChildClipPath(child: View, path: android.graphics.Path?) {
+        if (path != null) {
+            childClipPaths[child] = path
+        } else {
+            childClipPaths.remove(child)
+        }
+        invalidate()
+    }
+
+    override fun removeView(view: View?) {
+        if (view != null) {
+            childClipPaths.remove(view)
+        }
+        super.removeView(view)
+    }
+
+    override fun removeViewAt(index: Int) {
+        val child = getChildAt(index)
+        if (child != null) {
+            childClipPaths.remove(child)
+        }
+        super.removeViewAt(index)
+    }
+
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        if (clipBehavior != 0) {
+            val saveCount = canvas.save()
+            val path = customClipPath
+            if (path != null) {
+                canvas.clipPath(path)
+            } else {
+                canvas.clipRect(0, 0, width, height)
+            }
+            super.dispatchDraw(canvas)
+            canvas.restoreToCount(saveCount)
+        } else {
+            super.dispatchDraw(canvas)
+        }
+    }
+
+    override fun drawChild(canvas: android.graphics.Canvas, child: View, drawingTime: Long): Boolean {
+        val path = childClipPaths[child]
+        if (path != null) {
+            val saveCount = canvas.save()
+            canvas.translate(child.left.toFloat(), child.top.toFloat())
+            canvas.clipPath(path)
+            canvas.translate(-child.left.toFloat(), -child.top.toFloat())
+            val res = super.drawChild(canvas, child, drawingTime)
+            canvas.restoreToCount(saveCount)
+            return res
+        }
+        return super.drawChild(canvas, child, drawingTime)
     }
 
     /**

@@ -678,7 +678,7 @@ Exit criteria:
 
 ## Phase 9: Box decoration and Container composition
 
-**Status: IN PROGRESS**
+**Status: COMPLETED**
 
 Phase 9 adds the first general-purpose box-decoration surface. Decoration is
 rendering/native-state work, not a new structural layout authority.

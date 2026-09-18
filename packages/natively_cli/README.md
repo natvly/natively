@@ -52,3 +52,32 @@ Useful flags:
 - Setting the standard `NO_COLOR` environment variable also disables colours.
 
 Captured/non-interactive output remains line-oriented so CI logs are readable.
+
+## Application assets
+
+Natively applications declare bundled resources under the Natively-owned
+`natively.assets` section of `pubspec.yaml`:
+
+```yaml
+natively:
+  assets:
+    - assets/
+    - branding/logo.png
+```
+
+Asset paths are resolved relative to `pubspec.yaml`, and directory entries are
+expanded recursively. The same project-relative key is used from Dart on both
+platforms:
+
+```dart
+AssetImage('assets/images/photo.jpg')
+```
+
+`natively run` and `natively build` synchronise the declared files into
+Natively-managed Android and iOS asset bundles before invoking the managed
+runtime. Files removed from the manifest are removed from those generated
+bundles on the next sync.
+
+The Phase 9 manifest surface intentionally supports block-list syntax for
+`natively.assets`. Asset paths must be relative, portable forward-slash paths;
+absolute paths, parent traversal, and symbolic links are rejected.

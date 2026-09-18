@@ -41,6 +41,8 @@ void main() {
           pubspecContent,
           contains('path: natively_sdk/packages/natively'),
         );
+        expect(pubspecContent, contains('natively:\n  assets:\n    - assets/'));
+        expect(Directory('${projectDir.path}/assets').existsSync(), isTrue);
 
         // Check lib/main.dart
         final mainDart = File('${projectDir.path}/lib/main.dart');
@@ -119,6 +121,14 @@ void main() {
         expect(xcodeProject, isNot(contains('com.example.my_cool_app')));
         expect(xcodeProject, contains('NativelyTextStyleResolver.swift'));
         expect(xcodeProject, contains('NativelyMeasurementHost.swift'));
+        expect(xcodeProject, contains('NativelyAssets in Resources'));
+        expect(xcodeProject, contains('path = NativelyAssets;'));
+        expect(
+          File(
+            '${projectDir.path}/ios/Runner/NativelyAssets/.gitkeep',
+          ).existsSync(),
+          isTrue,
+        );
         for (final source in [
           'NativelyTextStyleResolver.swift',
           'NativelyMeasurementHost.swift',

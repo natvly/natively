@@ -1118,9 +1118,11 @@ final class NativelyIosTests: XCTestCase {
         sReceivedEventType = ""
         sReceivedPayload = Data()
         sEventCount = 0
-        NativelyIosHost.shared.eventDispatcher = testEventDispatcher
 
+        // reset() intentionally clears the native-to-Dart dispatcher, so install
+        // the test callback only after resetting host state.
         NativelyIosHost.shared.reset()
+        NativelyIosHost.shared.eventDispatcher = testEventDispatcher
 
         let batch = buildBatchBuffer(commands: [
             .createNode(id: 189, viewType: "UIView"),

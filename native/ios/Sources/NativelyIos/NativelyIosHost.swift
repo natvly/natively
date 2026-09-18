@@ -519,8 +519,22 @@ public final class NativelyIosHost {
 
     private func bundledAssetImage(named assetName: String, nodeId: UInt64) -> UIImage? {
         let normalized = assetName.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        var candidates: [String] = [normalized]
 
+        // Assets declared under `natively.assets` are copied into one managed
+        // folder reference so their project-relative keys stay intact without
+        // adding every file individually to the Xcode project.
+        if let resourceRoot = Bundle.main.resourceURL {
+            let managedURL = resourceRoot
+                .appendingPathComponent("NativelyAssets", isDirectory: true)
+                .appendingPathComponent(normalized)
+            if FileManager.default.fileExists(atPath: managedURL.path),
+               let image = UIImage(contentsOfFile: managedURL.path) {
+                return image
+            }
+        }
+
+        // Keep direct Runner resources working for existing Natively projects.
+        var candidates: [String] = [normalized]
         let basename = URL(fileURLWithPath: normalized).lastPathComponent
         if basename != normalized && !basename.isEmpty {
             candidates.append(basename)
@@ -661,10 +675,8 @@ public final class NativelyIosHost {
                     nodeId: nodeId,
                     uri: uri,
                     reason: "Asset \"\(assetName)\" was not found in the iOS application bundle. " +
-                        "A file placed under ios/Runner is not bundled automatically; " +
-                        "add it to the Runner target / Copy Bundle Resources. " +
-                        "Use the runtime asset name (for example AssetImage(\"sitting.jpg\")), " +
-                        "not the source-tree path."
+                        "Declare it under natively.assets in pubspec.yaml and rerun natively run/build, " +
+                        "or add it as a native Runner resource."
                 )
             }
             applyDecorationLayers(view: view, nodeId: nodeId)

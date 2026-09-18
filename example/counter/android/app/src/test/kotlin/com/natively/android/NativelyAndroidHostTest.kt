@@ -653,12 +653,14 @@ class NativelyAndroidHostTest {
     fun testInvalidDecorationAssetRecordsActionableImageError() {
         var diagnosticType: String? = null
         var diagnosticPayload: ByteArray? = null
+        // reset() intentionally clears the native-to-Dart dispatcher, so install
+        // the test callback only after resetting host state.
+        host.reset()
         host.eventDispatcher = { _, eventType, payload ->
             diagnosticType = eventType
             diagnosticPayload = payload
         }
 
-        host.reset()
         val commands = listOf(
             NativelyCommand.CreateNode(190L, "UIView"),
             NativelyCommand.SetFrame(190L, 0.0, 0.0, 100.0, 100.0),
@@ -676,7 +678,7 @@ class NativelyAndroidHostTest {
         assertEquals(null, state?.bitmap)
         assertNotNull(state?.imageError)
         assertTrue(state!!.imageError!!.contains("definitely_missing_phase9_asset.png"))
-        assertTrue(state.imageError!!.contains("android/app/src/main/assets"))
+        assertTrue(state.imageError!!.contains("natively.assets"))
         assertEquals("__natively_diagnostic__", diagnosticType)
         assertTrue(
             diagnosticPayload?.toString(Charsets.UTF_8)?.contains("definitely_missing_phase9_asset.png") == true

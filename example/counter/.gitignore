@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+# Natively generated native asset bundles
+/android/app/src/main/assets/natively_assets/
+/ios/Runner/NativelyAssets/*
+!/ios/Runner/NativelyAssets/.gitkeep

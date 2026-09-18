@@ -138,7 +138,16 @@ dependencies:
   natively_widgets: any
 dependency_overrides:
 ${packages.map((p) => '  $p:\n    path: natively_sdk/packages/$p').join('\n')}
+
+natively:
+  assets:
+    - assets/
 ''');
+      Directory('${staging.path}/assets').createSync(recursive: true);
+      final iosAssetBundle = Directory(
+        '${staging.path}/ios/Runner/NativelyAssets',
+      )..createSync(recursive: true);
+      File('${iosAssetBundle.path}/.gitkeep').writeAsStringSync('');
       for (final file in Directory(
         '${source.path}/example/counter/lib',
       ).listSync().whereType<File>()) {
@@ -186,7 +195,15 @@ ${packages.map((p) => '  $p:\n    path: natively_sdk/packages/$p').join('\n')}
         file.writeAsStringSync(text);
       }
       File('${staging.path}/.gitignore').writeAsStringSync(
-        'build/\n.dart_tool/\nandroid/local.properties\nandroid/.gradle/\nios/Flutter/Generated.xcconfig\nios/Flutter/flutter_export_environment.sh\n',
+        'build/\n'
+        '.dart_tool/\n'
+        'android/local.properties\n'
+        'android/.gradle/\n'
+        'android/app/src/main/assets/natively_assets/\n'
+        'ios/Flutter/Generated.xcconfig\n'
+        'ios/Flutter/flutter_export_environment.sh\n'
+        'ios/Runner/NativelyAssets/*\n'
+        '!ios/Runner/NativelyAssets/.gitkeep\n',
       );
       File('${staging.path}/analysis_options.yaml').writeAsStringSync(
         'analyzer:\n  exclude:\n    - natively_sdk/**/hot_restart_real.dart\n',
@@ -203,7 +220,12 @@ ${packages.map((p) => '  $p:\n    path: natively_sdk/packages/$p').join('\n')}
         }),
       );
       File('${staging.path}/README.md').writeAsStringSync(
-        '# $basename\n\nLocal Natively source snapshot (ADR-0010).\n\nRun `natively pub get`, then `natively build apk` or `natively build ios --simulator`.\n',
+        '# $basename\n\n'
+        'Local Natively source snapshot (ADR-0010).\n\n'
+        'Run `natively pub get`, then `natively build apk` or '
+        '`natively build ios --simulator`.\n\n'
+        'Declare bundled files under `natively.assets` in pubspec.yaml. '
+        '`natively run` and `natively build` sync them to both native targets.\n',
       );
       for (final file in source.listSync().whereType<File>()) {
         if (RegExp(

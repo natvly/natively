@@ -10,7 +10,6 @@
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
-		3E394A76305D57E6002F3793 /* sitting.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3E394A75305D57E6002F3793 /* sitting.jpg */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -21,6 +20,7 @@
 		F40000000000000000000001 /* NativelyWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000011 /* NativelyWire.swift */; };
 		F40000000000000000000002 /* NativelyTextStyleResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000012 /* NativelyTextStyleResolver.swift */; };
 		F40000000000000000000003 /* NativelyMeasurementHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000013 /* NativelyMeasurementHost.swift */; };
+		F50000000000000000000000 /* NativelyAssets in Resources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000010 /* NativelyAssets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -52,7 +52,6 @@
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
-		3E394A75305D57E6002F3793 /* sitting.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = sitting.jpg; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -69,6 +68,7 @@
 		F40000000000000000000011 /* NativelyWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyWire.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyWire.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000012 /* NativelyTextStyleResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyTextStyleResolver.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000013 /* NativelyMeasurementHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyMeasurementHost.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift; sourceTree = SOURCE_ROOT; };
+		F50000000000000000000010 /* NativelyAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NativelyAssets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -125,7 +125,7 @@
 		97C146F01CF9000F007C117D /* Runner */ = {
 			isa = PBXGroup;
 			children = (
-				3E394A75305D57E6002F3793 /* sitting.jpg */,
+				F50000000000000000000010 /* NativelyAssets */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
@@ -240,9 +240,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F50000000000000000000000 /* NativelyAssets in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
-				3E394A76305D57E6002F3793 /* sitting.jpg in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 			);

@@ -15,7 +15,7 @@ class Images extends StatelessWidget {
             height: 120,
             decoration: const BoxDecoration(
               image: DecorationImage(
-                image: AssetImage('somethingelse.jpg'),
+                image: AssetImage('assets/sitting.jpg'),
                 fit: .cover,
               ),
 

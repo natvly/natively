@@ -1483,9 +1483,36 @@ class NativelyAndroidHost(
                         "Android Context is unavailable while resolving asset \"$assetName\"."
                     )
                 } else {
-                    try {
-                        val bytes = context.assets.open(assetName).use { it.readBytes() }
-                        val bitmap = decodeImageBytes(bytes)
+                    val candidates = listOf(
+                        "natively_assets/$assetName",
+                        assetName,
+                    ).distinct()
+                    var bytes: ByteArray? = null
+                    var lastError: Throwable? = null
+                    for (candidate in candidates) {
+                        try {
+                            bytes = context.assets.open(candidate).use { it.readBytes() }
+                            break
+                        } catch (error: Throwable) {
+                            lastError = error
+                        }
+                    }
+
+                    val assetBytes = bytes
+                    if (assetBytes == null) {
+                        val errorDetail =
+                            lastError?.message ?: lastError?.javaClass?.simpleName ?: "not found"
+                        reportImageError(
+                            state,
+                            nodeId,
+                            uri,
+                            "Asset \"$assetName\" was not found/read from the Android asset bundle. " +
+                                "Declare it under natively.assets in pubspec.yaml and rerun " +
+                                "natively run/build, or provide it as a native Android asset. " +
+                                "($errorDetail)"
+                        )
+                    } else {
+                        val bitmap = decodeImageBytes(assetBytes)
                         if (bitmap == null) {
                             reportImageError(
                                 state,
@@ -1496,15 +1523,6 @@ class NativelyAndroidHost(
                         } else {
                             state.bitmap = bitmap
                         }
-                    } catch (error: Throwable) {
-                        reportImageError(
-                            state,
-                            nodeId,
-                            uri,
-                            "Asset \"$assetName\" was not found/read from the Android asset bundle. " +
-                                "Expected it under android/app/src/main/assets/. " +
-                                "(${error.message ?: error.javaClass.simpleName})"
-                        )
                     }
                 }
                 applyDecoration(view, nodeId)

@@ -5,7 +5,7 @@ import 'counter.dart';
 import 'images.dart';
 
 void main() {
-  runApp(const Images());
+  runApp(const CounterApp());
 }
 
 /// Canonical Counter application widget using the public bootstrap.

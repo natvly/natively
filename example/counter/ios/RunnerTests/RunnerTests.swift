@@ -653,7 +653,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertNil(state.loadedImage)
     XCTAssertNotNil(state.imageError)
     XCTAssertTrue(state.imageError?.contains("definitely_missing_phase9_asset.png") == true)
-    XCTAssertTrue(state.imageError?.contains("Runner target") == true)
+    XCTAssertTrue(state.imageError?.contains("natively.assets") == true)
   }
 
   @MainActor

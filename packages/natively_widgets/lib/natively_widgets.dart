@@ -20,9 +20,18 @@ export 'package:natively_layout/natively_layout.dart'
         VerticalDirection;
 
 export 'src/align.dart';
+export 'src/borders.dart';
+export 'src/box_shadow.dart';
 export 'src/button.dart';
 export 'src/center.dart';
+export 'src/clip_widgets.dart' hide ClipPath;
+export 'src/constrained_box.dart';
+export 'src/container.dart';
+export 'src/decorated_box.dart';
+export 'src/decoration.dart';
+export 'src/decoration_image.dart';
 export 'src/flex.dart';
+export 'src/gradients.dart';
 export 'src/layout_element.dart';
 export 'src/multi_child_layout_widget.dart';
 export 'src/native_control.dart'
@@ -33,3 +42,4 @@ export 'src/sized_box.dart';
 export 'src/stack.dart';
 export 'src/text.dart';
 export 'src/text_style.dart';
+export 'src/transform.dart';

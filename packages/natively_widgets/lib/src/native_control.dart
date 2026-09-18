@@ -4,29 +4,59 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'layout_element.dart';
 
-/// Internal native-leaf contract. Identity belongs to the mounted element.
+/// Internal native-leaf and container contract. Identity belongs to the mounted element.
 abstract class NativeControl extends Widget {
-  const NativeControl({super.key});
+  const NativeControl({super.key, this.child});
+
+  /// The widget below this widget in the tree, or `null` if this is a leaf control.
+  final Widget? child;
+
   NativeViewType get viewType;
   Map<String, NativeValue> get properties;
   Map<String, void Function()> get callbacks => const {};
 
-  /// Creates the layout node for this native leaf control.
-  LayoutNode createLayoutNode(NativeControlRootElement root) =>
-      NativeLeafLayoutNode(() => root.markNativeGeometryChanged());
+  /// Creates the layout node for this native control.
+  LayoutNode createLayoutNode(NativeControlRootElement root) => child == null
+      ? NativeLeafLayoutNode(() => root.markNativeGeometryChanged())
+      : ProxyLayoutNode();
 
-  /// Updates the existing [node] for this native leaf control.
+  /// Updates the existing [node] for this native control.
   void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {}
 
   @override
   NativeControlElement createElement() => NativeControlElement(this);
 }
 
-class NativeControlElement extends LayoutElement {
+/// Base class for elements that represent a native platform view / node.
+abstract class NativeHostElement extends LayoutElement {
+  NativeHostElement(super.widget);
+
+  /// The unique identifier of this native node.
+  NativeNodeId get nativeId;
+
+  /// The platform native view type.
+  NativeViewType get viewType;
+
+  /// The properties to pass to the native view.
+  Map<String, NativeValue> get properties;
+
+  /// The callbacks registered on the native view.
+  Map<String, void Function()> get callbacks => const {};
+
+  /// Whether this element is currently an active native container.
+  bool get isNativeContainer => true;
+}
+
+class NativeControlElement extends NativeHostElement {
   NativeControlElement(NativeControl super.widget);
+  @override
   late final NativeNodeId nativeId;
   late final NativeControlRootElement _root;
   LayoutNode? _layoutNode;
+  Element? _child;
+
+  /// The child element of this native control element, or `null`.
+  Element? get child => _child;
 
   @override
   LayoutNode get layoutNode {
@@ -38,6 +68,15 @@ class NativeControlElement extends LayoutElement {
   }
 
   NativeControl get control => widget as NativeControl;
+
+  @override
+  NativeViewType get viewType => control.viewType;
+
+  @override
+  Map<String, NativeValue> get properties => control.properties;
+
+  @override
+  Map<String, void Function()> get callbacks => control.callbacks;
 
   @override
   void mount(Element? parent, Object? newSlot) {
@@ -55,6 +94,9 @@ class NativeControlElement extends LayoutElement {
     _root._controls[nativeId] = this;
     _root.markNativeStructureChanged();
     attachToLayoutHost();
+    if (control.child != null) {
+      _child = updateChild(_child, control.child, null);
+    }
     performRebuild();
   }
 
@@ -72,6 +114,23 @@ class NativeControlElement extends LayoutElement {
     )) {
       _root._events.add(nativeId);
     }
+    if (newWidget.child != null || _child != null) {
+      final oldChild = _child;
+      _child = updateChild(_child, newWidget.child, null);
+      if (layoutNode.needsLayout || !identical(oldChild, _child)) {
+        markNativeGeometryChanged();
+      }
+    }
+  }
+
+  @override
+  void attachLayoutChild(LayoutElement child, Element branch) {
+    final node = layoutNode;
+    if (node is SingleChildLayoutNode) {
+      node.child = child.layoutNode;
+    } else {
+      super.attachLayoutChild(child, branch);
+    }
   }
 
   @override
@@ -86,6 +145,13 @@ class NativeControlElement extends LayoutElement {
     }
     super.unmount();
     _layoutNode = null;
+  }
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    if (_child != null) {
+      visitor(_child!);
+    }
   }
 }
 
@@ -139,7 +205,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       (widget as NativeControlRoot).measurementService;
   final NativeNodeIdAllocator _ids = NativeNodeIdAllocator();
   late final NativeNodeId nativeId;
-  final Map<NativeNodeId, NativeControlElement> _controls = {};
+  final Map<NativeNodeId, NativeHostElement> _controls = {};
   final Set<NativeNodeId> _frames = {};
   final Set<NativeNodeId> _properties = {};
   final Set<NativeNodeId> _events = {};
@@ -154,6 +220,26 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       _frames.isNotEmpty ||
       _properties.isNotEmpty ||
       _events.isNotEmpty;
+
+  /// Allocates a new unique native node identifier.
+  NativeNodeId allocateId() => _ids.allocate();
+
+  /// Registers a native control/host element with this root.
+  void registerControl(NativeNodeId id, NativeHostElement element) {
+    _controls[id] = element;
+    markNativeStructureChanged();
+  }
+
+  /// Unregisters a native control/host element from this root.
+  void unregisterControl(NativeNodeId id) {
+    _controls.remove(id);
+    markNativeStructureChanged();
+  }
+
+  /// Marks a property on a native node as changed.
+  void markPropertyChanged(NativeNodeId id) {
+    _properties.add(id);
+  }
 
   @override
   void mount(Element? parent, Object? newSlot) {
@@ -190,7 +276,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   }
 
   void _collectNativeFrameIds(Element element) {
-    if (element is NativeControlElement) {
+    if (element is NativeHostElement && element.isNativeContainer) {
       _frames.add(element.nativeId);
     }
     element.visitChildren(_collectNativeFrameIds);
@@ -198,8 +284,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   /// Resolves a stable descriptor against the latest callback configuration.
   void dispatchEvent(NativeEventDescriptor descriptor, [Object? payload]) {
-    _controls[descriptor.nodeId]?.control.callbacks[descriptor.eventType]
-        ?.call();
+    _controls[descriptor.nodeId]?.callbacks[descriptor.eventType]?.call();
   }
 
   void _requireResolvedGeometry(LayoutNode node) {
@@ -211,11 +296,37 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
   }
 
-  Rect _frame(LayoutNode node) {
+  NativeHostElement? _findNearestNativeAncestor(Element element) {
+    Element? current = element.parent;
+    while (current != null && current != this) {
+      if (current is NativeHostElement && current.isNativeContainer) {
+        return current;
+      }
+      current = current.parent;
+    }
+    return null;
+  }
+
+  List<NativeNodeId> _immediateNativeChildren(Element container) {
+    final result = <NativeNodeId>[];
+    void visit(Element e) {
+      if (e is NativeHostElement && e.isNativeContainer) {
+        result.add(e.nativeId);
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    container.visitChildren(visit);
+    return result;
+  }
+
+  Rect _frame(LayoutNode node, [LayoutNode? ancestorLayoutNode]) {
     _requireResolvedGeometry(node);
+    final targetAncestor = ancestorLayoutNode ?? layoutNode;
     var offset = Offset.zero;
     LayoutNode? current = node;
-    while (current != null && current != layoutNode) {
+    while (current != null && current != targetAncestor) {
       final data = current.parentData;
       if (data is BoxParentData) offset += data.offset;
       current = current.parent;
@@ -231,14 +342,21 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
   }
 
-  NativeNode _node(NativeControlElement element) => NativeNode(
-    id: element.nativeId,
-    viewType: element.control.viewType,
-    parentId: nativeId,
-    frame: _frame(element.layoutNode),
-    properties: element.control.properties,
-    eventTypes: element.control.callbacks.keys.toSet(),
-  );
+  NativeNode _node(NativeHostElement element) {
+    final parent = _findNearestNativeAncestor(element);
+    final parentId = parent?.nativeId ?? nativeId;
+    final parentLayout = parent?.layoutNode ?? layoutNode;
+    final children = _immediateNativeChildren(element);
+    return NativeNode(
+      id: element.nativeId,
+      viewType: element.viewType,
+      parentId: parentId,
+      frame: _frame(element.layoutNode, parentLayout),
+      properties: element.properties,
+      eventTypes: element.callbacks.keys.toSet(),
+      children: children.isEmpty ? null : children,
+    );
+  }
 
   NativeNode _rootNode({List<NativeNodeId>? children}) {
     _requireResolvedGeometry(layoutNode);
@@ -258,24 +376,11 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     return NativeTreeSnapshot(
       rootId: nativeId,
       nodes: {
-        nativeId: _rootNode(
-          children: _orderedControls().map((e) => e.nativeId).toList(),
-        ),
+        nativeId: _rootNode(children: _immediateNativeChildren(this)),
         for (final element in _controls.values)
           element.nativeId: _node(element),
       },
     );
-  }
-
-  List<NativeControlElement> _orderedControls() {
-    final controls = <NativeControlElement>[];
-    void visit(Element element) {
-      if (element is NativeControlElement) controls.add(element);
-      element.visitChildren(visit);
-    }
-
-    visit(this);
-    return controls;
   }
 
   NativeTreeSnapshot materialiseIncremental(NativeTreeSnapshot previous) {
@@ -314,7 +419,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
               'Incremental native materialization referenced detached node $id.',
             );
           }
-          frame = _frame(element.layoutNode);
+          final parent = _findNearestNativeAncestor(element);
+          final parentLayout = parent?.layoutNode ?? layoutNode;
+          frame = _frame(element.layoutNode, parentLayout);
         }
 
         if (frame != existing.frame) {
@@ -347,11 +454,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
           return existing.copyWith(
             frame: changedFrames[id],
-            properties: _properties.contains(id)
-                ? element.control.properties
-                : null,
+            properties: _properties.contains(id) ? element.properties : null,
             eventTypes: _events.contains(id)
-                ? element.control.callbacks.keys.toSet()
+                ? element.callbacks.keys.toSet()
                 : null,
           );
         }),

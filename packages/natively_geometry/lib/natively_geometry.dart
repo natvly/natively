@@ -6,7 +6,10 @@
 library;
 
 export 'src/alignment.dart' show Alignment;
+export 'src/border_radius.dart' show BorderRadius;
 export 'src/edge_insets.dart' show EdgeInsets;
+export 'src/matrix4.dart' show Matrix4;
 export 'src/offset.dart' show Offset;
+export 'src/radius.dart' show Radius;
 export 'src/rect.dart' show Rect;
 export 'src/size.dart' show Size;

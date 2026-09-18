@@ -7,10 +7,20 @@
 library;
 
 export 'package:natively_geometry/natively_geometry.dart'
-    show Alignment, EdgeInsets, Offset, Rect, Size;
+    show
+        Alignment,
+        BorderRadius,
+        EdgeInsets,
+        Matrix4,
+        Offset,
+        Radius,
+        Rect,
+        Size;
 
 export 'src/align_layout_node.dart' show AlignLayoutNode, CenterLayoutNode;
 export 'src/box_constraints.dart' show BoxConstraints;
+export 'src/constrained_box_layout_node.dart' show ConstrainedBoxLayoutNode;
+
 export 'src/flex_enums.dart'
     show
         Axis,
@@ -32,13 +42,16 @@ export 'src/intrinsic_measurement.dart'
         TextMetricsIdentity;
 export 'src/layout_node.dart' show LayoutNode;
 export 'src/layout_owner.dart' show LayoutOwner;
+export 'src/limited_box_layout_node.dart' show LimitedBoxLayoutNode;
 export 'src/measurement_cache.dart'
     show CachedIntrinsicMeasurementService, MeasurementCache;
 export 'src/multi_child_layout_node.dart' show MultiChildLayoutNode;
 export 'src/padding_layout_node.dart' show PaddingLayoutNode;
 export 'src/parent_data.dart'
     show BoxParentData, FlexParentData, ParentData, StackParentData;
+export 'src/proxy_layout_node.dart' show ProxyLayoutNode;
 export 'src/single_child_layout_node.dart' show SingleChildLayoutNode;
+
 export 'src/sized_box_layout_node.dart' show SizedBoxLayoutNode;
 export 'src/stack_enums.dart' show StackFit;
 export 'src/stack_layout_node.dart' show StackLayoutNode;

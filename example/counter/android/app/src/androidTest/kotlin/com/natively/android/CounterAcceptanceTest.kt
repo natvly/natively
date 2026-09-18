@@ -359,6 +359,198 @@ class CounterAcceptanceTest {
         }
     }
 
+    @Test
+    fun nativelyViewGroupDoesNotImplicitlyClipTransparentWrappers() {
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val group = NativelyViewGroup(context)
+
+            assertFalse(
+                "Clip.none wrappers must allow translated/overflowing native children",
+                group.clipChildren
+            )
+            assertFalse(group.clipToPadding)
+
+            group.clipBehavior = 1
+            assertFalse(
+                "Geometry clipping is owned by NativelyViewGroup.dispatchDraw rather than rectangular clipChildren",
+                group.clipChildren
+            )
+
+            group.clipBehavior = 0
+            assertFalse(group.clipChildren)
+            assertFalse(group.clipToPadding)
+        }
+    }
+
+    @Test
+    fun boxDecorationAndTransformInstrumentationAcceptance() {
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val host = NativelyAndroidHost({ context })
+            host.rootView = NativelyViewGroup(context)
+            host.density = 2.0f
+
+            val matrixString = "0.0,1.0,0.0,0.0,-1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0"
+            val commands = listOf(
+                NativelyCommand.CreateNode(1001L, "UIView"),
+                NativelyCommand.SetFrame(1001L, 10.0, 20.0, 100.0, 100.0),
+                NativelyCommand.SetProperty(1001L, "backgroundColor", NativelyValue.ColorValue(0xFFFF0000L)),
+                NativelyCommand.SetProperty(1001L, "gradientType", NativelyValue.StringValue("linear,-1.0,0.0,1.0,0.0,0")),
+                NativelyCommand.SetProperty(1001L, "gradientColors", NativelyValue.StringValue("4294901760,4278190335")),
+                NativelyCommand.SetProperty(1001L, "gradientStops", NativelyValue.StringValue("0.0,1.0")),
+                NativelyCommand.SetProperty(1001L, "borderRadiusCorners", NativelyValue.StringValue("10.0,10.0,20.0,20.0,30.0,30.0,40.0,40.0")),
+                NativelyCommand.SetProperty(1001L, "borders", NativelyValue.StringValue("2.0,4278190080,1;4.0,4278190080,1;2.0,4278190080,1;4.0,4278190080,1")),
+                NativelyCommand.SetProperty(1001L, "shadows", NativelyValue.StringValue("2147483648,0.0,4.0,8.0,2.0,0;2147483648,0.0,8.0,16.0,4.0,0")),
+                NativelyCommand.SetProperty(1001L, "isForeground", NativelyValue.BoolValue(true)),
+                NativelyCommand.SetProperty(1001L, "transform", NativelyValue.StringValue(matrixString)),
+                NativelyCommand.SetProperty(1001L, "transformAlignment", NativelyValue.StringValue("0.0,0.0")),
+                NativelyCommand.SetProperty(1001L, "clipBehavior", NativelyValue.IntValue(1))
+            )
+            val batch = buildBatch(commands)
+            val res = host.applyMutations(batch)
+            assertEquals(NativelyWireError.OK, res)
+
+            val view = host.registry[1001L]
+            assertNotNull(view)
+            assertTrue("View foreground must be NativelyBoxDecorationDrawable", view?.foreground is NativelyBoxDecorationDrawable)
+            assertEquals(90.0f, view?.rotation ?: 0f, 0.1f)
+            assertEquals(1.0f, view?.scaleX ?: 0f, 0.01f)
+            assertEquals(1.0f, view?.scaleY ?: 0f, 0.01f)
+            assertEquals(100.0f, view?.pivotX ?: 0f, 0.1f)
+            assertEquals(100.0f, view?.pivotY ?: 0f, 0.1f)
+
+            // Verify clean drawing without crash
+            val bitmap = android.graphics.Bitmap.createBitmap(200, 200, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            view?.draw(canvas)
+
+            host.reset()
+        }
+    }
+
+    @Test
+    fun containerPaddingTextNativeFrameAcceptance() {
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val host = NativelyAndroidHost({ context })
+            host.rootView = NativelyViewGroup(context)
+            host.density = 1.0f
+
+            // These are the independently asserted Dart layout coordinates for:
+            // Container(padding: EdgeInsets.only(left: 16, top: 55, right: 16),
+            //           child: Text('Hello World')).
+            val commands = listOf(
+                NativelyCommand.CreateNode(3000L, "UIView"),
+                NativelyCommand.CreateNode(3001L, "UILabel"),
+                NativelyCommand.InsertChild(3000L, 3001L, 0),
+                NativelyCommand.SetFrame(3000L, 0.0, 0.0, 400.0, 800.0),
+                NativelyCommand.SetFrame(3001L, 16.0, 55.0, 100.0, 20.0),
+                NativelyCommand.SetProperty(3001L, "text", NativelyValue.StringValue("Hello World")),
+            )
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+            assertEquals(NativelyWireError.OK, host.mountContentRoot(3000L))
+
+            val label = host.registry[3001L] as TextView
+            assertEquals("Hello World", label.text.toString())
+            assertEquals(16, label.left)
+            assertEquals(55, label.top)
+            assertEquals(100, label.width)
+            assertEquals(20, label.height)
+            host.reset()
+        }
+    }
+
+    private fun buildBatch(commands: List<NativelyCommand>): ByteBuffer {
+        val payload = ByteBuffer.allocate(8192).order(ByteOrder.LITTLE_ENDIAN)
+        for (cmd in commands) {
+            when (cmd) {
+                is NativelyCommand.CreateNode -> {
+                    payload.put(0x01)
+                    payload.putLong(cmd.id)
+                    val bytes = cmd.type.toByteArray(Charsets.UTF_8)
+                    payload.putShort(bytes.size.toShort())
+                    payload.put(bytes)
+                }
+                is NativelyCommand.DeleteNode -> {
+                    payload.put(0x02)
+                    payload.putLong(cmd.id)
+                }
+                is NativelyCommand.InsertChild -> {
+                    payload.put(0x03)
+                    payload.putLong(cmd.parentId)
+                    payload.putLong(cmd.childId)
+                    payload.putInt(cmd.index)
+                }
+                is NativelyCommand.SetFrame -> {
+                    payload.put(0x06)
+                    payload.putLong(cmd.id)
+                    payload.putDouble(cmd.x)
+                    payload.putDouble(cmd.y)
+                    payload.putDouble(cmd.width)
+                    payload.putDouble(cmd.height)
+                }
+                is NativelyCommand.SetProperty -> {
+                    payload.put(0x07)
+                    payload.putLong(cmd.id)
+                    val nBytes = cmd.name.toByteArray(Charsets.UTF_8)
+                    payload.putShort(nBytes.size.toShort())
+                    payload.put(nBytes)
+                    when (val v = cmd.value) {
+                        is NativelyValue.NullValue -> payload.put(0x00)
+                        is NativelyValue.BoolValue -> {
+                            payload.put(0x01)
+                            payload.put(if (v.value) 1.toByte() else 0.toByte())
+                        }
+                        is NativelyValue.IntValue -> {
+                            payload.put(0x02)
+                            payload.putLong(v.value)
+                        }
+                        is NativelyValue.DoubleValue -> {
+                            payload.put(0x03)
+                            payload.putDouble(v.value)
+                        }
+                        is NativelyValue.StringValue -> {
+                            payload.put(0x04)
+                            val sBytes = v.value.toByteArray(Charsets.UTF_8)
+                            payload.putShort(sBytes.size.toShort())
+                            payload.put(sBytes)
+                        }
+                        is NativelyValue.RectValue -> {
+                            payload.put(0x05)
+                            payload.putDouble(v.x)
+                            payload.putDouble(v.y)
+                            payload.putDouble(v.width)
+                            payload.putDouble(v.height)
+                        }
+                        is NativelyValue.SizeValue -> {
+                            payload.put(0x06)
+                            payload.putDouble(v.width)
+                            payload.putDouble(v.height)
+                        }
+                        is NativelyValue.ColorValue -> {
+                            payload.put(0x07)
+                            payload.putInt(v.argb.toInt())
+                        }
+                    }
+                }
+                else -> {}
+            }
+        }
+        val payloadBytes = ByteArray(payload.position())
+        payload.flip()
+        payload.get(payloadBytes)
+
+        val header = ByteBuffer.allocate(16 + payloadBytes.size).order(ByteOrder.LITTLE_ENDIAN)
+        header.putInt(0x5654414E) // 'NATV'
+        header.putInt(1) // version 1
+        header.putInt(commands.size)
+        header.putInt(payloadBytes.size)
+        header.put(payloadBytes)
+        header.flip()
+        return header
+    }
+
     private fun awaitLabel(expected: String) {
         val deadline = SystemClock.uptimeMillis() + 30_000
         var actual: String? = null

@@ -29,6 +29,23 @@ abstract final class Phase8StackOracleBaseline {
       '0cd610717bde95fd88343c64f81c11ba4e5c0010';
 }
 
+/// Explicit behavioural oracle used for Phase 9 Container fixtures.
+abstract final class Phase9ContainerOracleBaseline {
+  /// Flutter version used to regenerate Phase 9 Container fixtures.
+  static const String flutterVersion = '3.44.8';
+
+  /// Dart version bundled with the Container oracle Flutter SDK.
+  static const String dartVersion = '3.12.2';
+
+  /// Exact Flutter framework revision used by the Container oracle.
+  static const String frameworkRevision =
+      '058e0af2c2b57e369d905a03ac9748b0ebf543c6';
+
+  /// Exact Flutter engine revision used by the Container oracle.
+  static const String engineRevision =
+      '0cd610717bde95fd88343c64f81c11ba4e5c0010';
+}
+
 /// Metadata identifying the compatibility oracle that generated the fixture.
 @immutable
 class OracleMetadata {
@@ -152,6 +169,13 @@ class OracleMetadata {
       dartVersion == Phase8StackOracleBaseline.dartVersion &&
       frameworkRevision == Phase8StackOracleBaseline.frameworkRevision &&
       engineRevision == Phase8StackOracleBaseline.engineRevision;
+
+  /// Validates the exact Phase 9 Container behavioural oracle profile.
+  bool get matchesPhase9ContainerOracleBaseline =>
+      flutterVersion == Phase9ContainerOracleBaseline.flutterVersion &&
+      dartVersion == Phase9ContainerOracleBaseline.dartVersion &&
+      frameworkRevision == Phase9ContainerOracleBaseline.frameworkRevision &&
+      engineRevision == Phase9ContainerOracleBaseline.engineRevision;
 }
 
 /// The observable result expected from evaluating a conformance fixture.
@@ -302,19 +326,35 @@ class ConformanceFixture {
   final ObservableResult expectedResult;
 
   /// Whether this fixture carries the expected oracle metadata for its category.
-  bool get matchesExpectedOracleBaseline => category == 'stack'
-      ? oracle.matchesPhase8StackOracleBaseline
-      : oracle.matchesPinnedBaseline;
+  bool get matchesExpectedOracleBaseline {
+    if (category == 'stack') {
+      return oracle.matchesPhase8StackOracleBaseline;
+    }
+    if (category == 'container') {
+      return oracle.matchesPhase9ContainerOracleBaseline;
+    }
+    return oracle.matchesPinnedBaseline;
+  }
 
   /// Human-readable baseline used when reporting conformance failures.
-  String get expectedOracleBaselineDescription => category == 'stack'
-      ? 'Phase 8 Stack oracle: Flutter '
-            '${Phase8StackOracleBaseline.flutterVersion} / Dart '
-            '${Phase8StackOracleBaseline.dartVersion} '
-            '(framework ${Phase8StackOracleBaseline.frameworkRevision}, '
-            'engine ${Phase8StackOracleBaseline.engineRevision})'
-      : 'repository compatibility baseline: Flutter '
-            '${PinnedBaseline.flutterVersion} / Dart ${PinnedBaseline.dartVersion}';
+  String get expectedOracleBaselineDescription {
+    if (category == 'stack') {
+      return 'Phase 8 Stack oracle: Flutter '
+          '${Phase8StackOracleBaseline.flutterVersion} / Dart '
+          '${Phase8StackOracleBaseline.dartVersion} '
+          '(framework ${Phase8StackOracleBaseline.frameworkRevision}, '
+          'engine ${Phase8StackOracleBaseline.engineRevision})';
+    }
+    if (category == 'container') {
+      return 'Phase 9 Container oracle: Flutter '
+          '${Phase9ContainerOracleBaseline.flutterVersion} / Dart '
+          '${Phase9ContainerOracleBaseline.dartVersion} '
+          '(framework ${Phase9ContainerOracleBaseline.frameworkRevision}, '
+          'engine ${Phase9ContainerOracleBaseline.engineRevision})';
+    }
+    return 'repository compatibility baseline: Flutter '
+        '${PinnedBaseline.flutterVersion} / Dart ${PinnedBaseline.dartVersion}';
+  }
 
   /// Serializes fixture to JSON.
   Map<String, dynamic> toJson() => <String, dynamic>{

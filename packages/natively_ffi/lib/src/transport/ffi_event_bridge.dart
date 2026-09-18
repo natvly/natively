@@ -6,6 +6,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'bindings.dart';
 
+const String _nativeDiagnosticEventType = '__natively_diagnostic__';
+
 final DynamicLibrary _processLib = DynamicLibrary.process();
 final Pointer<Uint8> Function(int) _posixMalloc = _processLib
     .lookupFunction<
@@ -62,14 +64,25 @@ class FfiEventBridge {
     int payloadLen,
   ) {
     if (_closed) return;
+    final eventType = _readCString(eventTypePtr);
+    final payload = payloadPtr != nullptr && payloadLen > 0
+        ? Uint8List.fromList(payloadPtr.asTypedList(payloadLen))
+        : null;
+
+    if (eventType == _nativeDiagnosticEventType) {
+      if (payload != null && payload.isNotEmpty) {
+        // Native platform logs are not guaranteed to be attached to the
+        // managed runtime process. Re-emit the diagnostic from Dart so it is
+        // consistently visible in `natively run` on Android and iOS.
+        print(utf8.decode(payload, allowMalformed: true));
+      }
+      return;
+    }
+
     final descriptor = NativeEventDescriptor(
       nodeId: NativeNodeId(nodeId),
-      eventType: _readCString(eventTypePtr),
+      eventType: eventType,
     );
-    Object? payload;
-    if (payloadPtr != nullptr && payloadLen > 0) {
-      payload = Uint8List.fromList(payloadPtr.asTypedList(payloadLen));
-    }
     onEvent(descriptor, payload);
   }
 

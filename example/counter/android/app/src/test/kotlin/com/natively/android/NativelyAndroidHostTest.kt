@@ -1,6 +1,11 @@
 package com.natively.android
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Path
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import org.robolectric.RuntimeEnvironment
@@ -560,6 +565,453 @@ class NativelyAndroidHostTest {
         assertEquals(100, bgLpAfter.height)
 
         host.reset()
+    }
+
+    private fun buildBatch(commands: List<NativelyCommand>): ByteBuffer {
+        val payload = ByteBuffer.allocate(8192).order(ByteOrder.LITTLE_ENDIAN)
+        for (cmd in commands) {
+            when (cmd) {
+                is NativelyCommand.CreateNode -> {
+                    payload.put(0x01)
+                    payload.putLong(cmd.id)
+                    val bytes = cmd.type.toByteArray(Charsets.UTF_8)
+                    payload.putShort(bytes.size.toShort())
+                    payload.put(bytes)
+                }
+                is NativelyCommand.DeleteNode -> {
+                    payload.put(0x02)
+                    payload.putLong(cmd.id)
+                }
+                is NativelyCommand.SetFrame -> {
+                    payload.put(0x06)
+                    payload.putLong(cmd.id)
+                    payload.putDouble(cmd.x)
+                    payload.putDouble(cmd.y)
+                    payload.putDouble(cmd.width)
+                    payload.putDouble(cmd.height)
+                }
+                is NativelyCommand.SetProperty -> {
+                    payload.put(0x07)
+                    payload.putLong(cmd.id)
+                    val nBytes = cmd.name.toByteArray(Charsets.UTF_8)
+                    payload.putShort(nBytes.size.toShort())
+                    payload.put(nBytes)
+                    when (val v = cmd.value) {
+                        is NativelyValue.NullValue -> payload.put(0x00)
+                        is NativelyValue.BoolValue -> {
+                            payload.put(0x01)
+                            payload.put(if (v.value) 1.toByte() else 0.toByte())
+                        }
+                        is NativelyValue.IntValue -> {
+                            payload.put(0x02)
+                            payload.putLong(v.value)
+                        }
+                        is NativelyValue.DoubleValue -> {
+                            payload.put(0x03)
+                            payload.putDouble(v.value)
+                        }
+                        is NativelyValue.StringValue -> {
+                            payload.put(0x04)
+                            val sBytes = v.value.toByteArray(Charsets.UTF_8)
+                            payload.putShort(sBytes.size.toShort())
+                            payload.put(sBytes)
+                        }
+                        is NativelyValue.RectValue -> {
+                            payload.put(0x05)
+                            payload.putDouble(v.x)
+                            payload.putDouble(v.y)
+                            payload.putDouble(v.width)
+                            payload.putDouble(v.height)
+                        }
+                        is NativelyValue.SizeValue -> {
+                            payload.put(0x06)
+                            payload.putDouble(v.width)
+                            payload.putDouble(v.height)
+                        }
+                        is NativelyValue.ColorValue -> {
+                            payload.put(0x07)
+                            payload.putInt(v.argb.toInt())
+                        }
+                    }
+                }
+                else -> {}
+            }
+        }
+        payload.flip()
+        val payloadLen = payload.remaining()
+        val fullBuf = ByteBuffer.allocate(16 + payloadLen).order(ByteOrder.LITTLE_ENDIAN)
+        fullBuf.putInt(0x5654414E)
+        fullBuf.putInt(1)
+        fullBuf.putInt(commands.size)
+        fullBuf.putInt(payloadLen)
+        fullBuf.put(payload)
+        fullBuf.flip()
+        return fullBuf
+    }
+
+    @Test
+    fun testInvalidDecorationAssetRecordsActionableImageError() {
+        var diagnosticType: String? = null
+        var diagnosticPayload: ByteArray? = null
+        // reset() intentionally clears the native-to-Dart dispatcher, so install
+        // the test callback only after resetting host state.
+        host.reset()
+        host.eventDispatcher = { _, eventType, payload ->
+            diagnosticType = eventType
+            diagnosticPayload = payload
+        }
+
+        val commands = listOf(
+            NativelyCommand.CreateNode(190L, "UIView"),
+            NativelyCommand.SetFrame(190L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(
+                190L,
+                "imageUri",
+                NativelyValue.StringValue("asset://definitely_missing_phase9_asset.png")
+            )
+        )
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+
+        val state = host.getDecorationState(190L)
+        assertNotNull(state)
+        assertEquals(null, state?.bitmap)
+        assertNotNull(state?.imageError)
+        assertTrue(state!!.imageError!!.contains("definitely_missing_phase9_asset.png"))
+        assertTrue(state.imageError!!.contains("natively.assets"))
+        assertEquals("__natively_diagnostic__", diagnosticType)
+        assertTrue(
+            diagnosticPayload?.toString(Charsets.UTF_8)?.contains("definitely_missing_phase9_asset.png") == true
+        )
+    }
+
+    @Test
+    fun testInvalidDecorationMemoryImageRecordsActionableImageError() {
+        host.reset()
+        val commands = listOf(
+            NativelyCommand.CreateNode(191L, "UIView"),
+            NativelyCommand.SetFrame(191L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(
+                191L,
+                "imageUri",
+                NativelyValue.StringValue("memory:not-valid-base64@@")
+            )
+        )
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+
+        val state = host.getDecorationState(191L)
+        assertNotNull(state)
+        assertEquals(null, state?.bitmap)
+        assertNotNull(state?.imageError)
+        assertTrue(state!!.imageError!!.contains("MemoryImage"))
+    }
+
+    @Test
+    fun testInvalidDecorationFileImageRecordsActionableImageError() {
+        host.reset()
+        val missingPath = "/definitely/missing/natively-phase9-image.png"
+        val commands = listOf(
+            NativelyCommand.CreateNode(192L, "UIView"),
+            NativelyCommand.SetFrame(192L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(
+                192L,
+                "imageUri",
+                NativelyValue.StringValue("file://$missingPath")
+            )
+        )
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+
+        val state = host.getDecorationState(192L)
+        assertNotNull(state)
+        assertEquals(null, state?.bitmap)
+        assertNotNull(state?.imageError)
+        assertTrue(state!!.imageError!!.contains("FileImage"))
+        assertTrue(state.imageError!!.contains(missingPath))
+    }
+
+    @Test
+    fun testAndroidLinearRadialSweepGradientsAndTransforms() {
+        host.reset()
+
+        val commands = listOf(
+            NativelyCommand.CreateNode(200L, "UIView"),
+            NativelyCommand.SetFrame(200L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetProperty(200L, "gradientType", NativelyValue.StringValue("linear,-1.0,0.0,1.0,0.0,0,1.5707963267948966")),
+            NativelyCommand.SetProperty(200L, "gradientColors", NativelyValue.StringValue("4294901760,4278190335")),
+            NativelyCommand.SetProperty(200L, "gradientStops", NativelyValue.StringValue("0.0,1.0"))
+        )
+        val res = host.applyMutations(buildBatch(commands))
+        assertEquals(NativelyWireError.OK, res)
+
+        val state = host.getDecorationState(200L)
+        assertNotNull(state)
+        val drawable = state?.decorationDrawable
+        assertNotNull(drawable)
+        assertEquals("linear,-1.0,0.0,1.0,0.0,0,1.5707963267948966", drawable?.gradientType)
+        assertEquals(2, drawable?.gradientColors?.size)
+
+        // Radial update
+        val radialCmds = listOf(
+            NativelyCommand.SetProperty(200L, "gradientType", NativelyValue.StringValue("radial,0.0,0.0,0.5,0.0,0.0,0.0,0"))
+        )
+        host.applyMutations(buildBatch(radialCmds))
+        assertEquals("radial,0.0,0.0,0.5,0.0,0.0,0.0,0", drawable?.gradientType)
+
+        // Sweep update
+        val sweepCmds = listOf(
+            NativelyCommand.SetProperty(200L, "gradientType", NativelyValue.StringValue("sweep,0.0,0.0,0.0,6.283185307179586,0"))
+        )
+        host.applyMutations(buildBatch(sweepCmds))
+        assertEquals("sweep,0.0,0.0,0.0,6.283185307179586,0", drawable?.gradientType)
+    }
+
+    @Test
+    fun testAndroidMultipleShadowsAndSpread() {
+        host.reset()
+
+        val commands = listOf(
+            NativelyCommand.CreateNode(201L, "UIView"),
+            NativelyCommand.SetFrame(201L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(201L, "shadows", NativelyValue.StringValue("4278190080,2.0,4.0,8.0,1.0,0;4286578816,-2.0,-4.0,10.0,2.0,0"))
+        )
+        val res = host.applyMutations(buildBatch(commands))
+        assertEquals(NativelyWireError.OK, res)
+
+        val state = host.getDecorationState(201L)
+        assertNotNull(state)
+        assertEquals(2, state?.shadows?.size)
+        assertEquals(2.0, state?.shadows?.get(0)?.dx ?: 0.0, 0.001)
+        assertEquals(4.0, state?.shadows?.get(0)?.dy ?: 0.0, 0.001)
+        assertEquals(8.0, state?.shadows?.get(0)?.blur ?: 0.0, 0.001)
+        assertEquals(1.0, state?.shadows?.get(0)?.spread ?: 0.0, 0.001)
+        assertEquals(-2.0, state?.shadows?.get(1)?.dx ?: 0.0, 0.001)
+        assertEquals(-4.0, state?.shadows?.get(1)?.dy ?: 0.0, 0.001)
+    }
+
+    @Test
+    fun testAndroidAsymmetricBordersAndAsymmetricRadii() {
+        host.reset()
+
+        val commands = listOf(
+            NativelyCommand.CreateNode(202L, "UIView"),
+            NativelyCommand.SetFrame(202L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(202L, "borders", NativelyValue.StringValue("1.0,4294901760,1;2.0,4278190335,1;3.0,4278255360,1;4.0,4294967040,1")),
+            NativelyCommand.SetProperty(202L, "borderRadiusCorners", NativelyValue.StringValue("4.0,4.0,8.0,8.0,12.0,12.0,16.0,16.0"))
+        )
+        val res = host.applyMutations(buildBatch(commands))
+        assertEquals(NativelyWireError.OK, res)
+
+        val state = host.getDecorationState(202L)
+        assertNotNull(state)
+        assertEquals(4, state?.perSideBorders?.size)
+        assertEquals(8, state?.borderRadiusCorners?.size)
+    }
+
+    @Test
+    fun testNativelyViewGroupDefaultsToNoImplicitChildClipping() {
+        val group = NativelyViewGroup(context)
+
+        assertEquals(0, group.clipBehavior)
+        assertTrue("Transparent Natively wrappers must not clip by default", !group.clipChildren)
+        assertTrue("Padding must not introduce implicit clipping", !group.clipToPadding)
+
+        group.clipBehavior = 1
+        assertTrue(
+            "Explicit geometry clipping must use dispatchDraw/customClipPath, not Android's rectangular clipChildren",
+            !group.clipChildren
+        )
+        assertTrue(!group.clipToPadding)
+
+        group.clipBehavior = 0
+        assertTrue(!group.clipChildren)
+        assertTrue(!group.clipToPadding)
+    }
+
+    @Test
+    fun testClipNoneAllowsOverflowAndGeometryClipConstrainsIt() {
+        fun render(clip: Boolean): Bitmap {
+            val root = NativelyViewGroup(context)
+            val parent = NativelyViewGroup(context)
+            val child = View(context).apply {
+                setBackgroundColor(Color.RED)
+            }
+
+            root.addView(
+                parent,
+                NativelyViewGroup.LayoutParams(
+                    x = 20,
+                    y = 20,
+                    width = 100,
+                    height = 100
+                )
+            )
+            parent.addView(
+                child,
+                NativelyViewGroup.LayoutParams(
+                    x = -20,
+                    y = -20,
+                    width = 80,
+                    height = 80
+                )
+            )
+
+            if (clip) {
+                parent.customClipPath = Path().apply {
+                    addRoundRect(
+                        0f,
+                        0f,
+                        100f,
+                        100f,
+                        20f,
+                        20f,
+                        Path.Direction.CW
+                    )
+                }
+                parent.clipBehavior = 1
+            } else {
+                parent.clipBehavior = 0
+            }
+
+            val exact140 = View.MeasureSpec.makeMeasureSpec(140, View.MeasureSpec.EXACTLY)
+            root.measure(exact140, exact140)
+            root.layout(0, 0, 140, 140)
+
+            return Bitmap.createBitmap(140, 140, Bitmap.Config.ARGB_8888).also {
+                root.draw(Canvas(it))
+            }
+        }
+
+        val none = render(clip = false)
+        val clipped = render(clip = true)
+
+        // Child occupies global [0, 0]..[80, 80] while its parent starts at
+        // [20, 20]. With Clip.none, pixels outside the parent's own bounds must
+        // still be visible.
+        assertEquals(Color.RED, none.getPixel(5, 5))
+
+        // Explicit clipping must remove that overflow.
+        assertEquals(Color.TRANSPARENT, clipped.getPixel(5, 5))
+
+        // Content safely inside the clip remains visible.
+        assertEquals(Color.RED, clipped.getPixel(60, 60))
+    }
+
+    @Test
+    fun testAndroidUniformRoundedBorderPaintsAsInsideFilledRing() {
+        val drawable = NativelyBoxDecorationDrawable(density = 1.0f).apply {
+            backgroundColor = Color.WHITE
+            borderColor = Color.BLUE
+            borderWidth = 4.0f
+            borderStyle = 1
+            borderRadius = 16.0f
+            setBounds(0, 0, 100, 60)
+        }
+
+        val bitmap = Bitmap.createBitmap(100, 60, Bitmap.Config.ARGB_8888)
+        drawable.draw(Canvas(bitmap))
+
+        fun isBlue(pixel: Int): Boolean =
+            Color.blue(pixel) > 180 &&
+                Color.red(pixel) < 100 &&
+                Color.green(pixel) < 160
+
+        fun isWhite(pixel: Int): Boolean =
+            Color.red(pixel) > 220 &&
+                Color.green(pixel) > 220 &&
+                Color.blue(pixel) > 220
+
+        // Flutter's default BorderSide is inside-aligned. The entire first
+        // 4 px of the top edge should therefore be border colour.
+        assertTrue(isBlue(bitmap.getPixel(50, 1)))
+        assertTrue(isBlue(bitmap.getPixel(50, 3)))
+
+        // Immediately after the 4 px ring we should be back in the white fill.
+        assertTrue(isWhite(bitmap.getPixel(50, 5)))
+        assertTrue(isWhite(bitmap.getPixel(50, 7)))
+    }
+
+    @Test
+    fun testAndroidForegroundDecoration() {
+        host.reset()
+
+        val commands = listOf(
+            NativelyCommand.CreateNode(203L, "UIView"),
+            NativelyCommand.SetFrame(203L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(203L, "backgroundColor", NativelyValue.ColorValue(0x88FF0000)),
+            NativelyCommand.SetProperty(203L, "isForeground", NativelyValue.BoolValue(true))
+        )
+        val res = host.applyMutations(buildBatch(commands))
+        assertEquals(NativelyWireError.OK, res)
+
+        val view = host.registry[203L]
+        assertNotNull(view)
+        assertTrue(view?.foreground is NativelyBoxDecorationDrawable)
+    }
+
+    @Test
+    fun testAndroidBackgroundBlendModesAreDeferred() {
+        host.reset()
+        val create = listOf(
+            NativelyCommand.CreateNode(206L, "UIView"),
+            NativelyCommand.SetFrame(206L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(206L, "backgroundColor", NativelyValue.ColorValue(0xFFFF0000)),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(create)))
+
+        for (mode in 0L..28L) {
+            val unsupported = listOf(
+                NativelyCommand.SetProperty(206L, "backgroundBlendMode", NativelyValue.IntValue(mode)),
+            )
+            assertEquals(
+                NativelyWireError.INVALID_PROPERTY_TYPE,
+                host.applyMutations(buildBatch(unsupported)),
+            )
+        }
+    }
+
+    @Test
+    fun testAndroidTransformRotationPivotAlignmentAndOrigin() {
+        host.reset()
+        host.density = 2.0f
+
+        // 90-degree rotation matrix
+        val matrixString = "0.0,1.0,0.0,0.0,-1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0"
+        val commands = listOf(
+            NativelyCommand.CreateNode(204L, "UIView"),
+            NativelyCommand.SetFrame(204L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(204L, "transform", NativelyValue.StringValue(matrixString)),
+            NativelyCommand.SetProperty(204L, "transformAlignment", NativelyValue.StringValue("0.0,0.0"))
+        )
+        val res = host.applyMutations(buildBatch(commands))
+        assertEquals(NativelyWireError.OK, res)
+
+        val view = host.registry[204L]
+        assertNotNull(view)
+        // 90 degrees rotation
+        assertEquals(90.0f, view?.rotation ?: 0f, 0.1f)
+        // Scale must NOT collapse to zero!
+        assertEquals(1.0f, view?.scaleX ?: 0f, 0.01f)
+        assertEquals(1.0f, view?.scaleY ?: 0f, 0.01f)
+        // Pivot at center: width = 200px (100 * density 2.0) -> pivotX = 100px
+        assertEquals(100.0f, view?.pivotX ?: 0f, 0.1f)
+        assertEquals(100.0f, view?.pivotY ?: 0f, 0.1f)
+    }
+
+    @Test
+    fun testAndroidResourceCleanupOnNodeDeletion() {
+        host.reset()
+
+        val commands = listOf(
+            NativelyCommand.CreateNode(205L, "UIView"),
+            NativelyCommand.SetFrame(205L, 0.0, 0.0, 100.0, 100.0),
+            NativelyCommand.SetProperty(205L, "gradientType", NativelyValue.StringValue("linear,-1.0,0.0,1.0,0.0,0")),
+            NativelyCommand.DeleteNode(205L)
+        )
+        val res = host.applyMutations(buildBatch(commands))
+        assertEquals(NativelyWireError.OK, res)
+        org.junit.Assert.assertNull(host.getDecorationState(205L))
     }
 }
 

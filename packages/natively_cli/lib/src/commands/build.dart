@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../assets/asset_sync.dart';
 import '../cache/runtime_cache.dart';
 import '../command_runner.dart';
 import '../manifest/runtime_manifest.dart';
@@ -74,6 +75,15 @@ class BuildCommand extends NativelyCommand {
         'No pubspec.yaml found in ${projectDir.path}. '
         'Run this command from a Natively project directory.',
       );
+    }
+
+    onProgress?.call('Syncing Natively assets...');
+    final assetSync = syncNativelyAssets(projectDir);
+    if (!assetSync.configured) {
+      onProgress?.call('✓ No Natively assets declared.');
+    } else {
+      final noun = assetSync.assetCount == 1 ? 'asset' : 'assets';
+      onProgress?.call('✓ Synced ${assetSync.assetCount} Natively $noun.');
     }
 
     onProgress?.call('Resolving Natively runtime...');

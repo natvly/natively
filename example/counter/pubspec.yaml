@@ -35,3 +35,7 @@ dependency_overrides:
 
 dev_dependencies:
   lints: ^6.1.0
+
+natively:
+  assets:
+    - assets/

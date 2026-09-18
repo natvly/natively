@@ -456,4 +456,408 @@ final class RunnerTests: XCTestCase {
         + "retained instances across Positioned movement"
     )
   }
+
+  @MainActor
+  func testVisualBoxDecorationAndTransformAcceptance() {
+    let host = NativelyIosHost.shared
+    host.reset()
+    let platformRoot = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+    host.rootView = platformRoot
+
+    let matrixString = "0.0,1.0,0.0,0.0,-1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0"
+    let commands: [NativelyCommand] = [
+      .createNode(id: 1001, viewType: "UIView"),
+      .setFrame(id: 1001, x: 10.0, y: 20.0, width: 100.0, height: 100.0),
+      .setProperty(id: 1001, name: "backgroundColor", value: .colorValue(0xFFFF0000)),
+      .setProperty(id: 1001, name: "gradientType", value: .stringValue("linear,-1.0,0.0,1.0,0.0,0,1.5707963267948966")),
+      .setProperty(id: 1001, name: "gradientColors", value: .stringValue("4294901760,4278190335")),
+      .setProperty(id: 1001, name: "gradientStops", value: .stringValue("0.0,1.0")),
+      .setProperty(id: 1001, name: "borderRadiusCorners", value: .stringValue("10.0,10.0,20.0,20.0,30.0,30.0,40.0,40.0")),
+      .setProperty(id: 1001, name: "borders", value: .stringValue("2.0,4278190080,1;4.0,4278190080,1;2.0,4278190080,1;4.0,4278190080,1")),
+      .setProperty(id: 1001, name: "shadows", value: .stringValue("2147483648,0.0,4.0,8.0,2.0,0;2147483648,0.0,8.0,16.0,4.0,0")),
+      .setProperty(id: 1001, name: "isForeground", value: .boolValue(true)),
+      .setProperty(id: 1001, name: "transform", value: .stringValue(matrixString)),
+      .setProperty(id: 1001, name: "transformAlignment", value: .stringValue("0.0,0.0")),
+      .setProperty(id: 1001, name: "clipBehavior", value: .intValue(1))
+    ]
+    let batch = buildBatchBuffer(commands: commands)
+    batch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(1001), .ok)
+
+    guard let view = host.registry[1001] else {
+      return XCTFail("Expected UIView in registry")
+    }
+
+    guard let state = host.getDecorationState(nodeId: 1001) else {
+      return XCTFail("Expected decoration state for node 1001")
+    }
+
+    XCTAssertNotNil(state.gradientLayer)
+    XCTAssertEqual(state.shadowLayers.count, 2)
+    XCTAssertNotNil(state.foregroundLayer)
+    XCTAssertEqual(state.foregroundLayer?.zPosition, 1000)
+    XCTAssertNotNil(view.layer.mask)
+
+    host.reset()
+    print("PHASE9 BOX DECORATION & TRANSFORM UIKIT ACCEPTANCE PASSED")
+  }
+
+  @MainActor
+  func testBackgroundDecorationPaintsBelowNativeChildContent() {
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+    host.rootView = rootView
+
+    // Reproduce the real materialisation order that exposed the bug:
+    // decoration properties are applied before the native child is inserted.
+    let commands: [NativelyCommand] = [
+      .createNode(id: 3100, viewType: "UIView"),
+      .setFrame(id: 3100, x: 40, y: 100, width: 260, height: 120),
+      .setProperty(id: 3100, name: "gradientType", value: .stringValue("linear,-1.0,0.0,1.0,0.0,0,0.0")),
+      .setProperty(id: 3100, name: "gradientColors", value: .stringValue("4294901760,4278255360")),
+      .setProperty(id: 3100, name: "gradientStops", value: .stringValue("0.0,1.0")),
+      .setProperty(id: 3100, name: "borderWidth", value: .doubleValue(4.0)),
+      .setProperty(id: 3100, name: "borderColor", value: .colorValue(0xFF0000FF)),
+      .setProperty(id: 3100, name: "borderRadius", value: .doubleValue(20.0)),
+      .createNode(id: 3101, viewType: "UILabel"),
+      .setFrame(id: 3101, x: 16, y: 40, width: 220, height: 24),
+      .setProperty(id: 3101, name: "text", value: .stringValue("Phase 9 BoxDecoration Surface")),
+      .insertChild(parentId: 3100, childId: 3101, index: 0),
+    ]
+
+    let batch = buildBatchBuffer(commands: commands)
+    batch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(3100), .ok)
+
+    guard let parent = host.registry[3100],
+          let label = host.registry[3101] as? NativelyLabel,
+          let state = host.getDecorationState(nodeId: 3100),
+          let backgroundLayer = state.backgroundLayer,
+          let gradientLayer = state.gradientLayer,
+          let backgroundBorder = state.borderLayers.first else {
+      return XCTFail("Expected background decoration plane, gradient, border, and child label")
+    }
+
+    XCTAssertEqual(parent.layer.borderWidth, 0)
+    XCTAssertTrue(backgroundLayer.superlayer === parent.layer)
+    XCTAssertTrue(gradientLayer.superlayer === backgroundLayer)
+    XCTAssertTrue(backgroundBorder.superlayer === backgroundLayer)
+    XCTAssertTrue(label.layer.superlayer === parent.layer)
+    XCTAssertEqual(backgroundLayer.zPosition, -1000)
+    XCTAssertEqual(label.layer.zPosition, 0)
+    XCTAssertLessThan(
+      backgroundLayer.zPosition,
+      label.layer.zPosition,
+      "Background decoration must paint below native child content regardless of mutation order"
+    )
+
+    // Foreground decoration must invert that relationship without recreating
+    // either the parent view or child label.
+    let foreground = buildBatchBuffer(commands: [
+      .setProperty(id: 3100, name: "isForeground", value: .boolValue(true)),
+    ])
+    foreground.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    guard let foregroundLayer = state.foregroundLayer else {
+      return XCTFail("Expected retained foreground decoration plane")
+    }
+    XCTAssertTrue(gradientLayer.superlayer === foregroundLayer)
+    XCTAssertEqual(state.borderLayers.count, 1)
+    XCTAssertTrue(state.borderLayers[0].superlayer === foregroundLayer)
+    XCTAssertEqual(parent.layer.borderWidth, 0)
+    XCTAssertEqual(foregroundLayer.zPosition, 1000)
+    XCTAssertGreaterThan(foregroundLayer.zPosition, label.layer.zPosition)
+    XCTAssertTrue(host.registry[3100] === parent)
+    XCTAssertTrue(host.registry[3101] === label)
+  }
+
+  @MainActor
+  func testClipNoneAllowsOverflowAndExplicitGeometryClipCanBeRemoved() {
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+    host.rootView = rootView
+
+    let initial: [NativelyCommand] = [
+      .createNode(id: 3200, viewType: "UIView"),
+      .setFrame(id: 3200, x: 50, y: 50, width: 100, height: 100),
+      .setProperty(id: 3200, name: "borderRadius", value: .doubleValue(20)),
+      .createNode(id: 3201, viewType: "UIView"),
+      .setFrame(id: 3201, x: -20, y: -20, width: 80, height: 80),
+      .setProperty(id: 3201, name: "backgroundColor", value: .colorValue(0xFFFF0000)),
+      .insertChild(parentId: 3200, childId: 3201, index: 0),
+    ]
+
+    let batch = buildBatchBuffer(commands: initial)
+    batch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(3200), .ok)
+
+    guard let parent = host.registry[3200],
+          let child = host.registry[3201] else {
+      return XCTFail("Expected clipping acceptance hierarchy")
+    }
+
+    XCTAssertFalse(parent.clipsToBounds)
+    XCTAssertNil(parent.layer.mask)
+    XCTAssertEqual(child.frame.origin, CGPoint(x: -20, y: -20))
+
+    let enableClip = buildBatchBuffer(commands: [
+      .setProperty(id: 3200, name: "clipBehavior", value: .intValue(1)),
+    ])
+    enableClip.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertTrue(parent.clipsToBounds)
+    XCTAssertNotNil(parent.layer.mask)
+
+    let disableClip = buildBatchBuffer(commands: [
+      .setProperty(id: 3200, name: "clipBehavior", value: .intValue(0)),
+    ])
+    disableClip.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertFalse(parent.clipsToBounds)
+    XCTAssertNil(parent.layer.mask)
+    XCTAssertEqual(child.frame.origin, CGPoint(x: -20, y: -20))
+  }
+
+  @MainActor
+  func testMissingDecorationAssetReportsActionableError() {
+    let host = NativelyIosHost()
+    host.rootView = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 3300, viewType: "UIView"),
+      .setFrame(id: 3300, x: 0, y: 0, width: 100, height: 100),
+      .setProperty(
+        id: 3300,
+        name: "imageUri",
+        value: .stringValue("asset://definitely_missing_phase9_asset.png")
+      ),
+    ])
+
+    batch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    guard let state = host.getDecorationState(nodeId: 3300) else {
+      return XCTFail("Expected decoration state")
+    }
+    XCTAssertNil(state.loadedImage)
+    XCTAssertNotNil(state.imageError)
+    XCTAssertTrue(state.imageError?.contains("definitely_missing_phase9_asset.png") == true)
+    XCTAssertTrue(state.imageError?.contains("natively.assets") == true)
+  }
+
+  @MainActor
+  func testMissingDecorationFileReportsActionableError() {
+    let host = NativelyIosHost()
+    host.rootView = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+    let path = "/definitely/missing/natively-phase9-image.png"
+
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 3301, viewType: "UIView"),
+      .setFrame(id: 3301, x: 0, y: 0, width: 100, height: 100),
+      .setProperty(
+        id: 3301,
+        name: "imageUri",
+        value: .stringValue("file://\(path)")
+      ),
+    ])
+
+    batch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    guard let state = host.getDecorationState(nodeId: 3301) else {
+      return XCTFail("Expected decoration state")
+    }
+    XCTAssertNil(state.loadedImage)
+    XCTAssertNotNil(state.imageError)
+    XCTAssertTrue(state.imageError?.contains("FileImage") == true)
+    XCTAssertTrue(state.imageError?.contains(path) == true)
+  }
+
+  @MainActor
+  func testContainerPaddingTextNativeFrameAcceptance() {
+    // Use an isolated host so this regression test cannot wipe the canonical
+    // app-backed singleton state required by testCounterUIKitRoundTripRetainsObjects.
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+    host.rootView = rootView
+
+    // These are the independently asserted Dart layout coordinates for:
+    // Container(padding: EdgeInsets.only(left: 16, top: 55, right: 16),
+    //           child: Text('Hello World')).
+    let commands: [NativelyCommand] = [
+      .createNode(id: 3000, viewType: "UIView"),
+      .createNode(id: 3001, viewType: "UILabel"),
+      .insertChild(parentId: 3000, childId: 3001, index: 0),
+      .setFrame(id: 3000, x: 0, y: 0, width: 400, height: 800),
+      .setFrame(id: 3001, x: 16, y: 55, width: 100, height: 20),
+      .setProperty(id: 3001, name: "text", value: .stringValue("Hello World")),
+    ]
+    let batch = buildBatchBuffer(commands: commands)
+    batch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(3000), .ok)
+
+    guard let label = host.registry[3001] as? NativelyLabel else {
+      return XCTFail("Text must materialise as NativelyLabel")
+    }
+    XCTAssertEqual(label.text, "Hello World")
+    XCTAssertEqual(label.frame.origin, CGPoint(x: 16, y: 55))
+    XCTAssertEqual(label.frame.size, CGSize(width: 100, height: 20))
+    // NativelyLabel's overridden text rect begins at its actual native frame
+    // origin instead of UIKit's default vertical centring.
+    XCTAssertEqual(label.textRect(forBounds: label.bounds, limitedToNumberOfLines: 0).minY, 0, accuracy: 0.01)
+    host.reset()
+  }
+
+  private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
+    var payload = Data()
+    for cmd in commands {
+      switch cmd {
+      case .createNode(let id, let viewType):
+        payload.append(0x01)
+        var idLE = id.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+        let strBytes = Array(viewType.utf8)
+        var lenLE = UInt16(strBytes.count).littleEndian
+        payload.append(Data(bytes: &lenLE, count: 2))
+        payload.append(contentsOf: strBytes)
+
+      case .deleteNode(let id):
+        payload.append(0x02)
+        var idLE = id.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+
+      case .insertChild(let parentId, let childId, let index):
+        payload.append(0x03)
+        var pLE = parentId.littleEndian
+        var cLE = childId.littleEndian
+        var iLE = UInt32(index).littleEndian
+        payload.append(Data(bytes: &pLE, count: 8))
+        payload.append(Data(bytes: &cLE, count: 8))
+        payload.append(Data(bytes: &iLE, count: 4))
+
+      case .moveChild(let parentId, let childId, let newIndex):
+        payload.append(0x04)
+        var pLE = parentId.littleEndian
+        var cLE = childId.littleEndian
+        var iLE = UInt32(newIndex).littleEndian
+        payload.append(Data(bytes: &pLE, count: 8))
+        payload.append(Data(bytes: &cLE, count: 8))
+        payload.append(Data(bytes: &iLE, count: 4))
+
+      case .removeChild(let parentId, let childId):
+        payload.append(0x05)
+        var pLE = parentId.littleEndian
+        var cLE = childId.littleEndian
+        payload.append(Data(bytes: &pLE, count: 8))
+        payload.append(Data(bytes: &cLE, count: 8))
+
+      case .setFrame(let id, let x, let y, let width, let height):
+        payload.append(0x06)
+        var idLE = id.littleEndian
+        var xLE = x.bitPattern.littleEndian
+        var yLE = y.bitPattern.littleEndian
+        var wLE = width.bitPattern.littleEndian
+        var hLE = height.bitPattern.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+        payload.append(Data(bytes: &xLE, count: 8))
+        payload.append(Data(bytes: &yLE, count: 8))
+        payload.append(Data(bytes: &wLE, count: 8))
+        payload.append(Data(bytes: &hLE, count: 8))
+
+      case .setProperty(let id, let name, let value):
+        payload.append(0x07)
+        var idLE = id.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+        let nameBytes = Array(name.utf8)
+        var nameLenLE = UInt16(nameBytes.count).littleEndian
+        payload.append(Data(bytes: &nameLenLE, count: 2))
+        payload.append(contentsOf: nameBytes)
+        switch value {
+        case .nullValue:
+          payload.append(0x00)
+        case .boolValue(let b):
+          payload.append(0x01)
+          payload.append(b ? 0x01 : 0x00)
+        case .intValue(let i):
+          payload.append(0x02)
+          var iLE = UInt64(bitPattern: i).littleEndian
+          payload.append(Data(bytes: &iLE, count: 8))
+        case .doubleValue(let d):
+          payload.append(0x03)
+          var dBits = d.bitPattern.littleEndian
+          payload.append(Data(bytes: &dBits, count: 8))
+        case .stringValue(let s):
+          payload.append(0x04)
+          let sBytes = Array(s.utf8)
+          var sLenLE = UInt16(sBytes.count).littleEndian
+          payload.append(Data(bytes: &sLenLE, count: 2))
+          payload.append(contentsOf: sBytes)
+        case .rectValue(let x, let y, let w, let h):
+          payload.append(0x05)
+          var xLE = x.bitPattern.littleEndian
+          var yLE = y.bitPattern.littleEndian
+          var wLE = w.bitPattern.littleEndian
+          var hLE = h.bitPattern.littleEndian
+          payload.append(Data(bytes: &xLE, count: 8))
+          payload.append(Data(bytes: &yLE, count: 8))
+          payload.append(Data(bytes: &wLE, count: 8))
+          payload.append(Data(bytes: &hLE, count: 8))
+        case .sizeValue(let w, let h):
+          payload.append(0x06)
+          var wLE = w.bitPattern.littleEndian
+          var hLE = h.bitPattern.littleEndian
+          payload.append(Data(bytes: &wLE, count: 8))
+          payload.append(Data(bytes: &hLE, count: 8))
+        case .colorValue(let c):
+          payload.append(0x07)
+          var cLE = c.littleEndian
+          payload.append(Data(bytes: &cLE, count: 4))
+        }
+
+      case .registerEvent(let id, let eventType):
+        payload.append(0x08)
+        var idLE = id.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+        let eBytes = Array(eventType.utf8)
+        var eLenLE = UInt16(eBytes.count).littleEndian
+        payload.append(Data(bytes: &eLenLE, count: 2))
+        payload.append(contentsOf: eBytes)
+
+      case .unregisterEvent(let id, let eventType):
+        payload.append(0x09)
+        var idLE = id.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+        let eBytes = Array(eventType.utf8)
+        var eLenLE = UInt16(eBytes.count).littleEndian
+        payload.append(Data(bytes: &eLenLE, count: 2))
+        payload.append(contentsOf: eBytes)
+      }
+    }
+
+    var header = Data()
+    var magic = UInt32(0x5654414E).littleEndian
+    var version = UInt32(1).littleEndian
+    var count = UInt32(commands.count).littleEndian
+    var payLen = UInt32(payload.count).littleEndian
+    header.append(Data(bytes: &magic, count: 4))
+    header.append(Data(bytes: &version, count: 4))
+    header.append(Data(bytes: &count, count: 4))
+    header.append(Data(bytes: &payLen, count: 4))
+
+    return header + payload
+  }
 }

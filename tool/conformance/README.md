@@ -11,7 +11,7 @@ Per `docs/COMPATIBILITY_BASELINE.md`, the repository-wide compatibility baseline
 - **Flutter:** `3.47.2`
 - **Dart:** `3.13.2`
 
-Phase 8 Stack fixtures use a separately pinned behavioural oracle profile: Flutter `3.44.8` / Dart `3.12.2`, framework revision `058e0af2c2b57e369d905a03ac9748b0ebf543c6`, engine revision `0cd610717bde95fd88343c64f81c11ba4e5c0010`. The conformance harness selects the expected profile by fixture category; this does not change the repository's canonical development/CI SDK.
+Phase 8 Stack and Phase 9 Container fixtures use a separately pinned behavioural oracle profile: Flutter `3.44.8` / Dart `3.12.2`, framework revision `058e0af2c2b57e369d905a03ac9748b0ebf543c6`, engine revision `0cd610717bde95fd88343c64f81c11ba4e5c0010`. The conformance harness selects the expected profile by fixture category; this does not change the repository's canonical development/CI SDK.
 
 ## Fixture Structure
 

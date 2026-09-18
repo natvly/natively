@@ -5,6 +5,7 @@
 
 import 'dart:io';
 
+import 'box_decoration_benchmark.dart' as box_decoration_benchmark;
 import 'dirty_queue_benchmark.dart' as dirty_queue;
 import 'flex_benchmark.dart' as flex_benchmark;
 import 'ios_transport_benchmark.dart' as ios_transport;
@@ -31,4 +32,6 @@ void main() {
   flex_benchmark.main();
   stdout.writeln();
   stack_benchmark.main();
+  stdout.writeln();
+  box_decoration_benchmark.main();
 }

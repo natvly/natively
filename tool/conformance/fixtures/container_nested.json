@@ -1,0 +1,49 @@
+{
+  "id": "container_nested",
+  "category": "container",
+  "description": "Nested Containers with margins, paddings, and alignment",
+  "oracle": {
+    "flutter_version": "3.44.8",
+    "dart_version": "3.12.2",
+    "framework_revision": "058e0af2c2b57e369d905a03ac9748b0ebf543c6",
+    "engine_revision": "0cd610717bde95fd88343c64f81c11ba4e5c0010",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-09-16T18:38:26.734422Z",
+    "generator": "tool/flutter_container_oracle/generate.dart"
+  },
+  "input": {
+    "primitive": "Container",
+    "parameters": {
+      "padding": {
+        "left": 10.0,
+        "top": 10.0,
+        "right": 10.0,
+        "bottom": 10.0
+      },
+      "child": {
+        "type": "nested_container",
+        "parameters": {
+          "margin": {
+            "left": 5.0,
+            "top": 5.0,
+            "right": 5.0,
+            "bottom": 5.0
+          },
+          "width": 70.0,
+          "height": 50.0
+        }
+      }
+    },
+    "incoming_constraints": {
+      "min_width": 0.0,
+      "max_width": 400.0,
+      "min_height": 0.0,
+      "max_height": 400.0
+    }
+  },
+  "expected_result": {
+    "width": 100.0,
+    "height": 80.0,
+    "is_error": false
+  }
+}

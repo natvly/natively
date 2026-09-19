@@ -2,6 +2,9 @@
 //
 // Conforms to the pinned Flutter 3.47.2 / Dart 3.13.2 compatibility baseline.
 
+import 'package:natively_foundation/natively_foundation.dart';
+
+import 'alignment_geometry.dart';
 import 'offset.dart';
 import 'rect.dart';
 import 'size.dart';
@@ -10,7 +13,7 @@ import 'size.dart';
 ///
 /// `Alignment(0.0, 0.0)` represents the center of the rectangle.
 /// The distance from -1.0 to +1.0 is the distance from one edge to the opposite edge.
-class Alignment {
+class Alignment extends AlignmentGeometry {
   /// Creates an alignment point.
   ///
   /// [x] and [y] are fractional coordinates where:
@@ -78,26 +81,46 @@ class Alignment {
     );
   }
 
+  @override
+  Alignment resolve(TextDirection? direction) => this;
+
   /// Negation operator.
+  @override
   Alignment operator -() => Alignment(-x, -y);
 
   /// Binary addition operator.
-  Alignment operator +(Alignment other) => Alignment(x + other.x, y + other.y);
+  @override
+  AlignmentGeometry operator +(AlignmentGeometry other) {
+    if (other is Alignment) {
+      return Alignment(x + other.x, y + other.y);
+    }
+    return MixedAlignment(this, other);
+  }
 
   /// Binary subtraction operator.
-  Alignment operator -(Alignment other) => Alignment(x - other.x, y - other.y);
+  @override
+  AlignmentGeometry operator -(AlignmentGeometry other) {
+    if (other is Alignment) {
+      return Alignment(x - other.x, y - other.y);
+    }
+    return MixedAlignment(this, -other);
+  }
 
   /// Multiplication operator.
+  @override
   Alignment operator *(double operand) => Alignment(x * operand, y * operand);
 
   /// Division operator.
+  @override
   Alignment operator /(double operand) => Alignment(x / operand, y / operand);
 
   /// Integer division operator.
+  @override
   Alignment operator ~/(double operand) =>
       Alignment((x ~/ operand).toDouble(), (y ~/ operand).toDouble());
 
   /// Modulo operator.
+  @override
   Alignment operator %(double operand) => Alignment(x % operand, y % operand);
 
   @override

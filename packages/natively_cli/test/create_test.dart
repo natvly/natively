@@ -86,6 +86,25 @@ void main() {
         );
         expect(androidBuild, isNot(contains('com.example.my_cool_app')));
 
+        final generatedAndroidPackage = Directory(
+          '${projectDir.path}/android/app/src/main/kotlin/com/example/mycoolapp',
+        );
+        expect(generatedAndroidPackage.existsSync(), isTrue);
+        expect(
+          File('${generatedAndroidPackage.path}/MainActivity.kt').existsSync(),
+          isTrue,
+        );
+        expect(
+          File('${generatedAndroidPackage.path}/Application.kt').existsSync(),
+          isTrue,
+        );
+        expect(
+          Directory(
+            '${projectDir.path}/android/app/src/main/kotlin/com/natively/counter',
+          ).existsSync(),
+          isFalse,
+        );
+
         // Check ios structure
         expect(
           File('${projectDir.path}/ios/Runner/AppDelegate.swift').existsSync(),
@@ -158,43 +177,52 @@ void main() {
       },
     );
 
-    test(
-      'supports --org for Android and iOS application identifiers',
-      () async {
-        final output = Directory('${tempDir.path}/custom org');
-        output.createSync(recursive: true);
-        final stdout = <String>[];
-        final stderr = <String>[];
+    test('supports --org for Android and iOS application identifiers', () async {
+      final output = Directory('${tempDir.path}/custom org');
+      output.createSync(recursive: true);
+      final stdout = <String>[];
+      final stderr = <String>[];
 
-        const command = CreateCommand();
-        final exitCode = await command.run(
-          ['Acme App', '--org', 'com.acme', '--output', output.path],
-          onOut: stdout.add,
-          onErr: stderr.add,
-        );
+      const command = CreateCommand();
+      final exitCode = await command.run(
+        ['Acme App', '--org', 'com.acme', '--output', output.path],
+        onOut: stdout.add,
+        onErr: stderr.add,
+      );
 
-        expect(exitCode, 0);
-        expect(stderr, isEmpty);
-        final projectDir = Directory('${output.path}/Acme App');
-        final androidBuild = File(
-          '${projectDir.path}/android/app/build.gradle.kts',
-        ).readAsStringSync();
-        expect(androidBuild, contains('namespace = "com.acme.acmeapp"'));
-        expect(androidBuild, contains('applicationId = "com.acme.acmeapp"'));
+      expect(exitCode, 0);
+      expect(stderr, isEmpty);
+      final projectDir = Directory('${output.path}/Acme App');
+      final androidBuild = File(
+        '${projectDir.path}/android/app/build.gradle.kts',
+      ).readAsStringSync();
+      expect(androidBuild, contains('namespace = "com.acme.acmeapp"'));
+      expect(androidBuild, contains('applicationId = "com.acme.acmeapp"'));
+      expect(
+        File(
+          '${projectDir.path}/android/app/src/main/kotlin/com/acme/acmeapp/MainActivity.kt',
+        ).existsSync(),
+        isTrue,
+      );
+      expect(
+        File(
+          '${projectDir.path}/android/app/src/main/kotlin/com/acme/acmeapp/Application.kt',
+        ).existsSync(),
+        isTrue,
+      );
 
-        final xcodeProject = File(
-          '${projectDir.path}/ios/Runner.xcodeproj/project.pbxproj',
-        ).readAsStringSync();
-        expect(
-          xcodeProject,
-          contains('PRODUCT_BUNDLE_IDENTIFIER = com.acme.acmeapp;'),
-        );
-        expect(
-          xcodeProject,
-          contains('PRODUCT_BUNDLE_IDENTIFIER = com.acme.acmeapp.RunnerTests;'),
-        );
-      },
-    );
+      final xcodeProject = File(
+        '${projectDir.path}/ios/Runner.xcodeproj/project.pbxproj',
+      ).readAsStringSync();
+      expect(
+        xcodeProject,
+        contains('PRODUCT_BUNDLE_IDENTIFIER = com.acme.acmeapp;'),
+      );
+      expect(
+        xcodeProject,
+        contains('PRODUCT_BUNDLE_IDENTIFIER = com.acme.acmeapp.RunnerTests;'),
+      );
+    });
 
     test('normalizes --org to lowercase', () async {
       const command = CreateCommand();
@@ -209,6 +237,18 @@ void main() {
         '${projectDir.path}/android/app/build.gradle.kts',
       ).readAsStringSync();
       expect(androidBuild, contains('applicationId = "com.acme.demoapp"'));
+      expect(
+        File(
+          '${projectDir.path}/android/app/src/main/kotlin/com/acme/demoapp/MainActivity.kt',
+        ).existsSync(),
+        isTrue,
+      );
+      expect(
+        File(
+          '${projectDir.path}/android/app/src/main/kotlin/com/acme/demoapp/Application.kt',
+        ).existsSync(),
+        isTrue,
+      );
     });
 
     test('rejects invalid --org values', () async {

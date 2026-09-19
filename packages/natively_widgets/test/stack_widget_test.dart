@@ -25,6 +25,7 @@ void main() {
         final root = NativeControlRoot(
           measurementService: service,
           child: const Stack(
+            textDirection: TextDirection.ltr,
             children: [
               Text('Base Text'),
               Positioned(left: 10, top: 10, child: Text('Overlay Text')),
@@ -135,6 +136,7 @@ void main() {
       'Positioned connects through intermediate component widgets to ancestor Stack',
       () {
         final host = const Stack(
+          textDirection: TextDirection.ltr,
           children: [
             _Pass(
               Positioned(
@@ -164,6 +166,7 @@ void main() {
       () {
         final root = const NativeControlRoot(
           child: Stack(
+            textDirection: TextDirection.ltr,
             children: [
               Positioned(
                 left: 10,
@@ -190,6 +193,7 @@ void main() {
         root.update(
           const NativeControlRoot(
             child: Stack(
+              textDirection: TextDirection.ltr,
               children: [
                 Positioned(
                   left: 40,
@@ -208,6 +212,132 @@ void main() {
           (stackNode.children.first.parentData! as StackParentData).offset,
           const Offset(40, 30),
         );
+      },
+    );
+
+    test(
+      'Stack default alignment is AlignmentDirectional.topStart and resolves in LTR and RTL',
+      () {
+        // 1. In LTR: 50x50 child in 100x100 stack aligns to (0, 0)
+        final ltrHost = Directionality(
+          textDirection: TextDirection.ltr,
+          child: const Stack(children: [SizedBox(width: 50, height: 50)]),
+        ).createElement();
+        ltrHost.mount(null, null);
+        final stackElement = ltrHost.child! as MultiChildLayoutElement;
+        stackElement.layoutNode.layout(
+          BoxConstraints.tight(const Size(100, 100)),
+        );
+        final stackNodeLtr = stackElement.layoutNode as StackLayoutNode;
+        expect(
+          (stackNodeLtr.children.first.parentData! as StackParentData).offset,
+          Offset.zero,
+        );
+
+        // 2. In RTL: 50x50 child in 100x100 stack aligns to (50, 0)
+        final rtlHost = Directionality(
+          textDirection: TextDirection.rtl,
+          child: const Stack(children: [SizedBox(width: 50, height: 50)]),
+        ).createElement();
+        rtlHost.mount(null, null);
+        final stackElementRtl = rtlHost.child! as MultiChildLayoutElement;
+        stackElementRtl.layoutNode.layout(
+          BoxConstraints.tight(const Size(100, 100)),
+        );
+        final stackNodeRtl = stackElementRtl.layoutNode as StackLayoutNode;
+        expect(
+          (stackNodeRtl.children.first.parentData! as StackParentData).offset,
+          const Offset(50, 0),
+        );
+      },
+    );
+
+    test(
+      'Stack explicit textDirection override overrides ambient Directionality',
+      () {
+        // In RTL Directionality, but Stack has explicit textDirection: TextDirection.ltr
+        final host = Directionality(
+          textDirection: TextDirection.rtl,
+          child: const Stack(
+            textDirection: TextDirection.ltr,
+            children: [SizedBox(width: 50, height: 50)],
+          ),
+        ).createElement();
+        host.mount(null, null);
+        final stackElement = host.child! as MultiChildLayoutElement;
+        stackElement.layoutNode.layout(
+          BoxConstraints.tight(const Size(100, 100)),
+        );
+        final stackNode = stackElement.layoutNode as StackLayoutNode;
+        expect(
+          (stackNode.children.first.parentData! as StackParentData).offset,
+          Offset
+              .zero, // Aligned to left because textDirection: TextDirection.ltr
+        );
+      },
+    );
+
+    test('partially positioned children use resolved directional alignment', () {
+      // In RTL: partially positioned child with only top: 20 should align horizontally to right
+      final rtlHost = Directionality(
+        textDirection: TextDirection.rtl,
+        child: const Stack(
+          children: [
+            Positioned(top: 20, child: SizedBox(width: 40, height: 40)),
+          ],
+        ),
+      ).createElement();
+      rtlHost.mount(null, null);
+      final stackElement = rtlHost.child! as MultiChildLayoutElement;
+      stackElement.layoutNode.layout(
+        BoxConstraints.tight(const Size(100, 100)),
+      );
+      final stackNode = stackElement.layoutNode as StackLayoutNode;
+      final childData = stackNode.children.first.parentData! as StackParentData;
+      // In 100 width, 40 width child aligned to right is at x = 60, y = 20
+      expect(childData.offset, const Offset(60, 20));
+    });
+
+    test(
+      'PositionedDirectional retains child Element identity across direction change',
+      () {
+        const positioned = PositionedDirectional(
+          start: 10,
+          top: 15,
+          child: SizedBox(width: 40, height: 40),
+        );
+
+        // 1. Mount in LTR
+        final treeLtr = Directionality(
+          textDirection: TextDirection.ltr,
+          child: const Stack(children: [positioned]),
+        );
+
+        final element = treeLtr.createElement();
+        element.mount(null, null);
+
+        final stackElement = element.child! as MultiChildLayoutElement;
+        final positionedElement =
+            stackElement.children.first as StatelessElement;
+        final positionedChildElement =
+            positionedElement.child! as ParentDataElement;
+        final childBoxElement = positionedChildElement.child!;
+
+        // 2. Update to RTL
+        final treeRtl = Directionality(
+          textDirection: TextDirection.rtl,
+          child: const Stack(children: [positioned]),
+        );
+        element.update(treeRtl);
+
+        final updatedPositionedElement =
+            stackElement.children.first as StatelessElement;
+        final updatedPositionedChildElement =
+            updatedPositionedElement.child! as ParentDataElement;
+        final updatedChildBoxElement = updatedPositionedChildElement.child!;
+
+        // Element identity must be strictly retained
+        expect(identical(updatedChildBoxElement, childBoxElement), isTrue);
       },
     );
   });

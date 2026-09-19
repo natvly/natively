@@ -15,6 +15,13 @@ abstract class NativeControl extends Widget {
   Map<String, NativeValue> get properties;
   Map<String, void Function()> get callbacks => const {};
 
+  /// Computes the properties for this native control in the given [context].
+  ///
+  /// Subclasses that depend on inherited widgets (such as [Directionality])
+  /// override this method. Defaults to returning [properties].
+  Map<String, NativeValue> computeProperties(BuildContext? context) =>
+      properties;
+
   /// Creates the layout node for this native control.
   LayoutNode createLayoutNode(NativeControlRootElement root) => child == null
       ? NativeLeafLayoutNode(() => root.markNativeGeometryChanged())
@@ -54,6 +61,7 @@ class NativeControlElement extends NativeHostElement {
   late final NativeControlRootElement _root;
   LayoutNode? _layoutNode;
   Element? _child;
+  Map<String, NativeValue>? _lastProperties;
 
   /// The child element of this native control element, or `null`.
   Element? get child => _child;
@@ -73,10 +81,26 @@ class NativeControlElement extends NativeHostElement {
   NativeViewType get viewType => control.viewType;
 
   @override
-  Map<String, NativeValue> get properties => control.properties;
+  Map<String, NativeValue> get properties {
+    final props = control.computeProperties(this);
+    _lastProperties = props;
+    return props;
+  }
 
   @override
   Map<String, void Function()> get callbacks => control.callbacks;
+
+  @override
+  void performRebuild() {
+    super.performRebuild();
+    if (_lastProperties != null) {
+      final newProps = control.computeProperties(this);
+      if (!_sameMap(_lastProperties!, newProps)) {
+        _lastProperties = newProps;
+        _root.markPropertyChanged(nativeId);
+      }
+    }
+  }
 
   @override
   void mount(Element? parent, Object? newSlot) {
@@ -102,14 +126,16 @@ class NativeControlElement extends NativeHostElement {
 
   @override
   void update(NativeControl newWidget) {
-    final old = control;
+    final oldProps = properties;
+    final oldCallbacks = control.callbacks;
     super.update(newWidget);
     newWidget.updateLayoutNode(layoutNode, _root);
-    if (!_sameMap(old.properties, newWidget.properties)) {
-      _root._properties.add(nativeId);
+    final newProps = properties;
+    if (!_sameMap(oldProps, newProps)) {
+      _root.markPropertyChanged(nativeId);
     }
     if (!_sameSet(
-      old.callbacks.keys.toSet(),
+      oldCallbacks.keys.toSet(),
       newWidget.callbacks.keys.toSet(),
     )) {
       _root._events.add(nativeId);
@@ -181,10 +207,14 @@ class NativeControlRoot extends SingleChildLayoutWidget {
     super.key,
     required Widget super.child,
     this.measurementService,
+    this.textScaleFactor = 1.0,
   });
 
   /// Optional intrinsic measurement service for native text sizing.
   final IntrinsicMeasurementService? measurementService;
+
+  /// Current platform text scale used by intrinsic native text layout.
+  final double textScaleFactor;
 
   @override
   LayoutNode createLayoutNode() => SizedBoxLayoutNode();
@@ -203,6 +233,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>
       (widget as NativeControlRoot).measurementService;
+
+  /// The active platform text scaling factor.
+  double get textScaleFactor => (widget as NativeControlRoot).textScaleFactor;
   final NativeNodeIdAllocator _ids = NativeNodeIdAllocator();
   late final NativeNodeId nativeId;
   final Map<NativeNodeId, NativeHostElement> _controls = {};
@@ -220,6 +253,26 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       _frames.isNotEmpty ||
       _properties.isNotEmpty ||
       _events.isNotEmpty;
+
+  @override
+  void update(covariant NativeControlRoot newWidget) {
+    final oldScale = textScaleFactor;
+    super.update(newWidget);
+    if (oldScale == newWidget.textScaleFactor) {
+      return;
+    }
+
+    // Text scale is an environment input to intrinsic geometry. Existing text
+    // nodes must be invalidated even when their Text widget configuration did
+    // not change. MeasurementRequest already includes this value in cache
+    // identity, so the next layout naturally bypasses stale cache entries.
+    for (final control in _controls.values) {
+      final node = control.layoutNode;
+      if (node is IntrinsicLeafLayoutNode) {
+        node.textScaleFactor = newWidget.textScaleFactor;
+      }
+    }
+  }
 
   /// Allocates a new unique native node identifier.
   NativeNodeId allocateId() => _ids.allocate();

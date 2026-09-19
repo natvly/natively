@@ -100,6 +100,20 @@ open class NativelyViewGroup @JvmOverloads constructor(
         }
     }
 
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.updateEnvironment()
+        }
+    }
+
+    override fun onApplyWindowInsets(insets: android.view.WindowInsets): android.view.WindowInsets {
+        if (this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.onWindowInsetsChanged(insets)
+        }
+        return super.onApplyWindowInsets(insets)
+    }
+
     /**
      * Phase 9 clipping ABI (0: none, 1: geometry clip).
      * Dart normalises hardEdge and antiAlias to the same geometry clip; exact

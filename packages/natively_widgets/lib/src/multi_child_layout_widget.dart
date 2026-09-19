@@ -54,12 +54,23 @@ class MultiChildLayoutElement extends LayoutElement {
     _layoutNode = layoutWidget.createLayoutNode() as MultiChildLayoutNode;
     attachToLayoutHost();
     _updateChildren(layoutWidget.children);
+    performRebuild();
+  }
+
+  @override
+  void performRebuild() {
+    final layoutWidget = widget as MultiChildLayoutWidget;
+    layoutWidget.updateLayoutNode(this, layoutNode);
+    super.performRebuild();
+    if (layoutNode.needsLayout) {
+      markNativeGeometryChanged();
+    }
   }
 
   @override
   void update(MultiChildLayoutWidget newWidget) {
     super.update(newWidget);
-    newWidget.updateLayoutNode(this, layoutNode);
+    performRebuild();
     final structureChanged = _updateChildren(newWidget.children);
     if (structureChanged) {
       markNativeStructureChanged();

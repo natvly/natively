@@ -2,12 +2,15 @@
 //
 // Conforms to the pinned Flutter 3.47.2 / Dart 3.13.2 compatibility baseline.
 
+import 'package:natively_foundation/natively_foundation.dart';
+
+import 'edge_insets_geometry.dart';
 import 'offset.dart';
 import 'rect.dart';
 import 'size.dart';
 
 /// An immutable set of insets in each of the four cardinal directions.
-class EdgeInsets {
+class EdgeInsets extends EdgeInsetsGeometry {
   /// Creates insets from offsets from the [left], [top], [right], and [bottom].
   const EdgeInsets.fromLTRB(this.left, this.top, this.right, this.bottom);
 
@@ -43,12 +46,15 @@ class EdgeInsets {
   final double bottom;
 
   /// The total horizontal insets ([left] + [right]).
+  @override
   double get horizontal => left + right;
 
   /// The total vertical insets ([top] + [bottom]).
+  @override
   double get vertical => top + bottom;
 
   /// Whether every component is greater than or equal to 0.0.
+  @override
   bool get isNonNegative =>
       left >= 0.0 && top >= 0.0 && right >= 0.0 && bottom >= 0.0;
 
@@ -85,26 +91,43 @@ class EdgeInsets {
     rect.bottom + bottom,
   );
 
+  @override
+  EdgeInsets resolve(TextDirection? direction) => this;
+
   /// Negation operator. Returns an [EdgeInsets] with negated offsets.
+  @override
   EdgeInsets operator -() => EdgeInsets.fromLTRB(-left, -top, -right, -bottom);
 
   /// Binary addition operator.
-  EdgeInsets operator +(EdgeInsets other) => EdgeInsets.fromLTRB(
-    left + other.left,
-    top + other.top,
-    right + other.right,
-    bottom + other.bottom,
-  );
+  @override
+  EdgeInsetsGeometry operator +(EdgeInsetsGeometry other) {
+    if (other is EdgeInsets) {
+      return EdgeInsets.fromLTRB(
+        left + other.left,
+        top + other.top,
+        right + other.right,
+        bottom + other.bottom,
+      );
+    }
+    return MixedEdgeInsets(this, other);
+  }
 
   /// Binary subtraction operator.
-  EdgeInsets operator -(EdgeInsets other) => EdgeInsets.fromLTRB(
-    left - other.left,
-    top - other.top,
-    right - other.right,
-    bottom - other.bottom,
-  );
+  @override
+  EdgeInsetsGeometry operator -(EdgeInsetsGeometry other) {
+    if (other is EdgeInsets) {
+      return EdgeInsets.fromLTRB(
+        left - other.left,
+        top - other.top,
+        right - other.right,
+        bottom - other.bottom,
+      );
+    }
+    return MixedEdgeInsets(this, -other);
+  }
 
   /// Multiplication operator.
+  @override
   EdgeInsets operator *(double operand) => EdgeInsets.fromLTRB(
     left * operand,
     top * operand,
@@ -113,6 +136,7 @@ class EdgeInsets {
   );
 
   /// Division operator.
+  @override
   EdgeInsets operator /(double operand) => EdgeInsets.fromLTRB(
     left / operand,
     top / operand,
@@ -121,6 +145,7 @@ class EdgeInsets {
   );
 
   /// Integer division operator.
+  @override
   EdgeInsets operator ~/(double operand) => EdgeInsets.fromLTRB(
     (left ~/ operand).toDouble(),
     (top ~/ operand).toDouble(),
@@ -129,6 +154,7 @@ class EdgeInsets {
   );
 
   /// Modulo operator.
+  @override
   EdgeInsets operator %(double operand) => EdgeInsets.fromLTRB(
     left % operand,
     top % operand,

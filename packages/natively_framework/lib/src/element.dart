@@ -5,6 +5,8 @@
 import 'package:natively_foundation/natively_foundation.dart';
 
 import 'build_context.dart';
+import 'inherited_element.dart';
+import 'inherited_widget.dart';
 import 'scheduler.dart';
 import 'widget.dart';
 
@@ -47,6 +49,17 @@ abstract class Element implements BuildContext {
   /// Assigns the scheduler for this element (typically used on root elements).
   void assignScheduler(ElementScheduler scheduler) {
     _scheduler = scheduler;
+  }
+
+  /// The map of [InheritedElement] ancestors available to this element.
+  Map<Type, InheritedElement>? inheritedElements;
+
+  Set<InheritedElement>? _dependencies;
+
+  /// Updates the [inheritedElements] map.
+  void updateInheritance() {
+    assert(_lifecycleState == _ElementLifecycle.active);
+    inheritedElements = _parent?.inheritedElements;
   }
 
   Widget? _widget;
@@ -128,6 +141,7 @@ abstract class Element implements BuildContext {
     } else {
       _depth = 1;
     }
+    updateInheritance();
   }
 
   /// Change the widget used to configure this element.
@@ -153,12 +167,19 @@ abstract class Element implements BuildContext {
   void deactivate() {
     assert(_lifecycleState == _ElementLifecycle.active);
     _lifecycleState = _ElementLifecycle.inactive;
+    if (_dependencies != null) {
+      for (final ancestor in _dependencies!) {
+        ancestor.removeDependent(this);
+      }
+      _dependencies!.clear();
+    }
   }
 
   /// Transition from the inactive to the active lifecycle state.
   void activate() {
     assert(_lifecycleState == _ElementLifecycle.inactive);
     _lifecycleState = _ElementLifecycle.active;
+    updateInheritance();
 
     // A dirty element may have had its queued rebuild consumed while inactive.
     // Requeue it without changing its dirty state; the scheduler deduplicates
@@ -166,6 +187,46 @@ abstract class Element implements BuildContext {
     if (_dirty) {
       _scheduler?.scheduleBuildFor(this);
     }
+  }
+
+  /// Called when an inherited dependency of this element changes.
+  void didChangeDependencies() {
+    assert(_lifecycleState == _ElementLifecycle.active);
+    markNeedsBuild();
+  }
+
+  @override
+  T? dependOnInheritedWidgetOfExactType<T extends InheritedWidget>({
+    Object? aspect,
+  }) {
+    final ancestor = inheritedElements?[T];
+    if (ancestor != null) {
+      return dependOnInheritedElement(ancestor, aspect: aspect) as T;
+    }
+    return null;
+  }
+
+  @override
+  InheritedElement?
+  getElementForInheritedWidgetOfExactType<T extends InheritedWidget>() {
+    return inheritedElements?[T];
+  }
+
+  @override
+  T? getInheritedWidgetOfExactType<T extends InheritedWidget>() {
+    return inheritedElements?[T]?.widget as T?;
+  }
+
+  /// Registers this element as a dependent of [ancestor].
+  @override
+  InheritedWidget dependOnInheritedElement(
+    InheritedElement ancestor, {
+    Object? aspect,
+  }) {
+    _dependencies ??= <InheritedElement>{};
+    _dependencies!.add(ancestor);
+    ancestor.updateDependencies(this, aspect);
+    return ancestor.widget as InheritedWidget;
   }
 
   /// Transition from the inactive to the defunct lifecycle state.

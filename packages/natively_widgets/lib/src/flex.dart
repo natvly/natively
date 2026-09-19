@@ -5,6 +5,7 @@
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
+import 'directionality.dart';
 import 'layout_element.dart';
 import 'multi_child_layout_widget.dart';
 import 'parent_data_widget.dart';
@@ -42,8 +43,8 @@ class Flex extends MultiChildLayoutWidget {
   /// Determines the order to lay children out horizontally and how to interpret
   /// `start` and `end` in the horizontal direction.
   ///
-  /// Required when horizontal ordering or start/end alignment needs it.
-  /// Inherited Directionality is deferred to Phase 9.
+  /// When null, the value is resolved from the nearest ambient [Directionality].
+  /// An explicit value overrides the ambient direction.
   final TextDirection? textDirection;
 
   /// Determines the order to lay children out vertically and how to interpret
@@ -87,7 +88,7 @@ class Flex extends MultiChildLayoutWidget {
     layoutNode.mainAxisAlignment = mainAxisAlignment;
     layoutNode.mainAxisSize = mainAxisSize;
     layoutNode.crossAxisAlignment = crossAxisAlignment;
-    layoutNode.textDirection = textDirection;
+    layoutNode.textDirection = textDirection ?? Directionality.maybeOf(context);
     layoutNode.verticalDirection = verticalDirection;
     layoutNode.spacing = spacing;
   }

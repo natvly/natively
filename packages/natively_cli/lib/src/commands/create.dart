@@ -8,6 +8,8 @@ import '../command_runner.dart';
 class CreateCommand extends NativelyCommand {
   const CreateCommand();
 
+  static const _androidTemplatePackage = 'com.natively.counter';
+
   @override
   String get name => 'create';
   @override
@@ -70,6 +72,9 @@ class CreateCommand extends NativelyCommand {
     final inventory = Process.runSync('git', [
       'ls-files',
       '-z',
+      '--cached',
+      '--others',
+      '--exclude-standard',
       'example/counter/ios',
       'example/counter/android',
       'native',
@@ -88,13 +93,18 @@ class CreateCommand extends NativelyCommand {
               .split('\u0000')
               .where((p) => p.isNotEmpty)) {
         if (path.endsWith('natively_spike_jni.cpp')) continue;
+        final sourceFile = File('${source.path}/$path');
+
+        // `git ls-files --cached` can still report an index entry after the
+        // working-tree file has been renamed but before that rename is staged.
+        // The local source distribution intentionally snapshots the working
+        // tree, so ignore stale index entries and include untracked replacements.
+        if (!sourceFile.existsSync()) continue;
+
         final destination = path.startsWith('native/')
             ? 'natively_sdk/$path'
             : path.substring('example/counter/'.length);
-        _copy(
-          File('${source.path}/$path'),
-          File('${staging.path}/$destination'),
-        );
+        _copy(sourceFile, File('${staging.path}/$destination'));
       }
       final packages = <String>[];
       for (final directory in Directory(
@@ -166,7 +176,7 @@ natively:
               '../../../../native/android',
               '../../natively_sdk/native/android',
             )
-            .replaceAll('com.natively.spike.spike_app', applicationId)
+            .replaceAll(_androidTemplatePackage, applicationId)
             .replaceAll('com.natively.example.counter', applicationId)
             .replaceAll(RegExp(r'\s*DEVELOPMENT_TEAM = [^;]+;'), '');
         if (file.path.endsWith('/AndroidManifest.xml')) {
@@ -194,6 +204,12 @@ natively:
         }
         file.writeAsStringSync(text);
       }
+
+      _relocateAndroidLauncherPackage(
+        staging: staging,
+        applicationId: applicationId,
+      );
+
       File('${staging.path}/.gitignore').writeAsStringSync(
         'build/\n'
         '.dart_tool/\n'
@@ -308,6 +324,57 @@ natively:
       .replaceAll("'", '&apos;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;');
+
+  void _relocateAndroidLauncherPackage({
+    required Directory staging,
+    required String applicationId,
+  }) {
+    final sourcePackagePath = _androidTemplatePackage.replaceAll('.', '/');
+    final targetPackagePath = applicationId.replaceAll('.', '/');
+    if (sourcePackagePath == targetPackagePath) return;
+
+    final sourceDirectory = Directory(
+      '${staging.path}/android/app/src/main/kotlin/$sourcePackagePath',
+    );
+    if (!sourceDirectory.existsSync()) {
+      throw StateError(
+        'Android launcher template package is missing: '
+        '${sourceDirectory.path}',
+      );
+    }
+
+    final targetDirectory = Directory(
+      '${staging.path}/android/app/src/main/kotlin/$targetPackagePath',
+    )..createSync(recursive: true);
+
+    for (final entity in sourceDirectory.listSync(
+      recursive: true,
+      followLinks: false,
+    )) {
+      if (entity is! File) continue;
+      final relativePath = entity.path.substring(
+        sourceDirectory.path.length + 1,
+      );
+      _copy(entity, File('${targetDirectory.path}/$relativePath'));
+    }
+
+    sourceDirectory.deleteSync(recursive: true);
+    _deleteEmptyParents(
+      sourceDirectory.parent,
+      stopAt: Directory('${staging.path}/android/app/src/main/kotlin'),
+    );
+  }
+
+  void _deleteEmptyParents(Directory directory, {required Directory stopAt}) {
+    var current = directory;
+    while (current.path != stopAt.path &&
+        current.existsSync() &&
+        current.listSync().isEmpty) {
+      final parent = current.parent;
+      current.deleteSync();
+      current = parent;
+    }
+  }
 
   void _copy(File source, File target) {
     target.parent.createSync(recursive: true);

@@ -30,14 +30,18 @@ export 'src/container.dart';
 export 'src/decorated_box.dart';
 export 'src/decoration.dart';
 export 'src/decoration_image.dart';
+export 'src/directionality.dart';
 export 'src/flex.dart';
 export 'src/gradients.dart';
 export 'src/layout_element.dart';
+export 'src/media_query.dart';
 export 'src/multi_child_layout_widget.dart';
 export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
+export 'src/orientation.dart';
 export 'src/padding.dart';
 export 'src/parent_data_widget.dart';
+export 'src/safe_area.dart';
 export 'src/sized_box.dart';
 export 'src/stack.dart';
 export 'src/text.dart';

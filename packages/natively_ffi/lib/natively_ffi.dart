@@ -7,13 +7,19 @@
 library;
 
 export 'src/transport/bindings.dart'
-    show NativeEventCallback, NativeMeasureTextFn, NativelyFfiBindings;
+    show
+        NativeEventCallback,
+        NativeGetEnvironmentFn,
+        NativeMeasureTextFn,
+        NativelyFfiBindings;
 export 'src/transport/ffi_consumer.dart' show FfiMutationConsumer;
 export 'src/transport/ffi_event_bridge.dart' show FfiEventBridge;
 export 'src/transport/ffi_measurement_transport.dart'
     show FfiMeasurementTransport;
 export 'src/wire/decoder.dart' show BinaryMutationBatchDecoder;
 export 'src/wire/encoder.dart' show BinaryMutationBatchEncoder;
+export 'src/wire/environment_wire.dart'
+    show NativeEnvironmentCodec, NativeEnvironmentSnapshot;
 export 'src/wire/measurement_decoder.dart'
     show NativeMeasurementResult, NativelyMeasurementDecoder;
 export 'src/wire/measurement_encoder.dart'

@@ -5,6 +5,7 @@
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
+import 'directionality.dart';
 import 'layout_element.dart';
 
 /// A widget that aligns its child within itself and optionally sizes itself
@@ -27,7 +28,7 @@ class Align extends SingleChildLayoutWidget {
        );
 
   /// How to align the child.
-  final Alignment alignment;
+  final AlignmentGeometry alignment;
 
   /// If non-null, sets width to child width multiplied by this factor.
   final double? widthFactor;
@@ -37,7 +38,7 @@ class Align extends SingleChildLayoutWidget {
 
   @override
   AlignLayoutNode createLayoutNode() => AlignLayoutNode(
-    alignment: alignment,
+    alignment: Alignment.center,
     widthFactor: widthFactor,
     heightFactor: heightFactor,
   );
@@ -47,9 +48,10 @@ class Align extends SingleChildLayoutWidget {
     BuildContext context,
     covariant AlignLayoutNode layoutNode,
   ) {
-    layoutNode.alignment = alignment;
-    layoutNode.widthFactor = widthFactor;
-    layoutNode.heightFactor = heightFactor;
+    layoutNode
+      ..alignment = alignment.resolve(Directionality.maybeOf(context))
+      ..widthFactor = widthFactor
+      ..heightFactor = heightFactor;
   }
 
   @override

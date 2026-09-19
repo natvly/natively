@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:natively/natively.dart';
 import 'package:natively/src/bootstrap.dart' show DefaultRuntimeAdapter;
@@ -6,6 +8,17 @@ import 'package:natively/testing.dart';
 import 'package:natively_ffi/natively_ffi.dart';
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:test/test.dart';
+
+final DynamicLibrary _processLib = DynamicLibrary.process();
+final Pointer<Uint8> Function(int) _posixMalloc = _processLib
+    .lookupFunction<
+      Pointer<Uint8> Function(IntPtr),
+      Pointer<Uint8> Function(int)
+    >('malloc');
+final void Function(Pointer<Void>) _posixFree = _processLib
+    .lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
+      'free',
+    );
 
 class _FakeAdapter implements RuntimeAdapter {
   _FakeAdapter({
@@ -111,14 +124,50 @@ class _MockBindings implements NativelyFfiBindings {
         return 0;
       };
 
+  Pointer<NativeFunction<NativeEventCallback>>? dispatcherCallback;
+
   @override
   void Function(Pointer<NativeFunction<NativeEventCallback>> callback)
   get registerEventDispatcher => (pointer) {
+    dispatcherCallback = pointer != nullptr ? pointer : null;
     dispatcherRegistered = pointer != nullptr;
     if (failBridge && dispatcherRegistered) {
       throw StateError('injected bridge failure');
     }
   };
+
+  void dispatchNativeEvent(int nodeId, String eventType, Uint8List? payload) {
+    if (dispatcherCallback == null) return;
+    final fn = dispatcherCallback!
+        .asFunction<void Function(int, Pointer<Char>, Pointer<Uint8>, int)>();
+    final encoded = utf8.encode(eventType);
+    final eventTypePtr = _posixMalloc(encoded.length + 1);
+    Pointer<Uint8> payloadPtr = nullptr;
+    try {
+      for (var i = 0; i < encoded.length; i++) {
+        eventTypePtr[i] = encoded[i];
+      }
+      eventTypePtr[encoded.length] = 0;
+
+      if (payload != null && payload.isNotEmpty) {
+        payloadPtr = _posixMalloc(payload.length);
+        final list = payloadPtr.asTypedList(payload.length);
+        list.setAll(0, payload);
+      }
+
+      fn(
+        nodeId,
+        eventTypePtr.cast<Char>(),
+        payloadPtr,
+        payload != null ? payload.length : 0,
+      );
+    } finally {
+      _posixFree(eventTypePtr.cast<Void>());
+      if (payloadPtr != nullptr) {
+        _posixFree(payloadPtr.cast<Void>());
+      }
+    }
+  }
 
   @override
   void Function(Pointer<Void> hostView) get setRootView => (_) {};
@@ -141,6 +190,32 @@ class _MockBindings implements NativelyFfiBindings {
 
   @override
   NativeMeasureTextFn? get measureText => null;
+
+  NativeEnvironmentSnapshot? testEnvironment = const NativeEnvironmentSnapshot(
+    logicalWidth: 393.0,
+    logicalHeight: 852.0,
+    devicePixelRatio: 3.0,
+    paddingLeft: 0.0,
+    paddingTop: 59.0,
+    paddingRight: 0.0,
+    paddingBottom: 34.0,
+    viewPaddingLeft: 0.0,
+    viewPaddingTop: 59.0,
+    viewPaddingRight: 0.0,
+    viewPaddingBottom: 34.0,
+    viewInsetsLeft: 0.0,
+    viewInsetsTop: 0.0,
+    viewInsetsRight: 0.0,
+    viewInsetsBottom: 0.0,
+    orientation: 0,
+    textDirection: 1,
+  );
+
+  @override
+  NativeGetEnvironmentFn? get getEnvironment => null;
+
+  @override
+  NativeEnvironmentSnapshot? queryEnvironment() => testEnvironment;
 
   @override
   void Function(int commits, int materialized)? get reportMetrics => null;
@@ -423,5 +498,368 @@ void main() {
         ),
       );
     });
+  });
+
+  group('Natively environment bootstrap and dynamic propagation', () {
+    test(
+      'initial environment snapshot synchronously configures viewport and MediaQuery',
+      () {
+        final mockBindings = _MockBindings();
+        mockBindings.testEnvironment = const NativeEnvironmentSnapshot(
+          logicalWidth: 390.0,
+          logicalHeight: 844.0,
+          devicePixelRatio: 3.0,
+          paddingLeft: 0.0,
+          paddingTop: 47.0,
+          paddingRight: 0.0,
+          paddingBottom: 34.0,
+          viewPaddingLeft: 0.0,
+          viewPaddingTop: 47.0,
+          viewPaddingRight: 0.0,
+          viewPaddingBottom: 34.0,
+          viewInsetsLeft: 0.0,
+          viewInsetsTop: 0.0,
+          viewInsetsRight: 0.0,
+          viewInsetsBottom: 0.0,
+          systemGestureInsetsLeft: 8.0,
+          systemGestureInsetsTop: 0.0,
+          systemGestureInsetsRight: 8.0,
+          systemGestureInsetsBottom: 16.0,
+          textScaleFactor: 1.2,
+          orientation: 0,
+          textDirection: 1, // LTR
+        );
+        final fakeAdapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+        runApp(const _TestWidget(title: 'EnvTest'));
+        final session = activeSessionForTesting!;
+        expect(session.currentMediaQueryData.size, const Size(390, 844));
+        expect(session.currentMediaQueryData.devicePixelRatio, 3.0);
+        expect(session.currentMediaQueryData.textScaleFactor, 1.2);
+        expect(
+          session.currentMediaQueryData.systemGestureInsets,
+          const EdgeInsets.fromLTRB(8, 0, 8, 16),
+        );
+        expect(
+          session.currentMediaQueryData.padding,
+          const EdgeInsets.only(top: 47, bottom: 34),
+        );
+        expect(session.currentMediaQueryData.orientation, Orientation.portrait);
+        expect(session.currentTextDirection, TextDirection.ltr);
+        expect(
+          session.rootElement.layoutNode.constraints,
+          BoxConstraints.tight(const Size(390, 844)),
+        );
+      },
+    );
+
+    test(
+      'dynamic environment event updates session metrics without app restart',
+      () {
+        final mockBindings = _MockBindings();
+        final fakeAdapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+        runApp(const _TestWidget(title: 'DynamicEnv'));
+        final session = activeSessionForTesting!;
+        expect(session.currentMediaQueryData.size, const Size(393, 852));
+        const updatedSnapshot = NativeEnvironmentSnapshot(
+          logicalWidth: 844.0,
+          logicalHeight: 390.0,
+          devicePixelRatio: 3.0,
+          paddingLeft: 47.0,
+          paddingTop: 0.0,
+          paddingRight: 47.0,
+          paddingBottom: 21.0,
+          viewPaddingLeft: 47.0,
+          viewPaddingTop: 0.0,
+          viewPaddingRight: 47.0,
+          viewPaddingBottom: 21.0,
+          viewInsetsLeft: 0.0,
+          viewInsetsTop: 0.0,
+          viewInsetsRight: 0.0,
+          viewInsetsBottom: 0.0,
+          systemGestureInsetsLeft: 20.0,
+          systemGestureInsetsTop: 0.0,
+          systemGestureInsetsRight: 20.0,
+          systemGestureInsetsBottom: 12.0,
+          textScaleFactor: 1.35,
+          orientation: 1, // landscape
+          textDirection: 0, // RTL
+        );
+        final encoded = NativeEnvironmentCodec.encode(updatedSnapshot);
+        mockBindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          encoded,
+        );
+
+        expect(session.currentMediaQueryData.size, const Size(844, 390));
+        expect(
+          session.currentMediaQueryData.orientation,
+          Orientation.landscape,
+        );
+        expect(session.currentTextDirection, TextDirection.rtl);
+        expect(session.currentMediaQueryData.textScaleFactor, 1.35);
+        expect(
+          session.currentMediaQueryData.systemGestureInsets,
+          const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        );
+        expect(
+          session.rootElement.layoutNode.constraints,
+          BoxConstraints.tight(const Size(844, 390)),
+        );
+      },
+    );
+
+    test(
+      'viewport change updates root constraints and marks geometry changed without recreating native root',
+      () {
+        final mockBindings = _MockBindings();
+        final fakeAdapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+        runApp(const _TestWidget(title: 'ResizeTest'));
+        final session = activeSessionForTesting!;
+        expect(mockBindings.applyCount, 1);
+
+        const resizedSnapshot = NativeEnvironmentSnapshot(
+          logicalWidth: 500.0,
+          logicalHeight: 900.0,
+          devicePixelRatio: 2.0,
+          paddingLeft: 0,
+          paddingTop: 24,
+          paddingRight: 0,
+          paddingBottom: 16,
+          viewPaddingLeft: 0,
+          viewPaddingTop: 24,
+          viewPaddingRight: 0,
+          viewPaddingBottom: 16,
+          viewInsetsLeft: 0,
+          viewInsetsTop: 0,
+          viewInsetsRight: 0,
+          viewInsetsBottom: 0,
+          orientation: 0,
+          textDirection: 1,
+        );
+        final encoded = NativeEnvironmentCodec.encode(resizedSnapshot);
+        mockBindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          encoded,
+        );
+
+        final initialRoot = session.rootElement;
+        expect(
+          session.rootElement.layoutNode.constraints,
+          BoxConstraints.tight(const Size(500, 900)),
+        );
+        expect(identical(session.rootElement, initialRoot), isTrue);
+
+        fakeAdapter.drain();
+        expect(mockBindings.applyCount, 2);
+      },
+    );
+
+    test(
+      'full end-to-end environment update: native event -> Dart MediaQuery/Directionality -> SafeArea/Stack layout -> native frame mutation -> retained identity',
+      () {
+        final mockBindings = _MockBindings();
+        final fakeAdapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+        // Initial tree in portrait: SafeArea containing Stack with PositionedDirectional
+        runApp(
+          SafeArea(
+            child: Stack(
+              children: const [
+                PositionedDirectional(
+                  start: 10,
+                  top: 10,
+                  child: SizedBox(width: 80, height: 80, child: Text('Child')),
+                ),
+              ],
+            ),
+          ),
+        );
+        final session = activeSessionForTesting!;
+        fakeAdapter.drain();
+        expect(mockBindings.applyCount, 1);
+        final initialRootElement = session.rootElement;
+
+        // Verify initial portrait state: width 393, height 852, top inset 59
+        expect(session.currentMediaQueryData.orientation, Orientation.portrait);
+        expect(session.currentMediaQueryData.padding.top, 59.0);
+
+        // Native host transitions to landscape + RTL:
+        // Width: 852, Height: 393, Left inset: 59, Top inset: 0, Orientation: 1 (landscape), TextDirection: 0 (RTL)
+        const landscapeSnapshot = NativeEnvironmentSnapshot(
+          logicalWidth: 852.0,
+          logicalHeight: 393.0,
+          devicePixelRatio: 3.0,
+          paddingLeft: 59.0,
+          paddingTop: 0.0,
+          paddingRight: 59.0,
+          paddingBottom: 21.0,
+          viewPaddingLeft: 59.0,
+          viewPaddingTop: 0.0,
+          viewPaddingRight: 59.0,
+          viewPaddingBottom: 21.0,
+          viewInsetsLeft: 0.0,
+          viewInsetsTop: 0.0,
+          viewInsetsRight: 0.0,
+          viewInsetsBottom: 0.0,
+          orientation: 1, // landscape
+          textDirection: 0, // RTL
+        );
+
+        // Dispatch through native event transport
+        mockBindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          NativeEnvironmentCodec.encode(landscapeSnapshot),
+        );
+
+        // Verify Dart received snapshot and updated environment state
+        expect(
+          session.currentMediaQueryData.orientation,
+          Orientation.landscape,
+        );
+        expect(session.currentTextDirection, TextDirection.rtl);
+        expect(session.currentMediaQueryData.size, const Size(852, 393));
+
+        // Drain scheduler to apply layout updates and emit native mutation batch
+        fakeAdapter.drain();
+
+        // Verify native root identity was retained
+        expect(identical(session.rootElement, initialRootElement), isTrue);
+        // Verify mutations were emitted to native host
+        expect(mockBindings.applyCount, 2);
+      },
+    );
+
+    test('malformed environment transport payload is safely ignored', () {
+      final mockBindings = _MockBindings();
+      final fakeAdapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+      runApp(const _TestWidget(title: 'MalformedTest'));
+      final session = activeSessionForTesting!;
+      final initialData = session.currentMediaQueryData;
+
+      // Truncated payload.
+      mockBindings.dispatchNativeEvent(
+        0,
+        '__natively_environment__',
+        Uint8List(50),
+      );
+      expect(session.currentMediaQueryData, initialData);
+
+      // Invalid magic bytes.
+      final badMagic = Uint8List(NativeEnvironmentCodec.packetSize);
+      badMagic[0] = 0xFF;
+      mockBindings.dispatchNativeEvent(0, '__natively_environment__', badMagic);
+      expect(session.currentMediaQueryData, initialData);
+    });
+
+    test('unchanged environment snapshot does not trigger redundant flush', () {
+      final mockBindings = _MockBindings();
+      final fakeAdapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+      runApp(const _TestWidget(title: 'DedupeTest'));
+      final session = activeSessionForTesting!;
+      final initialData = session.currentMediaQueryData;
+      final initialDir = session.currentTextDirection;
+
+      // Drain any callbacks scheduled during startup.
+      fakeAdapter.drain();
+
+      // Calling updateEnvironment with identical data should no-op.
+      session.updateEnvironment(initialData, initialDir);
+      expect(fakeAdapter.scheduled, isEmpty);
+    });
+
+    test(
+      'bootstrap throws StateError when native host environment is missing',
+      () {
+        final mockBindings = _MockBindings()..testEnvironment = null;
+        final fakeAdapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+        expect(
+          () => runApp(const _TestWidget(title: 'MissingEnv')),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('Failed to obtain native environment snapshot'),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'runtime environment update rejects zero viewport before mutating session state',
+      () {
+        final mockBindings = _MockBindings();
+        final fakeAdapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+        runApp(const _TestWidget(title: 'RuntimeZeroViewport'));
+        final session = activeSessionForTesting!;
+        final before = session.currentMediaQueryData;
+
+        expect(
+          () => session.updateEnvironment(
+            before.copyWith(size: const Size(0, 852)),
+            session.currentTextDirection,
+          ),
+          throwsStateError,
+        );
+        expect(session.currentMediaQueryData, before);
+      },
+    );
+
+    test(
+      'bootstrap throws StateError when native viewport dimensions are non-positive',
+      () {
+        final mockBindings = _MockBindings()
+          ..testEnvironment = const NativeEnvironmentSnapshot(
+            logicalWidth: 0.0,
+            logicalHeight: 800.0,
+            devicePixelRatio: 2.0,
+            paddingLeft: 0,
+            paddingTop: 0,
+            paddingRight: 0,
+            paddingBottom: 0,
+            viewPaddingLeft: 0,
+            viewPaddingTop: 0,
+            viewPaddingRight: 0,
+            viewPaddingBottom: 0,
+            viewInsetsLeft: 0,
+            viewInsetsTop: 0,
+            viewInsetsRight: 0,
+            viewInsetsBottom: 0,
+            orientation: 0,
+            textDirection: 1,
+          );
+        final fakeAdapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
+
+        expect(
+          () => runApp(const _TestWidget(title: 'ZeroWidthEnv')),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid native viewport dimensions'),
+            ),
+          ),
+        );
+      },
+    );
   });
 }

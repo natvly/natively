@@ -9,8 +9,12 @@ library;
 export 'package:natively_geometry/natively_geometry.dart'
     show
         Alignment,
+        AlignmentDirectional,
+        AlignmentGeometry,
         BorderRadius,
         EdgeInsets,
+        EdgeInsetsDirectional,
+        EdgeInsetsGeometry,
         Matrix4,
         Offset,
         Radius,

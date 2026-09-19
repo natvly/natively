@@ -9,3 +9,4 @@ export 'src/color.dart';
 export 'src/errors.dart';
 export 'src/font_types.dart';
 export 'src/key.dart';
+export 'src/text_direction.dart';

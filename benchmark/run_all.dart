@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'box_decoration_benchmark.dart' as box_decoration_benchmark;
 import 'dirty_queue_benchmark.dart' as dirty_queue;
+import 'environment_benchmark.dart' as environment_benchmark;
 import 'flex_benchmark.dart' as flex_benchmark;
 import 'ios_transport_benchmark.dart' as ios_transport;
 import 'layout_owner_benchmark.dart' as layout_owner;
@@ -34,4 +35,6 @@ void main() {
   stack_benchmark.main();
   stdout.writeln();
   box_decoration_benchmark.main();
+  stdout.writeln();
+  environment_benchmark.main();
 }

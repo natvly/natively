@@ -150,6 +150,40 @@ void main() {
       expect(leaf.size, const Size(100.0, 30.0));
     });
 
+    test(
+      'text scale participates in measurement identity and invalidates layout',
+      () {
+        final service = FakeIntrinsicMeasurementService();
+        final seenRequests = <MeasurementRequest>[];
+        service.setHandler((request) {
+          seenRequests.add(request);
+          return MeasurementResult(
+            size: Size(
+              50.0 * request.textScaleFactor,
+              20.0 * request.textScaleFactor,
+            ),
+          );
+        });
+
+        final leaf = IntrinsicLeafLayoutNode(
+          content: 'Scaled text',
+          measurementService: service,
+        );
+        const constraints = BoxConstraints(maxWidth: 300.0, maxHeight: 100.0);
+
+        leaf.layout(constraints);
+        expect(seenRequests.single.textScaleFactor, 1.0);
+        expect(leaf.needsLayout, isFalse);
+
+        leaf.textScaleFactor = 1.5;
+        expect(leaf.needsLayout, isTrue);
+        leaf.layout(constraints);
+
+        expect(seenRequests.last.textScaleFactor, 1.5);
+        expect(leaf.size, const Size(75.0, 30.0));
+      },
+    );
+
     test('content change invalidates layout', () {
       final service = FakeIntrinsicMeasurementService();
       service.setHandler(

@@ -3,6 +3,7 @@
 // Conforms to docs/NODE_MODEL.md and docs/RECONCILIATION.md.
 
 import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
@@ -35,6 +36,97 @@ void main() {
     expect(
       () => row.layoutNode.layout(BoxConstraints.tight(const Size(100, 40))),
       throwsStateError,
+    );
+  });
+
+  test('Row resolves ambient Directionality and updates when it changes', () {
+    final scheduler = DeterministicScheduler();
+    final host = Directionality(
+      textDirection: TextDirection.ltr,
+      child: const Row(
+        children: [
+          SizedBox(width: 10, height: 10),
+          SizedBox(width: 10, height: 10),
+        ],
+      ),
+    ).createElement();
+    host.assignScheduler(scheduler);
+    host.mount(null, null);
+
+    final rowElement = host.child! as MultiChildLayoutElement;
+    final rowNode = rowElement.layoutNode as FlexLayoutNode;
+    expect(rowNode.textDirection, TextDirection.ltr);
+
+    rowNode.layout(BoxConstraints.tight(const Size(100, 40)));
+    expect(
+      (rowNode.children.first.parentData! as BoxParentData).offset.dx,
+      0.0,
+    );
+
+    host.update(
+      const Directionality(
+        textDirection: TextDirection.rtl,
+        child: Row(
+          children: [
+            SizedBox(width: 10, height: 10),
+            SizedBox(width: 10, height: 10),
+          ],
+        ),
+      ),
+    );
+    scheduler.flush();
+
+    expect(identical(host.child, rowElement), isTrue);
+    expect(rowNode.textDirection, TextDirection.rtl);
+    rowNode.layout(BoxConstraints.tight(const Size(100, 40)));
+    expect(
+      (rowNode.children.first.parentData! as BoxParentData).offset.dx,
+      90.0,
+    );
+  });
+
+  test('Column start alignment resolves ambient Directionality', () {
+    final host = const Directionality(
+      textDirection: TextDirection.rtl,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [SizedBox(width: 20, height: 10)],
+      ),
+    ).createElement();
+    host.mount(null, null);
+
+    final columnElement = host.child! as MultiChildLayoutElement;
+    final columnNode = columnElement.layoutNode as FlexLayoutNode;
+    expect(columnNode.textDirection, TextDirection.rtl);
+
+    columnNode.layout(BoxConstraints.tight(const Size(100, 80)));
+    expect(
+      (columnNode.children.first.parentData! as BoxParentData).offset.dx,
+      80.0,
+    );
+  });
+
+  test('Flex explicit textDirection overrides ambient Directionality', () {
+    final host = const Directionality(
+      textDirection: TextDirection.rtl,
+      child: Row(
+        textDirection: TextDirection.ltr,
+        children: [
+          SizedBox(width: 10, height: 10),
+          SizedBox(width: 10, height: 10),
+        ],
+      ),
+    ).createElement();
+    host.mount(null, null);
+
+    final rowElement = host.child! as MultiChildLayoutElement;
+    final rowNode = rowElement.layoutNode as FlexLayoutNode;
+    expect(rowNode.textDirection, TextDirection.ltr);
+
+    rowNode.layout(BoxConstraints.tight(const Size(100, 40)));
+    expect(
+      (rowNode.children.first.parentData! as BoxParentData).offset.dx,
+      0.0,
     );
   });
 

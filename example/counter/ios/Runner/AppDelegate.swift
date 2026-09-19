@@ -8,6 +8,26 @@ class NativelyViewController: UIViewController {
     view.backgroundColor = .systemBackground
     NativelyIosHost.shared.rootView = view
   }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    NativelyIosHost.shared.updateEnvironment()
+  }
+
+  override func viewSafeAreaInsetsDidChange() {
+    super.viewSafeAreaInsetsDidChange()
+    NativelyIosHost.shared.updateEnvironment()
+  }
+
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    NativelyIosHost.shared.updateEnvironment()
+  }
+
+  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+    super.traitCollectionDidChange(previousTraitCollection)
+    NativelyIosHost.shared.updateEnvironment()
+  }
 }
 
 // Acceptance instrumentation; separate from the rendering ABI.

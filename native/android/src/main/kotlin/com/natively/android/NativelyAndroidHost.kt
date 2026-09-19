@@ -17,15 +17,74 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.Button
+import android.view.WindowInsets
 import android.widget.TextView
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /**
  * Event key identifying an event registration by node ID and event type name.
  */
 data class EventKey(val nodeId: Long, val eventType: String)
+
+/**
+ * Snapshot of platform environment metrics matching the 176-byte NATE v2 binary wire protocol.
+ */
+data class NativelyEnvironmentSnapshot(
+    val logicalWidth: Double = 0.0,
+    val logicalHeight: Double = 0.0,
+    val devicePixelRatio: Double = 1.0,
+    val paddingLeft: Double = 0.0,
+    val paddingTop: Double = 0.0,
+    val paddingRight: Double = 0.0,
+    val paddingBottom: Double = 0.0,
+    val viewPaddingLeft: Double = 0.0,
+    val viewPaddingTop: Double = 0.0,
+    val viewPaddingRight: Double = 0.0,
+    val viewPaddingBottom: Double = 0.0,
+    val viewInsetsLeft: Double = 0.0,
+    val viewInsetsTop: Double = 0.0,
+    val viewInsetsRight: Double = 0.0,
+    val viewInsetsBottom: Double = 0.0,
+    val systemGestureInsetsLeft: Double = 0.0,
+    val systemGestureInsetsTop: Double = 0.0,
+    val systemGestureInsetsRight: Double = 0.0,
+    val systemGestureInsetsBottom: Double = 0.0,
+    val textScaleFactor: Double = 1.0,
+    val orientation: Int = 0, // 0 = portrait, 1 = landscape
+    val textDirection: Int = 1 // 0 = rtl, 1 = ltr
+) {
+    fun encode(): ByteArray {
+        val buffer = ByteBuffer.allocate(176).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putInt(0x4554414E) // 'NATE'
+        buffer.putInt(2) // environment wire version 2
+        buffer.putDouble(logicalWidth)
+        buffer.putDouble(logicalHeight)
+        buffer.putDouble(devicePixelRatio)
+        buffer.putDouble(paddingLeft)
+        buffer.putDouble(paddingTop)
+        buffer.putDouble(paddingRight)
+        buffer.putDouble(paddingBottom)
+        buffer.putDouble(viewPaddingLeft)
+        buffer.putDouble(viewPaddingTop)
+        buffer.putDouble(viewPaddingRight)
+        buffer.putDouble(viewPaddingBottom)
+        buffer.putDouble(viewInsetsLeft)
+        buffer.putDouble(viewInsetsTop)
+        buffer.putDouble(viewInsetsRight)
+        buffer.putDouble(viewInsetsBottom)
+        buffer.putInt(orientation)
+        buffer.putInt(textDirection)
+        buffer.putDouble(systemGestureInsetsLeft)
+        buffer.putDouble(systemGestureInsetsTop)
+        buffer.putDouble(systemGestureInsetsRight)
+        buffer.putDouble(systemGestureInsetsBottom)
+        buffer.putDouble(textScaleFactor)
+        return buffer.array()
+    }
+}
 
 /**
  * Android Native Host managing the platform view registry, two-phase mutation
@@ -137,7 +196,177 @@ class NativelyAndroidHost(
                     value.addView(view)
                 }
             }
+            updateEnvironment()
         }
+
+    var currentWindowInsets: WindowInsets? = null
+    var lastEnvironmentSnapshot: NativelyEnvironmentSnapshot? = null
+
+    fun onWindowInsetsChanged(insets: WindowInsets) {
+        currentWindowInsets = insets
+        updateEnvironment()
+    }
+
+    fun sampleEnvironment(): NativelyEnvironmentSnapshot {
+        val view = rootView
+        val d = density.toDouble().coerceAtLeast(1.0)
+        val w = if (view != null && view.width > 0) view.width.toDouble() / d else 0.0
+        val h = if (view != null && view.height > 0) view.height.toDouble() / d else 0.0
+
+        var pLeft = 0.0
+        var pTop = 0.0
+        var pRight = 0.0
+        var pBottom = 0.0
+
+        var vpLeft = 0.0
+        var vpTop = 0.0
+        var vpRight = 0.0
+        var vpBottom = 0.0
+
+        var viLeft = 0.0
+        var viTop = 0.0
+        var viRight = 0.0
+        var viBottom = 0.0
+
+        var sgLeft = 0.0
+        var sgTop = 0.0
+        var sgRight = 0.0
+        var sgBottom = 0.0
+
+        val insets = currentWindowInsets ?: view?.rootWindowInsets
+        if (insets != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val systemBars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                vpLeft = systemBars.left.toDouble() / d
+                vpTop = systemBars.top.toDouble() / d
+                vpRight = systemBars.right.toDouble() / d
+                vpBottom = systemBars.bottom.toDouble() / d
+
+                val ime = insets.getInsets(WindowInsets.Type.ime())
+                viLeft = ime.left.toDouble() / d
+                viTop = ime.top.toDouble() / d
+                viRight = ime.right.toDouble() / d
+                viBottom = ime.bottom.toDouble() / d
+
+                val systemGestures = insets.getInsets(WindowInsets.Type.systemGestures())
+                sgLeft = systemGestures.left.toDouble() / d
+                sgTop = systemGestures.top.toDouble() / d
+                sgRight = systemGestures.right.toDouble() / d
+                sgBottom = systemGestures.bottom.toDouble() / d
+
+                pLeft = Math.max(0.0, vpLeft - viLeft)
+                pTop = Math.max(0.0, vpTop - viTop)
+                pRight = Math.max(0.0, vpRight - viRight)
+                pBottom = Math.max(0.0, vpBottom - viBottom)
+            } else {
+                @Suppress("DEPRECATION")
+                val currentLeft = insets.systemWindowInsetLeft.toDouble() / d
+                @Suppress("DEPRECATION")
+                val currentTop = insets.systemWindowInsetTop.toDouble() / d
+                @Suppress("DEPRECATION")
+                val currentRight = insets.systemWindowInsetRight.toDouble() / d
+                @Suppress("DEPRECATION")
+                val currentBottom = insets.systemWindowInsetBottom.toDouble() / d
+
+                @Suppress("DEPRECATION")
+                val stableLeft = insets.stableInsetLeft.toDouble() / d
+                @Suppress("DEPRECATION")
+                val stableTop = insets.stableInsetTop.toDouble() / d
+                @Suppress("DEPRECATION")
+                val stableRight = insets.stableInsetRight.toDouble() / d
+                @Suppress("DEPRECATION")
+                val stableBottom = insets.stableInsetBottom.toDouble() / d
+
+                var cutoutLeft = 0.0
+                var cutoutTop = 0.0
+                var cutoutRight = 0.0
+                var cutoutBottom = 0.0
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val cutout = insets.displayCutout
+                    if (cutout != null) {
+                        cutoutLeft = cutout.safeInsetLeft.toDouble() / d
+                        cutoutTop = cutout.safeInsetTop.toDouble() / d
+                        cutoutRight = cutout.safeInsetRight.toDouble() / d
+                        cutoutBottom = cutout.safeInsetBottom.toDouble() / d
+                    }
+                }
+
+                vpLeft = Math.max(stableLeft, cutoutLeft)
+                vpTop = Math.max(stableTop, cutoutTop)
+                vpRight = Math.max(stableRight, cutoutRight)
+                vpBottom = Math.max(stableBottom, cutoutBottom)
+
+                // Legacy WindowInsets does not expose Type.ime(). A system
+                // window inset that grows beyond the persistent stable/cutout
+                // inset is treated as transient full-edge obstruction.
+                viLeft = if (currentLeft > vpLeft) currentLeft else 0.0
+                viTop = if (currentTop > vpTop) currentTop else 0.0
+                viRight = if (currentRight > vpRight) currentRight else 0.0
+                viBottom = if (currentBottom > vpBottom) currentBottom else 0.0
+
+                pLeft = Math.max(0.0, vpLeft - viLeft)
+                pTop = Math.max(0.0, vpTop - viTop)
+                pRight = Math.max(0.0, vpRight - viRight)
+                pBottom = Math.max(0.0, vpBottom - viBottom)
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    @Suppress("DEPRECATION")
+                    val systemGestures = insets.systemGestureInsets
+                    sgLeft = systemGestures.left.toDouble() / d
+                    sgTop = systemGestures.top.toDouble() / d
+                    sgRight = systemGestures.right.toDouble() / d
+                    sgBottom = systemGestures.bottom.toDouble() / d
+                }
+            }
+        }
+
+        val orientation = if (w > h) 1 else 0
+        val textDir = if (view?.layoutDirection == View.LAYOUT_DIRECTION_RTL) 0 else 1
+        val configuredTextScale = contextProvider()?.resources?.configuration?.fontScale?.toDouble() ?: 1.0
+        val textScale = if (configuredTextScale.isFinite() && configuredTextScale > 0.0) configuredTextScale else 1.0
+
+        return NativelyEnvironmentSnapshot(
+            logicalWidth = w,
+            logicalHeight = h,
+            devicePixelRatio = d,
+            paddingLeft = pLeft,
+            paddingTop = pTop,
+            paddingRight = pRight,
+            paddingBottom = pBottom,
+            viewPaddingLeft = vpLeft,
+            viewPaddingTop = vpTop,
+            viewPaddingRight = vpRight,
+            viewPaddingBottom = vpBottom,
+            viewInsetsLeft = viLeft,
+            viewInsetsTop = viTop,
+            viewInsetsRight = viRight,
+            viewInsetsBottom = viBottom,
+            systemGestureInsetsLeft = sgLeft,
+            systemGestureInsetsTop = sgTop,
+            systemGestureInsetsRight = sgRight,
+            systemGestureInsetsBottom = sgBottom,
+            textScaleFactor = textScale,
+            orientation = orientation,
+            textDirection = textDir
+        )
+    }
+
+    fun updateEnvironment(): Boolean {
+        val snapshot = sampleEnvironment()
+        if (snapshot.logicalWidth <= 0.0 || snapshot.logicalHeight <= 0.0) {
+            // Transient detach/unmeasured states are not valid Dart viewport
+            // snapshots. Do not cache them, so the next measured state still
+            // dispatches even if other fields are unchanged.
+            return false
+        }
+        if (lastEnvironmentSnapshot == snapshot) {
+            return false
+        }
+        lastEnvironmentSnapshot = snapshot
+        val bytes = snapshot.encode()
+        eventDispatcher?.invoke(0L, "__natively_environment__", bytes)
+        return true
+    }
 
     /**
      * Readiness follows the currently attached platform container.
@@ -1708,5 +1937,7 @@ class NativelyAndroidHost(
         mountedContentRoot = null
         eventDispatcher = null
         explicitDensity = null
+        lastEnvironmentSnapshot = null
+        currentWindowInsets = null
     }
 }

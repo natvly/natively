@@ -1,6 +1,8 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import '../wire/environment_wire.dart';
+
 /// Native C function signature for querying the host ABI version.
 typedef _AbiVersionC = Uint32 Function();
 
@@ -96,6 +98,14 @@ typedef NativeMeasureTextFn =
       Pointer<Uint64> outResponseLen,
     );
 
+/// Native C function signature for querying the host environment snapshot.
+typedef _GetEnvironmentC =
+    Int32 Function(Pointer<Uint8> outBuffer, Uint64 bufferLen);
+
+/// Dart signature for querying the host environment snapshot.
+typedef NativeGetEnvironmentFn =
+    int Function(Pointer<Uint8> outBuffer, int bufferLen);
+
 /// Direct FFI bindings to the canonical Natively C host ABI.
 ///
 /// Encapsulates all dynamic function lookups from the native host library
@@ -173,6 +183,11 @@ class NativelyFfiBindings {
           ? library.lookupFunction<_MeasureTextC, NativeMeasureTextFn>(
               '${prefix}_measure_text',
             )
+          : null,
+      getEnvironment = library.providesSymbol('${prefix}_get_environment')
+          ? library.lookupFunction<_GetEnvironmentC, NativeGetEnvironmentFn>(
+              '${prefix}_get_environment',
+            )
           : null;
 
   /// Creates FFI bindings for the iOS native host (`natively_ios_*`).
@@ -232,6 +247,36 @@ class NativelyFfiBindings {
   /// Native text measurement API: measures a batch of text requests on the host platform.
   final NativeMeasureTextFn? measureText;
 
+  /// Queries the current native environment snapshot synchronously.
+  final NativeGetEnvironmentFn? getEnvironment;
+
   /// Optional instrumentation hook: reports commits and materialized count to native host.
   final void Function(int commits, int materialized)? reportMetrics;
+
+  /// Queries the current native environment snapshot synchronously using the [getEnvironment] binding.
+  NativeEnvironmentSnapshot? queryEnvironment() {
+    final func = getEnvironment;
+    if (func == null) return null;
+    final ptr = _malloc(NativeEnvironmentCodec.packetSize);
+    if (ptr == nullptr) return null;
+    try {
+      final res = func(ptr, NativeEnvironmentCodec.packetSize);
+      if (res != 0) return null;
+      final bytes = ptr.asTypedList(NativeEnvironmentCodec.packetSize);
+      return NativeEnvironmentCodec.decode(bytes);
+    } catch (_) {
+      return null;
+    } finally {
+      _free(ptr);
+    }
+  }
 }
+
+final _malloc = DynamicLibrary.process()
+    .lookupFunction<
+      Pointer<Uint8> Function(IntPtr),
+      Pointer<Uint8> Function(int)
+    >('malloc');
+
+final _free = DynamicLibrary.process()
+    .lookupFunction<Void Function(Pointer), void Function(Pointer)>('free');

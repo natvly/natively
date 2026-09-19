@@ -165,7 +165,10 @@ void main() {
       () {
         // 1. Unclipped Stack: 0 extra native control nodes (only root node)
         final rootUnclipped = NativeControlRoot(
-          child: Stack(children: const [SizedBox(width: 50, height: 50)]),
+          child: Stack(
+            textDirection: TextDirection.ltr,
+            children: const [SizedBox(width: 50, height: 50)],
+          ),
         ).createElement();
         rootUnclipped.mount(null, null);
         final owner1 = LayoutOwner();
@@ -182,6 +185,7 @@ void main() {
         // 2. Clipped Stack: materializes native clipping boundary (root + 1 node)
         final rootClipped = NativeControlRoot(
           child: Stack(
+            textDirection: TextDirection.ltr,
             clipBehavior: Clip.hardEdge,
             children: const [SizedBox(width: 50, height: 50)],
           ),

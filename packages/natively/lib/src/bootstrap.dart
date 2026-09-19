@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_ffi/natively_ffi.dart';
@@ -11,9 +12,6 @@ import 'package:natively_widgets/natively_widgets.dart';
 
 import 'ffi_measurement_service.dart';
 import 'hot_restart_stub.dart' if (dart.library.ui) 'hot_restart_real.dart';
-
-/// Default initial viewport size for the root layout container.
-const Size defaultInitialViewportSize = Size(400.0, 800.0);
 
 /// Signature for reporting instrumentation metrics (commits, materialized nodes).
 typedef MetricsReportFn = void Function(int commits, int materialized);
@@ -27,6 +25,7 @@ NativelyFfiBindings? _testBindingsOverride;
 RuntimeAdapter? _testAdapterOverride;
 Size? _testViewportSizeOverride;
 IntrinsicMeasurementService? _testMeasurementServiceOverride;
+NativeEnvironmentSnapshot? _testEnvironmentSnapshotOverride;
 
 /// For testing only: injects mock bindings and adapter.
 void setBootstrapTestOverrides({
@@ -34,11 +33,13 @@ void setBootstrapTestOverrides({
   RuntimeAdapter? adapter,
   Size? viewportSize,
   IntrinsicMeasurementService? measurementService,
+  NativeEnvironmentSnapshot? environmentSnapshot,
 }) {
   _testBindingsOverride = bindings;
   _testAdapterOverride = adapter;
   _testViewportSizeOverride = viewportSize;
   _testMeasurementServiceOverride = measurementService;
+  _testEnvironmentSnapshotOverride = environmentSnapshot;
 }
 
 /// For testing only: clears test overrides.
@@ -47,6 +48,7 @@ void clearBootstrapTestOverrides() {
   _testAdapterOverride = null;
   _testViewportSizeOverride = null;
   _testMeasurementServiceOverride = null;
+  _testEnvironmentSnapshotOverride = null;
 }
 
 /// For testing only: returns the current active session.
@@ -100,6 +102,60 @@ class DefaultRuntimeAdapter implements RuntimeAdapter {
   }
 }
 
+/// Internal root scope injecting [Directionality] and [MediaQuery] around the user application.
+class _NativelyRootScope extends StatelessWidget {
+  const _NativelyRootScope({
+    required this.child,
+    required this.mediaQueryData,
+    required this.textDirection,
+  });
+
+  final Widget child;
+  final MediaQueryData mediaQueryData;
+  final TextDirection textDirection;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: textDirection,
+      child: MediaQuery(data: mediaQueryData, child: child),
+    );
+  }
+}
+
+/// Converts a NATE v2 [NativeEnvironmentSnapshot] into [MediaQueryData].
+MediaQueryData snapshotToMediaQueryData(NativeEnvironmentSnapshot snapshot) {
+  return MediaQueryData(
+    size: Size(snapshot.logicalWidth, snapshot.logicalHeight),
+    devicePixelRatio: snapshot.devicePixelRatio,
+    textScaleFactor: snapshot.textScaleFactor,
+    padding: EdgeInsets.fromLTRB(
+      snapshot.paddingLeft,
+      snapshot.paddingTop,
+      snapshot.paddingRight,
+      snapshot.paddingBottom,
+    ),
+    viewPadding: EdgeInsets.fromLTRB(
+      snapshot.viewPaddingLeft,
+      snapshot.viewPaddingTop,
+      snapshot.viewPaddingRight,
+      snapshot.viewPaddingBottom,
+    ),
+    viewInsets: EdgeInsets.fromLTRB(
+      snapshot.viewInsetsLeft,
+      snapshot.viewInsetsTop,
+      snapshot.viewInsetsRight,
+      snapshot.viewInsetsBottom,
+    ),
+    systemGestureInsets: EdgeInsets.fromLTRB(
+      snapshot.systemGestureInsetsLeft,
+      snapshot.systemGestureInsetsTop,
+      snapshot.systemGestureInsetsRight,
+      snapshot.systemGestureInsetsBottom,
+    ),
+  );
+}
+
 /// Encapsulates an active application runtime session.
 class NativelySession {
   NativelySession({
@@ -111,9 +167,14 @@ class NativelySession {
     required this.runtimeSession,
     required this.eventBridge,
     required this.measurementService,
+    required Widget initialApp,
+    required MediaQueryData initialMediaQuery,
+    required TextDirection initialTextDirection,
     this.measurementCache,
     this.reportMetrics,
-  });
+  }) : _currentApp = initialApp,
+       _currentMediaQueryData = initialMediaQuery,
+       _currentTextDirection = initialTextDirection;
 
   final NativelyFfiBindings bindings;
   final FfiMutationConsumer consumer;
@@ -127,16 +188,93 @@ class NativelySession {
   final MetricsReportFn? reportMetrics;
   bool _isClosed = false;
 
+  Widget _currentApp;
+  MediaQueryData _currentMediaQueryData;
+  TextDirection _currentTextDirection;
+
   bool get isClosed => _isClosed;
+
+  /// The active environment metrics configured for the root scope.
+  MediaQueryData get currentMediaQueryData => _currentMediaQueryData;
+
+  /// The active default text direction configured for the root scope.
+  TextDirection get currentTextDirection => _currentTextDirection;
 
   /// Deterministically updates the root widget for repeated [runApp] calls.
   void updateRoot(Widget newApp) {
     if (_isClosed) return;
+    _currentApp = newApp;
     rootElement.update(
-      NativeControlRoot(child: newApp, measurementService: measurementService),
+      NativeControlRoot(
+        measurementService: measurementService,
+        textScaleFactor: _currentMediaQueryData.textScaleFactor,
+        child: _NativelyRootScope(
+          mediaQueryData: _currentMediaQueryData,
+          textDirection: _currentTextDirection,
+          child: _currentApp,
+        ),
+      ),
     );
     rootElement.markNeedsBuild();
     runtimeSession.requestFlush();
+  }
+
+  /// Updates the root environment without application restart.
+  void updateEnvironment(MediaQueryData data, TextDirection direction) {
+    if (_isClosed) return;
+    final newSize = data.size;
+    if (!newSize.width.isFinite ||
+        !newSize.height.isFinite ||
+        newSize.width <= 0 ||
+        newSize.height <= 0) {
+      throw StateError(
+        'Invalid environment viewport dimensions: ${newSize.width}x${newSize.height}. '
+        'Runtime environment updates must keep both dimensions strictly positive.',
+      );
+    }
+    if (!data.devicePixelRatio.isFinite || data.devicePixelRatio <= 0) {
+      throw StateError(
+        'Invalid environment devicePixelRatio: ${data.devicePixelRatio}.',
+      );
+    }
+    if (!data.textScaleFactor.isFinite || data.textScaleFactor <= 0) {
+      throw StateError(
+        'Invalid environment textScaleFactor: ${data.textScaleFactor}.',
+      );
+    }
+    if (_currentMediaQueryData == data && _currentTextDirection == direction) {
+      return;
+    }
+    _currentMediaQueryData = data;
+    _currentTextDirection = direction;
+
+    final newConstraints = BoxConstraints.tight(newSize);
+    if (rootElement.layoutNode.constraints != newConstraints) {
+      rootElement.layoutNode.layout(newConstraints);
+      rootElement.markNativeGeometryChanged(rootElement);
+    }
+
+    rootElement.update(
+      NativeControlRoot(
+        measurementService: measurementService,
+        textScaleFactor: _currentMediaQueryData.textScaleFactor,
+        child: _NativelyRootScope(
+          mediaQueryData: _currentMediaQueryData,
+          textDirection: _currentTextDirection,
+          child: _currentApp,
+        ),
+      ),
+    );
+    rootElement.markNeedsBuild();
+    runtimeSession.requestFlush();
+  }
+
+  /// For testing only: injects an environment update without app restart.
+  void updateEnvironmentForTesting(NativeEnvironmentSnapshot snapshot) {
+    updateEnvironment(
+      snapshotToMediaQueryData(snapshot),
+      snapshot.textDirection == 0 ? TextDirection.rtl : TextDirection.ltr,
+    );
   }
 
   /// Closes the session and resets native host and engine state.
@@ -215,6 +353,42 @@ void _runApp(Widget app) {
   // 5. Reset host state before initial mount.
   bindings.reset();
 
+  // 5b. Query initial environment snapshot synchronously from native host.
+  final NativeEnvironmentSnapshot? initialEnv =
+      _testEnvironmentSnapshotOverride ?? bindings.queryEnvironment();
+
+  final Size viewportSize;
+  final MediaQueryData initialMediaQuery;
+  final TextDirection initialTextDirection;
+
+  if (initialEnv != null) {
+    if (initialEnv.logicalWidth <= 0 || initialEnv.logicalHeight <= 0) {
+      throw StateError(
+        'Invalid native viewport dimensions: ${initialEnv.logicalWidth}x${initialEnv.logicalHeight}. '
+        'Viewport width and height must be strictly positive before the initial frame.',
+      );
+    }
+    viewportSize =
+        _testViewportSizeOverride ??
+        Size(initialEnv.logicalWidth, initialEnv.logicalHeight);
+    initialMediaQuery = snapshotToMediaQueryData(initialEnv);
+    initialTextDirection = initialEnv.textDirection == 0
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+  } else if (_testViewportSizeOverride != null) {
+    viewportSize = _testViewportSizeOverride!;
+    initialMediaQuery = MediaQueryData(
+      size: viewportSize,
+      devicePixelRatio: 1.0,
+    );
+    initialTextDirection = TextDirection.ltr;
+  } else {
+    throw StateError(
+      'Failed to obtain native environment snapshot during bootstrap. '
+      'The native host must report a valid environment before the initial frame.',
+    );
+  }
+
   // 6. Assemble engine, layout pipeline, and measurement service.
   final consumer = FfiMutationConsumer(bindings: bindings);
   final layoutOwner = LayoutOwner();
@@ -248,21 +422,26 @@ void _runApp(Widget app) {
   }
 
   // 7. Mount root element.
-  final root = NativeControlRoot(
+  final rootWidget = _NativelyRootScope(
+    mediaQueryData: initialMediaQuery,
+    textDirection: initialTextDirection,
     child: app,
+  );
+  final root = NativeControlRoot(
+    child: rootWidget,
     measurementService: measurementService,
+    textScaleFactor: initialMediaQuery.textScaleFactor,
   ).createElement();
   engine.rootElement = root;
   FfiEventBridge? pendingBridge;
   RuntimeSession? pendingRuntime;
   var mounted = false;
+  NativelySession? sessionRef;
   try {
     mounted = true;
     root.mount(null, null);
     root.layoutNode.attach(layoutOwner);
 
-    final viewportSize =
-        _testViewportSizeOverride ?? defaultInitialViewportSize;
     root.layoutNode.layout(BoxConstraints.tight(viewportSize));
 
     engine.materializer = DelegateNativeTreeMaterializer(
@@ -284,6 +463,23 @@ void _runApp(Widget app) {
     final eventBridge = pendingBridge = FfiEventBridge(
       bindings: bindings,
       onEvent: (descriptor, [payload]) {
+        if (descriptor.eventType == '__natively_environment__' &&
+            payload is List<int>) {
+          try {
+            final byteData = Uint8List.fromList(payload);
+            final snapshot = NativeEnvironmentCodec.decode(byteData);
+            final newMediaQuery = snapshotToMediaQueryData(snapshot);
+            final newTextDirection = snapshot.textDirection == 0
+                ? TextDirection.rtl
+                : TextDirection.ltr;
+
+            sessionRef?.updateEnvironment(newMediaQuery, newTextDirection);
+          } catch (_) {
+            // Malformed environment transport input is rejected safely.
+          }
+          return;
+        }
+
         engine.registerEventCallback(
           descriptor,
           (payload) => root.dispatchEvent(descriptor, payload),
@@ -347,7 +543,7 @@ void _runApp(Widget app) {
       afterFlush: afterFlush,
     );
 
-    final session = NativelySession(
+    final session = sessionRef = NativelySession(
       bindings: bindings,
       consumer: consumer,
       engine: engine,
@@ -356,6 +552,9 @@ void _runApp(Widget app) {
       runtimeSession: runtimeSession,
       eventBridge: eventBridge,
       measurementService: measurementService,
+      initialApp: app,
+      initialMediaQuery: initialMediaQuery,
+      initialTextDirection: initialTextDirection,
       measurementCache: measurementCache,
       reportMetrics: reportMetrics,
     );

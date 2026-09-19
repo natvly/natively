@@ -582,6 +582,17 @@ class NativelyAndroidHostTest {
                     payload.put(0x02)
                     payload.putLong(cmd.id)
                 }
+                is NativelyCommand.InsertChild -> {
+                    payload.put(0x03)
+                    payload.putLong(cmd.parentId)
+                    payload.putLong(cmd.childId)
+                    payload.putInt(cmd.index)
+                }
+                is NativelyCommand.RemoveChild -> {
+                    payload.put(0x05)
+                    payload.putLong(cmd.parentId)
+                    payload.putLong(cmd.childId)
+                }
                 is NativelyCommand.SetFrame -> {
                     payload.put(0x06)
                     payload.putLong(cmd.id)
@@ -1012,6 +1023,184 @@ class NativelyAndroidHostTest {
         val res = host.applyMutations(buildBatch(commands))
         assertEquals(NativelyWireError.OK, res)
         org.junit.Assert.assertNull(host.getDecorationState(205L))
+    }
+
+    @Test
+    fun testEnvironmentSnapshotEncoding() {
+        val snapshot = NativelyEnvironmentSnapshot(
+            logicalWidth = 360.0,
+            logicalHeight = 640.0,
+            devicePixelRatio = 2.0,
+            paddingLeft = 0.0,
+            paddingTop = 24.0,
+            paddingRight = 0.0,
+            paddingBottom = 16.0,
+            viewPaddingLeft = 0.0,
+            viewPaddingTop = 24.0,
+            viewPaddingRight = 0.0,
+            viewPaddingBottom = 16.0,
+            viewInsetsLeft = 0.0,
+            viewInsetsTop = 0.0,
+            viewInsetsRight = 0.0,
+            viewInsetsBottom = 0.0,
+            systemGestureInsetsLeft = 8.0,
+            systemGestureInsetsTop = 0.0,
+            systemGestureInsetsRight = 8.0,
+            systemGestureInsetsBottom = 16.0,
+            textScaleFactor = 1.2,
+            orientation = 0,
+            textDirection = 1
+        )
+        val bytes = snapshot.encode()
+        assertEquals(176, bytes.size)
+
+        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(0x4554414E, buf.getInt(0))
+        assertEquals(2, buf.getInt(4))
+        assertEquals(360.0, buf.getDouble(8), 0.001)
+        assertEquals(640.0, buf.getDouble(16), 0.001)
+        assertEquals(2.0, buf.getDouble(24), 0.001)
+        assertEquals(24.0, buf.getDouble(40), 0.001)
+        assertEquals(16.0, buf.getDouble(56), 0.001)
+        assertEquals(0, buf.getInt(128))
+        assertEquals(1, buf.getInt(132))
+        assertEquals(8.0, buf.getDouble(136), 0.001)
+        assertEquals(8.0, buf.getDouble(152), 0.001)
+        assertEquals(16.0, buf.getDouble(160), 0.001)
+        assertEquals(1.2, buf.getDouble(168), 0.001)
+    }
+
+    @Test
+    fun testAndroidSampleEnvironmentAndDeduplication() {
+        host.reset()
+        var eventCount = 0
+        var receivedEventType = ""
+        var receivedPayloadSize = 0
+
+        host.eventDispatcher = { nodeId, eventType, payload ->
+            eventCount++
+            receivedEventType = eventType
+            receivedPayloadSize = payload?.size ?: 0
+        }
+
+        // Setting a measured rootView
+        rootContainer.layout(0, 0, 800, 1600)
+        host.density = 2.0f
+        host.rootView = rootContainer
+
+        assertEquals(1, eventCount)
+        assertEquals("__natively_environment__", receivedEventType)
+        assertEquals(176, receivedPayloadSize)
+
+        // Duplicate update should not emit an event
+        val updated = host.updateEnvironment()
+        org.junit.Assert.assertFalse(updated)
+        assertEquals(1, eventCount)
+
+        // Resizing rootContainer should emit an event
+        rootContainer.layout(0, 0, 1600, 800)
+        val updated2 = host.updateEnvironment()
+        org.junit.Assert.assertTrue(updated2)
+        assertEquals(2, eventCount)
+
+        val snapshot = host.sampleEnvironment()
+        assertEquals(800.0, snapshot.logicalWidth, 0.001)
+        assertEquals(400.0, snapshot.logicalHeight, 0.001)
+        assertEquals(1, snapshot.orientation) // Landscape
+    }
+
+    @Test
+    fun testEndToEndEnvironmentLifecycleAcceptance() {
+        host.reset()
+        var eventCount = 0
+        var receivedEventType = ""
+        var receivedPayload: ByteArray? = null
+
+        host.eventDispatcher = { nodeId, eventType, payload ->
+            eventCount++
+            receivedEventType = eventType
+            receivedPayload = payload
+        }
+
+        // 1. Initial portrait layout: 360 x 780 dp (720 x 1560 px at density 2.0)
+        rootContainer.layout(0, 0, 720, 1560)
+        host.density = 2.0f
+        host.rootView = rootContainer
+
+        assertEquals(1, eventCount)
+        assertEquals("__natively_environment__", receivedEventType)
+        assertNotNull(receivedPayload)
+        assertEquals(176, receivedPayload!!.size)
+
+        // 2. Mount native view hierarchy: root container (5000) and child view (5001)
+        // In portrait: child at x: 0, y: 48, width: 100, height: 100 dp
+        val initialCommands = listOf(
+            NativelyCommand.CreateNode(5000L, "UIView"),
+            NativelyCommand.CreateNode(5001L, "UIView"),
+            NativelyCommand.InsertChild(5000L, 5001L, 0),
+            NativelyCommand.SetFrame(5000L, 0.0, 0.0, 360.0, 780.0),
+            NativelyCommand.SetFrame(5001L, 0.0, 48.0, 100.0, 100.0),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(initialCommands)))
+        assertEquals(NativelyWireError.OK, host.mountContentRoot(5000L))
+
+        val initialChildView = host.registry[5001L]
+        assertNotNull(initialChildView)
+        // In px: x: 0, y: 48 * 2 = 96, width: 200, height: 200
+        assertEquals(0, initialChildView!!.left)
+        assertEquals(96, initialChildView.top)
+        assertEquals(200, initialChildView.width)
+        assertEquals(200, initialChildView.height)
+
+        // 3. Transition native host environment to landscape (780 x 360 dp = 1560 x 720 px)
+        rootContainer.layout(0, 0, 1560, 720)
+        val didUpdate = host.updateEnvironment()
+        assertTrue(didUpdate)
+        assertEquals(2, eventCount)
+        assertEquals("__natively_environment__", receivedEventType)
+
+        val buf = ByteBuffer.wrap(receivedPayload!!).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(1, buf.getInt(128)) // Landscape orientation
+
+        // 4. In response to landscape event, frame mutations are applied
+        // In landscape: child placed at x: 48, y: 0, width: 100, height: 100 dp
+        val updateCommands = listOf(
+            NativelyCommand.SetFrame(5000L, 0.0, 0.0, 780.0, 360.0),
+            NativelyCommand.SetFrame(5001L, 48.0, 0.0, 100.0, 100.0),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(updateCommands)))
+
+        // 5. Retained native View identity remains unchanged!
+        val updatedChildView = host.registry[5001L]
+        assertSame(initialChildView, updatedChildView)
+        // In px: x: 48 * 2 = 96, y: 0, width: 200, height: 200
+        assertEquals(96, updatedChildView!!.left)
+        assertEquals(0, updatedChildView.top)
+
+        host.reset()
+    }
+
+    @Test
+    fun testAndroidBridgeGetEnvironment() {
+        host.reset()
+        rootContainer.layout(0, 0, 720, 1280)
+        host.density = 2.0f
+        host.rootView = rootContainer
+        NativelyAndroidHost.shared = host
+
+        val buf = ByteBuffer.allocateDirect(176).order(ByteOrder.LITTLE_ENDIAN)
+        val res = NativelyAndroidBridge.getEnvironment(buf)
+        assertEquals(0, res)
+
+        assertEquals(0x4554414E, buf.getInt(0))
+        assertEquals(2, buf.getInt(4))
+        assertEquals(360.0, buf.getDouble(8), 0.001)
+        assertEquals(640.0, buf.getDouble(16), 0.001)
+        assertEquals(2.0, buf.getDouble(24), 0.001)
+
+        val smallBuf = ByteBuffer.allocateDirect(100)
+        val errRes = NativelyAndroidBridge.getEnvironment(smallBuf)
+        assertEquals(-2, errRes)
     }
 }
 

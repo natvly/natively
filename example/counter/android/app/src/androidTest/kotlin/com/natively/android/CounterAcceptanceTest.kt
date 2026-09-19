@@ -2,14 +2,17 @@ package com.natively.android
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Color
+import android.os.Build
 import android.os.SystemClock
 import android.text.Layout
 import android.graphics.Typeface
 import android.view.View
+import android.view.WindowInsetsController
 import android.widget.Button
 import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
-import com.natively.spike.spike_app.MainActivity
+import com.natively.counter.MainActivity
 import org.junit.Assert.*
 import org.junit.Test
 import java.nio.ByteBuffer
@@ -51,6 +54,64 @@ class CounterAcceptanceTest {
                     assertTrue(label.layout.lineCount > 1)
                 }
             }
+        }
+    }
+
+    @Test
+    fun activityRootCoversTheFullWindowEdgeToEdge() {
+        val intent = Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity: Activity = instrumentation.startActivitySync(intent)
+        try {
+            val deadline = SystemClock.uptimeMillis() + 30_000
+            var rootReady = false
+            do {
+                instrumentation.runOnMainSync {
+                    rootReady = NativelyAndroidHost.shared.rootView?.let { root ->
+                        root.isLaidOut && root.width > 0 && root.height > 0
+                    } == true
+                }
+                if (!rootReady) SystemClock.sleep(25)
+            } while (!rootReady && SystemClock.uptimeMillis() < deadline)
+            assertTrue("Timed out waiting for the Natively root to lay out", rootReady)
+
+            instrumentation.runOnMainSync {
+                val root = requireNotNull(NativelyAndroidHost.shared.rootView)
+                val decor = activity.window.decorView
+                val location = IntArray(2)
+                root.getLocationOnScreen(location)
+
+                // The native root must occupy the whole drawable window, including
+                // the status/navigation-bar regions. SafeArea is responsible for
+                // opting individual subtrees out using the reported insets.
+                assertEquals(0, location[0])
+                assertEquals(0, location[1])
+                assertEquals(decor.width, root.width)
+                assertEquals(decor.height, root.height)
+
+                @Suppress("DEPRECATION")
+                assertEquals(Color.TRANSPARENT, activity.window.statusBarColor)
+                @Suppress("DEPRECATION")
+                assertEquals(Color.TRANSPARENT, activity.window.navigationBarColor)
+
+                // Do not assert the platform's contrast-enforcement flags here.
+                // On current Android releases those deprecated values are not a
+                // stable observable for edge-to-edge. The contract we actually
+                // care about is already asserted above: the Natively root covers
+                // the full decor bounds and both system bars are transparent.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val appearance = activity.window.insetsController?.systemBarsAppearance ?: 0
+                    assertTrue(
+                        appearance and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0
+                    )
+                    assertTrue(
+                        appearance and WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS != 0
+                    )
+                }
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+            instrumentation.waitForIdleSync()
         }
     }
 
@@ -458,6 +519,88 @@ class CounterAcceptanceTest {
             assertEquals(100, label.width)
             assertEquals(20, label.height)
             host.reset()
+        }
+    }
+
+    @Test
+    fun testPhase10EnvironmentSnapshotAcceptance() {
+        val intent = Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity: Activity = instrumentation.startActivitySync(intent)
+
+        try {
+            val deadline = SystemClock.uptimeMillis() + 30_000
+            var rootReady = false
+            do {
+                instrumentation.runOnMainSync {
+                    rootReady = NativelyAndroidHost.shared.rootView?.let { root ->
+                        root.isLaidOut && root.width > 0 && root.height > 0
+                    } == true
+                }
+                if (!rootReady) SystemClock.sleep(25)
+            } while (!rootReady && SystemClock.uptimeMillis() < deadline)
+
+            assertTrue(
+                "Timed out waiting for the Natively root before sampling the environment",
+                rootReady,
+            )
+
+            instrumentation.runOnMainSync {
+                val host = NativelyAndroidHost.shared
+
+                val snapshot = host.sampleEnvironment()
+                assertTrue(snapshot.logicalWidth > 0)
+                assertTrue(snapshot.logicalHeight > 0)
+                assertTrue(snapshot.devicePixelRatio > 0)
+
+                val buf = ByteBuffer.allocateDirect(176).order(ByteOrder.LITTLE_ENDIAN)
+                val res = NativelyAndroidBridge.getEnvironment(buf)
+                assertEquals(0, res)
+                assertEquals(0x4554414E, buf.getInt(0))
+                assertEquals(2, buf.getInt(4))
+                assertTrue(buf.getDouble(8) > 0.0)
+                assertTrue(buf.getDouble(16) > 0.0)
+
+                // Test native View identity retention across frame updates
+                // (for example, viewport resize/orientation changes).
+                val createCmds = listOf(
+                    NativelyCommand.CreateNode(4000L, "UIView"),
+                    NativelyCommand.CreateNode(4001L, "UIView"),
+                    NativelyCommand.InsertChild(4000L, 4001L, 0),
+                    NativelyCommand.SetFrame(4000L, 0.0, 0.0, 393.0, 852.0),
+                    NativelyCommand.SetFrame(4001L, 10.0, 20.0, 100.0, 100.0),
+                )
+                assertEquals(
+                    NativelyWireError.OK,
+                    host.applyMutations(buildBatch(createCmds)),
+                )
+                assertEquals(
+                    NativelyWireError.OK,
+                    host.mountContentRoot(4000L),
+                )
+
+                val childView = host.registry[4001L]
+                assertNotNull(childView)
+
+                val resizeCmds = listOf(
+                    NativelyCommand.SetFrame(4000L, 0.0, 0.0, 852.0, 393.0),
+                    NativelyCommand.SetFrame(4001L, 20.0, 10.0, 100.0, 100.0),
+                )
+                assertEquals(
+                    NativelyWireError.OK,
+                    host.applyMutations(buildBatch(resizeCmds)),
+                )
+
+                val updatedChildView = host.registry[4001L]
+                assertSame(
+                    "Native View identity must be retained across frame updates",
+                    childView,
+                    updatedChildView,
+                )
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+            instrumentation.waitForIdleSync()
         }
     }
 

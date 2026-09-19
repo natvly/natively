@@ -722,6 +722,70 @@ final class RunnerTests: XCTestCase {
     host.reset()
   }
 
+  @MainActor
+  func testPhase10EnvironmentSnapshotAndLifecycleAcceptance() {
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+    host.rootView = rootView
+
+    // 1. Verify environment sampling
+    let env = host.sampleEnvironment()
+    XCTAssertEqual(env.logicalWidth, 393.0)
+    XCTAssertEqual(env.logicalHeight, 852.0)
+    XCTAssertEqual(env.orientation, 0) // portrait
+    XCTAssertEqual(env.textDirection, 1) // LTR
+
+    let originalSharedRoot = NativelyIosHost.shared.rootView
+    NativelyIosHost.shared.rootView = rootView
+    defer { NativelyIosHost.shared.rootView = originalSharedRoot }
+
+    // 2. Direct C ABI get_environment call
+    var buffer = [UInt8](repeating: 0, count: 176)
+    let res = buffer.withUnsafeMutableBufferPointer { ptr in
+      natively_ios_get_environment(ptr.baseAddress!, 176)
+    }
+    XCTAssertEqual(res, 0)
+    let magic = buffer.withUnsafeBytes { $0.load(as: UInt32.self) }
+    XCTAssertEqual(UInt32(littleEndian: magic), 0x4554414E) // 'NATE'
+    let version = buffer.withUnsafeBytes { $0.load(fromByteOffset: 4, as: UInt32.self) }
+    XCTAssertEqual(UInt32(littleEndian: version), 2)
+
+
+    // 3. Mount child and verify native view identity retention across frame updates (rotation/resize)
+    let createCmds: [NativelyCommand] = [
+      .createNode(id: 4000, viewType: "UIView"),
+      .createNode(id: 4001, viewType: "UIView"),
+      .insertChild(parentId: 4000, childId: 4001, index: 0),
+      .setFrame(id: 4000, x: 0, y: 0, width: 393, height: 852),
+      .setFrame(id: 4001, x: 10, y: 20, width: 100, height: 100),
+    ]
+    let initialBatch = buildBatchBuffer(commands: createCmds)
+    initialBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(4000), .ok)
+
+    let childView = host.registry[4001]
+    XCTAssertNotNil(childView)
+
+    // Simulate rotation resize: set new frames for landscape
+    let resizeCmds: [NativelyCommand] = [
+      .setFrame(id: 4000, x: 0, y: 0, width: 852, height: 393),
+      .setFrame(id: 4001, x: 20, y: 10, width: 100, height: 100),
+    ]
+    let resizeBatch = buildBatchBuffer(commands: resizeCmds)
+    resizeBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    // Must preserve identical native UIView instance
+    let updatedChildView = host.registry[4001]
+    XCTAssertTrue(childView === updatedChildView, "Native UIView identity must be preserved across resize/rotation")
+    XCTAssertEqual(updatedChildView?.frame.origin, CGPoint(x: 20, y: 10))
+
+    host.reset()
+  }
+
   private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
     var payload = Data()
     for cmd in commands {

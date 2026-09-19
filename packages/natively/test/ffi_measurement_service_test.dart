@@ -51,11 +51,17 @@ class _NoopBindings implements NativelyFfiBindings {
   NativeMeasureTextFn? get measureText => null;
 
   @override
+  NativeGetEnvironmentFn? get getEnvironment => null;
+
+  @override
+  NativeEnvironmentSnapshot? queryEnvironment() => null;
+
+  @override
   void Function(int commits, int materialized)? get reportMetrics => null;
 }
 
 void main() {
-  group('FfiMeasurementService Phase 6 contract', () {
+  group('FfiMeasurementService admitted measurement contract', () {
     late FfiMeasurementService service;
 
     setUp(() {
@@ -67,7 +73,6 @@ void main() {
         const MeasurementRequest(content: 'x', lineHeight: 1.2),
         const MeasurementRequest(content: 'x', maxLines: 2),
         const MeasurementRequest(content: 'x', wrappingMode: 'noWrap'),
-        const MeasurementRequest(content: 'x', textScaleFactor: 1.5),
         const MeasurementRequest(content: 'x', locale: 'en-NG'),
         const MeasurementRequest(
           content: 'x',
@@ -79,7 +84,8 @@ void main() {
         expect(
           () => service.measure(request),
           throwsA(isA<UnsupportedError>()),
-          reason: '$request must not be silently accepted by Phase 6',
+          reason:
+              '$request must not be silently accepted by the admitted measurement surface',
         );
       }
     });

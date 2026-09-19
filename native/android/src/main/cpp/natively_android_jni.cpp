@@ -21,6 +21,7 @@ static jmethodID s_view_count_mid = nullptr;
 static jmethodID s_trigger_event_mid = nullptr;
 static jmethodID s_is_host_ready_mid = nullptr;
 static jmethodID s_measure_text_mid = nullptr;
+static jmethodID s_get_environment_mid = nullptr;
 
 // Acceptance test instrumentation
 static int64_t s_commit_count = 0;
@@ -69,6 +70,8 @@ static void ensure_bridge_class(JNIEnv* env) {
                 s_bridge_class, "triggerEvent", "(JLjava/lang/String;)I");
             s_is_host_ready_mid = env->GetStaticMethodID(
                 s_bridge_class, "isHostReady", "()I");
+            s_get_environment_mid = env->GetStaticMethodID(
+                s_bridge_class, "getEnvironment", "(Ljava/nio/ByteBuffer;)I");
         } else {
             LOGE("Failed to find com/natively/android/NativelyAndroidBridge class");
         }
@@ -87,6 +90,16 @@ JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
     }
     release_jni_env(attached);
     return JNI_VERSION_1_6;
+}
+
+JNIEXPORT void JNICALL
+Java_com_natively_android_NativelyAndroidBridge_nativeClearEventDispatcher(
+    JNIEnv* env,
+    jclass clazz
+) {
+    // The dispatcher is a Dart function pointer owned by the current isolate.
+    // It must never survive destruction of that isolate/FlutterEngine.
+    s_event_dispatcher = nullptr;
 }
 
 JNIEXPORT void JNICALL
@@ -324,6 +337,34 @@ int32_t natively_android_is_host_ready(void) {
     jint ready = env->CallStaticIntMethod(s_bridge_class, s_is_host_ready_mid);
     release_jni_env(attached);
     return (int32_t)ready;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len) {
+    if (out_buffer == nullptr) return -1;
+    if (buffer_len < 176) return -2;
+
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return -3;
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_get_environment_mid == nullptr) {
+        release_jni_env(attached);
+        return -4;
+    }
+
+    jobject byte_buffer = env->NewDirectByteBuffer(out_buffer, buffer_len);
+    if (byte_buffer == nullptr) {
+        release_jni_env(attached);
+        return -5;
+    }
+
+    jint result = env->CallStaticIntMethod(s_bridge_class, s_get_environment_mid, byte_buffer);
+    env->DeleteLocalRef(byte_buffer);
+    release_jni_env(attached);
+
+    return (int32_t)result;
 }
 
 __attribute__((visibility("default")))

@@ -1440,4 +1440,177 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(res, 0)
         XCTAssertNil(NativelyIosHost.shared.getDecorationState(nodeId: 206))
     }
+
+    func testEnvironmentSnapshotEncoding() {
+        let snapshot = NativelyEnvironmentSnapshot(
+            logicalWidth: 390.0,
+            logicalHeight: 844.0,
+            devicePixelRatio: 3.0,
+            paddingLeft: 0.0,
+            paddingTop: 47.0,
+            paddingRight: 0.0,
+            paddingBottom: 34.0,
+            viewPaddingLeft: 0.0,
+            viewPaddingTop: 47.0,
+            viewPaddingRight: 0.0,
+            viewPaddingBottom: 34.0,
+            viewInsetsLeft: 0.0,
+            viewInsetsTop: 0.0,
+            viewInsetsRight: 0.0,
+            viewInsetsBottom: 0.0,
+            orientation: 0,
+            textDirection: 1
+        )
+        let bytes = snapshot.encode()
+        XCTAssertEqual(bytes.count, 176)
+
+        bytes.withUnsafeBytes { raw in
+            let magic = raw.load(fromByteOffset: 0, as: UInt32.self)
+            XCTAssertEqual(UInt32(littleEndian: magic), 0x4554414E)
+            let version = raw.load(fromByteOffset: 4, as: UInt32.self)
+            XCTAssertEqual(UInt32(littleEndian: version), 2)
+
+            let w = Double(bitPattern: UInt64(littleEndian: raw.load(fromByteOffset: 8, as: UInt64.self)))
+            XCTAssertEqual(w, 390.0)
+            let h = Double(bitPattern: UInt64(littleEndian: raw.load(fromByteOffset: 16, as: UInt64.self)))
+            XCTAssertEqual(h, 844.0)
+            let dpr = Double(bitPattern: UInt64(littleEndian: raw.load(fromByteOffset: 24, as: UInt64.self)))
+            XCTAssertEqual(dpr, 3.0)
+            let pTop = Double(bitPattern: UInt64(littleEndian: raw.load(fromByteOffset: 40, as: UInt64.self)))
+            XCTAssertEqual(pTop, 47.0)
+            let pBottom = Double(bitPattern: UInt64(littleEndian: raw.load(fromByteOffset: 56, as: UInt64.self)))
+            XCTAssertEqual(pBottom, 34.0)
+
+            let orient = UInt32(littleEndian: raw.load(fromByteOffset: 128, as: UInt32.self))
+            XCTAssertEqual(orient, 0)
+            let textDir = UInt32(littleEndian: raw.load(fromByteOffset: 132, as: UInt32.self))
+            XCTAssertEqual(textDir, 1)
+        }
+    }
+
+    func testSampleEnvironmentAndDeduplication() {
+        NativelyIosHost.shared.reset()
+        sEventCount = 0
+        sReceivedEventType = ""
+        sReceivedPayload = Data()
+
+        natively_ios_register_event_dispatcher(testEventDispatcher)
+
+        let root = UIView()
+        root.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
+        root.safeAreaInsets = UIEdgeInsets(top: 44, left: 0, bottom: 34, right: 0)
+        NativelyIosHost.shared.rootView = root
+
+        // Setting rootView should have triggered updateEnvironment()
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedEventType, "__natively_environment__")
+        XCTAssertEqual(sReceivedPayload.count, 176)
+
+        // Calling updateEnvironment again without any changes should deduplicate (no event)
+        let didUpdate = NativelyIosHost.shared.updateEnvironment()
+        XCTAssertFalse(didUpdate)
+        XCTAssertEqual(sEventCount, 1)
+
+        // Changing frame and calling updateEnvironment should emit an event
+        root.frame = CGRect(x: 0, y: 0, width: 800, height: 400)
+        let didUpdate2 = NativelyIosHost.shared.updateEnvironment()
+        XCTAssertTrue(didUpdate2)
+        XCTAssertEqual(sEventCount, 2)
+    }
+
+    func testEndToEndEnvironmentLifecycleAcceptance() {
+        NativelyIosHost.shared.reset()
+        sEventCount = 0
+        sReceivedEventType = ""
+        sReceivedPayload = Data()
+        natively_ios_register_event_dispatcher(testEventDispatcher)
+
+        let host = NativelyIosHost.shared
+        let platformRoot = UIView()
+        platformRoot.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
+        platformRoot.safeAreaInsets = UIEdgeInsets(top: 59, left: 0, bottom: 34, right: 0)
+        host.rootView = platformRoot
+
+        // 1. Initial environment event emitted
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedEventType, "__natively_environment__")
+        XCTAssertEqual(sReceivedPayload.count, 176)
+
+        // 2. Mount native view hierarchy: root container (4000) and child view (4001)
+        let initialCommands: [NativelyCommand] = [
+            .createNode(id: 4000, viewType: "UIView"),
+            .createNode(id: 4001, viewType: "UIView"),
+            .insertChild(parentId: 4000, childId: 4001, index: 0),
+            .setFrame(id: 4000, x: 0, y: 0, width: 393, height: 852),
+            .setFrame(id: 4001, x: 0, y: 59, width: 100, height: 100),
+        ]
+        let b1 = buildBatchBuffer(commands: initialCommands)
+        b1.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertEqual(host.mountContentRoot(4000), .ok)
+
+        let initialChildView = host.registry[4001]
+        XCTAssertNotNil(initialChildView)
+        XCTAssertEqual(initialChildView?.frame, CGRect(x: 0, y: 59, width: 100, height: 100))
+
+        // 3. Transition native host environment to landscape (852 x 393)
+        platformRoot.frame = CGRect(x: 0, y: 0, width: 852, height: 393)
+        platformRoot.safeAreaInsets = UIEdgeInsets(top: 0, left: 59, bottom: 21, right: 59)
+        let didUpdate = host.updateEnvironment()
+        XCTAssertTrue(didUpdate)
+        XCTAssertEqual(sEventCount, 2)
+        XCTAssertEqual(sReceivedEventType, "__natively_environment__")
+
+        // Parse emitted event payload
+        let orientation = sReceivedPayload.withUnsafeBytes { $0.load(fromByteOffset: 128, as: UInt32.self) }
+        XCTAssertEqual(orientation, 1) // Landscape
+
+        // 4. In response to landscape event, frame mutations are applied
+        let updateCommands: [NativelyCommand] = [
+            .setFrame(id: 4000, x: 0, y: 0, width: 852, height: 393),
+            .setFrame(id: 4001, x: 59, y: 0, width: 100, height: 100),
+        ]
+        let b2 = buildBatchBuffer(commands: updateCommands)
+        b2.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        // 5. Retained native object identity remains unchanged!
+        let updatedChildView = host.registry[4001]
+        XCTAssertTrue(initialChildView === updatedChildView, "Native UIView identity must be preserved across environment update")
+        XCTAssertEqual(updatedChildView?.frame, CGRect(x: 59, y: 0, width: 100, height: 100))
+
+        host.reset()
+    }
+
+    func testNativelyIosGetEnvironmentCAbi() {
+        NativelyIosHost.shared.reset()
+        let root = UIView()
+        root.frame = CGRect(x: 0, y: 0, width: 375, height: 667)
+        root.safeAreaInsets = UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0)
+        NativelyIosHost.shared.rootView = root
+
+        var buffer = [UInt8](repeating: 0, count: 176)
+        let res = buffer.withUnsafeMutableBufferPointer { buf in
+            natively_ios_get_environment(buf.baseAddress, 176)
+        }
+        XCTAssertEqual(res, 0)
+
+        buffer.withUnsafeBytes { raw in
+            let magic = raw.load(fromByteOffset: 0, as: UInt32.self)
+            XCTAssertEqual(UInt32(littleEndian: magic), 0x4554414E)
+            let w = Double(bitPattern: UInt64(littleEndian: raw.load(fromByteOffset: 8, as: UInt64.self)))
+            XCTAssertEqual(w, 375.0)
+            let h = Double(bitPattern: UInt64(littleEndian: raw.load(fromByteOffset: 16, as: UInt64.self)))
+            XCTAssertEqual(h, 667.0)
+        }
+
+        // Test buffer too small
+        var smallBuf = [UInt8](repeating: 0, count: 100)
+        let errRes = smallBuf.withUnsafeMutableBufferPointer { buf in
+            natively_ios_get_environment(buf.baseAddress, 100)
+        }
+        XCTAssertEqual(errRes, -2)
+    }
 }

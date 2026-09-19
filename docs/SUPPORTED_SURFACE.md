@@ -28,7 +28,7 @@ Public API documentation and marketing must not claim more support than this fil
 | State | experimental | In-memory lifecycle and setState tests passing (Phase 1) |
 | BuildContext | experimental | In-memory lifecycle context subset (`widget`, `mounted`) (Phase 1) |
 | Key | experimental | `Key`, `LocalKey`, `ValueKey<T>` identity tests passing (Phase 1) |
-| inherited dependencies | planned | dependency invalidation tests |
+| inherited dependencies | experimental | `InheritedWidget`, `InheritedElement`, `InheritedModel`, `InheritedModelElement` with granular aspect tracking (Phase 10) |
 
 
 ## Geometry
@@ -43,6 +43,8 @@ Public API documentation and marketing must not claim more support than this fil
 | Radius | experimental | Circular, elliptical, arithmetic, and lerp methods (Phase 9) |
 | BorderRadius | experimental | 4-corner radii, symmetric, arithmetic, and lerp methods (Phase 9) |
 | Matrix4 | experimental | 4x4 column-major affine/projective transformation matrix with wire serialization (Phase 9) |
+| EdgeInsetsDirectional / EdgeInsetsGeometry | experimental | Directional inset arithmetic, start/end resolution against TextDirection (Phase 10) |
+| AlignmentDirectional / AlignmentGeometry | experimental | Directional alignment fractional coordinates, start/end resolution against TextDirection (Phase 10) |
 
 ## Layout
 
@@ -50,8 +52,8 @@ Public API documentation and marketing must not claim more support than this fil
 |---|---|---|
 | BoxConstraints | experimental | Invariant & property tests (`test/invariants/box_constraints_property_test.dart`) |
 | SizedBox | experimental | Flutter fixtures (`sized_box_tight.json`, `sized_box_override.json`) |
-| Padding | experimental | Flutter fixture (`padding_basic.json`) |
-| Align | experimental | Flutter fixture (`align_center.json`) |
+| Padding | experimental | Flutter fixture (`padding_basic.json`), supports EdgeInsetsGeometry with ambient TextDirection (Phase 10) |
+| Align | experimental | Flutter fixture (`align_center.json`), supports AlignmentGeometry with ambient TextDirection (Phase 10) |
 | Center | experimental | Flutter fixture (`nested_acceptance_001.json`) |
 | Row | experimental | Flutter fixtures (`flex_row_basic.json`, `flex_spacing.json`, `flex_main_axis_alignment_*.json`, `flex_cross_axis_alignment_*.json`, `flex_main_axis_size_min.json`) |
 | Column | experimental | Flutter fixtures (`flex_column_basic.json`, `flex_multiple_flex_factors.json`, `flex_unbounded_error.json`) |
@@ -60,6 +62,8 @@ Public API documentation and marketing must not claim more support than this fil
 | Flex | experimental | Pure Dart FlexLayoutNode, MultiChildLayoutNode, ParentDataWidget<FlexParentData> (ADR-0013); finite main-axis overflow is recorded as `FlexOverflowDiagnostic` and reported in debug builds without changing layout semantics |
 | Stack | experimental | Pure Dart StackLayoutNode, MultiChildLayoutNode, ParentDataWidget<StackParentData> (ADR-0014); Phase 8 Stack oracle fixtures pinned to Flutter 3.44.8 / Dart 3.12.2 |
 | Positioned | experimental | Pure Dart virtual ParentDataWidget<StackParentData>; 0 LayoutNodes, 0 native wrapper views (ADR-0014) |
+| PositionedDirectional | experimental | Pure Dart virtual ParentDataWidget<StackParentData>; resolves start/end against ambient Directionality into left/right, 0 LayoutNodes, 0 native wrapper views (Phase 10) |
+| SafeArea | experimental | Pure Dart virtual composition over computed Padding, resolves MediaQueryData insets, 0 NativeNodes (Phase 10) |
 | Container | experimental | Pure Dart composition over existing layout and decoration primitives (LimitedBox -> Align -> Padding -> decoration-derived clip -> DecoratedBox -> ConstrainedBox -> Padding margin -> Transform); 0 NativeNodes when unadorned; Phase 9 Container oracle fixtures |
 
 ## Decoration and painting
@@ -80,13 +84,14 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status | Requirement |
 |---|---|---|
-| live root viewport metrics | planned | Phase 10; replace fixed bootstrap root size with native logical viewport |
-| SafeArea / system insets | planned | Phase 10; Dart-owned subtree response to iOS safeAreaInsets / Android WindowInsets |
-| edge-to-edge root window | planned | Phase 10; full drawable root viewport on iOS/Android |
-| text scale | planned | Phase 10; participates in text measurement identity/invalidation |
-| inherited directionality | planned | Phase 10; environment dependency tracking and targeted invalidation |
-| device / viewport orientation | planned | Phase 10; portrait/landscape state plus rotation/resize propagation |
+| live root viewport metrics | experimental | Phase 10; synchronous query on startup + dynamic native events via exact-size 176-byte binary NATE v2 wire format |
+| SafeArea / system insets | experimental | Phase 10; Dart-owned subtree response to iOS safeAreaInsets / Android WindowInsets (padding, viewPadding, viewInsets); Android system gesture insets exposed separately |
+| edge-to-edge root window | experimental | Phase 10; full drawable root viewport on iOS/Android |
+| text scale | experimental | Phase 10; native platform scale propagates through MediaQuery and participates in intrinsic text measurement/cache identity and live Text font geometry |
+| inherited directionality | experimental | Phase 10; ambient TextDirection propagation via Directionality, granular invalidation |
+| device / viewport orientation | experimental | Phase 10; portrait/landscape state derived from viewport plus rotation/resize propagation |
 | preferred/supported orientation policy | planned | Phase 10; public orientation-lock API only after lifecycle/policy contract is specified |
+
 
 ## Native controls
 
@@ -347,3 +352,48 @@ Tests:
   - iOS Swift tests: `swift test --package-path native/ios` (22 tests passing).
   - Android JVM unit tests: `./gradlew testDebugUnitTest` passing.
 - Generated app acceptance: `./tool/accept_generated.sh ios --warm` and `./tool/accept_generated.sh android --warm`.
+
+## Phase 10: Environment, Viewport, Insets, Orientation, and Directionality
+
+Phase 10 establishes Natively's environment observation and propagation architecture (ADR-0016).
+
+Semantics implemented:
+- **Pure Dart structural layout and dependency ownership**: Native UIKit and Android hosts observe and report environmental metrics (viewport dimensions, safe area insets, device pixel ratio, text direction). Dart owns structural layout, dependency propagation, SafeArea calculation, directional geometry resolution, and resulting native frames. No native layout managers or Auto Layout systems take responsibility for layout.
+- **Deterministic 176-byte binary wire protocol (`NATE` v2)**:
+  - Compact exact-size packet: Magic (`0x4554414E`), version 2, viewport/DPR, 4x padding, 4x viewPadding, 4x viewInsets, orientation, textDirection, 4x systemGestureInsets, and textScaleFactor.
+  - Strict semantic validation: rejects wrong-size/trailing data, NaN/infinity, non-positive viewport dimensions, negative insets, non-positive DPR/text scale, invalid enums, orientation/viewport disagreement, and any root inset tuple that violates `padding = max(0, viewPadding - viewInsets)`.
+  - Synchronous query at bootstrap: `natively_ios_get_environment` / `natively_android_get_environment` queried synchronously before initial layout. All arbitrary production geometry fallbacks (including 400x800) are removed; missing or non-positive native viewport dimensions fail loudly with an explicit `StateError`.
+  - Asynchronous event updates: dynamic changes dispatched via `__natively_environment__` through `FfiEventBridge`.
+  - Host-side deduplication prevents redundant Dart-side invalidation.
+- **Granular dependency propagation (`InheritedModel`)**:
+  - `InheritedWidget` and `InheritedModel` introduced into `natively_framework`.
+  - `MediaQuery` extends `InheritedModel<_MediaQueryAspect>`.
+  - Granular accessors: `MediaQuery.sizeOf(context)`, `paddingOf`, `viewPaddingOf`, `viewInsetsOf`, `systemGestureInsetsOf`, `orientationOf`, `devicePixelRatioOf`, and `textScaleFactorOf`.
+  - When insets change, size-only consumers do not rebuild.
+  - Flutter 3.47.2 coupled removal semantics: `removePadding` adjusts `viewPadding`, `removeViewInsets` adjusts `viewPadding`, and `removeViewPadding` zeroes both.
+- **Directionality and Directional Geometry**:
+  - `TextDirection` (`ltr`, `rtl`) and `Directionality` widget (`InheritedWidget`).
+  - `EdgeInsetsDirectional` (`start`, `top`, `end`, `bottom`) and `EdgeInsetsGeometry` resolving against ambient `TextDirection`.
+  - `AlignmentDirectional` (`start`, `end`, `topStart`, `centerStart`, etc.) resolving against ambient `TextDirection`.
+  - Missing `TextDirection` during directional geometry resolution asserts loudly rather than silently defaulting to LTR.
+  - `Padding`, `Align`, `Container`, `Stack`, and `Transform` resolve directional geometry transparently against ambient `Directionality`.
+  - `Stack.alignment` defaults to `AlignmentDirectional.topStart` and accepts explicit `textDirection`.
+  - `PositionedDirectional`: pure virtual `ParentDataWidget<StackParentData>`, 0 `NativeNode`s, 0 native wrapper views, preserves native child identity.
+- **SafeArea Virtual Composition**:
+  - Pure Dart composition wrapping computed `Padding`.
+  - Reads `MediaQuery.paddingOf(context)` (and `viewPaddingOf(context)` when `maintainBottomViewPadding` is true) for its own geometry.
+  - Uses the canonical `MediaQuery.removePadding(context: ...)` transformation so the complete descendant media snapshot remains current across viewport, DPR, text-scale, gesture-inset, and IME changes.
+  - Filters requested edges (`left`, `top`, `right`, `bottom`, `minimum`) and prevents nested SafeAreas from double-consuming padding.
+  - 0 `NativeNode`s of its own.
+- **Native Host Implementation**:
+  - iOS: `NativelyIosHost` observes root view bounds, screen scale, `safeAreaInsets`, Dynamic Type changes, and keyboard frame/hide notifications. Edge-attached keyboard occlusion is reported as `viewInsets`; transient zero-sized roots are not dispatched.
+  - Android: `NativelyAndroidHost` and `NativelyViewGroup` observe bounds and platform `android.view.WindowInsets` (`systemBars or displayCutout` for `viewPadding`, `ime` for `viewInsets`, `systemGestures` for `systemGestureInsets`, `padding = max(0, viewPadding - viewInsets)`) plus `Configuration.fontScale`. Edge-to-edge window display is enabled in `MainActivity`, and `adjustNothing` prevents IME visibility from redefining the root viewport. Deterministic layout barrier (`OnLayoutChangeListener`) ensures Dart engine starts only after root container has measured non-zero bounds.
+- **Explicitly unsupported / deferred surface**:
+  - Native text-input editing controls, focus, selection, composing ranges, and IME command/state ownership remain deferred to Phase 13. Environment-level keyboard occlusion (`viewInsets`) is supported in Phase 10 and is independent of the future text-input control API.
+  - System orientation locking / preferred orientations API deferred.
+  - Platform brightness / Liquid Glass / full theming deferred to Phase 15.
+
+Tests / verification:
+- This Phase 10 surface includes targeted coverage for NATE v2 validation, InheritedModel aspect shadowing, SafeArea descendant MediaQuery freshness, text-scale measurement invalidation, directionality, and native environment encoding.
+- After changing the environment protocol or host lifecycle code, rerun the Dart/framework/widget/FFI/bootstrap suites, Swift tests, Android JVM + connected tests, generated-app acceptance, and environment benchmarks before recording pass counts.
+- Do not treat the pre-repair pass counts as evidence for this post-review patch until that matrix has been rerun.

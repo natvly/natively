@@ -177,6 +177,12 @@ class StatefulElement extends ComponentElement {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    state.didChangeDependencies();
+  }
+
+  @override
   void update(StatefulWidget newWidget) {
     super.update(newWidget);
     final oldWidget = state.widget;

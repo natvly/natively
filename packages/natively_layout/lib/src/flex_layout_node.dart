@@ -181,8 +181,8 @@ class FlexLayoutNode extends MultiChildLayoutNode {
     if (_textDirection == null && needsTextDirection) {
       throw StateError(
         'Flex (${_direction.name}) requires an explicit textDirection for '
-        'its child order or start/end alignment. Inherited Directionality '
-        'is deferred to Phase 9.',
+        'its child order or start/end alignment when no ambient Directionality '
+        'has been resolved before layout.',
       );
     }
     final maxMainAxis = isHorizontal

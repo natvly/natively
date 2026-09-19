@@ -278,13 +278,15 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
     FontWeight? fontWeight,
     FontStyle? fontStyle,
     String? fontFamily,
+    double textScaleFactor = 1.0,
     this.onLayout,
   }) : _content = content,
        _measurementService = measurementService,
        _fontSize = fontSize,
        _fontWeight = fontWeight,
        _fontStyle = fontStyle,
-       _fontFamily = fontFamily;
+       _fontFamily = fontFamily,
+       _textScaleFactor = textScaleFactor;
 
   /// Optional callback invoked after layout completes.
   void Function()? onLayout;
@@ -295,6 +297,7 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
   FontWeight? _fontWeight;
   FontStyle? _fontStyle;
   String? _fontFamily;
+  double _textScaleFactor;
 
   /// The content string to measure.
   String get content => _content;
@@ -362,6 +365,14 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
     markNeedsLayout();
   }
 
+  /// Accessibility text scaling factor used by native intrinsic measurement.
+  double get textScaleFactor => _textScaleFactor;
+  set textScaleFactor(double value) {
+    if (_textScaleFactor == value) return;
+    _textScaleFactor = value;
+    markNeedsLayout();
+  }
+
   @override
   void performLayout() {
     final request = MeasurementRequest(
@@ -372,6 +383,7 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
       fontFamily: _fontFamily,
       maxWidth: constraints!.maxWidth,
       maxHeight: constraints!.maxHeight,
+      textScaleFactor: _textScaleFactor,
     );
     final result = _measurementService.measure(request);
     size = constraints!.constrain(result.size);

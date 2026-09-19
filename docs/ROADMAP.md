@@ -748,6 +748,8 @@ acceptance is complete.
 
 ## Phase 10: Environment, viewport, insets and device orientation
 
+**Status: COMPLETED**
+
 Phase 10 establishes the canonical full-window environment model for Natively.
 
 The native root viewport must represent the full drawable application window. System

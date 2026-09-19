@@ -19,6 +19,140 @@ public class NativelyLabel: UILabel {
         super.drawText(in: actualRect)
     }
 }
+
+public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
+    public let contentContainer = UIView()
+    public var onScroll: ((Double) -> Void)?
+    public var scrollDirection: Int = 0 // 0 = vertical, 1 = horizontal
+    public var isReverse: Bool = false
+    public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
+
+    public override init(frame: CGRect) {
+        super.init(frame: frame)
+        setup()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setup()
+    }
+
+    private func setup() {
+        contentInsetAdjustmentBehavior = .never
+        clipsToBounds = true
+        showsVerticalScrollIndicator = true
+        showsHorizontalScrollIndicator = true
+        delegate = self
+        addSubview(contentContainer)
+    }
+
+    public func insertContentChild(_ child: UIView, at index: Int) {
+        contentContainer.insertSubview(child, at: index)
+    }
+
+    public var currentLogical: Double = 0.0
+    private var lastViewportSize: CGSize = .zero
+    private var hostBatchDepth: Int = 0
+
+    public func beginHostBatchUpdate() {
+        hostBatchDepth += 1
+    }
+
+    public func endHostBatchUpdate(applyOffset: Bool) {
+        if hostBatchDepth > 0 {
+            hostBatchDepth -= 1
+        }
+        if hostBatchDepth == 0 && applyOffset {
+            applyCurrentLogicalOffset()
+        }
+    }
+
+    public func updateContentSize(width: Double, height: Double, applyOffset: Bool = true) {
+        let size = CGSize(width: width, height: height)
+        contentSize = size
+        contentContainer.frame = CGRect(origin: .zero, size: size)
+        if applyOffset {
+            applyCurrentLogicalOffset()
+        }
+    }
+
+    public func jumpTo(logicalOffset: Double, animated: Bool) {
+        currentLogical = logicalOffset
+        let offset = physicalOffset(from: logicalOffset)
+        setContentOffset(offset, animated: animated)
+    }
+
+    public func maxLogicalOffset() -> Double {
+        if scrollDirection == 0 {
+            return max(0.0, Double(contentSize.height - bounds.height))
+        } else {
+            return max(0.0, Double(contentSize.width - bounds.width))
+        }
+    }
+
+    public func applyCurrentLogicalOffset() {
+        let maxLogical = maxLogicalOffset()
+        currentLogical = max(0.0, min(currentLogical, maxLogical))
+        let offset = physicalOffset(from: currentLogical)
+        if contentOffset != offset {
+            setContentOffset(offset, animated: false)
+        }
+    }
+
+    #if canImport(UIKit)
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        // UIScrollView may lay out while contentOffset changes during an active
+        // native gesture. Reapplying currentLogical on every layout pass can
+        // fight the user's physical scroll. Only remap when viewport size
+        // changes, which is when logical/physical bounds actually change.
+        if bounds.size != lastViewportSize {
+            lastViewportSize = bounds.size
+            if hostBatchDepth == 0 {
+                applyCurrentLogicalOffset()
+            }
+        }
+    }
+    #endif
+
+    public func physicalOffset(from logicalOffset: Double) -> CGPoint {
+        if scrollDirection == 0 { // vertical
+            let maxOffset = max(0.0, Double(contentSize.height - bounds.height))
+            let clamped = max(0.0, min(logicalOffset, maxOffset))
+            let y = isReverse ? (maxOffset - clamped) : clamped
+            return CGPoint(x: 0, y: CGFloat(y))
+        } else { // horizontal
+            let maxOffset = max(0.0, Double(contentSize.width - bounds.width))
+            let clamped = max(0.0, min(logicalOffset, maxOffset))
+            let isRtl = (textDirection == 0)
+            let effectiveReverse = isRtl ? !isReverse : isReverse
+            let x = effectiveReverse ? (maxOffset - clamped) : clamped
+            return CGPoint(x: CGFloat(x), y: 0)
+        }
+    }
+
+    public func currentLogicalOffset() -> Double {
+        if scrollDirection == 0 { // vertical
+            let maxOffset = max(0.0, Double(contentSize.height - bounds.height))
+            let y = Double(contentOffset.y)
+            let clamped = max(0.0, min(y, maxOffset))
+            return isReverse ? (maxOffset - clamped) : clamped
+        } else { // horizontal
+            let maxOffset = max(0.0, Double(contentSize.width - bounds.width))
+            let x = Double(contentOffset.x)
+            let clamped = max(0.0, min(x, maxOffset))
+            let isRtl = (textDirection == 0)
+            let effectiveReverse = isRtl ? !isReverse : isReverse
+            return effectiveReverse ? (maxOffset - clamped) : clamped
+        }
+    }
+
+    public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let logical = currentLogicalOffset()
+        currentLogical = logical
+        onScroll?(logical)
+    }
+}
 #else
 // Non-UIKit stub types for compilation and unit testing on macOS.
 public class UIColor: NSObject {
@@ -250,6 +384,123 @@ public class UIGestureRecognizer: NSObject {
 }
 
 public typealias UITapGestureRecognizer = UIGestureRecognizer
+
+public protocol UIScrollViewDelegate: AnyObject {
+    func scrollViewDidScroll(_ scrollView: UIScrollView)
+}
+
+public class UIScrollView: UIView {
+    public weak var delegate: UIScrollViewDelegate?
+    public var contentOffset: CGPoint = .zero
+    public var contentSize: CGSize = .zero
+    public var isScrollEnabled: Bool = true
+    public func setContentOffset(_ offset: CGPoint, animated: Bool) {
+        contentOffset = offset
+        delegate?.scrollViewDidScroll(self)
+    }
+}
+
+public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
+    public let contentContainer = UIView()
+    public var onScroll: ((Double) -> Void)?
+    public var scrollDirection: Int = 0 // 0 = vertical, 1 = horizontal
+    public var isReverse: Bool = false
+    public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
+    public var currentLogical: Double = 0.0
+    private var hostBatchDepth: Int = 0
+
+    public func beginHostBatchUpdate() {
+        hostBatchDepth += 1
+    }
+
+    public func endHostBatchUpdate(applyOffset: Bool) {
+        if hostBatchDepth > 0 {
+            hostBatchDepth -= 1
+        }
+        if hostBatchDepth == 0 && applyOffset {
+            applyCurrentLogicalOffset()
+        }
+    }
+
+    public override init() {
+        super.init()
+        clipsToBounds = true
+        delegate = self
+        addSubview(contentContainer)
+    }
+
+    public func insertContentChild(_ child: UIView, at index: Int) {
+        contentContainer.insertSubview(child, at: index)
+    }
+
+    public func updateContentSize(width: Double, height: Double, applyOffset: Bool = true) {
+        let size = CGSize(width: width, height: height)
+        contentSize = size
+        contentContainer.frame = CGRect(origin: .zero, size: size)
+        if applyOffset {
+            applyCurrentLogicalOffset()
+        }
+    }
+
+    public func maxLogicalOffset() -> Double {
+        if scrollDirection == 0 {
+            return max(0.0, Double(contentSize.height - bounds.height))
+        }
+        return max(0.0, Double(contentSize.width - bounds.width))
+    }
+
+    public func applyCurrentLogicalOffset() {
+        currentLogical = max(0.0, min(currentLogical, maxLogicalOffset()))
+        let offset = physicalOffset(from: currentLogical)
+        if contentOffset != offset {
+            setContentOffset(offset, animated: false)
+        }
+    }
+
+    public func jumpTo(logicalOffset: Double, animated: Bool) {
+        currentLogical = logicalOffset
+        let offset = physicalOffset(from: logicalOffset)
+        setContentOffset(offset, animated: animated)
+    }
+
+    public func physicalOffset(from logicalOffset: Double) -> CGPoint {
+        if scrollDirection == 0 { // vertical
+            let maxOffset = max(0.0, Double(contentSize.height - bounds.height))
+            let clamped = max(0.0, min(logicalOffset, maxOffset))
+            let y = isReverse ? (maxOffset - clamped) : clamped
+            return CGPoint(x: 0, y: CGFloat(y))
+        } else { // horizontal
+            let maxOffset = max(0.0, Double(contentSize.width - bounds.width))
+            let clamped = max(0.0, min(logicalOffset, maxOffset))
+            let isRtl = (textDirection == 0)
+            let effectiveReverse = isRtl ? !isReverse : isReverse
+            let x = effectiveReverse ? (maxOffset - clamped) : clamped
+            return CGPoint(x: CGFloat(x), y: 0)
+        }
+    }
+
+    public func currentLogicalOffset() -> Double {
+        if scrollDirection == 0 { // vertical
+            let maxOffset = max(0.0, Double(contentSize.height - bounds.height))
+            let y = Double(contentOffset.y)
+            let clamped = max(0.0, min(y, maxOffset))
+            return isReverse ? (maxOffset - clamped) : clamped
+        } else { // horizontal
+            let maxOffset = max(0.0, Double(contentSize.width - bounds.width))
+            let x = Double(contentOffset.x)
+            let clamped = max(0.0, min(x, maxOffset))
+            let isRtl = (textDirection == 0)
+            let effectiveReverse = isRtl ? !isReverse : isReverse
+            return effectiveReverse ? (maxOffset - clamped) : clamped
+        }
+    }
+
+    public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let logical = currentLogicalOffset()
+        currentLogical = logical
+        onScroll?(logical)
+    }
+}
 #endif
 
 // MARK: - Event Dispatcher Typedef
@@ -651,6 +902,10 @@ public final class NativelyIosHost {
     }
 
     public func cleanupNodeResources(_ id: UInt64) {
+        if let scroll = registry[id] as? NativelyScrollView {
+            scroll.delegate = nil
+            scroll.onScroll = nil
+        }
         guard let state = decorationStates.removeValue(forKey: id) else { return }
         state.gradientLayer?.removeFromSuperlayer()
         state.gradientLayer = nil
@@ -1684,6 +1939,7 @@ public final class NativelyIosHost {
         var types = registry.mapValues { view -> String in
             if view is UILabel { return "UILabel" }
             if view is UIButton { return "UIButton" }
+            if view is UIScrollView { return "UIScrollView" }
             return "UIView"
         }
         var parents = nodeParents
@@ -1696,7 +1952,7 @@ public final class NativelyIosHost {
         for command in commands {
             switch command {
             case .createNode(let id, let type):
-                guard ["UIView", "UILabel", "UIButton"].contains(type) else {
+                guard ["UIView", "UILabel", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -1794,7 +2050,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") else {
+                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || (eventType == "scroll" && (types[id] == "UIScrollView" || types[id] == "ScrollView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -1807,7 +2063,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") else {
+                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || (eventType == "scroll" && (types[id] == "UIScrollView" || types[id] == "ScrollView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -1815,12 +2071,28 @@ public final class NativelyIosHost {
                     return .invalidPropertyType
                 }
                 shadowEvents.remove(key)
+
+            case .scrollTo(let id, let offset, _):
+                guard nodes.contains(id) else {
+                    return .unknownNodeId
+                }
+                guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
+                    return .unsupportedViewType
+                }
+                guard !offset.isNaN && !offset.isInfinite && offset >= 0.0 else {
+                    return .invalidGeometry
+                }
             }
         }
 
         // ---------------------------------------------------------------------
         // Phase B: Apply mutations to live UIKit views (transaction committed).
         // ---------------------------------------------------------------------
+        // Scroll mapping/content/frame properties are applied as one logical
+        // transaction. Reconcile the logical -> physical offset only after all
+        // commands have been applied so intermediate property ordering cannot
+        // clamp away the preserved logical position.
+        var scrollBatchNeedsRemap: [UInt64: Bool] = [:]
         for command in commands {
             switch command {
             case .createNode(let id, let type):
@@ -1843,11 +2115,21 @@ public final class NativelyIosHost {
                     #else
                     view = UIButton()
                     #endif
+                case "UIScrollView", "ScrollView":
+                    #if canImport(UIKit)
+                    view = NativelyScrollView(frame: .zero)
+                    #else
+                    view = NativelyScrollView()
+                    #endif
                 default:
                     view = UIView()
                 }
                 registry[id] = view
                 childrenMap[id] = []
+                if let scroll = view as? NativelyScrollView {
+                    scroll.beginHostBatchUpdate()
+                    scrollBatchNeedsRemap[id] = true
+                }
 
             case .deleteNode(let id):
                 cleanupNodeResources(id)
@@ -1862,7 +2144,11 @@ public final class NativelyIosHost {
             case .insertChild(let parentId, let childId, let index):
                 let parent = registry[parentId]!
                 let child = registry[childId]!
-                parent.insertSubview(child, at: index)
+                if let scroll = parent as? NativelyScrollView {
+                    scroll.insertContentChild(child, at: index)
+                } else {
+                    parent.insertSubview(child, at: index)
+                }
                 nodeParents[childId] = parentId
                 var list = childrenMap[parentId] ?? []
                 list.insert(childId, at: index)
@@ -1879,7 +2165,11 @@ public final class NativelyIosHost {
                 let parent = registry[parentId]!
                 let child = registry[childId]!
                 child.removeFromSuperview()
-                parent.insertSubview(child, at: newIndex)
+                if let scroll = parent as? NativelyScrollView {
+                    scroll.insertContentChild(child, at: newIndex)
+                } else {
+                    parent.insertSubview(child, at: newIndex)
+                }
                 var list = childrenMap[parentId] ?? []
                 list.removeAll { $0 == childId }
                 list.insert(childId, at: newIndex)
@@ -1887,18 +2177,48 @@ public final class NativelyIosHost {
 
             case .setFrame(let id, let x, let y, let w, let h):
                 let view = registry[id]!
+                if let scroll = view as? NativelyScrollView {
+                    if scrollBatchNeedsRemap[id] == nil {
+                        scroll.beginHostBatchUpdate()
+                    }
+                    scrollBatchNeedsRemap[id] = true
+                }
                 view.frame = CGRect(x: x, y: y, width: w, height: h)
                 applyDecorationLayers(view: view, nodeId: id)
 
             case .setProperty(let id, let name, let value):
-                applyProperty(registry[id]!, nodeId: id, name: name, value: value)
+                let view = registry[id]!
+                applyProperty(view, nodeId: id, name: name, value: value)
+                if let scroll = view as? NativelyScrollView,
+                   ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight"].contains(name) {
+                    if scrollBatchNeedsRemap[id] == nil {
+                        scroll.beginHostBatchUpdate()
+                    }
+                    scrollBatchNeedsRemap[id] = true
+                }
 
             case .registerEvent(let id, let eventType):
                 registerEvent(id, eventType)
 
             case .unregisterEvent(let id, let eventType):
                 unregisterEvent(id, eventType)
+
+            case .scrollTo(let id, let offset, let animated):
+                if let scroll = registry[id] as? NativelyScrollView {
+                    if scrollBatchNeedsRemap[id] == nil {
+                        scroll.beginHostBatchUpdate()
+                    }
+                    scroll.jumpTo(logicalOffset: offset, animated: animated)
+                    // An explicit scroll command is authoritative at this point
+                    // in command order. Later geometry/mapping commands can set
+                    // this back to true and request a final remap.
+                    scrollBatchNeedsRemap[id] = false
+                }
             }
+        }
+
+        for (id, needsRemap) in scrollBatchNeedsRemap {
+            (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(applyOffset: needsRemap)
         }
         return .ok
     }
@@ -2101,6 +2421,26 @@ public final class NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "isForeground":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "scrollDirection":
+            if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
+            if case .nullValue = value { return true }
+
+        case "reverse":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "textDirection":
+            if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
+            if case .nullValue = value { return true }
+
+        case "contentWidth", "contentHeight":
+            if case .doubleValue(let d) = value { return !d.isNaN && !d.isInfinite && d >= 0 }
+            if case .nullValue = value { return true }
+
+        case "scrollEnabled":
             if case .boolValue = value { return true }
             if case .nullValue = value { return true }
 
@@ -2503,6 +2843,34 @@ public final class NativelyIosHost {
             let state = getOrCreateDecorationState(nodeId: nodeId)
             state.transformHitTests = true
 
+        case ("scrollDirection", .intValue(let dir)):
+            if let scroll = view as? NativelyScrollView {
+                scroll.scrollDirection = Int(dir)
+            }
+
+        case ("reverse", .boolValue(let rev)):
+            if let scroll = view as? NativelyScrollView {
+                scroll.isReverse = rev
+            }
+
+        case ("textDirection", .intValue(let dir)):
+            if let scroll = view as? NativelyScrollView {
+                scroll.textDirection = Int(dir)
+            }
+
+        case ("contentWidth", .doubleValue(let w)):
+            if let scroll = view as? NativelyScrollView {
+                scroll.updateContentSize(width: w, height: Double(scroll.contentSize.height), applyOffset: false)
+            }
+
+        case ("contentHeight", .doubleValue(let h)):
+            if let scroll = view as? NativelyScrollView {
+                scroll.updateContentSize(width: Double(scroll.contentSize.width), height: h, applyOffset: false)
+            }
+
+        case ("scrollEnabled", .boolValue(let enabled)):
+            (view as? UIScrollView)?.isScrollEnabled = enabled
+
         default:
             break
         }
@@ -2536,6 +2904,13 @@ public final class NativelyIosHost {
             return
         }
 
+        if eventType == "scroll", let scroll = view as? NativelyScrollView {
+            scroll.onScroll = { [weak self] offset in
+                self?.dispatchScroll(nodeId: id, offset: offset)
+            }
+            return
+        }
+
         #if canImport(UIKit)
         if let button = view as? UIButton {
             button.addTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
@@ -2553,6 +2928,11 @@ public final class NativelyIosHost {
     private func unregisterEvent(_ id: UInt64, _ eventType: String) {
         let key = EventKey(nodeId: id, eventType: eventType)
         registeredEvents.remove(key)
+
+        if eventType == "scroll", let scroll = registry[id] as? NativelyScrollView {
+            scroll.onScroll = nil
+            return
+        }
 
         if let tap = recognizers.removeValue(forKey: key) {
             tap.view?.removeGestureRecognizer(tap)
@@ -2581,14 +2961,31 @@ public final class NativelyIosHost {
     }
     #endif
 
-    private func dispatch(nodeId: UInt64, eventType: String) {
+    private func dispatch(nodeId: UInt64, eventType: String, payload: [UInt8]? = nil) {
         let key = EventKey(nodeId: nodeId, eventType: eventType)
         guard registeredEvents.contains(key), let eventDispatcher else {
             return
         }
         eventType.withCString { cString in
-            eventDispatcher(nodeId, cString, nil, 0)
+            if let payload = payload, !payload.isEmpty {
+                payload.withUnsafeBytes { rawBuffer in
+                    eventDispatcher(nodeId, cString, rawBuffer.baseAddress?.assumingMemoryBound(to: UInt8.self), UInt64(payload.count))
+                }
+            } else {
+                eventDispatcher(nodeId, cString, nil, 0)
+            }
         }
+    }
+
+    private func dispatchScroll(nodeId: UInt64, offset: Double) {
+        var value = offset
+        var bytes = [UInt8](repeating: 0, count: 8)
+        withUnsafeBytes(of: &value) { raw in
+            for i in 0..<8 {
+                bytes[i] = raw[i]
+            }
+        }
+        dispatch(nodeId: nodeId, eventType: "scroll", payload: bytes)
     }
 
     /// Injects an event programmatically for testing.

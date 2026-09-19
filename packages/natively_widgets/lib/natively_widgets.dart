@@ -42,6 +42,8 @@ export 'src/orientation.dart';
 export 'src/padding.dart';
 export 'src/parent_data_widget.dart';
 export 'src/safe_area.dart';
+export 'src/scroll_controller.dart';
+export 'src/single_child_scroll_view.dart';
 export 'src/sized_box.dart';
 export 'src/stack.dart';
 export 'src/text.dart';

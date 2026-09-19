@@ -457,6 +457,7 @@ class NativelyAndroidHost(
         for ((id, view) in registry) {
             shadowTypes[id] = when (view) {
                 is TextView -> if (view is Button) "UIButton" else "UILabel"
+                is NativelyScrollView -> "UIScrollView"
                 is NativelyViewGroup -> "UIView"
                 else -> "UIView"
             }
@@ -625,6 +626,19 @@ class NativelyAndroidHost(
                     }
                     shadowEvents.remove(key)
                 }
+
+                is NativelyCommand.ScrollTo -> {
+                    if (!shadowNodes.contains(cmd.id)) {
+                        return NativelyWireError.UNKNOWN_NODE_ID
+                    }
+                    val type = shadowTypes[cmd.id]
+                    if (type == null || !isScrollType(type)) {
+                        return NativelyWireError.UNSUPPORTED_VIEW_TYPE
+                    }
+                    if (!cmd.offset.isFinite() || cmd.offset < 0.0) {
+                        return NativelyWireError.INVALID_GEOMETRY
+                    }
+                }
             }
         }
 
@@ -633,6 +647,7 @@ class NativelyAndroidHost(
         // ---------------------------------------------------------------------
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
         val currentDensity = density
+        val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
 
         for (cmd in commands) {
             when (cmd) {
@@ -649,10 +664,17 @@ class NativelyAndroidHost(
                         isButtonType(cmd.type) -> Button(context).apply {
                             setPadding(0, 0, 0, 0)
                         }
+                        isScrollType(cmd.type) -> NativelyScrollView(context).apply {
+                            density = currentDensity
+                        }
                         else -> NativelyViewGroup(context)
                     }
                     registry[cmd.id] = view
                     childrenMap[cmd.id] = ArrayList()
+                    if (view is NativelyScrollView) {
+                        view.beginHostBatchUpdate()
+                        scrollBatchNeedsRemap[cmd.id] = true
+                    }
                 }
 
                 is NativelyCommand.DeleteNode -> {
@@ -667,19 +689,25 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.InsertChild -> {
-                    val parent = registry[cmd.parentId] as? ViewGroup ?: continue
+                    val parent = registry[cmd.parentId] ?: continue
                     val child = registry[cmd.childId] ?: continue
                     (child.parent as? ViewGroup)?.removeView(child)
-                    parent.addView(child, cmd.index)
+                    if (parent is NativelyScrollView) {
+                        parent.insertContentChild(child, cmd.index)
+                    } else if (parent is ViewGroup) {
+                        parent.addView(child, cmd.index)
+                    }
                     nodeParents[cmd.childId] = cmd.parentId
                     val list = childrenMap.getOrPut(cmd.parentId) { ArrayList() }
                     list.add(cmd.index, cmd.childId)
                 }
 
                 is NativelyCommand.RemoveChild -> {
-                    val parent = registry[cmd.parentId] as? ViewGroup
+                    val parent = registry[cmd.parentId]
                     val child = registry[cmd.childId]
-                    if (parent != null && child != null) {
+                    if (parent is NativelyScrollView && child != null) {
+                        parent.removeContentChild(child)
+                    } else if (parent is ViewGroup && child != null) {
                         parent.removeView(child)
                     }
                     nodeParents.remove(cmd.childId)
@@ -687,10 +715,14 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.MoveChild -> {
-                    val parent = registry[cmd.parentId] as? ViewGroup ?: continue
+                    val parent = registry[cmd.parentId] ?: continue
                     val child = registry[cmd.childId] ?: continue
-                    parent.removeView(child)
-                    parent.addView(child, cmd.newIndex)
+                    if (parent is NativelyScrollView) {
+                        parent.moveContentChild(child, cmd.newIndex)
+                    } else if (parent is ViewGroup) {
+                        parent.removeView(child)
+                        parent.addView(child, cmd.newIndex)
+                    }
                     val list = childrenMap[cmd.parentId] ?: continue
                     list.remove(cmd.childId)
                     list.add(cmd.newIndex, cmd.childId)
@@ -699,6 +731,12 @@ class NativelyAndroidHost(
                 is NativelyCommand.SetFrame -> {
                     val view = registry[cmd.id] ?: continue
                     val rect = NativelyDensity.toDeviceRect(cmd.x, cmd.y, cmd.width, cmd.height, currentDensity)
+                    if (view is NativelyScrollView) {
+                        if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
+                            view.beginHostBatchUpdate()
+                        }
+                        scrollBatchNeedsRemap[cmd.id] = true
+                    }
                     val parent = view.parent as? NativelyViewGroup
                     if (parent != null) {
                         parent.setChildFrame(view, rect.x, rect.y, rect.width, rect.height)
@@ -719,6 +757,18 @@ class NativelyAndroidHost(
                 is NativelyCommand.SetProperty -> {
                     val view = registry[cmd.id] ?: continue
                     applyProperty(view, cmd.id, cmd.name, cmd.value)
+                    if (view is NativelyScrollView &&
+                        (cmd.name == "scrollDirection" ||
+                            cmd.name == "reverse" ||
+                            cmd.name == "textDirection" ||
+                            cmd.name == "contentWidth" ||
+                            cmd.name == "contentHeight")
+                    ) {
+                        if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
+                            view.beginHostBatchUpdate()
+                        }
+                        scrollBatchNeedsRemap[cmd.id] = true
+                    }
                 }
 
                 is NativelyCommand.RegisterEvent -> {
@@ -728,7 +778,26 @@ class NativelyAndroidHost(
                 is NativelyCommand.UnregisterEvent -> {
                     unregisterEvent(cmd.id, cmd.eventType)
                 }
+
+                is NativelyCommand.ScrollTo -> {
+                    val scrollView = registry[cmd.id] as? NativelyScrollView ?: continue
+                    if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
+                        scrollView.beginHostBatchUpdate()
+                    }
+                    scrollView.jumpTo(cmd.offset, cmd.animated)
+                    // Explicit scroll is authoritative at this point in command
+                    // order. Later geometry/mapping commands can request remap.
+                    scrollBatchNeedsRemap[cmd.id] = false
+                }
             }
+        }
+
+        // Reconcile logical -> physical scroll coordinates only after the
+        // complete property batch has landed. This prevents transient command
+        // ordering (for example axis before new content extent) from clamping
+        // away the preserved logical position.
+        for ((id, needsRemap) in scrollBatchNeedsRemap) {
+            (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(needsRemap)
         }
 
         return NativelyWireError.OK
@@ -738,8 +807,11 @@ class NativelyAndroidHost(
     // Property Validation & Application
     // -------------------------------------------------------------------------
 
+    private fun isScrollType(type: String): Boolean =
+        type == "UIScrollView" || type == "ScrollView"
+
     private fun isSupportedViewType(type: String): Boolean =
-        isTextType(type) || isButtonType(type) || isContainerType(type)
+        isTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
 
     private fun isTextType(type: String): Boolean =
         type == "UILabel" || type == "TextView" || type == "Text"
@@ -748,11 +820,12 @@ class NativelyAndroidHost(
         type == "UIButton" || type == "Button"
 
     private fun isContainerType(type: String): Boolean =
-        type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View"
+        type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || isScrollType(type)
 
     private fun isValidEventForType(type: String?, eventType: String): Boolean {
         if (eventType == "onTap") return true
         if (eventType == "onPressed" && type != null && isButtonType(type)) return true
+        if (eventType == "scroll" && type != null && isScrollType(type)) return true
         return false
     }
 
@@ -814,6 +887,11 @@ class NativelyAndroidHost(
             "imageAlignment" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
             "backgroundBlendMode" -> value is NativelyValue.NullValue
             "isForeground" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
+            "scrollDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
+            "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
+            "textDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
+            "contentWidth", "contentHeight" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
+            "scrollEnabled" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             else -> false
         }
     }
@@ -1350,6 +1428,54 @@ class NativelyAndroidHost(
                 }
                 else -> {}
             }
+
+            "scrollDirection" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.IntValue -> view.scrollDirection = value.value.toInt()
+                    is NativelyValue.NullValue -> view.scrollDirection = 0
+                    else -> {}
+                }
+            }
+
+            "reverse" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.BoolValue -> view.isReverse = value.value
+                    is NativelyValue.NullValue -> view.isReverse = false
+                    else -> {}
+                }
+            }
+
+            "textDirection" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.IntValue -> view.logicalTextDirection = value.value.toInt()
+                    is NativelyValue.NullValue -> view.logicalTextDirection = 1
+                    else -> {}
+                }
+            }
+
+            "contentWidth" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.DoubleValue -> view.contentWidth = value.value
+                    is NativelyValue.NullValue -> view.contentWidth = 0.0
+                    else -> {}
+                }
+            }
+
+            "contentHeight" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.DoubleValue -> view.contentHeight = value.value
+                    is NativelyValue.NullValue -> view.contentHeight = 0.0
+                    else -> {}
+                }
+            }
+
+            "scrollEnabled" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.BoolValue -> view.isScrollEnabled = value.value
+                    is NativelyValue.NullValue -> view.isScrollEnabled = true
+                    else -> {}
+                }
+            }
         }
     }
 
@@ -1847,10 +1973,13 @@ class NativelyAndroidHost(
     }
 
     fun cleanupNodeResources(nodeId: Long) {
-        val state = decorationStates.remove(nodeId) ?: return
-        state.bitmap = null
-        state.decorationDrawable = null
         val view = registry[nodeId]
+        (view as? NativelyScrollView)?.cleanup()
+        val state = decorationStates.remove(nodeId)
+        if (state != null) {
+            state.bitmap = null
+            state.decorationDrawable = null
+        }
         if (view != null) {
             (view.parent as? NativelyViewGroup)?.setChildClipPath(view, null)
         }
@@ -1880,10 +2009,18 @@ class NativelyAndroidHost(
         if (!registeredEvents.add(key)) return
         val view = registry[nodeId] ?: return
 
-        view.setOnClickListener {
-            // Dispatches logical onPressed and legacy onTap
-            dispatch(nodeId, "onPressed")
-            dispatch(nodeId, "onTap")
+        if (eventType == "scroll") {
+            if (view is NativelyScrollView) {
+                view.onScroll = { logicalOffset ->
+                    dispatchScroll(nodeId, logicalOffset)
+                }
+            }
+        } else {
+            view.setOnClickListener {
+                // Dispatches logical onPressed and legacy onTap
+                dispatch(nodeId, "onPressed")
+                dispatch(nodeId, "onTap")
+            }
         }
     }
 
@@ -1891,10 +2028,20 @@ class NativelyAndroidHost(
         val key = EventKey(nodeId, eventType)
         registeredEvents.remove(key)
 
-        val hasRemainingEvents = registeredEvents.any { it.nodeId == nodeId }
-        if (!hasRemainingEvents) {
-            registry[nodeId]?.setOnClickListener(null)
+        if (eventType == "scroll") {
+            (registry[nodeId] as? NativelyScrollView)?.onScroll = null
+        } else {
+            val hasRemainingClickEvents = registeredEvents.any { it.nodeId == nodeId && it.eventType != "scroll" }
+            if (!hasRemainingClickEvents) {
+                registry[nodeId]?.setOnClickListener(null)
+            }
         }
+    }
+
+    private fun dispatchScroll(nodeId: Long, logicalOffset: Double) {
+        val buffer = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putDouble(logicalOffset)
+        dispatch(nodeId, "scroll", buffer.array())
     }
 
     fun dispatch(nodeId: Long, eventType: String, payload: ByteArray? = null) {

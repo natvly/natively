@@ -225,6 +225,37 @@ final class UnregisterEventMutation extends NativeMutation {
   String toString() => 'UnregisterEventMutation($id, "$eventType")';
 }
 
+/// Scrolls a native scroll container [id] to the specified logical [offset].
+///
+/// Can execute immediately without animation ([animated] = false) or with
+/// platform-native smooth scrolling animation ([animated] = true).
+final class ScrollToMutation extends NativeMutation {
+  const ScrollToMutation({
+    required this.id,
+    required this.offset,
+    this.animated = false,
+  }) : assert(offset >= 0.0, 'offset must be non-negative: $offset');
+
+  final NativeNodeId id;
+  final double offset;
+  final bool animated;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScrollToMutation &&
+          other.id == id &&
+          other.offset == offset &&
+          other.animated == animated);
+
+  @override
+  int get hashCode => Object.hash(id, offset, animated);
+
+  @override
+  String toString() =>
+      'ScrollToMutation($id, offset: $offset, animated: $animated)';
+}
+
 /// An immutable, ordered batch of canonical platform-neutral mutations.
 ///
 /// Per ADR-0003, exactly one canonical mutation stream is produced by the engine,

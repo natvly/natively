@@ -909,6 +909,15 @@ final class RunnerTests: XCTestCase {
         var eLenLE = UInt16(eBytes.count).littleEndian
         payload.append(Data(bytes: &eLenLE, count: 2))
         payload.append(contentsOf: eBytes)
+
+      case .scrollTo(let id, let offset, let animated):
+        payload.append(0x0A)
+        var idLE = id.littleEndian
+        var offsetLE = offset.bitPattern.littleEndian
+        var animByte: UInt8 = animated ? 1 : 0
+        payload.append(Data(bytes: &idLE, count: 8))
+        payload.append(Data(bytes: &offsetLE, count: 8))
+        payload.append(Data(bytes: &animByte, count: 1))
       }
     }
 
@@ -923,5 +932,57 @@ final class RunnerTests: XCTestCase {
     header.append(Data(bytes: &payLen, count: 4))
 
     return header + payload
+  }
+
+  @MainActor
+  func testScrollingAcceptance() {
+    NativelyIosHost.shared.reset()
+    let host = NativelyIosHost.shared
+    let root = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    host.rootView = root
+
+    let commands: [NativelyCommand] = [
+      .createNode(id: 1, viewType: "UIScrollView"),
+      .createNode(id: 2, viewType: "UIButton"),
+      .insertChild(parentId: 1, childId: 2, index: 0),
+      .setFrame(id: 1, x: 0, y: 0, width: 390, height: 844),
+      .setFrame(id: 2, x: 20, y: 1000, width: 350, height: 50),
+      .setProperty(id: 1, name: "scrollDirection", value: .intValue(0)),
+      .setProperty(id: 1, name: "contentWidth", value: .doubleValue(390.0)),
+      .setProperty(id: 1, name: "contentHeight", value: .doubleValue(2200.0)),
+      .setProperty(id: 2, name: "title", value: .stringValue("Increment")),
+      .registerEvent(id: 2, eventType: "onPressed"),
+      .registerEvent(id: 1, eventType: "scroll"),
+    ]
+
+    let b1 = buildBatchBuffer(commands: commands)
+    b1.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(1), .ok)
+
+    guard let scrollView = host.registry[1] as? NativelyScrollView,
+          let button = host.registry[2] as? UIButton else {
+      XCTFail("Views not created properly")
+      return
+    }
+
+    XCTAssertEqual(scrollView.contentSize, CGSize(width: 390, height: 2200))
+    XCTAssertTrue(scrollView.clipsToBounds)
+    XCTAssertTrue(scrollView.contentContainer.subviews.contains(button))
+
+    // Programmatic jump
+    let jumpBatch = buildBatchBuffer(commands: [.scrollTo(id: 1, offset: 500.0, animated: false)])
+    jumpBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    XCTAssertEqual(scrollView.contentOffset.y, 500.0)
+
+    // Identity preservation
+    XCTAssertTrue(host.registry[2] === button)
+    XCTAssertEqual(button.title(for: .normal), "Increment")
+
+    host.reset()
   }
 }

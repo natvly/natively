@@ -737,6 +737,15 @@ final class NativelyIosTests: XCTestCase {
                 var eLenLE = UInt16(eBytes.count).littleEndian
                 payload.append(Data(bytes: &eLenLE, count: 2))
                 payload.append(contentsOf: eBytes)
+
+            case .scrollTo(let id, let offset, let animated):
+                payload.append(0x0A)
+                var idLE = id.littleEndian
+                var offsetLE = offset.bitPattern.littleEndian
+                var animByte: UInt8 = animated ? 1 : 0
+                payload.append(Data(bytes: &idLE, count: 8))
+                payload.append(Data(bytes: &offsetLE, count: 8))
+                payload.append(Data(bytes: &animByte, count: 1))
             }
         }
 
@@ -1612,5 +1621,258 @@ final class NativelyIosTests: XCTestCase {
             natively_ios_get_environment(buf.baseAddress, 100)
         }
         XCTAssertEqual(errRes, -2)
+    }
+
+    func testScrollingNodeCreationAndJumpTo() {
+        NativelyIosHost.shared.reset()
+        let host = NativelyIosHost.shared
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 100, viewType: "UIScrollView"),
+            .createNode(id: 101, viewType: "UIView"),
+            .insertChild(parentId: 100, childId: 101, index: 0),
+            .setFrame(id: 100, x: 0, y: 0, width: 390, height: 800),
+            .setFrame(id: 101, x: 0, y: 0, width: 390, height: 2000),
+            .setProperty(id: 100, name: "scrollDirection", value: .intValue(0)),
+            .setProperty(id: 100, name: "contentWidth", value: .doubleValue(390.0)),
+            .setProperty(id: 100, name: "contentHeight", value: .doubleValue(2000.0)),
+            .registerEvent(id: 100, eventType: "scroll"),
+        ]
+
+        let buffer = buildBatchBuffer(commands: commands)
+        buffer.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        guard let scrollView = host.registry[100] as? NativelyScrollView else {
+            XCTFail("Node 100 must be NativelyScrollView")
+            return
+        }
+
+        XCTAssertEqual(scrollView.frame, CGRect(x: 0, y: 0, width: 390, height: 800))
+        XCTAssertEqual(scrollView.contentSize, CGSize(width: 390, height: 2000))
+        XCTAssertEqual(scrollView.contentContainer.frame, CGRect(x: 0, y: 0, width: 390, height: 2000))
+        XCTAssertEqual(scrollView.contentContainer.subviews.count, 1)
+
+        // Programmatic scrollTo
+        let scrollCmds: [NativelyCommand] = [
+            .scrollTo(id: 100, offset: 450.0, animated: false),
+        ]
+        let scrollBuf = buildBatchBuffer(commands: scrollCmds)
+        scrollBuf.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        XCTAssertEqual(scrollView.contentOffset.y, 450.0)
+
+        // Identity preservation: child view instance must NOT change
+        let childView = host.registry[101]
+        XCTAssertNotNil(childView)
+        XCTAssertTrue(scrollView.contentContainer.subviews.first === childView)
+
+        host.reset()
+        XCTAssertNil(scrollView.delegate)
+        XCTAssertNil(scrollView.onScroll)
+    }
+
+    func testNegativeScrollToOffsetRejected() {
+        NativelyIosHost.shared.reset()
+        let host = NativelyIosHost.shared
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 200, viewType: "UIScrollView"),
+            .setFrame(id: 200, x: 0, y: 0, width: 390, height: 800),
+        ]
+        let buffer = buildBatchBuffer(commands: commands)
+        buffer.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        // Raw buffer with negative offset in SCROLL_TO opcode (0x0A)
+        var negPayload = Data()
+        negPayload.append(0x0A) // SCROLL_TO
+        var id200 = UInt64(200).littleEndian
+        negPayload.append(Data(bytes: &id200, count: 8))
+        var negOffset = Double(-50.0).bitPattern.littleEndian
+        negPayload.append(Data(bytes: &negOffset, count: 8))
+        negPayload.append(0x00) // animated: false
+
+        var header = Data()
+        var magic = UInt32(0x5654414E).littleEndian
+        var version = UInt32(1).littleEndian
+        var count = UInt32(1).littleEndian
+        var payLen = UInt32(negPayload.count).littleEndian
+        header.append(Data(bytes: &magic, count: 4))
+        header.append(Data(bytes: &version, count: 4))
+        header.append(Data(bytes: &count, count: 4))
+        header.append(Data(bytes: &payLen, count: 4))
+        let negBuffer = header + negPayload
+
+        negBuffer.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .invalidGeometry)
+        }
+    }
+
+    func testScrollingReverseAndRtlMapping() {
+        NativelyIosHost.shared.reset()
+        let host = NativelyIosHost.shared
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 300, viewType: "UIScrollView"),
+            .setFrame(id: 300, x: 0, y: 0, width: 400, height: 600),
+            .setProperty(id: 300, name: "scrollDirection", value: .intValue(1)), // Horizontal
+            .setProperty(id: 300, name: "contentWidth", value: .doubleValue(2000.0)),
+            .setProperty(id: 300, name: "contentHeight", value: .doubleValue(600.0)),
+            .setProperty(id: 300, name: "textDirection", value: .intValue(1)), // LTR
+            .setProperty(id: 300, name: "reverse", value: .boolValue(false)),
+        ]
+        let buffer = buildBatchBuffer(commands: commands)
+        buffer.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        guard let scrollView = host.registry[300] as? NativelyScrollView else {
+            XCTFail("Node 300 must be NativelyScrollView")
+            return
+        }
+
+        // Max logical offset = 2000 - 400 = 1600
+        XCTAssertEqual(scrollView.maxLogicalOffset(), 1600.0)
+
+        // Initial logical 0 in LTR -> physical x = 0
+        XCTAssertEqual(scrollView.contentOffset.x, 0.0)
+
+        // Programmatic jump to logical 300 in LTR -> physical x = 300
+        let jumpCmd: [NativelyCommand] = [
+            .scrollTo(id: 300, offset: 300.0, animated: false),
+        ]
+        buildBatchBuffer(commands: jumpCmd).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertEqual(scrollView.contentOffset.x, 300.0)
+        XCTAssertEqual(scrollView.currentLogicalOffset(), 300.0)
+
+        // Runtime Directionality switch: LTR -> RTL (textDirection: 0)
+        let rtlCmd: [NativelyCommand] = [
+            .setProperty(id: 300, name: "textDirection", value: .intValue(0)),
+        ]
+        buildBatchBuffer(commands: rtlCmd).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        // In RTL, logical 300 must map to physical: 1600 - 300 = 1300
+        XCTAssertEqual(scrollView.currentLogicalOffset(), 300.0)
+        XCTAssertEqual(scrollView.contentOffset.x, 1300.0)
+        XCTAssertEqual(scrollView.contentOffset.y, 0.0)
+
+        // Runtime axis change must preserve logical 300 on the new active axis
+        // and clear the now-inactive horizontal physical offset. The property
+        // batch intentionally sends scrollDirection before the new extents to
+        // prove intermediate ordering cannot clamp away currentLogical.
+        let verticalCmd: [NativelyCommand] = [
+            .setProperty(id: 300, name: "scrollDirection", value: .intValue(0)),
+            .setProperty(id: 300, name: "contentWidth", value: .doubleValue(400.0)),
+            .setProperty(id: 300, name: "contentHeight", value: .doubleValue(2000.0)),
+        ]
+        buildBatchBuffer(commands: verticalCmd).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertEqual(scrollView.currentLogicalOffset(), 300.0)
+        XCTAssertEqual(scrollView.contentOffset.x, 0.0)
+        XCTAssertEqual(scrollView.contentOffset.y, 300.0)
+
+        // Return to horizontal RTL and verify the same logical position is
+        // restored to the horizontal physical coordinate.
+        let horizontalAgainCmd: [NativelyCommand] = [
+            .setProperty(id: 300, name: "scrollDirection", value: .intValue(1)),
+            .setProperty(id: 300, name: "contentWidth", value: .doubleValue(2000.0)),
+            .setProperty(id: 300, name: "contentHeight", value: .doubleValue(600.0)),
+        ]
+        buildBatchBuffer(commands: horizontalAgainCmd).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertEqual(scrollView.currentLogicalOffset(), 300.0)
+        XCTAssertEqual(scrollView.contentOffset.x, 1300.0)
+        XCTAssertEqual(scrollView.contentOffset.y, 0.0)
+
+        // Programmatic jump to logical 0 in RTL -> physical: 1600
+        let jumpZeroCmd: [NativelyCommand] = [
+            .scrollTo(id: 300, offset: 0.0, animated: false),
+        ]
+        buildBatchBuffer(commands: jumpZeroCmd).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertEqual(scrollView.contentOffset.x, 1600.0)
+        XCTAssertEqual(scrollView.currentLogicalOffset(), 0.0)
+    }
+
+    func testScrollViewDelegateEmitsScrollEvent() {
+        NativelyIosHost.shared.reset()
+        let host = NativelyIosHost.shared
+        sEventCount = 0
+        sReceivedEventType = ""
+        sReceivedPayload = Data()
+
+        natively_ios_register_event_dispatcher(testEventDispatcher)
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 400, viewType: "UIScrollView"),
+            .setFrame(id: 400, x: 0, y: 0, width: 390, height: 800),
+            .setProperty(id: 400, name: "scrollDirection", value: .intValue(0)),
+            .setProperty(id: 400, name: "contentWidth", value: .doubleValue(390.0)),
+            .setProperty(id: 400, name: "contentHeight", value: .doubleValue(2000.0)),
+        ]
+        buildBatchBuffer(commands: commands).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        guard let scrollView = host.registry[400] as? NativelyScrollView else {
+            XCTFail("Node 400 must be NativelyScrollView")
+            return
+        }
+
+        // 1. NativelyScrollView always owns its UIScrollView delegate so it can
+        // maintain logical offset state, but without registerEvent there is no
+        // native -> Dart scroll callback installed.
+        XCTAssertTrue(scrollView.delegate === scrollView)
+        XCTAssertNil(scrollView.onScroll)
+
+        // 2. Register 'scroll' event installs only the Dart-facing callback.
+        let regCmd: [NativelyCommand] = [
+            .registerEvent(id: 400, eventType: "scroll"),
+        ]
+        buildBatchBuffer(commands: regCmd).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertTrue(scrollView.delegate === scrollView)
+        XCTAssertNotNil(scrollView.onScroll)
+
+        // 3. User scroll invokes delegate and emits event with Little-Endian IEEE-754 Float64
+        scrollView.contentOffset = CGPoint(x: 0, y: 350.0)
+        scrollView.scrollViewDidScroll(scrollView)
+
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedNodeId, 400)
+        XCTAssertEqual(sReceivedEventType, "scroll")
+        XCTAssertEqual(sReceivedPayload.count, 8)
+        let emittedOffset = sReceivedPayload.withUnsafeBytes { raw in
+            Double(bitPattern: UInt64(littleEndian: raw.load(as: UInt64.self)))
+        }
+        XCTAssertEqual(emittedOffset, 350.0)
+
+        // 4. Unregister 'scroll' event tears down only the Dart-facing callback.
+        let unregCmd: [NativelyCommand] = [
+            .unregisterEvent(id: 400, eventType: "scroll"),
+        ]
+        buildBatchBuffer(commands: unregCmd).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertTrue(scrollView.delegate === scrollView)
+        XCTAssertNil(scrollView.onScroll)
+
+        // Further scrolling emits 0 events
+        scrollView.contentOffset = CGPoint(x: 0, y: 500.0)
+        scrollView.scrollViewDidScroll(scrollView)
+        XCTAssertEqual(sEventCount, 1)
     }
 }

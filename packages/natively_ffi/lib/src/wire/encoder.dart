@@ -137,6 +137,17 @@ class BinaryMutationBatchEncoder {
         data.setUint16(9, eventBytes.length, Endian.little);
         builder.add(data.buffer.asUint8List());
         builder.add(eventBytes);
+
+      case ScrollToMutation(:final id, :final offset, :final animated):
+        if (offset.isNaN || offset.isInfinite || offset < 0.0) {
+          throw ArgumentError('Invalid scroll offset: $offset');
+        }
+        final data = ByteData(1 + 8 + 8 + 1);
+        data.setUint8(0, NativeOpcode.scrollTo.code);
+        data.setUint64(1, id.value, Endian.little);
+        data.setFloat64(9, offset, Endian.little);
+        data.setUint8(17, animated ? 1 : 0);
+        builder.add(data.buffer.asUint8List());
     }
   }
 

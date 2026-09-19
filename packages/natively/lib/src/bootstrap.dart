@@ -453,6 +453,9 @@ void _runApp(Widget app) {
           snapshot: snapshot,
           changeSet: root.changeSet,
           materializedNodeCount: root.materializedNodeCount,
+          additionalMutations: root.stagePendingMutations(),
+          onCommitSuccess: root.acknowledgePendingMutations,
+          onCommitFailure: root.rollbackPendingMutations,
         );
       },
     );
@@ -485,7 +488,6 @@ void _runApp(Widget app) {
           (payload) => root.dispatchEvent(descriptor, payload),
         );
         engine.dispatchEvent(descriptor, payload);
-        runtimeSession.requestFlush();
       },
     );
 
@@ -542,6 +544,10 @@ void _runApp(Widget app) {
       resetHost: bindings.reset,
       afterFlush: afterFlush,
     );
+
+    root.onWorkScheduled = runtimeSession.requestFlush;
+    engine.dirtyQueue.onWorkScheduled = runtimeSession.requestFlush;
+    layoutOwner.onNeedsLayout = runtimeSession.requestFlush;
 
     final session = sessionRef = NativelySession(
       bindings: bindings,

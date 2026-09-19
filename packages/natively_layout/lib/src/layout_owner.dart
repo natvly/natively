@@ -13,6 +13,11 @@ import 'layout_node.dart';
 /// Dirty relayout boundaries are stored in depth buckets rather than repeatedly
 /// scanning a list for the shallowest node.
 class LayoutOwner {
+  LayoutOwner({this.onNeedsLayout});
+
+  /// Optional callback invoked when dirty layout work is scheduled.
+  void Function()? onNeedsLayout;
+
   final SplayTreeMap<int, SplayTreeMap<int, LayoutNode>> _depthBuckets =
       SplayTreeMap<int, SplayTreeMap<int, LayoutNode>>();
   final Map<LayoutNode, _ScheduledLayoutNode> _scheduled = {};
@@ -46,6 +51,7 @@ class LayoutOwner {
     );
     _scheduled[node] = record;
     _bucket(record.depth)[record.sequence] = node;
+    onNeedsLayout?.call();
   }
 
   /// Updates the queue position of a scheduled node whose tree depth changed.

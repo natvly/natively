@@ -251,12 +251,22 @@ class NativelyEngine {
         metrics: metrics,
       );
 
-      if (batch.isEmpty) {
+      final combinedMutations = matResult.additionalMutations.isEmpty
+          ? batch.mutations
+          : [...batch.mutations, ...matResult.additionalMutations];
+      final finalBatch = combinedMutations.isEmpty
+          ? MutationBatch.empty
+          : (matResult.additionalMutations.isEmpty
+                ? batch
+                : MutationBatch(combinedMutations));
+
+      if (finalBatch.isEmpty) {
         // No host mutation is required, so advancing the logical committed
         // snapshot is safe and preserves structural sharing for the next pass.
         _committedSnapshot = nextSnapshot;
         _hasPendingFailedCommit = false;
         _hasEstablishedNativeState = true;
+        matResult.onCommitSuccess?.call();
         return MutationBatch.empty;
       }
 
@@ -271,14 +281,16 @@ class NativelyEngine {
             'a MutationConsumer.',
           );
         }
-        activeConsumer.consume(batch);
+        activeConsumer.consume(finalBatch);
         // Step 6: Advance committed snapshot ONLY on successful atomic commit.
         _committedSnapshot = nextSnapshot;
         _hasPendingFailedCommit = false;
         _hasEstablishedNativeState = true;
-        return batch;
+        matResult.onCommitSuccess?.call();
+        return finalBatch;
       } catch (commitError) {
         _hasPendingFailedCommit = true;
+        matResult.onCommitFailure?.call();
         rethrow;
       }
     } finally {

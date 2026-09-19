@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.text.Layout
 import android.graphics.Typeface
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsetsController
 import android.widget.Button
@@ -677,6 +678,32 @@ class CounterAcceptanceTest {
                         }
                     }
                 }
+                is NativelyCommand.MoveChild -> {
+                    payload.put(0x04)
+                    payload.putLong(cmd.parentId)
+                    payload.putLong(cmd.childId)
+                    payload.putInt(cmd.newIndex)
+                }
+                is NativelyCommand.RegisterEvent -> {
+                    payload.put(0x08)
+                    payload.putLong(cmd.id)
+                    val bytes = cmd.eventType.toByteArray(Charsets.UTF_8)
+                    payload.putShort(bytes.size.toShort())
+                    payload.put(bytes)
+                }
+                is NativelyCommand.UnregisterEvent -> {
+                    payload.put(0x09)
+                    payload.putLong(cmd.id)
+                    val bytes = cmd.eventType.toByteArray(Charsets.UTF_8)
+                    payload.putShort(bytes.size.toShort())
+                    payload.put(bytes)
+                }
+                is NativelyCommand.ScrollTo -> {
+                    payload.put(0x0A)
+                    payload.putLong(cmd.id)
+                    payload.putDouble(cmd.offset)
+                    payload.put(if (cmd.animated) 1.toByte() else 0.toByte())
+                }
                 else -> {}
             }
         }
@@ -705,5 +732,132 @@ class CounterAcceptanceTest {
             SystemClock.sleep(50)
         } while (SystemClock.uptimeMillis() < deadline)
         fail("Timed out waiting for Dart/native round trip: expected '$expected', got '$actual'")
+    }
+
+    @Test
+    fun testScrollingAcceptance() {
+        instrumentation.runOnMainSync {
+            val host = NativelyAndroidHost.shared
+            host.reset()
+            // This acceptance test owns its native root so it is independent of
+            // whatever Activity lifecycle happened in earlier instrumentation tests.
+            host.rootView = NativelyViewGroup(instrumentation.targetContext)
+
+            var lastScrollOffset: Double? = null
+            host.eventDispatcher = { nodeId, eventType, payload ->
+                if (nodeId == 8000L && eventType == "scroll" && payload != null) {
+                    val buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+                    lastScrollOffset = buf.getDouble(0)
+                }
+            }
+
+            // 1. Create native hierarchy: UIScrollView (8000) -> UIView (8001) -> Button (8002)
+            val batch = listOf(
+                NativelyCommand.CreateNode(8000L, "UIScrollView"),
+                NativelyCommand.SetFrame(8000L, 0.0, 0.0, 390.0, 844.0),
+                NativelyCommand.SetProperty(8000L, "scrollDirection", NativelyValue.IntValue(0L)),
+                NativelyCommand.SetProperty(8000L, "contentWidth", NativelyValue.DoubleValue(390.0)),
+                NativelyCommand.SetProperty(8000L, "contentHeight", NativelyValue.DoubleValue(2200.0)),
+                NativelyCommand.RegisterEvent(8000L, "scroll"),
+                NativelyCommand.CreateNode(8001L, "UIView"),
+                NativelyCommand.SetFrame(8001L, 0.0, 0.0, 390.0, 2200.0),
+                NativelyCommand.InsertChild(8000L, 8001L, 0),
+                NativelyCommand.CreateNode(8002L, "UIButton"),
+                NativelyCommand.SetFrame(8002L, 20.0, 1000.0, 350.0, 50.0),
+                NativelyCommand.SetProperty(8002L, "title", NativelyValue.StringValue("Increment")),
+                NativelyCommand.RegisterEvent(8002L, "onPressed"),
+                NativelyCommand.InsertChild(8001L, 8002L, 0)
+            )
+            val err = host.applyMutations(buildBatch(batch))
+            assertEquals(NativelyWireError.OK, err)
+
+            val scrollView = host.registry[8000L] as? NativelyScrollView
+            assertNotNull(scrollView)
+            val density = host.density
+            val viewportW = (390.0 * density).toInt()
+            val viewportH = (844.0 * density).toInt()
+
+            scrollView!!.measure(
+                View.MeasureSpec.makeMeasureSpec(viewportW, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(viewportH, View.MeasureSpec.EXACTLY)
+            )
+            scrollView.layout(0, 0, viewportW, viewportH)
+
+            val button = host.registry[8002L] as? Button
+            assertNotNull(button)
+            assertSame(button, (host.registry[8001L] as? NativelyViewGroup)?.getChildAt(0))
+
+            // 2. Test programmatic jump
+            val jumpBatch = listOf(
+                NativelyCommand.ScrollTo(8000L, 300.0, false)
+            )
+            val jumpErr = host.applyMutations(buildBatch(jumpBatch))
+            assertEquals(NativelyWireError.OK, jumpErr)
+
+            val expectedPx = (300.0 * density).toInt()
+            assertEquals(expectedPx, scrollView.scrollY)
+
+            // 3. Real MotionEvent physical drag gesture (native scrolling without Dart driving frames)
+            val downTime = SystemClock.uptimeMillis()
+            var eventTime = downTime
+            val dragDown = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 200f, 600f, 0)
+            scrollView.dispatchTouchEvent(dragDown)
+            dragDown.recycle()
+
+            eventTime += 20
+            // Drag upward by 150px (exceeds touch slop)
+            val dragMove = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 200f, 450f, 0)
+            scrollView.dispatchTouchEvent(dragMove)
+            dragMove.recycle()
+
+            assertTrue("Native physical drag must increase scrollY", scrollView.scrollY > expectedPx)
+
+            eventTime += 20
+            val dragUp = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 200f, 450f, 0)
+            scrollView.dispatchTouchEvent(dragUp)
+            dragUp.recycle()
+
+            // 4. Touch arbitration: button tap vs drag
+            var buttonPressed = false
+            host.eventDispatcher = { nodeId, eventType, _ ->
+                if (nodeId == 8002L && (eventType == "onPressed" || eventType == "onTap")) {
+                    buttonPressed = true
+                }
+            }
+            button!!.setOnClickListener {
+                host.eventDispatcher?.invoke(8002L, "onPressed", null)
+            }
+
+            // Tap on button -> button click fires
+            button.performClick()
+            assertTrue("Button should dispatch onPressed when tapped after scrolling", buttonPressed)
+
+            // Drag starting on button -> scroll view intercepts, button click does NOT fire
+            buttonPressed = false
+            val startY = scrollView.scrollY
+            val btnDragDown = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 100f, 300f, 0)
+            scrollView.dispatchTouchEvent(btnDragDown)
+            btnDragDown.recycle()
+
+            eventTime += 20
+            val btnDragMove = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 100f, 100f, 0)
+            scrollView.dispatchTouchEvent(btnDragMove)
+            btnDragMove.recycle()
+
+            assertTrue("Scroll view must intercept gesture and scroll", scrollView.scrollY > startY)
+            assertFalse("Drag gesture starting on button must NOT trigger button click (touch arbitration)", buttonPressed)
+
+            eventTime += 20
+            val btnDragUp = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 100f, 100f, 0)
+            scrollView.dispatchTouchEvent(btnDragUp)
+            btnDragUp.recycle()
+
+            // 5. Retained identity: no view recreation
+            assertSame(scrollView, host.registry[8000L])
+            assertSame(button, host.registry[8002L])
+
+            host.reset()
+            host.rootView = null
+        }
     }
 }

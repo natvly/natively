@@ -5,11 +5,14 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Path
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import org.robolectric.RuntimeEnvironment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -645,6 +648,32 @@ class NativelyAndroidHostTest {
                         }
                     }
                 }
+                is NativelyCommand.MoveChild -> {
+                    payload.put(0x04)
+                    payload.putLong(cmd.parentId)
+                    payload.putLong(cmd.childId)
+                    payload.putInt(cmd.newIndex)
+                }
+                is NativelyCommand.RegisterEvent -> {
+                    payload.put(0x08)
+                    payload.putLong(cmd.id)
+                    val bytes = cmd.eventType.toByteArray(Charsets.UTF_8)
+                    payload.putShort(bytes.size.toShort())
+                    payload.put(bytes)
+                }
+                is NativelyCommand.UnregisterEvent -> {
+                    payload.put(0x09)
+                    payload.putLong(cmd.id)
+                    val bytes = cmd.eventType.toByteArray(Charsets.UTF_8)
+                    payload.putShort(bytes.size.toShort())
+                    payload.put(bytes)
+                }
+                is NativelyCommand.ScrollTo -> {
+                    payload.put(0x0A)
+                    payload.putLong(cmd.id)
+                    payload.putDouble(cmd.offset)
+                    payload.put(if (cmd.animated) 1.toByte() else 0.toByte())
+                }
                 else -> {}
             }
         }
@@ -1201,6 +1230,423 @@ class NativelyAndroidHostTest {
         val smallBuf = ByteBuffer.allocateDirect(100)
         val errRes = NativelyAndroidBridge.getEnvironment(smallBuf)
         assertEquals(-2, errRes)
+    }
+
+    @Test
+    fun testScrollingNodeCreationAndJumpTo() {
+        host.reset()
+        host.density = 2.0f
+        var receivedOffset: Double? = null
+        host.eventDispatcher = { nodeId, eventType, payload ->
+            if (nodeId == 9000L && eventType == "scroll" && payload != null) {
+                val buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+                receivedOffset = buf.getDouble(0)
+            }
+        }
+
+        // 1. Create UIScrollView (id 9000), child UIView (id 9001), grandchild UIButton (id 9002)
+        val initialBatch = listOf(
+            NativelyCommand.CreateNode(9000L, "UIScrollView"),
+            NativelyCommand.SetFrame(9000L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9000L, "scrollDirection", NativelyValue.IntValue(0L)),
+            NativelyCommand.SetProperty(9000L, "contentWidth", NativelyValue.DoubleValue(390.0)),
+            NativelyCommand.SetProperty(9000L, "contentHeight", NativelyValue.DoubleValue(2200.0)),
+            NativelyCommand.RegisterEvent(9000L, "scroll"),
+            NativelyCommand.CreateNode(9001L, "UIView"),
+            NativelyCommand.SetFrame(9001L, 0.0, 0.0, 390.0, 2200.0),
+            NativelyCommand.InsertChild(9000L, 9001L, 0),
+            NativelyCommand.CreateNode(9002L, "UIButton"),
+            NativelyCommand.SetFrame(9002L, 20.0, 1000.0, 350.0, 50.0),
+            NativelyCommand.InsertChild(9001L, 9002L, 0)
+        )
+        val err = host.applyMutations(buildBatch(initialBatch))
+        assertEquals(NativelyWireError.OK, err)
+
+        val scrollView = host.registry[9000L] as? NativelyScrollView
+        assertNotNull(scrollView)
+        assertEquals(390.0, scrollView!!.contentWidth, 0.001)
+        assertEquals(2200.0, scrollView.contentHeight, 0.001)
+
+        val contentChild = host.registry[9001L]
+        assertNotNull(contentChild)
+        assertSame(contentChild, scrollView.contentContainer.getChildAt(0))
+
+        val button = host.registry[9002L] as? Button
+        assertNotNull(button)
+
+        // Layout the scrollView viewport: 390 x 844 dp at 2.0x density = 780 x 1688 px
+        scrollView.measure(
+            View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 780, 1688)
+
+        // 2. Test ScrollTo mutation (programmatic jump)
+        val jumpBatch = listOf(
+            NativelyCommand.ScrollTo(9000L, 250.0, false)
+        )
+        val jumpErr = host.applyMutations(buildBatch(jumpBatch))
+        assertEquals(NativelyWireError.OK, jumpErr)
+
+        // At 2.0x density, 250.0 dp = 500 px
+        assertEquals(500, scrollView.scrollY)
+        assertEquals(250.0, scrollView.currentLogicalOffset(), 0.001)
+
+        // 3. User scroll updates offset and notifies listener
+        scrollView.scrollTo(0, 800)
+        assertEquals(400.0, receivedOffset!!, 0.001)
+
+        // 4. Retained identity: contentChild and button are still identical instances
+        assertSame(contentChild, host.registry[9001L])
+        assertSame(button, host.registry[9002L])
+
+        host.reset()
+    }
+
+    @Test
+    fun testRejectsNegativeScrollToMutation() {
+        host.reset()
+        val setupBatch = listOf(
+            NativelyCommand.CreateNode(9100L, "UIScrollView"),
+            NativelyCommand.SetFrame(9100L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9100L, "contentHeight", NativelyValue.DoubleValue(2000.0))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(setupBatch)))
+
+        // Negative offset
+        val negBatch = listOf(NativelyCommand.ScrollTo(9100L, -10.0, false))
+        assertEquals(NativelyWireError.INVALID_GEOMETRY, host.applyMutations(buildBatch(negBatch)))
+
+        // NaN offset
+        val nanBatch = listOf(NativelyCommand.ScrollTo(9100L, Double.NaN, false))
+        assertEquals(NativelyWireError.INVALID_GEOMETRY, host.applyMutations(buildBatch(nanBatch)))
+
+        // Positive Infinity offset
+        val infBatch = listOf(NativelyCommand.ScrollTo(9100L, Double.POSITIVE_INFINITY, false))
+        assertEquals(NativelyWireError.INVALID_GEOMETRY, host.applyMutations(buildBatch(infBatch)))
+
+        host.reset()
+    }
+
+    @Test
+    fun testAndroidScrollViewTouchInterceptionAndDrag() {
+        host.reset()
+        host.density = 2.0f
+        var receivedOffset: Double? = null
+        host.eventDispatcher = { nodeId, eventType, payload ->
+            if (nodeId == 9200L && eventType == "scroll" && payload != null) {
+                val buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+                receivedOffset = buf.getDouble(0)
+            }
+        }
+
+        val batch = listOf(
+            NativelyCommand.CreateNode(9200L, "UIScrollView"),
+            NativelyCommand.SetFrame(9200L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9200L, "contentWidth", NativelyValue.DoubleValue(390.0)),
+            NativelyCommand.SetProperty(9200L, "contentHeight", NativelyValue.DoubleValue(2000.0)),
+            NativelyCommand.RegisterEvent(9200L, "scroll")
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(batch)))
+
+        val scrollView = host.registry[9200L] as? NativelyScrollView
+        assertNotNull(scrollView)
+
+        // Viewport: 390x844 dp at 2.0x density = 780x1688 px
+        scrollView!!.measure(
+            View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 780, 1688)
+
+        val downTime = SystemClock.uptimeMillis()
+        var eventTime = downTime
+
+        // 1. ACTION_DOWN at (400f, 600f)
+        val downEvent = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 400f, 600f, 0)
+        scrollView.dispatchTouchEvent(downEvent)
+        downEvent.recycle()
+
+        assertEquals(0, scrollView.scrollY)
+
+        // 2. ACTION_MOVE dragging upward by 150px (well exceeds touch slop)
+        eventTime += 20
+        val moveEvent = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 400f, 450f, 0)
+        scrollView.dispatchTouchEvent(moveEvent)
+        moveEvent.recycle()
+
+        // scrollView.scrollY should have scrolled by ~150px
+        assertTrue("Expected scrollY > 0 after native drag, got ${scrollView.scrollY}", scrollView.scrollY > 0)
+        assertNotNull(receivedOffset)
+        assertEquals(scrollView.scrollY / 2.0, receivedOffset!!, 0.5)
+
+        // 3. ACTION_UP completes drag
+        eventTime += 20
+        val upEvent = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 400f, 450f, 0)
+        scrollView.dispatchTouchEvent(upEvent)
+        upEvent.recycle()
+
+        host.reset()
+    }
+
+    @Test
+    fun testAndroidScrollViewTouchArbitrationTapVsDrag() {
+        host.reset()
+        host.density = 2.0f
+        val batch = listOf(
+            NativelyCommand.CreateNode(9300L, "UIScrollView"),
+            NativelyCommand.SetFrame(9300L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9300L, "contentWidth", NativelyValue.DoubleValue(390.0)),
+            NativelyCommand.SetProperty(9300L, "contentHeight", NativelyValue.DoubleValue(2000.0)),
+            NativelyCommand.CreateNode(9301L, "UIView"),
+            NativelyCommand.SetFrame(9301L, 0.0, 0.0, 390.0, 2000.0),
+            NativelyCommand.InsertChild(9300L, 9301L, 0),
+            NativelyCommand.CreateNode(9302L, "UIButton"),
+            NativelyCommand.SetFrame(9302L, 50.0, 100.0, 200.0, 60.0),
+            NativelyCommand.InsertChild(9301L, 9302L, 0)
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(batch)))
+
+        val scrollView = host.registry[9300L] as? NativelyScrollView
+        assertNotNull(scrollView)
+        val button = host.registry[9302L] as? Button
+        assertNotNull(button)
+
+        var buttonClicked = false
+        button!!.setOnClickListener {
+            buttonClicked = true
+        }
+
+        // Layout viewport: 780x1688 px (density 2.0)
+        scrollView!!.measure(
+            View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 780, 1688)
+
+        // Case A: A tap-sized gesture must not be intercepted by the scroll host.
+        // Robolectric does not reliably synthesise a nested Button click from raw
+        // parent-level MotionEvents for this unattached hierarchy, so keep this
+        // unit test focused on the scroll host's arbitration decision and verify
+        // the Button's click path independently. Real hierarchy gesture delivery
+        // remains covered by Android instrumentation acceptance.
+        var downTime = SystemClock.uptimeMillis()
+        var eventTime = downTime
+        val tapDown = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 200f, 250f, 0)
+        assertFalse(
+            "Tap ACTION_DOWN must not be intercepted by the scroll view",
+            scrollView.onInterceptTouchEvent(tapDown)
+        )
+        tapDown.recycle()
+
+        eventTime += 10
+        val tapUp = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 200f, 250f, 0)
+        assertFalse(
+            "Tap ACTION_UP must not be intercepted by the scroll view",
+            scrollView.onInterceptTouchEvent(tapUp)
+        )
+        tapUp.recycle()
+
+        assertEquals("Tap should not scroll the view", 0, scrollView.scrollY)
+        assertTrue("Button click path should remain active", button.performClick())
+        assertTrue("Button click should reach its listener", buttonClicked)
+
+        // Case B: Drag starting on button (movement > touch slop)
+        buttonClicked = false
+        downTime = SystemClock.uptimeMillis()
+        eventTime = downTime
+        val dragDown = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 200f, 250f, 0)
+        scrollView.dispatchTouchEvent(dragDown)
+        dragDown.recycle()
+
+        // The first move crosses touch slop and transfers gesture ownership from
+        // the Button to the scroll host. Android does not require that same
+        // interception event to also move the viewport; the next move is the
+        // first normal drag update owned by the scroll view.
+        eventTime += 20
+        val interceptMove = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 200f, 50f, 0)
+        scrollView.dispatchTouchEvent(interceptMove)
+        interceptMove.recycle()
+
+        eventTime += 20
+        val dragMove = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 200f, 20f, 0)
+        scrollView.dispatchTouchEvent(dragMove)
+        dragMove.recycle()
+
+        assertTrue("Scroll view must intercept drag and scroll", scrollView.scrollY > 0)
+
+        eventTime += 20
+        val dragUp = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 200f, 20f, 0)
+        scrollView.dispatchTouchEvent(dragUp)
+        dragUp.recycle()
+
+        assertFalse("Drag gesture must NOT trigger button click (touch arbitration)", buttonClicked)
+
+        host.reset()
+    }
+
+    @Test
+    fun testAndroidScrollViewMultiPointerTracking() {
+        host.reset()
+        host.density = 2.0f
+        val batch = listOf(
+            NativelyCommand.CreateNode(9400L, "UIScrollView"),
+            NativelyCommand.SetFrame(9400L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9400L, "contentWidth", NativelyValue.DoubleValue(390.0)),
+            NativelyCommand.SetProperty(9400L, "contentHeight", NativelyValue.DoubleValue(2000.0))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(batch)))
+
+        val scrollView = host.registry[9400L] as? NativelyScrollView
+        assertNotNull(scrollView)
+
+        scrollView!!.measure(
+            View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 780, 1688)
+
+        val downTime = SystemClock.uptimeMillis()
+        var eventTime = downTime
+
+        // Pointer 0 down at y=600
+        val p0Down = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 400f, 600f, 0)
+        scrollView.dispatchTouchEvent(p0Down)
+        p0Down.recycle()
+
+        // Move pointer 0 to drag
+        eventTime += 20
+        val p0Move = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 400f, 500f, 0)
+        scrollView.dispatchTouchEvent(p0Move)
+        p0Move.recycle()
+        val scrollYAfterP0 = scrollView.scrollY
+        assertTrue("scrollY should be positive after drag", scrollYAfterP0 > 0)
+
+        // Pointer 1 down (ACTION_POINTER_DOWN)
+        val pointerProperties = arrayOf(
+            MotionEvent.PointerProperties().apply { id = 0 },
+            MotionEvent.PointerProperties().apply { id = 1 }
+        )
+        val pointerCoords = arrayOf(
+            MotionEvent.PointerCoords().apply { x = 400f; y = 500f },
+            MotionEvent.PointerCoords().apply { x = 450f; y = 700f }
+        )
+        eventTime += 20
+        val p1Down = MotionEvent.obtain(
+            downTime, eventTime,
+            MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+            2, pointerProperties, pointerCoords, 0, 0, 1f, 1f, 0, 0, 0, 0
+        )
+        scrollView.dispatchTouchEvent(p1Down)
+        p1Down.recycle()
+
+        // Pointer 1 moves to y=650 (drag up by 50px)
+        pointerCoords[1].y = 650f
+        eventTime += 20
+        val p1Move = MotionEvent.obtain(
+            downTime, eventTime,
+            MotionEvent.ACTION_MOVE,
+            2, pointerProperties, pointerCoords, 0, 0, 1f, 1f, 0, 0, 0, 0
+        )
+        scrollView.dispatchTouchEvent(p1Move)
+        p1Move.recycle()
+
+        // Pointer 1 goes up (ACTION_POINTER_UP)
+        eventTime += 20
+        val p1Up = MotionEvent.obtain(
+            downTime, eventTime,
+            MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+            2, pointerProperties, pointerCoords, 0, 0, 1f, 1f, 0, 0, 0, 0
+        )
+        scrollView.dispatchTouchEvent(p1Up)
+        p1Up.recycle()
+
+        // Pointer 0 up
+        eventTime += 20
+        val p0Up = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 400f, 500f, 0)
+        scrollView.dispatchTouchEvent(p0Up)
+        p0Up.recycle()
+
+        assertTrue("Scroll view must survive multi-pointer gesture without crash and maintain valid scrollY", scrollView.scrollY >= 0)
+        host.reset()
+    }
+
+    @Test
+    fun testAndroidScrollViewReverseAndRtlMapping() {
+        host.reset()
+        host.density = 2.0f
+        val batch = listOf(
+            NativelyCommand.CreateNode(9500L, "UIScrollView"),
+            NativelyCommand.SetFrame(9500L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9500L, "contentWidth", NativelyValue.DoubleValue(390.0)),
+            NativelyCommand.SetProperty(9500L, "contentHeight", NativelyValue.DoubleValue(2200.0)),
+            NativelyCommand.SetProperty(9500L, "reverse", NativelyValue.BoolValue(true))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(batch)))
+
+        val scrollView = host.registry[9500L] as? NativelyScrollView
+        assertNotNull(scrollView)
+
+        // Viewport: 390 x 844 dp -> 780 x 1688 px. Content: 390 x 2200 dp -> 780 x 4400 px.
+        // Max scrollY px = 4400 - 1688 = 2712 px (1356 dp).
+        scrollView!!.measure(
+            View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 780, 1688)
+
+        // Logical offset 0 on reverse: true should physically be at max (2712 px)
+        assertEquals(0.0, scrollView.currentLogicalOffset(), 0.001)
+        assertEquals(2712, scrollView.scrollY)
+
+        // Jump to logical 100.0
+        val jumpBatch = listOf(NativelyCommand.ScrollTo(9500L, 100.0, false))
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(jumpBatch)))
+
+        assertEquals(100.0, scrollView.currentLogicalOffset(), 0.001)
+        // Physical scrollY = 2712 - (100 * 2) = 2512
+        assertEquals(2512, scrollView.scrollY)
+
+        // Switch reverse: true -> false at runtime
+        val switchBatch = listOf(NativelyCommand.SetProperty(9500L, "reverse", NativelyValue.BoolValue(false)))
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(switchBatch)))
+
+        // Logical offset 100.0 should be preserved!
+        assertEquals(100.0, scrollView.currentLogicalOffset(), 0.001)
+        // In normal (non-reverse) mode, physical scrollY = 100 * 2 = 200
+        assertEquals(200, scrollView.scrollY)
+
+        // Switch the same mounted scroll host to horizontal LTR. The logical
+        // offset must be preserved on the new active axis and the old vertical
+        // physical offset must be cleared.
+        val horizontalBatch = listOf(
+            NativelyCommand.SetProperty(9500L, "scrollDirection", NativelyValue.IntValue(1L)),
+            NativelyCommand.SetProperty(9500L, "contentWidth", NativelyValue.DoubleValue(2000.0)),
+            NativelyCommand.SetProperty(9500L, "contentHeight", NativelyValue.DoubleValue(844.0)),
+            NativelyCommand.SetProperty(9500L, "textDirection", NativelyValue.IntValue(1L))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(horizontalBatch)))
+        scrollView.measure(
+            View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 780, 1688)
+
+        assertEquals(100.0, scrollView.currentLogicalOffset(), 0.001)
+        assertEquals(0, scrollView.scrollY)
+        assertEquals(200, scrollView.scrollX)
+
+        // Runtime LTR -> RTL must preserve logical 100 while remapping the
+        // horizontal physical coordinate.
+        val rtlBatch = listOf(
+            NativelyCommand.SetProperty(9500L, "textDirection", NativelyValue.IntValue(0L))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(rtlBatch)))
+        assertEquals(100.0, scrollView.currentLogicalOffset(), 0.001)
+        assertEquals(0, scrollView.scrollY)
+        assertEquals(scrollView.maxScrollX - 200, scrollView.scrollX)
+
+        host.reset()
     }
 }
 

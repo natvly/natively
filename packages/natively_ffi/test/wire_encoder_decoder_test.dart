@@ -133,6 +133,12 @@ void main() {
           childId: NativeNodeId(42),
           index: 0,
         ),
+        // Stage 10: SCROLL_TO
+        const ScrollToMutation(
+          id: NativeNodeId(42),
+          offset: 1250.5,
+          animated: true,
+        ),
       ]);
 
       final bytes = encoder.encode(batch);
@@ -370,6 +376,70 @@ void main() {
               (e) => e.message,
               'message',
               contains('Invalid size geometry'),
+            ),
+          ),
+        );
+      });
+
+      test(
+        'encodes and decodes ScrollToMutation with animated false and true',
+        () {
+          final batch = MutationBatch([
+            const ScrollToMutation(
+              id: NativeNodeId(101),
+              offset: 0.0,
+              animated: false,
+            ),
+            const ScrollToMutation(
+              id: NativeNodeId(102),
+              offset: 450.75,
+              animated: true,
+            ),
+          ]);
+          final bytes = encoder.encode(batch);
+          final decoded = decoder.decode(bytes);
+          expect(decoded.length, equals(2));
+          expect(decoded[0], equals(batch[0]));
+          expect(decoded[1], equals(batch[1]));
+        },
+      );
+
+      test('rejects negative or non-finite offset in ScrollToMutation', () {
+        expect(
+          () => ScrollToMutation(id: const NativeNodeId(1), offset: -1.0),
+          throwsA(isA<AssertionError>()),
+        );
+        expect(
+          () => ScrollToMutation(id: const NativeNodeId(1), offset: double.nan),
+          throwsA(isA<AssertionError>()),
+        );
+      });
+
+      test('decoder rejects negative scroll offset in wire bytes', () {
+        const payloadLength = 1 + 8 + 8 + 1;
+        final bytes = Uint8List(nativelyWireHeaderLength + payloadLength);
+        final data = ByteData.sublistView(bytes);
+        data.setUint32(0, nativelyWireMagic, Endian.little);
+        data.setUint32(4, nativelyWireAbiVersion, Endian.little);
+        data.setUint32(8, 1, Endian.little);
+        data.setUint32(12, payloadLength, Endian.little);
+
+        var offset = nativelyWireHeaderLength;
+        data.setUint8(offset, NativeOpcode.scrollTo.code);
+        offset += 1;
+        data.setUint64(offset, 42, Endian.little);
+        offset += 8;
+        data.setFloat64(offset, -15.0, Endian.little);
+        offset += 8;
+        data.setUint8(offset, 0);
+
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid scroll offset'),
             ),
           ),
         );

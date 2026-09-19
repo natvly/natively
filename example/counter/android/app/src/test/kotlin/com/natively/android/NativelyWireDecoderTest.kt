@@ -343,4 +343,25 @@ class NativelyWireDecoderTest {
             )
         }
     }
+
+    @Test
+    fun testRejectsNegativeScrollToOffset() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x0A) // SCROLL_TO
+        payload.putLong(100L)
+        payload.putDouble(-25.0) // Negative offset!
+        payload.put(0.toByte()) // animated: false
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_GEOMETRY")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_GEOMETRY, e.error)
+        }
+    }
 }

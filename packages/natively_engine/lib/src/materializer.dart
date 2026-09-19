@@ -12,6 +12,9 @@ class NativeMaterializationResult {
     required this.snapshot,
     this.changeSet = NativeChangeSet.full,
     this.materializedNodeCount,
+    this.additionalMutations = const [],
+    this.onCommitSuccess,
+    this.onCommitFailure,
   });
 
   /// Resulting platform-neutral desired native tree.
@@ -26,6 +29,16 @@ class NativeMaterializationResult {
   /// represent real work rather than the total snapshot size. `null` means the
   /// materializer did not expose a precise count.
   final int? materializedNodeCount;
+
+  /// Imperative or out-of-band mutations produced during materialisation
+  /// (e.g., programmatic scroll jumps or imperative commands queued by widgets/elements).
+  final List<NativeMutation> additionalMutations;
+
+  /// Invoked when the transaction committing these mutations succeeds.
+  final void Function()? onCommitSuccess;
+
+  /// Invoked when the transaction committing these mutations fails.
+  final void Function()? onCommitFailure;
 }
 
 /// Optional capability implemented by materializers that can answer whether

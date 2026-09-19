@@ -65,6 +65,7 @@ sealed class NativelyCommand {
     data class SetProperty(val id: Long, val name: String, val value: NativelyValue) : NativelyCommand()
     data class RegisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class UnregisterEvent(val id: Long, val eventType: String) : NativelyCommand()
+    data class ScrollTo(val id: Long, val offset: Double, val animated: Boolean) : NativelyCommand()
 }
 
 /**
@@ -85,6 +86,7 @@ class NativelyWireDecoder {
         const val OPCODE_SET_PROPERTY: Byte = 0x07
         const val OPCODE_REGISTER_EVENT: Byte = 0x08
         const val OPCODE_UNREGISTER_EVENT: Byte = 0x09
+        const val OPCODE_SCROLL_TO: Byte = 0x0A
 
         const val TAG_NULL: Byte = 0x00
         const val TAG_BOOL: Byte = 0x01
@@ -210,6 +212,20 @@ class NativelyWireDecoder {
                     val id = le.getLong()
                     val eventType = readString(le)
                     commands.add(NativelyCommand.UnregisterEvent(id, eventType))
+                }
+
+                OPCODE_SCROLL_TO -> {
+                    if (le.remaining() < 8 + 8 + 1) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    val offset = le.getDouble()
+                    val animatedByte = le.get()
+                    if (!offset.isFinite() || offset < 0.0) {
+                        throw NativelyWireException(NativelyWireError.INVALID_GEOMETRY)
+                    }
+                    if (animatedByte != 0.toByte() && animatedByte != 1.toByte()) {
+                        throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    }
+                    commands.add(NativelyCommand.ScrollTo(id, offset, animatedByte == 1.toByte()))
                 }
 
                 else -> throw NativelyWireException(NativelyWireError.UNKNOWN_OPCODE)

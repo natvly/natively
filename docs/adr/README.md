@@ -54,3 +54,4 @@ If a decision needs to change:
 - ADR-0014: Stack Layout, Positioned Virtualization, and Overlapping Child Architecture (accepted 2026-09-16)
 - ADR-0015: Box Decoration, Container Composition, and Visual Box Transformation Architecture (accepted 2026-09-16)
 - ADR-0016: Environment Propagation, Viewport Insets, Granular MediaQuery, and Directionality Architecture (accepted 2026-09-18)
+- ADR-0017: Native-Backed Scrolling with Dart-Owned Structural Layout (accepted 2026-09-19)

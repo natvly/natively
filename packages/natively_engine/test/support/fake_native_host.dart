@@ -15,10 +15,12 @@ class FakeHostNode {
   final Set<String> events = {};
   final List<NativeNodeId> children = [];
   NativeNodeId? parentId;
+  double scrollOffset = 0.0;
 
   FakeHostNode copy() {
     final result = FakeHostNode(id: id, viewType: viewType, frame: frame)
-      ..parentId = parentId;
+      ..parentId = parentId
+      ..scrollOffset = scrollOffset;
     result.properties.addAll(properties);
     result.events.addAll(events);
     result.children.addAll(children);
@@ -217,6 +219,10 @@ class FakeNativeHost implements MutationConsumer {
 
         parent.children.remove(childId);
         child.parentId = null;
+
+      case ScrollToMutation(:final id, :final offset):
+        final node = _getNode(nodes, id, 'scrollTo');
+        node.scrollOffset = offset;
     }
   }
 

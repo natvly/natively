@@ -23,6 +23,12 @@ Usage: tool/accept_generated.sh android|ios [--cold|--warm]
           downloading/provisioning Flutter Zero again during local development.
           If the local managed runtime is missing or invalid, the command fails
           and asks you to run `natively runtime repair` explicitly.
+
+Optional environment:
+  NATIVELY_ACCEPTANCE_SURFACE=scroll
+          Build the generated app with the Phase 11 ScrollAcceptanceSurface as
+          its launch surface. This is a generated-project build acceptance; real
+          physical scrolling remains covered by native acceptance tests.
 EOF
 }
 
@@ -83,6 +89,27 @@ EOF
 fi
 
 "$cli" create "$app"
+
+acceptance_surface="${NATIVELY_ACCEPTANCE_SURFACE:-default}"
+case "$acceptance_surface" in
+  default) ;;
+  scroll)
+    generated_main="$app/lib/main.dart"
+    if ! grep -F -q 'runApp(const CounterApp());' "$generated_main"; then
+      echo 'Generated Counter entry point did not match the expected canonical form.' >&2
+      exit 1
+    fi
+    generated_main_tmp="$generated_main.tmp"
+    sed 's/runApp(const CounterApp());/runApp(const CounterApp(showScrollSurface: true));/' \
+      "$generated_main" > "$generated_main_tmp"
+    mv "$generated_main_tmp" "$generated_main"
+    ;;
+  *)
+    echo "Unsupported NATIVELY_ACCEPTANCE_SURFACE: $acceptance_surface" >&2
+    exit 64
+    ;;
+esac
+
 cd "$app"
 "$cli" pub get
 "$cli" runtime info
@@ -112,5 +139,5 @@ if [[ -n "${GITHUB_ENV:-}" ]]; then
   echo "NATIVELY_HOME=$NATIVELY_HOME" >> "$GITHUB_ENV"
 fi
 
-printf 'Generated acceptance mode: %s\nGenerated project: %s\nManaged cache: %s\n' \
-  "$mode" "$app" "$NATIVELY_HOME"
+printf 'Generated acceptance mode: %s\nGenerated acceptance surface: %s\nGenerated project: %s\nManaged cache: %s\n' \
+  "$mode" "$acceptance_surface" "$app" "$NATIVELY_HOME"

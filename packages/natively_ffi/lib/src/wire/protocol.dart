@@ -36,7 +36,10 @@ enum NativeOpcode {
   registerEvent(0x08, 'REGISTER_EVENT'),
 
   /// Unregisters an event listener from a native node.
-  unregisterEvent(0x09, 'UNREGISTER_EVENT');
+  unregisterEvent(0x09, 'UNREGISTER_EVENT'),
+
+  /// Scrolls a native scroll container to a logical offset.
+  scrollTo(0x0A, 'SCROLL_TO');
 
   const NativeOpcode(this.code, this.wireName);
 

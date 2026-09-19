@@ -315,6 +315,42 @@ class BinaryMutationBatchDecoder {
           mutations.add(
             UnregisterEventMutation(id: NativeNodeId(id), eventType: eventType),
           );
+
+        case NativeOpcode.scrollTo:
+          _requireRemaining(bytes, offset, 8 + 8 + 1);
+          final id = byteData.getUint64(offset, Endian.little);
+          if (id < 0) {
+            throw NativelyWireFormatException(
+              'NodeId must be non-negative: $id',
+              offset,
+            );
+          }
+          offset += 8;
+          final scrollOffset = byteData.getFloat64(offset, Endian.little);
+          if (scrollOffset.isNaN ||
+              scrollOffset.isInfinite ||
+              scrollOffset < 0.0) {
+            throw NativelyWireFormatException(
+              'Invalid scroll offset in SCROLL_TO record: $scrollOffset',
+              offset,
+            );
+          }
+          offset += 8;
+          final animatedByte = byteData.getUint8(offset);
+          offset += 1;
+          if (animatedByte != 0 && animatedByte != 1) {
+            throw NativelyWireFormatException(
+              'Invalid animated flag in SCROLL_TO record: $animatedByte',
+              offset - 1,
+            );
+          }
+          mutations.add(
+            ScrollToMutation(
+              id: NativeNodeId(id),
+              offset: scrollOffset,
+              animated: animatedByte == 1,
+            ),
+          );
       }
     }
 

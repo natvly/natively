@@ -54,6 +54,7 @@ export 'src/padding_layout_node.dart' show PaddingLayoutNode;
 export 'src/parent_data.dart'
     show BoxParentData, FlexParentData, ParentData, StackParentData;
 export 'src/proxy_layout_node.dart' show ProxyLayoutNode;
+export 'src/scroll_layout_node.dart' show SingleChildScrollLayoutNode;
 export 'src/single_child_layout_node.dart' show SingleChildLayoutNode;
 
 export 'src/sized_box_layout_node.dart' show SizedBoxLayoutNode;

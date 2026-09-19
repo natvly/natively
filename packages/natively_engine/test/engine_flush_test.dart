@@ -466,5 +466,136 @@ void main() {
       expect(engine.committedSnapshot.isEmpty, isTrue);
       expect(engine.state, equals(EngineState.idle));
     });
+
+    test('additionalMutations from materializer are committed in flush', () {
+      final fakeHost = _MockConsumer();
+      const nodeId = NativeNodeId(10);
+      const scrollTo = ScrollToMutation(
+        id: nodeId,
+        offset: 150.0,
+        animated: false,
+      );
+
+      final snapshot = NativeTreeSnapshot(
+        rootId: nodeId,
+        nodes: {
+          nodeId: NativeNode(
+            id: nodeId,
+            viewType: const NativeViewType('scroll'),
+          ),
+        },
+      );
+
+      var hasPending = true;
+      final materializer = DelegateNativeTreeMaterializer(
+        (_) => snapshot,
+        hasPendingNativeChanges: () => hasPending,
+        materialiseIncrementalCallback: (_, previous) {
+          return NativeMaterializationResult(
+            snapshot: snapshot,
+            changeSet: NativeChangeSet.empty,
+            materializedNodeCount: 0,
+            additionalMutations: const [scrollTo],
+          );
+        },
+      );
+
+      final engine = NativelyEngine(
+        materializer: materializer,
+        consumer: fakeHost,
+      );
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+
+      // Initial flush establishes snapshot
+      engine.flush();
+
+      // Now with no tree diff, incremental materializer supplies additionalMutations
+      final batch = engine.flush();
+      expect(batch.mutations, contains(scrollTo));
+    });
+
+    test(
+      'transaction failure triggers onCommitFailure, preserves staged mutations for retry, and onCommitSuccess acknowledged on retry',
+      () {
+        final fakeHost = _MockConsumer();
+        const nodeId = NativeNodeId(10);
+        const scrollTo = ScrollToMutation(
+          id: nodeId,
+          offset: 150.0,
+          animated: false,
+        );
+
+        final snapshot = NativeTreeSnapshot(
+          rootId: nodeId,
+          nodes: {
+            nodeId: NativeNode(
+              id: nodeId,
+              viewType: const NativeViewType('scroll'),
+            ),
+          },
+        );
+
+        var successCalls = 0;
+        var failureCalls = 0;
+        var additional = <NativeMutation>[];
+
+        final materializer = DelegateNativeTreeMaterializer(
+          (_) => snapshot,
+          hasPendingNativeChanges: () => additional.isNotEmpty,
+          materialiseIncrementalCallback: (_, previous) {
+            final toSend = List<NativeMutation>.from(additional);
+            return NativeMaterializationResult(
+              snapshot: snapshot,
+              changeSet: NativeChangeSet.empty,
+              materializedNodeCount: 0,
+              additionalMutations: toSend,
+              onCommitSuccess: () {
+                successCalls++;
+                additional.clear();
+              },
+              onCommitFailure: () {
+                failureCalls++;
+              },
+            );
+          },
+        );
+
+        final engine = NativelyEngine(
+          materializer: materializer,
+          consumer: fakeHost,
+        );
+        final element = _TestElement(widget: const _TestWidget())
+          ..simulateMount(engine.dirtyQueue);
+        engine.rootElement = element;
+
+        // 1. Initial flush succeeds and establishes native state.
+        engine.flush();
+
+        // The callbacks above also describe the initial structural commit. Reset
+        // the counters so the assertions below measure only the imperative
+        // ScrollTo transaction and its retry lifecycle.
+        successCalls = 0;
+        failureCalls = 0;
+
+        // Queue the imperative command only after the initial state is committed.
+        additional = [scrollTo];
+
+        // 2. Simulate failure during command commit.
+        fakeHost.shouldThrow = true;
+        expect(() => engine.flush(), throwsA(isA<StateError>()));
+        expect(failureCalls, equals(1));
+        expect(successCalls, equals(0));
+        expect(additional, contains(scrollTo));
+
+        // 3. Retry succeeds cleanly
+        fakeHost.shouldThrow = false;
+        final retryBatch = engine.flush();
+        expect(retryBatch.mutations, contains(scrollTo));
+        expect(successCalls, equals(1));
+        expect(additional, isEmpty);
+      },
+    );
   });
 }

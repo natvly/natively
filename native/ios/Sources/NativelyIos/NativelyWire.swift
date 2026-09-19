@@ -54,6 +54,7 @@ public enum NativelyCommand: Equatable {
     case setProperty(id: UInt64, name: String, value: NativelyValue)
     case registerEvent(id: UInt64, eventType: String)
     case unregisterEvent(id: UInt64, eventType: String)
+    case scrollTo(id: UInt64, offset: Double, animated: Bool)
 }
 
 // MARK: - Wire Decoder
@@ -173,6 +174,22 @@ public final class NativelyWireDecoder {
                 let id = try readUInt64LE(buffer, at: &offset)
                 let eventType = try readString(buffer, at: &offset)
                 commands.append(.unregisterEvent(id: id, eventType: eventType))
+
+            case 0x0A: // SCROLL_TO
+                let id = try readUInt64LE(buffer, at: &offset)
+                let scrollOffset = try readFiniteDouble(buffer, at: &offset)
+                guard scrollOffset >= 0.0 else {
+                    throw NativelyWireError.invalidGeometry
+                }
+                guard offset < buffer.count else {
+                    throw NativelyWireError.truncatedBuffer
+                }
+                let animatedByte = buffer[offset]
+                offset += 1
+                guard animatedByte <= 1 else {
+                    throw NativelyWireError.invalidPropertyType
+                }
+                commands.append(.scrollTo(id: id, offset: scrollOffset, animated: animatedByte == 1))
 
             default:
                 throw NativelyWireError.unknownOpcode

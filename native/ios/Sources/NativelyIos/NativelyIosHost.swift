@@ -168,6 +168,9 @@ public class UIView: NSObject {
     public var layer: CALayer = CALayer()
     public weak var superview: UIView?
     public private(set) var subviews: [UIView] = []
+    public var safeAreaInsets: UIEdgeInsets = .zero
+    public var effectiveUserInterfaceLayoutDirection: UIUserInterfaceLayoutDirection = .leftToRight
+    public var window: UIWindow?
 
     public func addSubview(_ view: UIView) {
         insertSubview(view, at: subviews.count)
@@ -193,6 +196,31 @@ public class UIView: NSObject {
             recognizer.view = nil
         }
     }
+}
+
+public struct UIEdgeInsets: Equatable {
+    public var top: CGFloat
+    public var left: CGFloat
+    public var bottom: CGFloat
+    public var right: CGFloat
+    public init(top: CGFloat = 0, left: CGFloat = 0, bottom: CGFloat = 0, right: CGFloat = 0) {
+        self.top = top; self.left = left; self.bottom = bottom; self.right = right
+    }
+    public static let zero = UIEdgeInsets()
+}
+
+public enum UIUserInterfaceLayoutDirection: Int {
+    case leftToRight = 0
+    case rightToLeft = 1
+}
+
+public class UIScreen: NSObject {
+    public static let main = UIScreen()
+    public var scale: CGFloat = 2.0
+}
+
+public class UIWindow: UIView {
+    public var screen: UIScreen = UIScreen.main
 }
 
 public class UILabel: UIView {
@@ -243,6 +271,112 @@ public final class NativelyTapGestureRecognizer: UITapGestureRecognizer {
     public var eventType = ""
 }
 
+// MARK: - Environment Snapshot
+
+public struct NativelyEnvironmentSnapshot: Equatable {
+    public var logicalWidth: Double
+    public var logicalHeight: Double
+    public var devicePixelRatio: Double
+    public var paddingLeft: Double
+    public var paddingTop: Double
+    public var paddingRight: Double
+    public var paddingBottom: Double
+    public var viewPaddingLeft: Double
+    public var viewPaddingTop: Double
+    public var viewPaddingRight: Double
+    public var viewPaddingBottom: Double
+    public var viewInsetsLeft: Double
+    public var viewInsetsTop: Double
+    public var viewInsetsRight: Double
+    public var viewInsetsBottom: Double
+    public var systemGestureInsetsLeft: Double
+    public var systemGestureInsetsTop: Double
+    public var systemGestureInsetsRight: Double
+    public var systemGestureInsetsBottom: Double
+    public var textScaleFactor: Double
+    public var orientation: UInt32 // 0 = portrait, 1 = landscape
+    public var textDirection: UInt32 // 0 = rtl, 1 = ltr
+
+    public init(
+        logicalWidth: Double = 0,
+        logicalHeight: Double = 0,
+        devicePixelRatio: Double = 1,
+        paddingLeft: Double = 0,
+        paddingTop: Double = 0,
+        paddingRight: Double = 0,
+        paddingBottom: Double = 0,
+        viewPaddingLeft: Double = 0,
+        viewPaddingTop: Double = 0,
+        viewPaddingRight: Double = 0,
+        viewPaddingBottom: Double = 0,
+        viewInsetsLeft: Double = 0,
+        viewInsetsTop: Double = 0,
+        viewInsetsRight: Double = 0,
+        viewInsetsBottom: Double = 0,
+        systemGestureInsetsLeft: Double = 0,
+        systemGestureInsetsTop: Double = 0,
+        systemGestureInsetsRight: Double = 0,
+        systemGestureInsetsBottom: Double = 0,
+        textScaleFactor: Double = 1,
+        orientation: UInt32 = 0,
+        textDirection: UInt32 = 1
+    ) {
+        self.logicalWidth = logicalWidth
+        self.logicalHeight = logicalHeight
+        self.devicePixelRatio = devicePixelRatio
+        self.paddingLeft = paddingLeft
+        self.paddingTop = paddingTop
+        self.paddingRight = paddingRight
+        self.paddingBottom = paddingBottom
+        self.viewPaddingLeft = viewPaddingLeft
+        self.viewPaddingTop = viewPaddingTop
+        self.viewPaddingRight = viewPaddingRight
+        self.viewPaddingBottom = viewPaddingBottom
+        self.viewInsetsLeft = viewInsetsLeft
+        self.viewInsetsTop = viewInsetsTop
+        self.viewInsetsRight = viewInsetsRight
+        self.viewInsetsBottom = viewInsetsBottom
+        self.systemGestureInsetsLeft = systemGestureInsetsLeft
+        self.systemGestureInsetsTop = systemGestureInsetsTop
+        self.systemGestureInsetsRight = systemGestureInsetsRight
+        self.systemGestureInsetsBottom = systemGestureInsetsBottom
+        self.textScaleFactor = textScaleFactor
+        self.orientation = orientation
+        self.textDirection = textDirection
+    }
+
+    public func encode() -> [UInt8] {
+        var data = [UInt8](repeating: 0, count: 176)
+        data.withUnsafeMutableBytes { raw in
+            raw.storeBytes(of: UInt32(0x4554414E).littleEndian, toByteOffset: 0, as: UInt32.self)
+            raw.storeBytes(of: UInt32(2).littleEndian, toByteOffset: 4, as: UInt32.self)
+            raw.storeBytes(of: logicalWidth.bitPattern.littleEndian, toByteOffset: 8, as: UInt64.self)
+            raw.storeBytes(of: logicalHeight.bitPattern.littleEndian, toByteOffset: 16, as: UInt64.self)
+            raw.storeBytes(of: devicePixelRatio.bitPattern.littleEndian, toByteOffset: 24, as: UInt64.self)
+            raw.storeBytes(of: paddingLeft.bitPattern.littleEndian, toByteOffset: 32, as: UInt64.self)
+            raw.storeBytes(of: paddingTop.bitPattern.littleEndian, toByteOffset: 40, as: UInt64.self)
+            raw.storeBytes(of: paddingRight.bitPattern.littleEndian, toByteOffset: 48, as: UInt64.self)
+            raw.storeBytes(of: paddingBottom.bitPattern.littleEndian, toByteOffset: 56, as: UInt64.self)
+            raw.storeBytes(of: viewPaddingLeft.bitPattern.littleEndian, toByteOffset: 64, as: UInt64.self)
+            raw.storeBytes(of: viewPaddingTop.bitPattern.littleEndian, toByteOffset: 72, as: UInt64.self)
+            raw.storeBytes(of: viewPaddingRight.bitPattern.littleEndian, toByteOffset: 80, as: UInt64.self)
+            raw.storeBytes(of: viewPaddingBottom.bitPattern.littleEndian, toByteOffset: 88, as: UInt64.self)
+            raw.storeBytes(of: viewInsetsLeft.bitPattern.littleEndian, toByteOffset: 96, as: UInt64.self)
+            raw.storeBytes(of: viewInsetsTop.bitPattern.littleEndian, toByteOffset: 104, as: UInt64.self)
+            raw.storeBytes(of: viewInsetsRight.bitPattern.littleEndian, toByteOffset: 112, as: UInt64.self)
+            raw.storeBytes(of: viewInsetsBottom.bitPattern.littleEndian, toByteOffset: 120, as: UInt64.self)
+            raw.storeBytes(of: orientation.littleEndian, toByteOffset: 128, as: UInt32.self)
+            raw.storeBytes(of: textDirection.littleEndian, toByteOffset: 132, as: UInt32.self)
+            raw.storeBytes(of: systemGestureInsetsLeft.bitPattern.littleEndian, toByteOffset: 136, as: UInt64.self)
+            raw.storeBytes(of: systemGestureInsetsTop.bitPattern.littleEndian, toByteOffset: 144, as: UInt64.self)
+            raw.storeBytes(of: systemGestureInsetsRight.bitPattern.littleEndian, toByteOffset: 152, as: UInt64.self)
+            raw.storeBytes(of: systemGestureInsetsBottom.bitPattern.littleEndian, toByteOffset: 160, as: UInt64.self)
+            raw.storeBytes(of: textScaleFactor.bitPattern.littleEndian, toByteOffset: 168, as: UInt64.self)
+        }
+        return data
+    }
+}
+
 // MARK: - Event Key
 
 /// Compound key identifying an event registration by node ID and event name.
@@ -279,7 +413,152 @@ public final class NativelyIosHost {
             if let id = mountedContentRoot, let view = registry[id], let rootView {
                 rootView.addSubview(view)
             }
+            _ = updateEnvironment()
         }
+    }
+
+    /// Cached environment snapshot to deduplicate redundant updates.
+    public private(set) var lastEnvironmentSnapshot: NativelyEnvironmentSnapshot?
+
+    #if canImport(UIKit)
+    private var keyboardFrameInScreen: CGRect?
+    private var environmentObservers: [NSObjectProtocol] = []
+    #endif
+
+    /// Samples the current platform environment metrics from the active root view.
+    public func sampleEnvironment() -> NativelyEnvironmentSnapshot {
+        guard let rootView else {
+            return NativelyEnvironmentSnapshot(
+                logicalWidth: 0,
+                logicalHeight: 0,
+                devicePixelRatio: 2.0,
+                orientation: 0,
+                textDirection: 1
+            )
+        }
+        let bounds = rootView.bounds
+        let width = Double(bounds.width)
+        let height = Double(bounds.height)
+        let scale: Double
+        #if canImport(UIKit)
+        scale = Double(rootView.window?.screen.scale ?? UIScreen.main.scale)
+        #else
+        scale = Double(rootView.window?.screen.scale ?? UIScreen.main.scale)
+        #endif
+
+        let safeInsets = rootView.safeAreaInsets
+        let vpLeft = Double(safeInsets.left)
+        let vpTop = Double(safeInsets.top)
+        let vpRight = Double(safeInsets.right)
+        let vpBottom = Double(safeInsets.bottom)
+
+        var viLeft = 0.0
+        var viTop = 0.0
+        var viRight = 0.0
+        var viBottom = 0.0
+        var textScaleFactor = 1.0
+
+        #if canImport(UIKit)
+        if let keyboardFrameInScreen {
+            let keyboardFrame = rootView.convert(keyboardFrameInScreen, from: nil)
+            let intersection = rootView.bounds.intersection(keyboardFrame)
+            if !intersection.isNull && !intersection.isEmpty {
+                let epsilon: CGFloat = 0.5
+                let coversFullWidth =
+                    intersection.minX <= rootView.bounds.minX + epsilon &&
+                    intersection.maxX >= rootView.bounds.maxX - epsilon
+                let coversFullHeight =
+                    intersection.minY <= rootView.bounds.minY + epsilon &&
+                    intersection.maxY >= rootView.bounds.maxY - epsilon
+
+                // Edge insets represent complete obscuration extending inward
+                // from an edge. A normal bottom keyboard spans the full width,
+                // so it contributes only a bottom inset rather than also
+                // looking like left/right obstruction.
+                if coversFullHeight &&
+                    abs(intersection.minX - rootView.bounds.minX) <= epsilon {
+                    viLeft = Double(intersection.maxX - rootView.bounds.minX)
+                }
+                if coversFullWidth &&
+                    abs(intersection.minY - rootView.bounds.minY) <= epsilon {
+                    viTop = Double(intersection.maxY - rootView.bounds.minY)
+                }
+                if coversFullHeight &&
+                    abs(intersection.maxX - rootView.bounds.maxX) <= epsilon {
+                    viRight = Double(rootView.bounds.maxX - intersection.minX)
+                }
+                if coversFullWidth &&
+                    abs(intersection.maxY - rootView.bounds.maxY) <= epsilon {
+                    viBottom = Double(rootView.bounds.maxY - intersection.minY)
+                }
+            }
+        }
+        let referenceFontSize: CGFloat = 14.0
+        let scaledReference = UIFontMetrics.default.scaledValue(
+            for: referenceFontSize,
+            compatibleWith: rootView.traitCollection
+        )
+        let scaleRatio = scaledReference / referenceFontSize
+        if scaleRatio.isFinite && scaleRatio > 0 {
+            textScaleFactor = Double(scaleRatio)
+        }
+        #endif
+
+        let pLeft = max(0, vpLeft - viLeft)
+        let pTop = max(0, vpTop - viTop)
+        let pRight = max(0, vpRight - viRight)
+        let pBottom = max(0, vpBottom - viBottom)
+
+        let orientation: UInt32 = width > height ? 1 : 0
+        let textDirection: UInt32 = (rootView.effectiveUserInterfaceLayoutDirection == .rightToLeft) ? 0 : 1
+
+        return NativelyEnvironmentSnapshot(
+            logicalWidth: width,
+            logicalHeight: height,
+            devicePixelRatio: scale,
+            paddingLeft: pLeft,
+            paddingTop: pTop,
+            paddingRight: pRight,
+            paddingBottom: pBottom,
+            viewPaddingLeft: vpLeft,
+            viewPaddingTop: vpTop,
+            viewPaddingRight: vpRight,
+            viewPaddingBottom: vpBottom,
+            viewInsetsLeft: viLeft,
+            viewInsetsTop: viTop,
+            viewInsetsRight: viRight,
+            viewInsetsBottom: viBottom,
+            systemGestureInsetsLeft: 0,
+            systemGestureInsetsTop: 0,
+            systemGestureInsetsRight: 0,
+            systemGestureInsetsBottom: 0,
+            textScaleFactor: textScaleFactor,
+            orientation: orientation,
+            textDirection: textDirection
+        )
+    }
+
+    /// Dispatches an environment update event to Dart if metrics have changed.
+    @discardableResult
+    public func updateEnvironment() -> Bool {
+        let snapshot = sampleEnvironment()
+        guard snapshot.logicalWidth > 0, snapshot.logicalHeight > 0 else {
+            // Ignore transient unmeasured/detached states and do not cache
+            // them, so the next measured environment is still dispatched.
+            return false
+        }
+        if let last = lastEnvironmentSnapshot, last == snapshot {
+            return false
+        }
+        lastEnvironmentSnapshot = snapshot
+        let bytes = snapshot.encode()
+        bytes.withUnsafeBufferPointer { buf in
+            let eventType = "__natively_environment__"
+            eventType.withCString { cStr in
+                eventDispatcher?(0, cStr, buf.baseAddress, UInt64(buf.count))
+            }
+        }
+        return true
     }
 
     /// Registered event dispatcher callback pointer into the Dart runtime.
@@ -1302,7 +1581,53 @@ public final class NativelyIosHost {
         }
     }
 
-    public init() {}
+    public init() {
+        #if canImport(UIKit)
+        let center = NotificationCenter.default
+        environmentObservers.append(
+            center.addObserver(
+                forName: UIResponder.keyboardWillChangeFrameNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                guard let self else { return }
+                self.keyboardFrameInScreen = notification.userInfo?[
+                    UIResponder.keyboardFrameEndUserInfoKey
+                ] as? CGRect
+                _ = self.updateEnvironment()
+            }
+        )
+        environmentObservers.append(
+            center.addObserver(
+                forName: UIResponder.keyboardWillHideNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                guard let self else { return }
+                self.keyboardFrameInScreen = nil
+                _ = self.updateEnvironment()
+            }
+        )
+        environmentObservers.append(
+            center.addObserver(
+                forName: UIContentSizeCategory.didChangeNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                _ = self?.updateEnvironment()
+            }
+        )
+        #endif
+    }
+
+    deinit {
+        #if canImport(UIKit)
+        let center = NotificationCenter.default
+        for observer in environmentObservers {
+            center.removeObserver(observer)
+        }
+        #endif
+    }
 
     // MARK: - Content Root Mounting
 
@@ -1511,7 +1836,13 @@ public final class NativelyIosHost {
                     #endif
                     view = label
                 case "UIButton":
+                    #if canImport(UIKit)
+                    // Use UIKit's semantic system button so the title tint remains
+                    // visible and adapts to the active iOS appearance.
+                    view = UIButton(type: .system)
+                    #else
                     view = UIButton()
+                    #endif
                 default:
                     view = UIView()
                 }
@@ -2289,6 +2620,10 @@ public final class NativelyIosHost {
         decorationStates.removeAll()
         mountedContentRoot = nil
         eventDispatcher = nil
+        lastEnvironmentSnapshot = nil
+        #if canImport(UIKit)
+        keyboardFrameInScreen = nil
+        #endif
     }
 }
 
@@ -2365,4 +2700,18 @@ public func natively_ios_is_main_thread() -> Bool { Thread.isMainThread }
 public func natively_ios_is_host_ready() -> Int32 {
     guard Thread.isMainThread else { return 0 }
     return NativelyIosHost.shared.rootView == nil ? 0 : 1
+}
+
+@_cdecl("natively_ios_get_environment")
+public func natively_ios_get_environment(_ outBuffer: UnsafeMutablePointer<UInt8>?, _ bufferLen: UInt64) -> Int32 {
+    guard let outBuffer else { return -1 }
+    guard bufferLen >= 176 else { return -2 }
+    let snapshot = NativelyIosHost.shared.sampleEnvironment()
+    let bytes = snapshot.encode()
+    bytes.withUnsafeBytes { raw in
+        if let base = raw.baseAddress {
+            outBuffer.initialize(from: base.assumingMemoryBound(to: UInt8.self), count: 176)
+        }
+    }
+    return 0
 }

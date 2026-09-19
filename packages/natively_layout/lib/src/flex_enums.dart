@@ -2,6 +2,9 @@
 //
 // Conforms to docs/LAYOUT.md, docs/NODE_MODEL.md, and Flutter 3.47.2 compatibility baseline.
 
+export 'package:natively_foundation/natively_foundation.dart'
+    show TextDirection;
+
 /// The two cardinal layout axes.
 enum Axis {
   /// Left-to-right (or right-to-left) horizontal axis.
@@ -79,15 +82,6 @@ enum VerticalDirection {
 
   /// Layout starts at the top and proceeds downwards.
   down,
-}
-
-/// The direction in which horizontal text or layout flows.
-enum TextDirection {
-  /// The text flows from right to left (e.g. Arabic, Hebrew).
-  rtl,
-
-  /// The text flows from left to right (e.g. English, French).
-  ltr,
 }
 
 /// The physical edge on which a Flex overflow extends.

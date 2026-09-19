@@ -165,12 +165,23 @@ class SingleChildLayoutElement extends LayoutElement {
     _layoutNode = layoutWidget.createLayoutNode();
     attachToLayoutHost();
     _child = updateChild(_child, layoutWidget.child, null);
+    performRebuild();
+  }
+
+  @override
+  void performRebuild() {
+    final layoutWidget = widget as SingleChildLayoutWidget;
+    layoutWidget.updateLayoutNode(this, layoutNode);
+    super.performRebuild();
+    if (layoutNode.needsLayout) {
+      markNativeGeometryChanged();
+    }
   }
 
   @override
   void update(SingleChildLayoutWidget newWidget) {
     super.update(newWidget);
-    newWidget.updateLayoutNode(this, layoutNode);
+    performRebuild();
     final oldChild = _child;
     _child = updateChild(_child, newWidget.child, null);
     if (layoutNode.needsLayout || !identical(oldChild, _child)) {

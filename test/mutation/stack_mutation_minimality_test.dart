@@ -17,19 +17,22 @@ void main() {
       'local positioned movement (left: 10 -> 20) emits 1 SetFrameMutation, 0 create/delete, preserves identity',
       () {
         final root = const NativeControlRoot(
-          child: Stack(
-            children: [
-              SizedBox(width: 200, height: 100, child: Text('Background')),
-              Positioned(
-                left: 10,
-                top: 15,
-                child: SizedBox(
-                  width: 50,
-                  height: 30,
-                  child: Button(title: 'Moved', onPressed: _noop),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Stack(
+              children: [
+                SizedBox(width: 200, height: 100, child: Text('Background')),
+                Positioned(
+                  left: 10,
+                  top: 15,
+                  child: SizedBox(
+                    width: 50,
+                    height: 30,
+                    child: Button(title: 'Moved', onPressed: _noop),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ).createElement();
 
@@ -52,19 +55,22 @@ void main() {
         // Update Positioned child: left 10 -> 20 (top remains 15)
         root.update(
           const NativeControlRoot(
-            child: Stack(
-              children: [
-                SizedBox(width: 200, height: 100, child: Text('Background')),
-                Positioned(
-                  left: 20,
-                  top: 15,
-                  child: SizedBox(
-                    width: 50,
-                    height: 30,
-                    child: Button(title: 'Moved', onPressed: _noop),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Stack(
+                children: [
+                  SizedBox(width: 200, height: 100, child: Text('Background')),
+                  Positioned(
+                    left: 20,
+                    top: 15,
+                    child: SizedBox(
+                      width: 50,
+                      height: 30,
+                      child: Button(title: 'Moved', onPressed: _noop),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -103,17 +109,20 @@ void main() {
       'positioned size update (width: 100 -> 120) emits SetFrameMutation only for affected child',
       () {
         final root = const NativeControlRoot(
-          child: Stack(
-            children: [
-              SizedBox(width: 300, height: 200, child: Text('Base')),
-              Positioned(
-                left: 10,
-                top: 10,
-                width: 100,
-                height: 40,
-                child: Button(title: 'Resize', onPressed: _noop),
-              ),
-            ],
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Stack(
+              children: [
+                SizedBox(width: 300, height: 200, child: Text('Base')),
+                Positioned(
+                  left: 10,
+                  top: 10,
+                  width: 100,
+                  height: 40,
+                  child: Button(title: 'Resize', onPressed: _noop),
+                ),
+              ],
+            ),
           ),
         ).createElement();
 
@@ -136,17 +145,20 @@ void main() {
         // Update width: 100 -> 120
         root.update(
           const NativeControlRoot(
-            child: Stack(
-              children: [
-                SizedBox(width: 300, height: 200, child: Text('Base')),
-                Positioned(
-                  left: 10,
-                  top: 10,
-                  width: 120,
-                  height: 40,
-                  child: Button(title: 'Resize', onPressed: _noop),
-                ),
-              ],
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Stack(
+                children: [
+                  SizedBox(width: 300, height: 200, child: Text('Base')),
+                  Positioned(
+                    left: 10,
+                    top: 10,
+                    width: 120,
+                    height: 40,
+                    child: Button(title: 'Resize', onPressed: _noop),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -283,9 +295,14 @@ void main() {
       'StackFit update relayouts affected children while preserving native identities',
       () {
         final root = const NativeControlRoot(
-          child: Stack(
-            fit: StackFit.loose,
-            children: [SizedBox(width: 50, height: 50, child: Text('Content'))],
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Stack(
+              fit: StackFit.loose,
+              children: [
+                SizedBox(width: 50, height: 50, child: Text('Content')),
+              ],
+            ),
           ),
         ).createElement();
 
@@ -306,11 +323,14 @@ void main() {
         // Switch to StackFit.expand
         root.update(
           const NativeControlRoot(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                SizedBox(width: 50, height: 50, child: Text('Content')),
-              ],
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  SizedBox(width: 50, height: 50, child: Text('Content')),
+                ],
+              ),
             ),
           ),
         );
@@ -336,25 +356,28 @@ void main() {
         const key2 = ValueKey('two');
 
         final root = const NativeControlRoot(
-          child: Stack(
-            children: [
-              Positioned(
-                key: key1,
-                left: 10,
-                top: 10,
-                width: 80,
-                height: 80,
-                child: Button(title: 'First', onPressed: _noop),
-              ),
-              Positioned(
-                key: key2,
-                left: 30,
-                top: 30,
-                width: 80,
-                height: 80,
-                child: Button(title: 'Second', onPressed: _noop),
-              ),
-            ],
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Stack(
+              children: [
+                Positioned(
+                  key: key1,
+                  left: 10,
+                  top: 10,
+                  width: 80,
+                  height: 80,
+                  child: Button(title: 'First', onPressed: _noop),
+                ),
+                Positioned(
+                  key: key2,
+                  left: 30,
+                  top: 30,
+                  width: 80,
+                  height: 80,
+                  child: Button(title: 'Second', onPressed: _noop),
+                ),
+              ],
+            ),
           ),
         ).createElement();
 
@@ -383,25 +406,28 @@ void main() {
         // Swap order in Stack: [Second, First]
         root.update(
           const NativeControlRoot(
-            child: Stack(
-              children: [
-                Positioned(
-                  key: key2,
-                  left: 30,
-                  top: 30,
-                  width: 80,
-                  height: 80,
-                  child: Button(title: 'Second', onPressed: _noop),
-                ),
-                Positioned(
-                  key: key1,
-                  left: 10,
-                  top: 10,
-                  width: 80,
-                  height: 80,
-                  child: Button(title: 'First', onPressed: _noop),
-                ),
-              ],
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Stack(
+                children: [
+                  Positioned(
+                    key: key2,
+                    left: 30,
+                    top: 30,
+                    width: 80,
+                    height: 80,
+                    child: Button(title: 'Second', onPressed: _noop),
+                  ),
+                  Positioned(
+                    key: key1,
+                    left: 10,
+                    top: 10,
+                    width: 80,
+                    height: 80,
+                    child: Button(title: 'First', onPressed: _noop),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -429,10 +455,13 @@ void main() {
 
         final root = NativeControlRoot(
           measurementService: fakeService,
-          child: const Stack(
-            children: [
-              Text('Status', style: TextStyle(color: Color(0xFF000000))),
-            ],
+          child: const Directionality(
+            textDirection: TextDirection.ltr,
+            child: Stack(
+              children: [
+                Text('Status', style: TextStyle(color: Color(0xFF000000))),
+              ],
+            ),
           ),
         ).createElement();
 
@@ -453,10 +482,13 @@ void main() {
         root.update(
           NativeControlRoot(
             measurementService: fakeService,
-            child: const Stack(
-              children: [
-                Text('Status', style: TextStyle(color: Color(0xFFFF0000))),
-              ],
+            child: const Directionality(
+              textDirection: TextDirection.ltr,
+              child: Stack(
+                children: [
+                  Text('Status', style: TextStyle(color: Color(0xFFFF0000))),
+                ],
+              ),
             ),
           ),
         );
@@ -492,8 +524,11 @@ void main() {
 
         final root = NativeControlRoot(
           measurementService: fakeMeasurement,
-          child: const Stack(
-            children: [Positioned(left: 10, top: 10, child: Text('Short'))],
+          child: const Directionality(
+            textDirection: TextDirection.ltr,
+            child: Stack(
+              children: [Positioned(left: 10, top: 10, child: Text('Short'))],
+            ),
           ),
         ).createElement();
 
@@ -513,14 +548,17 @@ void main() {
         root.update(
           NativeControlRoot(
             measurementService: fakeMeasurement,
-            child: const Stack(
-              children: [
-                Positioned(
-                  left: 10,
-                  top: 10,
-                  child: Text('A substantially longer text content'),
-                ),
-              ],
+            child: const Directionality(
+              textDirection: TextDirection.ltr,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 10,
+                    top: 10,
+                    child: Text('A substantially longer text content'),
+                  ),
+                ],
+              ),
             ),
           ),
         );

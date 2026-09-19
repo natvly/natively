@@ -1,4 +1,4 @@
-package com.natively.spike.spike_app
+package com.natively.counter
 
 import android.app.Application
 import io.flutter.FlutterInjector
@@ -10,7 +10,8 @@ class Application : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // Initialize Flutter loader
+
+        // Initialize the managed Flutter Zero runtime early for the Natively host.
         FlutterInjector.instance().flutterLoader().startInitialization(this)
         FlutterInjector.instance().flutterLoader().ensureInitializationComplete(this, null)
     }

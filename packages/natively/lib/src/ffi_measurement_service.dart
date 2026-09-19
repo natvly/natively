@@ -81,11 +81,6 @@ void _validatePhase6Request(MeasurementRequest request) {
       'Phase 6 production text measurement does not expose wrappingMode yet.',
     );
   }
-  if (request.textScaleFactor != 1.0) {
-    throw UnsupportedError(
-      'Dynamic text scaling is owned by Phase 9; Phase 6 requires textScaleFactor == 1.0.',
-    );
-  }
   if (request.locale != null) {
     throw UnsupportedError(
       'Locale-aware production text measurement is owned by a later environment/typography phase.',

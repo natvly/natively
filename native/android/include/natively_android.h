@@ -143,6 +143,16 @@ int32_t natively_android_trigger_event(uint64_t node_id, const char* event_type)
 int32_t natively_android_is_host_ready(void);
 
 /**
+ * Queries the current native environment snapshot synchronously.
+ *
+ * @param out_buffer Destination buffer allocated by caller (at least 176 bytes).
+ * @param buffer_len Length of out_buffer in bytes (fixed-width uint64_t).
+ *
+ * @return 0 on success, or negative int32_t on failure.
+ */
+int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len);
+
+/**
  * Threading inspection API: returns true if called on the Android main UI thread.
  */
 bool natively_android_is_main_thread(void);

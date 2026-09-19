@@ -53,6 +53,61 @@ void main() {
       },
     );
 
+    test(
+      'Transform with AlignmentDirectional resolves according to ambient Directionality',
+      () {
+        final ltrRoot = NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Transform.rotate(
+              angle: math.pi / 4,
+              alignment: AlignmentDirectional.centerStart,
+              child: const SizedBox(width: 50, height: 50),
+            ),
+          ),
+        ).createElement();
+        ltrRoot.mount(null, null);
+        final owner1 = LayoutOwner();
+        ltrRoot.layoutNode.attach(owner1);
+        ltrRoot.layoutNode.layout(BoxConstraints.tight(const Size(100, 100)));
+        final ltrSnapshot = ltrRoot.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final ltrNode = ltrSnapshot[const NativeNodeId(1)];
+        expect(ltrNode, isNotNull);
+        expect(
+          (ltrNode!.properties['transformAlignment'] as NativeStringValue)
+              .value,
+          '-1.0,0.0',
+        );
+
+        final rtlRoot = NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Transform.rotate(
+              angle: math.pi / 4,
+              alignment: AlignmentDirectional.centerStart,
+              child: const SizedBox(width: 50, height: 50),
+            ),
+          ),
+        ).createElement();
+        rtlRoot.mount(null, null);
+        final owner2 = LayoutOwner();
+        rtlRoot.layoutNode.attach(owner2);
+        rtlRoot.layoutNode.layout(BoxConstraints.tight(const Size(100, 100)));
+        final rtlSnapshot = rtlRoot.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final rtlNode = rtlSnapshot[const NativeNodeId(1)];
+        expect(rtlNode, isNotNull);
+        expect(
+          (rtlNode!.properties['transformAlignment'] as NativeStringValue)
+              .value,
+          '1.0,0.0',
+        );
+      },
+    );
+
     test('Transform.translate creates correct translation matrix', () {
       final root = NativeControlRoot(
         child: Transform.translate(

@@ -1,6 +1,8 @@
+import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'directionality.dart';
 import 'native_control.dart';
 
 /// A widget that applies a transformation before painting its child.
@@ -59,7 +61,7 @@ class Transform extends NativeControl {
   final Offset? origin;
 
   /// The alignment of the origin, relative to the size of the box.
-  final Alignment? alignment;
+  final AlignmentGeometry? alignment;
 
   /// Whether to apply the matrix when performing hit tests.
   final bool transformHitTests;
@@ -68,7 +70,10 @@ class Transform extends NativeControl {
   NativeViewType get viewType => const NativeViewType('UIView');
 
   @override
-  Map<String, NativeValue> get properties {
+  Map<String, NativeValue> get properties => computeProperties(null);
+
+  @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) {
     if (!transformHitTests) {
       throw UnsupportedError(
         'Transform with transformHitTests: false is not supported in Phase 9.',
@@ -85,8 +90,12 @@ class Transform extends NativeControl {
       'transformHitTests': NativeBoolValue(transformHitTests),
     };
     if (alignment != null) {
+      final direction = context != null
+          ? Directionality.maybeOf(context)
+          : null;
+      final resolved = alignment!.resolve(direction);
       map['transformAlignment'] = NativeStringValue(
-        '${alignment!.x},${alignment!.y}',
+        '${resolved.x},${resolved.y}',
       );
     }
     if (origin != null) {

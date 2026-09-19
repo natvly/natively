@@ -1,6 +1,8 @@
+import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'media_query.dart';
 import 'native_control.dart';
 import 'text_style.dart';
 
@@ -22,14 +24,23 @@ class Text extends NativeControl {
   NativeViewType get viewType => const NativeViewType('UILabel');
 
   @override
-  Map<String, NativeValue> get properties {
+  Map<String, NativeValue> get properties => _propertiesForScale(1.0);
+
+  @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) {
+    final scale = context == null
+        ? 1.0
+        : MediaQuery.maybeTextScaleFactorOf(context) ?? 1.0;
+    return _propertiesForScale(scale);
+  }
+
+  Map<String, NativeValue> _propertiesForScale(double textScaleFactor) {
     final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
     final map = <String, NativeValue>{
       'text': NativeStringValue(data),
-      // Emit effective metric defaults as real native properties so the live
-      // control cannot silently use platform defaults that differ from the
-      // style used for intrinsic measurement.
-      'fontSize': NativeDoubleValue(metrics.fontSize),
+      // Keep the live native control's effective font geometry identical to
+      // the font size used by intrinsic measurement.
+      'fontSize': NativeDoubleValue(metrics.fontSize * textScaleFactor),
       'fontWeight': NativeIntValue(metrics.fontWeight.value),
       'fontStyle': NativeIntValue(metrics.fontStyle.index),
     };
@@ -59,6 +70,7 @@ class Text extends NativeControl {
       fontWeight: metrics.fontWeight,
       fontStyle: metrics.fontStyle,
       fontFamily: metrics.fontFamily,
+      textScaleFactor: root.textScaleFactor,
       onLayout: () {
         // A metric change still measures, but tight constraints can leave the
         // native frame unchanged. Invalidate geometry only after resolving it.

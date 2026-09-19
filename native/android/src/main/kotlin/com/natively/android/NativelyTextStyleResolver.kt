@@ -43,10 +43,10 @@ object NativelyTextStyleResolver {
 
 
     /**
-     * Resolves Natively logical font size to physical pixels. Phase 6 keeps
-     * system font scaling out of the effective style until Phase 9 supplies a
-     * text-scale environment identity, so measurement and rendering both use
-     * ordinary display density rather than SP/scaledDensity.
+     * Resolves Natively logical font size to physical pixels. Natively keeps
+     * text scaling explicit in Natively's environment identity. Measurement
+     * and rendering both use ordinary display density here; the Phase 10
+     * textScaleFactor is applied deliberately rather than implicitly through SP.
      */
     fun resolveTextSizePx(
         fontSize: Double,

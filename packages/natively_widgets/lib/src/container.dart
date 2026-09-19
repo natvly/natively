@@ -63,11 +63,11 @@ class Container extends StatelessWidget {
   final Widget? child;
 
   /// Align the [child] within the container.
-  final Alignment? alignment;
+  final AlignmentGeometry? alignment;
 
   /// Empty space to inscribe inside the [decoration]. The [child], if any, is
   /// placed inside this padding.
-  final EdgeInsets? padding;
+  final EdgeInsetsGeometry? padding;
 
   /// The decoration to paint behind the [child].
   final Decoration? decoration;
@@ -79,18 +79,18 @@ class Container extends StatelessWidget {
   final BoxConstraints? constraints;
 
   /// Empty space to surround the [decoration] and [child].
-  final EdgeInsets? margin;
+  final EdgeInsetsGeometry? margin;
 
   /// The transformation matrix to apply before painting the container.
   final Matrix4? transform;
 
   /// The alignment of the origin, relative to the size of the container, if [transform] is specified.
-  final Alignment? transformAlignment;
+  final AlignmentGeometry? transformAlignment;
 
   /// The clip behavior when [Container.decoration] or [Container.foregroundDecoration] is specified.
   final Clip clipBehavior;
 
-  EdgeInsets? get _paddingIncludingDecoration {
+  EdgeInsetsGeometry? get _paddingIncludingDecoration {
     if (decoration == null || decoration!.padding == null) {
       return padding;
     }

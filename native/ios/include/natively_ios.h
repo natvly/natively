@@ -141,6 +141,16 @@ int32_t natively_ios_measure_text(
     uint64_t* out_response_len
 );
 
+/**
+ * Queries the current native environment snapshot synchronously.
+ *
+ * @param out_buffer Destination buffer allocated by caller (at least 176 bytes).
+ * @param buffer_len Length of out_buffer in bytes (fixed-width uint64_t).
+ *
+ * @return 0 on success, or negative int32_t on failure.
+ */
+int32_t natively_ios_get_environment(uint8_t* out_buffer, uint64_t buffer_len);
+
 #ifdef __cplusplus
 }
 #endif

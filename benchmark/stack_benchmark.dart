@@ -408,7 +408,10 @@ BenchmarkStats _benchLocalOffsetUpdate({
   }
 
   final root = NativeControlRoot(
-    child: Stack(children: buildChildren(movedLeft: 10.0)),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(children: buildChildren(movedLeft: 10.0)),
+    ),
   ).createElement();
 
   final engine = NativelyEngine(layoutOwner: LayoutOwner());
@@ -422,7 +425,10 @@ BenchmarkStats _benchLocalOffsetUpdate({
   for (var w = 0; w < warmups; w++) {
     root.update(
       NativeControlRoot(
-        child: Stack(children: buildChildren(movedLeft: 10.0 + w)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(children: buildChildren(movedLeft: 10.0 + w)),
+        ),
       ),
     );
     engine.layoutOwner!.flushLayout();
@@ -436,7 +442,10 @@ BenchmarkStats _benchLocalOffsetUpdate({
     final newLeft = 20.0 + iter;
     root.update(
       NativeControlRoot(
-        child: Stack(children: buildChildren(movedLeft: newLeft)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(children: buildChildren(movedLeft: newLeft)),
+        ),
       ),
     );
 
@@ -488,7 +497,10 @@ BenchmarkStats _benchLocalSizeUpdate({
   }
 
   final root = NativeControlRoot(
-    child: Stack(children: buildChildren(targetWidth: 50.0)),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(children: buildChildren(targetWidth: 50.0)),
+    ),
   ).createElement();
 
   final engine = NativelyEngine(layoutOwner: LayoutOwner());
@@ -502,7 +514,10 @@ BenchmarkStats _benchLocalSizeUpdate({
   for (var w = 0; w < warmups; w++) {
     root.update(
       NativeControlRoot(
-        child: Stack(children: buildChildren(targetWidth: 50.0 + w)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(children: buildChildren(targetWidth: 50.0 + w)),
+        ),
       ),
     );
     engine.layoutOwner!.flushLayout();
@@ -516,7 +531,10 @@ BenchmarkStats _benchLocalSizeUpdate({
     final newWidth = 70.0 + (iter % 10);
     root.update(
       NativeControlRoot(
-        child: Stack(children: buildChildren(targetWidth: newWidth)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(children: buildChildren(targetWidth: newWidth)),
+        ),
       ),
     );
 
@@ -646,7 +664,10 @@ BenchmarkStats _benchChildReorder({
   }
 
   final root = NativeControlRoot(
-    child: Stack(children: buildList(swapped: false)),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(children: buildList(swapped: false)),
+    ),
   ).createElement();
 
   final engine = NativelyEngine(layoutOwner: LayoutOwner());
@@ -660,7 +681,10 @@ BenchmarkStats _benchChildReorder({
   for (var w = 0; w < warmups; w++) {
     root.update(
       NativeControlRoot(
-        child: Stack(children: buildList(swapped: w.isEven)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(children: buildList(swapped: w.isEven)),
+        ),
       ),
     );
     engine.layoutOwner!.flushLayout();
@@ -673,7 +697,10 @@ BenchmarkStats _benchChildReorder({
   for (var iter = 0; iter < iterations; iter++) {
     root.update(
       NativeControlRoot(
-        child: Stack(children: buildList(swapped: iter.isEven)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(children: buildList(swapped: iter.isEven)),
+        ),
       ),
     );
 

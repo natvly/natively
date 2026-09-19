@@ -7,6 +7,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'decoration.dart';
+import 'directionality.dart';
 import 'layout_element.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
@@ -20,14 +21,20 @@ class Stack extends MultiChildLayoutWidget {
   /// Creates a stack layout widget.
   const Stack({
     super.key,
-    this.alignment = Alignment.topLeft,
+    this.alignment = AlignmentDirectional.topStart,
+    this.textDirection,
     this.fit = StackFit.loose,
     this.clipBehavior = Clip.none,
     super.children,
   });
 
   /// How to align the non-positioned and partially-positioned children in the stack.
-  final Alignment alignment;
+  final AlignmentGeometry alignment;
+
+  /// The text direction with which to resolve [alignment].
+  ///
+  /// Defaults to the ambient [Directionality] if null.
+  final TextDirection? textDirection;
 
   /// How to size the non-positioned children in the stack.
   final StackFit fit;
@@ -36,15 +43,22 @@ class Stack extends MultiChildLayoutWidget {
   final Clip clipBehavior;
 
   @override
-  LayoutNode createLayoutNode() =>
-      StackLayoutNode(alignment: alignment, fit: fit);
+  LayoutNode createLayoutNode() {
+    final effectiveDir = textDirection;
+    final initialAlignment = effectiveDir != null
+        ? alignment.resolve(effectiveDir)
+        : Alignment.topLeft;
+    return StackLayoutNode(alignment: initialAlignment, fit: fit);
+  }
 
   @override
   void updateLayoutNode(
     BuildContext context,
     covariant StackLayoutNode layoutNode,
   ) {
-    layoutNode.alignment = alignment;
+    layoutNode.alignment = alignment.resolve(
+      textDirection ?? Directionality.maybeOf(context),
+    );
     layoutNode.fit = fit;
   }
 
@@ -250,5 +264,80 @@ class Positioned extends ParentDataWidget<StackParentData> {
         targetParent.markNeedsLayout();
       }
     }
+  }
+}
+
+/// A widget that controls where a child of a [Stack] is positioned, resolving
+/// horizontal start/end positions according to the ambient [Directionality].
+///
+/// Produces 0 [NativeNode]s, 0 native wrapper views, and resolves into a standard
+/// [Positioned] parent-data widget.
+class PositionedDirectional extends StatelessWidget {
+  /// Creates a widget that controls where a child of a [Stack] is positioned.
+  const PositionedDirectional({
+    super.key,
+    this.start,
+    this.top,
+    this.end,
+    this.bottom,
+    this.width,
+    this.height,
+    required this.child,
+  }) : assert(
+         start == null || end == null || width == null,
+         'Cannot provide both a width and a start and end position.',
+       ),
+       assert(
+         top == null || bottom == null || height == null,
+         'Cannot provide both a height and a top and bottom position.',
+       );
+
+  /// The distance that the child's leading edge should be placed from the
+  /// leading edge of the stack.
+  final double? start;
+
+  /// The distance that the child's top edge should be placed from the top of the stack.
+  final double? top;
+
+  /// The distance that the child's trailing edge should be placed from the
+  /// trailing edge of the stack.
+  final double? end;
+
+  /// The distance that the child's bottom edge should be placed from the bottom of the stack.
+  final double? bottom;
+
+  /// The child's width.
+  final double? width;
+
+  /// The child's height.
+  final double? height;
+
+  /// The widget below this widget in the tree.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = Directionality.of(context);
+    final double? left;
+    final double? right;
+    switch (direction) {
+      case TextDirection.rtl:
+        left = end;
+        right = start;
+      case TextDirection.ltr:
+        left = start;
+        right = end;
+    }
+
+    return Positioned(
+      key: key,
+      left: left,
+      top: top,
+      right: right,
+      bottom: bottom,
+      width: width,
+      height: height,
+      child: child,
+    );
   }
 }

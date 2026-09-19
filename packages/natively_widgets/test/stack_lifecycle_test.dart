@@ -41,6 +41,7 @@ void main() {
         const childKey = ValueKey('child');
         final root = const NativeControlRoot(
           child: Stack(
+            textDirection: TextDirection.ltr,
             children: [
               Positioned(
                 left: 20,
@@ -69,6 +70,7 @@ void main() {
         root.update(
           const NativeControlRoot(
             child: Stack(
+              textDirection: TextDirection.ltr,
               children: [SizedBox(key: childKey, width: 50, height: 40)],
             ),
           ),
@@ -100,6 +102,7 @@ void main() {
         final root = NativeControlRoot(
           measurementService: service,
           child: Stack(
+            textDirection: TextDirection.ltr,
             children: [
               Text('First', key: key1),
               Positioned(
@@ -134,6 +137,7 @@ void main() {
           NativeControlRoot(
             measurementService: service,
             child: Stack(
+              textDirection: TextDirection.ltr,
               children: [
                 Positioned(
                   key: key2,
@@ -182,6 +186,7 @@ void main() {
         final root = NativeControlRoot(
           measurementService: service,
           child: Stack(
+            textDirection: TextDirection.ltr,
             children: [
               Positioned(left: 10, top: 15, child: _Swap((s) => state = s)),
             ],

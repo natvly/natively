@@ -5,14 +5,36 @@
 library;
 
 export 'package:natively_foundation/natively_foundation.dart'
-    show Color, Colors, FontStyle, FontWeight, Key, LocalKey, ValueKey;
+    show
+        Color,
+        Colors,
+        FontStyle,
+        FontWeight,
+        Key,
+        LocalKey,
+        TextDirection,
+        ValueKey;
 export 'package:natively_framework/natively_framework.dart'
-    show BuildContext, Element, State, StatefulWidget, StatelessWidget, Widget;
+    show
+        BuildContext,
+        Element,
+        InheritedElement,
+        InheritedModel,
+        InheritedModelElement,
+        InheritedWidget,
+        State,
+        StatefulWidget,
+        StatelessWidget,
+        Widget;
 export 'package:natively_geometry/natively_geometry.dart'
     show
         Alignment,
+        AlignmentDirectional,
+        AlignmentGeometry,
         BorderRadius,
         EdgeInsets,
+        EdgeInsetsDirectional,
+        EdgeInsetsGeometry,
         Matrix4,
         Offset,
         Radius,
@@ -61,6 +83,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         Decoration,
         DecorationImage,
         DecorationPosition,
+        Directionality,
         Expanded,
         FileImage,
         Flex,
@@ -72,12 +95,17 @@ export 'package:natively_widgets/natively_widgets.dart'
         ImageRepeat,
         LimitedBox,
         LinearGradient,
+        MediaQuery,
+        MediaQueryData,
         MemoryImage,
         NetworkImage,
+        Orientation,
         Padding,
         Positioned,
+        PositionedDirectional,
         RadialGradient,
         Row,
+        SafeArea,
         SizedBox,
         Stack,
         SweepGradient,

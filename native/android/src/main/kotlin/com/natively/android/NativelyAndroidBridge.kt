@@ -59,6 +59,22 @@ object NativelyAndroidBridge {
     }
 
     /**
+     * Tears down the Activity-owned runtime host.
+     *
+     * Unlike [reset], this is terminal for the current Flutter/Dart engine:
+     * the native C++ dispatcher must be cleared before the Dart isolate is
+     * destroyed so no later Android View event can call a stale Dart function
+     * pointer. The platform root is also released to avoid retaining the
+     * destroyed Activity.
+     */
+    @JvmStatic
+    fun shutdown(host: NativelyAndroidHost = NativelyAndroidHost.shared) {
+        nativeClearEventDispatcher()
+        host.reset()
+        host.rootView = null
+    }
+
+    /**
      * Invoked from C++ natively_android_view_count.
      */
     @JvmStatic
@@ -83,8 +99,28 @@ object NativelyAndroidBridge {
     }
 
     /**
+     * Invoked from C++ natively_android_get_environment.
+     */
+    @JvmStatic
+    fun getEnvironment(outBuffer: ByteBuffer): Int {
+        if (outBuffer.capacity() < 176) return -2
+        val snapshot = NativelyAndroidHost.shared.sampleEnvironment()
+        val bytes = snapshot.encode()
+        outBuffer.clear()
+        outBuffer.put(bytes)
+        return 0
+    }
+
+    /**
      * Dispatches native event to registered Dart function pointer via C++.
      */
     @JvmStatic
     external fun nativeDispatchEvent(nodeId: Long, eventType: String, payload: ByteArray?)
+
+    /**
+     * Clears the C++-owned Dart event dispatcher without reinitializing it.
+     * Used only for terminal Activity/engine teardown.
+     */
+    @JvmStatic
+    external fun nativeClearEventDispatcher()
 }

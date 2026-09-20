@@ -497,19 +497,18 @@ Source/API classes inspected:
 - `GridView`
 - `SingleChildScrollView`
 - Material `Scrollbar`
-- `ScrollCacheExtent`
-- `SliverLayoutDimensions`
 
 ### Phase 11 compatibility scope
 
-The Phase 11 public hierarchy follows Flutter for the supported box-scrolling
-surface: `ListView` and `GridView` extend `BoxScrollView`, which extends
-`ScrollView`. `SingleChildScrollView` and Material `Scrollbar` remain separate
-`StatelessWidget` APIs, matching Flutter's public type relationships.
+The Phase 11 public type hierarchy follows Flutter where that hierarchy maps
+cleanly to Natively's native scrolling architecture: `ListView` and `GridView`
+extend `BoxScrollView`, which extends `ScrollView`. `SingleChildScrollView` and
+`Scrollbar` remain separate `StatelessWidget` APIs.
 
-Constructor fields admitted at the compatibility boundary use the Flutter
-3.47.2 names and ownership. Natively keeps the existing native-backed scroll
-host and lazy viewport as internal implementation details.
+Natively does not mirror Flutter constructor options that require behaviour the
+current native hosts do not implement. Those options are omitted from the
+public API rather than accepted and rejected at runtime. The native-backed
+scroll host and lazy viewport remain internal implementation details.
 
 Parameters intentionally supported:
 
@@ -517,41 +516,32 @@ Parameters intentionally supported:
 - `reverse`
 - explicit `ScrollController`
 - `padding`
-- legacy pixel `cacheExtent` and `ScrollCacheExtent.pixels`
+- pixel `cacheExtent`
 - fixed `itemExtent` for `ListView`
 - existing `ListView`/`GridView` child delegates and finite lazy builders
-- default drag, clip, and hit-test policies
-- Material `Scrollbar` opt-in using the platform-native transient indicator
+- native `Scrollbar` opt-in using the platform scroll indicator
 - `Scrollbar.controller` when it is the same controller as the descendant scrollable
-- explicit false/null scrollbar visibility options that preserve transient native behaviour
 
-Parameters intentionally unsupported and rejected explicitly:
+Intentional omissions until native semantics exist:
 
-- `PrimaryScrollController` inheritance (`primary: true`)
+- `PrimaryScrollController` inheritance
 - custom `ScrollPhysics` and `ScrollBehavior`
 - `shrinkWrap`
-- viewport-relative `ScrollCacheExtent.viewport`
+- viewport-relative cache extent
 - scroll restoration and automatic keyboard-dismiss behaviour
 - non-default drag, clip, or hit-test policies
 - `prototypeItem` and `itemExtentBuilder`
-- explicit semantic child-count overrides until native accessibility wiring exists
-- persistent scrollbar thumbs, tracks, custom thickness/radius, custom notification predicates,
-  draggable scrollbar thumbs, and explicit scrollbar orientation
+- semantic child-count overrides and automatic keep-alive/repaint/semantic flags
+- persistent/custom-painted scrollbar thumbs and tracks, thickness/radius styling,
+  notification filtering, explicit scrollbar interaction, and orientation
 
 Intentional deviations:
 
-- The deprecated `cacheExtent` argument is retained without Natively's own
-  `@Deprecated` annotation for now because Phase 11 tests and implementation
-  still use it extensively and the repository treats analyzer infos as fatal.
-  `scrollCacheExtent` is the preferred compatibility API for new code.
-- `ScrollView`/`BoxScrollView` expose the Flutter-compatible type and constructor
-  hierarchy used by the supported `ListView` and `GridView` surface, but custom
-  sliver subclassing hooks (`buildSlivers`, `buildChildLayout`) remain deferred
-  with `CustomScrollView` and the broader sliver system.
-- Material `Scrollbar` uses Natively's platform-native indicator backend rather
-  than Flutter's `RawScrollbar` painting stack. On iOS this keeps the platform
-  native scrollbar appearance; Flutter's Material `Scrollbar` instead delegates
-  to `CupertinoScrollbar`.
+- Natively preserves Flutter's `ScrollView` -> `BoxScrollView` ->
+  `ListView`/`GridView` type relationship, but the constructor surface is a
+  native-supported subset rather than a source-complete Flutter clone.
+- Material `Scrollbar` is represented by the platform-native transient
+  indicator rather than Flutter's `RawScrollbar` painting stack.
 
 Conformance coverage:
 

@@ -661,25 +661,6 @@ void main() {
   });
 
   group('ListView - Validation', () {
-    test('requires a finite itemCount for builder virtualisation', () {
-      expect(
-        () =>
-            ListView.builder(itemBuilder: (context, index) => const SizedBox()),
-        throwsA(isA<UnsupportedError>()),
-      );
-    });
-
-    test('prototypeItem is explicitly deferred rather than ignored', () {
-      expect(
-        () => ListView.builder(
-          itemCount: 10,
-          prototypeItem: const SizedBox(height: 48),
-          itemBuilder: (context, index) => const SizedBox(),
-        ),
-        throwsA(isA<UnsupportedError>()),
-      );
-    });
-
     test('rejects negative itemCount', () {
       expect(
         () => ListView.builder(

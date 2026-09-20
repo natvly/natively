@@ -1,7 +1,8 @@
 // ListView widget implementations for Natively.
 //
-// Public API hierarchy follows Flutter 3.47.2. The native-backed
-// LazyScrollView remains the internal implementation.
+// ListView keeps Flutter's public type hierarchy where it maps cleanly to
+// Natively, while exposing only scrolling options the native-backed lazy
+// viewport currently implements.
 
 import 'dart:math';
 
@@ -18,28 +19,13 @@ class ListView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
-    super.primary,
-    super.physics,
-    super.shrinkWrap,
     super.padding,
     this.itemExtent,
-    this.itemExtentBuilder,
-    this.prototypeItem,
-    this._addAutomaticKeepAlives = true,
-    this._addRepaintBoundaries = true,
-    this._addSemanticIndexes = true,
     super.cacheExtent,
-    super.scrollCacheExtent,
     List<Widget> children = const <Widget>[],
-    int? semanticChildCount,
-    super.dragStartBehavior,
-    super.keyboardDismissBehavior,
-    super.restorationId,
-    super.clipBehavior,
-    super.hitTestBehavior,
   }) : childrenDelegate = SliverChildListDelegate(children),
-       _requestedSemanticChildCount = semanticChildCount,
-       super(semanticChildCount: semanticChildCount ?? children.length) {
+       _estimatePatternLength = 1,
+       _learnPatternFromLeadingCycle = false {
     _validateListInputs();
   }
 
@@ -48,38 +34,21 @@ class ListView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
-    super.primary,
-    super.physics,
-    super.shrinkWrap,
     super.padding,
     this.itemExtent,
-    this.itemExtentBuilder,
-    this.prototypeItem,
     required NullableIndexedWidgetBuilder itemBuilder,
-    int? itemCount,
+    required int itemCount,
     ChildIndexGetter? findChildIndexCallback,
-    this._addAutomaticKeepAlives = true,
-    this._addRepaintBoundaries = true,
-    this._addSemanticIndexes = true,
     super.cacheExtent,
-    super.scrollCacheExtent,
-    int? semanticChildCount,
-    super.dragStartBehavior,
-    super.keyboardDismissBehavior,
-    super.restorationId,
-    super.clipBehavior,
-    super.hitTestBehavior,
   }) : childrenDelegate = SliverChildBuilderDelegate(
          itemBuilder,
          childCount: itemCount,
          findChildIndexCallback: findChildIndexCallback,
        ),
-       _requestedSemanticChildCount = semanticChildCount,
-       super(semanticChildCount: semanticChildCount ?? itemCount) {
-    if (itemCount == null) {
-      throw UnsupportedError(
-        'ListView.builder currently requires itemCount for bounded virtualisation.',
-      );
+       _estimatePatternLength = 1,
+       _learnPatternFromLeadingCycle = false {
+    if (itemCount < 0) {
+      throw ArgumentError.value(itemCount, 'itemCount', 'must be non-negative');
     }
     _validateListInputs();
   }
@@ -89,9 +58,6 @@ class ListView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
-    super.primary,
-    super.physics,
-    super.shrinkWrap,
     super.padding,
     required NullableIndexedWidgetBuilder itemBuilder,
     @Deprecated(
@@ -102,19 +68,10 @@ class ListView extends BoxScrollView {
     ChildIndexGetter? findItemIndexCallback,
     required IndexedWidgetBuilder separatorBuilder,
     required int itemCount,
-    this._addAutomaticKeepAlives = true,
-    this._addRepaintBoundaries = true,
-    this._addSemanticIndexes = true,
     super.cacheExtent,
-    super.scrollCacheExtent,
-    super.dragStartBehavior,
-    super.keyboardDismissBehavior,
-    super.restorationId,
-    super.clipBehavior,
-    super.hitTestBehavior,
   }) : itemExtent = null,
-       itemExtentBuilder = null,
-       prototypeItem = null,
+       _estimatePatternLength = 2,
+       _learnPatternFromLeadingCycle = true,
        childrenDelegate = SliverChildBuilderDelegate(
          (BuildContext context, int index) {
            final itemIndex = index ~/ 2;
@@ -129,9 +86,7 @@ class ListView extends BoxScrollView {
                  return itemIndex == null ? null : itemIndex * 2;
                }
              : findChildIndexCallback,
-       ),
-       _requestedSemanticChildCount = null,
-       super(semanticChildCount: itemCount) {
+       ) {
     if (itemCount < 0) {
       throw ArgumentError.value(itemCount, 'itemCount', 'must be non-negative');
     }
@@ -148,26 +103,12 @@ class ListView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
-    super.primary,
-    super.physics,
-    super.shrinkWrap,
     super.padding,
     this.itemExtent,
-    this.prototypeItem,
-    this.itemExtentBuilder,
     required this.childrenDelegate,
     super.cacheExtent,
-    super.scrollCacheExtent,
-    super.semanticChildCount,
-    super.dragStartBehavior,
-    super.keyboardDismissBehavior,
-    super.restorationId,
-    super.clipBehavior,
-    super.hitTestBehavior,
-  }) : _addAutomaticKeepAlives = true,
-       _addRepaintBoundaries = true,
-       _addSemanticIndexes = true,
-       _requestedSemanticChildCount = semanticChildCount {
+  }) : _estimatePatternLength = 1,
+       _learnPatternFromLeadingCycle = false {
     if (childrenDelegate.estimatedChildCount == null) {
       throw UnsupportedError(
         'ListView.custom currently requires a delegate with a finite child count.',
@@ -177,26 +118,15 @@ class ListView extends BoxScrollView {
   }
 
   final double? itemExtent;
-  final ItemExtentBuilder? itemExtentBuilder;
-  final Widget? prototypeItem;
   final SliverChildDelegate childrenDelegate;
-  final bool _addAutomaticKeepAlives;
-  final bool _addRepaintBoundaries;
-  final bool _addSemanticIndexes;
-  final int? _requestedSemanticChildCount;
+  final int _estimatePatternLength;
+  final bool _learnPatternFromLeadingCycle;
 
   void _validateListInputs() {
     if (cacheExtent != null && cacheExtent! < 0.0) {
       throw ArgumentError.value(
         cacheExtent,
         'cacheExtent',
-        'must be non-negative',
-      );
-    }
-    if (scrollCacheExtent != null && scrollCacheExtent!.value < 0.0) {
-      throw ArgumentError.value(
-        scrollCacheExtent!.value,
-        'scrollCacheExtent',
         'must be non-negative',
       );
     }
@@ -207,44 +137,10 @@ class ListView extends BoxScrollView {
         'must be greater than zero',
       );
     }
-    final extentOptions = <Object?>[
-      itemExtent,
-      itemExtentBuilder,
-      prototypeItem,
-    ].where((value) => value != null).length;
-    if (extentOptions > 1) {
-      throw ArgumentError(
-        'You can only pass one of itemExtent, prototypeItem and itemExtentBuilder.',
-      );
-    }
-    if (prototypeItem != null) {
-      throw UnsupportedError(
-        'prototypeItem is deferred until prototype measurement can be implemented truthfully.',
-      );
-    }
-    if (itemExtentBuilder != null) {
-      throw UnsupportedError(
-        'itemExtentBuilder is not yet supported by Natively.',
-      );
-    }
-    if (!_addAutomaticKeepAlives ||
-        !_addRepaintBoundaries ||
-        !_addSemanticIndexes) {
-      throw UnsupportedError(
-        'Changing automatic keep-alives, repaint boundaries, or semantic indexes is not yet supported.',
-      );
-    }
-    if (_requestedSemanticChildCount != null) {
-      throw UnsupportedError(
-        'semanticChildCount is not yet wired to Natively native accessibility.',
-      );
-    }
-    validateNativelyBoxScrollView(this);
   }
 
   @override
   Widget build(BuildContext context) {
-    validateNativelyBoxScrollView(this);
     return LazyScrollView(
       scrollDirection: scrollDirection,
       reverse: reverse,
@@ -252,7 +148,11 @@ class ListView extends BoxScrollView {
       controller: controller,
       cacheExtent: resolveNativelyCacheExtent(this),
       childrenDelegate: childrenDelegate,
-      strategy: ListViewportStrategy(itemExtent: itemExtent),
+      strategy: ListViewportStrategy(
+        itemExtent: itemExtent,
+        estimatePatternLength: _estimatePatternLength,
+        learnPatternFromLeadingCycle: _learnPatternFromLeadingCycle,
+      ),
     );
   }
 }

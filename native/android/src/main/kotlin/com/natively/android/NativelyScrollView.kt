@@ -33,7 +33,7 @@ import kotlin.math.roundToInt
 class NativelyScrollView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = android.R.attr.scrollViewStyle
 ) : ViewGroup(context, attrs, defStyleAttr) {
 
     val contentContainer: NativelyViewGroup = NativelyViewGroup(context)

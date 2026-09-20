@@ -1,7 +1,7 @@
 // SingleChildScrollView widget for Natively.
 //
 // Conforms to docs/MODULE_BOUNDARIES.md, docs/LAYOUT.md, ADR-0017,
-// and the pinned Flutter baseline.
+// and the supported native scrolling surface.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -11,114 +11,33 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'curves.dart';
-import 'decoration.dart';
 import 'directionality.dart';
 import 'native_control.dart';
 import 'scroll_controller.dart';
-import 'scroll_view.dart';
 import 'scrollbar_scope.dart';
 
 /// A box in which a single widget can be scrolled.
 ///
-/// This widget is useful when you have a single box that will normally be
-/// entirely visible, for example a clock face, but you need to make sure it
-/// can be scrolled if the container gets too small in one dimension.
+/// Only options currently backed by Natively's real native scroll hosts are
+/// exposed.
 class SingleChildScrollView extends StatelessWidget {
-  /// Creates a box in which a single widget can be scrolled.
   const SingleChildScrollView({
     super.key,
     this.scrollDirection = Axis.vertical,
     this.reverse = false,
     this.padding,
-    this.primary,
-    this.physics,
     this.controller,
     this.child,
-    this.dragStartBehavior = DragStartBehavior.start,
-    this.clipBehavior = Clip.hardEdge,
-    this.hitTestBehavior = HitTestBehavior.opaque,
-    this.restorationId,
-    this.keyboardDismissBehavior,
-  }) : assert(!(controller != null && (primary ?? false)));
+  });
 
-  /// The axis along which the scroll view scrolls.
-  ///
-  /// Defaults to [Axis.vertical].
   final Axis scrollDirection;
-
-  /// Whether the scroll view scrolls in the reading direction.
-  ///
-  /// Defaults to false.
   final bool reverse;
-
-  /// The amount of space by which to inset the child.
   final EdgeInsetsGeometry? padding;
-
-  /// Whether this scroll view should use the inherited primary controller.
-  final bool? primary;
-
-  /// How this scroll view should respond to user input.
-  final ScrollPhysics? physics;
-
-  /// An object that can be used to control the position to which this scroll
-  /// view is scrolled.
   final ScrollController? controller;
-
-  /// The widget that scrolls.
   final Widget? child;
-
-  /// How a drag gesture determines its initial position.
-  final DragStartBehavior dragStartBehavior;
-
-  /// How content outside the viewport is clipped.
-  final Clip clipBehavior;
-
-  /// How this scrollable participates in hit testing.
-  final HitTestBehavior hitTestBehavior;
-
-  /// Restoration identifier for the scroll offset.
-  final String? restorationId;
-
-  /// How dragging dismisses the keyboard.
-  final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior;
-
-  void _validatePublicOptions() {
-    if (primary == true) {
-      throw UnsupportedError(
-        'primary: true requires PrimaryScrollController support, which is not yet implemented.',
-      );
-    }
-    if (physics != null) {
-      throw UnsupportedError(
-        'Custom ScrollPhysics are not yet supported by Natively native scrolling.',
-      );
-    }
-    if (dragStartBehavior != DragStartBehavior.start) {
-      throw UnsupportedError('DragStartBehavior.down is not yet supported.');
-    }
-    if (clipBehavior != Clip.hardEdge) {
-      throw UnsupportedError(
-        'SingleChildScrollView currently supports only Clip.hardEdge.',
-      );
-    }
-    if (hitTestBehavior != HitTestBehavior.opaque) {
-      throw UnsupportedError(
-        'Custom SingleChildScrollView hitTestBehavior is not yet supported.',
-      );
-    }
-    if (restorationId != null) {
-      throw UnsupportedError('Scroll restoration is not yet supported.');
-    }
-    if (keyboardDismissBehavior != null) {
-      throw UnsupportedError(
-        'ScrollViewKeyboardDismissBehavior is not yet supported.',
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    _validatePublicOptions();
     return _NativelySingleChildScrollView(
       scrollDirection: scrollDirection,
       reverse: reverse,
@@ -129,7 +48,7 @@ class SingleChildScrollView extends StatelessWidget {
   }
 }
 
-/// Internal native host used by the Flutter-compatible public wrapper above.
+/// Internal native host used by the public wrapper above.
 class _NativelySingleChildScrollView extends NativeControl {
   const _NativelySingleChildScrollView({
     required this.scrollDirection,

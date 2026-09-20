@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:natively/natively.dart';
 
 /// Representative Phase 11 acceptance surface exercising SingleChildScrollView,
@@ -188,29 +190,43 @@ class _ScrollAcceptanceSurfaceState extends State<ScrollAcceptanceSurface> {
         ),
         Expanded(
           child: Scrollbar(
-            child: ListView.builder(
+            child: ListView.separated(
               controller: _listController,
               itemCount: 10000,
-              itemExtent: 64.0,
+              // itemExtent: 64.0,
               cacheExtent: 250.0,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+
+              separatorBuilder: (context, index) {
+                return const SizedBox(height: 20);
+              },
+
               itemBuilder: (context, index) {
                 return SizedBox(
                   key: ValueKey('list_item_$index'),
                   height: 64.0,
-                  child: Row(
-                    children: [
-                      Text('Item #$index'),
-                      const Expanded(child: SizedBox()),
-                      SizedBox(
-                        width: 72,
-                        height: 36,
-                        child: Button(
-                          title: 'Tap',
-                          onPressed: () => setState(() => _count++),
-                        ),
+                  child: Container(
+                    padding: .symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: Color(
+                        0xFF000000 | math.Random(index).nextInt(0x01000000),
                       ),
-                    ],
+                      borderRadius: .all(.circular(10)),
+                    ),
+                    child: Row(
+                      children: [
+                        Text('Item #$index'),
+                        const Expanded(child: SizedBox()),
+                        SizedBox(
+                          width: 72,
+                          height: 36,
+                          child: Button(
+                            title: 'Tap',
+                            onPressed: () => setState(() => _count++),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },

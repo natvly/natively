@@ -1,34 +1,18 @@
-// Internal inherited scope used to connect public Scrollbar configuration to
-// Natively's native-backed scroll views. This file is intentionally not
-// exported from the package barrel.
+// Internal inherited scope used to connect the public Scrollbar to Natively's
+// native-backed scroll views. This file is intentionally not exported from the
+// package barrel.
 
 import 'package:natively_framework/natively_framework.dart';
-import 'package:natively_layout/natively_layout.dart' show Radius;
 
 import 'scroll_controller.dart';
-import 'scrollbar_types.dart';
 
 class NativelyScrollbarScope extends InheritedWidget {
   const NativelyScrollbarScope({
     required this.controller,
-    required this.thumbVisibility,
-    required this.trackVisibility,
-    required this.thickness,
-    required this.radius,
-    required this.notificationPredicate,
-    required this.interactive,
-    required this.scrollbarOrientation,
     required super.child,
   });
 
   final ScrollController? controller;
-  final bool? thumbVisibility;
-  final bool? trackVisibility;
-  final double? thickness;
-  final Radius? radius;
-  final ScrollNotificationPredicate? notificationPredicate;
-  final bool? interactive;
-  final ScrollbarOrientation? scrollbarOrientation;
 
   static NativelyScrollbarScope? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<NativelyScrollbarScope>();
@@ -50,14 +34,6 @@ class NativelyScrollbarScope extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(NativelyScrollbarScope oldWidget) {
-    return !identical(oldWidget.controller, controller) ||
-        oldWidget.thumbVisibility != thumbVisibility ||
-        oldWidget.trackVisibility != trackVisibility ||
-        oldWidget.thickness != thickness ||
-        oldWidget.radius != radius ||
-        !identical(oldWidget.notificationPredicate, notificationPredicate) ||
-        oldWidget.interactive != interactive ||
-        oldWidget.scrollbarOrientation != scrollbarOrientation;
-  }
+  bool updateShouldNotify(NativelyScrollbarScope oldWidget) =>
+      !identical(oldWidget.controller, controller);
 }

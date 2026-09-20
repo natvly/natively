@@ -104,18 +104,5 @@ void main() {
         );
       },
     );
-
-    test('unsupported painted scrollbar options fail loudly', () {
-      final root = NativeControlRoot(
-        child: const Scrollbar(
-          thickness: 8.0,
-          child: SingleChildScrollView(
-            child: SizedBox(width: 100, height: 600),
-          ),
-        ),
-      ).createElement();
-
-      expect(() => root.mount(null, null), throwsA(isA<UnsupportedError>()));
-    });
   });
 }

@@ -4,8 +4,8 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('Flutter 3.47.2 scroll API fidelity', () {
-    test('ListView and GridView expose the ScrollView hierarchy', () {
+  group('Natively scrolling public API', () {
+    test('ListView and GridView preserve the ScrollView hierarchy', () {
       final list = ListView(children: const <Widget>[]);
       final grid = GridView(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -18,104 +18,59 @@ void main() {
       expect(list, isA<ScrollView>());
       expect(grid, isA<BoxScrollView>());
       expect(grid, isA<ScrollView>());
-      expect(list.dragStartBehavior, DragStartBehavior.start);
-      expect(list.hitTestBehavior, HitTestBehavior.opaque);
+      expect(list.scrollDirection, Axis.vertical);
+      expect(list.reverse, isFalse);
+      expect(list.controller, isNull);
+      expect(list.padding, isNull);
       expect(list.cacheExtent, isNull);
-      expect(list.semanticChildCount, 0);
-      expect(list.scrollCacheExtent, isNull);
     });
 
-    test('modern pixel ScrollCacheExtent is accepted', () {
+    test('supported ListView scrolling options remain public', () {
+      final controller = ScrollController();
       final list = ListView.builder(
+        scrollDirection: Axis.horizontal,
+        reverse: true,
+        controller: controller,
+        padding: const EdgeInsets.all(8),
+        itemExtent: 40,
+        cacheExtent: 320,
         itemCount: 10,
-        itemExtent: 40.0,
-        scrollCacheExtent: const ScrollCacheExtent.pixels(320.0),
         itemBuilder: (_, index) => Text('Item $index'),
       );
 
-      expect(
-        list.scrollCacheExtent,
-        equals(const ScrollCacheExtent.pixels(320.0)),
-      );
+      expect(list.scrollDirection, Axis.horizontal);
+      expect(list.reverse, isTrue);
+      expect(list.controller, same(controller));
+      expect(list.padding, const EdgeInsets.all(8));
+      expect(list.itemExtent, 40);
+      expect(list.cacheExtent, 320);
     });
 
-    test('unsupported common options fail loudly instead of being ignored', () {
-      expect(
-        () => ListView.builder(
-          itemCount: 10,
-          physics: const ScrollPhysics(),
-          itemBuilder: (_, index) => Text('Item $index'),
-        ),
-        throwsA(isA<UnsupportedError>()),
-      );
-      expect(
-        () => GridView.builder(
-          itemCount: 10,
-          shrinkWrap: true,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-          ),
-          itemBuilder: (_, index) => Text('Tile $index'),
-        ),
-        throwsA(isA<UnsupportedError>()),
-      );
-      expect(
-        () => ListView.builder(
-          itemCount: 10,
-          scrollCacheExtent: const ScrollCacheExtent.viewport(1.0),
-          itemBuilder: (_, index) => Text('Item $index'),
-        ),
-        throwsA(isA<UnsupportedError>()),
-      );
-    });
-
-    test('SingleChildScrollView exposes Flutter common scrolling fields', () {
-      const view = SingleChildScrollView(
-        primary: false,
-        dragStartBehavior: DragStartBehavior.start,
-        clipBehavior: Clip.hardEdge,
-        hitTestBehavior: HitTestBehavior.opaque,
-        child: SizedBox(width: 10, height: 20),
-      );
-
-      expect(view, isA<StatelessWidget>());
-      expect(view.primary, isFalse);
-      expect(view.physics, isNull);
-      expect(view.dragStartBehavior, DragStartBehavior.start);
-      expect(view.clipBehavior, Clip.hardEdge);
-      expect(view.hitTestBehavior, HitTestBehavior.opaque);
-      expect(view.restorationId, isNull);
-      expect(view.keyboardDismissBehavior, isNull);
-    });
-
-    test('Scrollbar exposes Flutter Material constructor fields', () {
+    test('SingleChildScrollView exposes only supported native options', () {
       final controller = ScrollController();
-      final scrollbar = Scrollbar(
+      final view = SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        reverse: true,
+        padding: const EdgeInsets.all(4),
         controller: controller,
-        thumbVisibility: false,
-        trackVisibility: false,
         child: const SizedBox(width: 10, height: 20),
       );
 
+      expect(view, isA<StatelessWidget>());
+      expect(view.scrollDirection, Axis.horizontal);
+      expect(view.reverse, isTrue);
+      expect(view.padding, const EdgeInsets.all(4));
+      expect(view.controller, same(controller));
+    });
+
+    test('Scrollbar exposes only supported native configuration', () {
+      final controller = ScrollController();
+      const child = SizedBox(width: 10, height: 20);
+      final scrollbar = Scrollbar(controller: controller, child: child);
+
       expect(scrollbar.controller, same(controller));
-      expect(scrollbar.thumbVisibility, isFalse);
-      expect(scrollbar.trackVisibility, isFalse);
-      expect(scrollbar.thickness, isNull);
-      expect(scrollbar.radius, isNull);
-      expect(scrollbar.notificationPredicate, isNull);
-      expect(scrollbar.interactive, isNull);
+      expect(scrollbar.child, same(child));
       expect(scrollbar, isA<StatelessWidget>());
-      expect(scrollbar.scrollbarOrientation, isNull);
-      expect(
-        ScrollbarOrientation.values,
-        equals(const <ScrollbarOrientation>[
-          ScrollbarOrientation.left,
-          ScrollbarOrientation.right,
-          ScrollbarOrientation.top,
-          ScrollbarOrientation.bottom,
-        ]),
-      );
-      expect(const Radius.circular(8), equals(const Radius.circular(8)));
     });
   });
 }

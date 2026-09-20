@@ -52,13 +52,25 @@ To decouple viewport movement from child frames:
 
 The content container is sized to Dart's computed content extent (`Size(contentWidth, contentHeight)`). All descendant native controls are inserted as subviews of the content container at their Dart-computed frames relative to the content origin `(0, 0)`.
 
-### 2.1 Public Flutter API compatibility layer
+### 2.1 Public scrolling API compatibility layer
 
-Phase 11 keeps the native scrolling architecture above unchanged while aligning the Dart-facing contract with the pinned Flutter 3.47.2 baseline. `ListView` and `GridView` are public `BoxScrollView` subclasses, and `BoxScrollView` is a `ScrollView`; the internal `LazyScrollView` remains the Natively-specific native-control implementation and is not the public compatibility abstraction. `SingleChildScrollView` remains separate from the `ScrollView` hierarchy, matching Flutter.
+Phase 11 keeps the native scrolling architecture above unchanged while
+preserving Flutter's useful public type relationship: `ListView` and `GridView`
+are `BoxScrollView` subclasses, and `BoxScrollView` is a `ScrollView`. The
+internal `LazyScrollView` remains the Natively-specific native-control
+implementation. `SingleChildScrollView` remains separate from the `ScrollView`
+hierarchy.
 
-The shared constructors expose Flutter's common scrolling fields. A public option is only treated as supported when Natively can preserve its semantics. Unsupported behaviour (for example custom physics, primary-controller inheritance, shrink wrapping, restoration, or viewport-relative cache extent) must throw explicitly during development/runtime use rather than being silently ignored.
+Constructor compatibility is intentionally capability-gated. Natively exposes
+only options whose semantics are implemented by the current Dart layout and
+real native scroll hosts. Flutter options that would require a synthetic
+physics layer, custom scrollbar painting, restoration, primary-controller
+inheritance, shrink wrapping, or other unimplemented behaviour are omitted
+from the public API rather than accepted and rejected later at runtime.
 
-The Material `Scrollbar` constructor similarly mirrors Flutter 3.47.2. The current backend maps the default/transient case to the platform-native indicator and validates explicit controller binding. Options that require custom scrollbar painting or notification routing remain deferred and fail explicitly.
+`Scrollbar` is therefore a native-indicator opt-in with an optional explicit
+controller association. Platform appearance and transient/fading behaviour stay
+owned by UIKit and Android Views.
 
 
 As the user scrolls, the platform adjusts its physical scroll offset (`contentOffset` on iOS, `scrollX`/`scrollY` on Android). The frames of descendant children inside the content container remain completely stationary.

@@ -72,6 +72,14 @@ abstract class LazyViewportStrategy {
   /// frames/ranges must be recomputed before layout is considered stable.
   bool recordMeasuredChildExtent(int index, double extent) => false;
 
+  /// Returns the logical content-space offset of [index] when the strategy can
+  /// provide one directly.
+  ///
+  /// Variable-extent lists use this to preserve the visible scroll anchor when
+  /// newly measured children replace estimated extents. Strategies whose
+  /// geometry never changes after child measurement may leave this unsupported.
+  double? logicalOffsetForIndex(int index) => null;
+
   /// Carries forward strategy-owned measurement state across a compatible
   /// widget update. Stateless geometry strategies leave this as a no-op.
   void adoptStateFrom(covariant LazyViewportStrategy oldStrategy) {}
@@ -79,15 +87,45 @@ abstract class LazyViewportStrategy {
 
 /// Sparse prefix-sum index for variable-extent list geometry.
 ///
-/// Unknown children use one stable estimated extent. Measured children are
-/// stored as deltas from that estimate in a sparse Fenwick tree, which keeps
-/// prefix offsets, total extent, point updates, and offset-to-index lookup
-/// logarithmic without allocating storage proportional to [itemCount].
+/// Unknown children use one or more repeating estimated extents. Measured
+/// children are stored as sparse deltas from those estimates in a Fenwick tree,
+/// keeping prefix offsets, total extent, point updates, and offset-to-index
+/// lookup logarithmic without allocating storage proportional to [itemCount].
 class _SparseExtentIndex {
-  final double estimatedExtent = 56.0;
+  _SparseExtentIndex({
+    this.estimatePatternLength = 1,
+    this.learnPatternFromLeadingCycle = false,
+  }) : assert(estimatePatternLength > 0),
+       _estimatedExtents = List<double>.filled(estimatePatternLength, 56.0);
+
+  final int estimatePatternLength;
+  final bool learnPatternFromLeadingCycle;
+  final List<double> _estimatedExtents;
   final Map<int, double> _measuredExtents = <int, double>{};
   final Map<int, double> _fenwickDeltas = <int, double>{};
   int _itemCount = 0;
+
+  double _estimatedExtentAt(int index) =>
+      _estimatedExtents[index % estimatePatternLength];
+
+  double _estimatedPrefix(int count) {
+    if (count <= 0) return 0.0;
+    final clamped = min(count, _itemCount);
+    final cycles = clamped ~/ estimatePatternLength;
+    final remainder = clamped % estimatePatternLength;
+    final cycleExtent = _estimatedExtents.fold<double>(
+      0.0,
+      (sum, extent) => sum + extent,
+    );
+    var total = cycles * cycleExtent;
+    for (var i = 0; i < remainder; i++) {
+      total += _estimatedExtents[i];
+    }
+    return total;
+  }
+
+  double _estimatedRange(int start, int end) =>
+      _estimatedPrefix(end) - _estimatedPrefix(start);
 
   void configure(int itemCount) {
     if (itemCount < 0) {
@@ -114,26 +152,41 @@ class _SparseExtentIndex {
       );
     }
 
-    final previous = _measuredExtents[index];
-    if (previous == extent) return false;
+    var estimateChanged = false;
+    if (learnPatternFromLeadingCycle && index < estimatePatternLength) {
+      final slot = index % estimatePatternLength;
+      if (_estimatedExtents[slot] != extent) {
+        _estimatedExtents[slot] = extent;
+        estimateChanged = true;
+        // Changing the estimate changes every measured delta for this slot.
+        // The leading cycle is measured during the initial top-of-list layout,
+        // before random access or native scrolling can expose those estimates.
+        _rebuildFenwick();
+      }
+    }
 
-    final previousDelta = (previous ?? estimatedExtent) - estimatedExtent;
-    final nextDelta = extent - estimatedExtent;
+    final previous = _measuredExtents[index];
+    if (previous == extent) return estimateChanged;
+
+    final estimate = _estimatedExtentAt(index);
+    final previousDelta = (previous ?? estimate) - estimate;
+    final nextDelta = extent - estimate;
     _measuredExtents[index] = extent;
     _addDelta(index, nextDelta - previousDelta);
     return true;
   }
 
-  double extentAt(int index) => _measuredExtents[index] ?? estimatedExtent;
+  double extentAt(int index) =>
+      _measuredExtents[index] ?? _estimatedExtentAt(index);
 
   double offsetOf(int index) {
     if (index <= 0) return 0.0;
     final clamped = min(index, _itemCount);
-    return clamped * estimatedExtent + _prefixDelta(clamped);
+    return _estimatedPrefix(clamped) + _prefixDelta(clamped);
   }
 
   double get totalExtent =>
-      _itemCount * estimatedExtent + _prefixDelta(_itemCount);
+      _estimatedPrefix(_itemCount) + _prefixDelta(_itemCount);
 
   /// Returns the item intersecting [offset] in O(log n).
   int indexForOffset(double offset) {
@@ -151,10 +204,10 @@ class _SparseExtentIndex {
       final next = index + bit;
       if (next <= _itemCount) {
         // Fenwick binary lifting guarantees tree[next] covers exactly the
-        // candidate block (index, next]. Add the implicit estimate for that
-        // block plus its sparse measured correction.
+        // candidate block (index, next]. Add that block's repeating estimate
+        // plus the sparse corrections for measured children.
         final blockExtent =
-            (next - index) * estimatedExtent + (_fenwickDeltas[next] ?? 0.0);
+            _estimatedRange(index, next) + (_fenwickDeltas[next] ?? 0.0);
         final candidate = accumulated + blockExtent;
         if (candidate <= offset) {
           index = next;
@@ -168,7 +221,14 @@ class _SparseExtentIndex {
   }
 
   void copyFrom(_SparseExtentIndex other) {
+    if (estimatePatternLength != other.estimatePatternLength ||
+        learnPatternFromLeadingCycle != other.learnPatternFromLeadingCycle) {
+      return;
+    }
     _itemCount = other._itemCount;
+    for (var i = 0; i < _estimatedExtents.length; i++) {
+      _estimatedExtents[i] = other._estimatedExtents[i];
+    }
     _measuredExtents
       ..clear()
       ..addAll(other._measuredExtents);
@@ -180,7 +240,7 @@ class _SparseExtentIndex {
   void _rebuildFenwick() {
     _fenwickDeltas.clear();
     for (final entry in _measuredExtents.entries) {
-      _addDelta(entry.key, entry.value - estimatedExtent);
+      _addDelta(entry.key, entry.value - _estimatedExtentAt(entry.key));
     }
   }
 
@@ -211,7 +271,15 @@ class _SparseExtentIndex {
 
 /// Strategy for linear list viewports (fixed or variable extent).
 class ListViewportStrategy extends LazyViewportStrategy {
-  ListViewportStrategy({this.itemExtent, this.itemExtentBuilder});
+  ListViewportStrategy({
+    this.itemExtent,
+    this.itemExtentBuilder,
+    this.estimatePatternLength = 1,
+    this.learnPatternFromLeadingCycle = false,
+  }) : _extentIndex = _SparseExtentIndex(
+         estimatePatternLength: estimatePatternLength,
+         learnPatternFromLeadingCycle: learnPatternFromLeadingCycle,
+       );
 
   /// The fixed extent of each item along the main axis, if known.
   final double? itemExtent;
@@ -219,7 +287,13 @@ class ListViewportStrategy extends LazyViewportStrategy {
   /// Optional function returning the extent for a given item index.
   final double Function(int index)? itemExtentBuilder;
 
-  final _SparseExtentIndex _extentIndex = _SparseExtentIndex();
+  /// Number of repeating unknown-extent slots used only for estimation.
+  final int estimatePatternLength;
+
+  /// Whether the leading pattern cycle may seed those slot estimates.
+  final bool learnPatternFromLeadingCycle;
+
+  final _SparseExtentIndex _extentIndex;
 
   double _effectiveItemExtent(int index) {
     if (itemExtent != null) return itemExtent!;
@@ -240,9 +314,15 @@ class ListViewportStrategy extends LazyViewportStrategy {
   }
 
   @override
+  double logicalOffsetForIndex(int index) => _offsetOfItem(index);
+
+  @override
   void adoptStateFrom(covariant ListViewportStrategy oldStrategy) {
     if (itemExtent != oldStrategy.itemExtent ||
-        !identical(itemExtentBuilder, oldStrategy.itemExtentBuilder)) {
+        !identical(itemExtentBuilder, oldStrategy.itemExtentBuilder) ||
+        estimatePatternLength != oldStrategy.estimatePatternLength ||
+        learnPatternFromLeadingCycle !=
+            oldStrategy.learnPatternFromLeadingCycle) {
       return;
     }
     _extentIndex.copyFrom(oldStrategy._extentIndex);
@@ -645,6 +725,7 @@ class LazyScrollViewElement extends NativeControlElement
   double _confirmedPixels = 0.0;
   EdgeInsets _resolvedPadding = EdgeInsets.zero;
   bool _initialJumpPending = false;
+  bool _geometryScrollCorrectionPending = false;
   Completer<void>? _activeAnimationCompleter;
   Completer<void>? _pendingAnimationCompleter;
 
@@ -845,6 +926,14 @@ class LazyScrollViewElement extends NativeControlElement
       root.markNativeGeometryChanged(this);
       if (_initialJumpPending && _lazyLayoutNode.hasSize) {
         _initialJumpPending = false;
+        _geometryScrollCorrectionPending = false;
+        _synchroniseNativeOffset(_pixels);
+      } else if (_geometryScrollCorrectionPending && _lazyLayoutNode.hasSize) {
+        // Child measurement may change the content-space position of the
+        // currently visible anchor. Keep that anchor stationary in the
+        // viewport by applying the matching logical offset correction to the
+        // native scroll host after this layout has converged.
+        _geometryScrollCorrectionPending = false;
         _synchroniseNativeOffset(_pixels);
       }
     };
@@ -948,6 +1037,7 @@ class LazyScrollViewElement extends NativeControlElement
     }
 
     if (_pixels > maxScrollExtent) {
+      _geometryScrollCorrectionPending = false;
       jumpTo(maxScrollExtent);
       return true;
     }
@@ -991,8 +1081,31 @@ class LazyScrollViewElement extends NativeControlElement
   }
 
   bool _recordMeasuredExtentsAfterLayout() {
+    // Variable-extent measurement is allowed to refine geometry, but it must
+    // never visibly move content that was already under the user's finger.
+    // Capture the first visible child's logical content offset before applying
+    // new measurements. If measured children before it grow/shrink, compensate
+    // the scroll position by exactly the same delta (the equivalent of a sliver
+    // scrollOffsetCorrection).
+    int? anchorIndex;
+    double? anchorOffsetBefore;
+    final (visibleStart, visibleEnd) = _visibleRangeAt(_pixels);
+    if (visibleStart <= visibleEnd) {
+      anchorIndex = visibleStart;
+      anchorOffsetBefore = lazyWidget.strategy.logicalOffsetForIndex(
+        anchorIndex,
+      );
+    }
+
     var measurementChanged = false;
     for (final entry in _childElements.entries) {
+      // Do not let prefetched children before the first visible child refine
+      // the sparse extent model yet. Their extents contribute to the visible
+      // anchor's content-space offset, so recording them while UIKit/Android
+      // is actively scrolling would require a programmatic offset correction
+      // and would interrupt native momentum. They are measured when they
+      // actually enter the viewport instead.
+      if (visibleStart <= visibleEnd && entry.key < visibleStart) continue;
       final child = entry.value;
       if (child is! LayoutElement || !child.layoutNode.hasSize) continue;
       final extent = lazyWidget.scrollDirection == Axis.vertical
@@ -1008,6 +1121,22 @@ class LazyScrollViewElement extends NativeControlElement
       // change even when fixed extents mean no measurement metadata changed.
       _positionMountedChildren(forceGeometry: false);
       return false;
+    }
+
+    if (anchorIndex != null && anchorOffsetBefore != null) {
+      final anchorOffsetAfter = lazyWidget.strategy.logicalOffsetForIndex(
+        anchorIndex,
+      );
+      if (anchorOffsetAfter != null) {
+        final correction = anchorOffsetAfter - anchorOffsetBefore;
+        if (correction.abs() > 1e-9) {
+          // Do not notify ScrollController listeners here. This is a geometry
+          // correction performed during layout, not user scroll input. Flutter
+          // uses the same distinction for sliver scroll-offset corrections.
+          _pixels = max(0.0, _pixels + correction);
+          _geometryScrollCorrectionPending = true;
+        }
+      }
     }
 
     // Measurement can change both total extent and the set of children needed

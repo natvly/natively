@@ -34,6 +34,10 @@ class NativelyScrollbarTest {
         assertFalse(scrollView.scrollbarVisible)
         assertFalse(scrollView.isVerticalScrollBarEnabled)
         assertFalse(scrollView.isHorizontalScrollBarEnabled)
+        // NativelyScrollView is created with Android's scrollViewStyle so the
+        // platform scrollbar cache/drawable exists even though the public
+        // Scrollbar wrapper keeps it disabled until opted in.
+        assertTrue(scrollView.verticalScrollbarWidth > 0)
 
         scrollView.scrollbarVisible = true
         assertTrue(scrollView.isVerticalScrollBarEnabled)

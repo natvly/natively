@@ -102,10 +102,11 @@ Public API documentation and marketing must not claim more support than this fil
 
 | Feature | Status | iOS | Android |
 |---|---|---|---|
-| Text | experimental | UILabel; native intrinsic measurement + foundational `TextStyle`; plain `Text` is currently non-selectable | TextView; native intrinsic measurement + foundational `TextStyle`; plain `Text` is currently non-selectable |
+| Text | experimental | UILabel; native intrinsic measurement + foundational `TextStyle`; plain `Text` remains strictly non-selectable and lightweight | TextView; native intrinsic measurement + foundational `TextStyle`; plain `Text` remains strictly non-selectable and lightweight |
 | Button | experimental | UIButton; Natively-specific `title` / required `onPressed`, finite tight constraints | Button; Natively-specific `title` / required `onPressed`, finite tight constraints |
-| read-only selectable text / selection area | planned | Phase 12; public surface to be frozen by selection ADR | Phase 12; public surface to be frozen by selection ADR |
-| Clipboard | planned | Phase 12 selection/copy integration | Phase 12 selection/copy integration |
+| SelectableText | experimental | UITextView (`isEditable = false`, `isSelectable = true`, `isScrollEnabled = false`, zero insets); native selection handles, loupe, contextual action menu, and accessibility; preserved across compatible rebuilds (ADR-0020, Phase 12) | TextView (`setTextIsSelectable(true)`, zero padding, disabled font padding); native selection handles, floating action mode, copy/select all, and accessibility; preserved across compatible rebuilds (ADR-0020, Phase 12) |
+| SelectionArea | unsupported | Evaluated and deferred; neither UIKit nor Android provides native cross-view text selection across separate views without custom-rendered selection overlays (ADR-0020, Phase 12) | Evaluated and deferred; neither UIKit nor Android provides native cross-view text selection across separate views without custom-rendered selection overlays (ADR-0020, Phase 12) |
+| Clipboard | experimental | UIPasteboard via C ABI `natively_ios_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) | ClipboardManager via C ABI `natively_android_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) |
 | TextField | planned | Phase 13; UITextField or admitted native editing control | Phase 13; EditText or admitted native editing control |
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
@@ -402,3 +403,39 @@ Tests / verification:
 - This Phase 10 surface includes targeted coverage for NATE v2 validation, InheritedModel aspect shadowing, SafeArea descendant MediaQuery freshness, text-scale measurement invalidation, directionality, and native environment encoding.
 - After changing the environment protocol or host lifecycle code, rerun the Dart/framework/widget/FFI/bootstrap suites, Swift tests, Android JVM + connected tests, generated-app acceptance, and environment benchmarks before recording pass counts.
 - Do not treat the pre-repair pass counts as evidence for this post-review patch until that matrix has been rerun.
+
+## Phase 12: Native read-only text selection and clipboard support
+
+Phase 12 establishes Natively's native read-only text selection and platform clipboard architecture (ADR-0020).
+
+Semantics implemented:
+- **Genuine native selection ownership**:
+  - Selection, handles, magnifiers, and contextual menus are owned entirely by the native platforms. Natively never custom-renders selection highlights, handles, or action menus.
+  - iOS: implemented via UIKit `UITextView` with `isEditable = false`, `isSelectable = true`, `isScrollEnabled = false`, zero container insets/padding, and clear background. Provides canonical iOS selection gestures, loupe magnification, and UIMenuController / UIEditMenuInteraction contextual actions while strictly preventing keyboard invocation and text editing.
+  - Android: implemented via `TextView.setTextIsSelectable(true)` with zero padding and disabled font padding. Provides native selection handles, floating ActionMode contextual menus (Copy, Select All), and accessibility while remaining read-only.
+- **Ordinary Text remains non-selectable**:
+  - Plain `Text(...)` continues to map to non-selectable `UILabel` on iOS and non-selectable `TextView` on Android. This preserves lightweight rendering and avoids unexpected gesture interception on non-selectable text widgets.
+- **Native view identity and selection preservation**:
+  - Compatible widget rebuilds preserve the same `NativeNodeId` and native view instance (`UITextView` on iOS, `TextView` on Android).
+  - Unrelated parent rebuilds do NOT recreate or replace the native control instance, allowing active platform selections to survive across application state changes.
+  - Property updates (`text`, `textColor`, `fontSize`, `fontWeight`, `textAlign`) mutate properties in-place without native view recreation.
+  - View recycling distinguishes between non-selectable text (`UILabel`) and selectable text (`UITextView`).
+- **Flutter-like API fidelity**:
+  - `SelectableText(String data, {Key? key, TextStyle? style, TextAlign? textAlign, TextDirection? textDirection})`.
+  - Only genuine native-backed properties are exposed; unsupported parameters (e.g. `onTap`, `showCursor`, `autofocus`, `toolbarOptions`, `selectionControls`, `scrollPhysics`) are omitted rather than throwing runtime errors or pretending to function.
+  - `TextAlign` currently admits `left`, `right`, `center`, `start`, and `end`. `start`/`end` resolve dynamically against ambient `Directionality` (LTR/RTL). `justify` remains deferred because Android cannot provide the same native behaviour across Natively's supported API range without a fallback that would pretend to justify.
+  - The effective `textDirection` is sent to the native selectable control (`semanticContentAttribute` on iOS, `View.textDirection` on Android), rather than being used only for Dart-side start/end alignment resolution.
+- **Platform clipboard service architecture**:
+  - Decoupled platform service pattern: `ClipboardPlatformService` abstract interface in `package:natively_foundation`.
+  - `FfiClipboardService` in `package:natively_ffi` calls direct C ABI exports (`natively_ios_clipboard_*` on iOS, `natively_android_clipboard_*` on Android).
+  - Injected during canonical bootstrap `runApp` into `Clipboard.instance`.
+  - Programmatic API: `Clipboard.setData(ClipboardData(text: ...))`, `Clipboard.getData(Clipboard.kTextPlain)`, `Clipboard.hasStrings()`.
+  - Multi-byte Unicode, UTF-8 conversion, empty-text clearing, exact-size clipboard reads, and clipboard-change resize retries are supported. Native errors propagate through `FfiClipboardService` rather than being collapsed into an empty result.
+  - Android reads `ClipboardManager` directly and keeps no process-local shadow clipboard, so external clipboard changes/clears are observed immediately.
+- **Native verification**:
+  - Swift package tests cover host protocol behaviour on macOS fallbacks, while `example/counter/ios/RunnerTests` contains the real UIKit simulator test for `UITextView`, directionality, object identity, and `UIPasteboard`. Android Robolectric tests bind the test host as `NativelyAndroidHost.shared` and exercise the real `ClipboardManager` service.
+- **SelectionArea evaluation & decision**:
+  - Evaluated and intentionally deferred. Neither UIKit nor Android provides native cross-view selection spanning multiple distinct views. Implementing `SelectionArea` would force Natively to implement custom selection handles and overlays, directly violating Core Design Principle 1.
+- **Explicitly deferred / unsupported surface**:
+  - Editable text, `TextField`, `EditableText`, keyboard/IME input, input formatters, and cursor editing are strictly deferred to Phase 13.
+

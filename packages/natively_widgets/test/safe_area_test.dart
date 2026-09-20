@@ -28,9 +28,9 @@ void main() {
         padding: EdgeInsets.fromLTRB(10, 47, 15, 34),
       );
 
-      final tree = MediaQuery(
+      final tree = const MediaQuery(
         data: mediaData,
-        child: const SafeArea(child: SizedBox(width: 100, height: 100)),
+        child: SafeArea(child: SizedBox(width: 100, height: 100)),
       );
 
       final element = tree.createElement();
@@ -53,9 +53,9 @@ void main() {
         padding: EdgeInsets.fromLTRB(10, 47, 15, 34),
       );
 
-      final tree = MediaQuery(
+      final tree = const MediaQuery(
         data: mediaData,
-        child: const SafeArea(
+        child: SafeArea(
           top: false,
           bottom: false,
           child: SizedBox(width: 100, height: 100),
@@ -81,9 +81,9 @@ void main() {
         padding: EdgeInsets.fromLTRB(10, 20, 10, 20),
       );
 
-      final tree = MediaQuery(
+      final tree = const MediaQuery(
         data: mediaData,
-        child: const SafeArea(
+        child: SafeArea(
           minimum: EdgeInsets.fromLTRB(25, 10, 25, 30),
           child: SizedBox(width: 100, height: 100),
         ),
@@ -119,9 +119,9 @@ void main() {
           viewInsets: EdgeInsets.only(bottom: 250), // keyboard height
         );
 
-        final tree = MediaQuery(
+        final tree = const MediaQuery(
           data: mediaData,
-          child: const SafeArea(
+          child: SafeArea(
             maintainBottomViewPadding: true,
             child: SizedBox(width: 100, height: 100),
           ),
@@ -145,9 +145,9 @@ void main() {
         padding: EdgeInsets.fromLTRB(10, 40, 10, 30),
       );
 
-      final tree = MediaQuery(
+      final tree = const MediaQuery(
         data: mediaData,
-        child: const SafeArea(
+        child: SafeArea(
           child: SafeArea(child: SizedBox(width: 100, height: 100)),
         ),
       );
@@ -186,9 +186,9 @@ void main() {
 
       const initialData = MediaQueryData(padding: EdgeInsets.only(top: 20));
 
-      final tree1 = MediaQuery(
+      final tree1 = const MediaQuery(
         data: initialData,
-        child: const SafeArea(child: SizedBox(width: 50, height: 50)),
+        child: SafeArea(child: SizedBox(width: 50, height: 50)),
       );
 
       final element = tree1.createElement();
@@ -279,9 +279,9 @@ void main() {
           viewPadding: EdgeInsets.only(top: 47, bottom: 34),
         );
 
-        final tree = MediaQuery(
+        final tree = const MediaQuery(
           data: initialData,
-          child: const SafeArea(
+          child: SafeArea(
             maintainBottomViewPadding: true,
             child: SizedBox(width: 50, height: 50),
           ),

@@ -95,7 +95,7 @@ BenchmarkStats _benchUnadornedContainer({
 
     final children = List.generate(
       count,
-      (idx) => Container(child: SizedBox(width: 10, height: 10)),
+      (idx) => Container(child: const SizedBox(width: 10, height: 10)),
     );
 
     final root = NativeControlRoot(

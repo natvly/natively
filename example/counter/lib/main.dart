@@ -4,6 +4,7 @@ import 'box_decoration_surface.dart';
 import 'counter.dart';
 import 'environment_surface.dart';
 import 'scroll_surface.dart';
+import 'text_selection_surface.dart';
 
 void main() {
   runApp(const CounterApp());
@@ -16,14 +17,19 @@ class CounterApp extends StatelessWidget {
     this.showBoxDecorationSurface = false,
     this.showEnvironmentSurface = false,
     this.showScrollSurface = false,
+    this.showTextSelectionSurface = false,
   });
 
   final bool showBoxDecorationSurface;
   final bool showEnvironmentSurface;
   final bool showScrollSurface;
+  final bool showTextSelectionSurface;
 
   @override
   Widget build(BuildContext context) {
+    if (showTextSelectionSurface) {
+      return const TextSelectionAcceptanceSurface();
+    }
     if (showScrollSurface) {
       return const ScrollAcceptanceSurface();
     }

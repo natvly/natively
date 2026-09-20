@@ -323,7 +323,9 @@ void main() {
   rootElement.layoutNode.layout(
     const BoxConstraints(maxWidth: 400, maxHeight: 100),
   );
-  var snapshot = rootElement.materialiseIncremental(NativeTreeSnapshot.empty());
+  var snapshot = rootElement.materialiseIncremental(
+    const NativeTreeSnapshot.empty(),
+  );
 
   var colorToggle = false;
   final colorUpdateResult = _measureWorkload(

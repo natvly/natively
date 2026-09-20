@@ -230,6 +230,20 @@ To ensure atomic commit semantics without cloning native view objects:
 1. **Phase A (Decode & Validate)**: The binary stream is decoded into validated native command structures. Preconditions (node existence, parent existence, child indices, view types, property types, geometry bounds) are checked against shadow registry/hierarchy state. If ANY check fails, the batch is rejected with a typed error code.
 2. **Phase B (Apply)**: Validated commands are executed against live platform objects (UIKit `UIView`s on iOS, `View`s on Android). Because Phase A guaranteed validity, Phase B cannot encounter structural or reference failures, preventing halfway-applied native state.
 
+## Clipboard Platform Service ABI
+
+Phase 12 adds three non-view clipboard service entry points per platform:
+
+```c
+int32_t natively_<platform>_clipboard_set_text(const uint8_t* utf8_bytes, uint64_t len);
+int32_t natively_<platform>_clipboard_get_text(uint8_t* out_buffer, uint64_t capacity, uint64_t* out_len);
+int32_t natively_<platform>_clipboard_has_text(void);
+```
+
+`clipboard_get_text` supports a size query by passing `out_buffer == NULL` and `capacity == 0`; the host writes the exact UTF-8 byte length to `out_len`. Dart queries the size first, allocates the exact buffer, then performs the read. If clipboard contents grow between those two calls and the supplied buffer is too small, the host returns `NATIVELY_ERROR_INVALID_LENGTH` (`-2`) and writes the new required length to `out_len`; Dart retries with that size. `-18` remains exclusively `NATIVELY_ERROR_ACTIVE_EVENTS` and is never used by clipboard transport.
+
+An empty string passed to `clipboard_set_text` clears Natively's plain-text clipboard content. `clipboard_get_text` then reports zero bytes and `clipboard_has_text` returns `0`. Native host/service failures return a negative error code; Dart surfaces those failures instead of treating them as an empty clipboard.
+
 ## Threading Invariant
 
 All platform object creation, hierarchy modification, property updates, and frame assignments occur strictly on the platform UI thread:
@@ -242,7 +256,7 @@ Any off-thread mutation attempt immediately returns `NATIVELY_ERROR_THREAD_VIOLA
 1. UIButton uses target/action for `.touchUpInside`, mapped to logical `onPressed`. The earlier `onTap` event remains available for low-level transport tests.
 2. The host invokes `NativelyEventDispatcher(node_id, event_type, payload, payload_len)` synchronously; the current button event carries null payload and zero length.
 3. Dart `FfiEventBridge` maps the C callback to `NativeEventDescriptor(nodeId, eventType)` and copies any payload before the borrowed native pointer becomes invalid.
-4. For an ordinary host-origin event while the engine is idle, `NativelyEngine.dispatchEvent(descriptor)` invokes the registered Dart callback synchronously. The callback may mutate `State` and schedule dirty framework work, but it may not start a nested framework commit.
+4. For an ordinary host-origin event while the engine is idle, `NativelyEngine.dispatchEvent(descriptor)` invokes the registered Dart callback synchronously. The callback may mutate `State` and schedule dirty framework work, but it may not start a nested framework commit. After non-scroll user events, the runtime also ensures at least one deferred Dart event-loop turn when no framework flush is already pending. This is required because an async callback can reach its first `await` while entered synchronously through `NativeCallable.isolateLocal`; the deferred turn lets the queued microtask continuation resume after native ingress unwinds.
 5. If native mutation application itself synchronously produces an event while the engine is in `COMMITTING_NATIVE` (for example a programmatic scroll offset or `scrollAnimationEnd`), the copied event is queued by the engine instead of re-entering Dart framework callbacks on the native commit stack.
 6. After `apply_mutations` returns successfully, the committed snapshot advances and pending mutation callbacks are acknowledged. The engine then returns to `IDLE` and drains the queued commit-generated events in order. If the native commit fails, commit-generated queued events are discarded with that failed transaction.
 7. Any resulting application state changes schedule later framework work; the native event/commit stack is never recursively used for another framework commit.

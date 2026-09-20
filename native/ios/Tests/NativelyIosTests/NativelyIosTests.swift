@@ -2024,4 +2024,115 @@ final class NativelyIosTests: XCTestCase {
             XCTAssertEqual(host.applyMutations(buffer: raw), .invalidPropertyType)
         }
     }
+
+    func testSelectableTextViewCreationAndProperties() {
+        NativelyIosHost.shared.reset()
+        let host = NativelyIosHost.shared
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 601, viewType: "UITextView"),
+            .setFrame(id: 601, x: 0, y: 0, width: 250, height: 80),
+            .setProperty(id: 601, name: "text", value: .stringValue("Natively Selectable Text")),
+            .setProperty(id: 601, name: "textColor", value: .colorValue(0xFF123456)),
+            .setProperty(id: 601, name: "fontSize", value: .doubleValue(18.0)),
+            .setProperty(id: 601, name: "fontWeight", value: .intValue(600)),
+            .setProperty(id: 601, name: "textAlign", value: .intValue(2)),
+            .setProperty(id: 601, name: "textDirection", value: .intValue(0)),
+        ]
+
+        buildBatchBuffer(commands: commands).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        XCTAssertEqual(host.registry.count, 1)
+        guard let view1 = host.registry[601] else {
+            XCTFail("Node 601 must exist")
+            return
+        }
+
+        guard let textView = view1 as? UITextView else {
+            XCTFail("Node 601 must be a UITextView")
+            return
+        }
+        XCTAssertTrue(textView.isSelectable, "UITextView must be selectable")
+        XCTAssertFalse(textView.isEditable, "UITextView must remain read-only")
+        XCTAssertFalse(textView.isScrollEnabled, "UITextView must not scroll independently")
+        XCTAssertEqual(textView.text, "Natively Selectable Text")
+        #if canImport(UIKit)
+        XCTAssertEqual(textView.textAlignment, .center)
+        XCTAssertEqual(textView.semanticContentAttribute, .forceRightToLeft)
+        #else
+        XCTAssertEqual(textView.textAlignment, 2)
+        XCTAssertEqual(textView.textDirection, 0)
+        #endif
+
+        // Update properties on same node: text and textAlign
+        let updateCmds: [NativelyCommand] = [
+            .setProperty(id: 601, name: "text", value: .stringValue("Updated Selectable Text")),
+            .setProperty(id: 601, name: "textAlign", value: .intValue(1)),
+            .setProperty(id: 601, name: "textDirection", value: .intValue(1)),
+        ]
+
+        buildBatchBuffer(commands: updateCmds).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        guard let view2 = host.registry[601] else {
+            XCTFail("Node 601 must still exist")
+            return
+        }
+        XCTAssertTrue(view1 === view2, "Compatible property updates must preserve identical UITextView instance")
+
+        if let textView2 = view2 as? UITextView {
+            XCTAssertEqual(textView2.text, "Updated Selectable Text")
+            #if canImport(UIKit)
+            XCTAssertEqual(textView2.textAlignment, .right)
+            XCTAssertEqual(textView2.semanticContentAttribute, .forceLeftToRight)
+            #else
+            XCTAssertEqual(textView2.textAlignment, 1)
+            XCTAssertEqual(textView2.textDirection, 1)
+            #endif
+        }
+
+        // Clean up node
+        let deleteCmds: [NativelyCommand] = [
+            .deleteNode(id: 601),
+        ]
+        buildBatchBuffer(commands: deleteCmds).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertNil(host.registry[601])
+    }
+
+    func testClipboardCAbiFunctions() {
+        let testText = "Hello Natively Clipboard 🚀"
+        let utf8Bytes = Array(testText.utf8)
+
+        // Set text
+        utf8Bytes.withUnsafeBytes { raw in
+            let ptr = raw.baseAddress?.assumingMemoryBound(to: UInt8.self)
+            let setResult = natively_ios_clipboard_set_text(ptr, UInt64(raw.count))
+            XCTAssertEqual(setResult, 0)
+        }
+
+        // Check has text
+        XCTAssertEqual(natively_ios_clipboard_has_text(), 1)
+
+        // Query length (outBuffer == nil, capacity == 0)
+        var neededLength: UInt64 = 0
+        let queryResult = natively_ios_clipboard_get_text(nil, 0, &neededLength)
+        XCTAssertEqual(queryResult, 0)
+        XCTAssertEqual(neededLength, UInt64(utf8Bytes.count))
+
+        // Retrieve text
+        var buffer = [UInt8](repeating: 0, count: Int(neededLength))
+        var actualLength: UInt64 = 0
+        let getResult = natively_ios_clipboard_get_text(&buffer, neededLength, &actualLength)
+        XCTAssertEqual(getResult, 0)
+        XCTAssertEqual(actualLength, neededLength)
+
+        let readString = String(bytes: buffer, encoding: .utf8)
+        XCTAssertEqual(readString, testText)
+    }
 }
+

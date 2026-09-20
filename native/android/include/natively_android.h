@@ -157,6 +157,34 @@ int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_le
  */
 bool natively_android_is_main_thread(void);
 
+/**
+ * Sets UTF-8 text into the system clipboard.
+ *
+ * @param utf8_bytes Pointer to UTF-8 encoded bytes.
+ * @param len Length of bytes.
+ * @return 0 on success, or a negative int32_t error code.
+ */
+int32_t natively_android_clipboard_set_text(const uint8_t* utf8_bytes, uint64_t len);
+
+/**
+ * Retrieves UTF-8 text from the system clipboard.
+ *
+ * If out_buffer is NULL and capacity is 0, queries the needed byte length into out_len.
+ *
+ * @param out_buffer Destination buffer.
+ * @param capacity Allocated capacity of destination buffer in bytes.
+ * @param out_len Pointer receiving actual length copied (or needed length if querying).
+ * @return 0 on success, -2 if the supplied buffer is too small, or another negative int32_t error code.
+ */
+int32_t natively_android_clipboard_get_text(uint8_t* out_buffer, uint64_t capacity, uint64_t* out_len);
+
+/**
+ * Checks if the system clipboard currently contains text.
+ *
+ * @return 1 if text is present, 0 if empty or non-text, or a negative error code on host failure.
+ */
+int32_t natively_android_clipboard_has_text(void);
+
 #ifdef __cplusplus
 }
 #endif

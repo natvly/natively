@@ -82,8 +82,8 @@ void main() {
     test(
       'incompatible child replacement replaces child Element and unmounts old',
       () {
-        final host = TestSingleChildWidget(
-          child: const SimpleStatelessWidget(value: 1),
+        final host = const TestSingleChildWidget(
+          child: SimpleStatelessWidget(value: 1),
         );
         final hostElement = host.createElement();
         hostElement.mount(null, null);

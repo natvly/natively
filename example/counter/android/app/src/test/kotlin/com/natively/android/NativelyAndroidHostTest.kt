@@ -1,16 +1,18 @@
 package com.natively.android
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Path
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
-import org.robolectric.RuntimeEnvironment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -20,6 +22,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implements
 import org.robolectric.annotation.Implementation
@@ -1773,6 +1776,91 @@ class NativelyAndroidHostTest {
         assertEquals(scrollView.maxScrollX - 200, scrollView.scrollX)
 
         host.reset()
+    }
+
+    @Test
+    fun testSelectableTextViewCreationAndProperties() {
+        host.reset()
+
+        val commands = listOf(
+            NativelyCommand.CreateNode(701L, "UITextView"),
+            NativelyCommand.SetFrame(701L, 0.0, 0.0, 250.0, 80.0),
+            NativelyCommand.SetProperty(701L, "text", NativelyValue.StringValue("Android Selectable Text")),
+            NativelyCommand.SetProperty(701L, "textColor", NativelyValue.ColorValue(-65536)),
+            NativelyCommand.SetProperty(701L, "fontSize", NativelyValue.DoubleValue(18.0)),
+            NativelyCommand.SetProperty(701L, "fontWeight", NativelyValue.IntValue(600L)),
+            NativelyCommand.SetProperty(701L, "textAlign", NativelyValue.IntValue(2L))
+        )
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+
+        val view1 = host.registry[701L]
+        assertNotNull(view1)
+        assertTrue("Node 701 must be a TextView", view1 is TextView)
+        val textView = view1 as TextView
+        assertTrue("UITextView must have isTextSelectable true", textView.isTextSelectable)
+        assertEquals("Android Selectable Text", textView.text.toString())
+        assertEquals(0, textView.paddingLeft)
+        assertEquals(0, textView.paddingRight)
+        assertEquals(0, textView.paddingTop)
+        assertEquals(0, textView.paddingBottom)
+        assertFalse(textView.includeFontPadding)
+
+        // Compatible property update on same node
+        val updateCmds = listOf(
+            NativelyCommand.SetProperty(701L, "text", NativelyValue.StringValue("Updated Selectable Text")),
+            NativelyCommand.SetProperty(701L, "textAlign", NativelyValue.IntValue(1L)),
+            NativelyCommand.SetProperty(701L, "textDirection", NativelyValue.IntValue(0L))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(updateCmds)))
+
+        val view2 = host.registry[701L]
+        assertSame("Compatible property update must preserve identical TextView instance", view1, view2)
+        assertEquals("Updated Selectable Text", textView.text.toString())
+        // Robolectric does not reliably expose resolved TextView paragraph or
+        // layout direction for this host-created view. The mutation succeeding
+        // while retaining the same TextView proves the host update path; actual
+        // RTL paragraph behaviour is covered by the device/emulator acceptance
+        // surface where Android resolves the native view hierarchy.
+        assertEquals(Gravity.RIGHT, textView.gravity and Gravity.HORIZONTAL_GRAVITY_MASK)
+
+        // Delete node
+        val deleteCmds = listOf(
+            NativelyCommand.DeleteNode(701L)
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(deleteCmds)))
+        assertEquals(null, host.registry[701L])
+    }
+
+    @Test
+    fun testClipboardBridgeUsesSystemClipboardWithoutStaleShadowState() {
+        val previousHost = NativelyAndroidHost.shared
+        NativelyAndroidHost.shared = host
+        try {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val testText = "Android Clipboard Text 🚀"
+
+            assertEquals(0, NativelyAndroidBridge.clipboardSetText(testText))
+            assertEquals(testText, clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+            assertEquals(1, NativelyAndroidBridge.clipboardHasText())
+            assertEquals(testText, NativelyAndroidBridge.clipboardGetText())
+
+            // External clipboard changes must be observed immediately.
+            clipboard.setPrimaryClip(ClipData.newPlainText("external", "External Content"))
+            assertEquals("External Content", NativelyAndroidBridge.clipboardGetText())
+
+            // External clearing must not reveal a stale process-local cached value.
+            clipboard.clearPrimaryClip()
+            assertEquals(0, NativelyAndroidBridge.clipboardHasText())
+            assertEquals(null, NativelyAndroidBridge.clipboardGetText())
+
+            // Natively empty text follows the public clear contract.
+            assertEquals(0, NativelyAndroidBridge.clipboardSetText(""))
+            assertEquals(0, NativelyAndroidBridge.clipboardHasText())
+            assertEquals(null, NativelyAndroidBridge.clipboardGetText())
+        } finally {
+            NativelyAndroidHost.shared = previousHost
+        }
     }
 }
 

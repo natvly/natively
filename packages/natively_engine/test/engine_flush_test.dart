@@ -474,7 +474,7 @@ void main() {
             nodes: {
               nodeId: NativeNode(
                 id: nodeId,
-                viewType: NativeViewType('UIScrollView'),
+                viewType: const NativeViewType('UIScrollView'),
               ),
             },
           );
@@ -517,7 +517,7 @@ void main() {
           nodes: {
             nodeId: NativeNode(
               id: nodeId,
-              viewType: NativeViewType('UIScrollView'),
+              viewType: const NativeViewType('UIScrollView'),
             ),
           },
         );

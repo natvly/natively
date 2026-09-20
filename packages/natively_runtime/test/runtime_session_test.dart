@@ -68,6 +68,40 @@ void main() {
       ]);
     },
   );
+
+  test(
+    'event-loop wake turns coalesce and defer to pending framework work',
+    () {
+      final adapter = _Runtime();
+      var flushes = 0;
+      final session = RuntimeSession(
+        adapter: adapter,
+        engine: NativelyEngine(),
+        reassembleTree: () {},
+        disposeTree: () {},
+        closeEvents: () {},
+        resetHost: () {},
+        afterFlush: () => flushes++,
+      );
+      session.start();
+
+      session.requestEventLoopTurn();
+      session.requestEventLoopTurn();
+      expect(adapter.queue.length, 1);
+
+      adapter.queue.removeAt(0)();
+      expect(flushes, 0);
+
+      session.requestFlush();
+      session.requestEventLoopTurn();
+      expect(adapter.queue.length, 1);
+      adapter.queue.removeAt(0)();
+      expect(flushes, 1);
+
+      session.close();
+    },
+  );
+
   test('platform frame consumes pending flush and invalidates stale timer', () {
     final adapter = _Runtime();
     var flushes = 0;

@@ -49,6 +49,7 @@ export 'src/safe_area.dart';
 export 'src/scroll_controller.dart';
 export 'src/scroll_view.dart';
 export 'src/scrollbar.dart';
+export 'src/selectable_text.dart';
 export 'src/single_child_scroll_view.dart';
 export 'src/sized_box.dart';
 export 'src/sliver_child_delegate.dart';

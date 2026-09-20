@@ -1,5 +1,9 @@
 package com.natively.android
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
 import java.nio.ByteBuffer
 
 /**
@@ -109,6 +113,61 @@ object NativelyAndroidBridge {
         outBuffer.clear()
         outBuffer.put(bytes)
         return 0
+    }
+
+    /**
+     * Sets UTF-8 text into Android ClipboardManager. An empty string clears the
+     * plain-text clipboard instead of retaining a process-local shadow value.
+     */
+    @JvmStatic
+    fun clipboardSetText(text: String): Int {
+        val context = NativelyAndroidHost.shared.contextProvider()
+            ?: return NativelyWireError.HOST_NOT_READY.code
+        return try {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                ?: return NativelyWireError.HOST_NOT_READY.code
+            if (text.isEmpty()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    clipboard.clearPrimaryClip()
+                } else {
+                    clipboard.setPrimaryClip(ClipData.newPlainText("text", ""))
+                }
+            } else {
+                clipboard.setPrimaryClip(ClipData.newPlainText("text", text))
+            }
+            NativelyWireError.OK.code
+        } catch (_: Throwable) {
+            NativelyWireError.HOST_NOT_READY.code
+        }
+    }
+
+    /** Gets the current text directly from Android ClipboardManager. */
+    @JvmStatic
+    fun clipboardGetText(): String? {
+        val context = NativelyAndroidHost.shared.contextProvider()
+            ?: throw IllegalStateException("Android clipboard context is unavailable")
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            ?: throw IllegalStateException("Android ClipboardManager is unavailable")
+        val clip = clipboard.primaryClip ?: return null
+        if (clip.itemCount <= 0) return null
+        return clip.getItemAt(0).coerceToText(context)?.toString()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** Checks if Android ClipboardManager currently contains non-empty text. */
+    @JvmStatic
+    fun clipboardHasText(): Int {
+        val context = NativelyAndroidHost.shared.contextProvider()
+            ?: return NativelyWireError.HOST_NOT_READY.code
+        return try {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                ?: return NativelyWireError.HOST_NOT_READY.code
+            val clip = clipboard.primaryClip
+            val hasText = clip != null && clip.itemCount > 0 &&
+                !clip.getItemAt(0).coerceToText(context).isNullOrEmpty()
+            if (hasText) 1 else 0
+        } catch (_: Throwable) {
+            NativelyWireError.HOST_NOT_READY.code
+        }
     }
 
     /**

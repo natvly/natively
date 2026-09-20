@@ -18,6 +18,7 @@ import android.util.Base64
 import android.util.Log
 import android.util.TypedValue
 import android.view.Choreographer
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -506,7 +507,11 @@ class NativelyAndroidHost(
         val shadowTypes = HashMap<Long, String>()
         for ((id, view) in registry) {
             shadowTypes[id] = when (view) {
-                is TextView -> if (view is Button) "UIButton" else "UILabel"
+                is TextView -> when {
+                    view is Button -> "UIButton"
+                    view.isTextSelectable -> "UITextView"
+                    else -> "UILabel"
+                }
                 is NativelyScrollView -> "UIScrollView"
                 is NativelyViewGroup -> "UIView"
                 else -> "UIView"
@@ -881,10 +886,16 @@ class NativelyAndroidHost(
         type == "UIScrollView" || type == "ScrollView"
 
     private fun isSupportedViewType(type: String): Boolean =
-        isTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
+        isTextType(type) || isSelectableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
+
+    private fun isSelectableTextType(type: String): Boolean =
+        type == "UITextView"
 
     private fun isTextType(type: String): Boolean =
         type == "UILabel" || type == "TextView" || type == "Text"
+
+    private fun isAnyTextType(type: String): Boolean =
+        isTextType(type) || isSelectableTextType(type)
 
     private fun isButtonType(type: String): Boolean =
         type == "UIButton" || type == "Button"
@@ -909,20 +920,22 @@ class NativelyAndroidHost(
                 else -> false
             }
             "hidden" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
-            "text" -> (viewType == null || isTextType(viewType)) &&
+            "text" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "title" -> (viewType == null || isButtonType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
-            "textColor" -> (viewType == null || isTextType(viewType)) &&
+            "textColor" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.ColorValue || value is NativelyValue.NullValue)
-            "fontSize" -> (viewType == null || isTextType(viewType)) &&
+            "fontSize" -> (viewType == null || isAnyTextType(viewType)) &&
                     ((value is NativelyValue.DoubleValue && value.value > 0.0) || value is NativelyValue.NullValue)
-            "fontWeight" -> (viewType == null || isTextType(viewType)) &&
+            "fontWeight" -> (viewType == null || isAnyTextType(viewType)) &&
                     ((value is NativelyValue.IntValue && value.value in 100..900) || value is NativelyValue.NullValue)
-            "fontStyle" -> (viewType == null || isTextType(viewType)) &&
+            "fontStyle" -> (viewType == null || isAnyTextType(viewType)) &&
                     ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
-            "fontFamily" -> (viewType == null || isTextType(viewType)) &&
+            "fontFamily" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "textAlign" -> (viewType == null || isAnyTextType(viewType)) &&
+                    ((value is NativelyValue.IntValue && value.value in 0L..2L) || value is NativelyValue.NullValue)
             "borderWidth" -> (value is NativelyValue.DoubleValue && value.value >= 0.0) || value is NativelyValue.NullValue
             "borderColor" -> value is NativelyValue.ColorValue || value is NativelyValue.NullValue
             "borderStyle" -> value is NativelyValue.IntValue || value is NativelyValue.NullValue
@@ -960,7 +973,9 @@ class NativelyAndroidHost(
             "isForeground" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "scrollDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
             "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
-            "textDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
+            "textDirection" ->
+                (viewType == null || isScrollType(viewType) || isSelectableTextType(viewType)) &&
+                    ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
             "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
             "scrollEnabled", "scrollbarVisible" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             else -> false
@@ -1100,6 +1115,26 @@ class NativelyAndroidHost(
                     val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
                     style.family = null
                     updateTextViewFont(view, style)
+                }
+                else -> {}
+            }
+
+            "textAlign" -> when (value) {
+                is NativelyValue.IntValue -> {
+                    val hGravity = when (value.value) {
+                        0L -> Gravity.LEFT
+                        1L -> Gravity.RIGHT
+                        2L -> Gravity.CENTER_HORIZONTAL
+                        else -> Gravity.START
+                    }
+                    (view as? TextView)?.let { tv ->
+                        tv.gravity = (tv.gravity and Gravity.VERTICAL_GRAVITY_MASK) or hGravity
+                    }
+                }
+                is NativelyValue.NullValue -> {
+                    (view as? TextView)?.let { tv ->
+                        tv.gravity = (tv.gravity and Gravity.VERTICAL_GRAVITY_MASK) or Gravity.START
+                    }
                 }
                 else -> {}
             }
@@ -1516,11 +1551,37 @@ class NativelyAndroidHost(
                 }
             }
 
-            "textDirection" -> if (view is NativelyScrollView) {
-                when (value) {
+            "textDirection" -> when (view) {
+                is NativelyScrollView -> when (value) {
                     is NativelyValue.IntValue -> view.logicalTextDirection = value.value.toInt()
                     is NativelyValue.NullValue -> view.logicalTextDirection = 1
                     else -> {}
+                }
+                is TextView -> if (view.isTextSelectable) {
+                    when (value) {
+                        is NativelyValue.IntValue -> {
+                            val isRtl = value.value == 0L
+                            // Flutter TextDirection is explicit paragraph direction.
+                            // Set both Android textDirection (bidi heuristic) and
+                            // layoutDirection so START/END gravity and paragraph
+                            // direction resolve consistently on the native view.
+                            view.textDirection = if (isRtl) {
+                                View.TEXT_DIRECTION_RTL
+                            } else {
+                                View.TEXT_DIRECTION_LTR
+                            }
+                            view.layoutDirection = if (isRtl) {
+                                View.LAYOUT_DIRECTION_RTL
+                            } else {
+                                View.LAYOUT_DIRECTION_LTR
+                            }
+                        }
+                        is NativelyValue.NullValue -> {
+                            view.textDirection = View.TEXT_DIRECTION_INHERIT
+                            view.layoutDirection = View.LAYOUT_DIRECTION_INHERIT
+                        }
+                        else -> {}
+                    }
                 }
             }
 
@@ -2074,6 +2135,7 @@ class NativelyAndroidHost(
     private fun recyclingKeyForType(type: String): String? = when {
         isScrollType(type) -> null
         isButtonType(type) -> "UIButton"
+        isSelectableTextType(type) -> "UITextView"
         isTextType(type) -> "UILabel"
         type == "UIView" -> "UIView"
         else -> null
@@ -2082,7 +2144,7 @@ class NativelyAndroidHost(
     private fun recyclingKeyForView(view: View): String? = when (view) {
         is NativelyScrollView -> null
         is Button -> "UIButton"
-        is TextView -> "UILabel"
+        is TextView -> if (view.isTextSelectable) "UITextView" else "UILabel"
         is NativelyViewGroup -> "UIView"
         else -> null
     }
@@ -2175,6 +2237,7 @@ class NativelyAndroidHost(
             }
             defaults?.includeFontPadding?.let { view.includeFontPadding = it }
             defaults?.gravity?.let { view.gravity = it }
+            view.textDirection = View.TEXT_DIRECTION_INHERIT
             view.setPadding(
                 defaults?.paddingLeft ?: 0,
                 defaults?.paddingTop ?: 0,
@@ -2190,6 +2253,15 @@ class NativelyAndroidHost(
 
     private fun createPlatformView(context: Context, type: String, density: Float): View {
         val view: View = when {
+            isSelectableTextType(type) -> TextView(context).apply {
+                setTextIsSelectable(true)
+                setPadding(0, 0, 0, 0)
+                includeFontPadding = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                    hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+                }
+            }
             isTextType(type) -> TextView(context).apply {
                 setPadding(0, 0, 0, 0)
                 includeFontPadding = false

@@ -906,9 +906,11 @@ Deferred scope (not exposed as public constructor options until implemented):
 
 ## Phase 12: Read-only text selection and clipboard
 
+**Status: COMPLETED**
+
 Plain `Text` is intentionally non-selectable at the current surface. Phase 12 adds
-a dedicated read-only selection capability rather than silently changing the
-semantics of every `Text` widget.
+a dedicated read-only selection capability (`SelectableText`) rather than silently changing the
+semantics of every `Text` widget. ADR-0020 defines the architecture and platform service pattern.
 
 Create an ADR/spec before freezing whether the public surface is `SelectableText`,
 `SelectionArea`, both, or another Natively-specific composition.

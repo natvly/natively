@@ -115,7 +115,7 @@ void main() {
       final mem = MemoryImage([1, 2, 3]);
       expect(mem.wireUri, startsWith('memory:'));
 
-      final decImg = DecorationImage(
+      final decImg = const DecorationImage(
         image: net,
         fit: BoxFit.cover,
         repeat: ImageRepeat.repeatX,
@@ -128,14 +128,14 @@ void main() {
     });
 
     test('DecorationImage uses Flutter scaleDown default on the wire', () {
-      final root = NativeControlRoot(
+      final root = const NativeControlRoot(
         child: DecoratedBox(
           decoration: BoxDecoration(
             image: DecorationImage(
-              image: const NetworkImage('https://example.com/a.png'),
+              image: NetworkImage('https://example.com/a.png'),
             ),
           ),
-          child: const SizedBox(width: 20, height: 20),
+          child: SizedBox(width: 20, height: 20),
         ),
       ).createElement();
       root.mount(null, null);
@@ -155,8 +155,8 @@ void main() {
       'deferred image and decoration settings fail outside debug mode too',
       () {
         expect(
-          () => DecorationImage(
-            image: const NetworkImage('https://example.com/a.png'),
+          () => const DecorationImage(
+            image: NetworkImage('https://example.com/a.png'),
             matchTextDirection: true,
           ).validateSupported(),
           throwsUnsupportedError,
@@ -240,22 +240,22 @@ void main() {
 
     test('only cross-platform gradient semantics are admitted', () {
       expect(
-        () => LinearGradient(
-          colors: const [Color(0xFFFFFFFF), Color(0xFF000000)],
+        () => const LinearGradient(
+          colors: [Color(0xFFFFFFFF), Color(0xFF000000)],
           tileMode: TileMode.repeated,
         ).wireDescriptor,
         throwsUnsupportedError,
       );
       expect(
-        () => RadialGradient(
-          colors: const [Color(0xFFFFFFFF), Color(0xFF000000)],
+        () => const RadialGradient(
+          colors: [Color(0xFFFFFFFF), Color(0xFF000000)],
           focal: Alignment.topLeft,
         ).wireDescriptor,
         throwsUnsupportedError,
       );
       expect(
-        () => SweepGradient(
-          colors: const [Color(0xFFFFFFFF), Color(0xFF000000)],
+        () => const SweepGradient(
+          colors: [Color(0xFFFFFFFF), Color(0xFF000000)],
           startAngle: 0,
           endAngle: math.pi,
         ).wireDescriptor,

@@ -106,6 +106,36 @@ typedef _GetEnvironmentC =
 typedef NativeGetEnvironmentFn =
     int Function(Pointer<Uint8> outBuffer, int bufferLen);
 
+/// Native C function signature for setting plain text on the system clipboard.
+typedef _ClipboardSetTextC =
+    Int32 Function(Pointer<Uint8> utf8Bytes, Uint64 len);
+
+/// Dart signature for setting plain text on the system clipboard.
+typedef NativeClipboardSetTextFn =
+    int Function(Pointer<Uint8> utf8Bytes, int len);
+
+/// Native C function signature for getting plain text from the system clipboard.
+typedef _ClipboardGetTextC =
+    Int32 Function(
+      Pointer<Uint8> outBuffer,
+      Uint64 capacity,
+      Pointer<Uint64> outLen,
+    );
+
+/// Dart signature for getting plain text from the system clipboard.
+typedef NativeClipboardGetTextFn =
+    int Function(
+      Pointer<Uint8> outBuffer,
+      int capacity,
+      Pointer<Uint64> outLen,
+    );
+
+/// Native C function signature for checking if the system clipboard has text.
+typedef _ClipboardHasTextC = Int32 Function();
+
+/// Dart signature for checking if the system clipboard has text.
+typedef NativeClipboardHasTextFn = int Function();
+
 /// Direct FFI bindings to the canonical Natively C host ABI.
 ///
 /// Encapsulates all dynamic function lookups from the native host library
@@ -188,6 +218,24 @@ class NativelyFfiBindings {
           ? library.lookupFunction<_GetEnvironmentC, NativeGetEnvironmentFn>(
               '${prefix}_get_environment',
             )
+          : null,
+      clipboardSetText = library.providesSymbol('${prefix}_clipboard_set_text')
+          ? library
+                .lookupFunction<_ClipboardSetTextC, NativeClipboardSetTextFn>(
+                  '${prefix}_clipboard_set_text',
+                )
+          : null,
+      clipboardGetText = library.providesSymbol('${prefix}_clipboard_get_text')
+          ? library
+                .lookupFunction<_ClipboardGetTextC, NativeClipboardGetTextFn>(
+                  '${prefix}_clipboard_get_text',
+                )
+          : null,
+      clipboardHasText = library.providesSymbol('${prefix}_clipboard_has_text')
+          ? library
+                .lookupFunction<_ClipboardHasTextC, NativeClipboardHasTextFn>(
+                  '${prefix}_clipboard_has_text',
+                )
           : null;
 
   /// Creates FFI bindings for the iOS native host (`natively_ios_*`).
@@ -249,6 +297,15 @@ class NativelyFfiBindings {
 
   /// Queries the current native environment snapshot synchronously.
   final NativeGetEnvironmentFn? getEnvironment;
+
+  /// Sets plain text on the system clipboard.
+  final NativeClipboardSetTextFn? clipboardSetText;
+
+  /// Gets plain text from the system clipboard.
+  final NativeClipboardGetTextFn? clipboardGetText;
+
+  /// Returns whether the system clipboard currently contains plain text.
+  final NativeClipboardHasTextFn? clipboardHasText;
 
   /// Optional instrumentation hook: reports commits and materialized count to native host.
   final void Function(int commits, int materialized)? reportMetrics;

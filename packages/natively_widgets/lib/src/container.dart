@@ -106,10 +106,10 @@ class Container extends StatelessWidget {
     Widget? current = child;
 
     if (child == null && (constraints == null || !constraints!.isTight)) {
-      current = LimitedBox(
+      current = const LimitedBox(
         maxWidth: 0.0,
         maxHeight: 0.0,
-        child: const ConstrainedBox(constraints: BoxConstraints.expand()),
+        child: ConstrainedBox(constraints: BoxConstraints.expand()),
       );
     } else if (alignment != null) {
       current = Align(alignment: alignment!, child: current);

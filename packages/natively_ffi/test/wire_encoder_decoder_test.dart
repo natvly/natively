@@ -428,11 +428,11 @@ void main() {
         );
 
         final negDurationBatch = MutationBatch([
-          ScrollToMutation(
-            id: const NativeNodeId(1),
+          const ScrollToMutation(
+            id: NativeNodeId(1),
             offset: 10.0,
             animated: true,
-            duration: const Duration(milliseconds: -10),
+            duration: Duration(milliseconds: -10),
           ),
         ]);
         expect(

@@ -8,10 +8,14 @@ library;
 
 export 'src/transport/bindings.dart'
     show
+        NativeClipboardGetTextFn,
+        NativeClipboardHasTextFn,
+        NativeClipboardSetTextFn,
         NativeEventCallback,
         NativeGetEnvironmentFn,
         NativeMeasureTextFn,
         NativelyFfiBindings;
+export 'src/transport/ffi_clipboard_service.dart' show FfiClipboardService;
 export 'src/transport/ffi_consumer.dart' show FfiMutationConsumer;
 export 'src/transport/ffi_event_bridge.dart' show FfiEventBridge;
 export 'src/transport/ffi_measurement_transport.dart'

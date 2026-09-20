@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_ffi/natively_ffi.dart';
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_runtime/natively_runtime.dart';
@@ -26,6 +27,7 @@ RuntimeAdapter? _testAdapterOverride;
 Size? _testViewportSizeOverride;
 IntrinsicMeasurementService? _testMeasurementServiceOverride;
 NativeEnvironmentSnapshot? _testEnvironmentSnapshotOverride;
+ClipboardPlatformService? _testClipboardServiceOverride;
 
 /// For testing only: injects mock bindings and adapter.
 void setBootstrapTestOverrides({
@@ -34,12 +36,14 @@ void setBootstrapTestOverrides({
   Size? viewportSize,
   IntrinsicMeasurementService? measurementService,
   NativeEnvironmentSnapshot? environmentSnapshot,
+  ClipboardPlatformService? clipboardService,
 }) {
   _testBindingsOverride = bindings;
   _testAdapterOverride = adapter;
   _testViewportSizeOverride = viewportSize;
   _testMeasurementServiceOverride = measurementService;
   _testEnvironmentSnapshotOverride = environmentSnapshot;
+  _testClipboardServiceOverride = clipboardService;
 }
 
 /// For testing only: clears test overrides.
@@ -49,6 +53,8 @@ void clearBootstrapTestOverrides() {
   _testViewportSizeOverride = null;
   _testMeasurementServiceOverride = null;
   _testEnvironmentSnapshotOverride = null;
+  _testClipboardServiceOverride = null;
+  Clipboard.reset();
 }
 
 /// For testing only: returns the current active session.
@@ -283,6 +289,7 @@ class NativelySession {
     _isClosed = true;
     if (identical(_activeSession, this)) _activeSession = null;
     measurementCache?.clear();
+    Clipboard.reset();
     runtimeSession.close();
   }
 }
@@ -424,7 +431,17 @@ void _runApp(Widget app) {
     measurementService = const _NoOpMeasurementService();
   }
 
-  // 7. Mount root element.
+  // 7. Initialize platform services (Clipboard).
+  var clipboardServiceInstalled = false;
+  if (_testClipboardServiceOverride != null) {
+    Clipboard.instance = _testClipboardServiceOverride!;
+    clipboardServiceInstalled = true;
+  } else if (bindings.clipboardSetText != null) {
+    Clipboard.instance = FfiClipboardService(bindings: bindings);
+    clipboardServiceInstalled = true;
+  }
+
+  // 8. Mount root element.
   final rootWidget = _NativelyRootScope(
     mediaQueryData: initialMediaQuery,
     textDirection: initialTextDirection,
@@ -500,6 +517,18 @@ void _runApp(Widget app) {
           (payload) => root.dispatchEvent(descriptor, payload),
         );
         engine.dispatchEvent(descriptor, payload);
+
+        // NativeCallable.isolateLocal enters Dart synchronously from the
+        // platform thread. A user callback such as an async onPressed can
+        // therefore reach its first `await` before any framework work has been
+        // scheduled. Ensure there is a later Dart event-loop turn so the
+        // resulting microtask continuation can resume after native ingress
+        // unwinds. Scroll events use their dedicated platform-frame path and
+        // must not add a timer on every native scroll sample.
+        if (descriptor.eventType != 'scroll' &&
+            descriptor.eventType != 'scrollAnimationEnd') {
+          pendingRuntime?.requestEventLoopTurn();
+        }
       },
     );
 
@@ -527,6 +556,7 @@ void _runApp(Widget app) {
         if (active?.runtimeSession == runtimeSession) {
           active!._isClosed = true;
           _activeSession = null;
+          Clipboard.reset();
         }
         teardown(root);
       },
@@ -593,21 +623,27 @@ void _runApp(Widget app) {
     afterFlush();
     _activeSession = session;
   } catch (_) {
-    if (pendingRuntime != null) {
-      pendingRuntime.close();
-    } else {
-      pendingBridge?.close();
-      if (mounted) {
-        void dispose(Element element) {
-          element.deactivate();
-          element.visitChildren(dispose);
-          element.unmount();
-        }
+    try {
+      if (pendingRuntime != null) {
+        pendingRuntime.close();
+      } else {
+        pendingBridge?.close();
+        if (mounted) {
+          void dispose(Element element) {
+            element.deactivate();
+            element.visitChildren(dispose);
+            element.unmount();
+          }
 
-        dispose(root);
+          dispose(root);
+        }
+        engine.reset();
+        bindings.reset();
       }
-      engine.reset();
-      bindings.reset();
+    } finally {
+      if (clipboardServiceInstalled) {
+        Clipboard.reset();
+      }
     }
     rethrow;
   }

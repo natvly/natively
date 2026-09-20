@@ -63,7 +63,7 @@ void main() {
     test(
       'detects baseline mismatch when oracle does not match pinned version',
       () {
-        final metadata = OracleMetadata(
+        final metadata = const OracleMetadata(
           flutterVersion: '3.40.0', // different version
           dartVersion: '3.10.0',
           fixtureSchemaVersion: 1,

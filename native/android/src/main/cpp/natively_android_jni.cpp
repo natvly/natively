@@ -22,6 +22,9 @@ static jmethodID s_trigger_event_mid = nullptr;
 static jmethodID s_is_host_ready_mid = nullptr;
 static jmethodID s_measure_text_mid = nullptr;
 static jmethodID s_get_environment_mid = nullptr;
+static jmethodID s_clipboard_set_text_mid = nullptr;
+static jmethodID s_clipboard_get_text_mid = nullptr;
+static jmethodID s_clipboard_has_text_mid = nullptr;
 
 // Acceptance test instrumentation
 static int64_t s_commit_count = 0;
@@ -72,6 +75,12 @@ static void ensure_bridge_class(JNIEnv* env) {
                 s_bridge_class, "isHostReady", "()I");
             s_get_environment_mid = env->GetStaticMethodID(
                 s_bridge_class, "getEnvironment", "(Ljava/nio/ByteBuffer;)I");
+            s_clipboard_set_text_mid = env->GetStaticMethodID(
+                s_bridge_class, "clipboardSetText", "(Ljava/lang/String;)I");
+            s_clipboard_get_text_mid = env->GetStaticMethodID(
+                s_bridge_class, "clipboardGetText", "()Ljava/lang/String;");
+            s_clipboard_has_text_mid = env->GetStaticMethodID(
+                s_bridge_class, "clipboardHasText", "()I");
         } else {
             LOGE("Failed to find com/natively/android/NativelyAndroidBridge class");
         }
@@ -401,6 +410,136 @@ int64_t natively_phase5_get_commit_count(void) {
 __attribute__((visibility("default")))
 int64_t natively_phase5_get_materialized_count(void) {
     return s_materialized_count;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_clipboard_set_text(const uint8_t* utf8_bytes, uint64_t len) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return -19; // NATIVELY_ERROR_HOST_NOT_READY
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_clipboard_set_text_mid == nullptr) {
+        release_jni_env(attached);
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+
+    jstring j_str = nullptr;
+    if (utf8_bytes != nullptr && len > 0) {
+        jbyteArray byte_array = env->NewByteArray((jsize)len);
+        env->SetByteArrayRegion(byte_array, 0, (jsize)len, (const jbyte*)utf8_bytes);
+        jstring charset = env->NewStringUTF("UTF-8");
+        jclass str_class = env->FindClass("java/lang/String");
+        jmethodID str_init = env->GetMethodID(str_class, "<init>", "([BLjava/lang/String;)V");
+        j_str = (jstring)env->NewObject(str_class, str_init, byte_array, charset);
+        env->DeleteLocalRef(byte_array);
+        env->DeleteLocalRef(charset);
+        env->DeleteLocalRef(str_class);
+    } else {
+        j_str = env->NewStringUTF("");
+    }
+
+    jint result = env->CallStaticIntMethod(s_bridge_class, s_clipboard_set_text_mid, j_str);
+    if (j_str != nullptr) {
+        env->DeleteLocalRef(j_str);
+    }
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+        release_jni_env(attached);
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+    release_jni_env(attached);
+    return (int32_t)result;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_clipboard_get_text(uint8_t* out_buffer, uint64_t capacity, uint64_t* out_len) {
+    if (out_len == nullptr) return -1;
+
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) {
+        *out_len = 0;
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_clipboard_get_text_mid == nullptr) {
+        *out_len = 0;
+        release_jni_env(attached);
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+
+    jstring j_str = (jstring)env->CallStaticObjectMethod(s_bridge_class, s_clipboard_get_text_mid);
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+        *out_len = 0;
+        release_jni_env(attached);
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+    if (j_str == nullptr) {
+        *out_len = 0;
+        release_jni_env(attached);
+        return 0;
+    }
+
+    jstring charset = env->NewStringUTF("UTF-8");
+    jclass str_class = env->FindClass("java/lang/String");
+    jmethodID get_bytes_mid = env->GetMethodID(str_class, "getBytes", "(Ljava/lang/String;)[B");
+    jbyteArray byte_array = (jbyteArray)env->CallObjectMethod(j_str, get_bytes_mid, charset);
+    env->DeleteLocalRef(charset);
+    env->DeleteLocalRef(str_class);
+    env->DeleteLocalRef(j_str);
+
+    if (byte_array == nullptr) {
+        *out_len = 0;
+        release_jni_env(attached);
+        return 0;
+    }
+
+    jsize byte_len = env->GetArrayLength(byte_array);
+    *out_len = (uint64_t)byte_len;
+
+    if (out_buffer == nullptr || capacity == 0) {
+        env->DeleteLocalRef(byte_array);
+        release_jni_env(attached);
+        return 0;
+    }
+
+    if (capacity < (uint64_t)byte_len) {
+        env->DeleteLocalRef(byte_array);
+        release_jni_env(attached);
+        return -2; // NATIVELY_ERROR_INVALID_LENGTH: destination too small
+    }
+
+    jbyte* bytes = env->GetByteArrayElements(byte_array, nullptr);
+    memcpy(out_buffer, bytes, (size_t)byte_len);
+    env->ReleaseByteArrayElements(byte_array, bytes, JNI_ABORT);
+    env->DeleteLocalRef(byte_array);
+    release_jni_env(attached);
+    return 0;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_clipboard_has_text(void) {
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return -19; // NATIVELY_ERROR_HOST_NOT_READY
+
+    ensure_bridge_class(env);
+    if (s_bridge_class == nullptr || s_clipboard_has_text_mid == nullptr) {
+        release_jni_env(attached);
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+
+    jint result = env->CallStaticIntMethod(s_bridge_class, s_clipboard_has_text_mid);
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+        release_jni_env(attached);
+        return -19; // NATIVELY_ERROR_HOST_NOT_READY
+    }
+    release_jni_env(attached);
+    return (int32_t)result;
 }
 
 } // extern "C"

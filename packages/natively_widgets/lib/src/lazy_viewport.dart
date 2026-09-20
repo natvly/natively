@@ -901,8 +901,8 @@ class LazyScrollViewElement extends NativeControlElement
 
     _lazyLayoutNode.childConstraintsProvider = (LayoutNode child) {
       for (final entry in _childElements.entries) {
-        final elem = entry.value;
-        if (elem is LayoutElement && identical(elem.layoutNode, child)) {
+        final layoutRoot = _layoutRootForBranch(entry.value);
+        if (layoutRoot != null && identical(layoutRoot.layoutNode, child)) {
           return lazyWidget.strategy.computeChildConstraints(
             index: entry.key,
             constraints: _lazyLayoutNode.constraints!,
@@ -1106,11 +1106,11 @@ class LazyScrollViewElement extends NativeControlElement
       // and would interrupt native momentum. They are measured when they
       // actually enter the viewport instead.
       if (visibleStart <= visibleEnd && entry.key < visibleStart) continue;
-      final child = entry.value;
-      if (child is! LayoutElement || !child.layoutNode.hasSize) continue;
+      final layoutRoot = _layoutRootForBranch(entry.value);
+      if (layoutRoot == null || !layoutRoot.layoutNode.hasSize) continue;
       final extent = lazyWidget.scrollDirection == Axis.vertical
-          ? child.layoutNode.size.height
-          : child.layoutNode.size.width;
+          ? layoutRoot.layoutNode.size.height
+          : layoutRoot.layoutNode.size.width;
       measurementChanged =
           lazyWidget.strategy.recordMeasuredChildExtent(entry.key, extent) ||
           measurementChanged;
@@ -1374,9 +1374,10 @@ class LazyScrollViewElement extends NativeControlElement
     final sortedIndices = _childElements.keys.toList()..sort();
 
     for (final index in sortedIndices) {
-      final childElem = _childElements[index]!;
-      if (childElem is! LayoutElement) continue;
-      final childNode = childElem.layoutNode;
+      final branch = _childElements[index]!;
+      final layoutRoot = _layoutRootForBranch(branch);
+      if (layoutRoot == null) continue;
+      final childNode = layoutRoot.layoutNode;
       activeNodes.add(childNode);
 
       final frame = lazyWidget.strategy.computeChildFrame(
@@ -1400,6 +1401,17 @@ class LazyScrollViewElement extends NativeControlElement
     if (forceGeometry) {
       root.markNativeGeometryChanged(this);
     }
+  }
+
+  LayoutElement? _layoutRootForBranch(Element branch) {
+    if (branch is LayoutElement) return branch;
+
+    LayoutElement? result;
+    branch.visitChildren((child) {
+      if (result != null) return;
+      result = _layoutRootForBranch(child);
+    });
+    return result;
   }
 
   @override

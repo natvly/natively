@@ -141,17 +141,21 @@ class ListView extends BoxScrollView {
 
   @override
   Widget build(BuildContext context) {
-    return LazyScrollView(
-      scrollDirection: scrollDirection,
-      reverse: reverse,
-      padding: padding,
-      controller: controller,
-      cacheExtent: resolveNativelyCacheExtent(this),
-      childrenDelegate: childrenDelegate,
-      strategy: ListViewportStrategy(
-        itemExtent: itemExtent,
-        estimatePatternLength: _estimatePatternLength,
-        learnPatternFromLeadingCycle: _learnPatternFromLeadingCycle,
+    return buildNativelyBoxScrollView(
+      context: context,
+      view: this,
+      buildViewport: (effectivePadding) => LazyScrollView(
+        scrollDirection: scrollDirection,
+        reverse: reverse,
+        padding: effectivePadding,
+        controller: controller,
+        cacheExtent: resolveNativelyCacheExtent(this),
+        childrenDelegate: childrenDelegate,
+        strategy: ListViewportStrategy(
+          itemExtent: itemExtent,
+          estimatePatternLength: _estimatePatternLength,
+          learnPatternFromLeadingCycle: _learnPatternFromLeadingCycle,
+        ),
       ),
     );
   }

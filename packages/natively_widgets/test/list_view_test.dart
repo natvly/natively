@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -62,6 +63,46 @@ void main() {
         expect(snapshot.nodes.length, lessThanOrEqualTo(25));
       },
     );
+
+    test('ListView.builder lays out component-composed Container children', () {
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            itemCount: 1000,
+            itemExtent: 60.0,
+            itemBuilder: (context, index) {
+              return Container(
+                key: ValueKey('container_item_$index'),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 10.0,
+                  vertical: 2.0,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF336699),
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
+                child: const SizedBox(width: 100.0, height: 56.0),
+              );
+            },
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(320, 400)));
+
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+
+      expect(
+        snapshot.nodes.values.where(
+          (node) => node.properties.containsKey('backgroundColor'),
+        ),
+        isNotEmpty,
+      );
+    });
 
     test('itemCount = 0 creates 0 items without error', () {
       var builderCalls = 0;

@@ -394,7 +394,7 @@ Flutter constructor/signature checked: yes
 
 Parameters and behaviour intentionally supported:
 
-- `padding`
+- `padding`, including Flutter-compatible automatic main-axis `MediaQuery.padding` when the explicit value is null
 - `child`
 
 Parameters and behaviour intentionally unsupported:
@@ -540,11 +540,13 @@ Intentional deviations:
 - Natively preserves Flutter's `ScrollView` -> `BoxScrollView` ->
   `ListView`/`GridView` type relationship, but the constructor surface is a
   native-supported subset rather than a source-complete Flutter clone.
+- `BoxScrollView` matches Flutter's null-padding behaviour: ambient `MediaQuery.padding` is consumed only on the scroll main axis, explicit padding replaces it, and already-consumed ancestor insets are not re-added.
 - Material `Scrollbar` is represented by the platform-native transient
   indicator rather than Flutter's `RawScrollbar` painting stack.
 
 Conformance coverage:
 
 - `packages/natively_widgets/test/scroll_api_fidelity_test.dart`
+- `packages/natively_widgets/test/box_scroll_view_media_query_padding_test.dart`
 - `packages/natively_widgets/test/scrollbar_test.dart`
 - existing `scroll_view_test.dart`, `list_view_test.dart`, and `grid_view_test.dart`

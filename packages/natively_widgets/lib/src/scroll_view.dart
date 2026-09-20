@@ -39,5 +39,11 @@ abstract class BoxScrollView extends ScrollView {
     super.cacheExtent,
   });
 
+  /// The amount of space by which to inset the children.
+  ///
+  /// When null, the ambient [MediaQueryData.padding] is consumed on the main
+  /// scroll axis. Cross-axis padding remains available to descendants. An
+  /// explicit value, including [EdgeInsets.zero], replaces this automatic
+  /// obstruction avoidance.
   final EdgeInsetsGeometry? padding;
 }

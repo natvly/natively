@@ -23,6 +23,8 @@ Key architectural constraints:
 
 Rather than building separate virtualisation engines for `ListView` and `GridView`, Natively introduces a unified lazy viewport pipeline:
 
+`BoxScrollView` also owns Flutter-compatible ambient obstruction padding. When the public `padding` is null, the scroll view consumes `MediaQuery.padding` only on its main axis and leaves cross-axis padding visible to descendants. Explicit padding replaces this automatic padding. Because the behaviour reads the ambient `MediaQuery`, an ancestor that has already consumed an inset does not cause it to be added again.
+
 ```text
 LazyScrollView (Widget)
   └── LazyScrollViewElement (Element)

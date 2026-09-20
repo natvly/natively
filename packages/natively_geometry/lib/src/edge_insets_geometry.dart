@@ -60,6 +60,9 @@ abstract class EdgeInsetsGeometry {
 
   /// Computes the remainder of dividing the [EdgeInsetsGeometry] object by the given factor.
   EdgeInsetsGeometry operator %(double other);
+
+  /// An [EdgeInsets] with zero offsets in each direction.
+  static const EdgeInsetsGeometry zero = EdgeInsets.zero;
 }
 
 /// An [EdgeInsetsGeometry] created by combining an [EdgeInsets] and an [EdgeInsetsDirectional].

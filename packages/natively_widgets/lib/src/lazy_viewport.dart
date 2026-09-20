@@ -980,8 +980,15 @@ class LazyScrollViewElement extends NativeControlElement
       oldWidget.childrenDelegate,
     );
 
-    if (!delegateChanged &&
-        incoming.strategy.runtimeType == oldWidget.strategy.runtimeType) {
+    // Child reconciliation and strategy-owned geometry state have independent
+    // lifecycles. Builder delegates legitimately report that they should
+    // rebuild on hot reload (and on ordinary parent rebuilds), but that alone
+    // does not invalidate a compatible strategy's learned extent model.
+    //
+    // Let the strategy decide whether its state can be adopted. This keeps
+    // sparse measurements/estimates stable across rebuilds while the delegate
+    // still reconciles the retained child widgets below.
+    if (incoming.strategy.runtimeType == oldWidget.strategy.runtimeType) {
       incoming.strategy.adoptStateFrom(oldWidget.strategy);
     }
 

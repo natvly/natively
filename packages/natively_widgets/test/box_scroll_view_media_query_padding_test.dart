@@ -186,6 +186,136 @@ void main() {
       },
     );
 
+    test(
+      'ListView physical geometry leaves bottom MediaQuery padding after last child',
+      () {
+        final strategy = ListViewportStrategy(itemExtent: 50);
+        final constraints = BoxConstraints.tight(const Size(300, 400));
+        const padding = EdgeInsets.fromLTRB(0, 30, 0, 20);
+
+        final contentSize = strategy.computeContentSize(
+          constraints: constraints,
+          itemCount: 10,
+          padding: padding,
+          scrollDirection: Axis.vertical,
+        );
+
+        final lastChildFrame = strategy.computeChildFrame(
+          index: 9,
+          constraints: constraints,
+          padding: padding,
+          scrollDirection: Axis.vertical,
+          contentSize: contentSize,
+          mainAxisReversed: false,
+          crossAxisReversed: false,
+        );
+
+        expect(contentSize.height, 550);
+        expect(lastChildFrame.bottom, 530);
+        expect(contentSize.height - lastChildFrame.bottom, 20);
+      },
+    );
+
+    test(
+      'GridView physical geometry leaves bottom MediaQuery padding after final row',
+      () {
+        final strategy = GridViewportStrategy(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisExtent: 50,
+          ),
+        );
+        final constraints = BoxConstraints.tight(const Size(300, 400));
+        const padding = EdgeInsets.fromLTRB(0, 30, 0, 20);
+
+        final contentSize = strategy.computeContentSize(
+          constraints: constraints,
+          itemCount: 20,
+          padding: padding,
+          scrollDirection: Axis.vertical,
+        );
+
+        final lastChildFrame = strategy.computeChildFrame(
+          index: 19,
+          constraints: constraints,
+          padding: padding,
+          scrollDirection: Axis.vertical,
+          contentSize: contentSize,
+          mainAxisReversed: false,
+          crossAxisReversed: false,
+        );
+
+        expect(contentSize.height, 550);
+        expect(lastChildFrame.bottom, 530);
+        expect(contentSize.height - lastChildFrame.bottom, 20);
+      },
+    );
+
+    test(
+      'ListView physical geometry leaves bottom MediaQuery padding after last child',
+      () {
+        final strategy = ListViewportStrategy(itemExtent: 50);
+        final constraints = BoxConstraints.tight(const Size(300, 400));
+        const padding = EdgeInsets.fromLTRB(0, 30, 0, 20);
+
+        final contentSize = strategy.computeContentSize(
+          constraints: constraints,
+          itemCount: 10,
+          padding: padding,
+          scrollDirection: Axis.vertical,
+        );
+
+        final lastChildFrame = strategy.computeChildFrame(
+          index: 9,
+          constraints: constraints,
+          padding: padding,
+          scrollDirection: Axis.vertical,
+          contentSize: contentSize,
+          mainAxisReversed: false,
+          crossAxisReversed: false,
+        );
+
+        expect(contentSize.height, 550);
+        expect(lastChildFrame.bottom, 530);
+        expect(contentSize.height - lastChildFrame.bottom, 20);
+      },
+    );
+
+    test(
+      'GridView physical geometry leaves bottom MediaQuery padding after final row',
+      () {
+        final strategy = GridViewportStrategy(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisExtent: 50,
+          ),
+        );
+        final constraints = BoxConstraints.tight(const Size(300, 400));
+        const padding = EdgeInsets.fromLTRB(0, 30, 0, 20);
+
+        final contentSize = strategy.computeContentSize(
+          constraints: constraints,
+          itemCount: 20,
+          padding: padding,
+          scrollDirection: Axis.vertical,
+        );
+
+        final lastChildFrame = strategy.computeChildFrame(
+          index: 19,
+          constraints: constraints,
+          padding: padding,
+          scrollDirection: Axis.vertical,
+          contentSize: contentSize,
+          mainAxisReversed: false,
+          crossAxisReversed: false,
+        );
+
+        expect(contentSize.height, 550);
+        expect(lastChildFrame.bottom, 530);
+        expect(contentSize.height - lastChildFrame.bottom, 20);
+      },
+    );
+
     test('GridView uses the same automatic main-axis MediaQuery padding', () {
       final controller = ScrollController();
       EdgeInsets? childPadding;

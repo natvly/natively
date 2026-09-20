@@ -50,7 +50,6 @@ class ScrollScreen extends StatelessWidget {
           child: ListView.separated(
             itemCount: 1000,
 
-            // itemExtent: 60,
             separatorBuilder: (context, index) => const SizedBox(height: 20),
 
             itemBuilder: (context, index) {

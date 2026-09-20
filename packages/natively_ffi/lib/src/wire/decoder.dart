@@ -344,13 +344,36 @@ class BinaryMutationBatchDecoder {
               offset - 1,
             );
           }
-          mutations.add(
-            ScrollToMutation(
-              id: NativeNodeId(id),
-              offset: scrollOffset,
-              animated: animatedByte == 1,
-            ),
-          );
+          if (animatedByte == 1) {
+            _requireRemaining(bytes, offset, 4 + 1);
+            final durationMicros = byteData.getUint32(offset, Endian.little);
+            offset += 4;
+            final curveId = byteData.getUint8(offset);
+            offset += 1;
+            if (curveId > 4) {
+              throw NativelyWireFormatException(
+                'Invalid curve identifier in SCROLL_TO record: $curveId',
+                offset - 1,
+              );
+            }
+            mutations.add(
+              ScrollToMutation(
+                id: NativeNodeId(id),
+                offset: scrollOffset,
+                animated: true,
+                duration: Duration(microseconds: durationMicros),
+                curveId: curveId,
+              ),
+            );
+          } else {
+            mutations.add(
+              ScrollToMutation(
+                id: NativeNodeId(id),
+                offset: scrollOffset,
+                animated: false,
+              ),
+            );
+          }
       }
     }
 

@@ -2,8 +2,13 @@
 //
 // Conforms to docs/MODULE_BOUNDARIES.md, ADR-0017, and the Flutter baseline.
 
+import 'curves.dart';
+
 /// Signature for callbacks that report changes without arguments.
 typedef VoidCallback = void Function();
+
+/// Largest duration representable by the native animated-scroll wire record.
+const int maxNativeScrollAnimationDurationMicros = 0xFFFFFFFF;
 
 /// Abstract representation of the scroll position of a single scrollable widget.
 abstract interface class ScrollPosition {
@@ -16,6 +21,19 @@ abstract interface class ScrollPosition {
   /// Jumps the scroll offset immediately to [value] without animation.
   void jumpTo(double value);
 
+  /// Animates the scroll offset from its current value to the given [to] value.
+  Future<void> animateTo(
+    double to, {
+    required Duration duration,
+    required Curve curve,
+  });
+
+  /// Detaches [controller] when the controller itself is disposed.
+  ///
+  /// Implementations must cancel controller-owned in-flight activity and stop
+  /// retaining the controller without disposing the scrollable position itself.
+  void detachController(ScrollController controller);
+
   /// Notifies attached listeners that the scroll position has changed.
   void notifyListeners();
 }
@@ -23,7 +41,7 @@ abstract interface class ScrollPosition {
 /// Controls a scrollable widget.
 ///
 /// In Phase 11, [ScrollController] manages a single attached [ScrollPosition].
-/// Accessing [offset] or invoking [jumpTo] before attachment throws a [StateError].
+/// Accessing [offset] or invoking [jumpTo]/[animateTo] before attachment throws a [StateError].
 class ScrollController {
   /// Creates a [ScrollController].
   ScrollController({this.initialScrollOffset = 0.0});
@@ -70,6 +88,51 @@ class ScrollController {
   /// Throws [StateError] if not attached or disposed.
   void jumpTo(double value) {
     position.jumpTo(value);
+  }
+
+  /// Animates the scroll offset from its current value to the given [offset] value.
+  ///
+  /// Throws [StateError] if this controller is disposed or not attached to any scroll views.
+  /// Throws [ArgumentError] if [offset] is not finite, if [duration] is negative
+  /// or exceeds the native uint32-microsecond wire limit, or if [curve] is an
+  /// unsupported curve.
+  Future<void> animateTo(
+    double offset, {
+    required Duration duration,
+    required Curve curve,
+  }) {
+    if (_isDisposed) {
+      throw StateError('Cannot use a ScrollController that has been disposed.');
+    }
+    if (_position == null) {
+      throw StateError(
+        'ScrollController not attached to any scroll views. '
+        'Cannot animate scroll offset before attachment.',
+      );
+    }
+    if (offset.isNaN || offset.isInfinite) {
+      throw ArgumentError.value(
+        offset,
+        'offset',
+        'Target scroll offset must be a finite number.',
+      );
+    }
+    if (duration.isNegative) {
+      throw ArgumentError.value(
+        duration,
+        'duration',
+        'Animation duration must be non-negative.',
+      );
+    }
+    if (duration.inMicroseconds > maxNativeScrollAnimationDurationMicros) {
+      throw ArgumentError.value(
+        duration,
+        'duration',
+        'Animation duration exceeds the native uint32 microsecond limit.',
+      );
+    }
+    curveToWireId(curve);
+    return position.animateTo(offset, duration: duration, curve: curve);
   }
 
   /// Attaches [position] to this controller.
@@ -121,8 +184,11 @@ class ScrollController {
 
   /// Discards any resources used by the controller.
   void dispose() {
-    _isDisposed = true;
-    _listeners.clear();
+    if (_isDisposed) return;
+    final attachedPosition = _position;
+    attachedPosition?.detachController(this);
     _position = null;
+    _listeners.clear();
+    _isDisposed = true;
   }
 }

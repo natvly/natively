@@ -64,15 +64,24 @@ Scrolling semantics are partitioned into three explicit domains:
   - `reverse`: boolean flag inverting the scroll progression.
   These are encoded as persistent properties on the scroll `NativeNode`.
 - **Imperative Mutation Command (`SCROLL_TO`, opcode `0x0A`)**:
-  - Programmatic scrolling (`ScrollController.jumpTo`) is represented as a canonical mutation command:
-    `SCROLL_TO`: `nodeId: uint64`, `offset: float64`, `animated: uint8`.
-  - Negative offsets, NaN, and Infinite values are strictly rejected across Dart, iOS Swift, and Android Kotlin wire decoders with `INVALID_GEOMETRY`.
+  - Programmatic scrolling (`ScrollController.jumpTo` and `ScrollController.animateTo`) is represented as a canonical mutation command:
+    `SCROLL_TO`: `nodeId: uint64`, `offset: float64`, `animated: uint8` [, `durationMicros: uint32`, `curveId: uint8` if `animated == 1`].
+  - Adding the animated duration/curve suffix changes the mutation record shape from the earlier Phase 4-10 wire contract. The mutation protocol therefore advances from ABI v1 to **ABI v2**. Dart, iOS, and Android advertise/require v2 together; a v1 host must be rejected during bootstrap rather than interpreting the new record under the old version number. The independently versioned text-measurement ABI remains v1.
+  - Negative offsets, NaN, and Infinite values are strictly rejected across Dart, iOS Swift, and Android Kotlin wire decoders with `INVALID_GEOMETRY`. If `animated == 1`, `curveId > 4` is rejected with `INVALID_PROPERTY_TYPE`.
   - Imperative scroll commands participate in success-aware transaction staging (`stagePendingMutations()`). On commit success, staged mutations are acknowledged; on commit failure, staged mutations are rolled back and retained for retry, preventing silent desynchronisation between Dart and native.
-  - Animated scrolling (`animateTo`) and persistent state restoration (`keepScrollOffset`) are explicitly deferred.
+  - Native animation ownership: Dart issues a single animation command (`SCROLL_TO` with `animated == true`, duration in microseconds, and a curve identifier). Native platforms (iOS via `CADisplayLink` on the main runloop, Android via `ValueAnimator`) execute the frame-by-frame animation, driving the physical content offset.
+  - Supported curves: `linear` (0), `ease` (1), `easeIn` (2), `easeOut` (3), `easeInOut` (4), mapped to cubic Bézier curves on iOS and `PathInterpolator`/`LinearInterpolator` on Android.
+  - Completion & Cancellation: The returned `Future<void>` from `animateTo()` completes when the native animation reaches its terminal state or is interrupted/replaced/disposed. The native host emits a `scrollAnimationEnd` event to signal a native terminal state. User touch gestures (`touchesBegan` on iOS, `ACTION_DOWN` on Android) immediately cancel active animations, report the actual logical offset once, and yield control to the user. Programmatic replacement or `jumpTo()` cancels the superseded native animator silently because the Dart-side supersession already resolves the superseded Future.
+  - Dart distinguishes a **pending** animation command (queued/retryable but not yet committed) from an **active** native animation (commit acknowledged). Only an active animation may consume `scrollAnimationEnd`. This prevents a stale completion from animation A from completing replacement animation B while B is still awaiting native commit. Commit failure leaves B pending for transaction retry.
+  - Disposing an attached `ScrollController` actively detaches it from its `ScrollPosition`, resolves controller-owned animation waiters, unregisters observation, and queues an immediate non-animated scroll command at the current logical offset when necessary to stop the native animator without recreating the scroll view.
+  - Dynamic event subscription: The `scrollAnimationEnd` event is registered while an animation is pending or active and unregistered upon completion/cancellation, maintaining the zero-event-overhead invariant when idle.
+  - Native events caused synchronously by applying `SCROLL_TO` are copied at FFI ingress but deferred by `NativelyEngine` until the mutation transaction succeeds and the engine has left `COMMITTING_NATIVE`. Events produced by a failed transaction are discarded. This prevents native -> Dart -> native framework reentrancy during commit.
+  - Persistent state restoration (`keepScrollOffset`) remains deferred.
 - **Event Return Path (`"scroll"`) and Dynamic Subscription**:
   - Native `"scroll"` event delivery is registered only when an observer (`ScrollController`) is attached to the scroll view. When no observer exists, native event delivery is unregistered, producing 0 FFI event payloads and 0 Dart callbacks during native physical scrolling.
+  - Dense native scroll callbacks are coalesced by the host: the first sample is delivered promptly, subsequent samples are bounded to a display-scale cadence (120 Hz upper bound) and collapse to the latest logical offset, and a pending scroll sample is delivered before `scrollAnimationEnd`. This bounds FFI event pressure without changing native physical scrolling.
   - The payload carries an 8-byte Little-Endian IEEE-754 `Float64` normalized logical offset.
-  - Dart updates `ScrollController.offset` and notifies listeners without triggering an engine flush pass or framework relayout unless an observer explicitly invokes `setState()`.
+  - Dart updates `ScrollController.offset` and notifies listeners without triggering a full application rebuild. Lazy viewports may mark their dedicated layout boundary dirty when their retained cache runway is crossed. Resulting native commits remain deferred until the native event stack unwinds.
 
 ### 4. Normalized Logical Offset Convention
 
@@ -107,9 +116,9 @@ Native platform view recreations: 0
 When no `ScrollController` is attached, native scroll event emission is completely disabled (0 FFI dispatches, 0 Dart callbacks, 0 flush requests).
 When a passive `ScrollController` is attached, offset updates run with 0 framework flushes and 0 native mutation batches unless a listener explicitly calls `setState()`.
 
-### 7. Deferred Lazy List Architecture
+### 7. Lazy List Architecture Layering
 
-This primitive establishes single-child native scrolling. Lazy list virtualisation (`ListView.builder`, item recycling, viewport cache extents) is explicitly deferred to Phase 11B and will build upon this native scroll host foundation.
+This primitive establishes the single-child native scrolling contract. Phase 11B builds lazy `ListView`/`GridView` viewport virtualisation on this same native scroll-host foundation while keeping structural child ownership in Dart. Native object pooling/recycling remains a separate optimisation rather than part of the Phase 11A host contract.
 
 ## Consequences
 
@@ -125,4 +134,4 @@ This primitive establishes single-child native scrolling. Lazy list virtualisati
 ### Negative / Trade-offs
 - Offscreen children in `SingleChildScrollView` are laid out and instantiated up front; lazy virtualisation is not provided by this primitive.
 - Android platform `EdgeEffect` / stretch bounce is deferred to avoid synthetic physics; pure clamped scrolling with `OverScroller` fling momentum is provided.
-- `keepScrollOffset` and `animateTo` are deferred to future phases.
+- `keepScrollOffset` is deferred to future phases.

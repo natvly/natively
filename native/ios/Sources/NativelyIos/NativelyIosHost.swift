@@ -20,12 +20,148 @@ public class NativelyLabel: UILabel {
     }
 }
 
+private final class NativelyRuntimeFrameScheduler: NSObject {
+    private var displayLink: CADisplayLink?
+    private var callback: (() -> Void)?
+
+    func request(_ callback: @escaping () -> Void) {
+        self.callback = callback
+        guard displayLink == nil else { return }
+
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        // `.common` includes UITrackingRunLoopMode, so the runtime continues to
+        // service prepared-range work while a UIScrollView scrollbar is dragged.
+        link.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+
+    func cancel() {
+        displayLink?.invalidate()
+        displayLink = nil
+        callback = nil
+    }
+
+    @objc private func tick() {
+        displayLink?.invalidate()
+        displayLink = nil
+        let pending = callback
+        callback = nil
+        pending?()
+    }
+}
+
+private final class NativelyScrollAnimator {
+    private weak var scrollView: NativelyScrollView?
+    private var displayLink: CADisplayLink?
+    private var startTime: CFTimeInterval = 0
+    private var duration: CFTimeInterval = 0
+    private var startOffset: CGPoint = .zero
+    private var targetOffset: CGPoint = .zero
+    private var curveId: UInt8 = 0
+    private var isRunning: Bool = false
+
+    init(scrollView: NativelyScrollView) {
+        self.scrollView = scrollView
+    }
+
+    deinit {
+        cancel()
+    }
+
+    func start(from start: CGPoint, to target: CGPoint, durationMicros: UInt32, curveId: UInt8) {
+        cancel()
+        self.startOffset = start
+        self.targetOffset = target
+        self.duration = max(0.001, Double(durationMicros) / 1_000_000.0)
+        self.curveId = curveId
+        self.isRunning = true
+        self.startTime = CACurrentMediaTime()
+
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.displayLink = link
+    }
+
+    @objc private func tick() {
+        guard isRunning, let scroll = scrollView else {
+            cancel()
+            return
+        }
+        let elapsed = CACurrentMediaTime() - startTime
+        let t = min(1.0, elapsed / duration)
+        let progress = evaluateCurve(t, curveId: curveId)
+        let currentX = startOffset.x + (targetOffset.x - startOffset.x) * CGFloat(progress)
+        let currentY = startOffset.y + (targetOffset.y - startOffset.y) * CGFloat(progress)
+        scroll.setContentOffset(CGPoint(x: currentX, y: currentY), animated: false)
+
+        if t >= 1.0 {
+            cancel()
+            scroll.finishAnimation()
+        }
+    }
+
+    private func evaluateCurve(_ t: Double, curveId: UInt8) -> Double {
+        switch curveId {
+        case 0: // linear
+            return t
+        case 1: // ease
+            return cubicBezier(t, x1: 0.25, y1: 0.1, x2: 0.25, y2: 1.0)
+        case 2: // easeIn
+            return cubicBezier(t, x1: 0.42, y1: 0.0, x2: 1.0, y2: 1.0)
+        case 3: // easeOut
+            return cubicBezier(t, x1: 0.0, y1: 0.0, x2: 0.58, y2: 1.0)
+        case 4: // easeInOut
+            return cubicBezier(t, x1: 0.42, y1: 0.0, x2: 0.58, y2: 1.0)
+        default:
+            return t
+        }
+    }
+
+    private func cubicBezier(_ t: Double, x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
+        var u = t
+        for _ in 0..<8 {
+            let currentX = sampleCurve(u, p1: x1, p2: x2) - t
+            if abs(currentX) < 1e-6 { break }
+            let d = sampleCurveDerivative(u, p1: x1, p2: x2)
+            if abs(d) < 1e-6 { break }
+            u -= currentX / d
+            u = max(0.0, min(1.0, u))
+        }
+        return sampleCurve(u, p1: y1, p2: y2)
+    }
+
+    private func sampleCurve(_ u: Double, p1: Double, p2: Double) -> Double {
+        let inv = 1.0 - u
+        return 3.0 * inv * inv * u * p1 + 3.0 * inv * u * u * p2 + u * u * u
+    }
+
+    private func sampleCurveDerivative(_ u: Double, p1: Double, p2: Double) -> Double {
+        let inv = 1.0 - u
+        return 3.0 * inv * inv * p1 + 6.0 * inv * u * (p2 - p1) + 3.0 * u * u * (1.0 - p2)
+    }
+
+    @discardableResult
+    func cancel() -> Bool {
+        let wasRunning = isRunning
+        isRunning = false
+        displayLink?.invalidate()
+        displayLink = nil
+        return wasRunning
+    }
+}
+
 public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public let contentContainer = UIView()
     public var onScroll: ((Double) -> Void)?
+    public var onScrollAnimationEnd: ((Double) -> Void)?
     public var scrollDirection: Int = 0 // 0 = vertical, 1 = horizontal
     public var isReverse: Bool = false
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
+    public var preparedScrollMin: Double = 0.0
+    public var preparedScrollMax: Double = Double.greatestFiniteMagnitude
+    private var pendingPreparedLogicalOffset: Double?
+    private var applyingPreparedGate = false
+    private var animator: NativelyScrollAnimator?
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -37,6 +173,11 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         setup()
     }
 
+    deinit {
+        scrollDispatchDisplayLink?.invalidate()
+        cancelActiveAnimation()
+    }
+
     private func setup() {
         contentInsetAdjustmentBehavior = .never
         clipsToBounds = true
@@ -44,6 +185,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         showsHorizontalScrollIndicator = true
         delegate = self
         addSubview(contentContainer)
+        animator = NativelyScrollAnimator(scrollView: self)
     }
 
     public func insertContentChild(_ child: UIView, at index: Int) {
@@ -53,6 +195,59 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public var currentLogical: Double = 0.0
     private var lastViewportSize: CGSize = .zero
     private var hostBatchDepth: Int = 0
+    private var pendingScrollLogical: Double?
+    private var scrollDispatchScheduled = false
+    private var scrollDispatchDisplayLink: CADisplayLink?
+    private var lastScrollDispatchUptime: TimeInterval = -.infinity
+
+    private func dispatchScrollCoalesced(_ logical: Double) {
+        guard onScroll != nil else {
+            pendingScrollLogical = nil
+            scrollDispatchDisplayLink?.invalidate()
+            scrollDispatchDisplayLink = nil
+            scrollDispatchScheduled = false
+            return
+        }
+
+        let now = ProcessInfo.processInfo.systemUptime
+        let minimumInterval = 1.0 / 120.0
+        if !scrollDispatchScheduled && now - lastScrollDispatchUptime >= minimumInterval {
+            lastScrollDispatchUptime = now
+            onScroll?(logical)
+            return
+        }
+
+        pendingScrollLogical = logical
+        guard !scrollDispatchScheduled else { return }
+        scrollDispatchScheduled = true
+
+        // A timer/GCD delay can be starved while UIScrollView is in
+        // UITrackingRunLoopMode. CADisplayLink in `.common` continues to tick
+        // during scrollbar/thumb tracking and always delivers the latest sample.
+        let link = CADisplayLink(target: self, selector: #selector(flushScrollOnDisplayLink))
+        link.add(to: .main, forMode: .common)
+        scrollDispatchDisplayLink = link
+    }
+
+    @objc private func flushScrollOnDisplayLink() {
+        scrollDispatchDisplayLink?.invalidate()
+        scrollDispatchDisplayLink = nil
+        scrollDispatchScheduled = false
+        guard let latest = pendingScrollLogical else { return }
+        pendingScrollLogical = nil
+        lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
+        onScroll?(latest)
+    }
+
+    private func flushPendingScrollDispatch() {
+        scrollDispatchDisplayLink?.invalidate()
+        scrollDispatchDisplayLink = nil
+        scrollDispatchScheduled = false
+        guard let latest = pendingScrollLogical else { return }
+        pendingScrollLogical = nil
+        lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
+        onScroll?(latest)
+    }
 
     public func beginHostBatchUpdate() {
         hostBatchDepth += 1
@@ -62,8 +257,11 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         if hostBatchDepth > 0 {
             hostBatchDepth -= 1
         }
-        if hostBatchDepth == 0 && applyOffset {
-            applyCurrentLogicalOffset()
+        if hostBatchDepth == 0 {
+            if applyOffset {
+                applyCurrentLogicalOffset()
+            }
+            applyPendingPreparedOffsetIfPossible()
         }
     }
 
@@ -76,10 +274,53 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         }
     }
 
-    public func jumpTo(logicalOffset: Double, animated: Bool) {
-        currentLogical = logicalOffset
-        let offset = physicalOffset(from: logicalOffset)
-        setContentOffset(offset, animated: animated)
+    public func jumpTo(logicalOffset: Double, animated: Bool, durationMicros: UInt32 = 0, curveId: UInt8 = 0) {
+        cancelActiveAnimation(notifyCompletion: false)
+        let maxLogical = maxLogicalOffset()
+        let clampedLogical = max(0.0, min(logicalOffset, maxLogical))
+        currentLogical = clampedLogical
+        let target = physicalOffset(from: clampedLogical)
+
+        if animated && durationMicros > 0 {
+            if contentOffset == target {
+                flushPendingScrollDispatch()
+                onScrollAnimationEnd?(currentLogical)
+                return
+            }
+            animator?.start(from: contentOffset, to: target, durationMicros: durationMicros, curveId: curveId)
+        } else {
+            setContentOffset(target, animated: false)
+            if animated {
+                flushPendingScrollDispatch()
+                onScrollAnimationEnd?(currentLogicalOffset())
+            }
+        }
+    }
+
+    public func cancelActiveAnimation(notifyCompletion: Bool = false) {
+        guard animator?.cancel() == true else {
+            return
+        }
+        currentLogical = currentLogicalOffset()
+        if notifyCompletion {
+            flushPendingScrollDispatch()
+            onScrollAnimationEnd?(currentLogical)
+        }
+    }
+
+    fileprivate func finishAnimation() {
+        currentLogical = currentLogicalOffset()
+        flushPendingScrollDispatch()
+        onScrollAnimationEnd?(currentLogical)
+    }
+
+    public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        cancelActiveAnimation(notifyCompletion: true)
+        super.touchesBegan(touches, with: event)
+    }
+
+    public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        cancelActiveAnimation(notifyCompletion: true)
     }
 
     public func maxLogicalOffset() -> Double {
@@ -96,6 +337,28 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         let offset = physicalOffset(from: currentLogical)
         if contentOffset != offset {
             setContentOffset(offset, animated: false)
+        }
+    }
+
+    private func preparedBounds() -> (Double, Double) {
+        let maximum = maxLogicalOffset()
+        let lower = max(0.0, min(preparedScrollMin, maximum))
+        let upper = max(lower, min(preparedScrollMax, maximum))
+        return (lower, upper)
+    }
+
+    private func applyPendingPreparedOffsetIfPossible() {
+        guard let pending = pendingPreparedLogicalOffset else { return }
+        let (lower, upper) = preparedBounds()
+        guard pending >= lower && pending <= upper else { return }
+
+        pendingPreparedLogicalOffset = nil
+        currentLogical = pending
+        let target = physicalOffset(from: pending)
+        if contentOffset != target {
+            applyingPreparedGate = true
+            setContentOffset(target, animated: false)
+            applyingPreparedGate = false
         }
     }
 
@@ -148,13 +411,57 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        let logical = currentLogicalOffset()
-        currentLogical = logical
-        onScroll?(logical)
+        if applyingPreparedGate { return }
+
+        let requested = currentLogicalOffset()
+        let (lower, upper) = preparedBounds()
+        if hostBatchDepth == 0 && (requested < lower || requested > upper) {
+            // The physical viewport has outrun the children committed by Dart.
+            // Keep UIKit on the nearest fully-backed offset, but report the real
+            // requested destination. Dart prepares that destination on the next
+            // platform-frame flush; endHostBatchUpdate then releases it.
+            pendingPreparedLogicalOffset = requested
+            let safeLogical = max(lower, min(requested, upper))
+            currentLogical = safeLogical
+            let safeOffset = physicalOffset(from: safeLogical)
+            if contentOffset != safeOffset {
+                applyingPreparedGate = true
+                setContentOffset(safeOffset, animated: false)
+                applyingPreparedGate = false
+            }
+            dispatchScrollCoalesced(requested)
+            return
+        }
+
+        pendingPreparedLogicalOffset = nil
+        currentLogical = requested
+        dispatchScrollCoalesced(requested)
     }
 }
 #else
 // Non-UIKit stub types for compilation and unit testing on macOS.
+private final class NativelyRuntimeFrameScheduler {
+    private var generation: UInt64 = 0
+    private var scheduled = false
+
+    func request(_ callback: @escaping () -> Void) {
+        guard !scheduled else { return }
+        scheduled = true
+        generation &+= 1
+        let expected = generation
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.scheduled, self.generation == expected else { return }
+            self.scheduled = false
+            callback()
+        }
+    }
+
+    func cancel() {
+        generation &+= 1
+        scheduled = false
+    }
+}
+
 public class UIColor: NSObject {
     public let red: CGFloat
     public let green: CGFloat
@@ -403,11 +710,54 @@ public class UIScrollView: UIView {
 public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public let contentContainer = UIView()
     public var onScroll: ((Double) -> Void)?
+    public var onScrollAnimationEnd: ((Double) -> Void)?
     public var scrollDirection: Int = 0 // 0 = vertical, 1 = horizontal
     public var isReverse: Bool = false
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
+    public var preparedScrollMin: Double = 0.0
+    public var preparedScrollMax: Double = Double.greatestFiniteMagnitude
+    private var pendingPreparedLogicalOffset: Double?
+    private var applyingPreparedGate = false
     public var currentLogical: Double = 0.0
     private var hostBatchDepth: Int = 0
+    private var animationActive = false
+    private var pendingScrollLogical: Double?
+    private var scrollDispatchScheduled = false
+    private var lastScrollDispatchUptime: TimeInterval = -.infinity
+
+    private func dispatchScrollCoalesced(_ logical: Double) {
+        guard onScroll != nil else {
+            pendingScrollLogical = nil
+            return
+        }
+        let now = ProcessInfo.processInfo.systemUptime
+        let minimumInterval = 1.0 / 120.0
+        if !scrollDispatchScheduled && now - lastScrollDispatchUptime >= minimumInterval {
+            lastScrollDispatchUptime = now
+            onScroll?(logical)
+            return
+        }
+
+        pendingScrollLogical = logical
+        guard !scrollDispatchScheduled else { return }
+        scrollDispatchScheduled = true
+        let remaining = max(0.0, minimumInterval - (now - lastScrollDispatchUptime))
+        DispatchQueue.main.asyncAfter(deadline: .now() + remaining) { [weak self] in
+            guard let self else { return }
+            self.scrollDispatchScheduled = false
+            guard let latest = self.pendingScrollLogical else { return }
+            self.pendingScrollLogical = nil
+            self.lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
+            self.onScroll?(latest)
+        }
+    }
+
+    private func flushPendingScrollDispatch() {
+        guard let latest = pendingScrollLogical else { return }
+        pendingScrollLogical = nil
+        lastScrollDispatchUptime = ProcessInfo.processInfo.systemUptime
+        onScroll?(latest)
+    }
 
     public func beginHostBatchUpdate() {
         hostBatchDepth += 1
@@ -417,8 +767,11 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         if hostBatchDepth > 0 {
             hostBatchDepth -= 1
         }
-        if hostBatchDepth == 0 && applyOffset {
-            applyCurrentLogicalOffset()
+        if hostBatchDepth == 0 {
+            if applyOffset {
+                applyCurrentLogicalOffset()
+            }
+            applyPendingPreparedOffsetIfPossible()
         }
     }
 
@@ -457,10 +810,66 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         }
     }
 
-    public func jumpTo(logicalOffset: Double, animated: Bool) {
-        currentLogical = logicalOffset
-        let offset = physicalOffset(from: logicalOffset)
-        setContentOffset(offset, animated: animated)
+    private func preparedBounds() -> (Double, Double) {
+        let maximum = maxLogicalOffset()
+        let lower = max(0.0, min(preparedScrollMin, maximum))
+        let upper = max(lower, min(preparedScrollMax, maximum))
+        return (lower, upper)
+    }
+
+    private func applyPendingPreparedOffsetIfPossible() {
+        guard let pending = pendingPreparedLogicalOffset else { return }
+        let (lower, upper) = preparedBounds()
+        guard pending >= lower && pending <= upper else { return }
+        pendingPreparedLogicalOffset = nil
+        currentLogical = pending
+        let target = physicalOffset(from: pending)
+        if contentOffset != target {
+            applyingPreparedGate = true
+            setContentOffset(target, animated: false)
+            applyingPreparedGate = false
+        }
+    }
+
+    public func jumpTo(logicalOffset: Double, animated: Bool, durationMicros: UInt32 = 0, curveId: UInt8 = 0) {
+        cancelActiveAnimation(notifyCompletion: false)
+        let clampedLogical = max(0.0, min(logicalOffset, maxLogicalOffset()))
+        currentLogical = clampedLogical
+        let target = physicalOffset(from: clampedLogical)
+
+        if animated && durationMicros > 0 {
+            if contentOffset == target {
+                currentLogical = currentLogicalOffset()
+                flushPendingScrollDispatch()
+                onScrollAnimationEnd?(currentLogical)
+                return
+            }
+            // The non-UIKit package-test stub has no display link. Preserve the
+            // same lifecycle semantics as the UIKit implementation: the target
+            // is pending until completion/interruption rather than being applied
+            // synchronously.
+            animationActive = true
+            return
+        }
+
+        setContentOffset(target, animated: false)
+        if animated {
+            currentLogical = currentLogicalOffset()
+            flushPendingScrollDispatch()
+            onScrollAnimationEnd?(currentLogical)
+        }
+    }
+
+    public func cancelActiveAnimation(notifyCompletion: Bool = false) {
+        guard animationActive else {
+            return
+        }
+        animationActive = false
+        currentLogical = currentLogicalOffset()
+        if notifyCompletion {
+            flushPendingScrollDispatch()
+            onScrollAnimationEnd?(currentLogical)
+        }
     }
 
     public func physicalOffset(from logicalOffset: Double) -> CGPoint {
@@ -496,9 +905,25 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        let logical = currentLogicalOffset()
-        currentLogical = logical
-        onScroll?(logical)
+        if applyingPreparedGate { return }
+        let requested = currentLogicalOffset()
+        let (lower, upper) = preparedBounds()
+        if hostBatchDepth == 0 && (requested < lower || requested > upper) {
+            pendingPreparedLogicalOffset = requested
+            let safeLogical = max(lower, min(requested, upper))
+            currentLogical = safeLogical
+            let safeOffset = physicalOffset(from: safeLogical)
+            if contentOffset != safeOffset {
+                applyingPreparedGate = true
+                setContentOffset(safeOffset, animated: false)
+                applyingPreparedGate = false
+            }
+            dispatchScrollCoalesced(requested)
+            return
+        }
+        pendingPreparedLogicalOffset = nil
+        currentLogical = requested
+        dispatchScrollCoalesced(requested)
     }
 }
 #endif
@@ -654,6 +1079,8 @@ public struct EventKey: Hashable {
 /// - Retained identity: Retained controls preserve their underlying UIKit object instance across updates.
 public final class NativelyIosHost {
     public static let shared = NativelyIosHost()
+
+    private let runtimeFrameScheduler = NativelyRuntimeFrameScheduler()
 
     /// Active platform view registry mapping logical NativeNodeId to live UIView instances.
     public private(set) var registry: [UInt64: UIView] = [:]
@@ -903,8 +1330,10 @@ public final class NativelyIosHost {
 
     public func cleanupNodeResources(_ id: UInt64) {
         if let scroll = registry[id] as? NativelyScrollView {
+            scroll.cancelActiveAnimation()
             scroll.delegate = nil
             scroll.onScroll = nil
+            scroll.onScrollAnimationEnd = nil
         }
         guard let state = decorationStates.removeValue(forKey: id) else { return }
         state.gradientLayer?.removeFromSuperlayer()
@@ -2050,7 +2479,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || (eventType == "scroll" && (types[id] == "UIScrollView" || types[id] == "ScrollView")) else {
+                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -2063,7 +2492,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || (eventType == "scroll" && (types[id] == "UIScrollView" || types[id] == "ScrollView")) else {
+                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -2072,7 +2501,7 @@ public final class NativelyIosHost {
                 }
                 shadowEvents.remove(key)
 
-            case .scrollTo(let id, let offset, _):
+            case .scrollTo(let id, let offset, let animated, _, let curveId):
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
@@ -2081,6 +2510,9 @@ public final class NativelyIosHost {
                 }
                 guard !offset.isNaN && !offset.isInfinite && offset >= 0.0 else {
                     return .invalidGeometry
+                }
+                if animated && curveId > 4 {
+                    return .invalidPropertyType
                 }
             }
         }
@@ -2190,7 +2622,7 @@ public final class NativelyIosHost {
                 let view = registry[id]!
                 applyProperty(view, nodeId: id, name: name, value: value)
                 if let scroll = view as? NativelyScrollView,
-                   ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight"].contains(name) {
+                   ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name) {
                     if scrollBatchNeedsRemap[id] == nil {
                         scroll.beginHostBatchUpdate()
                     }
@@ -2203,12 +2635,12 @@ public final class NativelyIosHost {
             case .unregisterEvent(let id, let eventType):
                 unregisterEvent(id, eventType)
 
-            case .scrollTo(let id, let offset, let animated):
+            case .scrollTo(let id, let offset, let animated, let durationMicros, let curveId):
                 if let scroll = registry[id] as? NativelyScrollView {
                     if scrollBatchNeedsRemap[id] == nil {
                         scroll.beginHostBatchUpdate()
                     }
-                    scroll.jumpTo(logicalOffset: offset, animated: animated)
+                    scroll.jumpTo(logicalOffset: offset, animated: animated, durationMicros: durationMicros, curveId: curveId)
                     // An explicit scroll command is authoritative at this point
                     // in command order. Later geometry/mapping commands can set
                     // this back to true and request a final remap.
@@ -2436,7 +2868,7 @@ public final class NativelyIosHost {
             if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
             if case .nullValue = value { return true }
 
-        case "contentWidth", "contentHeight":
+        case "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax":
             if case .doubleValue(let d) = value { return !d.isNaN && !d.isInfinite && d >= 0 }
             if case .nullValue = value { return true }
 
@@ -2868,6 +3300,18 @@ public final class NativelyIosHost {
                 scroll.updateContentSize(width: Double(scroll.contentSize.width), height: h, applyOffset: false)
             }
 
+        case ("preparedScrollMin", .doubleValue(let value)):
+            (view as? NativelyScrollView)?.preparedScrollMin = value
+
+        case ("preparedScrollMax", .doubleValue(let value)):
+            (view as? NativelyScrollView)?.preparedScrollMax = value
+
+        case ("preparedScrollMin", .nullValue):
+            (view as? NativelyScrollView)?.preparedScrollMin = 0.0
+
+        case ("preparedScrollMax", .nullValue):
+            (view as? NativelyScrollView)?.preparedScrollMax = Double.greatestFiniteMagnitude
+
         case ("scrollEnabled", .boolValue(let enabled)):
             (view as? UIScrollView)?.isScrollEnabled = enabled
 
@@ -2911,6 +3355,13 @@ public final class NativelyIosHost {
             return
         }
 
+        if eventType == "scrollAnimationEnd", let scroll = view as? NativelyScrollView {
+            scroll.onScrollAnimationEnd = { [weak self] offset in
+                self?.dispatchScrollAnimationEnd(nodeId: id, offset: offset)
+            }
+            return
+        }
+
         #if canImport(UIKit)
         if let button = view as? UIButton {
             button.addTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
@@ -2931,6 +3382,11 @@ public final class NativelyIosHost {
 
         if eventType == "scroll", let scroll = registry[id] as? NativelyScrollView {
             scroll.onScroll = nil
+            return
+        }
+
+        if eventType == "scrollAnimationEnd", let scroll = registry[id] as? NativelyScrollView {
+            scroll.onScrollAnimationEnd = nil
             return
         }
 
@@ -2977,6 +3433,15 @@ public final class NativelyIosHost {
         }
     }
 
+    private func scheduleRuntimeFrame() {
+        runtimeFrameScheduler.request { [weak self] in
+            guard let eventDispatcher = self?.eventDispatcher else { return }
+            "__natively_runtime_frame__".withCString { eventType in
+                eventDispatcher(0, eventType, nil, 0)
+            }
+        }
+    }
+
     private func dispatchScroll(nodeId: UInt64, offset: Double) {
         var value = offset
         var bytes = [UInt8](repeating: 0, count: 8)
@@ -2986,6 +3451,20 @@ public final class NativelyIosHost {
             }
         }
         dispatch(nodeId: nodeId, eventType: "scroll", payload: bytes)
+        // The Dart callback may have dirtied a lazy viewport. Schedule one
+        // platform-frame service event after that synchronous callback unwinds.
+        scheduleRuntimeFrame()
+    }
+
+    private func dispatchScrollAnimationEnd(nodeId: UInt64, offset: Double) {
+        var value = offset
+        var bytes = [UInt8](repeating: 0, count: 8)
+        withUnsafeBytes(of: &value) { raw in
+            for i in 0..<8 {
+                bytes[i] = raw[i]
+            }
+        }
+        dispatch(nodeId: nodeId, eventType: "scrollAnimationEnd", payload: bytes)
     }
 
     /// Injects an event programmatically for testing.
@@ -3000,6 +3479,7 @@ public final class NativelyIosHost {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        runtimeFrameScheduler.cancel()
         // Snapshot keys before iterating to avoid mutating registeredEvents while iterating.
         for key in Array(registeredEvents) {
             unregisterEvent(key.nodeId, key.eventType)
@@ -3028,7 +3508,7 @@ public final class NativelyIosHost {
 
 @_cdecl("natively_ios_abi_version")
 public func natively_ios_abi_version() -> UInt32 {
-    1
+    NativelyWireDecoder.abiVersion
 }
 
 @_cdecl("natively_ios_apply_mutations")

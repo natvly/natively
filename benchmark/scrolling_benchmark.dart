@@ -114,6 +114,11 @@ void main() {
     _benchProgrammaticJumpTo(warmups: warmups, iterations: iterations),
   );
 
+  // 2b. Programmatic animateTo (single native animation command, zero Dart rebuilds/layouts)
+  results.add(
+    _benchProgrammaticAnimateTo(warmups: warmups, iterations: iterations),
+  );
+
   // 3. No-observer scrolling overhead
   results.add(
     _benchNoObserverScrollOverhead(warmups: warmups, iterations: iterations),
@@ -279,8 +284,13 @@ BenchmarkStats _benchProgrammaticJumpTo({
     final pending = root.stagePendingMutations();
     root.acknowledgePendingMutations();
 
-    snapshot = root.materialiseIncremental(snapshot);
-    final diff = engine.differ.diff(previous: snapshot, next: snapshot);
+    final previousSnapshot = snapshot;
+    final nextSnapshot = root.materialiseIncremental(previousSnapshot);
+    final diff = engine.differ.diff(
+      previous: previousSnapshot,
+      next: nextSnapshot,
+    );
+    snapshot = nextSnapshot;
 
     sw.stop();
 
@@ -292,6 +302,82 @@ BenchmarkStats _benchProgrammaticJumpTo({
 
   return _calculateStats(
     name: 'Programmatic jumpTo',
+    workloadSize: 1,
+    samplesUs: samples,
+    rebuilds: 0,
+    layoutPasses: 0,
+    mutationsEmitted: totalMutations,
+    recreations: 0,
+  );
+}
+
+BenchmarkStats _benchProgrammaticAnimateTo({
+  required int warmups,
+  required int iterations,
+}) {
+  final samples = <double>[];
+  final controller = ScrollController();
+  final root = NativeControlRoot(
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: SingleChildScrollView(
+        controller: controller,
+        child: const Column(
+          children: [
+            SizedBox(width: 390, height: 100, child: Text('Top')),
+            SizedBox(width: 390, height: 2000),
+            SizedBox(
+              width: 390,
+              height: 50,
+              child: Button(title: 'Btn', onPressed: _noop),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ).createElement();
+
+  final engine = NativelyEngine(layoutOwner: LayoutOwner());
+  engine.rootElement = root;
+  root.mount(null, null);
+  root.layoutNode.attach(engine.layoutOwner!);
+  root.layoutNode.layout(BoxConstraints.tight(const Size(390, 844)));
+  var snapshot = root.materialiseIncremental(const NativeTreeSnapshot.empty());
+
+  var totalMutations = 0;
+  final totalRuns = warmups + iterations;
+
+  for (var i = 0; i < totalRuns; i++) {
+    final offset = (i % 2 == 0) ? 300.0 : 600.0;
+    final sw = Stopwatch()..start();
+
+    // 1 single native animation command request
+    controller.animateTo(
+      offset,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+    final pending = root.stagePendingMutations();
+    root.acknowledgePendingMutations();
+
+    final previousSnapshot = snapshot;
+    final nextSnapshot = root.materialiseIncremental(previousSnapshot);
+    final diff = engine.differ.diff(
+      previous: previousSnapshot,
+      next: nextSnapshot,
+    );
+    snapshot = nextSnapshot;
+
+    sw.stop();
+
+    if (i >= warmups) {
+      samples.add(sw.elapsedMicroseconds.toDouble());
+      totalMutations = pending.length + diff.mutations.length;
+    }
+  }
+
+  return _calculateStats(
+    name: 'Programmatic animateTo',
     workloadSize: 1,
     samplesUs: samples,
     rebuilds: 0,

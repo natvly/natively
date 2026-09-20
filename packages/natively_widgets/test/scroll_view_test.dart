@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:natively_framework/natively_framework.dart';
@@ -164,6 +165,53 @@ void main() {
       expect(controller.offset, equals(120.0));
       expect(root.stagePendingMutations(), isEmpty);
     });
+
+    test(
+      'animateTo transaction failure: command remains retryable without duplication',
+      () {
+        final controller = ScrollController();
+        final root = NativeControlRoot(
+          child: SingleChildScrollView(
+            controller: controller,
+            child: const SizedBox(width: 100, height: 600),
+          ),
+        ).createElement();
+        root.mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+
+        // Acknowledge the initial zero-offset native synchronisation.
+        expect(root.stagePendingMutations().single, isA<ScrollToMutation>());
+        root.acknowledgePendingMutations();
+
+        // Queue animateTo
+        unawaited(
+          controller.animateTo(
+            250.0,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          ),
+        );
+
+        final staged = root.stagePendingMutations();
+        expect(staged.length, equals(1));
+        expect(staged.single, isA<ScrollToMutation>());
+        final m = staged.single as ScrollToMutation;
+        expect(m.offset, equals(250.0));
+        expect(m.animated, isTrue);
+
+        // Force native commit failure
+        root.rollbackPendingMutations();
+
+        // Verify command remains retryable and is NOT duplicated
+        final retryStaged = root.stagePendingMutations();
+        expect(retryStaged.length, equals(1));
+        expect(retryStaged.single, equals(m));
+
+        // Retry succeeds
+        root.acknowledgePendingMutations();
+        expect(root.stagePendingMutations(), isEmpty);
+      },
+    );
 
     test('jumpTo clamps within [0.0, maxScrollExtent]', () {
       final controller = ScrollController();
@@ -516,6 +564,370 @@ void main() {
         expect(controller.offset, equals(0.0));
       },
     );
+  });
+
+  group('ScrollController.animateTo', () {
+    test('precondition validations', () {
+      final controller = ScrollController();
+      // No attached position
+      expect(
+        () => controller.animateTo(
+          100.0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        ),
+        throwsA(isA<StateError>()),
+      );
+
+      final root = NativeControlRoot(
+        child: SingleChildScrollView(
+          controller: controller,
+          child: const SizedBox(width: 100, height: 500),
+        ),
+      ).createElement();
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+
+      // Attached, but invalid parameters
+      expect(
+        () => controller.animateTo(
+          double.nan,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => controller.animateTo(
+          double.infinity,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => controller.animateTo(
+          double.negativeInfinity,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => controller.animateTo(
+          100.0,
+          duration: const Duration(milliseconds: -10),
+          curve: Curves.easeInOut,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => controller.animateTo(
+          100.0,
+          duration: const Duration(microseconds: 0x100000000),
+          curve: Curves.easeInOut,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      // Disposed controller
+      controller.dispose();
+      expect(
+        () => controller.animateTo(
+          100.0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        ),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('queues single native animation command and clamps target', () async {
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: SingleChildScrollView(
+          controller: controller,
+          child: const SizedBox(width: 100, height: 600),
+        ),
+      ).createElement();
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+      root.takePendingMutations();
+      root.acknowledgePendingMutations();
+
+      // Viewport 200, Content 600 -> maxScrollExtent: 400
+      expect(controller.position.maxScrollExtent, equals(400.0));
+
+      // 1. animateTo with positive duration
+      final future = controller.animateTo(
+        250.0,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+      expect(future, isA<Future<void>>());
+
+      final pending = root.takePendingMutations();
+      expect(pending.length, equals(1));
+      expect(pending.single, isA<ScrollToMutation>());
+      final m = pending.single as ScrollToMutation;
+      expect(m.offset, equals(250.0));
+      expect(m.animated, isTrue);
+      expect(m.duration, equals(const Duration(milliseconds: 400)));
+      expect(m.curveId, equals(curveToWireId(Curves.easeInOut)));
+      root.acknowledgePendingMutations();
+
+      // 2. animateTo clamped beyond maxScrollExtent
+      unawaited(
+        controller.animateTo(
+          999.0,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.linear,
+        ),
+      );
+      final pending2 = root.takePendingMutations();
+      final m2 = pending2.single as ScrollToMutation;
+      expect(m2.offset, equals(400.0)); // clamped to maxScrollExtent!
+      expect(m2.animated, isTrue);
+      expect(m2.duration, equals(const Duration(milliseconds: 200)));
+      expect(m2.curveId, equals(curveToWireId(Curves.linear)));
+      root.acknowledgePendingMutations();
+
+      // 3. animateTo clamped below minScrollExtent
+      unawaited(
+        controller.animateTo(
+          -50.0,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeIn,
+        ),
+      );
+      final pending3 = root.takePendingMutations();
+      final m3 = pending3.single as ScrollToMutation;
+      expect(m3.offset, equals(0.0)); // clamped to 0!
+      expect(m3.animated, isTrue);
+      root.acknowledgePendingMutations();
+
+      // 4. animateTo with zero duration calls jumpTo (returns completed future)
+      var completedZero = false;
+      unawaited(
+        controller
+            .animateTo(150.0, duration: Duration.zero, curve: Curves.linear)
+            .then((_) {
+              completedZero = true;
+            }),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(completedZero, isTrue);
+      final pending4 = root.takePendingMutations();
+      final m4 = pending4.single as ScrollToMutation;
+      expect(m4.offset, equals(150.0));
+      expect(m4.animated, isFalse);
+    });
+
+    test(
+      'dynamic event subscription and future completion on animationEnd',
+      () async {
+        final controller = ScrollController();
+        final root = NativeControlRoot(
+          child: SingleChildScrollView(
+            controller: controller,
+            child: const SizedBox(width: 100, height: 600),
+          ),
+        ).createElement();
+        root.mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+        root.takePendingMutations();
+        root.acknowledgePendingMutations();
+
+        final scrollElem = root
+            .findDescendantElement<SingleChildScrollViewElement>()!;
+
+        // Before animation, no active animation, no animationEnd registered
+        expect(scrollElem.callbacks.containsKey('scrollAnimationEnd'), isFalse);
+
+        var completed = false;
+        final future = controller.animateTo(
+          300.0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+        unawaited(future.then((_) => completed = true));
+
+        // During animation, scrollAnimationEnd is registered. Promote the
+        // pending request only after the native transaction commits.
+        expect(scrollElem.callbacks.containsKey('scrollAnimationEnd'), isTrue);
+        expect(completed, isFalse);
+        expect(root.stagePendingMutations().single, isA<ScrollToMutation>());
+        root.acknowledgePendingMutations();
+
+        // Simulate native intermediate scroll events
+        final payload1 = Uint8List(8);
+        ByteData.sublistView(payload1).setFloat64(0, 100.0, Endian.little);
+        scrollElem.handleScrollEvent(payload1);
+        expect(controller.offset, equals(100.0));
+        expect(completed, isFalse);
+
+        final payload2 = Uint8List(8);
+        ByteData.sublistView(payload2).setFloat64(0, 220.0, Endian.little);
+        scrollElem.handleScrollEvent(payload2);
+        expect(controller.offset, equals(220.0));
+        expect(completed, isFalse);
+
+        // Simulate native animationEnd event
+        final endPayload = Uint8List(8);
+        ByteData.sublistView(endPayload).setFloat64(0, 300.0, Endian.little);
+        scrollElem.handleScrollAnimationEnd(endPayload);
+
+        await Future<void>.delayed(Duration.zero);
+        expect(completed, isTrue);
+        expect(controller.offset, equals(300.0));
+
+        // After completion, scrollAnimationEnd is unregistered
+        expect(scrollElem.callbacks.containsKey('scrollAnimationEnd'), isFalse);
+      },
+    );
+
+    test(
+      'replacement: new animateTo cancels and supersedes previous',
+      () async {
+        final controller = ScrollController();
+        final root = NativeControlRoot(
+          child: SingleChildScrollView(
+            controller: controller,
+            child: const SizedBox(width: 100, height: 800),
+          ),
+        ).createElement();
+        root.mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+        root.takePendingMutations();
+        root.acknowledgePendingMutations();
+
+        final scrollElem = root
+            .findDescendantElement<SingleChildScrollViewElement>()!;
+
+        var firstCompleted = false;
+        var secondCompleted = false;
+
+        final f1 = controller.animateTo(
+          300.0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.linear,
+        );
+        unawaited(f1.then((_) => firstCompleted = true));
+        expect(root.stagePendingMutations().single, isA<ScrollToMutation>());
+        root.acknowledgePendingMutations();
+
+        // Before f1 completes, request f2. f1 resolves immediately at the Dart
+        // API boundary, while f2 remains pending until its command commits.
+        final f2 = controller.animateTo(
+          500.0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+        unawaited(f2.then((_) => secondCompleted = true));
+
+        await Future<void>.delayed(Duration.zero);
+        expect(firstCompleted, isTrue);
+        expect(secondCompleted, isFalse);
+
+        // A stale completion from the superseded native animation may arrive
+        // before f2's command commits. It must not complete f2.
+        final staleEnd = Uint8List(8);
+        ByteData.sublistView(staleEnd).setFloat64(0, 300.0, Endian.little);
+        scrollElem.handleScrollAnimationEnd(staleEnd);
+        await Future<void>.delayed(Duration.zero);
+        expect(secondCompleted, isFalse);
+
+        expect(root.stagePendingMutations().single, isA<ScrollToMutation>());
+        root.acknowledgePendingMutations();
+        expect(scrollElem.callbacks.containsKey('scrollAnimationEnd'), isTrue);
+
+        // Finish f2
+        final endPayload = Uint8List(8);
+        ByteData.sublistView(endPayload).setFloat64(0, 500.0, Endian.little);
+        scrollElem.handleScrollAnimationEnd(endPayload);
+
+        await Future<void>.delayed(Duration.zero);
+        expect(secondCompleted, isTrue);
+        expect(controller.offset, equals(500.0));
+      },
+    );
+
+    test('jumpTo during animation cancels native animation', () async {
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: SingleChildScrollView(
+          controller: controller,
+          child: const SizedBox(width: 100, height: 800),
+        ),
+      ).createElement();
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+      root.takePendingMutations();
+      root.acknowledgePendingMutations();
+
+      final scrollElem = root
+          .findDescendantElement<SingleChildScrollViewElement>()!;
+
+      var animCompleted = false;
+      final f = controller.animateTo(
+        500.0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.linear,
+      );
+      unawaited(f.then((_) => animCompleted = true));
+      expect(root.stagePendingMutations().single, isA<ScrollToMutation>());
+      root.acknowledgePendingMutations();
+
+      expect(scrollElem.callbacks.containsKey('scrollAnimationEnd'), isTrue);
+
+      // jumpTo occurs
+      controller.jumpTo(150.0);
+
+      await Future<void>.delayed(Duration.zero);
+      // Animation future completed/cancelled
+      expect(animCompleted, isTrue);
+      expect(controller.offset, equals(150.0));
+      expect(scrollElem.callbacks.containsKey('scrollAnimationEnd'), isFalse);
+    });
+
+    test('dispose during animation cleans up safely', () async {
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: SingleChildScrollView(
+          controller: controller,
+          child: const SizedBox(width: 100, height: 800),
+        ),
+      ).createElement();
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+      root.takePendingMutations();
+      root.acknowledgePendingMutations();
+
+      var animCompleted = false;
+      final f = controller.animateTo(
+        500.0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.linear,
+      );
+      unawaited(f.then((_) => animCompleted = true));
+      expect(root.stagePendingMutations().single, isA<ScrollToMutation>());
+      root.acknowledgePendingMutations();
+
+      final scrollElem = root
+          .findDescendantElement<SingleChildScrollViewElement>()!;
+      expect(scrollElem.callbacks.containsKey('scrollAnimationEnd'), isTrue);
+
+      // Disposing the controller actively detaches it from the position,
+      // resolves the Future, removes event observation, and queues an
+      // immediate native scroll command to stop the controller-owned animation.
+      controller.dispose();
+      await Future<void>.delayed(Duration.zero);
+      expect(animCompleted, isTrue);
+      expect(controller.hasClients, isFalse);
+      expect(scrollElem.callbacks, isEmpty);
+      final cancel = root.stagePendingMutations().single as ScrollToMutation;
+      expect(cancel.animated, isFalse);
+    });
   });
 }
 

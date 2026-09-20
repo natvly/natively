@@ -339,8 +339,11 @@ void _runApp(Widget app) {
 
   // 3. Negotiate ABI protocol version.
   final version = bindings.abiVersion();
-  if (version != 1) {
-    throw StateError('Unsupported host ABI version: $version (expected: 1)');
+  if (version != nativelyWireAbiVersion) {
+    throw StateError(
+      'Unsupported host ABI version: $version '
+      '(expected: $nativelyWireAbiVersion)',
+    );
   }
 
   // 4. Verify host readiness if host supports readiness reporting.
@@ -466,6 +469,15 @@ void _runApp(Widget app) {
     final eventBridge = pendingBridge = FfiEventBridge(
       bindings: bindings,
       onEvent: (descriptor, [payload]) {
+        if (descriptor.eventType == '__natively_runtime_frame__') {
+          // Native scrolling emits this only after the originating control event
+          // has unwound. Consume already-pending layout work immediately at the
+          // platform frame boundary instead of waiting for a Timer.run that may
+          // be delayed while UIScrollView/Android input tracking is active.
+          pendingRuntime?.flushPendingNow();
+          return;
+        }
+
         if (descriptor.eventType == '__natively_environment__' &&
             payload is List<int>) {
           try {

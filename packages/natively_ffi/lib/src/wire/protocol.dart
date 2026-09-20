@@ -1,11 +1,11 @@
-// Canonical wire protocol definitions for Natively ABI v1.
+// Canonical wire protocol definitions for Natively ABI v2.
 //
 // Defines the binary representation of MutationBatch, opcodes, value tags,
 // and typed host error codes exchanged across the C FFI boundary.
 //
 // Invariants:
 // - Little-Endian byte order for all multi-byte integers and floating-point values.
-// - 16-byte fixed header: Magic ('NATV'), Version (1), MutationCount, PayloadLength.
+// - 16-byte fixed header: Magic ('NATV'), Version (2), MutationCount, PayloadLength.
 // - enum.index is never part of the ABI. Every wire-facing enum has an explicit,
 //   permanent numeric code.
 
@@ -56,6 +56,24 @@ enum NativeOpcode {
     }
     return null;
   }
+}
+
+/// Canonical wire curve identifiers for SCROLL_TO records when animated == true.
+abstract final class NativeCurveWireId {
+  /// Linear animation curve.
+  static const int linear = 0x00;
+
+  /// Cubic ease animation curve (0.25, 0.1, 0.25, 1.0).
+  static const int ease = 0x01;
+
+  /// Cubic ease-in animation curve (0.42, 0.0, 1.0, 1.0).
+  static const int easeIn = 0x02;
+
+  /// Cubic ease-out animation curve (0.0, 0.0, 0.58, 1.0).
+  static const int easeOut = 0x03;
+
+  /// Cubic ease-in-out animation curve (0.42, 0.0, 0.58, 1.0).
+  static const int easeInOut = 0x04;
 }
 
 /// Type tags for values serialized in SET_PROPERTY records.
@@ -184,7 +202,7 @@ enum NativeHostErrorCode {
 const int nativelyWireMagic = 0x5654414E;
 
 /// Current supported wire protocol ABI version.
-const int nativelyWireAbiVersion = 1;
+const int nativelyWireAbiVersion = 2;
 
 /// Fixed length of the binary wire header in bytes.
 const int nativelyWireHeaderLength = 16;

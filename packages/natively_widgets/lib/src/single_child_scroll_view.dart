@@ -3,12 +3,14 @@
 // Conforms to docs/MODULE_BOUNDARIES.md, docs/LAYOUT.md, ADR-0017,
 // and the pinned Flutter baseline.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'curves.dart';
 import 'directionality.dart';
 import 'native_control.dart';
 import 'scroll_controller.dart';
@@ -97,6 +99,11 @@ class SingleChildScrollViewElement extends NativeControlElement
   Size _lastContentSize = Size.zero;
   EdgeInsets _resolvedPadding = EdgeInsets.zero;
   bool _initialJumpPending = false;
+  Completer<void>? _activeAnimationCompleter;
+  Completer<void>? _pendingAnimationCompleter;
+
+  bool get _isAnimating =>
+      _activeAnimationCompleter != null || _pendingAnimationCompleter != null;
 
   SingleChildScrollLayoutNode get _scrollLayoutNode =>
       layoutNode as SingleChildScrollLayoutNode;
@@ -147,14 +154,18 @@ class SingleChildScrollViewElement extends NativeControlElement
     _scrollLayoutNode.padding = _resolvedPadding;
 
     if (oldWidget.controller != updated.controller) {
-      _detachController(oldWidget.controller);
+      _detachControllerInternal(oldWidget.controller);
       _attachController(updated.controller);
     }
   }
 
   @override
   void unmount() {
-    _detachController(scrollWidget.controller);
+    _completeAnimationWaiters();
+    _detachControllerInternal(
+      scrollWidget.controller,
+      cancelNativeAnimation: false,
+    );
     super.unmount();
   }
 
@@ -178,15 +189,32 @@ class SingleChildScrollViewElement extends NativeControlElement
     }
   }
 
-  void _detachController(ScrollController? controller) {
+  void _detachControllerInternal(
+    ScrollController? controller, {
+    bool cancelNativeAnimation = true,
+  }) {
+    if (controller == null || !identical(_controller, controller)) return;
+
     final hadObservers = _controller != null;
-    controller?.detach(this);
-    if (identical(_controller, controller)) {
-      _controller = null;
+    final hadAnimation = _isAnimating;
+    if (cancelNativeAnimation && hadAnimation) {
+      final current = _pixels.clamp(0.0, maxScrollExtent);
+      _completeAnimationWaiters(markEvents: false);
+      _queueScrollTo(current, notifyImmediately: false);
+    } else {
+      _completeAnimationWaiters(markEvents: false);
     }
-    if (hadObservers != (_controller != null)) {
+
+    controller.detach(this);
+    _controller = null;
+    if (hadObservers || hadAnimation) {
       root.markEventsChanged(nativeId);
     }
+  }
+
+  @override
+  void detachController(ScrollController controller) {
+    _detachControllerInternal(controller);
   }
 
   void _checkContentSize() {
@@ -217,10 +245,14 @@ class SingleChildScrollViewElement extends NativeControlElement
 
   @override
   Map<String, Function> get callbacks {
+    final map = <String, Function>{};
     if (_controller != null) {
-      return {'scroll': handleScrollEvent};
+      map['scroll'] = handleScrollEvent;
     }
-    return const {};
+    if (_isAnimating) {
+      map['scrollAnimationEnd'] = handleScrollAnimationEnd;
+    }
+    return map;
   }
 
   void handleScrollEvent([Object? payload]) {
@@ -238,6 +270,39 @@ class SingleChildScrollViewElement extends NativeControlElement
       _confirmedPixels = offset;
       _pixels = offset;
       notifyListeners();
+    }
+  }
+
+  void handleScrollAnimationEnd([Object? payload]) {
+    double? offset;
+    if (payload is double) {
+      offset = payload;
+    } else if (payload is num) {
+      offset = payload.toDouble();
+    } else if (payload is List<int> && payload.length >= 8) {
+      final bytes = Uint8List.fromList(payload);
+      final byteData = ByteData.sublistView(bytes);
+      offset = byteData.getFloat64(0, Endian.little);
+    }
+    if (offset != null) {
+      _confirmedPixels = offset;
+      _pixels = offset;
+      notifyListeners();
+    }
+    // Only a successfully committed native animation may consume an end
+    // event. A replacement request can be pending while the superseded native
+    // animation is still winding down; that stale event must never complete
+    // the replacement Future.
+    final completer = _activeAnimationCompleter;
+    if (completer != null) {
+      final wasAnimating = _isAnimating;
+      _activeAnimationCompleter = null;
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+      if (wasAnimating != _isAnimating) {
+        root.markEventsChanged(nativeId);
+      }
     }
   }
 
@@ -266,8 +331,80 @@ class SingleChildScrollViewElement extends NativeControlElement
 
   @override
   void jumpTo(double value) {
+    _completeAnimationWaiters();
     final clamped = value.clamp(0.0, maxScrollExtent);
     _queueScrollTo(clamped, notifyImmediately: true);
+  }
+
+  @override
+  Future<void> animateTo(
+    double to, {
+    required Duration duration,
+    required Curve curve,
+  }) {
+    if (to.isNaN || to.isInfinite) {
+      throw ArgumentError.value(
+        to,
+        'to',
+        'Target scroll offset must be a finite number.',
+      );
+    }
+    if (duration.isNegative) {
+      throw ArgumentError.value(
+        duration,
+        'duration',
+        'Animation duration must be non-negative.',
+      );
+    }
+    if (duration.inMicroseconds > maxNativeScrollAnimationDurationMicros) {
+      throw ArgumentError.value(
+        duration,
+        'duration',
+        'Animation duration exceeds the native uint32 microsecond limit.',
+      );
+    }
+    final curveId = curveToWireId(curve);
+    final clamped = to.clamp(0.0, maxScrollExtent);
+
+    if (duration == Duration.zero) {
+      jumpTo(clamped);
+      return Future<void>.value();
+    }
+
+    final wasAnimating = _isAnimating;
+    _completeAnimationWaiters(markEvents: false);
+
+    final completer = Completer<void>();
+    _pendingAnimationCompleter = completer;
+    if (wasAnimating != _isAnimating) {
+      root.markEventsChanged(nativeId);
+    }
+
+    _queueAnimateTo(
+      clamped,
+      duration: duration,
+      curveId: curveId,
+      completer: completer,
+    );
+    return completer.future;
+  }
+
+  void _completeAnimationWaiters({bool markEvents = true}) {
+    final wasAnimating = _isAnimating;
+    final active = _activeAnimationCompleter;
+    final pending = _pendingAnimationCompleter;
+    _activeAnimationCompleter = null;
+    _pendingAnimationCompleter = null;
+
+    if (active != null && !active.isCompleted) {
+      active.complete();
+    }
+    if (pending != null && !pending.isCompleted) {
+      pending.complete();
+    }
+    if (markEvents && wasAnimating != _isAnimating) {
+      root.markEventsChanged(nativeId);
+    }
   }
 
   void _queueScrollTo(double clamped, {required bool notifyImmediately}) {
@@ -295,6 +432,34 @@ class SingleChildScrollViewElement extends NativeControlElement
     if (notifyImmediately) {
       notifyListeners();
     }
+  }
+
+  void _queueAnimateTo(
+    double clamped, {
+    required Duration duration,
+    required int curveId,
+    required Completer<void> completer,
+  }) {
+    root.queueMutation(
+      ScrollToMutation(
+        id: nativeId,
+        offset: clamped,
+        animated: true,
+        duration: duration,
+        curveId: curveId,
+      ),
+      onSuccess: () {
+        // A replacement can supersede this request before its transaction is
+        // committed. Only promote the completer that is still pending.
+        if (!identical(_pendingAnimationCompleter, completer)) return;
+        _pendingAnimationCompleter = null;
+        _activeAnimationCompleter = completer;
+      },
+      onFailure: () {
+        // Commit failed and will be retried. Keep the request pending; the
+        // retry's success callback will promote it to the active animation.
+      },
+    );
   }
 
   @override

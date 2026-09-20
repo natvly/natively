@@ -1,12 +1,19 @@
 package com.natively.android
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Canvas
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.animation.Interpolator
+import android.view.animation.LinearInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.OverScroller
 import kotlin.math.abs
 import kotlin.math.max
@@ -18,8 +25,9 @@ import kotlin.math.roundToInt
  * Architectural Invariants:
  * - Dart owns structural child geometry and scrollable content extent.
  * - Platform owns touch gestures, active scrolling, momentum, and viewport clipping.
- * - Active physical scrolling causes zero Dart rebuilds, zero Dart layout passes,
- *   zero native child SET_FRAME mutations, and zero native view recreations.
+ * - Active physical scrolling inside the current lazy safe window causes zero Dart
+ *   rebuilds/layout passes and zero native mutations. Crossing a lazy cache
+ *   boundary may schedule one coalesced structural range update.
  * - Content children are hosted inside an inner [NativelyViewGroup] content container.
  */
 class NativelyScrollView @JvmOverloads constructor(
@@ -86,9 +94,38 @@ class NativelyScrollView @JvmOverloads constructor(
             }
         }
 
+    /** Logical scroll offsets fully backed by currently committed Dart children. */
+    var preparedScrollMin: Double = 0.0
+    var preparedScrollMax: Double = Double.MAX_VALUE
+    private var pendingPreparedLogicalOffset: Double? = null
+
     var isScrollEnabled: Boolean = true
 
     var onScroll: ((Double) -> Unit)? = null
+    var onScrollAnimationEnd: ((Double) -> Unit)? = null
+    var activeAnimator: ValueAnimator? = null
+
+    fun cancelActiveAnimation(interruptedByUser: Boolean = false) {
+        val anim = activeAnimator ?: return
+        val interruptedOffset = currentLogicalOffset()
+        currentLogical = interruptedOffset
+        activeAnimator = null
+        anim.cancel()
+        if (interruptedByUser) {
+            dispatchScrollAnimationEnd(interruptedOffset)
+        }
+    }
+
+    private fun getInterpolatorForCurve(curveId: Int): Interpolator {
+        return when (curveId) {
+            0 -> LinearInterpolator()
+            1 -> PathInterpolator(0.25f, 0.1f, 0.25f, 1.0f) // ease
+            2 -> PathInterpolator(0.42f, 0.0f, 1.0f, 1.0f) // easeIn
+            3 -> PathInterpolator(0.0f, 0.0f, 0.58f, 1.0f) // easeOut
+            4 -> PathInterpolator(0.42f, 0.0f, 0.58f, 1.0f) // easeInOut
+            else -> LinearInterpolator()
+        }
+    }
 
     private val scroller = OverScroller(context)
     private val viewConfig = ViewConfiguration.get(context)
@@ -103,6 +140,48 @@ class NativelyScrollView @JvmOverloads constructor(
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var lastReportedOffset: Double = -1.0
     private var hostBatchDepth = 0
+    private var pendingScrollOffset: Double? = null
+    private var scrollDispatchScheduled = false
+    private var lastScrollDispatchNanos = 0L
+
+    private fun dispatchScrollCoalesced(offset: Double) {
+        if (onScroll == null) {
+            pendingScrollOffset = null
+            return
+        }
+        val now = System.nanoTime()
+        val minimumIntervalNanos = 8_333_333L // 120 Hz upper bound
+        if (!scrollDispatchScheduled &&
+            (lastScrollDispatchNanos == 0L || now - lastScrollDispatchNanos >= minimumIntervalNanos)
+        ) {
+            lastScrollDispatchNanos = now
+            onScroll?.invoke(offset)
+            return
+        }
+
+        pendingScrollOffset = offset
+        if (scrollDispatchScheduled) return
+        scrollDispatchScheduled = true
+        postOnAnimation {
+            scrollDispatchScheduled = false
+            val latest = pendingScrollOffset ?: return@postOnAnimation
+            pendingScrollOffset = null
+            lastScrollDispatchNanos = System.nanoTime()
+            onScroll?.invoke(latest)
+        }
+    }
+
+    private fun flushPendingScrollDispatch() {
+        val latest = pendingScrollOffset ?: return
+        pendingScrollOffset = null
+        lastScrollDispatchNanos = System.nanoTime()
+        onScroll?.invoke(latest)
+    }
+
+    private fun dispatchScrollAnimationEnd(offset: Double) {
+        flushPendingScrollDispatch()
+        onScrollAnimationEnd?.invoke(offset)
+    }
 
     fun beginHostBatchUpdate() {
         hostBatchDepth++
@@ -112,8 +191,11 @@ class NativelyScrollView @JvmOverloads constructor(
         if (hostBatchDepth > 0) {
             hostBatchDepth--
         }
-        if (hostBatchDepth == 0 && applyOffset) {
-            applyCurrentLogicalOffset()
+        if (hostBatchDepth == 0) {
+            if (applyOffset) {
+                applyCurrentLogicalOffset()
+            }
+            applyPendingPreparedOffsetIfPossible()
         }
     }
 
@@ -197,126 +279,212 @@ class NativelyScrollView @JvmOverloads constructor(
         }
     }
 
-    fun applyCurrentLogicalOffset() {
-        val currentDensity = density.toDouble()
-        if (currentDensity <= 0.0) return
+    override fun dispatchDraw(canvas: Canvas) {
+        // NativelyViewGroup intentionally disables Android's implicit
+        // clipChildren behaviour for transparent structural wrappers. A scroll
+        // viewport is different: its content must always be clipped to the
+        // viewport bounds, matching UIScrollView/Flutter viewport semantics.
+        // Clip explicitly here rather than relying on inherited ViewGroup
+        // flags so overflowing cached lazy children can never paint over
+        // siblings above or below the scroll surface.
+        val saveCount = canvas.save()
+        try {
+            canvas.clipRect(
+                scrollX,
+                scrollY,
+                scrollX + width,
+                scrollY + height
+            )
+            super.dispatchDraw(canvas)
+        } finally {
+            canvas.restoreToCount(saveCount)
+        }
+    }
 
+    private fun preparedBounds(): Pair<Double, Double> {
+        val currentDensity = density.toDouble()
+        if (currentDensity <= 0.0) return 0.0 to 0.0
         val maxLogical = if (scrollDirection == 0) {
             (maxScrollY / currentDensity).coerceAtLeast(0.0)
         } else {
             (maxScrollX / currentDensity).coerceAtLeast(0.0)
         }
-        currentLogical = currentLogical.coerceIn(0.0, maxLogical)
-        val physicalOffset = (currentLogical * currentDensity).roundToInt()
+        val minPrepared = preparedScrollMin.coerceIn(0.0, maxLogical)
+        val maxPrepared = preparedScrollMax.coerceIn(minPrepared, maxLogical)
+        return minPrepared to maxPrepared
+    }
 
-        val targetX: Int
-        val targetY: Int
-        if (scrollDirection == 0) {
-            // Reset the inactive axis when switching from horizontal to vertical.
-            targetX = 0
-            targetY = if (isReverse) maxScrollY - physicalOffset else physicalOffset
+    private fun physicalOffsetForLogical(logicalOffset: Double): Pair<Int, Int> {
+        val currentDensity = density.toDouble()
+        if (currentDensity <= 0.0) return 0 to 0
+        return if (scrollDirection == 0) {
+            val maxLogical = (maxScrollY / currentDensity).coerceAtLeast(0.0)
+            val clampedLogical = logicalOffset.coerceIn(0.0, maxLogical)
+            val physicalOffset = (clampedLogical * currentDensity).roundToInt()
+            0 to (if (isReverse) maxScrollY - physicalOffset else physicalOffset)
         } else {
+            val maxLogical = (maxScrollX / currentDensity).coerceAtLeast(0.0)
+            val clampedLogical = logicalOffset.coerceIn(0.0, maxLogical)
+            val physicalOffset = (clampedLogical * currentDensity).roundToInt()
             val isRtl = logicalTextDirection == 0
-            val targetPhysical = when {
+            val targetX = when {
                 !isRtl && !isReverse -> physicalOffset
                 !isRtl && isReverse -> maxScrollX - physicalOffset
                 isRtl && !isReverse -> maxScrollX - physicalOffset
                 else -> physicalOffset
             }
-            targetX = targetPhysical
-            // Reset the inactive axis when switching from vertical to horizontal.
-            targetY = 0
-        }
-        val clampedX = targetX.coerceIn(0, maxScrollX)
-        val clampedY = targetY.coerceIn(0, maxScrollY)
-        if (clampedX != scrollX || clampedY != scrollY) {
-            super.scrollTo(clampedX, clampedY)
-            notifyScrollOffsetChanged()
+            targetX to 0
         }
     }
 
-    fun currentLogicalOffset(): Double {
+    private fun logicalOffsetForPhysical(x: Int, y: Int): Double {
         val currentDensity = density.toDouble()
         if (currentDensity <= 0.0) return 0.0
-
         return if (scrollDirection == 0) {
-            // Vertical
-            val maxOff = maxScrollY.toDouble()
-            val cur = scrollY.toDouble()
-            val off = if (isReverse) (maxOff - cur) else cur
+            val cur = y.coerceIn(0, maxScrollY).toDouble()
+            val off = if (isReverse) maxScrollY.toDouble() - cur else cur
             (off / currentDensity).coerceAtLeast(0.0)
         } else {
-            // Horizontal
-            val maxOff = maxScrollX.toDouble()
-            val cur = scrollX.toDouble()
+            val cur = x.coerceIn(0, maxScrollX).toDouble()
             val isRtl = logicalTextDirection == 0
             val off = when {
                 !isRtl && !isReverse -> cur
-                !isRtl && isReverse -> maxOff - cur
-                isRtl && !isReverse -> maxOff - cur
+                !isRtl && isReverse -> maxScrollX.toDouble() - cur
+                isRtl && !isReverse -> maxScrollX.toDouble() - cur
                 else -> cur
             }
             (off / currentDensity).coerceAtLeast(0.0)
         }
     }
 
-    private fun notifyScrollOffsetChanged() {
-        val offset = currentLogicalOffset()
-        currentLogical = offset
+    fun applyCurrentLogicalOffset() {
+        val currentDensity = density.toDouble()
+        if (currentDensity <= 0.0) return
+        val maxLogical = if (scrollDirection == 0) {
+            (maxScrollY / currentDensity).coerceAtLeast(0.0)
+        } else {
+            (maxScrollX / currentDensity).coerceAtLeast(0.0)
+        }
+        currentLogical = currentLogical.coerceIn(0.0, maxLogical)
+        val (targetX, targetY) = physicalOffsetForLogical(currentLogical)
+        if (targetX != scrollX || targetY != scrollY) {
+            super.scrollTo(targetX, targetY)
+        }
+    }
+
+    fun currentLogicalOffset(): Double = logicalOffsetForPhysical(scrollX, scrollY)
+
+    private fun applyPendingPreparedOffsetIfPossible() {
+        val pending = pendingPreparedLogicalOffset ?: return
+        val (minPrepared, maxPrepared) = preparedBounds()
+        if (pending < minPrepared || pending > maxPrepared) return
+
+        pendingPreparedLogicalOffset = null
+        currentLogical = pending
+        val (targetX, targetY) = physicalOffsetForLogical(pending)
+        if (targetX != scrollX || targetY != scrollY) {
+            // Dart already received the requested destination when the gate was
+            // hit. Releasing it after the destination batch commits must not
+            // emit a duplicate scroll event.
+            super.scrollTo(targetX, targetY)
+        }
+        lastReportedOffset = pending
+    }
+
+    private fun notifyScrollOffsetChanged(logicalOverride: Double? = null) {
+        val offset = logicalOverride ?: currentLogicalOffset()
+        if (logicalOverride == null) {
+            currentLogical = offset
+        }
         if (abs(offset - lastReportedOffset) > 0.001) {
             lastReportedOffset = offset
-            onScroll?.invoke(offset)
+            dispatchScrollCoalesced(offset)
         }
     }
 
     override fun scrollTo(x: Int, y: Int) {
-        val clampedX = x.coerceIn(0, maxScrollX)
-        val clampedY = y.coerceIn(0, maxScrollY)
-        if (clampedX != scrollX || clampedY != scrollY) {
-            super.scrollTo(clampedX, clampedY)
+        val requestedX = x.coerceIn(0, maxScrollX)
+        val requestedY = y.coerceIn(0, maxScrollY)
+        val requestedLogical = logicalOffsetForPhysical(requestedX, requestedY)
+        val (minPrepared, maxPrepared) = preparedBounds()
+
+        if (hostBatchDepth == 0 &&
+            (requestedLogical < minPrepared || requestedLogical > maxPrepared)
+        ) {
+            // The native viewport outran the range committed by Dart. Keep the
+            // visible content on a fully-backed boundary while reporting the
+            // real requested offset. The next platform-frame flush prepares the
+            // destination and endHostBatchUpdate releases it atomically.
+            pendingPreparedLogicalOffset = requestedLogical
+            val safeLogical = requestedLogical.coerceIn(minPrepared, maxPrepared)
+            currentLogical = safeLogical
+            val (safeX, safeY) = physicalOffsetForLogical(safeLogical)
+            if (safeX != scrollX || safeY != scrollY) {
+                super.scrollTo(safeX, safeY)
+            }
+            notifyScrollOffsetChanged(requestedLogical)
+            return
+        }
+
+        pendingPreparedLogicalOffset = null
+        if (requestedX != scrollX || requestedY != scrollY) {
+            super.scrollTo(requestedX, requestedY)
             notifyScrollOffsetChanged()
         }
     }
 
-    fun jumpTo(logicalOffset: Double, animated: Boolean) {
+    fun jumpTo(
+        logicalOffset: Double,
+        animated: Boolean,
+        durationMicros: Long = 0L,
+        curveId: Int = 0
+    ) {
+        cancelActiveAnimation(interruptedByUser = false)
         if (!scroller.isFinished) {
             scroller.abortAnimation()
         }
         currentLogical = logicalOffset
-        val currentDensity = density.toDouble()
-        val targetX: Int
-        val targetY: Int
+        val (targetX, targetY) = physicalOffsetForLogical(logicalOffset)
 
-        if (scrollDirection == 0) {
-            // Vertical
-            val maxLogical = (maxScrollY / currentDensity).coerceAtLeast(0.0)
-            val clampedLogical = logicalOffset.coerceIn(0.0, maxLogical)
-            val physicalOffset = (clampedLogical * density).roundToInt()
-            targetX = 0
-            targetY = if (isReverse) maxScrollY - physicalOffset else physicalOffset
+        val durationMillis = if (durationMicros > 0L) {
+            maxOf(1L, durationMicros / 1000L)
         } else {
-            // Horizontal
-            val maxLogical = (maxScrollX / currentDensity).coerceAtLeast(0.0)
-            val clampedLogical = logicalOffset.coerceIn(0.0, maxLogical)
-            val physicalOffset = (clampedLogical * density).roundToInt()
-            val isRtl = logicalTextDirection == 0
-            val targetPhysical = when {
-                !isRtl && !isReverse -> physicalOffset
-                !isRtl && isReverse -> maxScrollX - physicalOffset
-                isRtl && !isReverse -> maxScrollX - physicalOffset
-                else -> physicalOffset
-            }
-            targetX = targetPhysical
-            targetY = 0
+            0L
         }
 
-        if (animated) {
-            val dx = targetX - scrollX
-            val dy = targetY - scrollY
-            scroller.startScroll(scrollX, scrollY, dx, dy, 300)
-            postInvalidateOnAnimation()
+        if (animated && durationMillis > 0L) {
+            val startX = scrollX
+            val startY = scrollY
+            if (startX == targetX && startY == targetY) {
+                dispatchScrollAnimationEnd(currentLogicalOffset())
+                return
+            }
+            val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = durationMillis
+                interpolator = getInterpolatorForCurve(curveId)
+                addUpdateListener { anim ->
+                    val fraction = anim.animatedValue as Float
+                    val curX = (startX + fraction * (targetX - startX)).roundToInt()
+                    val curY = (startY + fraction * (targetY - startY)).roundToInt()
+                    scrollTo(curX, curY)
+                }
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (activeAnimator === animation) {
+                            activeAnimator = null
+                            scrollTo(targetX, targetY)
+                            dispatchScrollAnimationEnd(currentLogicalOffset())
+                        }
+                    }
+                })
+            }
+            activeAnimator = animator
+            animator.start()
         } else {
             scrollTo(targetX, targetY)
+            if (animated) {
+                dispatchScrollAnimationEnd(currentLogicalOffset())
+            }
         }
     }
 
@@ -328,6 +496,7 @@ class NativelyScrollView @JvmOverloads constructor(
                 activePointerId = ev.getPointerId(0)
                 lastTouchX = ev.x
                 lastTouchY = ev.y
+                cancelActiveAnimation(interruptedByUser = true)
                 if (!scroller.isFinished) {
                     scroller.abortAnimation()
                     isBeingDragged = true
@@ -399,6 +568,7 @@ class NativelyScrollView @JvmOverloads constructor(
                 activePointerId = ev.getPointerId(0)
                 lastTouchX = ev.x
                 lastTouchY = ev.y
+                cancelActiveAnimation(interruptedByUser = true)
                 if (!scroller.isFinished) {
                     scroller.abortAnimation()
                 }
@@ -485,11 +655,14 @@ class NativelyScrollView @JvmOverloads constructor(
     }
 
     fun cleanup() {
+        cancelActiveAnimation(interruptedByUser = false)
         if (!scroller.isFinished) {
             scroller.abortAnimation()
         }
         velocityTracker?.recycle()
         velocityTracker = null
+        pendingPreparedLogicalOffset = null
         onScroll = null
+        onScrollAnimationEnd = null
     }
 }

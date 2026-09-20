@@ -13,6 +13,7 @@ import android.os.Looper
 import android.text.Layout
 import android.util.Base64
 import android.util.Log
+import android.view.Choreographer
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -397,6 +398,12 @@ class NativelyAndroidHost(
      */
     var eventDispatcher: ((Long, String, ByteArray?) -> Unit)? = null
 
+    private var runtimeFrameScheduled = false
+    private val runtimeFrameCallback = Choreographer.FrameCallback {
+        runtimeFrameScheduled = false
+        eventDispatcher?.invoke(0L, "__natively_runtime_frame__", null)
+    }
+
     private val decoder = NativelyWireDecoder()
 
     // -------------------------------------------------------------------------
@@ -638,6 +645,9 @@ class NativelyAndroidHost(
                     if (!cmd.offset.isFinite() || cmd.offset < 0.0) {
                         return NativelyWireError.INVALID_GEOMETRY
                     }
+                    if (cmd.animated && cmd.curveId > 4) {
+                        return NativelyWireError.INVALID_PROPERTY_TYPE
+                    }
                 }
             }
         }
@@ -762,7 +772,9 @@ class NativelyAndroidHost(
                             cmd.name == "reverse" ||
                             cmd.name == "textDirection" ||
                             cmd.name == "contentWidth" ||
-                            cmd.name == "contentHeight")
+                            cmd.name == "contentHeight" ||
+                            cmd.name == "preparedScrollMin" ||
+                            cmd.name == "preparedScrollMax")
                     ) {
                         if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
                             view.beginHostBatchUpdate()
@@ -784,7 +796,7 @@ class NativelyAndroidHost(
                     if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
                         scrollView.beginHostBatchUpdate()
                     }
-                    scrollView.jumpTo(cmd.offset, cmd.animated)
+                    scrollView.jumpTo(cmd.offset, cmd.animated, cmd.durationMicros, cmd.curveId)
                     // Explicit scroll is authoritative at this point in command
                     // order. Later geometry/mapping commands can request remap.
                     scrollBatchNeedsRemap[cmd.id] = false
@@ -826,6 +838,7 @@ class NativelyAndroidHost(
         if (eventType == "onTap") return true
         if (eventType == "onPressed" && type != null && isButtonType(type)) return true
         if (eventType == "scroll" && type != null && isScrollType(type)) return true
+        if (eventType == "scrollAnimationEnd" && type != null && isScrollType(type)) return true
         return false
     }
 
@@ -890,7 +903,7 @@ class NativelyAndroidHost(
             "scrollDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
             "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "textDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
-            "contentWidth", "contentHeight" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
+            "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
             "scrollEnabled" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             else -> false
         }
@@ -1469,6 +1482,22 @@ class NativelyAndroidHost(
                 }
             }
 
+            "preparedScrollMin" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.DoubleValue -> view.preparedScrollMin = value.value
+                    is NativelyValue.NullValue -> view.preparedScrollMin = 0.0
+                    else -> {}
+                }
+            }
+
+            "preparedScrollMax" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.DoubleValue -> view.preparedScrollMax = value.value
+                    is NativelyValue.NullValue -> view.preparedScrollMax = Double.MAX_VALUE
+                    else -> {}
+                }
+            }
+
             "scrollEnabled" -> if (view is NativelyScrollView) {
                 when (value) {
                     is NativelyValue.BoolValue -> view.isScrollEnabled = value.value
@@ -2015,6 +2044,12 @@ class NativelyAndroidHost(
                     dispatchScroll(nodeId, logicalOffset)
                 }
             }
+        } else if (eventType == "scrollAnimationEnd") {
+            if (view is NativelyScrollView) {
+                view.onScrollAnimationEnd = { logicalOffset ->
+                    dispatchScrollAnimationEnd(nodeId, logicalOffset)
+                }
+            }
         } else {
             view.setOnClickListener {
                 // Dispatches logical onPressed and legacy onTap
@@ -2030,18 +2065,35 @@ class NativelyAndroidHost(
 
         if (eventType == "scroll") {
             (registry[nodeId] as? NativelyScrollView)?.onScroll = null
+        } else if (eventType == "scrollAnimationEnd") {
+            (registry[nodeId] as? NativelyScrollView)?.onScrollAnimationEnd = null
         } else {
-            val hasRemainingClickEvents = registeredEvents.any { it.nodeId == nodeId && it.eventType != "scroll" }
+            val hasRemainingClickEvents = registeredEvents.any { it.nodeId == nodeId && it.eventType != "scroll" && it.eventType != "scrollAnimationEnd" }
             if (!hasRemainingClickEvents) {
                 registry[nodeId]?.setOnClickListener(null)
             }
         }
     }
 
+    private fun scheduleRuntimeFrame() {
+        if (runtimeFrameScheduled) return
+        runtimeFrameScheduled = true
+        Choreographer.getInstance().postFrameCallback(runtimeFrameCallback)
+    }
+
     private fun dispatchScroll(nodeId: Long, logicalOffset: Double) {
         val buffer = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
         buffer.putDouble(logicalOffset)
         dispatch(nodeId, "scroll", buffer.array())
+        // Dart may have dirtied a lazy viewport while handling the synchronous
+        // event. Service that pending work at the next platform frame boundary.
+        scheduleRuntimeFrame()
+    }
+
+    private fun dispatchScrollAnimationEnd(nodeId: Long, logicalOffset: Double) {
+        val buffer = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putDouble(logicalOffset)
+        dispatch(nodeId, "scrollAnimationEnd", buffer.array())
     }
 
     fun dispatch(nodeId: Long, eventType: String, payload: ByteArray? = null) {
@@ -2067,6 +2119,10 @@ class NativelyAndroidHost(
      * Resets all host state (views, hierarchy, events, dispatcher).
      */
     fun reset() {
+        if (runtimeFrameScheduled && mainThreadChecker()) {
+            Choreographer.getInstance().removeFrameCallback(runtimeFrameCallback)
+        }
+        runtimeFrameScheduled = false
         for (key in ArrayList(registeredEvents)) {
             unregisterEvent(key.nodeId, key.eventType)
         }

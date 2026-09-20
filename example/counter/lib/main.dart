@@ -3,11 +3,10 @@ import 'package:natively/natively.dart';
 import 'box_decoration_surface.dart';
 import 'counter.dart';
 import 'environment_surface.dart';
-import 'images.dart';
 import 'scroll_surface.dart';
 
 void main() {
-  runApp(const CounterApp(showScrollSurface: true));
+  runApp(const CounterApp());
 }
 
 /// Canonical Counter application widget using the public bootstrap.

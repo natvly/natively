@@ -1,0 +1,1646 @@
+// LazyViewport abstractions and LazyScrollView implementation for Natively.
+//
+// Conforms to docs/MODULE_BOUNDARIES.md, docs/LAYOUT.md, docs/API_FIDELITY.md,
+// and ADR-0018.
+
+import 'dart:async';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:natively_foundation/natively_foundation.dart'
+    show FrameworkError;
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+
+import 'curves.dart';
+import 'directionality.dart';
+import 'layout_element.dart';
+import 'native_control.dart';
+import 'scroll_controller.dart';
+import 'sliver_child_delegate.dart';
+import 'sliver_grid_delegate.dart';
+
+/// Abstract strategy defining how a lazy viewport positions and sizes children.
+abstract class LazyViewportStrategy {
+  const LazyViewportStrategy();
+
+  /// Computes the total scrollable content extent given constraints and child count.
+  Size computeContentSize({
+    required BoxConstraints constraints,
+    required int itemCount,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+  });
+
+  /// Computes the range of indices that should be retained for the current scroll metrics.
+  (int start, int end) computeRetainedRange({
+    required double scrollOffset,
+    required double viewportExtent,
+    required double cacheExtentBefore,
+    required double cacheExtentAfter,
+    required int itemCount,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+    required BoxConstraints constraints,
+    required bool mainAxisReversed,
+  });
+
+  /// Computes the content-space frame for child at [index].
+  Rect computeChildFrame({
+    required int index,
+    required BoxConstraints constraints,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+    required Size contentSize,
+    required bool mainAxisReversed,
+    required bool crossAxisReversed,
+  });
+
+  /// Computes the layout constraints for child at [index].
+  BoxConstraints computeChildConstraints({
+    required int index,
+    required BoxConstraints constraints,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+  });
+
+  /// Records the actual measured main-axis extent of a child.
+  ///
+  /// Returns `true` when the strategy's geometry model changed and content
+  /// frames/ranges must be recomputed before layout is considered stable.
+  bool recordMeasuredChildExtent(int index, double extent) => false;
+
+  /// Carries forward strategy-owned measurement state across a compatible
+  /// widget update. Stateless geometry strategies leave this as a no-op.
+  void adoptStateFrom(covariant LazyViewportStrategy oldStrategy) {}
+}
+
+/// Sparse prefix-sum index for variable-extent list geometry.
+///
+/// Unknown children use one stable estimated extent. Measured children are
+/// stored as deltas from that estimate in a sparse Fenwick tree, which keeps
+/// prefix offsets, total extent, point updates, and offset-to-index lookup
+/// logarithmic without allocating storage proportional to [itemCount].
+class _SparseExtentIndex {
+  final double estimatedExtent = 56.0;
+  final Map<int, double> _measuredExtents = <int, double>{};
+  final Map<int, double> _fenwickDeltas = <int, double>{};
+  int _itemCount = 0;
+
+  void configure(int itemCount) {
+    if (itemCount < 0) {
+      throw ArgumentError.value(
+        itemCount,
+        'itemCount',
+        'Must be non-negative.',
+      );
+    }
+    if (itemCount == _itemCount) return;
+
+    if (itemCount < _itemCount) {
+      _measuredExtents.removeWhere((index, _) => index >= itemCount);
+    }
+    _itemCount = itemCount;
+    _rebuildFenwick();
+  }
+
+  bool record(int index, double extent) {
+    if (index < 0 || index >= _itemCount) return false;
+    if (!extent.isFinite || extent < 0.0) {
+      throw StateError(
+        'Lazy list child $index produced invalid main-axis extent $extent.',
+      );
+    }
+
+    final previous = _measuredExtents[index];
+    if (previous == extent) return false;
+
+    final previousDelta = (previous ?? estimatedExtent) - estimatedExtent;
+    final nextDelta = extent - estimatedExtent;
+    _measuredExtents[index] = extent;
+    _addDelta(index, nextDelta - previousDelta);
+    return true;
+  }
+
+  double extentAt(int index) => _measuredExtents[index] ?? estimatedExtent;
+
+  double offsetOf(int index) {
+    if (index <= 0) return 0.0;
+    final clamped = min(index, _itemCount);
+    return clamped * estimatedExtent + _prefixDelta(clamped);
+  }
+
+  double get totalExtent =>
+      _itemCount * estimatedExtent + _prefixDelta(_itemCount);
+
+  /// Returns the item intersecting [offset] in O(log n).
+  int indexForOffset(double offset) {
+    if (_itemCount <= 0) return 0;
+    if (offset <= 0.0) return 0;
+
+    var index = 0;
+    var accumulated = 0.0;
+    var bit = 1;
+    while ((bit << 1) <= _itemCount) {
+      bit <<= 1;
+    }
+
+    while (bit != 0) {
+      final next = index + bit;
+      if (next <= _itemCount) {
+        // Fenwick binary lifting guarantees tree[next] covers exactly the
+        // candidate block (index, next]. Add the implicit estimate for that
+        // block plus its sparse measured correction.
+        final blockExtent =
+            (next - index) * estimatedExtent + (_fenwickDeltas[next] ?? 0.0);
+        final candidate = accumulated + blockExtent;
+        if (candidate <= offset) {
+          index = next;
+          accumulated = candidate;
+        }
+      }
+      bit >>= 1;
+    }
+
+    return min(index, _itemCount - 1);
+  }
+
+  void copyFrom(_SparseExtentIndex other) {
+    _itemCount = other._itemCount;
+    _measuredExtents
+      ..clear()
+      ..addAll(other._measuredExtents);
+    _fenwickDeltas
+      ..clear()
+      ..addAll(other._fenwickDeltas);
+  }
+
+  void _rebuildFenwick() {
+    _fenwickDeltas.clear();
+    for (final entry in _measuredExtents.entries) {
+      _addDelta(entry.key, entry.value - estimatedExtent);
+    }
+  }
+
+  void _addDelta(int index, double delta) {
+    if (delta == 0.0) return;
+    var cursor = index + 1;
+    while (cursor <= _itemCount) {
+      final next = (_fenwickDeltas[cursor] ?? 0.0) + delta;
+      if (next.abs() < 1e-9) {
+        _fenwickDeltas.remove(cursor);
+      } else {
+        _fenwickDeltas[cursor] = next;
+      }
+      cursor += cursor & -cursor;
+    }
+  }
+
+  double _prefixDelta(int count) {
+    var cursor = min(max(count, 0), _itemCount);
+    var sum = 0.0;
+    while (cursor > 0) {
+      sum += _fenwickDeltas[cursor] ?? 0.0;
+      cursor -= cursor & -cursor;
+    }
+    return sum;
+  }
+}
+
+/// Strategy for linear list viewports (fixed or variable extent).
+class ListViewportStrategy extends LazyViewportStrategy {
+  ListViewportStrategy({this.itemExtent, this.itemExtentBuilder});
+
+  /// The fixed extent of each item along the main axis, if known.
+  final double? itemExtent;
+
+  /// Optional function returning the extent for a given item index.
+  final double Function(int index)? itemExtentBuilder;
+
+  final _SparseExtentIndex _extentIndex = _SparseExtentIndex();
+
+  double _effectiveItemExtent(int index) {
+    if (itemExtent != null) return itemExtent!;
+    if (itemExtentBuilder != null) return itemExtentBuilder!(index);
+    return _extentIndex.extentAt(index);
+  }
+
+  void _configureItemCount(int itemCount) {
+    if (itemExtent == null && itemExtentBuilder == null) {
+      _extentIndex.configure(itemCount);
+    }
+  }
+
+  @override
+  bool recordMeasuredChildExtent(int index, double extent) {
+    if (itemExtent != null || itemExtentBuilder != null) return false;
+    return _extentIndex.record(index, extent);
+  }
+
+  @override
+  void adoptStateFrom(covariant ListViewportStrategy oldStrategy) {
+    if (itemExtent != oldStrategy.itemExtent ||
+        !identical(itemExtentBuilder, oldStrategy.itemExtentBuilder)) {
+      return;
+    }
+    _extentIndex.copyFrom(oldStrategy._extentIndex);
+  }
+
+  double _offsetOfItem(int index) {
+    if (itemExtent != null) return index * itemExtent!;
+    if (itemExtentBuilder != null) {
+      var sum = 0.0;
+      for (var i = 0; i < index; i++) {
+        sum += itemExtentBuilder!(i);
+      }
+      return sum;
+    }
+    return _extentIndex.offsetOf(index);
+  }
+
+  @override
+  Size computeContentSize({
+    required BoxConstraints constraints,
+    required int itemCount,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+  }) {
+    final crossSize = scrollDirection == Axis.vertical
+        ? constraints.maxWidth
+        : constraints.maxHeight;
+
+    if (itemCount <= 0) {
+      _configureItemCount(0);
+      return scrollDirection == Axis.vertical
+          ? Size(crossSize, padding.vertical)
+          : Size(padding.horizontal, crossSize);
+    }
+
+    if (itemExtent != null) {
+      final mainExtent = itemCount * itemExtent!;
+      return scrollDirection == Axis.vertical
+          ? Size(crossSize, mainExtent + padding.vertical)
+          : Size(mainExtent + padding.horizontal, crossSize);
+    }
+
+    if (itemExtentBuilder != null) {
+      var totalMain = 0.0;
+      for (var i = 0; i < itemCount; i++) {
+        totalMain += itemExtentBuilder!(i);
+      }
+      return scrollDirection == Axis.vertical
+          ? Size(crossSize, totalMain + padding.vertical)
+          : Size(totalMain + padding.horizontal, crossSize);
+    }
+
+    _configureItemCount(itemCount);
+    final totalMain = _extentIndex.totalExtent;
+    return scrollDirection == Axis.vertical
+        ? Size(crossSize, totalMain + padding.vertical)
+        : Size(totalMain + padding.horizontal, crossSize);
+  }
+
+  @override
+  (int start, int end) computeRetainedRange({
+    required double scrollOffset,
+    required double viewportExtent,
+    required double cacheExtentBefore,
+    required double cacheExtentAfter,
+    required int itemCount,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+    required BoxConstraints constraints,
+    required bool mainAxisReversed,
+  }) {
+    if (itemCount <= 0) return (0, -1);
+    _configureItemCount(itemCount);
+
+    final mainPaddingStart = scrollDirection == Axis.vertical
+        ? (mainAxisReversed ? padding.bottom : padding.top)
+        : (mainAxisReversed ? padding.right : padding.left);
+
+    final minScroll = scrollOffset - cacheExtentBefore - mainPaddingStart;
+    final maxScroll =
+        scrollOffset + viewportExtent + cacheExtentAfter - mainPaddingStart;
+
+    if (itemExtent != null) {
+      final extent = itemExtent!;
+      if (extent <= 0.0) return (0, itemCount - 1);
+      final first = max(0, min(itemCount - 1, (minScroll / extent).floor()));
+      final last = max(
+        0,
+        min(itemCount - 1, ((maxScroll - 0.0001) / extent).floor()),
+      );
+      return (first, last);
+    }
+
+    if (itemExtentBuilder == null) {
+      final first = _extentIndex.indexForOffset(max(0.0, minScroll));
+      final last = _extentIndex.indexForOffset(max(0.0, maxScroll - 0.0001));
+      return (first, max(first, last));
+    }
+
+    // itemExtentBuilder fallback. This path is retained for the internal
+    // strategy API; the public ListView surface does not currently expose an
+    // itemExtentBuilder parameter.
+    var currentOffset = 0.0;
+    var first = -1;
+    var last = itemCount - 1;
+    for (var i = 0; i < itemCount; i++) {
+      final ext = _effectiveItemExtent(i);
+      final itemEnd = currentOffset + ext;
+      if (first == -1 && itemEnd >= minScroll) {
+        first = i;
+      }
+      if (itemEnd >= maxScroll) {
+        last = i;
+        break;
+      }
+      currentOffset = itemEnd;
+    }
+    if (first == -1) first = 0;
+    return (first, last);
+  }
+
+  @override
+  Rect computeChildFrame({
+    required int index,
+    required BoxConstraints constraints,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+    required Size contentSize,
+    required bool mainAxisReversed,
+    required bool crossAxisReversed,
+  }) {
+    final crossSize = scrollDirection == Axis.vertical
+        ? (constraints.maxWidth - padding.horizontal).clamp(
+            0.0,
+            double.infinity,
+          )
+        : (constraints.maxHeight - padding.vertical).clamp(
+            0.0,
+            double.infinity,
+          );
+
+    final logicalMainOffset = _offsetOfItem(index);
+    final extent = _effectiveItemExtent(index);
+    final mainContentExtent = scrollDirection == Axis.vertical
+        ? contentSize.height
+        : contentSize.width;
+    final startPadding = scrollDirection == Axis.vertical
+        ? padding.top
+        : padding.left;
+    final endPadding = scrollDirection == Axis.vertical
+        ? padding.bottom
+        : padding.right;
+    final mainOffset = mainAxisReversed
+        ? mainContentExtent - endPadding - logicalMainOffset - extent
+        : startPadding + logicalMainOffset;
+
+    // Linear lists fill the cross axis, so reversing the cross axis has no
+    // observable geometric effect. It is accepted for a uniform strategy API.
+    final crossOffset = scrollDirection == Axis.vertical
+        ? padding.left
+        : padding.top;
+
+    return scrollDirection == Axis.vertical
+        ? Rect.fromLTWH(crossOffset, mainOffset, crossSize, extent)
+        : Rect.fromLTWH(mainOffset, crossOffset, extent, crossSize);
+  }
+
+  @override
+  BoxConstraints computeChildConstraints({
+    required int index,
+    required BoxConstraints constraints,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+  }) {
+    final crossSize = scrollDirection == Axis.vertical
+        ? (constraints.maxWidth - padding.horizontal).clamp(
+            0.0,
+            double.infinity,
+          )
+        : (constraints.maxHeight - padding.vertical).clamp(
+            0.0,
+            double.infinity,
+          );
+
+    if (itemExtent != null) {
+      final extent = itemExtent!;
+      return scrollDirection == Axis.vertical
+          ? BoxConstraints.tightFor(width: crossSize, height: extent)
+          : BoxConstraints.tightFor(width: extent, height: crossSize);
+    }
+
+    return scrollDirection == Axis.vertical
+        ? BoxConstraints(
+            minWidth: crossSize,
+            maxWidth: crossSize,
+            minHeight: 0.0,
+            maxHeight: double.infinity,
+          )
+        : BoxConstraints(
+            minWidth: 0.0,
+            maxWidth: double.infinity,
+            minHeight: crossSize,
+            maxHeight: crossSize,
+          );
+  }
+}
+
+/// Strategy for 2D grid viewports using [SliverGridDelegate].
+class GridViewportStrategy extends LazyViewportStrategy {
+  GridViewportStrategy({required this.gridDelegate});
+
+  final SliverGridDelegate gridDelegate;
+
+  GridTileGeometry _geometry(
+    BoxConstraints constraints,
+    EdgeInsets padding,
+    Axis scrollDirection,
+  ) {
+    final crossAxisExtent = scrollDirection == Axis.vertical
+        ? constraints.maxWidth
+        : constraints.maxHeight;
+    return gridDelegate.getGeometry(
+      crossAxisExtent: crossAxisExtent,
+      scrollDirection: scrollDirection,
+      padding: padding,
+    );
+  }
+
+  @override
+  Size computeContentSize({
+    required BoxConstraints constraints,
+    required int itemCount,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+  }) {
+    final geom = _geometry(constraints, padding, scrollDirection);
+    final crossExtent = scrollDirection == Axis.vertical
+        ? constraints.maxWidth
+        : constraints.maxHeight;
+    return geom.computeContentSize(
+      itemCount: itemCount,
+      padding: padding,
+      scrollDirection: scrollDirection,
+      crossAxisExtent: crossExtent,
+    );
+  }
+
+  @override
+  (int start, int end) computeRetainedRange({
+    required double scrollOffset,
+    required double viewportExtent,
+    required double cacheExtentBefore,
+    required double cacheExtentAfter,
+    required int itemCount,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+    required BoxConstraints constraints,
+    required bool mainAxisReversed,
+  }) {
+    final geom = _geometry(constraints, padding, scrollDirection);
+    return geom.computeRetainedRange(
+      scrollOffset: scrollOffset,
+      viewportExtent: viewportExtent,
+      cacheExtentBefore: cacheExtentBefore,
+      cacheExtentAfter: cacheExtentAfter,
+      itemCount: itemCount,
+      padding: padding,
+      scrollDirection: scrollDirection,
+      mainAxisReversed: mainAxisReversed,
+    );
+  }
+
+  @override
+  Rect computeChildFrame({
+    required int index,
+    required BoxConstraints constraints,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+    required Size contentSize,
+    required bool mainAxisReversed,
+    required bool crossAxisReversed,
+  }) {
+    final geom = _geometry(constraints, padding, scrollDirection);
+    return geom.computeChildFrame(
+      index: index,
+      padding: padding,
+      scrollDirection: scrollDirection,
+      contentSize: contentSize,
+      mainAxisReversed: mainAxisReversed,
+      crossAxisReversed: crossAxisReversed,
+    );
+  }
+
+  @override
+  BoxConstraints computeChildConstraints({
+    required int index,
+    required BoxConstraints constraints,
+    required EdgeInsets padding,
+    required Axis scrollDirection,
+  }) {
+    final geom = _geometry(constraints, padding, scrollDirection);
+    return scrollDirection == Axis.vertical
+        ? BoxConstraints.tightFor(
+            width: geom.crossAxisSize,
+            height: geom.mainAxisSize,
+          )
+        : BoxConstraints.tightFor(
+            width: geom.mainAxisSize,
+            height: geom.crossAxisSize,
+          );
+  }
+}
+
+/// A box widget that lazily materialises children in a scrollable viewport.
+///
+/// Shared foundation for [ListView] and [GridView].
+class LazyScrollView extends NativeControl {
+  const LazyScrollView({
+    super.key,
+    this.scrollDirection = Axis.vertical,
+    this.reverse = false,
+    this.padding,
+    this.controller,
+    this.cacheExtent = 250.0,
+    required this.childrenDelegate,
+    required this.strategy,
+  }) : assert(cacheExtent >= 0.0, 'cacheExtent must be non-negative');
+
+  /// The axis along which the scroll view scrolls.
+  final Axis scrollDirection;
+
+  /// Whether the scroll view scrolls in the reading direction.
+  final bool reverse;
+
+  /// The amount of space by which to inset the children.
+  final EdgeInsetsGeometry? padding;
+
+  /// An object that can be used to control the position of this scroll view.
+  final ScrollController? controller;
+
+  /// The extent of the cache area in logical pixels before and after the viewport.
+  final double cacheExtent;
+
+  /// The delegate that provides children for this lazy scroll view.
+  final SliverChildDelegate childrenDelegate;
+
+  /// The strategy that manages viewport layout calculations.
+  final LazyViewportStrategy strategy;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIScrollView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) {
+    final textDirection = context != null
+        ? Directionality.maybeOf(context)
+        : null;
+    return {
+      'scrollDirection': NativeValue.int(
+        scrollDirection == Axis.vertical ? 0 : 1,
+      ),
+      'reverse': NativeValue.bool(reverse),
+      if (textDirection != null)
+        'textDirection': NativeValue.int(
+          textDirection == TextDirection.rtl ? 0 : 1,
+        ),
+    };
+  }
+
+  @override
+  LayoutNode createLayoutNode(NativeControlRootElement root) =>
+      LazyScrollLayoutNode(scrollDirection: scrollDirection);
+
+  @override
+  void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {}
+
+  @override
+  LazyScrollViewElement createElement() => LazyScrollViewElement(this);
+}
+
+/// Element for [LazyScrollView] managing lazy child lifecycle, cache ranges,
+/// native event observation, and [ScrollController] attachment.
+class LazyScrollViewElement extends NativeControlElement
+    implements ScrollPosition {
+  LazyScrollViewElement(LazyScrollView super.widget);
+
+  LazyScrollView get lazyWidget => widget as LazyScrollView;
+
+  ScrollController? _controller;
+  double _pixels = 0.0;
+  double _confirmedPixels = 0.0;
+  EdgeInsets _resolvedPadding = EdgeInsets.zero;
+  bool _initialJumpPending = false;
+  Completer<void>? _activeAnimationCompleter;
+  Completer<void>? _pendingAnimationCompleter;
+
+  // Mounted child elements indexed by logical item index
+  final Map<int, Element> _childElements = {};
+
+  int _retainedStart = 0;
+  int _retainedEnd = -1;
+
+  double _safeWindowStart = 0.0;
+  double _safeWindowEnd = 0.0;
+  double _preparedWindowStart = 0.0;
+  double _preparedWindowEnd = 0.0;
+
+  // Adaptive cache runway. The public cacheExtent remains the guaranteed base
+  // cache in both directions; fast native motion may temporarily extend the
+  // cache in the direction of travel so the viewport cannot outrun Dart's
+  // retained range before the next deferred commit.
+  double _cacheExtentBefore = 0.0;
+  double _cacheExtentAfter = 0.0;
+  final Stopwatch _scrollClock = Stopwatch()..start();
+  int _lastScrollSampleMicros = 0;
+  static const double _predictionHorizonSeconds = 0.18;
+  static const double _maxPredictiveViewports = 6.0;
+
+  // Instrumentation counters for tests and benchmarks (Requirement 77)
+  int builderCallCount = 0;
+  int disposeCallCount = 0;
+
+  /// The number of child elements currently mounted.
+  int get mountedElementCount => _childElements.length;
+
+  /// The number of child layout nodes currently attached.
+  int get mountedLayoutNodeCount => _lazyLayoutNode.childCount;
+
+  /// The currently visible index range.
+  (int start, int end) get visibleRange => _visibleRangeAt(_pixels);
+
+  (int start, int end) _visibleRangeAt(double pixels) {
+    final vExtent = _viewportExtent;
+    if (vExtent <= 0.0) return (0, -1);
+    return lazyWidget.strategy.computeRetainedRange(
+      scrollOffset: pixels,
+      viewportExtent: vExtent,
+      cacheExtentBefore: 0.0,
+      cacheExtentAfter: 0.0,
+      itemCount: _itemCount,
+      padding: _resolvedPadding,
+      scrollDirection: lazyWidget.scrollDirection,
+      constraints: _lazyLayoutNode.constraints ?? const BoxConstraints(),
+      mainAxisReversed: _mainAxisReversed,
+    );
+  }
+
+  bool _visibleRangeFallsOutsideRetainedRange(double pixels) {
+    if (_retainedStart > _retainedEnd) return true;
+    final (visibleStart, visibleEnd) = _visibleRangeAt(pixels);
+    if (visibleStart > visibleEnd) return false;
+    return visibleEnd < _retainedStart || visibleStart > _retainedEnd;
+  }
+
+  /// The currently retained index range (visible + cache).
+  (int start, int end) get retainedRange => (_retainedStart, _retainedEnd);
+
+  LazyScrollLayoutNode get _lazyLayoutNode =>
+      layoutNode as LazyScrollLayoutNode;
+
+  int get _itemCount {
+    final count = lazyWidget.childrenDelegate.estimatedChildCount;
+    if (count == null) {
+      throw UnsupportedError(
+        'Phase 11B lazy viewports currently require a finite child count. '
+        'Provide itemCount/childCount until unknown-count discovery is implemented.',
+      );
+    }
+    return count;
+  }
+
+  TextDirection get _textDirection =>
+      Directionality.maybeOf(this) ?? TextDirection.ltr;
+
+  bool get _mainAxisReversed {
+    if (lazyWidget.scrollDirection == Axis.vertical) {
+      return lazyWidget.reverse;
+    }
+    return lazyWidget.reverse ^ (_textDirection == TextDirection.rtl);
+  }
+
+  bool get _crossAxisReversed =>
+      lazyWidget.scrollDirection == Axis.vertical &&
+      _textDirection == TextDirection.rtl;
+
+  double get _viewportExtent {
+    if (!_lazyLayoutNode.hasSize) return 0.0;
+    return lazyWidget.scrollDirection == Axis.vertical
+        ? _lazyLayoutNode.size.height
+        : _lazyLayoutNode.size.width;
+  }
+
+  void _resetAdaptiveCache() {
+    _cacheExtentBefore = lazyWidget.cacheExtent;
+    _cacheExtentAfter = lazyWidget.cacheExtent;
+    _lastScrollSampleMicros = _scrollClock.elapsedMicroseconds;
+  }
+
+  void _useBaseCacheForRandomAccess(int nowMicros) {
+    _lastScrollSampleMicros = nowMicros;
+    _cacheExtentBefore = lazyWidget.cacheExtent;
+    _cacheExtentAfter = lazyWidget.cacheExtent;
+  }
+
+  void _updateAdaptiveCacheForScroll(double previousPixels, double pixels) {
+    final viewportExtent = _viewportExtent;
+    final baseCache = lazyWidget.cacheExtent;
+    if (viewportExtent <= 0.0) {
+      _cacheExtentBefore = baseCache;
+      _cacheExtentAfter = baseCache;
+      return;
+    }
+
+    final nowMicros = _scrollClock.elapsedMicroseconds;
+    // Extremely small callback intervals are dominated by scheduling jitter and
+    // would imply absurd instantaneous velocities. Clamp the sample interval to
+    // 4ms (250 Hz) so prediction reacts aggressively without immediately
+    // saturating the runway because two callbacks happened in the same turn.
+    final elapsedMicros = max(4000, nowMicros - _lastScrollSampleMicros);
+    final delta = pixels - previousPixels;
+    final distance = delta.abs();
+    final seconds = elapsedMicros / Duration.microsecondsPerSecond;
+    final velocity = distance / seconds;
+
+    // A fast fling needs enough runway for the distance likely to be travelled
+    // before the next framework commit. A scrollbar scrub behaves more like a
+    // sequence of random-access jumps, so the observed delta itself is also a
+    // prediction signal. Keep the expansion bounded by viewport count rather
+    // than dataset size so memory remains O(viewport), never O(itemCount).
+    final projectedTravel = max(
+      distance * 1.5,
+      velocity * _predictionHorizonSeconds,
+    );
+    final maxPredictiveExtent = viewportExtent * _maxPredictiveViewports;
+    final predictiveExtra = min(projectedTravel, maxPredictiveExtent);
+
+    // Retain some hysteresis while momentum decelerates so the range does not
+    // thrash between a large predictive window and the base cache each frame.
+    final decayedBefore = max(baseCache, _cacheExtentBefore * 0.72);
+    final decayedAfter = max(baseCache, _cacheExtentAfter * 0.72);
+
+    if (delta > 0.0) {
+      _cacheExtentBefore = decayedBefore;
+      _cacheExtentAfter = max(baseCache + predictiveExtra, decayedAfter);
+    } else if (delta < 0.0) {
+      _cacheExtentBefore = max(baseCache + predictiveExtra, decayedBefore);
+      _cacheExtentAfter = decayedAfter;
+    } else {
+      _cacheExtentBefore = decayedBefore;
+      _cacheExtentAfter = decayedAfter;
+    }
+
+    _lastScrollSampleMicros = nowMicros;
+  }
+
+  bool get _isAnimating =>
+      _activeAnimationCompleter != null || _pendingAnimationCompleter != null;
+
+  @override
+  void mount(Element? parent, Object? newSlot) {
+    super.mount(parent, newSlot);
+    _resolvePadding();
+    _resetAdaptiveCache();
+    _lazyLayoutNode.scrollDirection = lazyWidget.scrollDirection;
+    _lazyLayoutNode.padding = _resolvedPadding;
+
+    _lazyLayoutNode.childConstraintsProvider = (LayoutNode child) {
+      for (final entry in _childElements.entries) {
+        final elem = entry.value;
+        if (elem is LayoutElement && identical(elem.layoutNode, child)) {
+          return lazyWidget.strategy.computeChildConstraints(
+            index: entry.key,
+            constraints: _lazyLayoutNode.constraints!,
+            padding: _resolvedPadding,
+            scrollDirection: lazyWidget.scrollDirection,
+          );
+        }
+      }
+      return const BoxConstraints();
+    };
+
+    _lazyLayoutNode.onBeforeChildrenLayout = () {
+      // Materialise the initial retained range before the layout node iterates
+      // its children so newly-created LayoutNodes are resolved in this pass.
+      _updateContentGeometry(forceGeometry: true);
+    };
+
+    _lazyLayoutNode.onAfterChildrenLayout = _recordMeasuredExtentsAfterLayout;
+
+    _lazyLayoutNode.onLayout = () {
+      root.markNativeGeometryChanged(this);
+      if (_initialJumpPending && _lazyLayoutNode.hasSize) {
+        _initialJumpPending = false;
+        _synchroniseNativeOffset(_pixels);
+      }
+    };
+
+    _attachController(lazyWidget.controller);
+  }
+
+  @override
+  void performRebuild() {
+    super.performRebuild();
+    _resolvePadding();
+    _lazyLayoutNode.scrollDirection = lazyWidget.scrollDirection;
+    _lazyLayoutNode.padding = _resolvedPadding;
+    _updateContentGeometry(forceGeometry: true);
+  }
+
+  bool _resolvePadding() {
+    final textDir = Directionality.maybeOf(this);
+    final resolved = lazyWidget.padding?.resolve(textDir) ?? EdgeInsets.zero;
+    if (_resolvedPadding == resolved) return false;
+
+    _resolvedPadding = resolved;
+    _lazyLayoutNode.padding = _resolvedPadding;
+    if (_lazyLayoutNode.hasSize) {
+      _lazyLayoutNode.markNeedsLayout();
+    }
+    return true;
+  }
+
+  bool _delegateRequiresRebuild(
+    SliverChildDelegate next,
+    SliverChildDelegate previous,
+  ) {
+    if (next.runtimeType != previous.runtimeType) return true;
+    return next.shouldRebuild(previous);
+  }
+
+  @override
+  void update(NativeControl newWidget) {
+    final oldWidget = lazyWidget;
+    final incoming = newWidget as LazyScrollView;
+    final delegateChanged = _delegateRequiresRebuild(
+      incoming.childrenDelegate,
+      oldWidget.childrenDelegate,
+    );
+
+    if (!delegateChanged &&
+        incoming.strategy.runtimeType == oldWidget.strategy.runtimeType) {
+      incoming.strategy.adoptStateFrom(oldWidget.strategy);
+    }
+
+    super.update(newWidget);
+    final updated = lazyWidget;
+    _resolvePadding();
+    if (oldWidget.cacheExtent != updated.cacheExtent ||
+        oldWidget.scrollDirection != updated.scrollDirection) {
+      _resetAdaptiveCache();
+    }
+
+    _lazyLayoutNode.scrollDirection = updated.scrollDirection;
+    _lazyLayoutNode.padding = _resolvedPadding;
+
+    if (oldWidget.controller != updated.controller) {
+      _detachControllerInternal(oldWidget.controller);
+      _attachController(updated.controller);
+    }
+
+    // A new delegate can change widgets/keys without changing the numeric
+    // retained range. A new strategy, padding, axis, reverse or Directionality
+    // can change child geometry without changing indexes. Reconcile and
+    // reposition explicitly rather than using range equality as a shortcut.
+    _updateContentGeometry(
+      reconcileChildren: delegateChanged,
+      forceGeometry: true,
+    );
+    if (_lazyLayoutNode.hasSize) {
+      _lazyLayoutNode.markNeedsLayout();
+    }
+  }
+
+  bool _updateContentGeometry({
+    bool reconcileChildren = false,
+    bool forceGeometry = false,
+  }) {
+    if (!_lazyLayoutNode.hasSize) return false;
+
+    final constraints = _lazyLayoutNode.constraints!;
+    final itemCount = _itemCount;
+
+    final contentSize = lazyWidget.strategy.computeContentSize(
+      constraints: constraints,
+      itemCount: itemCount,
+      padding: _resolvedPadding,
+      scrollDirection: lazyWidget.scrollDirection,
+    );
+
+    final contentSizeChanged = _lazyLayoutNode.contentSize != contentSize;
+    if (contentSizeChanged) {
+      _lazyLayoutNode.contentSize = contentSize;
+      root.markPropertyChanged(nativeId);
+    }
+
+    if (_pixels > maxScrollExtent) {
+      jumpTo(maxScrollExtent);
+      return true;
+    }
+
+    return _evaluateVirtualisation(
+      reconcileChildren: reconcileChildren,
+      forceGeometry: forceGeometry || contentSizeChanged,
+    );
+  }
+
+  bool _evaluateVirtualisation({
+    bool reconcileChildren = false,
+    bool forceGeometry = false,
+  }) {
+    if (!_lazyLayoutNode.hasSize) return false;
+
+    final vExtent = _viewportExtent;
+    if (vExtent <= 0.0) return false;
+
+    final constraints = _lazyLayoutNode.constraints!;
+    final itemCount = _itemCount;
+
+    final (targetStart, targetEnd) = lazyWidget.strategy.computeRetainedRange(
+      scrollOffset: _pixels,
+      viewportExtent: vExtent,
+      cacheExtentBefore: _cacheExtentBefore,
+      cacheExtentAfter: _cacheExtentAfter,
+      itemCount: itemCount,
+      padding: _resolvedPadding,
+      scrollDirection: lazyWidget.scrollDirection,
+      constraints: constraints,
+      mainAxisReversed: _mainAxisReversed,
+    );
+
+    return _syncMountedRange(
+      targetStart,
+      targetEnd,
+      reconcileExisting: reconcileChildren,
+      forceGeometry: forceGeometry,
+    );
+  }
+
+  bool _recordMeasuredExtentsAfterLayout() {
+    var measurementChanged = false;
+    for (final entry in _childElements.entries) {
+      final child = entry.value;
+      if (child is! LayoutElement || !child.layoutNode.hasSize) continue;
+      final extent = lazyWidget.scrollDirection == Axis.vertical
+          ? child.layoutNode.size.height
+          : child.layoutNode.size.width;
+      measurementChanged =
+          lazyWidget.strategy.recordMeasuredChildExtent(entry.key, extent) ||
+          measurementChanged;
+    }
+
+    if (!measurementChanged) {
+      // Frames may still need to be refreshed after a viewport constraint
+      // change even when fixed extents mean no measurement metadata changed.
+      _positionMountedChildren(forceGeometry: false);
+      return false;
+    }
+
+    // Measurement can change both total extent and the set of children needed
+    // to cover the viewport/cache window. Return true only when new layout
+    // children were introduced/removed so LazyScrollLayoutNode performs
+    // another child-layout pass before native materialisation.
+    return _updateContentGeometry(forceGeometry: true);
+  }
+
+  bool _syncMountedRange(
+    int newStart,
+    int newEnd, {
+    bool reconcileExisting = false,
+    bool forceGeometry = false,
+  }) {
+    final oldElements = Map<int, Element>.of(_childElements);
+    var structuralChanged = false;
+
+    if (reconcileExisting) {
+      final desiredWidgets = <int, Widget>{};
+      if (newStart <= newEnd) {
+        for (var index = newStart; index <= newEnd; index++) {
+          builderCallCount++;
+          final childWidget = lazyWidget.childrenDelegate.build(this, index);
+          if (childWidget != null) {
+            desiredWidgets[index] = childWidget;
+          }
+        }
+      }
+
+      final unusedOld = <Element>{...oldElements.values};
+      final oldByKey = <Key, Element>{};
+      for (final element in oldElements.values) {
+        final key = element.widget.key;
+        if (key != null && oldByKey.containsKey(key)) {
+          throw FrameworkError(
+            'Duplicate sibling key $key found in mounted lazy children. '
+            'Keys must be unique among siblings.',
+          );
+        }
+        if (key != null) {
+          oldByKey[key] = element;
+        }
+      }
+
+      final callbackCandidates = <int, Element>{};
+      for (final entry in oldByKey.entries) {
+        final newIndex = lazyWidget.childrenDelegate.findIndexByKey(entry.key);
+        if (newIndex == null || newIndex < newStart || newIndex > newEnd) {
+          continue;
+        }
+        final existing = callbackCandidates[newIndex];
+        if (existing != null && !identical(existing, entry.value)) {
+          throw FrameworkError(
+            'findChildIndexCallback mapped multiple lazy child keys to index '
+            '$newIndex. Each retained logical index must be unique.',
+          );
+        }
+        callbackCandidates[newIndex] = entry.value;
+      }
+
+      final desiredKeys = <Key>{};
+      final reconciled = <int, Element>{};
+      for (final entry in desiredWidgets.entries) {
+        final index = entry.key;
+        final childWidget = entry.value;
+        final key = childWidget.key;
+        if (key != null && !desiredKeys.add(key)) {
+          throw FrameworkError(
+            'Duplicate sibling key $key found in lazy child delegate output. '
+            'Keys must be unique among retained siblings.',
+          );
+        }
+
+        Element? candidate;
+        final callbackCandidate = callbackCandidates[index];
+        if (callbackCandidate != null &&
+            unusedOld.contains(callbackCandidate) &&
+            Widget.canUpdate(callbackCandidate.widget, childWidget)) {
+          candidate = callbackCandidate;
+        } else {
+          final sameIndex = oldElements[index];
+          if (sameIndex != null &&
+              unusedOld.contains(sameIndex) &&
+              Widget.canUpdate(sameIndex.widget, childWidget)) {
+            candidate = sameIndex;
+          } else {
+            final keyed = key == null ? null : oldByKey[key];
+            if (keyed != null &&
+                unusedOld.contains(keyed) &&
+                Widget.canUpdate(keyed.widget, childWidget)) {
+              candidate = keyed;
+            }
+          }
+        }
+
+        final updated = updateChild(candidate, childWidget, index);
+        if (candidate != null) {
+          unusedOld.remove(candidate);
+        }
+        if (updated != null) {
+          reconciled[index] = updated;
+          if (!identical(oldElements[index], updated)) {
+            structuralChanged = true;
+          }
+        }
+      }
+
+      for (final old in unusedOld) {
+        deactivateChild(old);
+        disposeCallCount++;
+        structuralChanged = true;
+      }
+
+      if (oldElements.length != reconciled.length) {
+        structuralChanged = true;
+      }
+      _childElements
+        ..clear()
+        ..addAll(reconciled);
+    } else {
+      // Range-only scrolling keeps all overlapping indexes untouched. Only
+      // entering indexes invoke the builder; only exiting indexes are disposed.
+      final next = <int, Element>{};
+      for (final entry in oldElements.entries) {
+        if (entry.key >= newStart && entry.key <= newEnd) {
+          next[entry.key] = entry.value;
+        }
+      }
+
+      if (newStart <= newEnd) {
+        for (var index = newStart; index <= newEnd; index++) {
+          if (next.containsKey(index)) continue;
+          builderCallCount++;
+          final childWidget = lazyWidget.childrenDelegate.build(this, index);
+          if (childWidget == null) continue;
+          final childElement = updateChild(null, childWidget, index);
+          if (childElement != null) {
+            next[index] = childElement;
+            structuralChanged = true;
+          }
+        }
+      }
+
+      for (final entry in oldElements.entries) {
+        if (!next.containsValue(entry.value)) {
+          deactivateChild(entry.value);
+          disposeCallCount++;
+          structuralChanged = true;
+        }
+      }
+
+      _childElements
+        ..clear()
+        ..addAll(next);
+    }
+
+    final rangeChanged = newStart != _retainedStart || newEnd != _retainedEnd;
+    _retainedStart = newStart;
+    _retainedEnd = newEnd;
+
+    _positionMountedChildren(
+      forceGeometry: forceGeometry || rangeChanged || structuralChanged,
+    );
+
+    // Keep the soft Dart prefetch boundary well inside the hard native
+    // prepared-window gate once predictive runway has grown. Scrollbar thumbs
+    // on very long lists can translate a visually slow finger movement into
+    // more than a viewport of logical travel between two platform frames. If
+    // Dart waits until only ~0.35 viewport remains, UIKit can hit the hard gate,
+    // get clamped backwards, then be released forwards after the next commit.
+    // That produces the visible shake/flicker seen during slow thumb drags.
+    //
+    // Half of the maximum predictive runway gives the framework multiple
+    // viewport widths of warning while preserving bounded O(viewport) work.
+    // The 60% cap below keeps ordinary/base caches unchanged, so small in-cache
+    // finger movement still remains zero-work.
+    final viewportReserve = _viewportExtent * (_maxPredictiveViewports * 0.50);
+    final baseReserve = lazyWidget.cacheExtent * 0.60;
+
+    // Keep a guard band inside each prepared side, but never let that guard
+    // consume more than 60% of that side's cache. Predictive runway may grow
+    // asymmetrically, so calculate the reserve independently per direction.
+    double reserveFor(double preparedExtent) {
+      if (preparedExtent <= 0.0) return 0.0;
+      return min(preparedExtent * 0.60, max(baseReserve, viewportReserve));
+    }
+
+    final beforeReserve = reserveFor(_cacheExtentBefore);
+    final afterReserve = reserveFor(_cacheExtentAfter);
+    _safeWindowStart = max(
+      0.0,
+      _pixels - max(0.0, _cacheExtentBefore - beforeReserve),
+    );
+    _safeWindowEnd = min(
+      maxScrollExtent,
+      _pixels + max(0.0, _cacheExtentAfter - afterReserve),
+    );
+
+    // Publish the full materialised runway to the native scroll host. Native
+    // physical scrolling may move freely inside this interval. If a scrollbar
+    // thumb or an unusually fast fling requests an offset outside it, the host
+    // temporarily keeps the viewport on already-backed content while reporting
+    // the requested logical offset to Dart. The next platform-frame flush then
+    // materialises that destination and expands this window atomically with the
+    // entering native views, so an unbacked viewport is never presented.
+    final previousPreparedStart = _preparedWindowStart;
+    final previousPreparedEnd = _preparedWindowEnd;
+    if (lazyWidget.cacheExtent <= 0.0) {
+      // cacheExtent == 0 intentionally opts out of runway buffering. Preserve
+      // existing semantics rather than turning every pixel into a native gate.
+      _preparedWindowStart = 0.0;
+      _preparedWindowEnd = maxScrollExtent;
+    } else {
+      _preparedWindowStart = max(0.0, _pixels - _cacheExtentBefore);
+      _preparedWindowEnd = min(maxScrollExtent, _pixels + _cacheExtentAfter);
+    }
+    if (previousPreparedStart != _preparedWindowStart ||
+        previousPreparedEnd != _preparedWindowEnd) {
+      root.markPropertyChanged(nativeId);
+    }
+
+    if (structuralChanged) {
+      root.markNativeStructureChanged();
+    }
+
+    return structuralChanged;
+  }
+
+  void _positionMountedChildren({required bool forceGeometry}) {
+    if (!_lazyLayoutNode.hasSize) return;
+    final constraints = _lazyLayoutNode.constraints!;
+    final contentSize = _lazyLayoutNode.contentSize;
+    final activeNodes = <LayoutNode>[];
+    final sortedIndices = _childElements.keys.toList()..sort();
+
+    for (final index in sortedIndices) {
+      final childElem = _childElements[index]!;
+      if (childElem is! LayoutElement) continue;
+      final childNode = childElem.layoutNode;
+      activeNodes.add(childNode);
+
+      final frame = lazyWidget.strategy.computeChildFrame(
+        index: index,
+        constraints: constraints,
+        padding: _resolvedPadding,
+        scrollDirection: lazyWidget.scrollDirection,
+        contentSize: contentSize,
+        mainAxisReversed: _mainAxisReversed,
+        crossAxisReversed: _crossAxisReversed,
+      );
+
+      final parentData = childNode.parentData;
+      if (parentData is BoxParentData && parentData.offset != frame.topLeft) {
+        parentData.offset = frame.topLeft;
+        forceGeometry = true;
+      }
+    }
+
+    _lazyLayoutNode.setChildren(activeNodes);
+    if (forceGeometry) {
+      root.markNativeGeometryChanged(this);
+    }
+  }
+
+  @override
+  void attachLayoutChild(LayoutElement child, Element branch) {
+    final node = layoutNode;
+    if (node is MultiChildLayoutNode) {
+      if (!node.children.contains(child.layoutNode)) {
+        node.addChild(child.layoutNode);
+      }
+    } else {
+      super.attachLayoutChild(child, branch);
+    }
+  }
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    final sortedIndices = _childElements.keys.toList()..sort();
+    for (final index in sortedIndices) {
+      final child = _childElements[index];
+      if (child != null) {
+        visitor(child);
+      }
+    }
+  }
+
+  @override
+  void unmount() {
+    _completeAnimationWaiters();
+    _detachControllerInternal(
+      lazyWidget.controller,
+      cancelNativeAnimation: false,
+    );
+
+    // Element._unmountSubtree() has already recursively deactivated and
+    // unmounted every child before invoking this element's unmount(). Calling
+    // deactivateChild() here would try to deactivate those defunct children a
+    // second time and breaks hot restart / subtree replacement. The map is
+    // only this element's retained-range bookkeeping at this point.
+    disposeCallCount += _childElements.length;
+    _childElements.clear();
+
+    super.unmount();
+  }
+
+  void _attachController(ScrollController? controller) {
+    _controller = controller;
+    if (controller != null) {
+      _pixels = controller.initialScrollOffset;
+      controller.attach(this);
+      if (_lazyLayoutNode.hasSize) {
+        _synchroniseNativeOffset(controller.initialScrollOffset);
+      } else {
+        _initialJumpPending = true;
+      }
+    }
+    root.markEventsChanged(nativeId);
+  }
+
+  void _detachControllerInternal(
+    ScrollController? controller, {
+    bool cancelNativeAnimation = true,
+  }) {
+    if (controller == null || !identical(_controller, controller)) return;
+
+    final hadAnimation = _isAnimating;
+    if (cancelNativeAnimation && hadAnimation) {
+      final current = _pixels.clamp(0.0, maxScrollExtent);
+      _completeAnimationWaiters(markEvents: false);
+      _queueScrollTo(current, notifyImmediately: false);
+    } else {
+      _completeAnimationWaiters(markEvents: false);
+    }
+
+    controller.detach(this);
+    _controller = null;
+    root.markEventsChanged(nativeId);
+  }
+
+  @override
+  void detachController(ScrollController controller) {
+    _detachControllerInternal(controller);
+  }
+
+  @override
+  Map<String, NativeValue> get properties {
+    final props = Map<String, NativeValue>.of(super.properties);
+    props['contentWidth'] = NativeValue.double(
+      _lazyLayoutNode.hasSize ? _lazyLayoutNode.contentSize.width : 0.0,
+    );
+    props['contentHeight'] = NativeValue.double(
+      _lazyLayoutNode.hasSize ? _lazyLayoutNode.contentSize.height : 0.0,
+    );
+    props['preparedScrollMin'] = NativeValue.double(
+      _lazyLayoutNode.hasSize ? _preparedWindowStart : 0.0,
+    );
+    props['preparedScrollMax'] = NativeValue.double(
+      _lazyLayoutNode.hasSize ? _preparedWindowEnd : 0.0,
+    );
+    return props;
+  }
+
+  @override
+  Map<String, Function> get callbacks {
+    final map = <String, Function>{};
+    map['scroll'] = handleScrollEvent;
+    if (_isAnimating) {
+      map['scrollAnimationEnd'] = handleScrollAnimationEnd;
+    }
+    return map;
+  }
+
+  void handleScrollEvent([Object? payload]) {
+    double? offset;
+    if (payload is double) {
+      offset = payload;
+    } else if (payload is num) {
+      offset = payload.toDouble();
+    } else if (payload is List<int> && payload.length >= 8) {
+      final bytes = Uint8List.fromList(payload);
+      final byteData = ByteData.sublistView(bytes);
+      offset = byteData.getFloat64(0, Endian.little);
+    }
+
+    if (offset != null) {
+      final previousPixels = _pixels;
+      _confirmedPixels = offset;
+      _pixels = offset;
+
+      final nowMicros = _scrollClock.elapsedMicroseconds;
+      final viewportExtent = _viewportExtent;
+      final travel = (offset - previousPixels).abs();
+      final destinationIsUncovered = _visibleRangeFallsOutsideRetainedRange(
+        offset,
+      );
+      final maxPredictableTravel = viewportExtent * _maxPredictiveViewports;
+      final useRandomAccess =
+          !_isAnimating &&
+          viewportExtent > 0.0 &&
+          destinationIsUncovered &&
+          travel > maxPredictableTravel;
+
+      if (useRandomAccess) {
+        // Only relocations that outrun the maximum bounded predictive corridor
+        // are true random access. Keep those latest-wins and base-cache only so
+        // a fast scrollbar scrub never spends work on obsolete intermediate
+        // destinations.
+        _useBaseCacheForRandomAccess(nowMicros);
+      } else {
+        // A slow scrollbar drag can still move by more than the ordinary cache
+        // on a very long list. Treat any relocation that fits inside the
+        // bounded predictive corridor as continuous motion, even if it briefly
+        // leaves the old retained range. This lets Dart move the prepared
+        // corridor ahead of the thumb instead of repeatedly gating/releasing it.
+        _updateAdaptiveCacheForScroll(previousPixels, offset);
+      }
+
+      _controller?.notifyListeners();
+
+      if (_viewportExtent > 0.0 &&
+          (destinationIsUncovered ||
+              _pixels < _safeWindowStart ||
+              _pixels > _safeWindowEnd)) {
+        _requestVirtualisationLayout();
+      }
+    }
+  }
+
+  void _requestVirtualisationLayout() {
+    if (!mounted || !_lazyLayoutNode.hasSize) return;
+
+    // Native scroll callbacks arrive synchronously on the platform UI thread,
+    // so never commit framework mutations from inside the callback. Mark the
+    // viewport dirty through the canonical LayoutOwner. The native scroll host
+    // emits one coalesced internal platform-frame event after this callback
+    // unwinds; RuntimeSession consumes the pending flush there. Multiple scroll
+    // samples therefore collapse to the latest offset while the prepared-window
+    // gate prevents native from presenting content Dart has not committed yet.
+    _lazyLayoutNode.markNeedsLayout();
+  }
+
+  void handleScrollAnimationEnd([Object? payload]) {
+    double? offset;
+    if (payload is double) {
+      offset = payload;
+    } else if (payload is num) {
+      offset = payload.toDouble();
+    } else if (payload is List<int> && payload.length >= 8) {
+      final bytes = Uint8List.fromList(payload);
+      final byteData = ByteData.sublistView(bytes);
+      offset = byteData.getFloat64(0, Endian.little);
+    }
+
+    if (offset != null) {
+      _confirmedPixels = offset;
+      _pixels = offset;
+      _controller?.notifyListeners();
+    }
+
+    _requestVirtualisationLayout();
+
+    final completer = _activeAnimationCompleter;
+    if (completer != null) {
+      final wasAnimating = _isAnimating;
+      _activeAnimationCompleter = null;
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+      if (wasAnimating != _isAnimating) {
+        root.markEventsChanged(nativeId);
+      }
+    }
+  }
+
+  void _completeAnimationWaiters({bool markEvents = true}) {
+    final wasAnimating = _isAnimating;
+    final active = _activeAnimationCompleter;
+    final pending = _pendingAnimationCompleter;
+    _activeAnimationCompleter = null;
+    _pendingAnimationCompleter = null;
+
+    if (active != null && !active.isCompleted) {
+      active.complete();
+    }
+    if (pending != null && !pending.isCompleted) {
+      pending.complete();
+    }
+    if (markEvents && wasAnimating != _isAnimating) {
+      root.markEventsChanged(nativeId);
+    }
+  }
+
+  void _synchroniseNativeOffset(double offset) {
+    final clamped = offset.clamp(0.0, maxScrollExtent);
+    _queueScrollTo(clamped, notifyImmediately: false);
+  }
+
+  void _queueScrollTo(double clamped, {required bool notifyImmediately}) {
+    final previousConfirmed = _confirmedPixels;
+    _pixels = clamped;
+    root.queueMutation(
+      ScrollToMutation(id: nativeId, offset: clamped, animated: false),
+      onSuccess: () {
+        _confirmedPixels = clamped;
+        if (_pixels != clamped) {
+          _pixels = clamped;
+          _controller?.notifyListeners();
+        }
+      },
+      onFailure: () {
+        if (_pixels != previousConfirmed) {
+          _pixels = previousConfirmed;
+          _controller?.notifyListeners();
+        }
+      },
+    );
+    if (notifyImmediately) {
+      _controller?.notifyListeners();
+    }
+  }
+
+  void _queueAnimateTo(
+    double clamped, {
+    required Duration duration,
+    required int curveId,
+    required Completer<void> completer,
+  }) {
+    root.queueMutation(
+      ScrollToMutation(
+        id: nativeId,
+        offset: clamped,
+        animated: true,
+        duration: duration,
+        curveId: curveId,
+      ),
+      onSuccess: () {
+        if (!identical(_pendingAnimationCompleter, completer)) return;
+        _pendingAnimationCompleter = null;
+        _activeAnimationCompleter = completer;
+      },
+      onFailure: () {
+        // Transaction rollback retains the command and callback for retry.
+      },
+    );
+  }
+
+  // --- ScrollPosition Contract ---
+
+  @override
+  double get pixels => _pixels;
+
+  @override
+  double get maxScrollExtent {
+    if (!_lazyLayoutNode.hasSize) return 0.0;
+    final contentExtent = lazyWidget.scrollDirection == Axis.vertical
+        ? _lazyLayoutNode.contentSize.height
+        : _lazyLayoutNode.contentSize.width;
+    final viewportExtent = _viewportExtent;
+    return max(0.0, contentExtent - viewportExtent);
+  }
+
+  @override
+  void jumpTo(double value) {
+    if (value.isNaN || value.isInfinite) {
+      throw ArgumentError.value(
+        value,
+        'value',
+        'Scroll target offset must be a finite number.',
+      );
+    }
+
+    _completeAnimationWaiters();
+    final clamped = value.clamp(0.0, maxScrollExtent);
+    _queueScrollTo(clamped, notifyImmediately: true);
+
+    // Programmatic jumps are discrete, imperative position changes rather than
+    // a stream of native drag callbacks. Retarget the retained range
+    // synchronously so the destination children exist before the queued native
+    // ScrollToMutation is committed. This also preserves O(1) large-jump
+    // semantics without requiring an external LayoutOwner flush in callers.
+    _evaluateVirtualisation();
+  }
+
+  @override
+  Future<void> animateTo(
+    double to, {
+    required Duration duration,
+    required Curve curve,
+  }) {
+    if (to.isNaN || to.isInfinite) {
+      throw ArgumentError.value(
+        to,
+        'to',
+        'Target scroll offset must be a finite number.',
+      );
+    }
+    if (duration.isNegative) {
+      throw ArgumentError.value(
+        duration,
+        'duration',
+        'Animation duration must be non-negative.',
+      );
+    }
+    if (duration.inMicroseconds > maxNativeScrollAnimationDurationMicros) {
+      throw ArgumentError.value(
+        duration,
+        'duration',
+        'Animation duration exceeds the native uint32 microsecond limit.',
+      );
+    }
+
+    final wireCurveId = curveToWireId(curve);
+
+    if (duration == Duration.zero) {
+      jumpTo(to);
+      return Future<void>.value();
+    }
+
+    final wasAnimating = _isAnimating;
+    _completeAnimationWaiters(markEvents: false);
+    final completer = Completer<void>();
+    _pendingAnimationCompleter = completer;
+    if (wasAnimating != _isAnimating) {
+      root.markEventsChanged(nativeId);
+    }
+
+    final clamped = to.clamp(0.0, maxScrollExtent);
+    _queueAnimateTo(
+      clamped,
+      duration: duration,
+      curveId: wireCurveId,
+      completer: completer,
+    );
+    return completer.future;
+  }
+
+  @override
+  void notifyListeners() {
+    _controller?.notifyListeners();
+  }
+}

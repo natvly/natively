@@ -119,6 +119,27 @@ Natively framework flush
 
 This avoids accidental recursive native -> Dart -> native framework commits.
 
+### Events produced during a native commit
+
+Some imperative native mutations can synchronously cause platform callbacks while
+`apply_mutations` is still on the stack. Programmatic scrolling is the canonical
+example: changing a native scroll offset can immediately emit `scroll`, and a
+zero-distance/terminal animation can immediately emit `scrollAnimationEnd`.
+
+The C/FFI callback still copies its borrowed payload synchronously, but the engine
+must not invoke application/framework callbacks while in `COMMITTING_NATIVE`. It
+queues those copied events transaction-locally. On successful native commit the
+engine first advances the committed snapshot and acknowledges staged mutation
+callbacks, returns to `IDLE`, then dispatches the queued events in arrival order.
+If the commit fails, events produced by that failed commit are discarded.
+
+This preserves both rules:
+
+```text
+platform callback may be synchronous
+framework event dispatch may not re-enter COMMITTING_NATIVE
+```
+
 ## Immediate native calls
 
 Some APIs may require synchronous return values or immediate platform operations.

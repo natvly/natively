@@ -66,7 +66,7 @@ Public API documentation and marketing must not claim more support than this fil
 | SafeArea | experimental | Pure Dart virtual composition over computed Padding, resolves MediaQueryData insets, 0 NativeNodes (Phase 10) |
 | Container | experimental | Pure Dart composition over existing layout and decoration primitives (LimitedBox -> Align -> Padding -> decoration-derived clip -> DecoratedBox -> ConstrainedBox -> Padding margin -> Transform); 0 NativeNodes when unadorned; Phase 9 Container oracle fixtures |
 | SingleChildScrollView | experimental | Pure Dart SingleChildScrollLayoutNode (ADR-0017); vertical/horizontal axes, contentExtent, viewport clipping, dynamic event subscription, Directionality (LTR/RTL normalization with dynamic EdgeInsetsDirectional resolution) (Phase 11) |
-| ScrollController | experimental | Programmatic jumpTo with transactional rollback, initialScrollOffset native sync, offset observation, attachment lifecycle, zero-mutation physical scrolling; keepScrollOffset and animateTo deferred (Phase 11) |
+| ScrollController | experimental | Programmatic jumpTo and native-backed animateTo with transactional rollback, duration and curve mapping (linear, ease, easeIn, easeOut, easeInOut), initialScrollOffset native sync, offset observation, attachment lifecycle, zero-mutation physical scrolling; keepScrollOffset deferred (Phase 11) |
 
 ## Decoration and painting
 
@@ -107,7 +107,6 @@ Public API documentation and marketing must not claim more support than this fil
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
 | SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, bounce, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); EdgeEffect/stretch overscroll deferred |
-| LazyList | planned | Phase 11B; UITableView/UICollectionView | Phase 11B; RecyclerView |
 
 
 ## Runtime and tooling

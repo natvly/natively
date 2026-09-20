@@ -36,6 +36,7 @@ export 'src/flex_enums.dart'
         TextDirection,
         VerticalDirection;
 export 'src/flex_layout_node.dart' show FlexLayoutNode, FlexOverflowDiagnostic;
+export 'src/grid_layout_geometry.dart' show GridTileGeometry;
 export 'src/intrinsic_measurement.dart'
     show
         FakeIntrinsicMeasurementService,
@@ -46,6 +47,7 @@ export 'src/intrinsic_measurement.dart'
         TextMetricsIdentity;
 export 'src/layout_node.dart' show LayoutNode;
 export 'src/layout_owner.dart' show LayoutOwner;
+export 'src/lazy_scroll_layout_node.dart' show LazyScrollLayoutNode;
 export 'src/limited_box_layout_node.dart' show LimitedBoxLayoutNode;
 export 'src/measurement_cache.dart'
     show CachedIntrinsicMeasurementService, MeasurementCache;

@@ -66,9 +66,9 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The current protocol version is `1`. The Dart runtime must reject incompatible host versions with a clear error.
+The current mutation protocol version is `2`. The Dart runtime must reject incompatible host versions with a clear error. Native text measurement has its own independently versioned ABI and remains at measurement ABI v1.
 
-## Canonical Binary Wire Protocol (ABI v1)
+## Canonical Binary Wire Protocol (ABI v2)
 
 The production transport uses a contiguous, binary, deterministic, length-bounded, Little-Endian wire format.
 
@@ -80,7 +80,7 @@ The production transport uses a contiguous, binary, deterministic, length-bounde
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                       Magic: 'NATV' (0x5654414E)              |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                       ABI Version: 1                          |
+|                       ABI Version: 2                          |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                       Mutation Count                          |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -89,7 +89,7 @@ The production transport uses a contiguous, binary, deterministic, length-bounde
 ```
 
 - **Magic**: 4 bytes ASCII `'N', 'A', 'T', 'V'` (`0x5654414E` in Little-Endian `uint32`).
-- **ABI Version**: `uint32_t` (currently `1`).
+- **ABI Version**: `uint32_t` (currently `2`).
 - **Mutation Count**: `uint32_t` specifying the exact number of mutation records in the batch.
 - **Payload Byte Length**: `uint32_t` specifying the total length in bytes of all mutation records following the header. The total buffer size must equal `16 + Payload Byte Length`. Any mismatch is rejected.
 
@@ -116,9 +116,18 @@ Each mutation record begins with a 1-byte opcode (`uint8_t`):
 | `0x07` | `SET_PROPERTY` | `nodeId: uint64`, `nameLength: uint16`, `nameUtf8: bytes`, `valueTag: uint8`, `valuePayload: bytes` |
 | `0x08` | `REGISTER_EVENT` | `nodeId: uint64`, `eventLength: uint16`, `eventUtf8: bytes` |
 | `0x09` | `UNREGISTER_EVENT` | `nodeId: uint64`, `eventLength: uint16`, `eventUtf8: bytes` |
-| `0x0A` | `SCROLL_TO` | `nodeId: uint64`, `offset: float64`, `animated: uint8` |
+| `0x0A` | `SCROLL_TO` | `nodeId: uint64`, `offset: float64`, `animated: uint8` [, `durationMicros: uint32`, `curveId: uint8` if `animated == 1`] |
 
-For `SCROLL_TO` (`0x0A`), `offset` must be a finite, non-negative IEEE-754 `float64` (`offset >= 0.0`). If `offset` is negative, NaN, or Infinite (`+Inf`, `-Inf`), hosts return `NATIVELY_ERROR_INVALID_GEOMETRY (-13)` without applying the mutation. `animated` must be `0` (false) or `1` (true).
+For `SCROLL_TO` (`0x0A`), `offset` must be a finite, non-negative IEEE-754 `float64` (`offset >= 0.0`). If `offset` is negative, NaN, or Infinite (`+Inf`, `-Inf`), hosts return `NATIVELY_ERROR_INVALID_GEOMETRY (-13)` without applying the mutation. `animated` must be `0` (false) or `1` (true). When `animated == 1`, the payload includes `durationMicros` (`uint32` Little-Endian) and `curveId` (`uint8`).
+Valid `curveId` values:
+- `0x00`: `linear`
+- `0x01`: `ease`
+- `0x02`: `easeIn`
+- `0x03`: `easeOut`
+- `0x04`: `easeInOut`
+If `curveId > 0x04`, hosts return `NATIVELY_ERROR_INVALID_PROPERTY_TYPE (-12)`.
+
+When an animation completes or is cancelled/interrupted, the native host dispatches a `scrollAnimationEnd` event with an 8-byte Little-Endian IEEE-754 `float64` payload representing the final logical offset.
 
 ### 4. Typed Property Value Tags
 
@@ -232,12 +241,12 @@ Any off-thread mutation attempt immediately returns `NATIVELY_ERROR_THREAD_VIOLA
 
 1. UIButton uses target/action for `.touchUpInside`, mapped to logical `onPressed`. The earlier `onTap` event remains available for low-level transport tests.
 2. The host invokes `NativelyEventDispatcher(node_id, event_type, payload, payload_len)` synchronously; the current button event carries null payload and zero length.
-3. Dart `FfiEventBridge` maps the C callback to `NativeEventDescriptor(nodeId, eventType)`.
-4. Dispatches via `NativelyEngine.dispatchEvent(descriptor)`.
-5. Dart application callback runs, mutates `State`, and schedules dirty framework work.
-6. The native event stack unwinds completely.
-7. Subsequent framework flush runs and generates an incremental `MutationBatch`.
-8. Exactly one FFI commit call applies the incremental batch to the same live `UIView`.
+3. Dart `FfiEventBridge` maps the C callback to `NativeEventDescriptor(nodeId, eventType)` and copies any payload before the borrowed native pointer becomes invalid.
+4. For an ordinary host-origin event while the engine is idle, `NativelyEngine.dispatchEvent(descriptor)` invokes the registered Dart callback synchronously. The callback may mutate `State` and schedule dirty framework work, but it may not start a nested framework commit.
+5. If native mutation application itself synchronously produces an event while the engine is in `COMMITTING_NATIVE` (for example a programmatic scroll offset or `scrollAnimationEnd`), the copied event is queued by the engine instead of re-entering Dart framework callbacks on the native commit stack.
+6. After `apply_mutations` returns successfully, the committed snapshot advances and pending mutation callbacks are acknowledged. The engine then returns to `IDLE` and drains the queued commit-generated events in order. If the native commit fails, commit-generated queued events are discarded with that failed transaction.
+7. Any resulting application state changes schedule later framework work; the native event/commit stack is never recursively used for another framework commit.
+8. A subsequent framework flush generates and applies the next incremental `MutationBatch` when required.
 
 ## Packing and fixed-width C parameters
 
@@ -249,7 +258,7 @@ Wire strings use a 16-bit byte count (maximum 65,535 UTF-8 bytes), not a charact
 
 ## Callback ownership and reset
 
-The callback runs synchronously on the Dart isolate's platform thread. `FfiEventBridge` uses `NativeCallable.isolateLocal`; arbitrary background-thread entry is unsupported. The event-name pointer and optional payload are borrowed only until callback return. Dart copies the payload before returning. Neither native nor Dart may retain temporary pointer storage.
+The C callback runs synchronously on the Dart isolate's platform thread. `FfiEventBridge` uses `NativeCallable.isolateLocal`; arbitrary background-thread entry is unsupported. The event-name pointer and optional payload are borrowed only until callback return. Dart copies the payload before returning. Neither native nor Dart may retain temporary pointer storage. Engine-level deferral of commit-generated events retains only Dart-owned descriptor/payload values, never the borrowed native pointers.
 
 Native retains the dispatcher function pointer until `register_event_dispatcher(NULL)` or reset. `FfiEventBridge.close()` unregisters first, then closes the callable, and is idempotent. The Flutter Zero restart listener closes the bridge before discarding the Dart tree/engine and resetting the host. Host reset removes native views, hierarchy state, event targets/recognizers, the mounted-content relationship and the dispatcher pointer. The externally owned platform root view remains available for the next bootstrap.
 
@@ -272,6 +281,6 @@ Both hosts export `bool natively_<platform>_is_main_thread(void)` and
 missing capabilities or failed checks are rejected before host reset, callback
 registration, layout or mutation. iOS no longer uses the example-only
 `natively_spike_is_main_thread` symbol. These additive entry points do not change
-ABI v1 mutation encoding. Legacy hosts without the capability handshake are not
+ABI v2 mutation encoding. Legacy hosts without the capability handshake are not
 compatible with the new composition root and must be rebuilt with its matching
 source distribution. Phase report exports are optional acceptance instrumentation.

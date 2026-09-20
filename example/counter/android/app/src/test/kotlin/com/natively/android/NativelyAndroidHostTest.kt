@@ -134,7 +134,7 @@ class NativelyAndroidHostTest {
 
         val fullBuf = ByteBuffer.allocate(16 + payloadLen).order(ByteOrder.LITTLE_ENDIAN)
         fullBuf.putInt(0x5654414E) // 'NATV'
-        fullBuf.putInt(1)          // Version 1
+        fullBuf.putInt(NativelyWireDecoder.ABI_VERSION) // Current mutation ABI
         fullBuf.putInt(11)
         fullBuf.putInt(payloadLen)
         fullBuf.put(payload)
@@ -160,7 +160,7 @@ class NativelyAndroidHostTest {
 
         val fullBuf = ByteBuffer.allocate(16 + payloadLen).order(ByteOrder.LITTLE_ENDIAN)
         fullBuf.putInt(0x5654414E)
-        fullBuf.putInt(1)
+        fullBuf.putInt(NativelyWireDecoder.ABI_VERSION)
         fullBuf.putInt(1)
         fullBuf.putInt(payloadLen)
         fullBuf.put(payload)
@@ -315,7 +315,7 @@ class NativelyAndroidHostTest {
 
         val fullBuf = ByteBuffer.allocate(16 + payloadLen).order(ByteOrder.LITTLE_ENDIAN)
         fullBuf.putInt(0x5654414E)
-        fullBuf.putInt(1)
+        fullBuf.putInt(NativelyWireDecoder.ABI_VERSION)
         fullBuf.putInt(2)
         fullBuf.putInt(payloadLen)
         fullBuf.put(payload)
@@ -421,7 +421,7 @@ class NativelyAndroidHostTest {
         payload.put(3.toByte()).putLong(10).putLong(11).putInt(0)
         payload.put(3.toByte()).putLong(11).putLong(10).putInt(0)
         val batch = ByteBuffer.allocate(16 + payload.position()).order(ByteOrder.LITTLE_ENDIAN)
-        batch.putInt(0x5654414e).putInt(1).putInt(4).putInt(payload.position())
+        batch.putInt(0x5654414e).putInt(NativelyWireDecoder.ABI_VERSION).putInt(4).putInt(payload.position())
         payload.flip()
         batch.put(payload).flip()
         assertEquals(NativelyWireError.INVALID_PARENT, host.applyMutations(batch))
@@ -459,7 +459,7 @@ class NativelyAndroidHostTest {
         header.put(0x41.toByte())
         header.put(0x54.toByte())
         header.put(0x56.toByte())
-        header.putInt(1)
+        header.putInt(NativelyWireDecoder.ABI_VERSION)
         header.putInt(3)
         header.putInt(payload.position())
 
@@ -486,7 +486,9 @@ class NativelyAndroidHostTest {
             78.toByte(), 65.toByte(), 84.toByte(), 86.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 21.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 71.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 6.toByte(), 0.toByte(), 85.toByte(), 73.toByte(), 86.toByte(), 105.toByte(), 101.toByte(), 119.toByte(), 1.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 0.toByte(), 85.toByte(), 73.toByte(), 76.toByte(), 97.toByte(), 98.toByte(), 101.toByte(), 108.toByte(), 1.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 0.toByte(), 85.toByte(), 73.toByte(), 76.toByte(), 97.toByte(), 98.toByte(), 101.toByte(), 108.toByte(), 1.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 8.toByte(), 0.toByte(), 85.toByte(), 73.toByte(), 66.toByte(), 117.toByte(), 116.toByte(), 116.toByte(), 111.toByte(), 110.toByte(), 6.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), (-64).toByte(), 114.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), (-64).toByte(), 114.toByte(), 64.toByte(), 6.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 73.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 89.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 105.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 89.toByte(), 64.toByte(), 6.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 52.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 73.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 84.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 52.toByte(), 64.toByte(), 6.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 32.toByte(), 103.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), (-128).toByte(), 109.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 89.toByte(), 64.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 70.toByte(), 64.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 8.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 83.toByte(), 105.toByte(), 122.toByte(), 101.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 44.toByte(), 64.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 9.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 83.toByte(), 116.toByte(), 121.toByte(), 108.toByte(), 101.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 10.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 87.toByte(), 101.toByte(), 105.toByte(), 103.toByte(), 104.toByte(), 116.toByte(), 2.toByte(), (-112).toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 4.toByte(), 0.toByte(), 116.toByte(), 101.toByte(), 120.toByte(), 116.toByte(), 4.toByte(), 19.toByte(), 0.toByte(), 66.toByte(), 97.toByte(), 99.toByte(), 107.toByte(), 103.toByte(), 114.toByte(), 111.toByte(), 117.toByte(), 110.toByte(), 100.toByte(), 32.toByte(), 76.toByte(), 97.toByte(), 121.toByte(), 101.toByte(), 114.toByte(), 58.toByte(), 32.toByte(), 48.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 8.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 83.toByte(), 105.toByte(), 122.toByte(), 101.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 44.toByte(), 64.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 9.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 83.toByte(), 116.toByte(), 121.toByte(), 108.toByte(), 101.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 10.toByte(), 0.toByte(), 102.toByte(), 111.toByte(), 110.toByte(), 116.toByte(), 87.toByte(), 101.toByte(), 105.toByte(), 103.toByte(), 104.toByte(), 116.toByte(), 2.toByte(), (-112).toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 4.toByte(), 0.toByte(), 116.toByte(), 101.toByte(), 120.toByte(), 116.toByte(), 4.toByte(), 10.toByte(), 0.toByte(), 79.toByte(), 118.toByte(), 101.toByte(), 114.toByte(), 108.toByte(), 97.toByte(), 121.toByte(), 58.toByte(), 32.toByte(), 48.toByte(), 7.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 5.toByte(), 0.toByte(), 116.toByte(), 105.toByte(), 116.toByte(), 108.toByte(), 101.toByte(), 4.toByte(), 6.toByte(), 0.toByte(), 84.toByte(), 97.toByte(), 112.toByte(), 32.toByte(), 77.toByte(), 101.toByte(), 8.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 9.toByte(), 0.toByte(), 111.toByte(), 110.toByte(), 80.toByte(), 114.toByte(), 101.toByte(), 115.toByte(), 115.toByte(), 101.toByte(), 100.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 3.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte()
         )
 
-        val initialBuf = ByteBuffer.wrap(initialBatch).order(ByteOrder.LITTLE_ENDIAN)
+        val initialBuf = ByteBuffer.wrap(initialBatch.copyOf()).order(ByteOrder.LITTLE_ENDIAN)
+        initialBuf.putInt(4, NativelyWireDecoder.ABI_VERSION)
+        initialBuf.position(0)
         val initialRes = host.applyMutations(initialBuf)
         assertEquals(NativelyWireError.OK, initialRes)
         assertEquals(NativelyWireError.OK, host.mountContentRoot(0))
@@ -540,7 +542,9 @@ class NativelyAndroidHostTest {
         val updateBatch = byteArrayOf(
             78.toByte(), 65.toByte(), 84.toByte(), 86.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 65.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 7.toByte(), 1.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 4.toByte(), 0.toByte(), 116.toByte(), 101.toByte(), 120.toByte(), 116.toByte(), 4.toByte(), 19.toByte(), 0.toByte(), 66.toByte(), 97.toByte(), 99.toByte(), 107.toByte(), 103.toByte(), 114.toByte(), 111.toByte(), 117.toByte(), 110.toByte(), 100.toByte(), 32.toByte(), 76.toByte(), 97.toByte(), 121.toByte(), 101.toByte(), 114.toByte(), 58.toByte(), 32.toByte(), 49.toByte(), 7.toByte(), 2.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 0.toByte(), 4.toByte(), 0.toByte(), 116.toByte(), 101.toByte(), 120.toByte(), 116.toByte(), 4.toByte(), 10.toByte(), 0.toByte(), 79.toByte(), 118.toByte(), 101.toByte(), 114.toByte(), 108.toByte(), 97.toByte(), 121.toByte(), 58.toByte(), 32.toByte(), 49.toByte()
         )
-        val updateBuf = ByteBuffer.wrap(updateBatch).order(ByteOrder.LITTLE_ENDIAN)
+        val updateBuf = ByteBuffer.wrap(updateBatch.copyOf()).order(ByteOrder.LITTLE_ENDIAN)
+        updateBuf.putInt(4, NativelyWireDecoder.ABI_VERSION)
+        updateBuf.position(0)
         val updateRes = host.applyMutations(updateBuf)
         assertEquals(NativelyWireError.OK, updateRes)
 
@@ -673,6 +677,10 @@ class NativelyAndroidHostTest {
                     payload.putLong(cmd.id)
                     payload.putDouble(cmd.offset)
                     payload.put(if (cmd.animated) 1.toByte() else 0.toByte())
+                    if (cmd.animated) {
+                        payload.putInt(cmd.durationMicros.toInt())
+                        payload.put(cmd.curveId.toByte())
+                    }
                 }
                 else -> {}
             }
@@ -681,7 +689,7 @@ class NativelyAndroidHostTest {
         val payloadLen = payload.remaining()
         val fullBuf = ByteBuffer.allocate(16 + payloadLen).order(ByteOrder.LITTLE_ENDIAN)
         fullBuf.putInt(0x5654414E)
-        fullBuf.putInt(1)
+        fullBuf.putInt(NativelyWireDecoder.ABI_VERSION)
         fullBuf.putInt(commands.size)
         fullBuf.putInt(payloadLen)
         fullBuf.put(payload)
@@ -1324,6 +1332,130 @@ class NativelyAndroidHostTest {
         // Positive Infinity offset
         val infBatch = listOf(NativelyCommand.ScrollTo(9100L, Double.POSITIVE_INFINITY, false))
         assertEquals(NativelyWireError.INVALID_GEOMETRY, host.applyMutations(buildBatch(infBatch)))
+
+        host.reset()
+    }
+
+    @Test
+    fun testAnimatedScrollToExecutionAndEventDispatch() {
+        host.reset()
+        host.density = 2.0f
+        var endReceivedOffset: Double? = null
+        host.eventDispatcher = { nodeId, eventType, payload ->
+            if (nodeId == 9300L && eventType == "scrollAnimationEnd" && payload != null) {
+                val buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+                endReceivedOffset = buf.getDouble(0)
+            }
+        }
+
+        val initialBatch = listOf(
+            NativelyCommand.CreateNode(9300L, "UIScrollView"),
+            NativelyCommand.SetFrame(9300L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9300L, "scrollDirection", NativelyValue.IntValue(0L)),
+            NativelyCommand.SetProperty(9300L, "contentWidth", NativelyValue.DoubleValue(390.0)),
+            NativelyCommand.SetProperty(9300L, "contentHeight", NativelyValue.DoubleValue(2000.0)),
+            NativelyCommand.RegisterEvent(9300L, "scrollAnimationEnd")
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(initialBatch)))
+
+        val scrollView = host.registry[9300L] as NativelyScrollView
+        scrollView.measure(
+            View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 780, 1688)
+
+        // Queue animated scrollTo with duration 0 (immediate jump)
+        val animZeroBatch = listOf(
+            NativelyCommand.ScrollTo(9300L, 200.0, true, 0L, 0)
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(animZeroBatch)))
+        assertEquals(400, scrollView.scrollY)
+        assertEquals(200.0, endReceivedOffset!!, 0.001)
+
+        // Test non-zero duration sets active animator and reaches target
+        scrollView.jumpTo(300.0, true, 200000L, 4)
+        assertNotNull(scrollView.activeAnimator)
+        // Immediate jumpTo cancels animator
+        scrollView.jumpTo(100.0, false)
+        assertEquals(null, scrollView.activeAnimator)
+        assertEquals(100.0, scrollView.currentLogicalOffset(), 0.001)
+
+        host.reset()
+    }
+
+    @Test
+    fun testScrollAnimationInterruptionReportsActualOffsetExactlyOnce() {
+        host.reset()
+        host.density = 2.0f
+
+        val scrollView = NativelyScrollView(context).apply {
+            density = 2.0f
+            contentWidth = 390.0
+            contentHeight = 2000.0
+            measure(
+                View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1600, View.MeasureSpec.EXACTLY)
+            )
+            layout(0, 0, 780, 1600)
+        }
+        val completions = mutableListOf<Double>()
+        scrollView.onScrollAnimationEnd = { completions.add(it) }
+
+        scrollView.jumpTo(600.0, true, 500_000L, 1)
+        scrollView.scrollTo(0, 250)
+        scrollView.cancelActiveAnimation(interruptedByUser = true)
+        scrollView.cancelActiveAnimation(interruptedByUser = true)
+
+        assertEquals(1, completions.size)
+        assertEquals(125.0, completions.single(), 0.001)
+        assertEquals(125.0, scrollView.currentLogicalOffset(), 0.001)
+
+        host.reset()
+    }
+
+    @Test
+    fun testProgrammaticAnimationReplacementCancelsSupersededAnimationSilently() {
+        host.reset()
+        host.density = 2.0f
+
+        val scrollView = NativelyScrollView(context).apply {
+            density = 2.0f
+            contentWidth = 390.0
+            contentHeight = 2000.0
+            measure(
+                View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1600, View.MeasureSpec.EXACTLY)
+            )
+            layout(0, 0, 780, 1600)
+        }
+        var completionCount = 0
+        scrollView.onScrollAnimationEnd = { completionCount++ }
+
+        scrollView.jumpTo(300.0, true, 500_000L, 1)
+        scrollView.jumpTo(600.0, true, 500_000L, 2)
+
+        assertEquals(0, completionCount)
+        scrollView.cancelActiveAnimation(interruptedByUser = false)
+        assertEquals(0, completionCount)
+
+        host.reset()
+    }
+
+    @Test
+    fun testAnimatedScrollToRejectsInvalidCurve() {
+        host.reset()
+        val setupBatch = listOf(
+            NativelyCommand.CreateNode(9400L, "UIScrollView"),
+            NativelyCommand.SetFrame(9400L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9400L, "contentHeight", NativelyValue.DoubleValue(2000.0))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(setupBatch)))
+
+        val invalidCurveBatch = listOf(
+            NativelyCommand.ScrollTo(9400L, 300.0, true, 300000L, 99)
+        )
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(invalidCurveBatch)))
 
         host.reset()
     }

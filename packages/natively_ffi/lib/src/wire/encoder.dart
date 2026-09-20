@@ -138,16 +138,45 @@ class BinaryMutationBatchEncoder {
         builder.add(data.buffer.asUint8List());
         builder.add(eventBytes);
 
-      case ScrollToMutation(:final id, :final offset, :final animated):
+      case ScrollToMutation(
+        :final id,
+        :final offset,
+        :final animated,
+        :final duration,
+        :final curveId,
+      ):
         if (offset.isNaN || offset.isInfinite || offset < 0.0) {
           throw ArgumentError('Invalid scroll offset: $offset');
         }
-        final data = ByteData(1 + 8 + 8 + 1);
-        data.setUint8(0, NativeOpcode.scrollTo.code);
-        data.setUint64(1, id.value, Endian.little);
-        data.setFloat64(9, offset, Endian.little);
-        data.setUint8(17, animated ? 1 : 0);
-        builder.add(data.buffer.asUint8List());
+        if (animated) {
+          if (duration.isNegative) {
+            throw ArgumentError('Invalid animation duration: $duration');
+          }
+          final micros = duration.inMicroseconds;
+          if (micros > 0xFFFFFFFF) {
+            throw ArgumentError(
+              'Animation duration exceeds max uint32 microseconds: $duration',
+            );
+          }
+          if (curveId < 0 || curveId > 4) {
+            throw ArgumentError('Invalid curve identifier: $curveId');
+          }
+          final data = ByteData(1 + 8 + 8 + 1 + 4 + 1);
+          data.setUint8(0, NativeOpcode.scrollTo.code);
+          data.setUint64(1, id.value, Endian.little);
+          data.setFloat64(9, offset, Endian.little);
+          data.setUint8(17, 1);
+          data.setUint32(18, micros, Endian.little);
+          data.setUint8(22, curveId);
+          builder.add(data.buffer.asUint8List());
+        } else {
+          final data = ByteData(1 + 8 + 8 + 1);
+          data.setUint8(0, NativeOpcode.scrollTo.code);
+          data.setUint64(1, id.value, Endian.little);
+          data.setFloat64(9, offset, Endian.little);
+          data.setUint8(17, 0);
+          builder.add(data.buffer.asUint8List());
+        }
     }
   }
 

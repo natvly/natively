@@ -45,13 +45,21 @@ class LayoutOwner {
     assert(node.owner == this);
     assert(node.needsLayout);
     if (_scheduled.containsKey(node)) return;
+
+    // [onNeedsLayout] is a wake-up signal for the runtime, not a per-node
+    // notification. Once any layout work is queued, additional dirty nodes are
+    // consumed by the same flush. Emitting another wake-up for every entering
+    // lazy child creates avoidable scheduler pressure during fast scrolling.
+    final shouldWakeRuntime = _scheduled.isEmpty;
     final record = _ScheduledLayoutNode(
       depth: node.depth,
       sequence: _nextSequence++,
     );
     _scheduled[node] = record;
     _bucket(record.depth)[record.sequence] = node;
-    onNeedsLayout?.call();
+    if (shouldWakeRuntime) {
+      onNeedsLayout?.call();
+    }
   }
 
   /// Updates the queue position of a scheduled node whose tree depth changed.

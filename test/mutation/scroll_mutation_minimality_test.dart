@@ -260,6 +260,97 @@ void main() {
         expect(diffBatch.mutations, isEmpty);
       },
     );
+
+    test(
+      'animateTo request emits exactly 1 native animation command, 0 Dart rebuilds, 0 layouts, and 0 child SET_FRAME mutations',
+      () {
+        final controller = ScrollController();
+
+        final root = NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: SingleChildScrollView(
+              controller: controller,
+              child: const Column(
+                children: [
+                  SizedBox(width: 390, height: 100, child: Text('Header')),
+                  SizedBox(
+                    width: 390,
+                    height: 50,
+                    child: Button(title: 'Button 1', onPressed: _noop),
+                  ),
+                  SizedBox(width: 390, height: 1000),
+                  SizedBox(
+                    width: 390,
+                    height: 50,
+                    child: Button(title: 'Button 2', onPressed: _noop),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ).createElement();
+
+        final engine = NativelyEngine(layoutOwner: LayoutOwner());
+        engine.rootElement = root;
+        root.mount(null, null);
+        root.layoutNode.attach(engine.layoutOwner!);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(390, 844)));
+
+        final initialSnapshot = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        // Stage and acknowledge the initial scroll synchronisation before
+        // measuring the animateTo command itself.
+        root.takePendingMutations();
+        root.acknowledgePendingMutations();
+
+        // Issue programmatic animateTo command
+        controller.animateTo(
+          350.0,
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut,
+        );
+
+        // 1. Exactly 1 pending mutation staged
+        final pending = root.stagePendingMutations();
+        expect(pending.length, equals(1));
+        expect(pending.single, isA<ScrollToMutation>());
+        final m = pending.single as ScrollToMutation;
+        expect(m.offset, equals(350.0));
+        expect(m.animated, isTrue);
+        expect(m.duration, equals(const Duration(milliseconds: 400)));
+        expect(m.curveId, equals(curveToWireId(Curves.easeInOut)));
+        root.acknowledgePendingMutations();
+
+        // 2. INVARIANT: 0 Dart layout passes scheduled
+        expect(engine.layoutOwner!.hasPendingLayout, isFalse);
+        expect(root.layoutNode.needsLayout, isFalse);
+
+        // 3. INVARIANT: 0 element rebuilds scheduled
+        expect(engine.dirtyQueue.hasScheduledWork, isFalse);
+
+        // 4. Materialise diff: animateTo dynamically subscribes to its native
+        // completion event, but it must not emit structural mutations.
+        final updatedSnapshot = root.materialiseIncremental(initialSnapshot);
+        final batch = engine.differ.diff(
+          previous: initialSnapshot,
+          next: updatedSnapshot,
+        );
+
+        final eventRegistrations = batch.mutations
+            .whereType<RegisterEventMutation>()
+            .toList();
+        expect(eventRegistrations, hasLength(1));
+        expect(eventRegistrations.single.eventType, 'scrollAnimationEnd');
+        expect(
+          batch.mutations.where(
+            (mutation) => mutation is! RegisterEventMutation,
+          ),
+          isEmpty,
+        );
+      },
+    );
   });
 }
 

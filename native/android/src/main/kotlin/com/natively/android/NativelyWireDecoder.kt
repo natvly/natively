@@ -65,16 +65,16 @@ sealed class NativelyCommand {
     data class SetProperty(val id: Long, val name: String, val value: NativelyValue) : NativelyCommand()
     data class RegisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class UnregisterEvent(val id: Long, val eventType: String) : NativelyCommand()
-    data class ScrollTo(val id: Long, val offset: Double, val animated: Boolean) : NativelyCommand()
+    data class ScrollTo(val id: Long, val offset: Double, val animated: Boolean, val durationMicros: Long = 0L, val curveId: Int = 0) : NativelyCommand()
 }
 
 /**
- * Canonical Little-Endian binary wire protocol decoder (ABI v1).
+ * Canonical Little-Endian binary wire protocol decoder (ABI v2).
  */
 class NativelyWireDecoder {
     companion object {
         const val MAGIC = 0x5654414E // 'NATV' in Little-Endian
-        const val ABI_VERSION = 1
+        const val ABI_VERSION = 2
         const val HEADER_SIZE = 16
 
         const val OPCODE_CREATE_NODE: Byte = 0x01
@@ -225,7 +225,20 @@ class NativelyWireDecoder {
                     if (animatedByte != 0.toByte() && animatedByte != 1.toByte()) {
                         throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
                     }
-                    commands.add(NativelyCommand.ScrollTo(id, offset, animatedByte == 1.toByte()))
+                    val animated = animatedByte == 1.toByte()
+                    var durationMicros = 0L
+                    var curveId = 0
+                    if (animated) {
+                        if (le.remaining() < 4 + 1) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                        val rawDuration = le.getInt()
+                        durationMicros = rawDuration.toLong() and 0xFFFFFFFFL
+                        val curveByte = le.get().toInt() and 0xFF
+                        if (curveByte > 4) {
+                            throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                        }
+                        curveId = curveByte
+                    }
+                    commands.add(NativelyCommand.ScrollTo(id, offset, animated, durationMicros, curveId))
                 }
 
                 else -> throw NativelyWireException(NativelyWireError.UNKNOWN_OPCODE)

@@ -342,6 +342,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Marks event registrations for [id] as dirty.
   void markEventsChanged(NativeNodeId id) {
     _events.add(id);
+    onWorkScheduled?.call();
   }
 
   @override

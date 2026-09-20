@@ -854,12 +854,12 @@ Architectural boundary:
 
 Implemented surface:
 - `SingleChildScrollView` supporting `scrollDirection` (`Axis.vertical`, `Axis.horizontal`), `reverse`, `padding` (directional padding auto-updating upon `Directionality` rebuilds), `controller`, and `child`.
-- `ScrollController` supporting `initialScrollOffset` (synchronised with native physical offset), `offset`, `jumpTo`, `hasClients`, `hasListeners`, `addListener`, `removeListener`, `attach`, `detach`, and `dispose`. `keepScrollOffset` and `animateTo` are explicitly deferred.
+- `ScrollController` supporting `initialScrollOffset` (synchronised with native physical offset), `offset`, `jumpTo`, `animateTo` (native-backed with duration and curve support), `hasClients`, `hasListeners`, `addListener`, `removeListener`, `attach`, `detach`, and `dispose`. `keepScrollOffset` is explicitly deferred.
 - Native hosts: iOS `UIScrollView` (real touch, momentum, bounce, `contentOffset`/`contentSize`, `contentInsetAdjustmentBehavior = .never`), Android `NativelyScrollView` (real touch interception, multi-pointer tracking, `OverScroller` fling/momentum, viewport clipping; Android platform `EdgeEffect`/stretch overscroll is explicitly deferred to avoid synthetic physics).
 - Dynamic event subscription: native `"scroll"` events are registered only when an observer (`ScrollController`) is attached. When unobserved, native scroll event emission is completely disabled (0 FFI dispatches, 0 Dart callbacks, 0 flush requests).
 - Event ingress work isolation: incoming scroll offset events update Dart controller state without scheduling an engine flush pass unless a listener explicitly invokes `setState()`.
 - Success-aware transaction staging: imperative `SCROLL_TO` mutations participate in transactional staging with acknowledgement on commit success and rollback/retry on commit failure.
-- Opcode `0x0A: SCROLL_TO` wire protocol encoder/decoder with strict, symmetric geometry validation (rejecting negative, NaN, and Infinite offsets across Dart, iOS Swift, and Android Kotlin).
+- Opcode `0x0A: SCROLL_TO` wire protocol encoder/decoder with strict, symmetric geometry validation (rejecting negative, NaN, and Infinite offsets across Dart, iOS Swift, and Android Kotlin), with support for duration and curve parameters for animated scrolling.
 - Native-to-Dart scroll event ingress with Little-Endian IEEE-754 64-bit float payload.
 - Full composition with Phase 10 `SafeArea`, `MediaQuery`, orientation changes, and ambient `Directionality` (normalised LTR/RTL offsets preserved across runtime directionality switches).
 
@@ -867,21 +867,38 @@ Exit criteria:
 - [x] simple scroll container works on both native hosts (`UIScrollView`, `NativelyScrollView`)
 - [x] content geometry remains Dart-owned where required (`contentWidth`, `contentHeight`)
 - [x] scroll offset/events are observable from Dart via `ScrollController`
+- [x] programmatic `animateTo` executed natively (CADisplayLink on iOS, ValueAnimator on Android) with duration and curve mapping
 - [x] dynamic event subscription: 0 events registered when no observer attached
 - [x] no per-frame mutation noise during user scrolling (0 rebuilds, 0 layouts, 0 frame mutations)
 - [x] native identity preserved across scrolling, orientation changes, and state mutations
 - [x] transactional rollback for failed imperative scroll commands
 
-### Phase 11B: Lazy/Virtualised Scrolling (Deferred)
+### Phase 11B: Lazy/Virtualised Scrolling (Implementation added, verification pending)
+
+Phase 11B introduces virtualised scrolling via a shared, Dart-owned lazy viewport architecture (ADR-0018).
+
+Architectural boundary:
+- Dart owns: which logical children exist, which children are mounted, child identity, child geometry, content extent, and lifecycle.
+- Native platform owns: physical scrolling container (`UIScrollView` / `NativelyScrollView`), touch handling, momentum, and deceleration.
+- Safe materialisation window invariant: scrolling within the cache window causes 0 child builds, 0 disposals, 0 structural layouts, 0 FFI mutations, and 0 view recreations.
+- Bounded scalability: 100,000+ items run with bounded Dart Element, LayoutNode, and native View counts proportional strictly to viewport + cache extent.
+- Direct large jumps: `jumpTo` on fixed-extent lists or grids computes target index ranges in O(1) time without building intermediate items.
+
+Implemented surface:
+- `ListView`, `ListView.builder`, `ListView.separated`, `ListView.custom` (supporting `scrollDirection`, `reverse`, `controller`, `padding`, `itemExtent`, `cacheExtent`, `childrenDelegate`; finite child count required for builder/custom delegates during Phase 11B verification).
+- `GridView`, `GridView.builder`, `GridView.count`, `GridView.extent`, `GridView.custom` (supporting `scrollDirection`, `reverse`, `controller`, `padding`, `gridDelegate`, `cacheExtent`, `childrenDelegate`).
+- `SliverChildDelegate`: `SliverChildBuilderDelegate`, `SliverChildListDelegate`.
+- `SliverGridDelegate`: `SliverGridDelegateWithFixedCrossAxisCount`, `SliverGridDelegateWithMaxCrossAxisExtent`.
+- `GridTileGeometry` and `LazyScrollLayoutNode` in `natively_layout`.
+- Unified `LazyScrollView` and `LazyScrollViewElement` in `natively_widgets`.
 
 Deferred scope:
-- `ListView.builder` / `GridView.builder`
-- viewport item recycling and cache extent
-- visible-range calculation and keep-alive
-- variable-height lazy items and slivers
+- `prototypeItem` and unknown/unbounded builder child-count discovery
+- `CustomScrollView`, `SliverList`, `SliverGrid`, `SliverAppBar`, `SliverPersistentHeader`
+- `KeepAlive` / persistent offscreen state retention
+- native `RecyclerView` / `UICollectionView` view pooling
 - complex nested scrolling gesture coordination
-- Android `EdgeEffect` / stretch overscroll physics
-- animated scrolling (`animateTo`) and saved scroll offsets (`keepScrollOffset`)
+- saved scroll offsets (`keepScrollOffset`)
 
 ## Phase 12: Read-only text selection and clipboard
 

@@ -90,6 +90,8 @@ class NativelyEngine {
   final Map<NativeEventDescriptor, void Function(Object? payload)>
   _eventCallbacks = {};
 
+  final List<(NativeEventDescriptor, Object?)> _deferredCommitEvents = [];
+
   bool _hasPendingFailedCommit = false;
   bool _hasEstablishedNativeState = false;
 
@@ -118,18 +120,42 @@ class NativelyEngine {
   /// made inside the callback schedule work on [dirtyQueue], which is processed
   /// when the framework flush loop is subsequently invoked.
   void dispatchEvent(NativeEventDescriptor descriptor, [Object? payload]) {
+    if (_state == EngineState.committingNative) {
+      // Native hosts may synchronously report events caused by the mutation
+      // currently being applied (for example scroll position/completion).
+      // Never re-enter framework callbacks while the native transaction is
+      // still on the stack. The successful commit path drains these events
+      // after commit acknowledgement and after the engine returns to idle.
+      _deferredCommitEvents.add((descriptor, payload));
+      return;
+    }
     if (_state != EngineState.idle) {
       throw StateError(
         'NativelyEngine.dispatchEvent() called while engine is in state $_state',
       );
     }
 
+    _dispatchEventNow(descriptor, payload);
+  }
+
+  void _dispatchEventNow(NativeEventDescriptor descriptor, Object? payload) {
     _state = EngineState.dispatchingEvent;
     try {
       final callback = _eventCallbacks[descriptor];
       callback?.call(payload);
     } finally {
       _state = EngineState.idle;
+    }
+  }
+
+  void _drainDeferredCommitEvents() {
+    if (_deferredCommitEvents.isEmpty) return;
+    final pending = List<(NativeEventDescriptor, Object?)>.of(
+      _deferredCommitEvents,
+    );
+    _deferredCommitEvents.clear();
+    for (final event in pending) {
+      _dispatchEventNow(event.$1, event.$2);
     }
   }
 
@@ -163,6 +189,7 @@ class NativelyEngine {
       );
     }
 
+    var committedNativeBatch = false;
     _state = EngineState.flushingFramework;
     try {
       // Step 1: Process dirty framework elements.
@@ -251,12 +278,22 @@ class NativelyEngine {
         metrics: metrics,
       );
 
-      if (batch.isEmpty) {
+      final combinedMutations = matResult.additionalMutations.isEmpty
+          ? batch.mutations
+          : [...batch.mutations, ...matResult.additionalMutations];
+      final finalBatch = combinedMutations.isEmpty
+          ? MutationBatch.empty
+          : (matResult.additionalMutations.isEmpty
+                ? batch
+                : MutationBatch(combinedMutations));
+
+      if (finalBatch.isEmpty) {
         // No host mutation is required, so advancing the logical committed
         // snapshot is safe and preserves structural sharing for the next pass.
         _committedSnapshot = nextSnapshot;
         _hasPendingFailedCommit = false;
         _hasEstablishedNativeState = true;
+        matResult.onCommitSuccess?.call();
         return MutationBatch.empty;
       }
 
@@ -271,18 +308,25 @@ class NativelyEngine {
             'a MutationConsumer.',
           );
         }
-        activeConsumer.consume(batch);
+        activeConsumer.consume(finalBatch);
         // Step 6: Advance committed snapshot ONLY on successful atomic commit.
         _committedSnapshot = nextSnapshot;
         _hasPendingFailedCommit = false;
         _hasEstablishedNativeState = true;
-        return batch;
+        matResult.onCommitSuccess?.call();
+        committedNativeBatch = true;
+        return finalBatch;
       } catch (commitError) {
+        _deferredCommitEvents.clear();
         _hasPendingFailedCommit = true;
+        matResult.onCommitFailure?.call();
         rethrow;
       }
     } finally {
       _state = EngineState.idle;
+      if (committedNativeBatch) {
+        _drainDeferredCommitEvents();
+      }
     }
   }
 
@@ -297,6 +341,7 @@ class NativelyEngine {
       _rootElement = null;
       materializer = null;
       _eventCallbacks.clear();
+      _deferredCommitEvents.clear();
       _committedSnapshot = const NativeTreeSnapshot.empty();
       _hasPendingFailedCommit = false;
       _hasEstablishedNativeState = false;

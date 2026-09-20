@@ -1,0 +1,76 @@
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('Natively scrolling public API', () {
+    test('ListView and GridView preserve the ScrollView hierarchy', () {
+      final list = ListView(children: const <Widget>[]);
+      final grid = GridView(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+        ),
+        children: const <Widget>[],
+      );
+
+      expect(list, isA<BoxScrollView>());
+      expect(list, isA<ScrollView>());
+      expect(grid, isA<BoxScrollView>());
+      expect(grid, isA<ScrollView>());
+      expect(list.scrollDirection, Axis.vertical);
+      expect(list.reverse, isFalse);
+      expect(list.controller, isNull);
+      expect(list.padding, isNull);
+      expect(list.cacheExtent, isNull);
+    });
+
+    test('supported ListView scrolling options remain public', () {
+      final controller = ScrollController();
+      final list = ListView.builder(
+        scrollDirection: Axis.horizontal,
+        reverse: true,
+        controller: controller,
+        padding: const EdgeInsets.all(8),
+        itemExtent: 40,
+        cacheExtent: 320,
+        itemCount: 10,
+        itemBuilder: (_, index) => Text('Item $index'),
+      );
+
+      expect(list.scrollDirection, Axis.horizontal);
+      expect(list.reverse, isTrue);
+      expect(list.controller, same(controller));
+      expect(list.padding, const EdgeInsets.all(8));
+      expect(list.itemExtent, 40);
+      expect(list.cacheExtent, 320);
+    });
+
+    test('SingleChildScrollView exposes only supported native options', () {
+      final controller = ScrollController();
+      final view = SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        reverse: true,
+        padding: const EdgeInsets.all(4),
+        controller: controller,
+        child: const SizedBox(width: 10, height: 20),
+      );
+
+      expect(view, isA<StatelessWidget>());
+      expect(view.scrollDirection, Axis.horizontal);
+      expect(view.reverse, isTrue);
+      expect(view.padding, const EdgeInsets.all(4));
+      expect(view.controller, same(controller));
+    });
+
+    test('Scrollbar exposes only supported native configuration', () {
+      final controller = ScrollController();
+      const child = SizedBox(width: 10, height: 20);
+      final scrollbar = Scrollbar(controller: controller, child: child);
+
+      expect(scrollbar.controller, same(controller));
+      expect(scrollbar.child, same(child));
+      expect(scrollbar, isA<StatelessWidget>());
+    });
+  });
+}

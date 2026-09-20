@@ -262,6 +262,35 @@ void main() {
       expect(layoutOrder, [first, second]);
     });
 
+    test('LayoutOwner coalesces runtime wake-ups while work is queued', () {
+      var wakeUps = 0;
+      final owner = LayoutOwner(onNeedsLayout: () => wakeUps++);
+      final first = MockLayoutNode(fixedSize: const Size(10.0, 10.0));
+      final second = MockLayoutNode(fixedSize: const Size(20.0, 20.0));
+
+      first.attach(owner);
+      second.attach(owner);
+      const constraints = BoxConstraints.tightFor(width: 20.0, height: 20.0);
+      first.layout(constraints);
+      second.layout(constraints);
+
+      first.markNeedsLayout();
+      expect(wakeUps, equals(1));
+
+      // The second dirty node is handled by the already-requested flush and
+      // must not enqueue another runtime wake-up.
+      second.markNeedsLayout();
+      expect(wakeUps, equals(1));
+      expect(owner.pendingLayoutCount, equals(2));
+
+      owner.flushLayout();
+      expect(owner.hasPendingLayout, isFalse);
+
+      // Once the queue drains, the next dirty transition needs a fresh wake-up.
+      second.markNeedsLayout();
+      expect(wakeUps, equals(2));
+    });
+
     test('LayoutOwner restores failed layout work for deterministic retry', () {
       final owner = LayoutOwner();
       final node = MockLayoutNode(fixedSize: const Size(20.0, 20.0));

@@ -303,7 +303,7 @@ class NativelyMeasurementHostTest {
         batch1.put(0x41.toByte())
         batch1.put(0x54.toByte())
         batch1.put(0x56.toByte())
-        batch1.putInt(1)
+        batch1.putInt(NativelyWireDecoder.ABI_VERSION)
         batch1.putInt(5) // 5 commands
         batch1.putInt(payload1.position())
         payload1.flip()
@@ -333,7 +333,7 @@ class NativelyMeasurementHostTest {
         batch2.put(0x41.toByte())
         batch2.put(0x54.toByte())
         batch2.put(0x56.toByte())
-        batch2.putInt(1)
+        batch2.putInt(NativelyWireDecoder.ABI_VERSION)
         batch2.putInt(1) // 1 command
         batch2.putInt(payload2.position())
         payload2.flip()

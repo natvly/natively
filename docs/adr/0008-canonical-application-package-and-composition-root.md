@@ -69,7 +69,7 @@ an explicit **composition root** is required to assemble the framework, runtime,
    `runApp()` owns:
    - Target platform detection (`Platform.isIOS` or `Platform.isAndroid`); rejects unsupported platforms fail-closed.
    - Opening host dynamic libraries (`libnatively_android.so` on Android, process symbols on iOS).
-   - Binding creation and ABI version negotiation (`abiVersion() == 1`).
+   - Binding creation and ABI version negotiation against the current `nativelyWireAbiVersion`.
    - Platform UI thread verification (`isMainThread`).
    - Host readiness verification (`isHostReady`).
    - Host reset.

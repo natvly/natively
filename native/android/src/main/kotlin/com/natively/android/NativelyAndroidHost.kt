@@ -1,18 +1,23 @@
 package com.natively.android
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Path
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.Layout
 import android.util.Base64
 import android.util.Log
+import android.util.TypedValue
+import android.view.Choreographer
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -23,6 +28,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.ArrayDeque
+import java.util.IdentityHashMap
 
 /**
  * Event key identifying an event registration by node ID and event type name.
@@ -117,6 +124,43 @@ class NativelyAndroidHost(
      * Active platform view registry mapping logical NativeNodeId to live Android Views.
      */
     val registry = LinkedHashMap<Long, View>()
+
+    /** Platform allocations performed by the most recent committed batch. */
+    var lastMutationBatchCreatedViewCount: Int = 0
+        private set
+
+    /** Transaction-local platform view rebinds performed by the most recent batch. */
+    var lastMutationBatchReusedViewCount: Int = 0
+        private set
+
+    private data class RecyclableViewDefaults(
+        val background: Drawable?,
+        val foreground: Drawable?,
+        val alpha: Float,
+        val visibility: Int,
+        val isEnabled: Boolean,
+        val isClickable: Boolean,
+        val isFocusable: Boolean,
+        val isLongClickable: Boolean,
+        val clipToOutline: Boolean,
+        val outlineProvider: ViewOutlineProvider?,
+        val textColors: ColorStateList?,
+        val typeface: Typeface?,
+        val textSizePx: Float?,
+        val includeFontPadding: Boolean?,
+        val gravity: Int?,
+        val paddingLeft: Int,
+        val paddingTop: Int,
+        val paddingRight: Int,
+        val paddingBottom: Int,
+    )
+
+    /**
+     * Baseline host styling for recyclable platform objects. IdentityHashMap is
+     * deliberate: two Android Views are never interchangeable because equals()
+     * happens to return true.
+     */
+    private val recyclableViewDefaults = IdentityHashMap<View, RecyclableViewDefaults>()
 
     /**
      * Parent-child relationship tracking in the native host.
@@ -397,6 +441,12 @@ class NativelyAndroidHost(
      */
     var eventDispatcher: ((Long, String, ByteArray?) -> Unit)? = null
 
+    private var runtimeFrameScheduled = false
+    private val runtimeFrameCallback = Choreographer.FrameCallback {
+        runtimeFrameScheduled = false
+        eventDispatcher?.invoke(0L, "__natively_runtime_frame__", null)
+    }
+
     private val decoder = NativelyWireDecoder()
 
     // -------------------------------------------------------------------------
@@ -457,6 +507,7 @@ class NativelyAndroidHost(
         for ((id, view) in registry) {
             shadowTypes[id] = when (view) {
                 is TextView -> if (view is Button) "UIButton" else "UILabel"
+                is NativelyScrollView -> "UIScrollView"
                 is NativelyViewGroup -> "UIView"
                 else -> "UIView"
             }
@@ -625,6 +676,22 @@ class NativelyAndroidHost(
                     }
                     shadowEvents.remove(key)
                 }
+
+                is NativelyCommand.ScrollTo -> {
+                    if (!shadowNodes.contains(cmd.id)) {
+                        return NativelyWireError.UNKNOWN_NODE_ID
+                    }
+                    val type = shadowTypes[cmd.id]
+                    if (type == null || !isScrollType(type)) {
+                        return NativelyWireError.UNSUPPORTED_VIEW_TYPE
+                    }
+                    if (!cmd.offset.isFinite() || cmd.offset < 0.0) {
+                        return NativelyWireError.INVALID_GEOMETRY
+                    }
+                    if (cmd.animated && cmd.curveId > 4) {
+                        return NativelyWireError.INVALID_PROPERTY_TYPE
+                    }
+                }
             }
         }
 
@@ -633,32 +700,46 @@ class NativelyAndroidHost(
         // ---------------------------------------------------------------------
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
         val currentDensity = density
+        val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
+        val recyclePool = HashMap<String, ArrayDeque<View>>()
+        lastMutationBatchCreatedViewCount = 0
+        lastMutationBatchReusedViewCount = 0
 
         for (cmd in commands) {
             when (cmd) {
                 is NativelyCommand.CreateNode -> {
-                    val view: View = when {
-                        isTextType(cmd.type) -> TextView(context).apply {
-                            setPadding(0, 0, 0, 0)
-                            includeFontPadding = false
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-                                hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
-                            }
-                        }
-                        isButtonType(cmd.type) -> Button(context).apply {
-                            setPadding(0, 0, 0, 0)
-                        }
-                        else -> NativelyViewGroup(context)
+                    val recycleKey = recyclingKeyForType(cmd.type)
+                    val recycled = recycleKey?.let { recyclePool[it]?.pollLast() }
+                    val view = if (recycled != null) {
+                        resetRecyclableView(recycled)
+                        lastMutationBatchReusedViewCount++
+                        recycled
+                    } else {
+                        lastMutationBatchCreatedViewCount++
+                        createPlatformView(context, cmd.type, currentDensity)
                     }
+
                     registry[cmd.id] = view
                     childrenMap[cmd.id] = ArrayList()
+                    if (view is NativelyScrollView) {
+                        view.beginHostBatchUpdate()
+                        scrollBatchNeedsRemap[cmd.id] = true
+                    }
                 }
 
                 is NativelyCommand.DeleteNode -> {
                     cleanupNodeResources(cmd.id)
                     val view = registry.remove(cmd.id)
                     (view?.parent as? ViewGroup)?.removeView(view)
+                    if (view != null) {
+                        val recycleKey = recyclingKeyForView(view)
+                        if (recycleKey != null) {
+                            resetRecyclableView(view)
+                            recyclePool.getOrPut(recycleKey) { ArrayDeque() }.addLast(view)
+                        } else {
+                            recyclableViewDefaults.remove(view)
+                        }
+                    }
                     childrenMap.remove(cmd.id)
                     textStyles.remove(cmd.id)
                     if (mountedContentRoot == cmd.id) {
@@ -667,19 +748,25 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.InsertChild -> {
-                    val parent = registry[cmd.parentId] as? ViewGroup ?: continue
+                    val parent = registry[cmd.parentId] ?: continue
                     val child = registry[cmd.childId] ?: continue
                     (child.parent as? ViewGroup)?.removeView(child)
-                    parent.addView(child, cmd.index)
+                    if (parent is NativelyScrollView) {
+                        parent.insertContentChild(child, cmd.index)
+                    } else if (parent is ViewGroup) {
+                        parent.addView(child, cmd.index)
+                    }
                     nodeParents[cmd.childId] = cmd.parentId
                     val list = childrenMap.getOrPut(cmd.parentId) { ArrayList() }
                     list.add(cmd.index, cmd.childId)
                 }
 
                 is NativelyCommand.RemoveChild -> {
-                    val parent = registry[cmd.parentId] as? ViewGroup
+                    val parent = registry[cmd.parentId]
                     val child = registry[cmd.childId]
-                    if (parent != null && child != null) {
+                    if (parent is NativelyScrollView && child != null) {
+                        parent.removeContentChild(child)
+                    } else if (parent is ViewGroup && child != null) {
                         parent.removeView(child)
                     }
                     nodeParents.remove(cmd.childId)
@@ -687,10 +774,14 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.MoveChild -> {
-                    val parent = registry[cmd.parentId] as? ViewGroup ?: continue
+                    val parent = registry[cmd.parentId] ?: continue
                     val child = registry[cmd.childId] ?: continue
-                    parent.removeView(child)
-                    parent.addView(child, cmd.newIndex)
+                    if (parent is NativelyScrollView) {
+                        parent.moveContentChild(child, cmd.newIndex)
+                    } else if (parent is ViewGroup) {
+                        parent.removeView(child)
+                        parent.addView(child, cmd.newIndex)
+                    }
                     val list = childrenMap[cmd.parentId] ?: continue
                     list.remove(cmd.childId)
                     list.add(cmd.newIndex, cmd.childId)
@@ -699,6 +790,12 @@ class NativelyAndroidHost(
                 is NativelyCommand.SetFrame -> {
                     val view = registry[cmd.id] ?: continue
                     val rect = NativelyDensity.toDeviceRect(cmd.x, cmd.y, cmd.width, cmd.height, currentDensity)
+                    if (view is NativelyScrollView) {
+                        if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
+                            view.beginHostBatchUpdate()
+                        }
+                        scrollBatchNeedsRemap[cmd.id] = true
+                    }
                     val parent = view.parent as? NativelyViewGroup
                     if (parent != null) {
                         parent.setChildFrame(view, rect.x, rect.y, rect.width, rect.height)
@@ -719,6 +816,20 @@ class NativelyAndroidHost(
                 is NativelyCommand.SetProperty -> {
                     val view = registry[cmd.id] ?: continue
                     applyProperty(view, cmd.id, cmd.name, cmd.value)
+                    if (view is NativelyScrollView &&
+                        (cmd.name == "scrollDirection" ||
+                            cmd.name == "reverse" ||
+                            cmd.name == "textDirection" ||
+                            cmd.name == "contentWidth" ||
+                            cmd.name == "contentHeight" ||
+                            cmd.name == "preparedScrollMin" ||
+                            cmd.name == "preparedScrollMax")
+                    ) {
+                        if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
+                            view.beginHostBatchUpdate()
+                        }
+                        scrollBatchNeedsRemap[cmd.id] = true
+                    }
                 }
 
                 is NativelyCommand.RegisterEvent -> {
@@ -728,6 +839,34 @@ class NativelyAndroidHost(
                 is NativelyCommand.UnregisterEvent -> {
                     unregisterEvent(cmd.id, cmd.eventType)
                 }
+
+                is NativelyCommand.ScrollTo -> {
+                    val scrollView = registry[cmd.id] as? NativelyScrollView ?: continue
+                    if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
+                        scrollView.beginHostBatchUpdate()
+                    }
+                    scrollView.jumpTo(cmd.offset, cmd.animated, cmd.durationMicros, cmd.curveId)
+                    // Explicit scroll is authoritative at this point in command
+                    // order. Later geometry/mapping commands can request remap.
+                    scrollBatchNeedsRemap[cmd.id] = false
+                }
+            }
+        }
+
+        // Reconcile logical -> physical scroll coordinates only after the
+        // complete property batch has landed. This prevents transient command
+        // ordering (for example axis before new content extent) from clamping
+        // away the preserved logical position.
+        for ((id, needsRemap) in scrollBatchNeedsRemap) {
+            (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(needsRemap)
+        }
+
+        // The pool exists only for this canonical mutation transaction. Any
+        // detached object not rebound by a matching CREATE is intentionally
+        // released rather than becoming a persistent cache.
+        for (bucket in recyclePool.values) {
+            for (view in bucket) {
+                recyclableViewDefaults.remove(view)
             }
         }
 
@@ -738,8 +877,11 @@ class NativelyAndroidHost(
     // Property Validation & Application
     // -------------------------------------------------------------------------
 
+    private fun isScrollType(type: String): Boolean =
+        type == "UIScrollView" || type == "ScrollView"
+
     private fun isSupportedViewType(type: String): Boolean =
-        isTextType(type) || isButtonType(type) || isContainerType(type)
+        isTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
 
     private fun isTextType(type: String): Boolean =
         type == "UILabel" || type == "TextView" || type == "Text"
@@ -748,11 +890,13 @@ class NativelyAndroidHost(
         type == "UIButton" || type == "Button"
 
     private fun isContainerType(type: String): Boolean =
-        type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View"
+        type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || isScrollType(type)
 
     private fun isValidEventForType(type: String?, eventType: String): Boolean {
         if (eventType == "onTap") return true
         if (eventType == "onPressed" && type != null && isButtonType(type)) return true
+        if (eventType == "scroll" && type != null && isScrollType(type)) return true
+        if (eventType == "scrollAnimationEnd" && type != null && isScrollType(type)) return true
         return false
     }
 
@@ -814,6 +958,11 @@ class NativelyAndroidHost(
             "imageAlignment" -> value is NativelyValue.StringValue || value is NativelyValue.NullValue
             "backgroundBlendMode" -> value is NativelyValue.NullValue
             "isForeground" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
+            "scrollDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
+            "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
+            "textDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
+            "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
+            "scrollEnabled", "scrollbarVisible" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             else -> false
         }
     }
@@ -1350,6 +1499,78 @@ class NativelyAndroidHost(
                 }
                 else -> {}
             }
+
+            "scrollDirection" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.IntValue -> view.scrollDirection = value.value.toInt()
+                    is NativelyValue.NullValue -> view.scrollDirection = 0
+                    else -> {}
+                }
+            }
+
+            "reverse" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.BoolValue -> view.isReverse = value.value
+                    is NativelyValue.NullValue -> view.isReverse = false
+                    else -> {}
+                }
+            }
+
+            "textDirection" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.IntValue -> view.logicalTextDirection = value.value.toInt()
+                    is NativelyValue.NullValue -> view.logicalTextDirection = 1
+                    else -> {}
+                }
+            }
+
+            "contentWidth" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.DoubleValue -> view.contentWidth = value.value
+                    is NativelyValue.NullValue -> view.contentWidth = 0.0
+                    else -> {}
+                }
+            }
+
+            "contentHeight" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.DoubleValue -> view.contentHeight = value.value
+                    is NativelyValue.NullValue -> view.contentHeight = 0.0
+                    else -> {}
+                }
+            }
+
+            "preparedScrollMin" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.DoubleValue -> view.preparedScrollMin = value.value
+                    is NativelyValue.NullValue -> view.preparedScrollMin = 0.0
+                    else -> {}
+                }
+            }
+
+            "preparedScrollMax" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.DoubleValue -> view.preparedScrollMax = value.value
+                    is NativelyValue.NullValue -> view.preparedScrollMax = Double.MAX_VALUE
+                    else -> {}
+                }
+            }
+
+            "scrollEnabled" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.BoolValue -> view.isScrollEnabled = value.value
+                    is NativelyValue.NullValue -> view.isScrollEnabled = true
+                    else -> {}
+                }
+            }
+
+            "scrollbarVisible" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.BoolValue -> view.scrollbarVisible = value.value
+                    is NativelyValue.NullValue -> view.scrollbarVisible = false
+                    else -> {}
+                }
+            }
         }
     }
 
@@ -1846,11 +2067,160 @@ class NativelyAndroidHost(
         }
     }
 
+    // -------------------------------------------------------------------------
+    // Transaction-local Native View Recycling
+    // -------------------------------------------------------------------------
+
+    private fun recyclingKeyForType(type: String): String? = when {
+        isScrollType(type) -> null
+        isButtonType(type) -> "UIButton"
+        isTextType(type) -> "UILabel"
+        type == "UIView" -> "UIView"
+        else -> null
+    }
+
+    private fun recyclingKeyForView(view: View): String? = when (view) {
+        is NativelyScrollView -> null
+        is Button -> "UIButton"
+        is TextView -> "UILabel"
+        is NativelyViewGroup -> "UIView"
+        else -> null
+    }
+
+    private fun captureRecyclableDefaults(view: View) {
+        if (recyclableViewDefaults.containsKey(view)) return
+        val textView = view as? TextView
+        recyclableViewDefaults[view] = RecyclableViewDefaults(
+            background = view.background,
+            foreground = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) view.foreground else null,
+            alpha = view.alpha,
+            visibility = view.visibility,
+            isEnabled = view.isEnabled,
+            isClickable = view.isClickable,
+            isFocusable = view.isFocusable,
+            isLongClickable = view.isLongClickable,
+            clipToOutline = view.clipToOutline,
+            outlineProvider = view.outlineProvider,
+            textColors = textView?.textColors,
+            typeface = textView?.typeface,
+            textSizePx = textView?.textSize,
+            includeFontPadding = textView?.includeFontPadding,
+            gravity = textView?.gravity,
+            paddingLeft = view.paddingLeft,
+            paddingTop = view.paddingTop,
+            paddingRight = view.paddingRight,
+            paddingBottom = view.paddingBottom,
+        )
+    }
+
+    /**
+     * Scrubs all admitted mutable state before a physical View is rebound to a
+     * different logical NativeNodeId. This preserves Dart lifecycle semantics:
+     * logical Elements/State are still destroyed normally; only the detached
+     * platform object is recycled.
+     */
+    private fun resetRecyclableView(view: View) {
+        (view.parent as? ViewGroup)?.removeView(view)
+        view.setOnClickListener(null)
+        view.clearAnimation()
+        // Android View.setLayoutParams does not accept null. Recycled views may
+        // still carry the previous logical child's Natively layout metadata, so
+        // replace it with neutral host-owned params before rebinding. A later
+        // SetFrame mutation will populate the real Dart-owned geometry.
+        if (view.layoutParams != null) {
+            view.layoutParams = NativelyViewGroup.LayoutParams()
+        }
+
+        val defaults = recyclableViewDefaults[view]
+        view.background = defaults?.background
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            view.foreground = defaults?.foreground
+        }
+        view.alpha = defaults?.alpha ?: 1.0f
+        view.visibility = defaults?.visibility ?: View.VISIBLE
+        view.isEnabled = defaults?.isEnabled ?: true
+        view.isClickable = defaults?.isClickable ?: false
+        view.isFocusable = defaults?.isFocusable ?: false
+        view.isLongClickable = defaults?.isLongClickable ?: false
+        view.isSelected = false
+        view.isActivated = false
+        view.isPressed = false
+
+        view.rotation = 0.0f
+        view.rotationX = 0.0f
+        view.rotationY = 0.0f
+        view.scaleX = 1.0f
+        view.scaleY = 1.0f
+        view.translationX = 0.0f
+        view.translationY = 0.0f
+        view.pivotX = 0.0f
+        view.pivotY = 0.0f
+
+        view.clipToOutline = defaults?.clipToOutline ?: false
+        view.outlineProvider = defaults?.outlineProvider ?: ViewOutlineProvider.BACKGROUND
+
+        if (view is NativelyViewGroup) {
+            view.removeAllViews()
+            view.clipBehavior = 0
+            view.customClipPath = null
+            view.childClipPaths.clear()
+        }
+
+        if (view is TextView) {
+            view.text = ""
+            defaults?.textColors?.let { view.setTextColor(it) }
+            view.typeface = defaults?.typeface
+            defaults?.textSizePx?.let {
+                view.setTextSize(TypedValue.COMPLEX_UNIT_PX, it)
+            }
+            defaults?.includeFontPadding?.let { view.includeFontPadding = it }
+            defaults?.gravity?.let { view.gravity = it }
+            view.setPadding(
+                defaults?.paddingLeft ?: 0,
+                defaults?.paddingTop ?: 0,
+                defaults?.paddingRight ?: 0,
+                defaults?.paddingBottom ?: 0,
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && view !is Button) {
+                view.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                view.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+            }
+        }
+    }
+
+    private fun createPlatformView(context: Context, type: String, density: Float): View {
+        val view: View = when {
+            isTextType(type) -> TextView(context).apply {
+                setPadding(0, 0, 0, 0)
+                includeFontPadding = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                    hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+                }
+            }
+            isButtonType(type) -> Button(context).apply {
+                setPadding(0, 0, 0, 0)
+            }
+            isScrollType(type) -> NativelyScrollView(context).apply {
+                this.density = density
+            }
+            else -> NativelyViewGroup(context)
+        }
+
+        if (recyclingKeyForType(type) != null) {
+            captureRecyclableDefaults(view)
+        }
+        return view
+    }
+
     fun cleanupNodeResources(nodeId: Long) {
-        val state = decorationStates.remove(nodeId) ?: return
-        state.bitmap = null
-        state.decorationDrawable = null
         val view = registry[nodeId]
+        (view as? NativelyScrollView)?.cleanup()
+        val state = decorationStates.remove(nodeId)
+        if (state != null) {
+            state.bitmap = null
+            state.decorationDrawable = null
+        }
         if (view != null) {
             (view.parent as? NativelyViewGroup)?.setChildClipPath(view, null)
         }
@@ -1880,10 +2250,24 @@ class NativelyAndroidHost(
         if (!registeredEvents.add(key)) return
         val view = registry[nodeId] ?: return
 
-        view.setOnClickListener {
-            // Dispatches logical onPressed and legacy onTap
-            dispatch(nodeId, "onPressed")
-            dispatch(nodeId, "onTap")
+        if (eventType == "scroll") {
+            if (view is NativelyScrollView) {
+                view.onScroll = { logicalOffset ->
+                    dispatchScroll(nodeId, logicalOffset)
+                }
+            }
+        } else if (eventType == "scrollAnimationEnd") {
+            if (view is NativelyScrollView) {
+                view.onScrollAnimationEnd = { logicalOffset ->
+                    dispatchScrollAnimationEnd(nodeId, logicalOffset)
+                }
+            }
+        } else {
+            view.setOnClickListener {
+                // Dispatches logical onPressed and legacy onTap
+                dispatch(nodeId, "onPressed")
+                dispatch(nodeId, "onTap")
+            }
         }
     }
 
@@ -1891,10 +2275,37 @@ class NativelyAndroidHost(
         val key = EventKey(nodeId, eventType)
         registeredEvents.remove(key)
 
-        val hasRemainingEvents = registeredEvents.any { it.nodeId == nodeId }
-        if (!hasRemainingEvents) {
-            registry[nodeId]?.setOnClickListener(null)
+        if (eventType == "scroll") {
+            (registry[nodeId] as? NativelyScrollView)?.onScroll = null
+        } else if (eventType == "scrollAnimationEnd") {
+            (registry[nodeId] as? NativelyScrollView)?.onScrollAnimationEnd = null
+        } else {
+            val hasRemainingClickEvents = registeredEvents.any { it.nodeId == nodeId && it.eventType != "scroll" && it.eventType != "scrollAnimationEnd" }
+            if (!hasRemainingClickEvents) {
+                registry[nodeId]?.setOnClickListener(null)
+            }
         }
+    }
+
+    private fun scheduleRuntimeFrame() {
+        if (runtimeFrameScheduled) return
+        runtimeFrameScheduled = true
+        Choreographer.getInstance().postFrameCallback(runtimeFrameCallback)
+    }
+
+    private fun dispatchScroll(nodeId: Long, logicalOffset: Double) {
+        val buffer = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putDouble(logicalOffset)
+        dispatch(nodeId, "scroll", buffer.array())
+        // Dart may have dirtied a lazy viewport while handling the synchronous
+        // event. Service that pending work at the next platform frame boundary.
+        scheduleRuntimeFrame()
+    }
+
+    private fun dispatchScrollAnimationEnd(nodeId: Long, logicalOffset: Double) {
+        val buffer = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putDouble(logicalOffset)
+        dispatch(nodeId, "scrollAnimationEnd", buffer.array())
     }
 
     fun dispatch(nodeId: Long, eventType: String, payload: ByteArray? = null) {
@@ -1920,6 +2331,10 @@ class NativelyAndroidHost(
      * Resets all host state (views, hierarchy, events, dispatcher).
      */
     fun reset() {
+        if (runtimeFrameScheduled && mainThreadChecker()) {
+            Choreographer.getInstance().removeFrameCallback(runtimeFrameCallback)
+        }
+        runtimeFrameScheduled = false
         for (key in ArrayList(registeredEvents)) {
             unregisterEvent(key.nodeId, key.eventType)
         }
@@ -1934,6 +2349,9 @@ class NativelyAndroidHost(
         nodeParents.clear()
         textStyles.clear()
         decorationStates.clear()
+        recyclableViewDefaults.clear()
+        lastMutationBatchCreatedViewCount = 0
+        lastMutationBatchReusedViewCount = 0
         mountedContentRoot = null
         eventDispatcher = null
         explicitDensity = null

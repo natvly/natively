@@ -65,15 +65,16 @@ sealed class NativelyCommand {
     data class SetProperty(val id: Long, val name: String, val value: NativelyValue) : NativelyCommand()
     data class RegisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class UnregisterEvent(val id: Long, val eventType: String) : NativelyCommand()
+    data class ScrollTo(val id: Long, val offset: Double, val animated: Boolean, val durationMicros: Long = 0L, val curveId: Int = 0) : NativelyCommand()
 }
 
 /**
- * Canonical Little-Endian binary wire protocol decoder (ABI v1).
+ * Canonical Little-Endian binary wire protocol decoder (ABI v2).
  */
 class NativelyWireDecoder {
     companion object {
         const val MAGIC = 0x5654414E // 'NATV' in Little-Endian
-        const val ABI_VERSION = 1
+        const val ABI_VERSION = 2
         const val HEADER_SIZE = 16
 
         const val OPCODE_CREATE_NODE: Byte = 0x01
@@ -85,6 +86,7 @@ class NativelyWireDecoder {
         const val OPCODE_SET_PROPERTY: Byte = 0x07
         const val OPCODE_REGISTER_EVENT: Byte = 0x08
         const val OPCODE_UNREGISTER_EVENT: Byte = 0x09
+        const val OPCODE_SCROLL_TO: Byte = 0x0A
 
         const val TAG_NULL: Byte = 0x00
         const val TAG_BOOL: Byte = 0x01
@@ -210,6 +212,33 @@ class NativelyWireDecoder {
                     val id = le.getLong()
                     val eventType = readString(le)
                     commands.add(NativelyCommand.UnregisterEvent(id, eventType))
+                }
+
+                OPCODE_SCROLL_TO -> {
+                    if (le.remaining() < 8 + 8 + 1) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    val offset = le.getDouble()
+                    val animatedByte = le.get()
+                    if (!offset.isFinite() || offset < 0.0) {
+                        throw NativelyWireException(NativelyWireError.INVALID_GEOMETRY)
+                    }
+                    if (animatedByte != 0.toByte() && animatedByte != 1.toByte()) {
+                        throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    }
+                    val animated = animatedByte == 1.toByte()
+                    var durationMicros = 0L
+                    var curveId = 0
+                    if (animated) {
+                        if (le.remaining() < 4 + 1) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                        val rawDuration = le.getInt()
+                        durationMicros = rawDuration.toLong() and 0xFFFFFFFFL
+                        val curveByte = le.get().toInt() and 0xFF
+                        if (curveByte > 4) {
+                            throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                        }
+                        curveId = curveByte
+                    }
+                    commands.add(NativelyCommand.ScrollTo(id, offset, animated, durationMicros, curveId))
                 }
 
                 else -> throw NativelyWireException(NativelyWireError.UNKNOWN_OPCODE)

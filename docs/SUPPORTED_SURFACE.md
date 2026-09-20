@@ -65,6 +65,11 @@ Public API documentation and marketing must not claim more support than this fil
 | PositionedDirectional | experimental | Pure Dart virtual ParentDataWidget<StackParentData>; resolves start/end against ambient Directionality into left/right, 0 LayoutNodes, 0 native wrapper views (Phase 10) |
 | SafeArea | experimental | Pure Dart virtual composition over computed Padding, resolves MediaQueryData insets, 0 NativeNodes (Phase 10) |
 | Container | experimental | Pure Dart composition over existing layout and decoration primitives (LimitedBox -> Align -> Padding -> decoration-derived clip -> DecoratedBox -> ConstrainedBox -> Padding margin -> Transform); 0 NativeNodes when unadorned; Phase 9 Container oracle fixtures |
+| ScrollView / BoxScrollView | experimental | Flutter-like public type hierarchy shared by ListView and GridView. Public constructors expose only native-backed options currently implemented by Natively: axis, reverse, explicit controller, padding, and pixel cache extent. When padding is null, BoxScrollView consumes ambient MediaQuery padding on the scroll main axis and preserves cross-axis padding for descendants; explicit padding overrides this behaviour (Phase 11) |
+| SingleChildScrollView | experimental | Pure Dart SingleChildScrollLayoutNode (ADR-0017); exposes native-backed axis, reverse, padding, controller, and child options; vertical/horizontal axes, contentExtent, viewport clipping, dynamic event subscription, Directionality (LTR/RTL normalization with dynamic EdgeInsetsDirectional resolution) (Phase 11) |
+| ListView / GridView | experimental | Public classes extend BoxScrollView while retaining Natively's LazyScrollView implementation internally; current lazy virtualisation supports finite child counts, pixel cache extents, fixed ListView item extents, and existing child/grid delegates (ADR-0018, Phase 11B) |
+| ScrollController | experimental | Programmatic jumpTo and native-backed animateTo with transactional rollback, duration and curve mapping (linear, ease, easeIn, easeOut, easeInOut), initialScrollOffset native sync, offset observation, attachment lifecycle, zero-mutation physical scrolling; keepScrollOffset deferred (Phase 11) |
+| Scrollbar | experimental | Native platform scroll indicator opt-in with optional explicit `ScrollController` validation. Styling, persistent-thumb, track, notification-filtering, interaction, and orientation controls are intentionally not exposed until native semantics exist (Phase 11) |
 
 ## Decoration and painting
 
@@ -104,8 +109,7 @@ Public API documentation and marketing must not claim more support than this fil
 | TextField | planned | Phase 13; UITextField or admitted native editing control | Phase 13; EditText or admitted native editing control |
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
-| ScrollView | planned | UIScrollView | ScrollView |
-| LazyList | planned | UITableView/UICollectionView | RecyclerView |
+| SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, bounce, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); EdgeEffect/stretch overscroll deferred |
 
 
 ## Runtime and tooling
@@ -130,6 +134,7 @@ Public API documentation and marketing must not claim more support than this fil
 | NativeProperty / NativeValue | experimental | Typed platform-neutral property model (`natively_native_model`) |
 | NativeEventDescriptor | experimental | Platform-neutral event identity and descriptor (`natively_native_model`) |
 | NativeMutation / MutationBatch | experimental | Canonical mutation model and batching (`natively_native_model`, ADR-0003) |
+| ScrollToMutation | experimental | Opcode 0x0A SCROLL_TO; Little-Endian wire encoding with strict geometry validation (Phase 11) |
 
 
 ## Engine

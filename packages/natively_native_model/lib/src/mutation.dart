@@ -225,6 +225,51 @@ final class UnregisterEventMutation extends NativeMutation {
   String toString() => 'UnregisterEventMutation($id, "$eventType")';
 }
 
+/// Scrolls a native scroll container [id] to the specified logical [offset].
+///
+/// Can execute immediately without animation ([animated] = false) or with
+/// platform-native smooth scrolling animation ([animated] = true).
+/// When [animated] is true, [duration] specifies the animation length and
+/// [curveId] specifies the native curve identifier (0: linear, 1: ease,
+/// 2: easeIn, 3: easeOut, 4: easeInOut).
+final class ScrollToMutation extends NativeMutation {
+  const ScrollToMutation({
+    required this.id,
+    required this.offset,
+    this.animated = false,
+    this.duration = Duration.zero,
+    this.curveId = 0,
+  }) : assert(offset >= 0.0, 'offset must be non-negative: $offset'),
+       assert(
+         curveId >= 0 && curveId <= 4,
+         'curveId must be between 0 and 4: $curveId',
+       );
+
+  final NativeNodeId id;
+  final double offset;
+  final bool animated;
+  final Duration duration;
+  final int curveId;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScrollToMutation &&
+          other.id == id &&
+          other.offset == offset &&
+          other.animated == animated &&
+          (!animated ||
+              (other.duration == duration && other.curveId == curveId)));
+
+  @override
+  int get hashCode => Object.hash(id, offset, animated, duration, curveId);
+
+  @override
+  String toString() => animated
+      ? 'ScrollToMutation($id, offset: $offset, animated: true, duration: $duration, curveId: $curveId)'
+      : 'ScrollToMutation($id, offset: $offset, animated: false)';
+}
+
 /// An immutable, ordered batch of canonical platform-neutral mutations.
 ///
 /// Per ADR-0003, exactly one canonical mutation stream is produced by the engine,

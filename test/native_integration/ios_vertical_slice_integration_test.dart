@@ -69,7 +69,7 @@ void main() {
     });
 
     test('ABI version negotiation', () {
-      expect(bindings.abiVersion(), equals(1));
+      expect(bindings.abiVersion(), equals(nativelyWireAbiVersion));
     });
 
     test(

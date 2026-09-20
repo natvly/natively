@@ -1,0 +1,49 @@
+// Public scroll-view contracts for Natively.
+//
+// The type hierarchy follows Flutter where it maps cleanly to Natively's
+// native-backed scrolling model. Only options Natively currently implements
+// are exposed on the public API.
+
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+
+import 'scroll_controller.dart';
+
+/// Base class for Natively scroll views that combine scrolling and a viewport.
+abstract class ScrollView extends StatelessWidget {
+  const ScrollView({
+    super.key,
+    this.scrollDirection = Axis.vertical,
+    this.reverse = false,
+    this.controller,
+    this.cacheExtent,
+  });
+
+  final Axis scrollDirection;
+  final bool reverse;
+  final ScrollController? controller;
+
+  /// The extent of the cache area in logical pixels before and after the
+  /// viewport.
+  final double? cacheExtent;
+}
+
+/// A [ScrollView] whose children use box layout.
+abstract class BoxScrollView extends ScrollView {
+  const BoxScrollView({
+    super.key,
+    super.scrollDirection,
+    super.reverse,
+    super.controller,
+    this.padding,
+    super.cacheExtent,
+  });
+
+  /// The amount of space by which to inset the children.
+  ///
+  /// When null, the ambient [MediaQueryData.padding] is consumed on the main
+  /// scroll axis. Cross-axis padding remains available to descendants. An
+  /// explicit value, including [EdgeInsets.zero], replaces this automatic
+  /// obstruction avoidance.
+  final EdgeInsetsGeometry? padding;
+}

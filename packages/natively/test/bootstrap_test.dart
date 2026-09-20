@@ -82,7 +82,11 @@ class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
 }
 
 class _MockBindings implements NativelyFfiBindings {
-  _MockBindings({this.abiVer = 1, this.hostReady = 1, this.mainThread = true});
+  _MockBindings({
+    this.abiVer = nativelyWireAbiVersion,
+    this.hostReady = 1,
+    this.mainThread = true,
+  });
   final bool mainThread;
   bool failCommit = false;
   bool failBridge = false;
@@ -448,7 +452,7 @@ void main() {
     });
 
     test('rejects incompatible ABI version with clear StateError', () {
-      final mockBindings = _MockBindings(abiVer: 99);
+      final mockBindings = _MockBindings(abiVer: 1);
       final fakeAdapter = _FakeAdapter();
 
       setBootstrapTestOverrides(bindings: mockBindings, adapter: fakeAdapter);
@@ -459,7 +463,7 @@ void main() {
           isA<StateError>().having(
             (e) => e.message,
             'message',
-            contains('Unsupported host ABI version: 99'),
+            contains('Unsupported host ABI version: 1'),
           ),
         ),
       );

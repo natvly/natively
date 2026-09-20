@@ -133,6 +133,12 @@ void main() {
           childId: NativeNodeId(42),
           index: 0,
         ),
+        // Stage 10: SCROLL_TO
+        const ScrollToMutation(
+          id: NativeNodeId(42),
+          offset: 1250.5,
+          animated: true,
+        ),
       ]);
 
       final bytes = encoder.encode(batch);
@@ -370,6 +376,155 @@ void main() {
               (e) => e.message,
               'message',
               contains('Invalid size geometry'),
+            ),
+          ),
+        );
+      });
+
+      test(
+        'encodes and decodes ScrollToMutation with animated false and true',
+        () {
+          final batch = MutationBatch([
+            const ScrollToMutation(
+              id: NativeNodeId(101),
+              offset: 0.0,
+              animated: false,
+            ),
+            const ScrollToMutation(
+              id: NativeNodeId(102),
+              offset: 450.75,
+              animated: true,
+              duration: Duration(milliseconds: 350),
+              curveId: 4,
+            ),
+          ]);
+          final bytes = encoder.encode(batch);
+          final decoded = decoder.decode(bytes);
+          expect(decoded.length, equals(2));
+          expect(decoded[0], equals(batch[0]));
+          expect(decoded[1], equals(batch[1]));
+          final m1 = decoded[1] as ScrollToMutation;
+          expect(m1.duration, equals(const Duration(milliseconds: 350)));
+          expect(m1.curveId, equals(4));
+        },
+      );
+
+      test('rejects negative or non-finite offset in ScrollToMutation', () {
+        expect(
+          () => ScrollToMutation(id: const NativeNodeId(1), offset: -1.0),
+          throwsA(isA<AssertionError>()),
+        );
+        expect(
+          () => ScrollToMutation(id: const NativeNodeId(1), offset: double.nan),
+          throwsA(isA<AssertionError>()),
+        );
+        expect(
+          () => ScrollToMutation(
+            id: const NativeNodeId(1),
+            offset: 10.0,
+            curveId: 5,
+          ),
+          throwsA(isA<AssertionError>()),
+        );
+
+        final negDurationBatch = MutationBatch([
+          ScrollToMutation(
+            id: const NativeNodeId(1),
+            offset: 10.0,
+            animated: true,
+            duration: const Duration(milliseconds: -10),
+          ),
+        ]);
+        expect(
+          () => encoder.encode(negDurationBatch),
+          throwsA(isA<ArgumentError>()),
+        );
+      });
+
+      test('decoder rejects negative scroll offset in wire bytes', () {
+        const payloadLength = 1 + 8 + 8 + 1;
+        final bytes = Uint8List(nativelyWireHeaderLength + payloadLength);
+        final data = ByteData.sublistView(bytes);
+        data.setUint32(0, nativelyWireMagic, Endian.little);
+        data.setUint32(4, nativelyWireAbiVersion, Endian.little);
+        data.setUint32(8, 1, Endian.little);
+        data.setUint32(12, payloadLength, Endian.little);
+
+        var offset = nativelyWireHeaderLength;
+        data.setUint8(offset, NativeOpcode.scrollTo.code);
+        offset += 1;
+        data.setUint64(offset, 42, Endian.little);
+        offset += 8;
+        data.setFloat64(offset, -15.0, Endian.little);
+        offset += 8;
+        data.setUint8(offset, 0);
+
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Invalid scroll offset'),
+            ),
+          ),
+        );
+      });
+
+      test('decoder rejects truncated animated scrollTo payload', () {
+        // Missing durationMicros and curveId
+        const payloadLength = 1 + 8 + 8 + 1;
+        final bytes = Uint8List(nativelyWireHeaderLength + payloadLength);
+        final data = ByteData.sublistView(bytes);
+        data.setUint32(0, nativelyWireMagic, Endian.little);
+        data.setUint32(4, nativelyWireAbiVersion, Endian.little);
+        data.setUint32(8, 1, Endian.little);
+        data.setUint32(12, payloadLength, Endian.little);
+
+        var offset = nativelyWireHeaderLength;
+        data.setUint8(offset, NativeOpcode.scrollTo.code);
+        offset += 1;
+        data.setUint64(offset, 42, Endian.little);
+        offset += 8;
+        data.setFloat64(offset, 150.0, Endian.little);
+        offset += 8;
+        data.setUint8(offset, 1); // animated = true, but no duration/curve!
+
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(isA<NativelyWireFormatException>()),
+        );
+      });
+
+      test('decoder rejects unknown curveId in wire bytes', () {
+        const payloadLength = 1 + 8 + 8 + 1 + 4 + 1;
+        final bytes = Uint8List(nativelyWireHeaderLength + payloadLength);
+        final data = ByteData.sublistView(bytes);
+        data.setUint32(0, nativelyWireMagic, Endian.little);
+        data.setUint32(4, nativelyWireAbiVersion, Endian.little);
+        data.setUint32(8, 1, Endian.little);
+        data.setUint32(12, payloadLength, Endian.little);
+
+        var offset = nativelyWireHeaderLength;
+        data.setUint8(offset, NativeOpcode.scrollTo.code);
+        offset += 1;
+        data.setUint64(offset, 42, Endian.little);
+        offset += 8;
+        data.setFloat64(offset, 150.0, Endian.little);
+        offset += 8;
+        data.setUint8(offset, 1); // animated = true
+        offset += 1;
+        data.setUint32(offset, 300000, Endian.little); // 300ms
+        offset += 4;
+        data.setUint8(offset, 99); // Invalid curveId > 4
+
+        expect(
+          () => decoder.decode(bytes),
+          throwsA(
+            isA<NativelyWireFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('curve'),
             ),
           ),
         );

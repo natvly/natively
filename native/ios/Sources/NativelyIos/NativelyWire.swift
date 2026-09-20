@@ -54,6 +54,7 @@ public enum NativelyCommand: Equatable {
     case setProperty(id: UInt64, name: String, value: NativelyValue)
     case registerEvent(id: UInt64, eventType: String)
     case unregisterEvent(id: UInt64, eventType: String)
+    case scrollTo(id: UInt64, offset: Double, animated: Bool, durationMicros: UInt32, curveId: UInt8)
 }
 
 // MARK: - Wire Decoder
@@ -64,7 +65,7 @@ public enum NativelyCommand: Equatable {
 /// UTF-8 validation, and geometry finiteness checks.
 public final class NativelyWireDecoder {
     public static let magic: UInt32 = 0x5654414E // 'NATV'
-    public static let abiVersion: UInt32 = 1
+    public static let abiVersion: UInt32 = 2
     public static let headerLength = 16
 
     public init() {}
@@ -173,6 +174,38 @@ public final class NativelyWireDecoder {
                 let id = try readUInt64LE(buffer, at: &offset)
                 let eventType = try readString(buffer, at: &offset)
                 commands.append(.unregisterEvent(id: id, eventType: eventType))
+
+            case 0x0A: // SCROLL_TO
+                let id = try readUInt64LE(buffer, at: &offset)
+                let scrollOffset = try readFiniteDouble(buffer, at: &offset)
+                guard scrollOffset >= 0.0 else {
+                    throw NativelyWireError.invalidGeometry
+                }
+                guard offset < buffer.count else {
+                    throw NativelyWireError.truncatedBuffer
+                }
+                let animatedByte = buffer[offset]
+                offset += 1
+                guard animatedByte <= 1 else {
+                    throw NativelyWireError.invalidPropertyType
+                }
+                if animatedByte == 1 {
+                    guard offset + 5 <= buffer.count else {
+                        throw NativelyWireError.truncatedBuffer
+                    }
+                    let durationMicros = try readUInt32LE(buffer, at: &offset)
+                    guard offset < buffer.count else {
+                        throw NativelyWireError.truncatedBuffer
+                    }
+                    let curveId = buffer[offset]
+                    offset += 1
+                    guard curveId <= 4 else {
+                        throw NativelyWireError.invalidPropertyType
+                    }
+                    commands.append(.scrollTo(id: id, offset: scrollOffset, animated: true, durationMicros: durationMicros, curveId: curveId))
+                } else {
+                    commands.append(.scrollTo(id: id, offset: scrollOffset, animated: false, durationMicros: 0, curveId: 0))
+                }
 
             default:
                 throw NativelyWireError.unknownOpcode

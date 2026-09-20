@@ -13,7 +13,7 @@ abstract class NativeControl extends Widget {
 
   NativeViewType get viewType;
   Map<String, NativeValue> get properties;
-  Map<String, void Function()> get callbacks => const {};
+  Map<String, Function> get callbacks => const {};
 
   /// Computes the properties for this native control in the given [context].
   ///
@@ -48,7 +48,7 @@ abstract class NativeHostElement extends LayoutElement {
   Map<String, NativeValue> get properties;
 
   /// The callbacks registered on the native view.
-  Map<String, void Function()> get callbacks => const {};
+  Map<String, Function> get callbacks => const {};
 
   /// Whether this element is currently an active native container.
   bool get isNativeContainer => true;
@@ -88,7 +88,9 @@ class NativeControlElement extends NativeHostElement {
   }
 
   @override
-  Map<String, void Function()> get callbacks => control.callbacks;
+  Map<String, Function> get callbacks => control.callbacks;
+
+  NativeControlRootElement get root => _root;
 
   @override
   void performRebuild() {
@@ -138,7 +140,7 @@ class NativeControlElement extends NativeHostElement {
       oldCallbacks.keys.toSet(),
       newWidget.callbacks.keys.toSet(),
     )) {
-      _root._events.add(nativeId);
+      _root.markEventsChanged(nativeId);
     }
     if (newWidget.child != null || _child != null) {
       final oldChild = _child;
@@ -242,17 +244,106 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final Set<NativeNodeId> _frames = {};
   final Set<NativeNodeId> _properties = {};
   final Set<NativeNodeId> _events = {};
+  final List<NativeMutation> _pendingMutations = [];
+  final List<NativeMutation> _stagedMutations = [];
   bool _full = true;
   NativeTreeSnapshot? _lastBase;
   NativeTreeSnapshot? _lastDesired;
   NativeChangeSet _lastChanges = NativeChangeSet.full;
   int materializedNodeCount = 0;
+
+  /// Optional hook invoked when work (such as an imperative mutation) is queued.
+  void Function()? onWorkScheduled;
+
   NativeChangeSet get changeSet => _lastChanges;
   bool get hasPendingNativeChanges =>
       _full ||
       _frames.isNotEmpty ||
       _properties.isNotEmpty ||
-      _events.isNotEmpty;
+      _events.isNotEmpty ||
+      _pendingMutations.isNotEmpty ||
+      _stagedMutations.isNotEmpty;
+
+  final List<void Function()> _onCommitSuccess = [];
+  final List<void Function()> _onCommitFailure = [];
+  final List<void Function()> _stagedCommitSuccess = [];
+  final List<void Function()> _stagedCommitFailure = [];
+
+  /// Queues an out-of-band native mutation (e.g. programmatic scroll jump)
+  /// to be committed in the next engine flush.
+  void queueMutation(
+    NativeMutation mutation, {
+    void Function()? onSuccess,
+    void Function()? onFailure,
+  }) {
+    _pendingMutations.add(mutation);
+    if (onSuccess != null) _onCommitSuccess.add(onSuccess);
+    if (onFailure != null) _onCommitFailure.add(onFailure);
+    onWorkScheduled?.call();
+  }
+
+  /// Stages any pending mutations for the candidate transaction.
+  List<NativeMutation> stagePendingMutations() {
+    if (_pendingMutations.isEmpty && _stagedMutations.isEmpty) return const [];
+    if (_pendingMutations.isNotEmpty) {
+      _stagedMutations.addAll(_pendingMutations);
+      _pendingMutations.clear();
+      _stagedCommitSuccess.addAll(_onCommitSuccess);
+      _onCommitSuccess.clear();
+      _stagedCommitFailure.addAll(_onCommitFailure);
+      _onCommitFailure.clear();
+    }
+    return List.unmodifiable(_stagedMutations);
+  }
+
+  /// Acknowledges that the active mutation batch committed successfully,
+  /// clearing staged mutations and invoking commit success listeners.
+  void acknowledgePendingMutations() {
+    _stagedMutations.clear();
+    final callbacks = List<void Function()>.of(_stagedCommitSuccess);
+    _stagedCommitSuccess.clear();
+    _stagedCommitFailure.clear();
+    for (final cb in callbacks) {
+      cb();
+    }
+  }
+
+  /// Restores staged mutations to the front of the pending queue after a failed commit,
+  /// invoking rollback failure listeners.
+  void rollbackPendingMutations() {
+    if (_stagedMutations.isNotEmpty) {
+      _pendingMutations.insertAll(0, _stagedMutations);
+      _stagedMutations.clear();
+    }
+
+    // A failed transaction is retryable, so its commit callbacks must be
+    // retryable too. Restore both callback sets alongside the mutations before
+    // invoking this attempt's failure callbacks. A later successful retry will
+    // still acknowledge the original success callbacks, and another failed
+    // retry will notify failure again without losing either set.
+    final failureCallbacks = List<void Function()>.of(_stagedCommitFailure);
+    if (_stagedCommitSuccess.isNotEmpty) {
+      _onCommitSuccess.insertAll(0, _stagedCommitSuccess);
+    }
+    if (_stagedCommitFailure.isNotEmpty) {
+      _onCommitFailure.insertAll(0, _stagedCommitFailure);
+    }
+    _stagedCommitSuccess.clear();
+    _stagedCommitFailure.clear();
+
+    for (final cb in failureCallbacks) {
+      cb();
+    }
+  }
+
+  /// Takes and stages any queued out-of-band native mutations.
+  List<NativeMutation> takePendingMutations() => stagePendingMutations();
+
+  /// Marks event registrations for [id] as dirty.
+  void markEventsChanged(NativeNodeId id) {
+    _events.add(id);
+    onWorkScheduled?.call();
+  }
 
   @override
   void update(covariant NativeControlRoot newWidget) {
@@ -337,7 +428,22 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   /// Resolves a stable descriptor against the latest callback configuration.
   void dispatchEvent(NativeEventDescriptor descriptor, [Object? payload]) {
-    _controls[descriptor.nodeId]?.callbacks[descriptor.eventType]?.call();
+    final callback =
+        _controls[descriptor.nodeId]?.callbacks[descriptor.eventType];
+    if (callback == null) return;
+    if (callback is void Function([Object?])) {
+      callback(payload);
+    } else if (callback is void Function(Object?)) {
+      callback(payload);
+    } else if (callback is void Function()) {
+      callback();
+    } else {
+      try {
+        Function.apply(callback, payload != null ? [payload] : const []);
+      } catch (_) {
+        Function.apply(callback, const []);
+      }
+    }
   }
 
   void _requireResolvedGeometry(LayoutNode node) {

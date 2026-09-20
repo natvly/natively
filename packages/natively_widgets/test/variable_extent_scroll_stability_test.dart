@@ -1,0 +1,77 @@
+import 'dart:typed_data';
+
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test(
+    'variable extents preserve native momentum after jump and back-scroll',
+    () {
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 20000,
+            itemBuilder: (context, index) =>
+                SizedBox(key: ValueKey('item_$index'), width: 300, height: 50),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 400)));
+      root.takePendingMutations();
+      root.acknowledgePendingMutations();
+
+      final layoutOwner = LayoutOwner()..rootNode = root.layoutNode;
+
+      // A large programmatic jump may issue one explicit ScrollToMutation, but
+      // measuring its variable-extent destination must not add another one.
+      controller.jumpTo(56000.0);
+      layoutOwner.flushLayout();
+      final jumpMutations = root.takePendingMutations();
+      final jumpCommands = jumpMutations.whereType<ScrollToMutation>().toList();
+      expect(jumpCommands, isNotEmpty);
+      expect(jumpCommands.last.offset, equals(56000.0));
+      expect(controller.offset, equals(56000.0));
+      root.acknowledgePendingMutations();
+
+      // Confirm the jump and then model native/user scrolling back into content
+      // whose leading cache still contains estimated extents.
+      var payload = ByteData(8)..setFloat64(0, 56000.0, Endian.little);
+      root.dispatchEvent(
+        const NativeEventDescriptor(
+          nodeId: NativeNodeId(1),
+          eventType: 'scroll',
+        ),
+        payload.buffer.asUint8List(),
+      );
+      root.takePendingMutations();
+      root.acknowledgePendingMutations();
+
+      const backScroll = 55100.0;
+      payload = ByteData(8)..setFloat64(0, backScroll, Endian.little);
+      root.dispatchEvent(
+        const NativeEventDescriptor(
+          nodeId: NativeNodeId(1),
+          eventType: 'scroll',
+        ),
+        payload.buffer.asUint8List(),
+      );
+      expect(layoutOwner.hasPendingLayout, isTrue);
+      layoutOwner.flushLayout();
+
+      // Layout/measurement must never fight the platform by issuing a
+      // programmatic correction during user-driven scrolling. Keeping this at
+      // the native-reported value also preserves UIKit/Android deceleration.
+      expect(controller.offset, equals(backScroll));
+      final backMutations = root.takePendingMutations();
+      expect(backMutations.whereType<ScrollToMutation>(), isEmpty);
+    },
+  );
+}

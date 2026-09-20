@@ -41,7 +41,7 @@ Per `ARCHITECTURE.md`, `docs/FFI_ABI.md`, and `docs/MODULE_BOUNDARIES.md`, `nati
 ## Components
 
 - **Wire Protocol (`src/wire/protocol.dart`)**:
-  - Little-Endian binary protocol header (`NATV`, ABI v1, 16-byte header).
+  - Little-Endian binary protocol header (`NATV`, ABI v2, 16-byte header).
   - Fixed-width opcodes (`NativeOpcode`) and typed property tags (`NativeValueTag`).
   - Canonical host error codes (`NativeHostErrorCode`).
 - **Binary Encoder (`src/wire/encoder.dart`)**:

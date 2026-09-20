@@ -24,6 +24,11 @@ import 'package:natively_framework/natively_framework.dart';
 ///
 /// `D` is the number of occupied depths and `B` is one depth bucket size.
 class ProductionDirtyQueue implements ElementScheduler {
+  ProductionDirtyQueue({this.onWorkScheduled});
+
+  /// Optional callback invoked when work is scheduled on this queue.
+  void Function()? onWorkScheduled;
+
   final SplayTreeMap<int, SplayTreeMap<int, Element>> _depthBuckets =
       SplayTreeMap<int, SplayTreeMap<int, Element>>();
   final Map<Element, _ScheduledElement> _scheduled = {};
@@ -43,6 +48,7 @@ class ProductionDirtyQueue implements ElementScheduler {
     );
     _scheduled[element] = record;
     _bucket(record.depth)[record.sequence] = element;
+    onWorkScheduled?.call();
   }
 
   /// Re-buckets an already-scheduled element after framework-owned reparenting.

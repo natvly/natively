@@ -394,7 +394,7 @@ Flutter constructor/signature checked: yes
 
 Parameters and behaviour intentionally supported:
 
-- `padding`
+- `padding`, including Flutter-compatible automatic main-axis `MediaQuery.padding` when the explicit value is null
 - `child`
 
 Parameters and behaviour intentionally unsupported:
@@ -482,3 +482,71 @@ Source/API class inspected: Size, Offset, Rect, EdgeInsets, Alignment,
                             BoxConstraints, SizedBox, Padding, Align, Center
 Intentional deviations: documented above
 ```
+
+## Phase 11 scrolling API verification record
+
+Flutter API verified: yes
+
+Flutter baseline: Flutter 3.47.2 / Dart 3.13.2
+
+Source/API classes inspected:
+
+- `ScrollView`
+- `BoxScrollView`
+- `ListView`
+- `GridView`
+- `SingleChildScrollView`
+- Material `Scrollbar`
+
+### Phase 11 compatibility scope
+
+The Phase 11 public type hierarchy follows Flutter where that hierarchy maps
+cleanly to Natively's native scrolling architecture: `ListView` and `GridView`
+extend `BoxScrollView`, which extends `ScrollView`. `SingleChildScrollView` and
+`Scrollbar` remain separate `StatelessWidget` APIs.
+
+Natively does not mirror Flutter constructor options that require behaviour the
+current native hosts do not implement. Those options are omitted from the
+public API rather than accepted and rejected at runtime. The native-backed
+scroll host and lazy viewport remain internal implementation details.
+
+Parameters intentionally supported:
+
+- vertical and horizontal `scrollDirection`
+- `reverse`
+- explicit `ScrollController`
+- `padding`
+- pixel `cacheExtent`
+- fixed `itemExtent` for `ListView`
+- existing `ListView`/`GridView` child delegates and finite lazy builders
+- native `Scrollbar` opt-in using the platform scroll indicator
+- `Scrollbar.controller` when it is the same controller as the descendant scrollable
+
+Intentional omissions until native semantics exist:
+
+- `PrimaryScrollController` inheritance
+- custom `ScrollPhysics` and `ScrollBehavior`
+- `shrinkWrap`
+- viewport-relative cache extent
+- scroll restoration and automatic keyboard-dismiss behaviour
+- non-default drag, clip, or hit-test policies
+- `prototypeItem` and `itemExtentBuilder`
+- semantic child-count overrides and automatic keep-alive/repaint/semantic flags
+- persistent/custom-painted scrollbar thumbs and tracks, thickness/radius styling,
+  notification filtering, explicit scrollbar interaction, and orientation
+
+Intentional deviations:
+
+- Natively preserves Flutter's `ScrollView` -> `BoxScrollView` ->
+  `ListView`/`GridView` type relationship, but the constructor surface is a
+  native-supported subset rather than a source-complete Flutter clone.
+- `BoxScrollView` matches Flutter's null-padding behaviour: ambient `MediaQuery.padding` is consumed only on the scroll main axis, explicit padding replaces it, and already-consumed ancestor insets are not re-added.
+- Material `Scrollbar` is represented by the platform-native transient
+  indicator rather than Flutter's `RawScrollbar` painting stack.
+
+Conformance coverage:
+
+- `packages/natively_widgets/test/scroll_api_fidelity_test.dart`
+- `packages/natively_widgets/test/box_scroll_view_media_query_padding_test.dart`
+- `packages/natively_widgets/test/scrollbar_test.dart`
+- existing `scroll_view_test.dart`, `list_view_test.dart`, and `grid_view_test.dart`

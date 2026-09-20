@@ -12,6 +12,7 @@ import 'flex_benchmark.dart' as flex_benchmark;
 import 'ios_transport_benchmark.dart' as ios_transport;
 import 'layout_owner_benchmark.dart' as layout_owner;
 import 'native_diff_benchmark.dart' as native_diff;
+import 'scrolling_benchmark.dart' as scrolling_benchmark;
 import 'stack_benchmark.dart' as stack_benchmark;
 import 'text_measurement_benchmark.dart' as text_measurement;
 
@@ -37,4 +38,6 @@ void main() {
   box_decoration_benchmark.main();
   stdout.writeln();
   environment_benchmark.main();
+  stdout.writeln();
+  scrolling_benchmark.main();
 }

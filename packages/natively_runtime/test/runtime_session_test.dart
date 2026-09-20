@@ -68,6 +68,33 @@ void main() {
       ]);
     },
   );
+  test('platform frame consumes pending flush and invalidates stale timer', () {
+    final adapter = _Runtime();
+    var flushes = 0;
+    final session = RuntimeSession(
+      adapter: adapter,
+      engine: NativelyEngine(),
+      reassembleTree: () {},
+      disposeTree: () {},
+      closeEvents: () {},
+      resetHost: () {},
+      afterFlush: () => flushes++,
+    );
+    session.start();
+
+    session.requestFlush();
+    expect(adapter.queue.length, 1);
+    expect(session.flushPendingNow(), isTrue);
+    expect(flushes, 1);
+
+    // The ordinary deferred callback that was queued before the platform-frame
+    // service is now stale and must not flush a second time.
+    adapter.queue.removeAt(0)();
+    expect(flushes, 1);
+    expect(session.flushPendingNow(), isFalse);
+
+    session.close();
+  });
 }
 
 class _Runtime implements RuntimeAdapter {

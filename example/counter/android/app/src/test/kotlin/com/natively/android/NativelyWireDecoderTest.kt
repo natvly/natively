@@ -15,7 +15,7 @@ class NativelyWireDecoderTest {
     private fun header(mutationCount: Int, payloadLength: Int): ByteBuffer {
         val buf = ByteBuffer.allocate(16 + payloadLength).order(ByteOrder.LITTLE_ENDIAN)
         buf.putInt(0x5654414E) // 'NATV'
-        buf.putInt(1)          // Version 1
+        buf.putInt(NativelyWireDecoder.ABI_VERSION) // Current mutation ABI
         buf.putInt(mutationCount)
         buf.putInt(payloadLength)
         return buf
@@ -33,7 +33,7 @@ class NativelyWireDecoderTest {
     fun testRejectsInvalidMagic() {
         val buf = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
         buf.putInt(0x12345678)
-        buf.putInt(1)
+        buf.putInt(NativelyWireDecoder.ABI_VERSION)
         buf.putInt(0)
         buf.putInt(0)
         buf.flip()
@@ -67,7 +67,7 @@ class NativelyWireDecoderTest {
     fun testRejectsHeaderPayloadLengthMismatch() {
         val buf = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN)
         buf.putInt(0x5654414E)
-        buf.putInt(1)
+        buf.putInt(NativelyWireDecoder.ABI_VERSION)
         buf.putInt(0)
         buf.putInt(10) // Claims 10 bytes payload, but only 4 provided
         buf.putInt(0)
@@ -328,7 +328,7 @@ class NativelyWireDecoderTest {
         buf.put(0x41.toByte()) // 'A'
         buf.put(0x54.toByte()) // 'T'
         buf.put(0x56.toByte()) // 'V'
-        buf.putInt(1)          // ABI version: 1
+        buf.putInt(NativelyWireDecoder.ABI_VERSION) // Current mutation ABI
         buf.putInt(Int.MAX_VALUE) // Huge mutation count: 2147483647
         buf.putInt(0)          // Zero payload length
         buf.flip()
@@ -341,6 +341,97 @@ class NativelyWireDecoderTest {
                 e.error == NativelyWireError.TRUNCATED_BUFFER ||
                 e.error == NativelyWireError.INVALID_LENGTH
             )
+        }
+    }
+
+    @Test
+    fun testRejectsNegativeScrollToOffset() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x0A) // SCROLL_TO
+        payload.putLong(100L)
+        payload.putDouble(-25.0) // Negative offset!
+        payload.put(0.toByte()) // animated: false
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_GEOMETRY")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_GEOMETRY, e.error)
+        }
+    }
+
+    @Test
+    fun testDecodeAnimatedScrollTo() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x0A) // SCROLL_TO
+        payload.putLong(200L)
+        payload.putDouble(450.5)
+        payload.put(1.toByte()) // animated: true
+        payload.putInt(350000)  // 350ms in microseconds
+        payload.put(4.toByte()) // curveId = 4 (easeInOut)
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        val commands = decoder.decode(buf)
+        assertEquals(1, commands.size)
+        assertTrue(commands[0] is NativelyCommand.ScrollTo)
+        val cmd = commands[0] as NativelyCommand.ScrollTo
+        assertEquals(200L, cmd.id)
+        assertEquals(450.5, cmd.offset, 0.0001)
+        assertTrue(cmd.animated)
+        assertEquals(350000L, cmd.durationMicros)
+        assertEquals(4, cmd.curveId)
+    }
+
+    @Test
+    fun testRejectsTruncatedAnimatedScrollTo() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x0A) // SCROLL_TO
+        payload.putLong(200L)
+        payload.putDouble(450.5)
+        payload.put(1.toByte()) // animated: true, but missing duration/curve!
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected TRUNCATED_BUFFER")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.TRUNCATED_BUFFER, e.error)
+        }
+    }
+
+    @Test
+    fun testRejectsInvalidCurveIdInScrollTo() {
+        val payload = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x0A) // SCROLL_TO
+        payload.putLong(200L)
+        payload.putDouble(450.5)
+        payload.put(1.toByte()) // animated: true
+        payload.putInt(350000)
+        payload.put(99.toByte()) // Invalid curveId > 4
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_PROPERTY_TYPE")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, e.error)
         }
     }
 }

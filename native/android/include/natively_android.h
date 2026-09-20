@@ -31,7 +31,7 @@ typedef void (*NativelyEventDispatcher)(
 
 /**
  * Returns the supported binary wire protocol ABI version.
- * Callers must verify this matches their expected ABI version (currently 1)
+ * Callers must verify this matches their expected ABI version (currently 2)
  * before passing mutation buffers.
  */
 uint32_t natively_android_abi_version(void);

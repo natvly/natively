@@ -19,6 +19,26 @@ class _MockConsumer implements MutationConsumer {
   }
 }
 
+class _EventDuringCommitConsumer implements MutationConsumer {
+  _EventDuringCommitConsumer({
+    required this.engine,
+    required this.descriptor,
+    this.shouldThrowAfterEvent = false,
+  });
+
+  final NativelyEngine engine;
+  final NativeEventDescriptor descriptor;
+  final bool shouldThrowAfterEvent;
+
+  @override
+  void consume(MutationBatch batch) {
+    engine.dispatchEvent(descriptor, 42.0);
+    if (shouldThrowAfterEvent) {
+      throw StateError('Simulated commit failure after synchronous event');
+    }
+  }
+}
+
 class _TestElement extends Element {
   _TestElement({required Widget widget}) : super(widget);
 
@@ -435,6 +455,91 @@ void main() {
       },
     );
 
+    test(
+      'events emitted synchronously during native commit are deferred until commit acknowledgement',
+      () {
+        const nodeId = NativeNodeId(91);
+        const descriptor = NativeEventDescriptor(
+          nodeId: nodeId,
+          eventType: 'scrollAnimationEnd',
+        );
+
+        late NativelyEngine engine;
+        final observedStates = <EngineState>[];
+        var observedPayload = 0.0;
+
+        final materializer = DelegateNativeTreeMaterializer((_) {
+          return NativeTreeSnapshot(
+            rootId: nodeId,
+            nodes: {
+              nodeId: NativeNode(
+                id: nodeId,
+                viewType: NativeViewType('UIScrollView'),
+              ),
+            },
+          );
+        });
+
+        engine = NativelyEngine(materializer: materializer);
+        engine.consumer = _EventDuringCommitConsumer(
+          engine: engine,
+          descriptor: descriptor,
+        );
+        engine.registerEventCallback(descriptor, (payload) {
+          observedStates.add(engine.state);
+          observedPayload = payload! as double;
+        });
+
+        final element = _TestElement(widget: const _TestWidget())
+          ..simulateMount(engine.dirtyQueue);
+        engine.rootElement = element;
+
+        engine.flush();
+
+        expect(observedPayload, equals(42.0));
+        expect(observedStates, equals([EngineState.dispatchingEvent]));
+        expect(engine.state, equals(EngineState.idle));
+      },
+    );
+
+    test('events emitted by a failed native commit are discarded', () {
+      const nodeId = NativeNodeId(92);
+      const descriptor = NativeEventDescriptor(
+        nodeId: nodeId,
+        eventType: 'scrollAnimationEnd',
+      );
+
+      late NativelyEngine engine;
+      var callbackCount = 0;
+      final materializer = DelegateNativeTreeMaterializer((_) {
+        return NativeTreeSnapshot(
+          rootId: nodeId,
+          nodes: {
+            nodeId: NativeNode(
+              id: nodeId,
+              viewType: NativeViewType('UIScrollView'),
+            ),
+          },
+        );
+      });
+
+      engine = NativelyEngine(materializer: materializer);
+      engine.consumer = _EventDuringCommitConsumer(
+        engine: engine,
+        descriptor: descriptor,
+        shouldThrowAfterEvent: true,
+      );
+      engine.registerEventCallback(descriptor, (_) => callbackCount++);
+
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+
+      expect(() => engine.flush(), throwsStateError);
+      expect(callbackCount, equals(0));
+      expect(engine.state, equals(EngineState.idle));
+    });
+
     test('calling flush during event dispatch is rejected', () {
       late NativelyEngine engine;
       const desc = NativeEventDescriptor(
@@ -466,5 +571,136 @@ void main() {
       expect(engine.committedSnapshot.isEmpty, isTrue);
       expect(engine.state, equals(EngineState.idle));
     });
+
+    test('additionalMutations from materializer are committed in flush', () {
+      final fakeHost = _MockConsumer();
+      const nodeId = NativeNodeId(10);
+      const scrollTo = ScrollToMutation(
+        id: nodeId,
+        offset: 150.0,
+        animated: false,
+      );
+
+      final snapshot = NativeTreeSnapshot(
+        rootId: nodeId,
+        nodes: {
+          nodeId: NativeNode(
+            id: nodeId,
+            viewType: const NativeViewType('scroll'),
+          ),
+        },
+      );
+
+      var hasPending = true;
+      final materializer = DelegateNativeTreeMaterializer(
+        (_) => snapshot,
+        hasPendingNativeChanges: () => hasPending,
+        materialiseIncrementalCallback: (_, previous) {
+          return NativeMaterializationResult(
+            snapshot: snapshot,
+            changeSet: NativeChangeSet.empty,
+            materializedNodeCount: 0,
+            additionalMutations: const [scrollTo],
+          );
+        },
+      );
+
+      final engine = NativelyEngine(
+        materializer: materializer,
+        consumer: fakeHost,
+      );
+      final element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+
+      // Initial flush establishes snapshot
+      engine.flush();
+
+      // Now with no tree diff, incremental materializer supplies additionalMutations
+      final batch = engine.flush();
+      expect(batch.mutations, contains(scrollTo));
+    });
+
+    test(
+      'transaction failure triggers onCommitFailure, preserves staged mutations for retry, and onCommitSuccess acknowledged on retry',
+      () {
+        final fakeHost = _MockConsumer();
+        const nodeId = NativeNodeId(10);
+        const scrollTo = ScrollToMutation(
+          id: nodeId,
+          offset: 150.0,
+          animated: false,
+        );
+
+        final snapshot = NativeTreeSnapshot(
+          rootId: nodeId,
+          nodes: {
+            nodeId: NativeNode(
+              id: nodeId,
+              viewType: const NativeViewType('scroll'),
+            ),
+          },
+        );
+
+        var successCalls = 0;
+        var failureCalls = 0;
+        var additional = <NativeMutation>[];
+
+        final materializer = DelegateNativeTreeMaterializer(
+          (_) => snapshot,
+          hasPendingNativeChanges: () => additional.isNotEmpty,
+          materialiseIncrementalCallback: (_, previous) {
+            final toSend = List<NativeMutation>.from(additional);
+            return NativeMaterializationResult(
+              snapshot: snapshot,
+              changeSet: NativeChangeSet.empty,
+              materializedNodeCount: 0,
+              additionalMutations: toSend,
+              onCommitSuccess: () {
+                successCalls++;
+                additional.clear();
+              },
+              onCommitFailure: () {
+                failureCalls++;
+              },
+            );
+          },
+        );
+
+        final engine = NativelyEngine(
+          materializer: materializer,
+          consumer: fakeHost,
+        );
+        final element = _TestElement(widget: const _TestWidget())
+          ..simulateMount(engine.dirtyQueue);
+        engine.rootElement = element;
+
+        // 1. Initial flush succeeds and establishes native state.
+        engine.flush();
+
+        // The callbacks above also describe the initial structural commit. Reset
+        // the counters so the assertions below measure only the imperative
+        // ScrollTo transaction and its retry lifecycle.
+        successCalls = 0;
+        failureCalls = 0;
+
+        // Queue the imperative command only after the initial state is committed.
+        additional = [scrollTo];
+
+        // 2. Simulate failure during command commit.
+        fakeHost.shouldThrow = true;
+        expect(() => engine.flush(), throwsA(isA<StateError>()));
+        expect(failureCalls, equals(1));
+        expect(successCalls, equals(0));
+        expect(additional, contains(scrollTo));
+
+        // 3. Retry succeeds cleanly
+        fakeHost.shouldThrow = false;
+        final retryBatch = engine.flush();
+        expect(retryBatch.mutations, contains(scrollTo));
+        expect(successCalls, equals(1));
+        expect(additional, isEmpty);
+      },
+    );
   });
 }

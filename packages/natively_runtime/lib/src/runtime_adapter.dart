@@ -31,6 +31,7 @@ class RuntimeSession {
   final void Function()? afterFlush;
   bool _pending = false;
   bool _closed = false;
+  int _scheduleGeneration = 0;
 
   void start() {
     if (!adapter.runsOnPlatformThread) {
@@ -51,12 +52,12 @@ class RuntimeSession {
   void requestFlush() {
     if (_closed || _pending) return;
     _pending = true;
+    final generation = ++_scheduleGeneration;
     try {
       adapter.schedule(() {
+        if (_closed || !_pending || generation != _scheduleGeneration) return;
         _pending = false;
-        if (_closed) return;
-        engine.flush();
-        afterFlush?.call();
+        _flushEngine();
       });
     } catch (_) {
       _pending = false;
@@ -64,10 +65,31 @@ class RuntimeSession {
     }
   }
 
+  /// Consumes already-scheduled work from a native platform-frame callback.
+  ///
+  /// Control events still use [RuntimeAdapter.schedule], so framework work never
+  /// commits reentrantly while the native event callback is on the stack. The
+  /// native scroll hosts emit an internal frame event after the callback unwinds,
+  /// allowing latency-sensitive viewport maintenance to complete before the next
+  /// frame is presented.
+  bool flushPendingNow() {
+    if (_closed || !_pending || engine.state != EngineState.idle) return false;
+    _pending = false;
+    _scheduleGeneration++;
+    _flushEngine();
+    return true;
+  }
+
+  void _flushEngine() {
+    engine.flush();
+    afterFlush?.call();
+  }
+
   void close() {
     if (_closed) return;
     _closed = true;
     _pending = false;
+    _scheduleGeneration++;
     // Teardown must attempt every owned resource even if one destructor fails.
     final failures = <Object>[];
     for (final release in [closeEvents, disposeTree, engine.reset, resetHost]) {

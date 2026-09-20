@@ -22,6 +22,7 @@ export 'src/mutation.dart'
         NativeMutation,
         RegisterEventMutation,
         RemoveChildMutation,
+        ScrollToMutation,
         SetFrameMutation,
         SetPropertyMutation,
         UnregisterEventMutation;

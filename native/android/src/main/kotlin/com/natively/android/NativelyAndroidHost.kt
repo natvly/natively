@@ -1,18 +1,22 @@
 package com.natively.android
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Path
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.Layout
 import android.util.Base64
 import android.util.Log
+import android.util.TypedValue
 import android.view.Choreographer
 import android.view.View
 import android.view.ViewGroup
@@ -24,6 +28,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.ArrayDeque
+import java.util.IdentityHashMap
 
 /**
  * Event key identifying an event registration by node ID and event type name.
@@ -118,6 +124,43 @@ class NativelyAndroidHost(
      * Active platform view registry mapping logical NativeNodeId to live Android Views.
      */
     val registry = LinkedHashMap<Long, View>()
+
+    /** Platform allocations performed by the most recent committed batch. */
+    var lastMutationBatchCreatedViewCount: Int = 0
+        private set
+
+    /** Transaction-local platform view rebinds performed by the most recent batch. */
+    var lastMutationBatchReusedViewCount: Int = 0
+        private set
+
+    private data class RecyclableViewDefaults(
+        val background: Drawable?,
+        val foreground: Drawable?,
+        val alpha: Float,
+        val visibility: Int,
+        val isEnabled: Boolean,
+        val isClickable: Boolean,
+        val isFocusable: Boolean,
+        val isLongClickable: Boolean,
+        val clipToOutline: Boolean,
+        val outlineProvider: ViewOutlineProvider?,
+        val textColors: ColorStateList?,
+        val typeface: Typeface?,
+        val textSizePx: Float?,
+        val includeFontPadding: Boolean?,
+        val gravity: Int?,
+        val paddingLeft: Int,
+        val paddingTop: Int,
+        val paddingRight: Int,
+        val paddingBottom: Int,
+    )
+
+    /**
+     * Baseline host styling for recyclable platform objects. IdentityHashMap is
+     * deliberate: two Android Views are never interchangeable because equals()
+     * happens to return true.
+     */
+    private val recyclableViewDefaults = IdentityHashMap<View, RecyclableViewDefaults>()
 
     /**
      * Parent-child relationship tracking in the native host.
@@ -658,27 +701,24 @@ class NativelyAndroidHost(
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
         val currentDensity = density
         val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
+        val recyclePool = HashMap<String, ArrayDeque<View>>()
+        lastMutationBatchCreatedViewCount = 0
+        lastMutationBatchReusedViewCount = 0
 
         for (cmd in commands) {
             when (cmd) {
                 is NativelyCommand.CreateNode -> {
-                    val view: View = when {
-                        isTextType(cmd.type) -> TextView(context).apply {
-                            setPadding(0, 0, 0, 0)
-                            includeFontPadding = false
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-                                hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
-                            }
-                        }
-                        isButtonType(cmd.type) -> Button(context).apply {
-                            setPadding(0, 0, 0, 0)
-                        }
-                        isScrollType(cmd.type) -> NativelyScrollView(context).apply {
-                            density = currentDensity
-                        }
-                        else -> NativelyViewGroup(context)
+                    val recycleKey = recyclingKeyForType(cmd.type)
+                    val recycled = recycleKey?.let { recyclePool[it]?.pollLast() }
+                    val view = if (recycled != null) {
+                        resetRecyclableView(recycled)
+                        lastMutationBatchReusedViewCount++
+                        recycled
+                    } else {
+                        lastMutationBatchCreatedViewCount++
+                        createPlatformView(context, cmd.type, currentDensity)
                     }
+
                     registry[cmd.id] = view
                     childrenMap[cmd.id] = ArrayList()
                     if (view is NativelyScrollView) {
@@ -691,6 +731,15 @@ class NativelyAndroidHost(
                     cleanupNodeResources(cmd.id)
                     val view = registry.remove(cmd.id)
                     (view?.parent as? ViewGroup)?.removeView(view)
+                    if (view != null) {
+                        val recycleKey = recyclingKeyForView(view)
+                        if (recycleKey != null) {
+                            resetRecyclableView(view)
+                            recyclePool.getOrPut(recycleKey) { ArrayDeque() }.addLast(view)
+                        } else {
+                            recyclableViewDefaults.remove(view)
+                        }
+                    }
                     childrenMap.remove(cmd.id)
                     textStyles.remove(cmd.id)
                     if (mountedContentRoot == cmd.id) {
@@ -810,6 +859,15 @@ class NativelyAndroidHost(
         // away the preserved logical position.
         for ((id, needsRemap) in scrollBatchNeedsRemap) {
             (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(needsRemap)
+        }
+
+        // The pool exists only for this canonical mutation transaction. Any
+        // detached object not rebound by a matching CREATE is intentionally
+        // released rather than becoming a persistent cache.
+        for (bucket in recyclePool.values) {
+            for (view in bucket) {
+                recyclableViewDefaults.remove(view)
+            }
         }
 
         return NativelyWireError.OK
@@ -2001,6 +2059,152 @@ class NativelyAndroidHost(
         }
     }
 
+    // -------------------------------------------------------------------------
+    // Transaction-local Native View Recycling
+    // -------------------------------------------------------------------------
+
+    private fun recyclingKeyForType(type: String): String? = when {
+        isScrollType(type) -> null
+        isButtonType(type) -> "UIButton"
+        isTextType(type) -> "UILabel"
+        type == "UIView" -> "UIView"
+        else -> null
+    }
+
+    private fun recyclingKeyForView(view: View): String? = when (view) {
+        is NativelyScrollView -> null
+        is Button -> "UIButton"
+        is TextView -> "UILabel"
+        is NativelyViewGroup -> "UIView"
+        else -> null
+    }
+
+    private fun captureRecyclableDefaults(view: View) {
+        if (recyclableViewDefaults.containsKey(view)) return
+        val textView = view as? TextView
+        recyclableViewDefaults[view] = RecyclableViewDefaults(
+            background = view.background,
+            foreground = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) view.foreground else null,
+            alpha = view.alpha,
+            visibility = view.visibility,
+            isEnabled = view.isEnabled,
+            isClickable = view.isClickable,
+            isFocusable = view.isFocusable,
+            isLongClickable = view.isLongClickable,
+            clipToOutline = view.clipToOutline,
+            outlineProvider = view.outlineProvider,
+            textColors = textView?.textColors,
+            typeface = textView?.typeface,
+            textSizePx = textView?.textSize,
+            includeFontPadding = textView?.includeFontPadding,
+            gravity = textView?.gravity,
+            paddingLeft = view.paddingLeft,
+            paddingTop = view.paddingTop,
+            paddingRight = view.paddingRight,
+            paddingBottom = view.paddingBottom,
+        )
+    }
+
+    /**
+     * Scrubs all admitted mutable state before a physical View is rebound to a
+     * different logical NativeNodeId. This preserves Dart lifecycle semantics:
+     * logical Elements/State are still destroyed normally; only the detached
+     * platform object is recycled.
+     */
+    private fun resetRecyclableView(view: View) {
+        (view.parent as? ViewGroup)?.removeView(view)
+        view.setOnClickListener(null)
+        view.clearAnimation()
+        // Android View.setLayoutParams does not accept null. Recycled views may
+        // still carry the previous logical child's Natively layout metadata, so
+        // replace it with neutral host-owned params before rebinding. A later
+        // SetFrame mutation will populate the real Dart-owned geometry.
+        if (view.layoutParams != null) {
+            view.layoutParams = NativelyViewGroup.LayoutParams()
+        }
+
+        val defaults = recyclableViewDefaults[view]
+        view.background = defaults?.background
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            view.foreground = defaults?.foreground
+        }
+        view.alpha = defaults?.alpha ?: 1.0f
+        view.visibility = defaults?.visibility ?: View.VISIBLE
+        view.isEnabled = defaults?.isEnabled ?: true
+        view.isClickable = defaults?.isClickable ?: false
+        view.isFocusable = defaults?.isFocusable ?: false
+        view.isLongClickable = defaults?.isLongClickable ?: false
+        view.isSelected = false
+        view.isActivated = false
+        view.isPressed = false
+
+        view.rotation = 0.0f
+        view.rotationX = 0.0f
+        view.rotationY = 0.0f
+        view.scaleX = 1.0f
+        view.scaleY = 1.0f
+        view.translationX = 0.0f
+        view.translationY = 0.0f
+        view.pivotX = 0.0f
+        view.pivotY = 0.0f
+
+        view.clipToOutline = defaults?.clipToOutline ?: false
+        view.outlineProvider = defaults?.outlineProvider ?: ViewOutlineProvider.BACKGROUND
+
+        if (view is NativelyViewGroup) {
+            view.removeAllViews()
+            view.clipBehavior = 0
+            view.customClipPath = null
+            view.childClipPaths.clear()
+        }
+
+        if (view is TextView) {
+            view.text = ""
+            defaults?.textColors?.let { view.setTextColor(it) }
+            view.typeface = defaults?.typeface
+            defaults?.textSizePx?.let {
+                view.setTextSize(TypedValue.COMPLEX_UNIT_PX, it)
+            }
+            defaults?.includeFontPadding?.let { view.includeFontPadding = it }
+            defaults?.gravity?.let { view.gravity = it }
+            view.setPadding(
+                defaults?.paddingLeft ?: 0,
+                defaults?.paddingTop ?: 0,
+                defaults?.paddingRight ?: 0,
+                defaults?.paddingBottom ?: 0,
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && view !is Button) {
+                view.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                view.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+            }
+        }
+    }
+
+    private fun createPlatformView(context: Context, type: String, density: Float): View {
+        val view: View = when {
+            isTextType(type) -> TextView(context).apply {
+                setPadding(0, 0, 0, 0)
+                includeFontPadding = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                    hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+                }
+            }
+            isButtonType(type) -> Button(context).apply {
+                setPadding(0, 0, 0, 0)
+            }
+            isScrollType(type) -> NativelyScrollView(context).apply {
+                this.density = density
+            }
+            else -> NativelyViewGroup(context)
+        }
+
+        if (recyclingKeyForType(type) != null) {
+            captureRecyclableDefaults(view)
+        }
+        return view
+    }
+
     fun cleanupNodeResources(nodeId: Long) {
         val view = registry[nodeId]
         (view as? NativelyScrollView)?.cleanup()
@@ -2137,6 +2341,9 @@ class NativelyAndroidHost(
         nodeParents.clear()
         textStyles.clear()
         decorationStates.clear()
+        recyclableViewDefaults.clear()
+        lastMutationBatchCreatedViewCount = 0
+        lastMutationBatchReusedViewCount = 0
         mountedContentRoot = null
         eventDispatcher = null
         explicitDensity = null

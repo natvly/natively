@@ -1244,14 +1244,6 @@ class NativelyAndroidHostTest {
     fun testScrollingNodeCreationAndJumpTo() {
         host.reset()
         host.density = 2.0f
-        var receivedOffset: Double? = null
-        host.eventDispatcher = { nodeId, eventType, payload ->
-            if (nodeId == 9000L && eventType == "scroll" && payload != null) {
-                val buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
-                receivedOffset = buf.getDouble(0)
-            }
-        }
-
         // 1. Create UIScrollView (id 9000), child UIView (id 9001), grandchild UIButton (id 9002)
         val initialBatch = listOf(
             NativelyCommand.CreateNode(9000L, "UIScrollView"),
@@ -1259,7 +1251,6 @@ class NativelyAndroidHostTest {
             NativelyCommand.SetProperty(9000L, "scrollDirection", NativelyValue.IntValue(0L)),
             NativelyCommand.SetProperty(9000L, "contentWidth", NativelyValue.DoubleValue(390.0)),
             NativelyCommand.SetProperty(9000L, "contentHeight", NativelyValue.DoubleValue(2200.0)),
-            NativelyCommand.RegisterEvent(9000L, "scroll"),
             NativelyCommand.CreateNode(9001L, "UIView"),
             NativelyCommand.SetFrame(9001L, 0.0, 0.0, 390.0, 2200.0),
             NativelyCommand.InsertChild(9000L, 9001L, 0),
@@ -1300,9 +1291,12 @@ class NativelyAndroidHostTest {
         assertEquals(500, scrollView.scrollY)
         assertEquals(250.0, scrollView.currentLogicalOffset(), 0.001)
 
-        // 3. User scroll updates offset and notifies listener
+        // 3. A physical user scroll updates the native/logical offset immediately.
+        // Scroll callback cadence/coalescing is covered by the dedicated native
+        // drag test below; this creation/jump test must not depend on frame timing.
         scrollView.scrollTo(0, 800)
-        assertEquals(400.0, receivedOffset!!, 0.001)
+        assertEquals(800, scrollView.scrollY)
+        assertEquals(400.0, scrollView.currentLogicalOffset(), 0.001)
 
         // 4. Retained identity: contentChild and button are still identical instances
         assertSame(contentChild, host.registry[9001L])

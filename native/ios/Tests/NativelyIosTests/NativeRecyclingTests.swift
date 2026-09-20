@@ -1,0 +1,326 @@
+import Foundation
+import XCTest
+#if canImport(UIKit)
+import UIKit
+#endif
+@testable import NativelyIos
+
+private var recyclingEventNodeId: UInt64 = 0
+private var recyclingEventType = ""
+
+private func recyclingEventDispatcher(
+    nodeId: UInt64,
+    eventTypePtr: UnsafePointer<CChar>?,
+    payload: UnsafePointer<UInt8>?,
+    payloadLen: UInt64
+) {
+    recyclingEventNodeId = nodeId
+    recyclingEventType = eventTypePtr.map { String(cString: $0) } ?? ""
+}
+
+final class NativeRecyclingTests: XCTestCase {
+    private enum Mutation {
+        case create(UInt64, String)
+        case delete(UInt64)
+        case insert(UInt64, UInt64, UInt32)
+        case remove(UInt64, UInt64)
+        case frame(UInt64, Double, Double, Double, Double)
+        case stringProperty(UInt64, String, String)
+        case doubleProperty(UInt64, String, Double)
+        case boolProperty(UInt64, String, Bool)
+        case colorProperty(UInt64, String, UInt32)
+        case register(UInt64, String)
+        case unregister(UInt64, String)
+    }
+
+    private func appendInteger<T: FixedWidthInteger>(_ value: T, to data: inout Data) {
+        var little = value.littleEndian
+        withUnsafeBytes(of: &little) { data.append(contentsOf: $0) }
+    }
+
+    private func appendDouble(_ value: Double, to data: inout Data) {
+        appendInteger(value.bitPattern, to: &data)
+    }
+
+    private func appendString(_ value: String, to data: inout Data) {
+        let bytes = Array(value.utf8)
+        appendInteger(UInt16(bytes.count), to: &data)
+        data.append(contentsOf: bytes)
+    }
+
+    private func buildBatch(_ mutations: [Mutation]) -> Data {
+        var payload = Data()
+        for mutation in mutations {
+            switch mutation {
+            case .create(let id, let type):
+                payload.append(0x01)
+                appendInteger(id, to: &payload)
+                appendString(type, to: &payload)
+
+            case .delete(let id):
+                payload.append(0x02)
+                appendInteger(id, to: &payload)
+
+            case .insert(let parent, let child, let index):
+                payload.append(0x03)
+                appendInteger(parent, to: &payload)
+                appendInteger(child, to: &payload)
+                appendInteger(index, to: &payload)
+
+            case .remove(let parent, let child):
+                payload.append(0x05)
+                appendInteger(parent, to: &payload)
+                appendInteger(child, to: &payload)
+
+            case .frame(let id, let x, let y, let width, let height):
+                payload.append(0x06)
+                appendInteger(id, to: &payload)
+                appendDouble(x, to: &payload)
+                appendDouble(y, to: &payload)
+                appendDouble(width, to: &payload)
+                appendDouble(height, to: &payload)
+
+            case .stringProperty(let id, let name, let value):
+                payload.append(0x07)
+                appendInteger(id, to: &payload)
+                appendString(name, to: &payload)
+                payload.append(0x04)
+                appendString(value, to: &payload)
+
+            case .doubleProperty(let id, let name, let value):
+                payload.append(0x07)
+                appendInteger(id, to: &payload)
+                appendString(name, to: &payload)
+                payload.append(0x03)
+                appendDouble(value, to: &payload)
+
+            case .boolProperty(let id, let name, let value):
+                payload.append(0x07)
+                appendInteger(id, to: &payload)
+                appendString(name, to: &payload)
+                payload.append(0x01)
+                payload.append(value ? 1 : 0)
+
+            case .colorProperty(let id, let name, let value):
+                payload.append(0x07)
+                appendInteger(id, to: &payload)
+                appendString(name, to: &payload)
+                payload.append(0x07)
+                appendInteger(value, to: &payload)
+
+            case .register(let id, let eventType):
+                payload.append(0x08)
+                appendInteger(id, to: &payload)
+                appendString(eventType, to: &payload)
+
+            case .unregister(let id, let eventType):
+                payload.append(0x09)
+                appendInteger(id, to: &payload)
+                appendString(eventType, to: &payload)
+            }
+        }
+
+        var result = Data()
+        appendInteger(NativelyWireDecoder.magic, to: &result)
+        appendInteger(NativelyWireDecoder.abiVersion, to: &result)
+        appendInteger(UInt32(mutations.count), to: &result)
+        appendInteger(UInt32(payload.count), to: &result)
+        result.append(payload)
+        return result
+    }
+
+    private func apply(_ mutations: [Mutation], host: NativelyIosHost) {
+        let batch = buildBatch(mutations)
+        batch.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+    }
+
+    func testCanonicalRangeReplacementReusesAndScrubsCompatibleViews() {
+        let host = NativelyIosHost.shared
+        host.reset()
+        recyclingEventNodeId = 0
+        recyclingEventType = ""
+        host.eventDispatcher = recyclingEventDispatcher
+
+        apply([
+            .create(1, "UIView"),
+            .create(2, "UILabel"),
+            .create(3, "UIButton"),
+            .frame(1, 0, 0, 320, 640),
+            .frame(2, 0, 0, 200, 50),
+            .frame(3, 200, 0, 100, 50),
+            .stringProperty(2, "text", "old-label"),
+            .doubleProperty(2, "opacity", 0.25),
+            .boolProperty(2, "hidden", true),
+            .colorProperty(2, "backgroundColor", 0xFFFF0000),
+            .stringProperty(3, "title", "old-button"),
+            .doubleProperty(3, "opacity", 0.40),
+            .boolProperty(3, "hidden", true),
+            .colorProperty(3, "backgroundColor", 0xFF0000FF),
+            .register(3, "onPressed"),
+            .insert(1, 2, 0),
+            .insert(1, 3, 1),
+        ], host: host)
+
+        let oldLabel = host.registry[2]
+        let oldButton = host.registry[3]
+        XCTAssertNotNil(oldLabel)
+        XCTAssertNotNil(oldButton)
+
+        apply([
+            .unregister(3, "onPressed"),
+            .remove(1, 2),
+            .remove(1, 3),
+            .delete(2),
+            .delete(3),
+            .create(4, "UILabel"),
+            .create(5, "UIButton"),
+            .frame(4, 0, 64, 200, 50),
+            .frame(5, 200, 64, 100, 50),
+            .stringProperty(4, "text", "fresh-label"),
+            .stringProperty(5, "title", "fresh-button"),
+            .register(5, "onPressed"),
+            .insert(1, 4, 0),
+            .insert(1, 5, 1),
+        ], host: host)
+
+        XCTAssertTrue(oldLabel === host.registry[4])
+        XCTAssertTrue(oldButton === host.registry[5])
+        XCTAssertEqual(host.lastMutationBatchCreatedViewCount, 0)
+        XCTAssertEqual(host.lastMutationBatchReusedViewCount, 2)
+
+        guard let label = host.registry[4] as? UILabel,
+              let button = host.registry[5] as? UIButton else {
+            XCTFail("Expected recycled UILabel and UIButton")
+            return
+        }
+
+        XCTAssertEqual(label.text, "fresh-label")
+        XCTAssertFalse(label.isHidden)
+        XCTAssertEqual(label.alpha, 1.0)
+        XCTAssertNil(label.backgroundColor)
+
+        XCTAssertFalse(button.isHidden)
+        XCTAssertEqual(button.alpha, 1.0)
+        XCTAssertNil(button.backgroundColor)
+        #if canImport(UIKit)
+        XCTAssertEqual(button.title(for: .normal), "fresh-button")
+        button.sendActions(for: .touchUpInside)
+        XCTAssertEqual(recyclingEventNodeId, 5)
+        XCTAssertEqual(recyclingEventType, "onPressed")
+        #else
+        XCTAssertEqual(button.title, "fresh-button")
+        XCTAssertEqual(host.triggerEvent(nodeId: 5, eventType: "onPressed"), 0)
+        XCTAssertEqual(recyclingEventNodeId, 5)
+        XCTAssertEqual(recyclingEventType, "onPressed")
+        #endif
+        XCTAssertEqual(host.triggerEvent(nodeId: 3, eventType: "onPressed"), -1)
+    }
+
+    func testGenericUIViewRecyclesButTypeMismatchDoesNotCrossPool() {
+        let host = NativelyIosHost.shared
+        host.reset()
+
+        apply([
+            .create(10, "UIView"),
+            .doubleProperty(10, "opacity", 0.2),
+            .boolProperty(10, "hidden", true),
+        ], host: host)
+        let oldView = host.registry[10]
+
+        apply([
+            .delete(10),
+            .create(11, "UIView"),
+        ], host: host)
+
+        XCTAssertTrue(oldView === host.registry[11])
+        XCTAssertEqual(host.lastMutationBatchCreatedViewCount, 0)
+        XCTAssertEqual(host.lastMutationBatchReusedViewCount, 1)
+        XCTAssertFalse(host.registry[11]?.isHidden ?? true)
+        XCTAssertEqual(host.registry[11]?.alpha, 1.0)
+
+        host.reset()
+        apply([.create(20, "UILabel")], host: host)
+        let oldLabel = host.registry[20]
+        apply([
+            .delete(20),
+            .create(21, "UIButton"),
+        ], host: host)
+
+        XCTAssertFalse(oldLabel === host.registry[21])
+        XCTAssertEqual(host.lastMutationBatchCreatedViewCount, 1)
+        XCTAssertEqual(host.lastMutationBatchReusedViewCount, 0)
+    }
+
+    func testRepeatedCompatibleRangeReplacementDoesNotAllocateAfterWarmup() {
+        let host = NativelyIosHost.shared
+        host.reset()
+
+        apply([
+            .create(100, "UIView"),
+            .create(101, "UILabel"),
+            .create(102, "UIButton"),
+            .insert(100, 101, 0),
+            .insert(100, 102, 1),
+        ], host: host)
+
+        let physicalLabel = host.registry[101]
+        let physicalButton = host.registry[102]
+        var currentLabelId: UInt64 = 101
+        var currentButtonId: UInt64 = 102
+
+        for step in 0..<100 {
+            let nextLabelId = UInt64(1_000 + step * 2)
+            let nextButtonId = nextLabelId + 1
+            apply([
+                .remove(100, currentLabelId),
+                .remove(100, currentButtonId),
+                .delete(currentLabelId),
+                .delete(currentButtonId),
+                .create(nextLabelId, "UILabel"),
+                .create(nextButtonId, "UIButton"),
+                .insert(100, nextLabelId, 0),
+                .insert(100, nextButtonId, 1),
+            ], host: host)
+
+            XCTAssertEqual(host.lastMutationBatchCreatedViewCount, 0)
+            XCTAssertEqual(host.lastMutationBatchReusedViewCount, 2)
+            XCTAssertTrue(physicalLabel === host.registry[nextLabelId])
+            XCTAssertTrue(physicalButton === host.registry[nextButtonId])
+            currentLabelId = nextLabelId
+            currentButtonId = nextButtonId
+        }
+    }
+
+    func testRecyclePoolDoesNotPersistAcrossMutationTransactions() {
+        let host = NativelyIosHost.shared
+        host.reset()
+
+        apply([.create(200, "UILabel")], host: host)
+        let first = host.registry[200]
+        apply([.delete(200)], host: host)
+        XCTAssertEqual(host.lastMutationBatchReusedViewCount, 0)
+
+        apply([.create(201, "UILabel")], host: host)
+        XCTAssertFalse(first === host.registry[201])
+        XCTAssertEqual(host.lastMutationBatchCreatedViewCount, 1)
+        XCTAssertEqual(host.lastMutationBatchReusedViewCount, 0)
+    }
+
+    func testScrollContainersAreNeverRecycled() {
+        let host = NativelyIosHost.shared
+        host.reset()
+
+        apply([.create(30, "UIScrollView")], host: host)
+        let oldScroll = host.registry[30]
+        apply([
+            .delete(30),
+            .create(31, "UIScrollView"),
+        ], host: host)
+
+        XCTAssertFalse(oldScroll === host.registry[31])
+        XCTAssertEqual(host.lastMutationBatchCreatedViewCount, 1)
+        XCTAssertEqual(host.lastMutationBatchReusedViewCount, 0)
+    }
+}

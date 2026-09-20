@@ -1085,6 +1085,25 @@ public final class NativelyIosHost {
     /// Active platform view registry mapping logical NativeNodeId to live UIView instances.
     public private(set) var registry: [UInt64: UIView] = [:]
 
+    /// Number of platform views allocated during the most recent committed
+    /// mutation batch. Recycled views do not contribute to this count.
+    public private(set) var lastMutationBatchCreatedViewCount: Int = 0
+
+    /// Number of platform views rebound from transaction-local recycling during
+    /// the most recent committed mutation batch.
+    public private(set) var lastMutationBatchReusedViewCount: Int = 0
+
+    private struct RecyclableViewDefaults {
+        let isHidden: Bool
+        let alpha: CGFloat
+        let backgroundColor: UIColor?
+        let isUserInteractionEnabled: Bool
+        let clipsToBounds: Bool
+        let textColor: UIColor?
+    }
+
+    private var recyclableViewDefaults: [ObjectIdentifier: RecyclableViewDefaults] = [:]
+
     /// Externally owned platform container root view, held weakly.
     public weak var rootView: UIView? {
         didSet {
@@ -1359,6 +1378,192 @@ public final class NativelyIosHost {
         state.loadedImage = nil
         state.imageTask?.cancel()
         state.imageTask = nil
+    }
+
+    // MARK: - Transaction-local Native View Recycling
+
+    /// Returns the exact recyclable host-view family for a detached platform
+    /// object. Scroll containers intentionally retain dedicated lifecycle state
+    /// and are never recycled.
+    private func recyclingKey(for view: UIView) -> String? {
+        if view is NativelyScrollView {
+            return nil
+        }
+        if view is UIButton {
+            return "UIButton"
+        }
+        if view is NativelyLabel {
+            return "UILabel"
+        }
+        if type(of: view) == UIView.self {
+            return "UIView"
+        }
+        return nil
+    }
+
+    private func takeRecycledPlatformView(
+        type: String,
+        from pool: inout [String: [UIView]]
+    ) -> UIView? {
+        guard var bucket = pool[type], let view = bucket.popLast() else {
+            return nil
+        }
+        if bucket.isEmpty {
+            pool.removeValue(forKey: type)
+        } else {
+            pool[type] = bucket
+        }
+        return view
+    }
+
+    private func captureRecyclableDefaults(_ view: UIView) {
+        let key = ObjectIdentifier(view)
+        guard recyclableViewDefaults[key] == nil else { return }
+        recyclableViewDefaults[key] = RecyclableViewDefaults(
+            isHidden: view.isHidden,
+            alpha: view.alpha,
+            backgroundColor: view.backgroundColor,
+            isUserInteractionEnabled: view.isUserInteractionEnabled,
+            clipsToBounds: view.clipsToBounds,
+            textColor: (view as? UILabel)?.textColor
+        )
+    }
+
+    private func createPlatformView(type: String) -> UIView {
+        switch type {
+        case "UILabel":
+            return NativelyLabel()
+        case "UIButton":
+            #if canImport(UIKit)
+            // Use UIKit's semantic system button so the title tint remains
+            // visible and adapts to the active iOS appearance.
+            return UIButton(type: .system)
+            #else
+            return UIButton()
+            #endif
+        case "UIScrollView", "ScrollView":
+            #if canImport(UIKit)
+            return NativelyScrollView(frame: .zero)
+            #else
+            return NativelyScrollView()
+            #endif
+        default:
+            return UIView()
+        }
+    }
+
+    /// A recycled UIKit object may still have an active presentation-layer
+    /// transition from the logical item that previously owned it. Clear those
+    /// animations recursively and suppress implicit actions while rebinding so
+    /// the old text/title can never survive into a presented frame.
+    private func performRecycledRebindWithoutAnimation(
+        _ view: UIView,
+        _ body: () -> Void
+    ) {
+        #if canImport(UIKit)
+        func clearAnimations(_ current: UIView) {
+            current.layer.removeAllAnimations()
+            for child in current.subviews {
+                clearAnimations(child)
+            }
+        }
+
+        clearAnimations(view)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        UIView.performWithoutAnimation {
+            body()
+        }
+        CATransaction.commit()
+        #else
+        body()
+        #endif
+    }
+
+    /// Restores every admitted mutable host property that can survive logical
+    /// node deletion. Logical Element/NativeNode identity is never recycled;
+    /// only the detached platform object is scrubbed for a later compatible ID.
+    private func resetRecyclableView(_ view: UIView) {
+        let defaults = recyclableViewDefaults[ObjectIdentifier(view)]
+        performRecycledRebindWithoutAnimation(view) {
+            view.removeFromSuperview()
+            view.frame = .zero
+            view.isHidden = defaults?.isHidden ?? false
+            view.alpha = defaults?.alpha ?? 1.0
+            view.backgroundColor = defaults?.backgroundColor
+            view.isUserInteractionEnabled = defaults?.isUserInteractionEnabled ?? true
+            view.clipsToBounds = defaults?.clipsToBounds ?? false
+
+            view.layer.borderWidth = 0
+            view.layer.borderColor = nil
+            view.layer.cornerRadius = 0
+            view.layer.shadowColor = nil
+            view.layer.shadowOffset = .zero
+            view.layer.shadowRadius = 0
+            view.layer.shadowOpacity = 0
+            view.layer.shadowPath = nil
+            view.layer.mask = nil
+            view.layer.masksToBounds = false
+            view.layer.transform = CATransform3DIdentity
+            view.layer.compositingFilter = nil
+
+            if type(of: view) == UIView.self {
+                for child in view.subviews {
+                    child.removeFromSuperview()
+                }
+            }
+
+            if let label = view as? UILabel {
+                label.text = nil
+                #if canImport(UIKit)
+                label.textColor = defaults?.textColor ?? .label
+                label.font = UIFont.systemFont(ofSize: 14.0, weight: .regular)
+                label.numberOfLines = 0
+                label.lineBreakMode = .byWordWrapping
+                #else
+                label.textColor = defaults?.textColor
+                label.font = nil
+                #endif
+            }
+
+            if let button = view as? UIButton {
+                #if canImport(UIKit)
+                button.removeTarget(nil, action: nil, for: .allEvents)
+                button.setTitle(nil, for: .normal)
+                button.setTitleColor(nil, for: .normal)
+                button.isEnabled = true
+                button.isSelected = false
+                button.isHighlighted = false
+                button.transform = .identity
+                button.tintColor = nil
+                #else
+                button.setTitle(nil, for: 0)
+                #endif
+            }
+
+            #if canImport(UIKit)
+            view.transform = .identity
+            view.layer.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+            for recognizer in view.gestureRecognizers ?? [] where recognizer is NativelyTapGestureRecognizer {
+                view.removeGestureRecognizer(recognizer)
+            }
+            #endif
+
+            // Anchor-point restoration can affect layer position; finish from the
+            // same detached zero-frame baseline as a freshly-created object.
+            view.frame = .zero
+        }
+    }
+
+    private func configurePlatformView(_ view: UIView, type: String) {
+        if type == "UILabel", let label = view as? NativelyLabel {
+            #if canImport(UIKit)
+            // Match Phase 6 intrinsic measurement semantics: unconstrained
+            // line count with word wrapping under finite width.
+            label.numberOfLines = 0
+            label.lineBreakMode = .byWordWrapping
+            #endif
+        }
     }
 
     public func argbToUIColor(_ argb: UInt32) -> UIColor {
@@ -2525,37 +2730,31 @@ public final class NativelyIosHost {
         // commands have been applied so intermediate property ordering cannot
         // clamp away the preserved logical position.
         var scrollBatchNeedsRemap: [UInt64: Bool] = [:]
+        var recyclePool: [String: [UIView]] = [:]
+        var recycledNodeIds = Set<UInt64>()
+        lastMutationBatchCreatedViewCount = 0
+        lastMutationBatchReusedViewCount = 0
+
         for command in commands {
             switch command {
             case .createNode(let id, let type):
                 let view: UIView
-                switch type {
-                case "UILabel":
-                    let label = NativelyLabel()
-                    #if canImport(UIKit)
-                    // Match Phase 6 intrinsic measurement semantics: unconstrained
-                    // line count with word wrapping under finite width.
-                    label.numberOfLines = 0
-                    label.lineBreakMode = .byWordWrapping
-                    #endif
-                    view = label
-                case "UIButton":
-                    #if canImport(UIKit)
-                    // Use UIKit's semantic system button so the title tint remains
-                    // visible and adapts to the active iOS appearance.
-                    view = UIButton(type: .system)
-                    #else
-                    view = UIButton()
-                    #endif
-                case "UIScrollView", "ScrollView":
-                    #if canImport(UIKit)
-                    view = NativelyScrollView(frame: .zero)
-                    #else
-                    view = NativelyScrollView()
-                    #endif
-                default:
-                    view = UIView()
+                if ["UIView", "UILabel", "UIButton"].contains(type),
+                   let recycled = takeRecycledPlatformView(type: type, from: &recyclePool) {
+                    resetRecyclableView(recycled)
+                    configurePlatformView(recycled, type: type)
+                    view = recycled
+                    recycledNodeIds.insert(id)
+                    lastMutationBatchReusedViewCount += 1
+                } else {
+                    view = createPlatformView(type: type)
+                    configurePlatformView(view, type: type)
+                    if ["UIView", "UILabel", "UIButton"].contains(type) {
+                        captureRecyclableDefaults(view)
+                    }
+                    lastMutationBatchCreatedViewCount += 1
                 }
+
                 registry[id] = view
                 childrenMap[id] = []
                 if let scroll = view as? NativelyScrollView {
@@ -2565,8 +2764,15 @@ public final class NativelyIosHost {
 
             case .deleteNode(let id):
                 cleanupNodeResources(id)
-                registry[id]?.removeFromSuperview()
+                if let view = registry[id] {
+                    view.removeFromSuperview()
+                    if let key = recyclingKey(for: view) {
+                        resetRecyclableView(view)
+                        recyclePool[key, default: []].append(view)
+                    }
+                }
                 registry.removeValue(forKey: id)
+                recycledNodeIds.remove(id)
                 childrenMap.removeValue(forKey: id)
                 labelStyles.removeValue(forKey: id)
                 if mountedContentRoot == id {
@@ -2576,10 +2782,20 @@ public final class NativelyIosHost {
             case .insertChild(let parentId, let childId, let index):
                 let parent = registry[parentId]!
                 let child = registry[childId]!
-                if let scroll = parent as? NativelyScrollView {
-                    scroll.insertContentChild(child, at: index)
+                let insertPlatformChild = {
+                    #if canImport(UIKit)
+                    child.layoutIfNeeded()
+                    #endif
+                    if let scroll = parent as? NativelyScrollView {
+                        scroll.insertContentChild(child, at: index)
+                    } else {
+                        parent.insertSubview(child, at: index)
+                    }
+                }
+                if recycledNodeIds.contains(childId) {
+                    performRecycledRebindWithoutAnimation(child, insertPlatformChild)
                 } else {
-                    parent.insertSubview(child, at: index)
+                    insertPlatformChild()
                 }
                 nodeParents[childId] = parentId
                 var list = childrenMap[parentId] ?? []
@@ -2615,12 +2831,26 @@ public final class NativelyIosHost {
                     }
                     scrollBatchNeedsRemap[id] = true
                 }
-                view.frame = CGRect(x: x, y: y, width: w, height: h)
-                applyDecorationLayers(view: view, nodeId: id)
+                let applyFrame = {
+                    view.frame = CGRect(x: x, y: y, width: w, height: h)
+                    self.applyDecorationLayers(view: view, nodeId: id)
+                }
+                if recycledNodeIds.contains(id) {
+                    performRecycledRebindWithoutAnimation(view, applyFrame)
+                } else {
+                    applyFrame()
+                }
 
             case .setProperty(let id, let name, let value):
                 let view = registry[id]!
-                applyProperty(view, nodeId: id, name: name, value: value)
+                let applyValue = {
+                    self.applyProperty(view, nodeId: id, name: name, value: value)
+                }
+                if recycledNodeIds.contains(id) {
+                    performRecycledRebindWithoutAnimation(view, applyValue)
+                } else {
+                    applyValue()
+                }
                 if let scroll = view as? NativelyScrollView,
                    ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name) {
                     if scrollBatchNeedsRemap[id] == nil {
@@ -2651,6 +2881,14 @@ public final class NativelyIosHost {
 
         for (id, needsRemap) in scrollBatchNeedsRemap {
             (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(applyOffset: needsRemap)
+        }
+
+        // Transaction-local means no detached platform objects survive merely
+        // as cache entries after this batch.
+        for bucket in recyclePool.values {
+            for view in bucket {
+                recyclableViewDefaults.removeValue(forKey: ObjectIdentifier(view))
+            }
         }
         return .ok
     }
@@ -3495,6 +3733,9 @@ public final class NativelyIosHost {
         nodeParents.removeAll()
         labelStyles.removeAll()
         decorationStates.removeAll()
+        recyclableViewDefaults.removeAll()
+        lastMutationBatchCreatedViewCount = 0
+        lastMutationBatchReusedViewCount = 0
         mountedContentRoot = nil
         eventDispatcher = nil
         lastEnvironmentSnapshot = nil

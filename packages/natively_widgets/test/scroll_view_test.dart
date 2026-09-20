@@ -273,7 +273,7 @@ void main() {
       expect(scroll.reverse, isFalse);
       expect(scroll.padding, isNull);
       expect(scroll.controller, isNull);
-      expect(scroll.viewType, equals(const NativeViewType('UIScrollView')));
+      expect(scroll, isA<StatelessWidget>());
     });
 
     test('layout produces correct content extent for vertical scrolling', () {

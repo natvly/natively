@@ -885,15 +885,20 @@ Architectural boundary:
 - Direct large jumps: `jumpTo` on fixed-extent lists or grids computes target index ranges in O(1) time without building intermediate items.
 
 Implemented surface:
-- `ListView`, `ListView.builder`, `ListView.separated`, `ListView.custom` (supporting `scrollDirection`, `reverse`, `controller`, `padding`, `itemExtent`, `cacheExtent`, `childrenDelegate`; finite child count required for builder/custom delegates during Phase 11B verification).
-- `GridView`, `GridView.builder`, `GridView.count`, `GridView.extent`, `GridView.custom` (supporting `scrollDirection`, `reverse`, `controller`, `padding`, `gridDelegate`, `cacheExtent`, `childrenDelegate`).
+- Flutter 3.47.2 public hierarchy: `ScrollView` -> `BoxScrollView` -> `ListView` / `GridView`; Natively's existing `LazyScrollView` remains an internal implementation detail.
+- `ListView`, `ListView.builder`, `ListView.separated`, `ListView.custom` expose the Flutter common `BoxScrollView` constructor surface plus list-specific extent/delegate fields. Finite child count remains required for builder/custom delegates during Phase 11B verification.
+- `GridView`, `GridView.builder`, `GridView.count`, `GridView.extent`, `GridView.custom` expose the Flutter common `BoxScrollView` constructor surface plus grid-specific delegate fields.
+- `ScrollCacheExtent.pixels` is translated to the existing bounded cache window. `ScrollCacheExtent.viewport` is admitted at the public API boundary but fails explicitly until viewport-relative cache sizing is implemented.
+- Material `Scrollbar` exposes the Flutter 3.47.2 constructor field set while using the platform-native transient indicator for the currently supported behaviour.
 - `SliverChildDelegate`: `SliverChildBuilderDelegate`, `SliverChildListDelegate`.
 - `SliverGridDelegate`: `SliverGridDelegateWithFixedCrossAxisCount`, `SliverGridDelegateWithMaxCrossAxisExtent`.
 - `GridTileGeometry` and `LazyScrollLayoutNode` in `natively_layout`.
 - Unified `LazyScrollView` and `LazyScrollViewElement` in `natively_widgets`.
 
 Deferred scope:
-- `prototypeItem` and unknown/unbounded builder child-count discovery
+- `prototypeItem`, `itemExtentBuilder`, and unknown/unbounded builder child-count discovery
+- PrimaryScrollController inheritance, custom ScrollPhysics/ScrollBehavior, shrink-wrapping viewports, restoration, keyboard-dismiss behaviour, and non-default hit-test/drag policies
+- persistent/custom-painted scrollbar thumbs and tracks, thickness/radius styling, notification filtering, explicit scrollbar interaction/orientation, RawScrollbar/CupertinoScrollbar
 - `CustomScrollView`, `SliverList`, `SliverGrid`, `SliverAppBar`, `SliverPersistentHeader`
 - `KeepAlive` / persistent offscreen state retention
 - native `RecyclerView` / `UICollectionView` view pooling

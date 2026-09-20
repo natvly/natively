@@ -58,9 +58,23 @@ class NativelyScrollView @JvmOverloads constructor(
         set(value) {
             if (field != value) {
                 field = value
+                updateScrollBarVisibility()
                 requestLayout()
             }
         }
+
+    var scrollbarVisible: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                updateScrollBarVisibility()
+            }
+        }
+
+    private fun updateScrollBarVisibility() {
+        isVerticalScrollBarEnabled = scrollbarVisible && scrollDirection == 0
+        isHorizontalScrollBarEnabled = scrollbarVisible && scrollDirection == 1
+    }
 
     var isReverse: Boolean = false
         set(value) {
@@ -202,6 +216,8 @@ class NativelyScrollView @JvmOverloads constructor(
     init {
         clipChildren = true
         clipToPadding = true
+        isVerticalScrollBarEnabled = false
+        isHorizontalScrollBarEnabled = false
         addView(contentContainer)
     }
 
@@ -226,6 +242,27 @@ class NativelyScrollView @JvmOverloads constructor(
             }
             return max(0, effectiveHeight - height)
         }
+
+    // Android's View scrollbar renderer reads these metrics. The default
+    // ViewGroup implementation reports only its own viewport size, which would
+    // make an enabled scrollbar look non-scrollable even though Natively's
+    // contentContainer is larger. Keep the metrics tied to the real native
+    // physical offset while Dart continues to own the content extent.
+    override fun computeVerticalScrollRange(): Int =
+        if (scrollDirection == 0) height + maxScrollY else height
+
+    override fun computeVerticalScrollExtent(): Int = height
+
+    override fun computeVerticalScrollOffset(): Int =
+        if (scrollDirection == 0) scrollY.coerceIn(0, maxScrollY) else 0
+
+    override fun computeHorizontalScrollRange(): Int =
+        if (scrollDirection == 1) width + maxScrollX else width
+
+    override fun computeHorizontalScrollExtent(): Int = width
+
+    override fun computeHorizontalScrollOffset(): Int =
+        if (scrollDirection == 1) scrollX.coerceIn(0, maxScrollX) else 0
 
     fun insertContentChild(child: View, index: Int) {
         contentContainer.addView(child, index)

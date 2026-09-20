@@ -52,6 +52,15 @@ To decouple viewport movement from child frames:
 
 The content container is sized to Dart's computed content extent (`Size(contentWidth, contentHeight)`). All descendant native controls are inserted as subviews of the content container at their Dart-computed frames relative to the content origin `(0, 0)`.
 
+### 2.1 Public Flutter API compatibility layer
+
+Phase 11 keeps the native scrolling architecture above unchanged while aligning the Dart-facing contract with the pinned Flutter 3.47.2 baseline. `ListView` and `GridView` are public `BoxScrollView` subclasses, and `BoxScrollView` is a `ScrollView`; the internal `LazyScrollView` remains the Natively-specific native-control implementation and is not the public compatibility abstraction. `SingleChildScrollView` remains separate from the `ScrollView` hierarchy, matching Flutter.
+
+The shared constructors expose Flutter's common scrolling fields. A public option is only treated as supported when Natively can preserve its semantics. Unsupported behaviour (for example custom physics, primary-controller inheritance, shrink wrapping, restoration, or viewport-relative cache extent) must throw explicitly during development/runtime use rather than being silently ignored.
+
+The Material `Scrollbar` constructor similarly mirrors Flutter 3.47.2. The current backend maps the default/transient case to the platform-native indicator and validates explicit controller binding. Options that require custom scrollbar painting or notification routing remain deferred and fail explicitly.
+
+
 As the user scrolls, the platform adjusts its physical scroll offset (`contentOffset` on iOS, `scrollX`/`scrollY` on Android). The frames of descendant children inside the content container remain completely stationary.
 
 ### 3. Separation of Persistent State, Imperative Commands, and Events
@@ -61,6 +70,7 @@ Scrolling semantics are partitioned into three explicit domains:
   - `scrollDirection`: `Axis.vertical` (0) or `Axis.horizontal` (1).
   - `contentWidth`, `contentHeight`: dimensions of the scrollable subtree.
   - `scrollEnabled`: boolean flag controlling user touch scrolling.
+  - `scrollbarVisible`: boolean flag controlling the platform-native transient scroll indicator. It defaults to `false`; the public `Scrollbar` wrapper opts supported descendant scrollables into the indicator.
   - `reverse`: boolean flag inverting the scroll progression.
   These are encoded as persistent properties on the scroll `NativeNode`.
 - **Imperative Mutation Command (`SCROLL_TO`, opcode `0x0A`)**:

@@ -18,6 +18,7 @@ import 'directionality.dart';
 import 'layout_element.dart';
 import 'native_control.dart';
 import 'scroll_controller.dart';
+import 'scrollbar_scope.dart';
 import 'sliver_child_delegate.dart';
 import 'sliver_grid_delegate.dart';
 
@@ -602,11 +603,17 @@ class LazyScrollView extends NativeControl {
     final textDirection = context != null
         ? Directionality.maybeOf(context)
         : null;
+    final scrollbar = context != null
+        ? NativelyScrollbarScope.maybeOf(context)
+        : null;
+    scrollbar?.validateForController(controller);
+    final scrollbarVisible = scrollbar != null;
     return {
       'scrollDirection': NativeValue.int(
         scrollDirection == Axis.vertical ? 0 : 1,
       ),
       'reverse': NativeValue.bool(reverse),
+      'scrollbarVisible': NativeValue.bool(scrollbarVisible),
       if (textDirection != null)
         'textDirection': NativeValue.int(
           textDirection == TextDirection.rtl ? 0 : 1,

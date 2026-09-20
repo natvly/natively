@@ -962,7 +962,7 @@ class NativelyAndroidHost(
             "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "textDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
             "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
-            "scrollEnabled" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
+            "scrollEnabled", "scrollbarVisible" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             else -> false
         }
     }
@@ -1560,6 +1560,14 @@ class NativelyAndroidHost(
                 when (value) {
                     is NativelyValue.BoolValue -> view.isScrollEnabled = value.value
                     is NativelyValue.NullValue -> view.isScrollEnabled = true
+                    else -> {}
+                }
+            }
+
+            "scrollbarVisible" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.BoolValue -> view.scrollbarVisible = value.value
+                    is NativelyValue.NullValue -> view.scrollbarVisible = false
                     else -> {}
                 }
             }

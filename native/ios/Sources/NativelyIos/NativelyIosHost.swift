@@ -154,7 +154,12 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public let contentContainer = UIView()
     public var onScroll: ((Double) -> Void)?
     public var onScrollAnimationEnd: ((Double) -> Void)?
-    public var scrollDirection: Int = 0 // 0 = vertical, 1 = horizontal
+    public var scrollDirection: Int = 0 { // 0 = vertical, 1 = horizontal
+        didSet { updateScrollIndicatorVisibility() }
+    }
+    public var scrollbarVisible: Bool = false {
+        didSet { updateScrollIndicatorVisibility() }
+    }
     public var isReverse: Bool = false
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
     public var preparedScrollMin: Double = 0.0
@@ -181,11 +186,16 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     private func setup() {
         contentInsetAdjustmentBehavior = .never
         clipsToBounds = true
-        showsVerticalScrollIndicator = true
-        showsHorizontalScrollIndicator = true
+        showsVerticalScrollIndicator = false
+        showsHorizontalScrollIndicator = false
         delegate = self
         addSubview(contentContainer)
         animator = NativelyScrollAnimator(scrollView: self)
+    }
+
+    private func updateScrollIndicatorVisibility() {
+        showsVerticalScrollIndicator = scrollbarVisible && scrollDirection == 0
+        showsHorizontalScrollIndicator = scrollbarVisible && scrollDirection == 1
     }
 
     public func insertContentChild(_ child: UIView, at index: Int) {
@@ -712,6 +722,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public var onScroll: ((Double) -> Void)?
     public var onScrollAnimationEnd: ((Double) -> Void)?
     public var scrollDirection: Int = 0 // 0 = vertical, 1 = horizontal
+    public var scrollbarVisible: Bool = false
     public var isReverse: Bool = false
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
     public var preparedScrollMin: Double = 0.0
@@ -3110,7 +3121,7 @@ public final class NativelyIosHost {
             if case .doubleValue(let d) = value { return !d.isNaN && !d.isInfinite && d >= 0 }
             if case .nullValue = value { return true }
 
-        case "scrollEnabled":
+        case "scrollEnabled", "scrollbarVisible":
             if case .boolValue = value { return true }
             if case .nullValue = value { return true }
 
@@ -3552,6 +3563,12 @@ public final class NativelyIosHost {
 
         case ("scrollEnabled", .boolValue(let enabled)):
             (view as? UIScrollView)?.isScrollEnabled = enabled
+
+        case ("scrollbarVisible", .boolValue(let visible)):
+            (view as? NativelyScrollView)?.scrollbarVisible = visible
+
+        case ("scrollbarVisible", .nullValue):
+            (view as? NativelyScrollView)?.scrollbarVisible = false
 
         default:
             break

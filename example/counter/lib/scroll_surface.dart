@@ -104,52 +104,54 @@ class _ScrollAcceptanceSurfaceState extends State<ScrollAcceptanceSurface> {
     // to its widest descendant under loose horizontal constraints.
     return SizedBox(
       width: double.infinity,
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        child: Column(
-          children: [
-            const Text('SingleChildScrollView Header'),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: 200,
-              height: 50,
-              child: Button(
-                title: 'Animate to Bottom',
-                onPressed: () async {
-                  if (_scrollController.hasClients) {
-                    await _scrollController.animateTo(
-                      _scrollController.position.maxScrollExtent,
-                      duration: const Duration(milliseconds: 900),
-                      curve: Curves.easeInOut,
-                    );
-                  }
-                },
+      child: Scrollbar(
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Column(
+            children: [
+              const Text('SingleChildScrollView Header'),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: 200,
+                height: 50,
+                child: Button(
+                  title: 'Animate to Bottom',
+                  onPressed: () async {
+                    if (_scrollController.hasClients) {
+                      await _scrollController.animateTo(
+                        _scrollController.position.maxScrollExtent,
+                        duration: const Duration(milliseconds: 900),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                ),
               ),
-            ),
-            const SizedBox(height: 200),
-            SizedBox(
-              width: 200,
-              height: 50,
-              child: Button(
-                title: 'Increment',
-                onPressed: () => setState(() => _count++),
+              const SizedBox(height: 200),
+              SizedBox(
+                width: 200,
+                height: 50,
+                child: Button(
+                  title: 'Increment',
+                  onPressed: () => setState(() => _count++),
+                ),
               ),
-            ),
-            const SizedBox(height: 500),
-            const Text('Midpoint Content'),
-            const SizedBox(height: 500),
-            SizedBox(
-              width: 200,
-              height: 50,
-              child: Button(
-                title: 'Jump to Top',
-                onPressed: () => _scrollController.jumpTo(0),
+              const SizedBox(height: 500),
+              const Text('Midpoint Content'),
+              const SizedBox(height: 500),
+              SizedBox(
+                width: 200,
+                height: 50,
+                child: Button(
+                  title: 'Jump to Top',
+                  onPressed: () => _scrollController.jumpTo(0),
+                ),
               ),
-            ),
-            const SizedBox(height: 200),
-            const Text('SingleChildScrollView Footer'),
-          ],
+              const SizedBox(height: 200),
+              const Text('SingleChildScrollView Footer'),
+            ],
+          ),
         ),
       ),
     );
@@ -185,32 +187,34 @@ class _ScrollAcceptanceSurfaceState extends State<ScrollAcceptanceSurface> {
           ),
         ),
         Expanded(
-          child: ListView.builder(
-            controller: _listController,
-            itemCount: 10000,
-            itemExtent: 64.0,
-            cacheExtent: 250.0,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            itemBuilder: (context, index) {
-              return SizedBox(
-                key: ValueKey('list_item_$index'),
-                height: 64.0,
-                child: Row(
-                  children: [
-                    Text('Item #$index'),
-                    const Expanded(child: SizedBox()),
-                    SizedBox(
-                      width: 72,
-                      height: 36,
-                      child: Button(
-                        title: 'Tap',
-                        onPressed: () => setState(() => _count++),
+          child: Scrollbar(
+            child: ListView.builder(
+              controller: _listController,
+              itemCount: 10000,
+              itemExtent: 64.0,
+              cacheExtent: 250.0,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              itemBuilder: (context, index) {
+                return SizedBox(
+                  key: ValueKey('list_item_$index'),
+                  height: 64.0,
+                  child: Row(
+                    children: [
+                      Text('Item #$index'),
+                      const Expanded(child: SizedBox()),
+                      SizedBox(
+                        width: 72,
+                        height: 36,
+                        child: Button(
+                          title: 'Tap',
+                          onPressed: () => setState(() => _count++),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -247,36 +251,38 @@ class _ScrollAcceptanceSurfaceState extends State<ScrollAcceptanceSurface> {
           ),
         ),
         Expanded(
-          child: GridView.builder(
-            controller: _gridController,
-            itemCount: 1000,
-            cacheExtent: 250.0,
-            padding: const EdgeInsets.all(12),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.4,
-            ),
-            itemBuilder: (context, index) {
-              return SizedBox(
-                key: ValueKey('grid_tile_$index'),
-                child: Column(
-                  children: [
-                    Text('Tile #$index'),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: 96,
-                      height: 32,
-                      child: Button(
-                        title: 'Tap $index',
-                        onPressed: () => setState(() => _count++),
+          child: Scrollbar(
+            child: GridView.builder(
+              controller: _gridController,
+              itemCount: 1000,
+              cacheExtent: 250.0,
+              padding: const EdgeInsets.all(12),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 1.4,
+              ),
+              itemBuilder: (context, index) {
+                return SizedBox(
+                  key: ValueKey('grid_tile_$index'),
+                  child: Column(
+                    children: [
+                      Text('Tile #$index'),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: 96,
+                        height: 32,
+                        child: Button(
+                          title: 'Tap $index',
+                          onPressed: () => setState(() => _count++),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ],

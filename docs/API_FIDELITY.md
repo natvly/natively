@@ -482,3 +482,79 @@ Source/API class inspected: Size, Offset, Rect, EdgeInsets, Alignment,
                             BoxConstraints, SizedBox, Padding, Align, Center
 Intentional deviations: documented above
 ```
+
+## Phase 11 scrolling API verification record
+
+Flutter API verified: yes
+
+Flutter baseline: Flutter 3.47.2 / Dart 3.13.2
+
+Source/API classes inspected:
+
+- `ScrollView`
+- `BoxScrollView`
+- `ListView`
+- `GridView`
+- `SingleChildScrollView`
+- Material `Scrollbar`
+- `ScrollCacheExtent`
+- `SliverLayoutDimensions`
+
+### Phase 11 compatibility scope
+
+The Phase 11 public hierarchy follows Flutter for the supported box-scrolling
+surface: `ListView` and `GridView` extend `BoxScrollView`, which extends
+`ScrollView`. `SingleChildScrollView` and Material `Scrollbar` remain separate
+`StatelessWidget` APIs, matching Flutter's public type relationships.
+
+Constructor fields admitted at the compatibility boundary use the Flutter
+3.47.2 names and ownership. Natively keeps the existing native-backed scroll
+host and lazy viewport as internal implementation details.
+
+Parameters intentionally supported:
+
+- vertical and horizontal `scrollDirection`
+- `reverse`
+- explicit `ScrollController`
+- `padding`
+- legacy pixel `cacheExtent` and `ScrollCacheExtent.pixels`
+- fixed `itemExtent` for `ListView`
+- existing `ListView`/`GridView` child delegates and finite lazy builders
+- default drag, clip, and hit-test policies
+- Material `Scrollbar` opt-in using the platform-native transient indicator
+- `Scrollbar.controller` when it is the same controller as the descendant scrollable
+- explicit false/null scrollbar visibility options that preserve transient native behaviour
+
+Parameters intentionally unsupported and rejected explicitly:
+
+- `PrimaryScrollController` inheritance (`primary: true`)
+- custom `ScrollPhysics` and `ScrollBehavior`
+- `shrinkWrap`
+- viewport-relative `ScrollCacheExtent.viewport`
+- scroll restoration and automatic keyboard-dismiss behaviour
+- non-default drag, clip, or hit-test policies
+- `prototypeItem` and `itemExtentBuilder`
+- explicit semantic child-count overrides until native accessibility wiring exists
+- persistent scrollbar thumbs, tracks, custom thickness/radius, custom notification predicates,
+  draggable scrollbar thumbs, and explicit scrollbar orientation
+
+Intentional deviations:
+
+- The deprecated `cacheExtent` argument is retained without Natively's own
+  `@Deprecated` annotation for now because Phase 11 tests and implementation
+  still use it extensively and the repository treats analyzer infos as fatal.
+  `scrollCacheExtent` is the preferred compatibility API for new code.
+- `ScrollView`/`BoxScrollView` expose the Flutter-compatible type and constructor
+  hierarchy used by the supported `ListView` and `GridView` surface, but custom
+  sliver subclassing hooks (`buildSlivers`, `buildChildLayout`) remain deferred
+  with `CustomScrollView` and the broader sliver system.
+- Material `Scrollbar` uses Natively's platform-native indicator backend rather
+  than Flutter's `RawScrollbar` painting stack. On iOS this keeps the platform
+  native scrollbar appearance; Flutter's Material `Scrollbar` instead delegates
+  to `CupertinoScrollbar`.
+
+Conformance coverage:
+
+- `packages/natively_widgets/test/scroll_api_fidelity_test.dart`
+- `packages/natively_widgets/test/scrollbar_test.dart`
+- existing `scroll_view_test.dart`, `list_view_test.dart`, and `grid_view_test.dart`

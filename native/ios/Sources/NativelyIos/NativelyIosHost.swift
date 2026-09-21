@@ -616,6 +616,7 @@ public class UIView: NSObject {
     public var backgroundColor: UIColor?
     public var isUserInteractionEnabled = true
     public var clipsToBounds: Bool = false
+    public var accessibilityLabel: String?
     public var layer: CALayer = CALayer()
     public weak var superview: UIView?
     public private(set) var subviews: [UIView] = []
@@ -678,6 +679,8 @@ public class UILabel: UIView {
     public var text: String?
     public var textColor: UIColor?
     public var font: Any?
+    public var textAlignment: Int = 0
+    public var textDirection: Int = 1
     public var attributedText: NSAttributedString?
 }
 
@@ -710,6 +713,7 @@ public class UIButton: UIControl {
 
 public class UIGestureRecognizer: NSObject {
     public weak var view: UIView?
+    public var cancelsTouchesInView: Bool = true
     public init(target: AnyObject?, action: Selector?) {}
 }
 
@@ -970,6 +974,20 @@ public final class NativelyTapGestureRecognizer: UITapGestureRecognizer {
     public var nodeId: UInt64 = 0
     public var eventType = ""
 }
+
+#if canImport(UIKit)
+extension NativelyTapGestureRecognizer: UIGestureRecognizerDelegate {
+    public func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        // Selectable UITextView owns its native tap/long-press selection
+        // recognizers. An admitted onTap callback observes the tap without
+        // becoming a competing selection gesture.
+        return view is UITextView
+    }
+}
+#endif
 
 // MARK: - Environment Snapshot
 
@@ -1534,6 +1552,7 @@ public final class NativelyIosHost {
             view.backgroundColor = defaults?.backgroundColor
             view.isUserInteractionEnabled = defaults?.isUserInteractionEnabled ?? true
             view.clipsToBounds = defaults?.clipsToBounds ?? false
+            view.accessibilityLabel = nil
 
             view.layer.borderWidth = 0
             view.layer.borderColor = nil
@@ -1564,6 +1583,7 @@ public final class NativelyIosHost {
                 #else
                 label.textColor = defaults?.textColor
                 label.font = nil
+                label.textDirection = 1
                 #endif
             }
 
@@ -3078,6 +3098,18 @@ public final class NativelyIosHost {
                 if case .nullValue = value { return true }
             }
 
+        case "interactiveSelectionEnabled":
+            if viewType == nil || viewType == "UITextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "semanticsLabel":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
         case "borderWidth":
             if case .doubleValue(let d) = value { return d >= 0 }
             if case .nullValue = value { return true }
@@ -3181,7 +3213,7 @@ public final class NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "textDirection":
-            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "UILabel" || viewType == "UITextView" {
                 if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
                 if case .nullValue = value { return true }
             }
@@ -3287,6 +3319,7 @@ public final class NativelyIosHost {
             (view as? UILabel)?.textAlignment = alignment
             (view as? UITextView)?.textAlignment = alignment
             #else
+            (view as? UILabel)?.textAlignment = Int(a)
             (view as? UITextView)?.textAlignment = Int(a)
             #endif
 
@@ -3295,8 +3328,21 @@ public final class NativelyIosHost {
             (view as? UILabel)?.textAlignment = .natural
             (view as? UITextView)?.textAlignment = .natural
             #else
+            (view as? UILabel)?.textAlignment = 0
             (view as? UITextView)?.textAlignment = 0
             #endif
+
+        case ("interactiveSelectionEnabled", .boolValue(let enabled)):
+            (view as? UITextView)?.isSelectable = enabled
+
+        case ("interactiveSelectionEnabled", .nullValue):
+            (view as? UITextView)?.isSelectable = true
+
+        case ("semanticsLabel", .stringValue(let label)):
+            view.accessibilityLabel = label
+
+        case ("semanticsLabel", .nullValue):
+            view.accessibilityLabel = nil
 
         case ("fontSize", .doubleValue(let d)):
             var style = labelStyles[nodeId] ?? LabelStyle()
@@ -3654,6 +3700,12 @@ public final class NativelyIosHost {
         case ("textDirection", .intValue(let dir)):
             if let scroll = view as? NativelyScrollView {
                 scroll.textDirection = Int(dir)
+            } else if let label = view as? UILabel {
+                #if canImport(UIKit)
+                label.semanticContentAttribute = dir == 0 ? .forceRightToLeft : .forceLeftToRight
+                #else
+                label.textDirection = Int(dir)
+                #endif
             } else if let tv = view as? UITextView {
                 #if canImport(UIKit)
                 tv.semanticContentAttribute = dir == 0 ? .forceRightToLeft : .forceLeftToRight
@@ -3665,6 +3717,12 @@ public final class NativelyIosHost {
         case ("textDirection", .nullValue):
             if let scroll = view as? NativelyScrollView {
                 scroll.textDirection = 1
+            } else if let label = view as? UILabel {
+                #if canImport(UIKit)
+                label.semanticContentAttribute = .unspecified
+                #else
+                label.textDirection = 1
+                #endif
             } else if let tv = view as? UITextView {
                 #if canImport(UIKit)
                 tv.semanticContentAttribute = .unspecified
@@ -3809,6 +3867,12 @@ public final class NativelyIosHost {
         let tap = NativelyTapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
         tap.nodeId = id
         tap.eventType = eventType
+        if view is UITextView {
+            tap.cancelsTouchesInView = false
+            #if canImport(UIKit)
+            tap.delegate = tap
+            #endif
+        }
         view.addGestureRecognizer(tap)
         recognizers[key] = tap
     }

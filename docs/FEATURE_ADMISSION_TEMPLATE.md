@@ -73,18 +73,26 @@ List it explicitly.
 
 ## Flutter API fidelity
 
-If Flutter compatibility is claimed:
+Required whenever the feature adds, changes, or completes a Flutter-like public API.
 
 ```text
-Flutter class:
-Flutter library:
+Flutter class/constructor:
+Flutter library/source:
 Pinned Flutter version:
 Constructor/signature verified:
-Supported parameters:
-Unsupported parameters:
 Intentional Natively deviations:
 ```
 
-- [ ] Actual Flutter public API was checked.
+Audit the **entire relevant pinned-baseline constructor/property surface**, not only the parameters planned for implementation:
+
+| Flutter parameter/property | Classification | Evidence / owner / reason |
+| --- | --- | --- |
+| ... | admitted now / deferred / not admitted | ... |
+
+- [ ] Actual pinned Flutter public API was checked before implementation.
+- [ ] Every constructor parameter and relevant public property is classified.
+- [ ] Every deferred item names a later subsystem/phase and a concrete native implementation path.
+- [ ] Every not-admitted item records the native-capability reason.
+- [ ] The full audit was repeated after implementation before completion.
 - [ ] No Flutter-looking parameters were invented from memory.
 - [ ] Documentation examples use valid intended syntax.

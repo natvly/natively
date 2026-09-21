@@ -441,8 +441,14 @@ Semantics implemented:
   - Property updates (`text`, `textColor`, `fontSize`, `fontWeight`, `textAlign`) mutate properties in-place without native view recreation. The logical `text` property accepts either plain `STRING` or rich `ATTRIBUTED_TEXT` values.
   - Native selection spans naturally across multiple styled runs within a single `SelectableText.rich` control.
 - **Flutter-like API fidelity**:
-  - `SelectableText(String data, ...)` and `SelectableText.rich(TextSpan textSpan, ...)`.
-  - `Text(String data, ...)` and `Text.rich(InlineSpan textSpan, ...)`.
+  - `SelectableText(String data, ...)` and `SelectableText.rich(TextSpan textSpan, ...)`. The Phase 12 admitted constructor surface is `key`, `style`, `textAlign`, `textDirection`, `enableInteractiveSelection`, `onTap`, and `semanticsLabel`, plus the positional content argument; `selectionEnabled` mirrors `enableInteractiveSelection`.
+  - `Text(String data, ...)` and `Text.rich(InlineSpan textSpan, ...)`. The admitted Phase 12 shared surface includes `key`, `style`, `textAlign`, `textDirection`, and `semanticsLabel`.
+  - `InlineSpan` / `TextSpan` admit `style`, `text`, and recursive `children`. Flutter span-level `recognizer`, mouse-hover callbacks/cursors, per-range semantics labels/identifiers, locale, and `spellOut` remain not admitted until a genuine cross-platform native mapping is proven.
+  - `enableInteractiveSelection` maps directly to `UITextView.isSelectable` and Android `TextView.setTextIsSelectable`; toggling it does not change the logical/native control type or force view recreation.
+  - `onTap` uses native event delivery. On iOS its gesture recognizer does not cancel `UITextView` touches, preserving native selection gestures.
+  - `semanticsLabel` maps to `accessibilityLabel` on iOS and `contentDescription` on Android.
+  - The complete Flutter 3.47.2 constructor/property audit is recorded in `docs/API_FIDELITY.md`. Missing parameters are explicitly classified as deferred or not admitted; omission alone never means unsupported.
+  - The closure audit also covers Flutter `TextStyle`, because all four text constructors expose it. The existing `color`, `fontSize`, `fontWeight`, `fontStyle`, and `fontFamily` subset remains deliberate; every omitted Flutter 3.47.2 style field is classified in `docs/API_FIDELITY.md`.
   - Only genuine native-backed properties are exposed; unsupported parameters are omitted rather than throwing runtime errors or pretending to function.
   - `TextAlign` currently admits `left`, `right`, `center`, `start`, and `end`. `start`/`end` resolve dynamically against ambient `Directionality` (LTR/RTL). `justify` remains deferred.
 - **Platform clipboard service architecture**:
@@ -456,5 +462,8 @@ Semantics implemented:
   - Not admitted at this time. Inline widgets within text spans require subview embedding, bidirectional layout negotiation, and attachment lifecycles, and no acceptable cross-platform native mapping has yet passed the capability gate.
 - **Explicitly unsupported / not-admitted surface**:
   - `WidgetSpan`, `SelectionArea`, `SelectableRegion`. These are not automatic future roadmap work; each requires a proven native capability before reconsideration.
+  - Flutter `selectionColor` is not admitted for `SelectableText`: Android has a direct highlight-colour API, but UIKit has no equivalent simple `UITextView` property with the same contract. Natively preserves each platform's native selection colour rather than custom-rendering a replacement.
+  - Flutter custom `selectionControls`, selection-height/width painting styles, `contextMenuBuilder`, cursor-painting knobs, drag-start policy, scroll physics/behaviour, and magnifier configuration are not admitted because they describe Flutter-owned interaction/painting systems rather than the platform-native selectable control.
+  - `focusNode`, `autofocus`, and `onSelectionChanged` are deferred to the Phase 13 focus/selection model; per-widget `TextScaler` fidelity is deferred to Phase 15 adaptive typography.
   - Editable text, `TextField`, `EditableText`, keyboard/IME input, input formatters, and cursor editing are strictly deferred to Phase 13.
 

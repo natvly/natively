@@ -92,7 +92,24 @@ Phase 12 extends the read-only text system with a unified, cross-platform rich-t
    - Compatible updates preserve existing native view instances; changing rich text or styles does not recreate the native view.
    - `SelectableText.rich` preserves full native operating system text selection across multiple styled runs.
 
-### 6. `SelectionArea` and `WidgetSpan` Decision
+
+### 6. Phase 12 API-fidelity closure
+
+Before Phase 12 is considered complete, the full pinned Flutter 3.47.2 constructor/property surfaces introduced or materially extended by the phase (`InlineSpan`, `TextSpan`, `Text`, `Text.rich`, `SelectableText`, and `SelectableText.rich`) are classified in `docs/API_FIDELITY.md`. Missing Flutter parameters are not treated as implicitly unsupported. Each is either admitted now, deferred to an explicit later native subsystem, or not admitted with a native-capability reason.
+
+The final additional admitted surface is:
+
+- `enableInteractiveSelection`: direct native selection toggle (`UITextView.isSelectable` / `TextView.setTextIsSelectable`) while retaining the same native control identity. Android uses a stable `NativelySelectableTextView` subclass so the logical type does not depend on the mutable `isTextSelectable` flag.
+- `selectionEnabled`: public getter equivalent to `enableInteractiveSelection`.
+- `onTap`: native event delivery. UIKit attaches a tap recognizer with `cancelsTouchesInView = false` so Natively does not steal `UITextView`'s selection gestures.
+- `semanticsLabel`: native accessibility label (`UIView.accessibilityLabel` / Android `View.contentDescription`).
+- `Text` and `Text.rich` share the same admitted alignment, directionality, and semantics-label properties as the non-selection part of `SelectableText`.
+
+Flutter `selectionColor` is intentionally not admitted. Android exposes a direct highlight-colour property, but UIKit does not expose an equivalent simple `UITextView` selection-highlight property with the same semantics. Implementing uniform Flutter-style selection painting would require Natively-owned selection highlight UI, which this ADR rejects. Platform-native selection colours therefore remain intentionally adaptive.
+
+Focus ownership (`focusNode`, `autofocus`) and public selection-range callbacks (`onSelectionChanged`) are deferred to Phase 13 because they require the framework-level focus/selection model used by native text input. This is a scheduling decision with known native capabilities, not an unsupported-platform claim.
+
+### 7. `SelectionArea` and `WidgetSpan` Decision
 
 Flutter's `SelectionArea` enables selection to span across multiple separate text widgets, and `WidgetSpan` allows arbitrary inline widgets within text spans.
 

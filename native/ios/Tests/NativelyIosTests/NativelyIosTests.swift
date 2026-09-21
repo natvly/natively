@@ -1081,6 +1081,9 @@ final class NativelyIosTests: XCTestCase {
             .setProperty(id: 1, name: "textColor", value: .colorValue(0xFFFF0000)), // Red
             .setProperty(id: 1, name: "fontSize", value: .doubleValue(20.0)),
             .setProperty(id: 1, name: "fontWeight", value: .intValue(700)),
+            .setProperty(id: 1, name: "textAlign", value: .intValue(2)),
+            .setProperty(id: 1, name: "textDirection", value: .intValue(0)),
+            .setProperty(id: 1, name: "semanticsLabel", value: .stringValue("Accessible label")),
         ]
         let batch1 = buildBatchBuffer(commands: createCommands)
         let res1 = batch1.withUnsafeBytes {
@@ -1093,6 +1096,14 @@ final class NativelyIosTests: XCTestCase {
             return
         }
         XCTAssertEqual(initialLabel.text, "Hello Natively")
+        XCTAssertEqual(initialLabel.accessibilityLabel, "Accessible label")
+        #if canImport(UIKit)
+        XCTAssertEqual(initialLabel.textAlignment, .center)
+        XCTAssertEqual(initialLabel.semanticContentAttribute, .forceRightToLeft)
+        #else
+        XCTAssertEqual(initialLabel.textAlignment, 2)
+        XCTAssertEqual(initialLabel.textDirection, 0)
+        #endif
 
         // Step 2: Update ONLY textColor (render-only change)
         let colorUpdate: [NativelyCommand] = [
@@ -2075,6 +2086,9 @@ final class NativelyIosTests: XCTestCase {
             .setProperty(id: 601, name: "fontWeight", value: .intValue(600)),
             .setProperty(id: 601, name: "textAlign", value: .intValue(2)),
             .setProperty(id: 601, name: "textDirection", value: .intValue(0)),
+            .setProperty(id: 601, name: "interactiveSelectionEnabled", value: .boolValue(false)),
+            .setProperty(id: 601, name: "semanticsLabel", value: .stringValue("Selectable accessibility")),
+            .registerEvent(id: 601, eventType: "onTap"),
         ]
 
         buildBatchBuffer(commands: commands).withUnsafeBytes { raw in
@@ -2091,13 +2105,22 @@ final class NativelyIosTests: XCTestCase {
             XCTFail("Node 601 must be a UITextView")
             return
         }
-        XCTAssertTrue(textView.isSelectable, "UITextView must be selectable")
+        XCTAssertFalse(textView.isSelectable, "interactiveSelectionEnabled=false must disable native selection")
         XCTAssertFalse(textView.isEditable, "UITextView must remain read-only")
+        XCTAssertEqual(textView.accessibilityLabel, "Selectable accessibility")
         XCTAssertFalse(textView.isScrollEnabled, "UITextView must not scroll independently")
         XCTAssertEqual(textView.text, "Natively Selectable Text")
         #if canImport(UIKit)
         XCTAssertEqual(textView.textAlignment, .center)
         XCTAssertEqual(textView.semanticContentAttribute, .forceRightToLeft)
+        let tapRecognizers = (textView.gestureRecognizers ?? []).compactMap {
+            $0 as? NativelyTapGestureRecognizer
+        }
+        XCTAssertEqual(tapRecognizers.count, 1)
+        if let tap = tapRecognizers.first {
+            XCTAssertFalse(tap.cancelsTouchesInView)
+            XCTAssertTrue(tap.delegate === tap)
+        }
         #else
         XCTAssertEqual(textView.textAlignment, 2)
         XCTAssertEqual(textView.textDirection, 0)
@@ -2108,6 +2131,8 @@ final class NativelyIosTests: XCTestCase {
             .setProperty(id: 601, name: "text", value: .stringValue("Updated Selectable Text")),
             .setProperty(id: 601, name: "textAlign", value: .intValue(1)),
             .setProperty(id: 601, name: "textDirection", value: .intValue(1)),
+            .setProperty(id: 601, name: "interactiveSelectionEnabled", value: .boolValue(true)),
+            .setProperty(id: 601, name: "semanticsLabel", value: .stringValue("Updated accessibility")),
         ]
 
         buildBatchBuffer(commands: updateCmds).withUnsafeBytes { raw in
@@ -2122,6 +2147,17 @@ final class NativelyIosTests: XCTestCase {
 
         if let textView2 = view2 as? UITextView {
             XCTAssertEqual(textView2.text, "Updated Selectable Text")
+            XCTAssertTrue(textView2.isSelectable)
+            XCTAssertEqual(textView2.accessibilityLabel, "Updated accessibility")
+
+            let clearSemantics: [NativelyCommand] = [
+                .setProperty(id: 601, name: "semanticsLabel", value: .nullValue),
+            ]
+            buildBatchBuffer(commands: clearSemantics).withUnsafeBytes { raw in
+                XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+            }
+            XCTAssertNil(textView2.accessibilityLabel)
+
             #if canImport(UIKit)
             XCTAssertEqual(textView2.textAlignment, .right)
             XCTAssertEqual(textView2.semanticContentAttribute, .forceLeftToRight)
@@ -2133,6 +2169,7 @@ final class NativelyIosTests: XCTestCase {
 
         // Clean up node
         let deleteCmds: [NativelyCommand] = [
+            .unregisterEvent(id: 601, eventType: "onTap"),
             .deleteNode(id: 601),
         ]
         buildBatchBuffer(commands: deleteCmds).withUnsafeBytes { raw in

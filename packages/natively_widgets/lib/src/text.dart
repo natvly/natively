@@ -1,8 +1,10 @@
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'attributed_text.dart';
+import 'directionality.dart';
 import 'inline_span.dart';
 import 'media_query.dart';
 import 'native_control.dart';
@@ -14,11 +16,24 @@ import 'text_style.dart';
 /// [TextView] on Android) with exact native font shaping and intrinsic measurement.
 class Text extends NativeControl {
   /// Creates a text widget.
-  const Text(this.data, {super.key, this.style}) : textSpan = null;
+  const Text(
+    this.data, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.textDirection,
+    this.semanticsLabel,
+  }) : textSpan = null;
 
   /// Creates a text widget with an [InlineSpan].
-  const Text.rich(InlineSpan this.textSpan, {super.key, this.style})
-    : data = null;
+  const Text.rich(
+    InlineSpan this.textSpan, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.textDirection,
+    this.semanticsLabel,
+  }) : data = null;
 
   /// The text to display.
   final String? data;
@@ -29,39 +44,71 @@ class Text extends NativeControl {
   /// The style to use for this text.
   final TextStyle? style;
 
+  /// How the text should be aligned horizontally.
+  final TextAlign? textAlign;
+
+  /// The directionality of the text.
+  ///
+  /// If null, defaults to ambient [Directionality].
+  final TextDirection? textDirection;
+
+  /// Alternative accessibility label announced by the native platform.
+  final String? semanticsLabel;
+
   @override
   NativeViewType get viewType => const NativeViewType('UILabel');
 
   @override
-  Map<String, NativeValue> get properties => _propertiesForScale(1.0);
+  Map<String, NativeValue> get properties =>
+      _propertiesForScaleAndDirection(1.0, TextDirection.ltr);
 
   @override
   Map<String, NativeValue> computeProperties(BuildContext? context) {
     final scale = context == null
         ? 1.0
         : MediaQuery.maybeTextScaleFactorOf(context) ?? 1.0;
-    return _propertiesForScale(scale);
+    final effectiveDirection =
+        textDirection ??
+        (context != null ? Directionality.maybeOf(context) : null) ??
+        TextDirection.ltr;
+    return _propertiesForScaleAndDirection(scale, effectiveDirection);
   }
 
-  Map<String, NativeValue> _propertiesForScale(double textScaleFactor) {
+  Map<String, NativeValue> _propertiesForScaleAndDirection(
+    double textScaleFactor,
+    TextDirection effectiveDirection,
+  ) {
+    final map = <String, NativeValue>{
+      'textDirection': NativeIntValue(
+        effectiveDirection == TextDirection.rtl ? 0 : 1,
+      ),
+    };
+    if (semanticsLabel != null) {
+      map['semanticsLabel'] = NativeStringValue(semanticsLabel!);
+    }
+    if (textAlign != null) {
+      map['textAlign'] = NativeIntValue(
+        _resolveTextAlign(textAlign!, effectiveDirection),
+      );
+    }
+
     if (textSpan != null) {
       final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);
-      return {
-        'text': NativeValue.attributedText(
-          flattened.toNativeAttributedText(textScaleFactor),
-        ),
-      };
+      map['text'] = NativeValue.attributedText(
+        flattened.toNativeAttributedText(textScaleFactor),
+      );
+      return map;
     }
 
     final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
-    final map = <String, NativeValue>{
+    map.addAll(<String, NativeValue>{
       'text': NativeStringValue(data ?? ''),
       // Keep the live native control's effective font geometry identical to
       // the font size used by intrinsic measurement.
       'fontSize': NativeDoubleValue(metrics.fontSize * textScaleFactor),
       'fontWeight': NativeIntValue(metrics.fontWeight.value),
       'fontStyle': NativeIntValue(metrics.fontStyle.index),
-    };
+    });
     if (metrics.fontFamily != null) {
       map['fontFamily'] = NativeStringValue(metrics.fontFamily!);
     }
@@ -70,6 +117,21 @@ class Text extends NativeControl {
       map['textColor'] = NativeColorValue(color.value);
     }
     return map;
+  }
+
+  static int _resolveTextAlign(TextAlign align, TextDirection direction) {
+    switch (align) {
+      case TextAlign.left:
+        return 0;
+      case TextAlign.right:
+        return 1;
+      case TextAlign.center:
+        return 2;
+      case TextAlign.start:
+        return direction == TextDirection.rtl ? 1 : 0;
+      case TextAlign.end:
+        return direction == TextDirection.rtl ? 0 : 1;
+    }
   }
 
   @override

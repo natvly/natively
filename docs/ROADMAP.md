@@ -922,6 +922,9 @@ Implemented surface:
 - `InlineSpan`, `TextSpan`, `Text.rich`, and `SelectableText.rich`
 - one shared attributed-text representation for native rendering and measurement
 - native view identity preservation across compatible plain/rich content updates
+- native-backed `SelectableText.enableInteractiveSelection`, `onTap`, `semanticsLabel`, and `selectionEnabled`
+- `Text` / `Text.rich` alignment, directionality, and semantics-label parity for the admitted surface
+- exhaustive pinned-baseline API-fidelity classification for `InlineSpan`, `TextSpan`, `TextStyle`, `Text`, `Text.rich`, `SelectableText`, and `SelectableText.rich` constructor/property surfaces touched by Phase 12
 - explicit hot-reload/hot-restart lifecycle handling for the admitted platform services
 
 Architectural requirements:
@@ -942,8 +945,22 @@ Exit criteria:
 - compatible updates preserve the underlying native control instance
 - clipboard behaviour is independently tested through the platform service boundary
 - plain/rich transitions do not require native view recreation
-- APIs that would require framework-emulated cross-view selection are explicitly
-  documented as not admitted
+- every Flutter 3.47.2 constructor parameter/relevant public property touched by Phase 12 across `InlineSpan`, `TextSpan`, `TextStyle`, `Text`, `Text.rich`, `SelectableText`, and `SelectableText.rich` is classified as admitted now, deferred to an explicit later subsystem, or not admitted with a native-capability reason
+- APIs that would require framework-emulated selection, painting, gesture, menu, or magnifier behaviour are explicitly documented as not admitted
+
+### API-fidelity closure
+
+Phase 12 was closed only after an exhaustive audit of the pinned Flutter 3.47.2 `InlineSpan`, `TextSpan`, `TextStyle`, `Text`, `Text.rich`, `SelectableText`, and `SelectableText.rich` constructor/property surfaces touched by the phase. The normative classification lives in `docs/API_FIDELITY.md`.
+
+Newly admitted native-backed surface from that audit:
+
+- `enableInteractiveSelection` -> `UITextView.isSelectable` / `TextView.setTextIsSelectable`
+- `selectionEnabled` -> getter equivalent to `enableInteractiveSelection`
+- `onTap` -> native tap/click delivery without replacing platform selection gestures
+- `semanticsLabel` -> native accessibility label/content description
+- `Text` / `Text.rich` now expose the already-native-backed `textAlign`, `textDirection`, and `semanticsLabel` surface consistently with selectable text
+
+The remaining Flutter parameters are not silently missing. They are explicitly classified in `docs/API_FIDELITY.md` as either deferred to a named later subsystem (`focusNode`, `autofocus`, `onSelectionChanged`, per-widget text scaling) or not admitted because exact cross-platform native semantics have not been proven or would require Natively-owned Flutter-style UI.
 
 ### Native capability boundary
 
@@ -981,7 +998,7 @@ Introducing `SelectableRegion` would therefore require infrastructure that Nativ
 
 **Status: COMPLETE**
 
-Phase 12 provides a complete, production-grade rich text architecture:
+Phase 12 provides a complete native rich-text architecture for the admitted Phase 12 surface:
 - `InlineSpan` and `TextSpan`
 - `Text.rich(...)` for read-only display rich text (`UILabel` / `TextView`)
 - `SelectableText.rich(...)` for native selectable rich text (`UITextView` / selectable `TextView`)
@@ -1162,6 +1179,7 @@ and environment, Phase 11 scrolling, Phase 13 input and Phase 14 navigation.
 
 Theme changes must invalidate measurement when typography or other metrics change,
 while render-only changes avoid unnecessary layout and native recreation.
+Theme tokens and component overrides remain subject to the native-capability gate. Phase 15 must not introduce a cross-platform selection-highlight colour merely for Flutter parity while Phase 12 records no equivalent UIKit selectable-text property; native selection appearance remains platform-owned unless that capability audit changes.
 
 ### Stage 2: Optional Scaffold and screen composition
 

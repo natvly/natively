@@ -26,6 +26,9 @@ class SelectableText extends NativeControl {
     this.style,
     this.textAlign,
     this.textDirection,
+    this.enableInteractiveSelection = true,
+    this.onTap,
+    this.semanticsLabel,
   }) : textSpan = null;
 
   /// Creates a selectable text widget with a [TextSpan].
@@ -35,6 +38,9 @@ class SelectableText extends NativeControl {
     this.style,
     this.textAlign,
     this.textDirection,
+    this.enableInteractiveSelection = true,
+    this.onTap,
+    this.semanticsLabel,
   }) : data = null;
 
   /// The text to display.
@@ -54,8 +60,27 @@ class SelectableText extends NativeControl {
   /// If null, defaults to ambient [Directionality].
   final TextDirection? textDirection;
 
+  /// Whether the platform should expose its native text-selection interaction.
+  ///
+  /// This maps directly to `UITextView.isSelectable` on iOS and
+  /// `TextView.setTextIsSelectable` on Android.
+  final bool enableInteractiveSelection;
+
+  /// Called when the native selectable text control is tapped.
+  final void Function()? onTap;
+
+  /// Alternative accessibility label announced by the native platform.
+  final String? semanticsLabel;
+
+  /// Whether interactive selection is enabled for this widget.
+  bool get selectionEnabled => enableInteractiveSelection;
+
   @override
   NativeViewType get viewType => const NativeViewType('UITextView');
+
+  @override
+  Map<String, Function> get callbacks =>
+      onTap == null ? const {} : <String, Function>{'onTap': onTap!};
 
   @override
   Map<String, NativeValue> get properties =>
@@ -81,7 +106,13 @@ class SelectableText extends NativeControl {
       'textDirection': NativeIntValue(
         effectiveDirection == TextDirection.rtl ? 0 : 1,
       ),
+      'interactiveSelectionEnabled': NativeBoolValue(
+        enableInteractiveSelection,
+      ),
     };
+    if (semanticsLabel != null) {
+      map['semanticsLabel'] = NativeStringValue(semanticsLabel!);
+    }
 
     if (textSpan != null) {
       final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);

@@ -16,6 +16,8 @@ class _TextSelectionAcceptanceSurfaceState
   int _unrelatedCounter = 0;
   int _textVersion = 1;
   int _richVersion = 1;
+  bool _interactiveSelectionEnabled = true;
+  int _selectableTapCount = 0;
   String _clipboardContent = '(none)';
   bool _hasStrings = false;
 
@@ -348,6 +350,68 @@ class _TextSelectionAcceptanceSurfaceState
                 onPressed: () => setState(() {
                   _richVersion = _richVersion == 1 ? 2 : 1;
                 }),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 11. API-fidelity closure: native selection toggle + tap callback
+            const Text(
+              '11. Native Selection Toggle & onTap:',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.all(8),
+              color: const Color(0xFFEFF7FF),
+              child: SelectableText(
+                _interactiveSelectionEnabled
+                    ? 'Selection is enabled. Long-press to select, or tap to increment the counter.'
+                    : 'Selection is disabled. Tap still uses the native onTap event.',
+                enableInteractiveSelection: _interactiveSelectionEnabled,
+                semanticsLabel: 'Phase 12 selectable text API fidelity sample',
+                onTap: () => setState(() => _selectableTapCount++),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text('Native tap count: $_selectableTapCount'),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 40,
+              child: Button(
+                title: _interactiveSelectionEnabled
+                    ? 'Disable Native Selection'
+                    : 'Enable Native Selection',
+                onPressed: () => setState(() {
+                  _interactiveSelectionEnabled = !_interactiveSelectionEnabled;
+                }),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 12. API-fidelity closure: Text alignment/directionality
+            const Text(
+              '12. Text Alignment & Directionality:',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.all(8),
+              color: const Color(0xFFF4F4F4),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Left aligned native Text', textAlign: TextAlign.left),
+                  Text('Centred native Text', textAlign: TextAlign.center),
+                  Text('Right aligned native Text', textAlign: TextAlign.right),
+                  Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Text(
+                      'RTL start alignment',
+                      textAlign: TextAlign.start,
+                      semanticsLabel: 'Right to left start aligned text',
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

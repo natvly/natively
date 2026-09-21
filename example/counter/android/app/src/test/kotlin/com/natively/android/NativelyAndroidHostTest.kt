@@ -19,6 +19,7 @@ import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -1807,6 +1808,11 @@ class NativelyAndroidHostTest {
     fun testSelectableTextViewCreationAndProperties() {
         host.reset()
 
+        var tapCount = 0
+        host.eventDispatcher = { nodeId, eventType, _ ->
+            if (nodeId == 701L && eventType == "onTap") tapCount++
+        }
+
         val commands = listOf(
             NativelyCommand.CreateNode(701L, "UITextView"),
             NativelyCommand.SetFrame(701L, 0.0, 0.0, 250.0, 80.0),
@@ -1814,17 +1820,24 @@ class NativelyAndroidHostTest {
             NativelyCommand.SetProperty(701L, "textColor", NativelyValue.ColorValue(-65536)),
             NativelyCommand.SetProperty(701L, "fontSize", NativelyValue.DoubleValue(18.0)),
             NativelyCommand.SetProperty(701L, "fontWeight", NativelyValue.IntValue(600L)),
-            NativelyCommand.SetProperty(701L, "textAlign", NativelyValue.IntValue(2L))
+            NativelyCommand.SetProperty(701L, "textAlign", NativelyValue.IntValue(2L)),
+            NativelyCommand.SetProperty(701L, "interactiveSelectionEnabled", NativelyValue.BoolValue(false)),
+            NativelyCommand.SetProperty(701L, "semanticsLabel", NativelyValue.StringValue("Selectable accessibility")),
+            NativelyCommand.RegisterEvent(701L, "onTap")
         )
 
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
 
         val view1 = host.registry[701L]
         assertNotNull(view1)
-        assertTrue("Node 701 must be a TextView", view1 is TextView)
+        assertTrue("Node 701 must keep the stable selectable native type", view1 is NativelySelectableTextView)
         val textView = view1 as TextView
-        assertTrue("UITextView must have isTextSelectable true", textView.isTextSelectable)
+        assertFalse("interactiveSelectionEnabled=false must disable native selection", textView.isTextSelectable)
+        assertTrue("onTap must remain clickable while selection is disabled", textView.isClickable)
+        assertEquals("Selectable accessibility", textView.contentDescription)
         assertEquals("Android Selectable Text", textView.text.toString())
+        assertTrue(textView.performClick())
+        assertEquals(1, tapCount)
         assertEquals(0, textView.paddingLeft)
         assertEquals(0, textView.paddingRight)
         assertEquals(0, textView.paddingTop)
@@ -1835,13 +1848,33 @@ class NativelyAndroidHostTest {
         val updateCmds = listOf(
             NativelyCommand.SetProperty(701L, "text", NativelyValue.StringValue("Updated Selectable Text")),
             NativelyCommand.SetProperty(701L, "textAlign", NativelyValue.IntValue(1L)),
-            NativelyCommand.SetProperty(701L, "textDirection", NativelyValue.IntValue(0L))
+            NativelyCommand.SetProperty(701L, "textDirection", NativelyValue.IntValue(0L)),
+            NativelyCommand.SetProperty(701L, "interactiveSelectionEnabled", NativelyValue.BoolValue(true)),
+            NativelyCommand.SetProperty(701L, "semanticsLabel", NativelyValue.StringValue("Updated accessibility"))
         )
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(updateCmds)))
 
         val view2 = host.registry[701L]
         assertSame("Compatible property update must preserve identical TextView instance", view1, view2)
         assertEquals("Updated Selectable Text", textView.text.toString())
+        assertTrue(textView.isTextSelectable)
+        assertEquals("Updated accessibility", textView.contentDescription)
+
+        val clearSemantics = listOf(
+            NativelyCommand.SetProperty(701L, "semanticsLabel", NativelyValue.NullValue)
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(clearSemantics)))
+        assertNull(textView.contentDescription)
+
+        val disableAgain = listOf(
+            NativelyCommand.SetProperty(701L, "interactiveSelectionEnabled", NativelyValue.BoolValue(false))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(disableAgain)))
+        assertFalse(textView.isTextSelectable)
+        assertTrue("existing onTap must survive a true -> false selection toggle", textView.isClickable)
+        assertTrue(textView.performClick())
+        assertEquals(2, tapCount)
+
         // Robolectric does not reliably expose resolved TextView paragraph or
         // layout direction for this host-created view. The mutation succeeding
         // while retaining the same TextView proves the host update path; actual
@@ -1851,6 +1884,7 @@ class NativelyAndroidHostTest {
 
         // Delete node
         val deleteCmds = listOf(
+            NativelyCommand.UnregisterEvent(701L, "onTap"),
             NativelyCommand.DeleteNode(701L)
         )
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(deleteCmds)))
@@ -1891,6 +1925,9 @@ class NativelyAndroidHostTest {
             NativelyCommand.CreateNode(801L, "UILabel"),
             NativelyCommand.SetFrame(801L, 0.0, 0.0, 200.0, 50.0),
             NativelyCommand.SetProperty(801L, "text", NativelyValue.AttributedTextValue(attrText1)),
+            NativelyCommand.SetProperty(801L, "textAlign", NativelyValue.IntValue(2L)),
+            NativelyCommand.SetProperty(801L, "textDirection", NativelyValue.IntValue(0L)),
+            NativelyCommand.SetProperty(801L, "semanticsLabel", NativelyValue.StringValue("Accessible rich label")),
             NativelyCommand.CreateNode(802L, "UITextView"),
             NativelyCommand.SetFrame(802L, 0.0, 60.0, 200.0, 50.0),
             NativelyCommand.SetProperty(802L, "text", NativelyValue.AttributedTextValue(attrText1))
@@ -1905,6 +1942,7 @@ class NativelyAndroidHostTest {
 
         assertFalse("UILabel is not selectable", labelView!!.isTextSelectable)
         assertTrue("UITextView is selectable", textView!!.isTextSelectable)
+        assertEquals("Accessible rich label", labelView.contentDescription)
 
         // Verify labelView text is Spanned and has expected runs
         val labelSpanned = labelView.text as? Spanned

@@ -98,6 +98,38 @@ void main() {
       },
     );
 
+    test(
+      'Text.rich forwards admitted alignment, direction, and semantics properties',
+      () {
+        final root = const NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text.rich(
+              TextSpan(text: 'مرحبا Natively'),
+              textAlign: TextAlign.start,
+              semanticsLabel: 'Hello Natively',
+            ),
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(250, 50)));
+
+        final snapshot = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final node = snapshot[const NativeNodeId(1)]!;
+        expect(node.properties['textAlign'], const NativeIntValue(1));
+        expect(node.properties['textDirection'], const NativeIntValue(0));
+        expect(
+          node.properties['semanticsLabel'],
+          const NativeStringValue('Hello Natively'),
+        );
+      },
+    );
+
     test('Plain Text keeps the string-value text fast path', () {
       final root = const NativeControlRoot(
         child: Text('Plain fast-path text'),
@@ -118,6 +150,93 @@ void main() {
         const NativeStringValue('Plain fast-path text'),
       );
     });
+
+    test(
+      'Plain Text forwards admitted alignment, direction, and semantics properties',
+      () {
+        final root = const NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text(
+              'Plain RTL',
+              textAlign: TextAlign.start,
+              semanticsLabel: 'Accessible plain text',
+            ),
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(220, 50)));
+
+        final snapshot = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final node = snapshot[const NativeNodeId(1)]!;
+        expect(node.properties['textAlign'], const NativeIntValue(1));
+        expect(node.properties['textDirection'], const NativeIntValue(0));
+        expect(
+          node.properties['semanticsLabel'],
+          const NativeStringValue('Accessible plain text'),
+        );
+      },
+    );
+
+    test(
+      'Text alignment/direction/semantics updates preserve identity and clear removed properties',
+      () {
+        final root = const NativeControlRoot(
+          child: Text(
+            'Stable text',
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            semanticsLabel: 'Initial label',
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(220, 50)));
+
+        final snapshot1 = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        const nodeId = NativeNodeId(1);
+        expect(
+          snapshot1[nodeId]!.properties['textAlign'],
+          const NativeIntValue(2),
+        );
+        expect(
+          snapshot1[nodeId]!.properties['textDirection'],
+          const NativeIntValue(0),
+        );
+        expect(
+          snapshot1[nodeId]!.properties['semanticsLabel'],
+          const NativeStringValue('Initial label'),
+        );
+
+        root.update(
+          const NativeControlRoot(
+            child: Text('Stable text', textDirection: TextDirection.ltr),
+          ),
+        );
+
+        final snapshot2 = root.materialiseIncremental(snapshot1);
+        expect(snapshot2[nodeId]!.viewType, const NativeViewType('UILabel'));
+        expect(snapshot2[nodeId]!.properties.containsKey('textAlign'), isFalse);
+        expect(
+          snapshot2[nodeId]!.properties['textDirection'],
+          const NativeIntValue(1),
+        );
+        expect(
+          snapshot2[nodeId]!.properties.containsKey('semanticsLabel'),
+          isFalse,
+        );
+        expect(root.changeSet.removedNodeIds, isEmpty);
+      },
+    );
 
     test('Compatible update to Text.rich preserves NativeNodeId', () {
       final root = const NativeControlRoot(

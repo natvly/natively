@@ -95,6 +95,15 @@ data class NativelyEnvironmentSnapshot(
 }
 
 /**
+ * Stable native type for Natively's selectable read-only text control.
+ *
+ * The logical control type must not depend on the mutable `isTextSelectable`
+ * flag because `enableInteractiveSelection` can toggle that flag at runtime
+ * while the same native object remains a selectable-text node.
+ */
+class NativelySelectableTextView(context: Context) : TextView(context)
+
+/**
  * Android Native Host managing the platform view registry, two-phase mutation
  * commits, Dart layout application, and native-to-Dart event dispatching.
  *
@@ -509,7 +518,7 @@ class NativelyAndroidHost(
             shadowTypes[id] = when (view) {
                 is TextView -> when {
                     view is Button -> "UIButton"
-                    view.isTextSelectable -> "UITextView"
+                    view is NativelySelectableTextView -> "UITextView"
                     else -> "UILabel"
                 }
                 is NativelyScrollView -> "UIScrollView"
@@ -938,6 +947,10 @@ class NativelyAndroidHost(
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "textAlign" -> (viewType == null || isAnyTextType(viewType)) &&
                     ((value is NativelyValue.IntValue && value.value in 0L..2L) || value is NativelyValue.NullValue)
+            "interactiveSelectionEnabled" -> (viewType == null || isSelectableTextType(viewType)) &&
+                    (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
+            "semanticsLabel" -> (viewType == null || isAnyTextType(viewType)) &&
+                    (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "borderWidth" -> (value is NativelyValue.DoubleValue && value.value >= 0.0) || value is NativelyValue.NullValue
             "borderColor" -> value is NativelyValue.ColorValue || value is NativelyValue.NullValue
             "borderStyle" -> value is NativelyValue.IntValue || value is NativelyValue.NullValue
@@ -976,7 +989,7 @@ class NativelyAndroidHost(
             "scrollDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
             "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "textDirection" ->
-                (viewType == null || isScrollType(viewType) || isSelectableTextType(viewType)) &&
+                (viewType == null || isScrollType(viewType) || isAnyTextType(viewType)) &&
                     ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
             "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
             "scrollEnabled", "scrollbarVisible" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
@@ -1147,6 +1160,33 @@ class NativelyAndroidHost(
                         tv.gravity = (tv.gravity and Gravity.VERTICAL_GRAVITY_MASK) or Gravity.START
                     }
                 }
+                else -> {}
+            }
+
+            "interactiveSelectionEnabled" -> when (value) {
+                is NativelyValue.BoolValue -> {
+                    (view as? NativelySelectableTextView)?.let { selectable ->
+                        selectable.setTextIsSelectable(value.value)
+                        // setTextIsSelectable(false) may restore TextView's prior
+                        // clickable state. Keep an admitted onTap callback live
+                        // without re-enabling long-press selection.
+                        if (registeredEvents.any {
+                                it.nodeId == nodeId &&
+                                    it.eventType != "scroll" &&
+                                    it.eventType != "scrollAnimationEnd"
+                            }) {
+                            selectable.isClickable = true
+                        }
+                    }
+                }
+                is NativelyValue.NullValue ->
+                    (view as? NativelySelectableTextView)?.setTextIsSelectable(true)
+                else -> {}
+            }
+
+            "semanticsLabel" -> when (value) {
+                is NativelyValue.StringValue -> view.contentDescription = value.value
+                is NativelyValue.NullValue -> view.contentDescription = null
                 else -> {}
             }
 
@@ -1568,7 +1608,7 @@ class NativelyAndroidHost(
                     is NativelyValue.NullValue -> view.logicalTextDirection = 1
                     else -> {}
                 }
-                is TextView -> if (view.isTextSelectable) {
+                is TextView -> {
                     when (value) {
                         is NativelyValue.IntValue -> {
                             val isRtl = value.value == 0L
@@ -2155,7 +2195,8 @@ class NativelyAndroidHost(
     private fun recyclingKeyForView(view: View): String? = when (view) {
         is NativelyScrollView -> null
         is Button -> "UIButton"
-        is TextView -> if (view.isTextSelectable) "UITextView" else "UILabel"
+        is NativelySelectableTextView -> "UITextView"
+        is TextView -> "UILabel"
         is NativelyViewGroup -> "UIView"
         else -> null
     }
@@ -2218,6 +2259,7 @@ class NativelyAndroidHost(
         view.isSelected = false
         view.isActivated = false
         view.isPressed = false
+        view.contentDescription = null
 
         view.rotation = 0.0f
         view.rotationX = 0.0f
@@ -2240,6 +2282,9 @@ class NativelyAndroidHost(
         }
 
         if (view is TextView) {
+            if (view is NativelySelectableTextView) {
+                view.setTextIsSelectable(true)
+            }
             view.text = ""
             defaults?.textColors?.let { view.setTextColor(it) }
             view.typeface = defaults?.typeface
@@ -2264,7 +2309,7 @@ class NativelyAndroidHost(
 
     private fun createPlatformView(context: Context, type: String, density: Float): View {
         val view: View = when {
-            isSelectableTextType(type) -> TextView(context).apply {
+            isSelectableTextType(type) -> NativelySelectableTextView(context).apply {
                 setTextIsSelectable(true)
                 setPadding(0, 0, 0, 0)
                 includeFontPadding = false

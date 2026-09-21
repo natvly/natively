@@ -138,6 +138,143 @@ void main() {
     });
 
     test(
+      'SelectableText exposes admitted native interaction and semantics properties',
+      () {
+        var taps = 0;
+        final root = NativeControlRoot(
+          child: SelectableText(
+            'Native options',
+            enableInteractiveSelection: false,
+            semanticsLabel: 'Accessible native options',
+            onTap: () => taps++,
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(220, 60)));
+
+        final snapshot = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final textNode = snapshot[const NativeNodeId(1)]!;
+
+        expect(
+          textNode.properties['interactiveSelectionEnabled'],
+          const NativeBoolValue(false),
+        );
+        expect(
+          textNode.properties['semanticsLabel'],
+          const NativeStringValue('Accessible native options'),
+        );
+        expect(textNode.eventTypes, contains('onTap'));
+        expect(
+          (root.child as NativeControlElement).control is SelectableText,
+          isTrue,
+        );
+        final widget =
+            (root.child as NativeControlElement).control as SelectableText;
+        expect(widget.selectionEnabled, isFalse);
+
+        root.dispatchEvent(
+          const NativeEventDescriptor(
+            nodeId: NativeNodeId(1),
+            eventType: 'onTap',
+          ),
+        );
+        expect(taps, 1);
+      },
+    );
+
+    test(
+      'SelectableText.rich exposes the same admitted interaction surface',
+      () {
+        final root = const NativeControlRoot(
+          child: SelectableText.rich(
+            TextSpan(text: 'Rich selectable'),
+            enableInteractiveSelection: false,
+            semanticsLabel: 'Rich accessibility label',
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(220, 60)));
+
+        final snapshot = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final textNode = snapshot[const NativeNodeId(1)]!;
+        expect(
+          textNode.properties['interactiveSelectionEnabled'],
+          const NativeBoolValue(false),
+        );
+        expect(
+          textNode.properties['semanticsLabel'],
+          const NativeStringValue('Rich accessibility label'),
+        );
+      },
+    );
+
+    test(
+      'SelectableText interaction/semantics updates preserve node identity and remove event state',
+      () {
+        var taps = 0;
+        final root = NativeControlRoot(
+          child: SelectableText(
+            'Stable native selectable text',
+            onTap: () => taps++,
+            semanticsLabel: 'Initial semantics',
+          ),
+        ).createElement();
+
+        root.mount(null, null);
+        final owner = LayoutOwner();
+        root.layoutNode.attach(owner);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(260, 60)));
+
+        final snapshot1 = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        const nodeId = NativeNodeId(1);
+        expect(snapshot1[nodeId]!.eventTypes, contains('onTap'));
+        expect(
+          snapshot1[nodeId]!.properties['semanticsLabel'],
+          const NativeStringValue('Initial semantics'),
+        );
+
+        root.update(
+          const NativeControlRoot(
+            child: SelectableText(
+              'Stable native selectable text',
+              enableInteractiveSelection: false,
+            ),
+          ),
+        );
+
+        final snapshot2 = root.materialiseIncremental(snapshot1);
+        expect(snapshot2[nodeId]!.viewType, const NativeViewType('UITextView'));
+        expect(
+          snapshot2[nodeId]!.properties['interactiveSelectionEnabled'],
+          const NativeBoolValue(false),
+        );
+        expect(
+          snapshot2[nodeId]!.properties.containsKey('semanticsLabel'),
+          isFalse,
+        );
+        expect(snapshot2[nodeId]!.eventTypes, isNot(contains('onTap')));
+        expect(root.changeSet.removedNodeIds, isEmpty);
+
+        root.dispatchEvent(
+          const NativeEventDescriptor(nodeId: nodeId, eventType: 'onTap'),
+        );
+        expect(taps, 0);
+      },
+    );
+
+    test(
       'Unrelated parent rebuild preserves NativeNodeId and emits zero property changes',
       () {
         final root = NativeControlRoot(

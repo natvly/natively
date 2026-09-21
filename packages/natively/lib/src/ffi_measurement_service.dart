@@ -51,6 +51,18 @@ class FfiMeasurementService implements IntrinsicMeasurementService {
         maxHeight: -1.0,
         maxLines: req.maxLines ?? -1,
         textScaleFactor: req.textScaleFactor,
+        spans: req.runs
+            .map(
+              (r) => NativeMeasurementSpan(
+                start: r.start,
+                end: r.end,
+                fontSize: r.fontSize,
+                fontWeight: r.fontWeight.value,
+                fontStyle: r.fontStyle == FontStyle.italic ? 1 : 0,
+                fontFamily: r.fontFamily ?? '',
+              ),
+            )
+            .toList(growable: false),
       );
     }).toList();
 

@@ -904,51 +904,114 @@ Deferred scope (not exposed as public constructor options until implemented):
 - complex nested scrolling gesture coordination
 - saved scroll offsets (`keepScrollOffset`)
 
-## Phase 12: Read-only text selection and clipboard
+## Phase 12: Read-only text selection, rich text, and clipboard
 
 **Status: COMPLETED**
 
-Plain `Text` is intentionally non-selectable at the current surface. Phase 12 adds
-a dedicated read-only selection capability (`SelectableText`) rather than silently changing the
-semantics of every `Text` widget. ADR-0020 defines the architecture and platform service pattern.
+Plain `Text` remains intentionally non-selectable. Phase 12 admits dedicated
+single-control native selection through `SelectableText`, rich attributed text through
+`Text.rich` / `SelectableText.rich`, and a synchronous native clipboard platform service.
+ADR-0020 records the final architecture and capability boundary.
 
-Create an ADR/spec before freezing whether the public surface is `SelectableText`,
-`SelectionArea`, both, or another Natively-specific composition.
+Implemented surface:
 
-Define and implement:
-
-- read-only text selection model
-- selection range representation
-- selection gestures
-- selection handles / platform affordances
-- copy and select-all actions
-- clipboard integration
-- context-menu/action lifecycle
-- native-to-Dart selection event ordering
-- hot-reload/hot-restart selection lifecycle
-- accessibility semantics for selected text
-- explicit boundary between single-control native selection and any future
-  cross-widget selection region
+- `SelectableText` backed by one native selectable text control per widget
+- operating-system-owned selection gestures, handles, menus, copy/select-all behaviour,
+  and accessibility affordances
+- synchronous platform clipboard integration
+- `InlineSpan`, `TextSpan`, `Text.rich`, and `SelectableText.rich`
+- one shared attributed-text representation for native rendering and measurement
+- native view identity preservation across compatible plain/rich content updates
+- explicit hot-reload/hot-restart lifecycle handling for the admitted platform services
 
 Architectural requirements:
 
-- iOS and Android may use native selection capabilities where they preserve the
-  admitted Natively semantics
-- platform controls may own platform-native gesture/handle mechanics, but selection
-  state and framework lifecycle contracts must remain explicit
-- plain `Text` remains non-selectable unless the public selection surface opts it in
-- the design must be reusable by Phase 13 text input rather than creating two
-  incompatible selection models
+- UIKit and Android own selection interaction inside each native text control
+- Natively does not custom-render selection highlights, handles, magnifiers, menus,
+  or cross-view selection coordination
+- Phase 12 does not mirror platform selection ranges into a framework-owned Dart
+  selection engine merely for Flutter API parity
+- plain `Text` remains non-selectable; selection is opt-in through `SelectableText`
+- Phase 13 may reuse the native control, lifecycle, clipboard, and text foundations,
+  while editable selection/composing/IME semantics remain Phase 13 responsibilities
 
 Exit criteria:
 
-- users can select and copy read-only text on iOS and Android through the admitted
-  public selection surface
-- selection ranges round-trip deterministically where Dart observes them
-- native selection UI does not recreate compatible text controls unnecessarily
-- copy/select-all and clipboard behaviour are independently tested
-- hot reload/restart does not leave stale selection state or native callbacks
-- Phase 13 can reuse the same foundational selection model
+- users can select and copy read-only text on iOS and Android through native controls
+- plain and rich selectable text retain genuine platform selection behaviour
+- compatible updates preserve the underlying native control instance
+- clipboard behaviour is independently tested through the platform service boundary
+- plain/rich transitions do not require native view recreation
+- APIs that would require framework-emulated cross-view selection are explicitly
+  documented as not admitted
+
+### Native capability boundary
+
+Natively does not treat Flutter API compatibility as a requirement to reproduce behaviour that the underlying native platforms do not provide.
+
+A Flutter API is admitted only when its semantics can be implemented using genuine platform-native capabilities on the supported platforms without introducing a custom rendering, interaction, selection, or gesture system solely to emulate Flutter behaviour.
+
+The following APIs are therefore intentionally not part of Phase 12:
+
+#### `SelectionArea`
+
+Not admitted.
+
+`SelectionArea` coordinates selection across multiple independently rendered descendants. Natively's text widgets are backed by independent native controls such as `UILabel`, `UITextView`, and Android `TextView`.
+
+UIKit and Android provide native text selection within an individual text control, but Natively does not currently have a corresponding native platform capability that provides Flutter-style selection spanning arbitrary independent native views.
+
+Implementing this behaviour would require Natively to introduce its own cross-view selection engine, including selection coordination, gesture handling, ranges, overlays, handles, and clipboard aggregation.
+
+That would violate Natively's native-first architecture.
+
+`SelectionArea` must not be introduced unless a future implementation can be demonstrated to map cleanly to genuine native platform capabilities.
+
+#### `SelectableRegion`
+
+Not admitted.
+
+`SelectableRegion` is part of Flutter's framework-level selection infrastructure for coordinating selectable descendants.
+
+Natively deliberately relies on the operating system's native text-selection behaviour rather than implementing an equivalent framework-managed selection system.
+
+Introducing `SelectableRegion` would therefore require infrastructure that Natively intentionally does not own.
+
+#### Rich text and rich selectable text
+
+**Status: COMPLETE**
+
+Phase 12 provides a complete, production-grade rich text architecture:
+- `InlineSpan` and `TextSpan`
+- `Text.rich(...)` for read-only display rich text (`UILabel` / `TextView`)
+- `SelectableText.rich(...)` for native selectable rich text (`UITextView` / selectable `TextView`)
+- Unified recursive flattening (`FlattenedText`) and coalescing of style runs with UTF-16 code unit range indexing
+- Native binary wire protocol tag `0x08` (`ATTRIBUTED_TEXT`)
+- Version 2 Native Text Measurement protocol (`NATM`) with mixed styled measurement spans, fully backwards-compatible with v1
+- Preservation of native view identity across compatible property updates
+- Preservation of native selection across multiple styled runs within a single control
+
+`WidgetSpan` is **not admitted at this time**. Inline subview embedding would require cross-layer layout negotiation and native subview attachment lifecycles, and Phase 12 has not established a genuine cross-platform native capability that provides Flutter-style `WidgetSpan` semantics. It must not become future roadmap work unless that native mapping is first proven.
+
+### Deferred versus unsupported
+
+Roadmap entries must preserve the following distinction:
+
+```text
+Deferred
+    = supported by the native architecture,
+      but intentionally scheduled for later work.
+
+Not admitted / unsupported
+    = would require Natively to emulate behaviour
+      that is not represented by the underlying
+      native platform capability.
+```
+
+Unsupported Flutter APIs must not automatically become future roadmap work.
+
+They may only be reconsidered if a genuine native implementation path is identified on all supported platforms.
+
 
 ## Phase 13: Native text input
 

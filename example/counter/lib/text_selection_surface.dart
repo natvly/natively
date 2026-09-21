@@ -15,6 +15,7 @@ class _TextSelectionAcceptanceSurfaceState
     extends State<TextSelectionAcceptanceSurface> {
   int _unrelatedCounter = 0;
   int _textVersion = 1;
+  int _richVersion = 1;
   String _clipboardContent = '(none)';
   bool _hasStrings = false;
 
@@ -211,6 +212,142 @@ class _TextSelectionAcceptanceSurfaceState
                   const SizedBox(height: 4),
                   Text('Clipboard: $_clipboardContent'),
                 ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 8. Rich Text (Text.rich with nested spans, mixed styles, emoji)
+            const Text(
+              '8. Text.rich (Display-only nested rich text):',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.all(8),
+              color: const Color(0xFFF0F4FF),
+              child: const Text.rich(
+                TextSpan(
+                  text: 'Natively ',
+                  style: TextStyle(fontSize: 16, color: Color(0xFF333333)),
+                  children: [
+                    TextSpan(
+                      text: 'supports ',
+                      style: TextStyle(fontStyle: FontStyle.italic),
+                    ),
+                    TextSpan(
+                      text: 'rich text ',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0066CC),
+                      ),
+                      children: [
+                        TextSpan(
+                          text: 'with nested spans ',
+                          style: TextStyle(
+                            fontSize: 20,
+                            color: Color(0xFFCC3300),
+                          ),
+                        ),
+                      ],
+                    ),
+                    TextSpan(text: 'and emoji 🚀🎨🌍'),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 9. SelectableText.rich (Native selection across mixed styles)
+            const Text(
+              '9. SelectableText.rich (Native selection across styled runs):',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.all(8),
+              color: const Color(0xFFFFF0F5),
+              child: const SelectableText.rich(
+                TextSpan(
+                  text: 'Select across ',
+                  style: TextStyle(fontSize: 15, color: Color(0xFF222222)),
+                  children: [
+                    TextSpan(
+                      text: 'bold blue runs, ',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0044BB),
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'large purple text, ',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF880088),
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'and emoji ✨🎯! ',
+                      style: TextStyle(fontStyle: FontStyle.italic),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 10. Mutating Rich Text Content
+            const Text(
+              '10. Mutating Rich Text (Preserves native view identity):',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.all(8),
+              color: const Color(0xFFF5F5F5),
+              child: SelectableText.rich(
+                _richVersion == 1
+                    ? const TextSpan(
+                        text: 'Rich Config A: ',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: 'Initial styled span run.',
+                            style: TextStyle(color: Color(0xFF008800)),
+                          ),
+                        ],
+                      )
+                    : const TextSpan(
+                        text: 'Rich Config B: ',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: Color(0xFF990000),
+                        ),
+                        children: [
+                          TextSpan(
+                            text:
+                                'Updated run in-place without view recreation.',
+                            style: TextStyle(
+                              fontStyle: FontStyle.italic,
+                              color: Color(0xFF000099),
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 40,
+              child: Button(
+                title: 'Toggle Rich Content (v$_richVersion)',
+                onPressed: () => setState(() {
+                  _richVersion = _richVersion == 1 ? 2 : 1;
+                }),
               ),
             ),
           ],

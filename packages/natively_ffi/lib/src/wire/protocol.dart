@@ -100,7 +100,10 @@ enum NativeValueTag {
   sizeType(0x06, 'SIZE'),
 
   /// 32-bit ARGB color value.
-  colorType(0x07, 'COLOR');
+  colorType(0x07, 'COLOR'),
+
+  /// Attributed string with styled runs.
+  attributedTextType(0x08, 'ATTRIBUTED_TEXT');
 
   const NativeValueTag(this.code, this.wireName);
 

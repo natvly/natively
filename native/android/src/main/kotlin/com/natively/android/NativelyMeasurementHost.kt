@@ -25,9 +25,19 @@ import kotlin.math.min
 object NativelyMeasurementHost {
     const val REQUEST_MAGIC = 0x4D54414E // 'NATM'
     const val RESPONSE_MAGIC = 0x5254414E // 'NATR'
-    const val ABI_VERSION = 1
+    const val LEGACY_ABI_VERSION = 1
+    const val ABI_VERSION = 2
     const val HEADER_LENGTH = 16
     const val RESULT_RECORD_LENGTH = 28
+
+    private data class MeasurementSpan(
+        val start: Int,
+        val end: Int,
+        val fontSize: Double,
+        val fontWeight: Int,
+        val fontStyle: Int,
+        val fontFamily: String?
+    )
 
     /**
      * Measures a batch of text requests from a binary NATM buffer and writes results
@@ -56,7 +66,7 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != ABI_VERSION) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -102,6 +112,45 @@ object NativelyMeasurementHost {
             val maxLines = requestBuffer.int
             val textScaleFactor = requestBuffer.double
 
+            var spans: List<MeasurementSpan> = emptyList()
+            if (version >= 2) {
+                if (requestBuffer.remaining() < 2) return -5L
+                val spanCount = requestBuffer.short.toInt() and 0xFFFF
+                if (spanCount > 0) {
+                    val spanList = ArrayList<MeasurementSpan>(spanCount)
+                    val utf16Count = content.length
+                    for (s in 0 until spanCount) {
+                        if (requestBuffer.remaining() < 4 + 4 + 8 + 2 + 1 + 2) return -5L
+                        val start = requestBuffer.int.toLong() and 0xFFFFFFFFL
+                        val end = requestBuffer.int.toLong() and 0xFFFFFFFFL
+                        if (start > end || end > utf16Count) return -12L
+                        val spanFontSize = requestBuffer.double
+                        val spanFontWeight = requestBuffer.short.toInt() and 0xFFFF
+                        val spanFontStyle = requestBuffer.get().toInt() and 0xFF
+                        if (!spanFontSize.isFinite() || spanFontSize <= 0.0) return -12L
+                        if (spanFontWeight != 0 && spanFontWeight !in 100..900) return -12L
+                        if (spanFontStyle !in 0..1) return -12L
+                        val spanFamilyLen = requestBuffer.short.toInt() and 0xFFFF
+                        if (requestBuffer.remaining() < spanFamilyLen) return -5L
+                        val spanFamilyBytes = ByteArray(spanFamilyLen)
+                        requestBuffer.get(spanFamilyBytes)
+                        val spanFamily = if (spanFamilyLen > 0) String(spanFamilyBytes, Charsets.UTF_8) else null
+
+                        spanList.add(
+                            MeasurementSpan(
+                                start = start.toInt(),
+                                end = end.toInt(),
+                                fontSize = spanFontSize,
+                                fontWeight = spanFontWeight,
+                                fontStyle = spanFontStyle,
+                                fontFamily = spanFamily
+                            )
+                        )
+                    }
+                    spans = spanList
+                }
+            }
+
             val fontSizePx = NativelyTextStyleResolver.resolveTextSizePx(
                 fontSize = fontSize,
                 density = density,
@@ -120,6 +169,42 @@ object NativelyMeasurementHost {
                 this.typeface = typeface
             }
 
+            val charSequence: CharSequence = if (spans.isNotEmpty()) {
+                val ssb = android.text.SpannableStringBuilder(content)
+                for (span in spans) {
+                    val start = span.start
+                    val end = span.end
+                    if (start < 0 || end > content.length || start >= end) continue
+
+                    val spanEffectiveSize = if (span.fontSize > 0.0) span.fontSize else fontSize
+                    val spanSizePx = Math.round(spanEffectiveSize * density).toInt()
+                    if (spanSizePx > 0) {
+                        ssb.setSpan(
+                            android.text.style.AbsoluteSizeSpan(spanSizePx),
+                            start,
+                            end,
+                            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                    }
+
+                    val spanTypeface = NativelyTextStyleResolver.resolveTypeface(
+                        context,
+                        span.fontFamily ?: family,
+                        span.fontWeight,
+                        span.fontStyle
+                    )
+                    ssb.setSpan(
+                        CustomTypefaceSpan(spanTypeface),
+                        start,
+                        end,
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
+                ssb
+            } else {
+                content
+            }
+
             val measuredWidthLogical: Double
             val measuredHeightLogical: Double
             val baselineLogical: Double
@@ -133,7 +218,7 @@ object NativelyMeasurementHost {
                 val layout: StaticLayout
                 if (maxWidth >= 0.0) {
                     val widthConstraintPx = max(1, ceil(maxWidth * density).toInt())
-                    layout = createStaticLayout(content, paint, widthConstraintPx, maxLines)
+                    layout = createStaticLayout(charSequence, paint, widthConstraintPx, maxLines)
                     var maxLineWidth = 0.0f
                     for (line in 0 until layout.lineCount) {
                         maxLineWidth = max(maxLineWidth, layout.getLineWidth(line))
@@ -141,8 +226,8 @@ object NativelyMeasurementHost {
                     val measuredPx = ceil(maxLineWidth).toDouble()
                     measuredWidthLogical = min(ceil(measuredPx / density), maxWidth)
                 } else {
-                    val desiredWidthPx = max(1, ceil(Layout.getDesiredWidth(content, paint)).toInt())
-                    layout = createStaticLayout(content, paint, desiredWidthPx, maxLines)
+                    val desiredWidthPx = max(1, ceil(Layout.getDesiredWidth(charSequence, paint)).toInt())
+                    layout = createStaticLayout(charSequence, paint, desiredWidthPx, maxLines)
                     var maxLineWidth = 0.0f
                     for (line in 0 until layout.lineCount) {
                         maxLineWidth = max(maxLineWidth, layout.getLineWidth(line))
@@ -164,7 +249,7 @@ object NativelyMeasurementHost {
 
         // Write 16-byte response header at start
         responseBuffer.putInt(0, RESPONSE_MAGIC)
-        responseBuffer.putInt(4, ABI_VERSION)
+        responseBuffer.putInt(4, version)
         responseBuffer.putInt(8, count)
         responseBuffer.putInt(12, count * RESULT_RECORD_LENGTH)
 

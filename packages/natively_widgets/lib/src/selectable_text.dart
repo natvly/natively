@@ -3,7 +3,9 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'attributed_text.dart';
 import 'directionality.dart';
+import 'inline_span.dart';
 import 'media_query.dart';
 import 'native_control.dart';
 import 'text_style.dart';
@@ -24,10 +26,22 @@ class SelectableText extends NativeControl {
     this.style,
     this.textAlign,
     this.textDirection,
-  });
+  }) : textSpan = null;
+
+  /// Creates a selectable text widget with a [TextSpan].
+  const SelectableText.rich(
+    TextSpan this.textSpan, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.textDirection,
+  }) : data = null;
 
   /// The text to display.
-  final String data;
+  final String? data;
+
+  /// The span to display if this is a rich selectable text widget.
+  final TextSpan? textSpan;
 
   /// The style to use for this text.
   final TextStyle? style;
@@ -63,23 +77,32 @@ class SelectableText extends NativeControl {
     double textScaleFactor,
     TextDirection effectiveDirection,
   ) {
-    final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
     final map = <String, NativeValue>{
-      'text': NativeStringValue(data),
-      'fontSize': NativeDoubleValue(metrics.fontSize * textScaleFactor),
-      'fontWeight': NativeIntValue(metrics.fontWeight.value),
-      'fontStyle': NativeIntValue(metrics.fontStyle.index),
       'textDirection': NativeIntValue(
         effectiveDirection == TextDirection.rtl ? 0 : 1,
       ),
     };
-    if (metrics.fontFamily != null) {
-      map['fontFamily'] = NativeStringValue(metrics.fontFamily!);
+
+    if (textSpan != null) {
+      final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);
+      map['text'] = NativeValue.attributedText(
+        flattened.toNativeAttributedText(textScaleFactor),
+      );
+    } else {
+      final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
+      map['text'] = NativeStringValue(data ?? '');
+      map['fontSize'] = NativeDoubleValue(metrics.fontSize * textScaleFactor);
+      map['fontWeight'] = NativeIntValue(metrics.fontWeight.value);
+      map['fontStyle'] = NativeIntValue(metrics.fontStyle.index);
+      if (metrics.fontFamily != null) {
+        map['fontFamily'] = NativeStringValue(metrics.fontFamily!);
+      }
+      final color = style?.color;
+      if (color != null) {
+        map['textColor'] = NativeColorValue(color.value);
+      }
     }
-    final color = style?.color;
-    if (color != null) {
-      map['textColor'] = NativeColorValue(color.value);
-    }
+
     if (textAlign != null) {
       final resolved = _resolveTextAlign(textAlign!, effectiveDirection);
       map['textAlign'] = NativeIntValue(resolved);
@@ -108,24 +131,47 @@ class SelectableText extends NativeControl {
     if (service == null) {
       return NativeLeafLayoutNode(() => root.markNativeGeometryChanged());
     }
-    final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
     Size? lastSize;
     late final IntrinsicLeafLayoutNode node;
-    node = IntrinsicLeafLayoutNode(
-      content: data,
-      measurementService: service,
-      fontSize: metrics.fontSize,
-      fontWeight: metrics.fontWeight,
-      fontStyle: metrics.fontStyle,
-      fontFamily: metrics.fontFamily,
-      textScaleFactor: root.textScaleFactor,
-      onLayout: () {
-        if (lastSize != node.size) {
-          lastSize = node.size;
-          root.markNativeGeometryChanged();
-        }
-      },
-    );
+
+    if (textSpan != null) {
+      final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);
+      final metricRuns = flattened.toMetricRuns(root.textScaleFactor);
+      final rootMetrics = style?.metricsIdentity ?? const TextMetricsIdentity();
+      node = IntrinsicLeafLayoutNode(
+        content: flattened.plainText,
+        measurementService: service,
+        fontSize: rootMetrics.fontSize,
+        fontWeight: rootMetrics.fontWeight,
+        fontStyle: rootMetrics.fontStyle,
+        fontFamily: rootMetrics.fontFamily,
+        textScaleFactor: root.textScaleFactor,
+        runs: metricRuns,
+        onLayout: () {
+          if (lastSize != node.size) {
+            lastSize = node.size;
+            root.markNativeGeometryChanged();
+          }
+        },
+      );
+    } else {
+      final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
+      node = IntrinsicLeafLayoutNode(
+        content: data ?? '',
+        measurementService: service,
+        fontSize: metrics.fontSize,
+        fontWeight: metrics.fontWeight,
+        fontStyle: metrics.fontStyle,
+        fontFamily: metrics.fontFamily,
+        textScaleFactor: root.textScaleFactor,
+        onLayout: () {
+          if (lastSize != node.size) {
+            lastSize = node.size;
+            root.markNativeGeometryChanged();
+          }
+        },
+      );
+    }
     return node;
   }
 
@@ -136,14 +182,47 @@ class SelectableText extends NativeControl {
       if (service != null && !identical(node.measurementService, service)) {
         node.measurementService = service;
       }
-      final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
-      final metricsChanged =
-          node.content != data || node.textMetricsIdentity != metrics;
+      if (textSpan != null) {
+        final flattened = FlattenedText.fromSpan(
+          textSpan!,
+          defaultStyle: style,
+        );
+        final metricRuns = flattened.toMetricRuns(root.textScaleFactor);
+        final rootMetrics =
+            style?.metricsIdentity ?? const TextMetricsIdentity();
 
-      if (metricsChanged) {
-        node.content = data;
-        node.textMetricsIdentity = metrics;
+        final runsChanged = !_listEquals(node.runs, metricRuns);
+        final contentChanged = node.content != flattened.plainText;
+        final metricsChanged = node.textMetricsIdentity != rootMetrics;
+
+        if (contentChanged || metricsChanged || runsChanged) {
+          node.content = flattened.plainText;
+          node.textMetricsIdentity = rootMetrics;
+          node.runs = metricRuns;
+        }
+      } else {
+        final metrics = style?.metricsIdentity ?? const TextMetricsIdentity();
+        final content = data ?? '';
+        final metricsChanged =
+            node.content != content ||
+            node.textMetricsIdentity != metrics ||
+            node.runs.isNotEmpty;
+
+        if (metricsChanged) {
+          node.content = content;
+          node.textMetricsIdentity = metrics;
+          node.runs = const [];
+        }
       }
     }
+  }
+
+  static bool _listEquals<T>(List<T> a, List<T> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 }

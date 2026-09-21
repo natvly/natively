@@ -434,4 +434,101 @@ class NativelyWireDecoderTest {
             assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, e.error)
         }
     }
+
+    @Test
+    fun testDecodeAttributedTextProperty() {
+        val text = "Hello Rich"
+        val textBytes = text.toByteArray(Charsets.UTF_8)
+        val payload = ByteBuffer.allocate(128).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x07) // SET_PROPERTY
+        payload.putLong(101L) // node id
+        payload.putShort(4.toShort()) // name length
+        payload.put("text".toByteArray(Charsets.UTF_8))
+        payload.put(0x08) // TAG_ATTRIBUTED_TEXT
+        payload.putShort(textBytes.size.toShort())
+        payload.put(textBytes)
+        payload.putShort(2.toShort()) // 2 runs
+
+        // Run 0: 0..5, fontSize: 16.0, weight: 400, style: 0, no color, no family
+        payload.putInt(0)
+        payload.putInt(5)
+        payload.putDouble(16.0)
+        payload.putShort(400.toShort())
+        payload.put(0.toByte())
+        payload.put(0.toByte()) // hasColor = 0
+        payload.putShort(0.toShort()) // familyLen = 0
+
+        // Run 1: 5..10, fontSize: 24.0, weight: 700, style: 1, color: 0xFFFF0000, no family
+        payload.putInt(5)
+        payload.putInt(10)
+        payload.putDouble(24.0)
+        payload.putShort(700.toShort())
+        payload.put(1.toByte()) // italic
+        payload.put(1.toByte()) // hasColor = 1
+        payload.putInt(0xFFFF0000.toInt())
+        payload.putShort(0.toShort())
+
+        payload.flip()
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        val commands = decoder.decode(buf)
+        assertEquals(1, commands.size)
+        val cmd = commands[0] as NativelyCommand.SetProperty
+        assertEquals(101L, cmd.id)
+        assertEquals("text", cmd.name)
+        assertTrue(cmd.value is NativelyValue.AttributedTextValue)
+        val attr = (cmd.value as NativelyValue.AttributedTextValue).value
+        assertEquals("Hello Rich", attr.text)
+        assertEquals(2, attr.runs.size)
+        assertEquals(0L, attr.runs[0].start)
+        assertEquals(5L, attr.runs[0].end)
+        assertEquals(16.0, attr.runs[0].fontSize, 0.001)
+        assertEquals(400, attr.runs[0].fontWeight)
+        assertEquals(null, attr.runs[0].color)
+
+        assertEquals(5L, attr.runs[1].start)
+        assertEquals(10L, attr.runs[1].end)
+        assertEquals(24.0, attr.runs[1].fontSize, 0.001)
+        assertEquals(700, attr.runs[1].fontWeight)
+        assertEquals(1, attr.runs[1].fontStyle)
+        assertEquals(0xFFFF0000L, attr.runs[1].color)
+    }
+
+    @Test
+    fun testRejectsAttributedTextInvalidBounds() {
+        val text = "Short"
+        val textBytes = text.toByteArray(Charsets.UTF_8)
+        val payload = ByteBuffer.allocate(128).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x07) // SET_PROPERTY
+        payload.putLong(102L)
+        payload.putShort(4.toShort())
+        payload.put("text".toByteArray(Charsets.UTF_8))
+        payload.put(0x08) // TAG_ATTRIBUTED_TEXT
+        payload.putShort(textBytes.size.toShort())
+        payload.put(textBytes)
+        payload.putShort(1.toShort()) // 1 run
+
+        // Run with end > text.length (0..10 for "Short" of length 5)
+        payload.putInt(0)
+        payload.putInt(10) // out of bounds!
+        payload.putDouble(16.0)
+        payload.putShort(400.toShort())
+        payload.put(0.toByte())
+        payload.put(0.toByte())
+        payload.putShort(0.toShort())
+
+        payload.flip()
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        try {
+            decoder.decode(buf)
+            fail("Expected INVALID_PROPERTY_TYPE for out of bounds span")
+        } catch (e: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, e.error)
+        }
+    }
 }

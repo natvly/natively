@@ -27,7 +27,10 @@ export 'src/wire/environment_wire.dart'
 export 'src/wire/measurement_decoder.dart'
     show NativeMeasurementResult, NativelyMeasurementDecoder;
 export 'src/wire/measurement_encoder.dart'
-    show NativeMeasurementRequest, NativelyMeasurementEncoder;
+    show
+        NativeMeasurementRequest,
+        NativeMeasurementSpan,
+        NativelyMeasurementEncoder;
 export 'src/wire/measurement_protocol.dart' show NativelyMeasurementProtocol;
 export 'src/wire/protocol.dart'
     show

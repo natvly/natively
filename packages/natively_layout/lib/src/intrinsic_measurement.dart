@@ -54,6 +54,57 @@ class TextMetricsIdentity {
       'fontWeight: $fontWeight, fontStyle: $fontStyle)';
 }
 
+/// Measurement-affecting style metrics for a run of text within an intrinsic layout leaf.
+class TextRunMetrics {
+  /// Creates text run metrics.
+  const TextRunMetrics({
+    required this.start,
+    required this.end,
+    this.fontSize = 14.0,
+    this.fontWeight = FontWeight.normal,
+    this.fontStyle = FontStyle.normal,
+    this.fontFamily,
+  });
+
+  /// The UTF-16 code unit offset at which this run begins (inclusive).
+  final int start;
+
+  /// The UTF-16 code unit offset at which this run ends (exclusive).
+  final int end;
+
+  /// Effective logical font size.
+  final double fontSize;
+
+  /// Effective font weight.
+  final FontWeight fontWeight;
+
+  /// Effective font style.
+  final FontStyle fontStyle;
+
+  /// Platform font family, or null for default.
+  final String? fontFamily;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TextRunMetrics &&
+          other.start == start &&
+          other.end == end &&
+          other.fontSize == fontSize &&
+          other.fontWeight == fontWeight &&
+          other.fontStyle == fontStyle &&
+          other.fontFamily == fontFamily);
+
+  @override
+  int get hashCode =>
+      Object.hash(start, end, fontSize, fontWeight, fontStyle, fontFamily);
+
+  @override
+  String toString() =>
+      'TextRunMetrics(range: $start..$end, fontSize: $fontSize, '
+      'fontWeight: $fontWeight, fontStyle: $fontStyle, fontFamily: $fontFamily)';
+}
+
 /// Encapsulates parameters for an intrinsic measurement query.
 class MeasurementRequest {
   /// Creates a measurement request.
@@ -72,6 +123,7 @@ class MeasurementRequest {
     this.locale,
     this.environmentVersion,
     this.properties = const {},
+    this.runs = const [],
   });
 
   /// The text content or payload to be measured.
@@ -124,6 +176,9 @@ class MeasurementRequest {
   /// used as a cache key.
   final Map<String, Object?> properties;
 
+  /// Additional styled runs over [content] for rich text measurement.
+  final List<TextRunMetrics> runs;
+
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -137,6 +192,7 @@ class MeasurementRequest {
             other.textScaleFactor == textScaleFactor &&
             other.locale == locale &&
             other.environmentVersion == environmentVersion &&
+            _listEquals(other.runs, runs) &&
             _mapEquals(other.properties, properties));
   }
 
@@ -151,6 +207,7 @@ class MeasurementRequest {
     textScaleFactor,
     locale,
     environmentVersion,
+    Object.hashAll(runs),
     _mapHashCode(properties),
   );
 
@@ -170,7 +227,16 @@ class MeasurementRequest {
       'wrappingMode: $wrappingMode, maxWidth: $maxWidth, '
       'maxHeight: $maxHeight, textScaleFactor: $textScaleFactor, '
       'locale: $locale, environmentVersion: $environmentVersion, '
-      'properties: $properties)';
+      'runs: $runs, properties: $properties)';
+}
+
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 bool _mapEquals(Map<String, Object?> a, Map<String, Object?> b) {
@@ -279,6 +345,7 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
     FontStyle? fontStyle,
     String? fontFamily,
     double textScaleFactor = 1.0,
+    List<TextRunMetrics> runs = const [],
     this.onLayout,
   }) : _content = content,
        _measurementService = measurementService,
@@ -286,7 +353,8 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
        _fontWeight = fontWeight,
        _fontStyle = fontStyle,
        _fontFamily = fontFamily,
-       _textScaleFactor = textScaleFactor;
+       _textScaleFactor = textScaleFactor,
+       _runs = runs;
 
   /// Optional callback invoked after layout completes.
   void Function()? onLayout;
@@ -298,6 +366,15 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
   FontStyle? _fontStyle;
   String? _fontFamily;
   double _textScaleFactor;
+  List<TextRunMetrics> _runs;
+
+  /// Styled runs for rich text measurement.
+  List<TextRunMetrics> get runs => _runs;
+  set runs(List<TextRunMetrics> value) {
+    if (_listEquals(_runs, value)) return;
+    _runs = value;
+    markNeedsLayout();
+  }
 
   /// The content string to measure.
   String get content => _content;
@@ -384,6 +461,7 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
       maxWidth: constraints!.maxWidth,
       maxHeight: constraints!.maxHeight,
       textScaleFactor: _textScaleFactor,
+      runs: _runs,
     );
     final result = _measurementService.measure(request);
     size = constraints!.constrain(result.size);

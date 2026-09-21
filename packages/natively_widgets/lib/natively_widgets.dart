@@ -35,6 +35,7 @@ export 'src/directionality.dart';
 export 'src/flex.dart';
 export 'src/gradients.dart';
 export 'src/grid_view.dart';
+export 'src/inline_span.dart';
 export 'src/layout_element.dart';
 export 'src/lazy_viewport.dart';
 export 'src/list_view.dart';

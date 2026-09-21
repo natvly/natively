@@ -678,6 +678,7 @@ public class UILabel: UIView {
     public var text: String?
     public var textColor: UIColor?
     public var font: Any?
+    public var attributedText: NSAttributedString?
 }
 
 public class NativelyLabel: UILabel {}
@@ -691,6 +692,7 @@ public class UITextView: UIView {
     public var isScrollEnabled: Bool = false
     public var textAlignment: Int = 0
     public var textDirection: Int = 1
+    public var attributedText: NSAttributedString?
 }
 
 public class UIControl: UIView {}
@@ -3030,6 +3032,7 @@ public final class NativelyIosHost {
         case "text":
             if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
                 if case .stringValue = value { return true }
+                if case .attributedText = value { return true }
                 if case .nullValue = value { return true }
             }
 
@@ -3226,6 +3229,14 @@ public final class NativelyIosHost {
                 label.text = s
             } else if let tv = view as? UITextView {
                 tv.text = s
+            }
+
+        case ("text", .attributedText(let attr)):
+            let attrStr = buildAttributedString(attr)
+            if let label = view as? UILabel {
+                label.attributedText = attrStr
+            } else if let tv = view as? UITextView {
+                tv.attributedText = attrStr
             }
 
         case ("text", .nullValue):
@@ -3725,6 +3736,45 @@ public final class NativelyIosHost {
             tv.font = resolvedFont
         }
         #endif
+    }
+
+    private func buildAttributedString(_ attrText: NativelyAttributedText) -> NSAttributedString {
+        let result = NSMutableAttributedString(string: attrText.text)
+        let utf16Length = (attrText.text as NSString).length
+
+        for run in attrText.runs {
+            let start = Int(run.start)
+            let end = Int(run.end)
+            guard start <= end, end <= utf16Length else { continue }
+            let length = end - start
+            if length == 0 { continue }
+            let range = NSRange(location: start, length: length)
+
+            var attributes: [NSAttributedString.Key: Any] = [:]
+            #if canImport(UIKit)
+            let font = NativelyTextStyleResolver.resolveFont(
+                fontFamily: run.fontFamily,
+                fontSize: run.fontSize,
+                fontWeight: run.fontWeight,
+                fontStyle: run.fontStyle
+            )
+            attributes[.font] = font
+            if let colorVal = run.color {
+                attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(colorVal)
+            }
+            #else
+            let font = NativelyTextStyleResolver.resolveCTFont(
+                fontFamily: run.fontFamily,
+                fontSize: run.fontSize,
+                fontWeight: run.fontWeight,
+                fontStyle: run.fontStyle
+            )
+            attributes[NSAttributedString.Key(kCTFontAttributeName as String)] = font
+            #endif
+
+            result.addAttributes(attributes, range: range)
+        }
+        return result
     }
 
     // MARK: - Event Registration & Teardown

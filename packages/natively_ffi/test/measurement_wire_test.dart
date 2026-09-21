@@ -93,6 +93,43 @@ void main() {
       },
     );
 
+    test('encodes rich text measurement request with spans (ABI v2)', () {
+      final requests = [
+        const NativeMeasurementRequest(
+          content: 'Hello 🚀 Natively',
+          fontSize: 14.0,
+          spans: [
+            NativeMeasurementSpan(start: 0, end: 5, fontSize: 14.0),
+            NativeMeasurementSpan(
+              start: 6,
+              end: 17,
+              fontSize: 24.0,
+              fontWeight: 700,
+              fontStyle: 1,
+              fontFamily: 'Helvetica',
+            ),
+          ],
+        ),
+      ];
+
+      final bytes = encoder.encode(requests);
+      expect(
+        bytes.length,
+        greaterThan(NativelyMeasurementProtocol.headerLength),
+      );
+
+      final byteData = ByteData.sublistView(bytes);
+      expect(
+        byteData.getUint32(0, Endian.little),
+        NativelyMeasurementProtocol.requestMagic,
+      );
+      expect(
+        byteData.getUint32(4, Endian.little),
+        NativelyMeasurementProtocol.version,
+      );
+      expect(byteData.getUint32(8, Endian.little), 1);
+    });
+
     test('decodes valid response buffer with results and baselines', () {
       // Craft a valid response buffer manually:
       // Header: 16 bytes. 2 records: 2 * 28 = 56 bytes. Total = 72 bytes.

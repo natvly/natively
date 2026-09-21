@@ -44,7 +44,8 @@ export 'src/intrinsic_measurement.dart'
         IntrinsicMeasurementService,
         MeasurementRequest,
         MeasurementResult,
-        TextMetricsIdentity;
+        TextMetricsIdentity,
+        TextRunMetrics;
 export 'src/layout_node.dart' show LayoutNode;
 export 'src/layout_owner.dart' show LayoutOwner;
 export 'src/lazy_scroll_layout_node.dart' show LazyScrollLayoutNode;

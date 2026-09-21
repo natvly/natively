@@ -1,11 +1,11 @@
-// Canonical wire protocol definitions for Natively measurement ABI v1.
+// Canonical wire protocol definitions for Natively measurement ABI v2.
 //
 // Defines the Little-Endian binary representation of MeasurementRequest and
 // MeasurementResult exchanged across the C FFI boundary.
 //
 // Invariants:
 // - Little-Endian byte order for all multi-byte integers and floating-point values.
-// - 16-byte fixed header: Magic, ABI Version (1), Count, PayloadLength.
+// - 16-byte fixed header: Magic, ABI Version, Count, PayloadLength.
 // - Request buffer magic: 'NATM' (0x4D54414E).
 // - Result buffer magic: 'NATR' (0x5254414E).
 
@@ -16,8 +16,8 @@ abstract final class NativelyMeasurementProtocol {
   /// Response buffer magic bytes 'N', 'A', 'T', 'R' (0x5254414E in Little-Endian uint32).
   static const int responseMagic = 0x5254414E;
 
-  /// Protocol ABI version.
-  static const int version = 1;
+  /// Current protocol ABI version. Version 1 remains a host-supported legacy format.
+  static const int version = 2;
 
   /// Fixed header length in bytes.
   static const int headerLength = 16;

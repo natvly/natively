@@ -101,6 +101,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         GridView,
         ImageProvider,
         ImageRepeat,
+        InlineSpan,
         LimitedBox,
         LinearGradient,
         ListView,
@@ -132,6 +133,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         Stack,
         SweepGradient,
         Text,
+        TextSpan,
         TextStyle,
         TileMode,
         Transform;

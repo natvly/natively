@@ -8,6 +8,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Path
 import android.os.SystemClock
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -653,6 +656,29 @@ class NativelyAndroidHostTest {
                             payload.put(0x07)
                             payload.putInt(v.argb.toInt())
                         }
+                        is NativelyValue.AttributedTextValue -> {
+                            payload.put(0x08)
+                            val tBytes = v.value.text.toByteArray(Charsets.UTF_8)
+                            payload.putShort(tBytes.size.toShort())
+                            payload.put(tBytes)
+                            payload.putShort(v.value.runs.size.toShort())
+                            for (r in v.value.runs) {
+                                payload.putInt(r.start.toInt())
+                                payload.putInt(r.end.toInt())
+                                payload.putDouble(r.fontSize)
+                                payload.putShort(r.fontWeight.toShort())
+                                payload.put(r.fontStyle.toByte())
+                                if (r.color != null) {
+                                    payload.put(1.toByte())
+                                    payload.putInt(r.color.toInt())
+                                } else {
+                                    payload.put(0.toByte())
+                                }
+                                val famBytes = r.fontFamily?.toByteArray(Charsets.UTF_8) ?: ByteArray(0)
+                                payload.putShort(famBytes.size.toShort())
+                                payload.put(famBytes)
+                            }
+                        }
                     }
                 }
                 is NativelyCommand.MoveChild -> {
@@ -685,7 +711,6 @@ class NativelyAndroidHostTest {
                         payload.put(cmd.curveId.toByte())
                     }
                 }
-                else -> {}
             }
         }
         payload.flip()
@@ -1830,6 +1855,121 @@ class NativelyAndroidHostTest {
         )
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(deleteCmds)))
         assertEquals(null, host.registry[701L])
+    }
+
+    @Test
+    fun testAttributedTextPropertyOnTextViewAndUITextView() {
+        host.reset()
+        host.density = 2.0f
+
+        val attrText1 = NativelyAttributedText(
+            text = "Hello Natively",
+            runs = listOf(
+                NativelyTextRun(
+                    start = 0L,
+                    end = 5L,
+                    fontSize = 14.0,
+                    fontWeight = 400,
+                    fontStyle = 0,
+                    color = 0xFF0000FFL, // blue
+                    fontFamily = null
+                ),
+                NativelyTextRun(
+                    start = 6L,
+                    end = 14L,
+                    fontSize = 22.0,
+                    fontWeight = 700,
+                    fontStyle = 1,
+                    color = 0xFFFF0000L, // red
+                    fontFamily = null
+                )
+            )
+        )
+
+        // Create UILabel (TextView) and UITextView (selectable TextView) with attributed text
+        val commands = listOf(
+            NativelyCommand.CreateNode(801L, "UILabel"),
+            NativelyCommand.SetFrame(801L, 0.0, 0.0, 200.0, 50.0),
+            NativelyCommand.SetProperty(801L, "text", NativelyValue.AttributedTextValue(attrText1)),
+            NativelyCommand.CreateNode(802L, "UITextView"),
+            NativelyCommand.SetFrame(802L, 0.0, 60.0, 200.0, 50.0),
+            NativelyCommand.SetProperty(802L, "text", NativelyValue.AttributedTextValue(attrText1))
+        )
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+
+        val labelView = host.registry[801L] as? TextView
+        val textView = host.registry[802L] as? TextView
+        assertNotNull(labelView)
+        assertNotNull(textView)
+
+        assertFalse("UILabel is not selectable", labelView!!.isTextSelectable)
+        assertTrue("UITextView is selectable", textView!!.isTextSelectable)
+
+        // Verify labelView text is Spanned and has expected runs
+        val labelSpanned = labelView.text as? Spanned
+        assertNotNull("UILabel text must be Spanned", labelSpanned)
+        assertEquals("Hello Natively", labelSpanned.toString())
+
+        val labelSizes = labelSpanned!!.getSpans(0, labelSpanned.length, AbsoluteSizeSpan::class.java)
+        assertEquals(2, labelSizes.size)
+        // In density 2.0: 14.0 * 2 = 28px, 22.0 * 2 = 44px
+        assertEquals(28, labelSizes[0].size)
+        assertEquals(44, labelSizes[1].size)
+
+        val labelColors = labelSpanned.getSpans(0, labelSpanned.length, ForegroundColorSpan::class.java)
+        assertEquals(2, labelColors.size)
+        assertEquals(0xFF0000FF.toInt(), labelColors[0].foregroundColor)
+        assertEquals(0xFFFF0000.toInt(), labelColors[1].foregroundColor)
+
+        // Verify textView text is Spanned
+        val textSpanned = textView.text as? Spanned
+        assertNotNull("UITextView text must be Spanned", textSpanned)
+        assertEquals("Hello Natively", textSpanned.toString())
+
+        // The same logical `text` property must support rich -> plain without
+        // recreating the native controls or relying on property clear ordering.
+        val plainCommands = listOf(
+            NativelyCommand.SetProperty(801L, "text", NativelyValue.StringValue("Plain Again")),
+            NativelyCommand.SetProperty(802L, "text", NativelyValue.StringValue("Plain Again"))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(plainCommands)))
+        assertSame(labelView, host.registry[801L])
+        assertSame(textView, host.registry[802L])
+        assertEquals("Plain Again", (host.registry[801L] as TextView).text.toString())
+        assertEquals("Plain Again", (host.registry[802L] as TextView).text.toString())
+
+        // Compatible rich-text update: update node 801 and 802
+        val attrText2 = NativelyAttributedText(
+            text = "Updated Rich",
+            runs = listOf(
+                NativelyTextRun(
+                    start = 0L,
+                    end = 12L,
+                    fontSize = 18.0,
+                    fontWeight = 600,
+                    fontStyle = 0,
+                    color = 0xFF00FF00L, // green
+                    fontFamily = null
+                )
+            )
+        )
+
+        val updateCommands = listOf(
+            NativelyCommand.SetProperty(801L, "text", NativelyValue.AttributedTextValue(attrText2)),
+            NativelyCommand.SetProperty(802L, "text", NativelyValue.AttributedTextValue(attrText2))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(updateCommands)))
+
+        val updatedLabel = host.registry[801L] as? TextView
+        val updatedTextView = host.registry[802L] as? TextView
+
+        assertSame("UILabel instance must be preserved across rich-text updates", labelView, updatedLabel)
+        assertSame("UITextView instance must be preserved across rich-text updates", textView, updatedTextView)
+
+        assertEquals("Updated Rich", updatedLabel!!.text.toString())
+        assertEquals("Updated Rich", updatedTextView!!.text.toString())
+        assertTrue("UITextView must remain selectable after rich-text update", updatedTextView.isTextSelectable)
     }
 
     @Test

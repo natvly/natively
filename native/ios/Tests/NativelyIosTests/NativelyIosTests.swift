@@ -718,6 +718,43 @@ final class NativelyIosTests: XCTestCase {
                     payload.append(0x07)
                     var cLE = c.littleEndian
                     payload.append(Data(bytes: &cLE, count: 4))
+                case .attributedText(let attr):
+                    payload.append(0x08)
+                    let tBytes = Array(attr.text.utf8)
+                    var tLenLE = UInt16(tBytes.count).littleEndian
+                    payload.append(Data(bytes: &tLenLE, count: 2))
+                    payload.append(contentsOf: tBytes)
+
+                    var runCountLE = UInt16(attr.runs.count).littleEndian
+                    payload.append(Data(bytes: &runCountLE, count: 2))
+
+                    for run in attr.runs {
+                        var startLE = run.start.littleEndian
+                        payload.append(Data(bytes: &startLE, count: 4))
+                        var endLE = run.end.littleEndian
+                        payload.append(Data(bytes: &endLE, count: 4))
+                        var fontBits = run.fontSize.bitPattern.littleEndian
+                        payload.append(Data(bytes: &fontBits, count: 8))
+                        var weightLE = run.fontWeight.littleEndian
+                        payload.append(Data(bytes: &weightLE, count: 2))
+                        payload.append(run.fontStyle)
+                        if let color = run.color {
+                            payload.append(0x01)
+                            var colorLE = color.littleEndian
+                            payload.append(Data(bytes: &colorLE, count: 4))
+                        } else {
+                            payload.append(0x00)
+                        }
+                        if let fam = run.fontFamily, !fam.isEmpty {
+                            let fBytes = Array(fam.utf8)
+                            var fLenLE = UInt16(fBytes.count).littleEndian
+                            payload.append(Data(bytes: &fLenLE, count: 2))
+                            payload.append(contentsOf: fBytes)
+                        } else {
+                            var fLenLE: UInt16 = 0
+                            payload.append(Data(bytes: &fLenLE, count: 2))
+                        }
+                    }
                 }
 
             case .registerEvent(let id, let eventType):
@@ -2134,5 +2171,256 @@ final class NativelyIosTests: XCTestCase {
         let readString = String(bytes: buffer, encoding: .utf8)
         XCTAssertEqual(readString, testText)
     }
+
+    func testAttributedTextPropertyOnLabelAndTextView() {
+        NativelyIosHost.shared.reset()
+        let host = NativelyIosHost.shared
+
+        let attr = NativelyAttributedText(
+            text: "Hello Rich World",
+            runs: [
+                NativelyTextRun(start: 0, end: 6, fontSize: 16.0, fontWeight: 400, fontStyle: 0, color: nil, fontFamily: nil),
+                NativelyTextRun(start: 6, end: 10, fontSize: 24.0, fontWeight: 700, fontStyle: 0, color: 0xFFFF0000, fontFamily: nil),
+                NativelyTextRun(start: 10, end: 16, fontSize: 16.0, fontWeight: 400, fontStyle: 1, color: nil, fontFamily: nil),
+            ]
+        )
+
+        let commands: [NativelyCommand] = [
+            .createNode(id: 701, viewType: "UILabel"),
+            .setFrame(id: 701, x: 0, y: 0, width: 200, height: 50),
+            .setProperty(id: 701, name: "text", value: .attributedText(attr)),
+
+            .createNode(id: 702, viewType: "UITextView"),
+            .setFrame(id: 702, x: 0, y: 60, width: 250, height: 60),
+            .setProperty(id: 702, name: "text", value: .attributedText(attr)),
+        ]
+
+        buildBatchBuffer(commands: commands).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        guard let label = host.registry[701] as? UILabel,
+              let textView = host.registry[702] as? UITextView else {
+            XCTFail("Nodes must be registered with correct view types")
+            return
+        }
+
+        XCTAssertEqual(label.attributedText?.string, "Hello Rich World")
+        XCTAssertEqual(textView.attributedText?.string, "Hello Rich World")
+        XCTAssertTrue(textView.isSelectable)
+        XCTAssertFalse(textView.isEditable)
+
+        // The same logical `text` property must support rich -> plain without
+        // recreating the native controls or relying on property clear ordering.
+        let plainCmds: [NativelyCommand] = [
+            .setProperty(id: 701, name: "text", value: .stringValue("Plain Again")),
+            .setProperty(id: 702, name: "text", value: .stringValue("Plain Again")),
+        ]
+        buildBatchBuffer(commands: plainCmds).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertTrue(host.registry[701] === label)
+        XCTAssertTrue(host.registry[702] === textView)
+        XCTAssertEqual(label.text, "Plain Again")
+        XCTAssertEqual(textView.text, "Plain Again")
+
+        // Compatible rich-text update preserves object identity
+        let updatedAttr = NativelyAttributedText(
+            text: "Updated Rich",
+            runs: [
+                NativelyTextRun(start: 0, end: 12, fontSize: 20.0, fontWeight: 700, fontStyle: 0, color: 0xFF00FF00, fontFamily: nil),
+            ]
+        )
+        let updateCmds: [NativelyCommand] = [
+            .setProperty(id: 701, name: "text", value: .attributedText(updatedAttr)),
+            .setProperty(id: 702, name: "text", value: .attributedText(updatedAttr)),
+        ]
+
+        buildBatchBuffer(commands: updateCmds).withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+
+        XCTAssertTrue(host.registry[701] === label)
+        XCTAssertTrue(host.registry[702] === textView)
+        XCTAssertEqual(label.attributedText?.string, "Updated Rich")
+        XCTAssertEqual(textView.attributedText?.string, "Updated Rich")
+    }
+
+    func testNativeTextMeasurementWithMixedStylesVersion2() {
+        // Build a NATM version 2 request with 2 spans: 12pt and 36pt
+        let content = "Small BIG"
+        let contentBytes = Array(content.utf8)
+
+        var payload = Data()
+        var contentLenLE = UInt16(contentBytes.count).littleEndian
+        payload.append(Data(bytes: &contentLenLE, count: 2))
+        payload.append(contentsOf: contentBytes)
+
+        var baseFontSizeBits = (12.0).bitPattern.littleEndian
+        payload.append(Data(bytes: &baseFontSizeBits, count: 8))
+        var baseWeightLE = UInt16(400).littleEndian
+        payload.append(Data(bytes: &baseWeightLE, count: 2))
+        payload.append(0x00) // fontStyle normal
+        var famLenLE = UInt16(0).littleEndian
+        payload.append(Data(bytes: &famLenLE, count: 2))
+
+        var maxWBits = (500.0).bitPattern.littleEndian
+        var maxHBits = (-1.0).bitPattern.littleEndian
+        var maxLinesLE = Int32(-1).littleEndian
+        var scaleBits = (1.0).bitPattern.littleEndian
+        payload.append(Data(bytes: &maxWBits, count: 8))
+        payload.append(Data(bytes: &maxHBits, count: 8))
+        payload.append(Data(bytes: &maxLinesLE, count: 4))
+        payload.append(Data(bytes: &scaleBits, count: 8))
+
+        // Span count: 2
+        var spanCountLE = UInt16(2).littleEndian
+        payload.append(Data(bytes: &spanCountLE, count: 2))
+
+        // Span 0: "Small " (0..6) 12pt
+        var s0StartLE = UInt32(0).littleEndian
+        var s0EndLE = UInt32(6).littleEndian
+        var s0FontBits = (12.0).bitPattern.littleEndian
+        var s0WeightLE = UInt16(400).littleEndian
+        payload.append(Data(bytes: &s0StartLE, count: 4))
+        payload.append(Data(bytes: &s0EndLE, count: 4))
+        payload.append(Data(bytes: &s0FontBits, count: 8))
+        payload.append(Data(bytes: &s0WeightLE, count: 2))
+        payload.append(0x00) // fontStyle
+        var s0FamLenLE = UInt16(0).littleEndian
+        payload.append(Data(bytes: &s0FamLenLE, count: 2))
+
+        // Span 1: "BIG" (6..9) 36pt bold
+        var s1StartLE = UInt32(6).littleEndian
+        var s1EndLE = UInt32(9).littleEndian
+        var s1FontBits = (36.0).bitPattern.littleEndian
+        var s1WeightLE = UInt16(700).littleEndian
+        payload.append(Data(bytes: &s1StartLE, count: 4))
+        payload.append(Data(bytes: &s1EndLE, count: 4))
+        payload.append(Data(bytes: &s1FontBits, count: 8))
+        payload.append(Data(bytes: &s1WeightLE, count: 2))
+        payload.append(0x00) // fontStyle
+        var s1FamLenLE = UInt16(0).littleEndian
+        payload.append(Data(bytes: &s1FamLenLE, count: 2))
+
+        // Prepend 16-byte NATM v2 header
+        var header = Data()
+        var magicLE = UInt32(0x4D54414E).littleEndian
+        var versionLE = UInt32(2).littleEndian
+        var countLE = UInt32(1).littleEndian
+        var payloadLenLE = UInt32(payload.count).littleEndian
+        header.append(Data(bytes: &magicLE, count: 4))
+        header.append(Data(bytes: &versionLE, count: 4))
+        header.append(Data(bytes: &countLE, count: 4))
+        header.append(Data(bytes: &payloadLenLE, count: 4))
+
+        let reqData = header + payload
+        var responseBuffer = [UInt8](repeating: 0, count: 64)
+        var outLen: UInt64 = 0
+
+        let result = reqData.withUnsafeBytes { reqRaw in
+            responseBuffer.withUnsafeMutableBytes { respRaw in
+                NativelyMeasurementHost.measureBatch(
+                    requestBytes: reqRaw.baseAddress!.assumingMemoryBound(to: UInt8.self),
+                    requestLen: UInt64(reqRaw.count),
+                    responseBytes: respRaw.baseAddress!.assumingMemoryBound(to: UInt8.self),
+                    responseCapacity: UInt64(respRaw.count),
+                    outResponseLen: &outLen
+                )
+            }
+        }
+
+        XCTAssertEqual(result, 0)
+        XCTAssertEqual(outLen, 44) // 16 header + 28 record
+        let responseVersion = responseBuffer.withUnsafeBytes { raw in
+            raw.load(fromByteOffset: 4, as: UInt32.self)
+        }
+        XCTAssertEqual(UInt32(littleEndian: responseVersion), 2)
+
+        // Decode measured height: should be at least ~36 due to the 36pt font span!
+        let heightBits = responseBuffer.withUnsafeBytes { raw in
+            raw.load(fromByteOffset: 24, as: UInt64.self)
+        }
+        let measuredHeight = Double(bitPattern: UInt64(littleEndian: heightBits))
+        XCTAssertGreaterThan(measuredHeight, 30.0, "Mixed style with 36pt font must yield height > 30")
+    }
+
+    func testNativeTextMeasurementVersion2RejectsInvalidSpanStyleFields() {
+        func makeRequest(spanFontSize: Double, spanFontWeight: UInt16, spanFontStyle: UInt8) -> Data {
+            let content = "Short"
+            let contentBytes = Array(content.utf8)
+            var payload = Data()
+
+            var contentLen = UInt16(contentBytes.count).littleEndian
+            payload.append(Data(bytes: &contentLen, count: 2))
+            payload.append(contentsOf: contentBytes)
+
+            var baseSize = (14.0).bitPattern.littleEndian
+            var baseWeight = UInt16(400).littleEndian
+            var familyLen = UInt16(0).littleEndian
+            payload.append(Data(bytes: &baseSize, count: 8))
+            payload.append(Data(bytes: &baseWeight, count: 2))
+            payload.append(0)
+            payload.append(Data(bytes: &familyLen, count: 2))
+
+            var maxWidth = (-1.0).bitPattern.littleEndian
+            var maxHeight = (-1.0).bitPattern.littleEndian
+            var maxLines = Int32(-1).littleEndian
+            var scale = (1.0).bitPattern.littleEndian
+            payload.append(Data(bytes: &maxWidth, count: 8))
+            payload.append(Data(bytes: &maxHeight, count: 8))
+            payload.append(Data(bytes: &maxLines, count: 4))
+            payload.append(Data(bytes: &scale, count: 8))
+
+            var spanCount = UInt16(1).littleEndian
+            var start = UInt32(0).littleEndian
+            var end = UInt32(5).littleEndian
+            var spanSize = spanFontSize.bitPattern.littleEndian
+            var spanWeight = spanFontWeight.littleEndian
+            var spanFamilyLen = UInt16(0).littleEndian
+            payload.append(Data(bytes: &spanCount, count: 2))
+            payload.append(Data(bytes: &start, count: 4))
+            payload.append(Data(bytes: &end, count: 4))
+            payload.append(Data(bytes: &spanSize, count: 8))
+            payload.append(Data(bytes: &spanWeight, count: 2))
+            payload.append(spanFontStyle)
+            payload.append(Data(bytes: &spanFamilyLen, count: 2))
+
+            var header = Data()
+            var magic = UInt32(0x4D54414E).littleEndian
+            var version = UInt32(2).littleEndian
+            var count = UInt32(1).littleEndian
+            var payloadLength = UInt32(payload.count).littleEndian
+            header.append(Data(bytes: &magic, count: 4))
+            header.append(Data(bytes: &version, count: 4))
+            header.append(Data(bytes: &count, count: 4))
+            header.append(Data(bytes: &payloadLength, count: 4))
+            return header + payload
+        }
+
+        let invalidRequests = [
+            makeRequest(spanFontSize: .nan, spanFontWeight: 400, spanFontStyle: 0),
+            makeRequest(spanFontSize: 14, spanFontWeight: 950, spanFontStyle: 0),
+            makeRequest(spanFontSize: 14, spanFontWeight: 400, spanFontStyle: 2),
+        ]
+
+        for request in invalidRequests {
+            var response = [UInt8](repeating: 0, count: 44)
+            var outLen: UInt64 = 0
+            let result = request.withUnsafeBytes { reqRaw in
+                response.withUnsafeMutableBytes { respRaw in
+                    NativelyMeasurementHost.measureBatch(
+                        requestBytes: reqRaw.baseAddress!.assumingMemoryBound(to: UInt8.self),
+                        requestLen: UInt64(reqRaw.count),
+                        responseBytes: respRaw.baseAddress!.assumingMemoryBound(to: UInt8.self),
+                        responseCapacity: UInt64(respRaw.count),
+                        outResponseLen: &outLen
+                    )
+                }
+            }
+            XCTAssertEqual(result, -12)
+        }
+    }
+
 }
 

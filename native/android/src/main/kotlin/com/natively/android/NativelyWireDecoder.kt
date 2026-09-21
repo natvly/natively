@@ -38,6 +38,21 @@ enum class NativelyWireError(val code: Int) {
 class NativelyWireException(val error: NativelyWireError, message: String? = null) :
     Exception(message ?: "Natively wire protocol error: ${error.name} (${error.code})")
 
+data class NativelyTextRun(
+    val start: Long,
+    val end: Long,
+    val fontSize: Double,
+    val fontWeight: Int,
+    val fontStyle: Int,
+    val color: Long?,
+    val fontFamily: String?
+)
+
+data class NativelyAttributedText(
+    val text: String,
+    val runs: List<NativelyTextRun>
+)
+
 /**
  * Decoded property values matching docs/FFI_ABI.md typed property value tags.
  */
@@ -50,6 +65,7 @@ sealed class NativelyValue {
     data class RectValue(val x: Double, val y: Double, val width: Double, val height: Double) : NativelyValue()
     data class SizeValue(val width: Double, val height: Double) : NativelyValue()
     data class ColorValue(val argb: Long) : NativelyValue()
+    data class AttributedTextValue(val value: NativelyAttributedText) : NativelyValue()
 }
 
 /**
@@ -96,6 +112,7 @@ class NativelyWireDecoder {
         const val TAG_RECT: Byte = 0x05
         const val TAG_SIZE: Byte = 0x06
         const val TAG_COLOR: Byte = 0x07
+        const val TAG_ATTRIBUTED_TEXT: Byte = 0x08
     }
 
     fun decode(buffer: ByteBuffer): List<NativelyCommand> {
@@ -333,6 +350,71 @@ class NativelyWireDecoder {
                 if (buffer.remaining() < 4) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
                 val argb = buffer.getInt().toLong() and 0xFFFFFFFFL
                 NativelyValue.ColorValue(argb)
+            }
+
+            TAG_ATTRIBUTED_TEXT -> {
+                val text = readString(buffer)
+                if (buffer.remaining() < 2) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                val runCount = buffer.getShort().toInt() and 0xFFFF
+                if (buffer.remaining() < runCount * 22) {
+                    throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                }
+                val runs = ArrayList<NativelyTextRun>(runCount)
+                val utf16Count = text.length
+                for (r in 0 until runCount) {
+                    if (buffer.remaining() < 4 + 4 + 8 + 2 + 1 + 1 + 2) {
+                        throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    }
+                    val start = buffer.getInt().toLong() and 0xFFFFFFFFL
+                    val end = buffer.getInt().toLong() and 0xFFFFFFFFL
+                    if (start > end || end > utf16Count) {
+                        throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    }
+                    val fontSize = buffer.getDouble()
+                    if (!fontSize.isFinite() || fontSize <= 0.0) {
+                        throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    }
+                    val fontWeight = buffer.getShort().toInt() and 0xFFFF
+                    val fontStyle = buffer.get().toInt() and 0xFF
+                    if (fontStyle > 1) {
+                        throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    }
+                    val hasColor = buffer.get().toInt() and 0xFF
+                    val color = when (hasColor) {
+                        1 -> {
+                            if (buffer.remaining() < 4) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                            buffer.getInt().toLong() and 0xFFFFFFFFL
+                        }
+                        0 -> null
+                        else -> throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    }
+                    val familyLen = buffer.getShort().toInt() and 0xFFFF
+                    val fontFamily = if (familyLen > 0) {
+                        if (buffer.remaining() < familyLen) {
+                            throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                        }
+                        val famBytes = ByteArray(familyLen)
+                        buffer.get(famBytes)
+                        try {
+                            String(famBytes, StandardCharsets.UTF_8)
+                        } catch (e: Exception) {
+                            throw NativelyWireException(NativelyWireError.MALFORMED_UTF8)
+                        }
+                    } else null
+
+                    runs.add(
+                        NativelyTextRun(
+                            start = start,
+                            end = end,
+                            fontSize = fontSize,
+                            fontWeight = fontWeight,
+                            fontStyle = fontStyle,
+                            color = color,
+                            fontFamily = fontFamily
+                        )
+                    )
+                }
+                NativelyValue.AttributedTextValue(NativelyAttributedText(text, runs))
             }
 
             else -> throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)

@@ -46,6 +46,28 @@ class NativelyMeasurementHostTest {
         val textScaleFactor: Double = 1.0
     )
 
+    data class TestMeasurementSpan(
+        val start: Int,
+        val end: Int,
+        val fontSize: Double,
+        val fontWeight: Int = 400,
+        val fontStyle: Int = 0,
+        val fontFamily: String? = null
+    )
+
+    data class TestMeasurementRequestV2(
+        val text: String,
+        val maxWidth: Double = -1.0,
+        val maxHeight: Double = -1.0,
+        val fontSize: Double = 14.0,
+        val fontWeight: Int = 400,
+        val fontStyle: Int = 0,
+        val fontFamily: String? = null,
+        val maxLines: Int = -1,
+        val textScaleFactor: Double = 1.0,
+        val spans: List<TestMeasurementSpan> = emptyList()
+    )
+
     data class TestMeasurementResult(
         val width: Double,
         val height: Double,
@@ -88,6 +110,53 @@ class NativelyMeasurementHostTest {
         return fullBuf
     }
 
+    private fun encodeRequestsV2(requests: List<TestMeasurementRequestV2>): ByteBuffer {
+        val payload = ByteBuffer.allocate(65536).order(ByteOrder.LITTLE_ENDIAN)
+
+        for (req in requests) {
+            val textBytes = req.text.toByteArray(Charsets.UTF_8)
+            payload.putShort(textBytes.size.toShort())
+            payload.put(textBytes)
+
+            payload.putDouble(req.fontSize)
+            payload.putShort(req.fontWeight.toShort())
+            payload.put(req.fontStyle.toByte())
+
+            val familyBytes = req.fontFamily?.toByteArray(Charsets.UTF_8) ?: ByteArray(0)
+            payload.putShort(familyBytes.size.toShort())
+            payload.put(familyBytes)
+
+            payload.putDouble(req.maxWidth)
+            payload.putDouble(req.maxHeight)
+            payload.putInt(req.maxLines)
+            payload.putDouble(req.textScaleFactor)
+
+            payload.putShort(req.spans.size.toShort())
+            for (span in req.spans) {
+                payload.putInt(span.start)
+                payload.putInt(span.end)
+                payload.putDouble(span.fontSize)
+                payload.putShort(span.fontWeight.toShort())
+                payload.put(span.fontStyle.toByte())
+                val spanFamilyBytes = span.fontFamily?.toByteArray(Charsets.UTF_8) ?: ByteArray(0)
+                payload.putShort(spanFamilyBytes.size.toShort())
+                payload.put(spanFamilyBytes)
+            }
+        }
+
+        val totalLen = 16 + payload.position()
+        val fullBuf = ByteBuffer.allocate(totalLen).order(ByteOrder.LITTLE_ENDIAN)
+        fullBuf.putInt(0x4D54414E) // 'NATM'
+        fullBuf.putInt(2) // version 2
+        fullBuf.putInt(requests.size)
+        fullBuf.putInt(payload.position())
+
+        payload.flip()
+        fullBuf.put(payload)
+        fullBuf.flip()
+        return fullBuf
+    }
+
     private fun decodeResults(buf: ByteBuffer): List<TestMeasurementResult> {
         buf.order(ByteOrder.LITTLE_ENDIAN)
         val magic = buf.int
@@ -96,7 +165,7 @@ class NativelyMeasurementHostTest {
         val payloadLen = buf.int
 
         assertEquals(0x5254414E, magic) // 'NATR'
-        assertEquals(1, version)
+        assertTrue(version == 1 || version == 2)
         assertEquals(count * 28, payloadLen)
 
         val results = mutableListOf<TestMeasurementResult>()
@@ -349,4 +418,92 @@ class NativelyMeasurementHostTest {
         assertSame("TextView instance MUST be preserved across color change", initialTextView, updatedTextView)
         assertEquals(0xFF00FF00.toInt(), updatedTextView?.currentTextColor)
     }
+
+    @Test
+    fun testNativeTextMeasurementWithMixedStylesVersion2() {
+        // Measure mixed-style text: "Small BIG"
+        // Base style: 12.0
+        // Span 0: 0..5 ("Small"), fontSize 12.0
+        // Span 1: 6..9 ("BIG"), fontSize 32.0, bold (700)
+        val mixedRequest = TestMeasurementRequestV2(
+            text = "Small BIG",
+            fontSize = 12.0,
+            spans = listOf(
+                TestMeasurementSpan(start = 0, end = 5, fontSize = 12.0, fontWeight = 400),
+                TestMeasurementSpan(start = 6, end = 9, fontSize = 32.0, fontWeight = 700)
+            )
+        )
+
+        val uniformRequest = TestMeasurementRequestV2(
+            text = "Small BIG",
+            fontSize = 12.0,
+            spans = emptyList()
+        )
+
+        val reqBuf = encodeRequestsV2(listOf(uniformRequest, mixedRequest))
+        val respBuf = ByteBuffer.allocate(16 + 2 * 28).order(ByteOrder.LITTLE_ENDIAN)
+
+        val bytesWritten = NativelyMeasurementHost.measureBatch(reqBuf, respBuf, context, 2.0f)
+        assertEquals(16 + 2 * 28L, bytesWritten)
+
+        respBuf.flip()
+        val results = decodeResults(respBuf)
+        assertEquals(2, results.size)
+        assertEquals(0, results[0].status)
+        assertEquals(0, results[1].status)
+
+        val uniformResult = results[0]
+        val mixedResult = results[1]
+
+        // Mixed style with 32px bold font MUST be strictly wider and taller than uniform 12px text
+        assertTrue(
+            "Mixed style width (${mixedResult.width}) must be greater than uniform 12px width (${uniformResult.width})",
+            mixedResult.width > uniformResult.width
+        )
+        assertTrue(
+            "Mixed style height (${mixedResult.height}) must be greater than uniform 12px height (${uniformResult.height})",
+            mixedResult.height > uniformResult.height
+        )
+    }
+
+    @Test
+    fun testNativeTextMeasurementVersion2RejectsOutOfBoundsSpan() {
+        val badRequest = TestMeasurementRequestV2(
+            text = "Short",
+            fontSize = 14.0,
+            spans = listOf(
+                // Span end (10) exceeds text length (5)
+                TestMeasurementSpan(start = 0, end = 10, fontSize = 20.0)
+            )
+        )
+
+        val reqBuf = encodeRequestsV2(listOf(badRequest))
+        val respBuf = ByteBuffer.allocate(16 + 1 * 28).order(ByteOrder.LITTLE_ENDIAN)
+
+        val bytesWritten = NativelyMeasurementHost.measureBatch(reqBuf, respBuf, context, 2.0f)
+        // Semantic span violations use INVALID_PROPERTY_TYPE.
+        assertEquals(-12L, bytesWritten)
+    }
+
+    @Test
+    fun testNativeTextMeasurementVersion2RejectsInvalidSpanStyleFields() {
+        val invalidSpans = listOf(
+            TestMeasurementSpan(start = 0, end = 5, fontSize = Double.NaN),
+            TestMeasurementSpan(start = 0, end = 5, fontSize = 14.0, fontWeight = 950),
+            TestMeasurementSpan(start = 0, end = 5, fontSize = 14.0, fontStyle = 2)
+        )
+
+        for (span in invalidSpans) {
+            val request = TestMeasurementRequestV2(
+                text = "Short",
+                spans = listOf(span)
+            )
+            val reqBuf = encodeRequestsV2(listOf(request))
+            val respBuf = ByteBuffer.allocate(16 + 28).order(ByteOrder.LITTLE_ENDIAN)
+
+            val result = NativelyMeasurementHost.measureBatch(reqBuf, respBuf, context, 2.0f)
+            assertEquals(-12L, result)
+        }
+    }
+
 }

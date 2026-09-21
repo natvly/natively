@@ -32,6 +32,10 @@ sealed class NativeValue {
   /// Creates an ARGB color property value stored as a 32-bit unsigned integer.
   const factory NativeValue.color(int argb) = NativeColorValue;
 
+  /// Creates an attributed text property value.
+  const factory NativeValue.attributedText(NativeAttributedText value) =
+      NativeAttributedTextValue;
+
   /// Creates the mutation-only sentinel used to clear a host property.
   ///
   /// This value must not appear in desired [NativeNode] property state; omit the
@@ -167,6 +171,120 @@ final class NativeColorValue extends NativeValue {
   @override
   String toString() =>
       'NativeColorValue(0x${argb.toRadixString(16).padLeft(8, '0').toUpperCase()})';
+}
+
+/// A styled run of characters within a [NativeAttributedText].
+class NativeTextRun {
+  /// Creates a native text run.
+  const NativeTextRun({
+    required this.start,
+    required this.end,
+    this.fontSize = 14.0,
+    this.fontWeight = 400,
+    this.fontStyle = 0,
+    this.fontFamily,
+    this.color,
+  });
+
+  /// The UTF-16 code unit offset at which this run begins (inclusive).
+  final int start;
+
+  /// The UTF-16 code unit offset at which this run ends (exclusive).
+  final int end;
+
+  /// Font size in logical points.
+  final double fontSize;
+
+  /// Numeric font weight (100..900, 400 normal, 700 bold).
+  final int fontWeight;
+
+  /// Numeric font style (0 normal, 1 italic).
+  final int fontStyle;
+
+  /// Font family name, or null for the platform default.
+  final String? fontFamily;
+
+  /// 32-bit ARGB color integer, or null if unset.
+  final int? color;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeTextRun &&
+          other.start == start &&
+          other.end == end &&
+          other.fontSize == fontSize &&
+          other.fontWeight == fontWeight &&
+          other.fontStyle == fontStyle &&
+          other.fontFamily == fontFamily &&
+          other.color == color);
+
+  @override
+  int get hashCode => Object.hash(
+    start,
+    end,
+    fontSize,
+    fontWeight,
+    fontStyle,
+    fontFamily,
+    color,
+  );
+
+  @override
+  String toString() =>
+      'NativeTextRun(range: $start..$end, fontSize: $fontSize, '
+      'fontWeight: $fontWeight, fontStyle: $fontStyle, '
+      'fontFamily: $fontFamily, color: $color)';
+}
+
+/// An immutable string of text with styled [runs].
+class NativeAttributedText {
+  /// Creates an attributed text payload.
+  const NativeAttributedText({required this.text, this.runs = const []});
+
+  /// The full plain text.
+  final String text;
+
+  /// The styled runs over [text].
+  final List<NativeTextRun> runs;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NativeAttributedText ||
+        other.text != text ||
+        other.runs.length != runs.length) {
+      return false;
+    }
+    for (var i = 0; i < runs.length; i++) {
+      if (runs[i] != other.runs[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(text, Object.hashAll(runs));
+
+  @override
+  String toString() => 'NativeAttributedText(text: $text, runs: $runs)';
+}
+
+/// An attributed text property value.
+final class NativeAttributedTextValue extends NativeValue {
+  const NativeAttributedTextValue(this.value);
+
+  final NativeAttributedText value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeAttributedTextValue && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => 'NativeAttributedTextValue($value)';
 }
 
 /// The explicit mutation-only sentinel for clearing a host property.

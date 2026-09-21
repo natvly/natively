@@ -921,7 +921,9 @@ class NativelyAndroidHost(
             }
             "hidden" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "text" -> (viewType == null || isAnyTextType(viewType)) &&
-                    (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+                    (value is NativelyValue.StringValue ||
+                        value is NativelyValue.AttributedTextValue ||
+                        value is NativelyValue.NullValue)
             "title" -> (viewType == null || isButtonType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "textColor" -> (viewType == null || isAnyTextType(viewType)) &&
@@ -1047,6 +1049,15 @@ class NativelyAndroidHost(
 
             "text" -> when (value) {
                 is NativelyValue.StringValue -> (view as? TextView)?.text = value.value
+                is NativelyValue.AttributedTextValue -> {
+                    (view as? TextView)?.let { tv ->
+                        tv.text = NativelyTextStyleResolver.buildSpannable(
+                            value.value,
+                            contextProvider(),
+                            density
+                        )
+                    }
+                }
                 is NativelyValue.NullValue -> (view as? TextView)?.text = ""
                 else -> {}
             }

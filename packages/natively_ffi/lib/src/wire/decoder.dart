@@ -502,6 +502,98 @@ class BinaryMutationBatchDecoder {
         _requireRemaining(bytes, offset, 4);
         final argb = byteData.getUint32(offset, Endian.little);
         return (NativeValue.color(argb), 4);
+
+      case NativeValueTag.attributedTextType:
+        _requireRemaining(bytes, offset, 2);
+        final strLen = byteData.getUint16(offset, Endian.little);
+        _requireRemaining(bytes, offset + 2, strLen);
+        final str = _decodeUtf8(bytes, offset + 2, strLen);
+        var curOffset = offset + 2 + strLen;
+
+        _requireRemaining(bytes, curOffset, 2);
+        final runCount = byteData.getUint16(curOffset, Endian.little);
+        curOffset += 2;
+
+        final runs = <NativeTextRun>[];
+        for (var i = 0; i < runCount; i++) {
+          final runStartOffset = curOffset;
+          _requireRemaining(bytes, curOffset, 20);
+          final start = byteData.getUint32(curOffset, Endian.little);
+          final end = byteData.getUint32(curOffset + 4, Endian.little);
+          final fontSize = byteData.getFloat64(curOffset + 8, Endian.little);
+          final fontWeight = byteData.getUint16(curOffset + 16, Endian.little);
+          final fontStyle = byteData.getUint8(curOffset + 18);
+          final hasColor = byteData.getUint8(curOffset + 19);
+          curOffset += 20;
+
+          if (hasColor > 1) {
+            throw NativelyWireFormatException(
+              'Invalid hasColor ($hasColor) in run $i',
+              runStartOffset,
+            );
+          }
+
+          int? colorArgb;
+          if (hasColor == 1) {
+            _requireRemaining(bytes, curOffset, 4);
+            colorArgb = byteData.getUint32(curOffset, Endian.little);
+            curOffset += 4;
+          }
+
+          _requireRemaining(bytes, curOffset, 2);
+          final familyLen = byteData.getUint16(curOffset, Endian.little);
+          curOffset += 2;
+          _requireRemaining(bytes, curOffset, familyLen);
+          final family = familyLen > 0
+              ? _decodeUtf8(bytes, curOffset, familyLen)
+              : null;
+          curOffset += familyLen;
+
+          if (start > end || end > str.length) {
+            throw NativelyWireFormatException(
+              'Invalid run offsets ($start..$end) for text of length ${str.length}',
+              runStartOffset,
+            );
+          }
+          if (fontSize <= 0 || !fontSize.isFinite) {
+            throw NativelyWireFormatException(
+              'Invalid fontSize ($fontSize) in run $i',
+              runStartOffset,
+            );
+          }
+          if (fontWeight < 100 || fontWeight > 900) {
+            throw NativelyWireFormatException(
+              'Invalid fontWeight ($fontWeight) in run $i',
+              runStartOffset,
+            );
+          }
+          if (fontStyle > 1) {
+            throw NativelyWireFormatException(
+              'Invalid fontStyle ($fontStyle) in run $i',
+              runStartOffset,
+            );
+          }
+
+          runs.add(
+            NativeTextRun(
+              start: start,
+              end: end,
+              fontSize: fontSize,
+              fontWeight: fontWeight,
+              fontStyle: fontStyle,
+              fontFamily: family,
+              color: colorArgb,
+            ),
+          );
+        }
+
+        final consumed = curOffset - offset;
+        return (
+          NativeValue.attributedText(
+            NativeAttributedText(text: str, runs: runs),
+          ),
+          consumed,
+        );
     }
   }
 }

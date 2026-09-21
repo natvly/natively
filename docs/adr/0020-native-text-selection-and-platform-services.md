@@ -67,21 +67,51 @@ This pattern cleanly decouples the pure framework packages from FFI and establis
 
 Phase 12 admits `TextAlign.left`, `right`, `center`, `start`, and `end`. `TextAlign.justify` is intentionally not exposed yet because native Android justification is not available across the full supported Android API range without silently degrading to non-justified text.
 
-### 5. `SelectionArea` Decision
+### 5. Unified Rich Text Architecture: `InlineSpan`, `TextSpan`, `Text.rich`, and `SelectableText.rich`
 
-Flutter's `SelectionArea` enables selection to span across multiple separate text widgets.
+Phase 12 extends the read-only text system with a unified, cross-platform rich-text architecture:
+1. **Public Surface**:
+   - `InlineSpan` (abstract root) and `TextSpan` (text, children, style).
+   - `Text.rich(InlineSpan textSpan, ...)`: Read-only display rich text rendered via `UILabel` on iOS and `TextView` on Android.
+   - `SelectableText.rich(TextSpan textSpan, ...)`: Native selectable rich text rendered via `UITextView` on iOS and selectable `TextView` on Android.
+2. **Single Source of Truth**:
+   - A single recursive flattening algorithm (`FlattenedText.fromSpan`) converts the span tree into a canonical list of UTF-16 style runs (`TextRun`) with deterministic run coalescing.
+   - The same flattened model produces both layout metric runs (`TextRunMetrics` for `natively_layout`) and native property values (`NativeAttributedText` for `natively_native_model`).
+3. **Render-Only Separation & Invalidation**:
+   - Properties that affect layout geometry (fontSize, fontWeight, fontStyle, fontFamily) are included in `TextRunMetrics`.
+   - Render-only properties (color) are excluded from `TextRunMetrics`.
+   - Modifying a span's color updates the native view via an in-place `SetProperty` mutation without marking layout dirty or remeasuring.
+4. **Fast Path Preservation**:
+   - Plain `Text('plain')` and `SelectableText('plain')` continue using the lightweight string property path without span allocations. The current NATM v2 transport carries `spanCount = 0` for plain measurement requests.
+5. **Binary Wire & Measurement Protocols**:
+   - Mutation Wire Protocol: Added tag `0x08` (`ATTRIBUTED_TEXT`) encoding UTF-8 text and styled runs with explicit bounds checking. Plain and rich content both use the single logical native `text` property; its typed value is either `STRING` or `ATTRIBUTED_TEXT`, preventing ordering-dependent plain↔rich transitions.
+   - Native Text Measurement Protocol (`NATM`): Bumped version to `2`, encoding optional styled measurement spans per request. Native hosts (`native/ios` and `native/android`) accept both v1 and v2 for robust backwards compatibility.
+6. **Native Host Mapping & View Identity**:
+   - iOS: `UILabel.attributedText` and `UITextView.attributedText` are updated via `NSAttributedString`.
+   - Android: `TextView.text` is updated via `SpannableStringBuilder` with `AbsoluteSizeSpan`, `CustomTypefaceSpan`, and `ForegroundColorSpan`.
+   - Compatible updates preserve existing native view instances; changing rich text or styles does not recreate the native view.
+   - `SelectableText.rich` preserves full native operating system text selection across multiple styled runs.
+
+### 6. `SelectionArea` and `WidgetSpan` Decision
+
+Flutter's `SelectionArea` enables selection to span across multiple separate text widgets, and `WidgetSpan` allows arbitrary inline widgets within text spans.
 
 In native UIKit and Android:
 - Neither platform supports cross-view selection handles across disjoint `UIView` or `TextView` instances natively.
 - In both platforms, text selection is strictly scoped to a single text-input/responder view.
 - To simulate cross-view selection, Natively would have to build a custom-rendered selection engine, custom hit testing, custom selection handles, custom overlay views, and custom menu coordination.
+- `WidgetSpan` would require inline subview embedding, layout negotiation between Dart structural layout and native text layout systems, and attachment lifecycle coordination.
 
-Per Natively's core design principles ("Selection must be owned by UIKit and Android; Natively must not custom-render selection highlights, selection handles, magnifiers, or copy menus"), `SelectionArea` is **deferred** and **not implemented** in Phase 12.
+Per Natively's core design principles ("Selection must be owned by UIKit and Android; Natively must not custom-render selection highlights, selection handles, magnifiers, or copy menus"), `SelectionArea` and `SelectableRegion` are **not admitted**. `WidgetSpan` is also **not admitted at this time**: no cross-platform native implementation path has yet been established that satisfies Natively's capability gate. It may only be reconsidered after such a native mapping is proven.
 
 ## Consequences
 
-- `SelectableText` provides high-fidelity, native read-only text selection on iOS and Android.
-- Plain `Text` remains non-selectable, lightweight, and fast.
+- Phase 12 provides a complete vertical slice of:
+  1. Plain read-only text (`Text`)
+  2. Rich read-only text (`Text.rich`, `InlineSpan`, `TextSpan`)
+  3. Plain selectable text (`SelectableText`)
+  4. Rich selectable text (`SelectableText.rich`)
+  5. Platform clipboard (`Clipboard`)
 - Native view identity and active selections survive compatible Dart rebuilds.
 - Monorepo dependency boundaries are preserved: pure framework and widget packages do not depend on `dart:ffi`.
-- `SelectionArea` is explicitly marked unsupported and documented with platform constraints.
+- `WidgetSpan`, `SelectionArea`, and `SelectableRegion` are explicitly marked not admitted/unsupported and documented with platform constraints. They are not automatic future roadmap work.

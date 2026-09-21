@@ -962,6 +962,43 @@ final class RunnerTests: XCTestCase {
           payload.append(0x07)
           var cLE = c.littleEndian
           payload.append(Data(bytes: &cLE, count: 4))
+        case .attributedText(let attr):
+          payload.append(0x08)
+          let tBytes = Array(attr.text.utf8)
+          var tLenLE = UInt16(tBytes.count).littleEndian
+          payload.append(Data(bytes: &tLenLE, count: 2))
+          payload.append(contentsOf: tBytes)
+
+          var runCountLE = UInt16(attr.runs.count).littleEndian
+          payload.append(Data(bytes: &runCountLE, count: 2))
+
+          for run in attr.runs {
+            var startLE = run.start.littleEndian
+            payload.append(Data(bytes: &startLE, count: 4))
+            var endLE = run.end.littleEndian
+            payload.append(Data(bytes: &endLE, count: 4))
+            var fontBits = run.fontSize.bitPattern.littleEndian
+            payload.append(Data(bytes: &fontBits, count: 8))
+            var weightLE = run.fontWeight.littleEndian
+            payload.append(Data(bytes: &weightLE, count: 2))
+            payload.append(run.fontStyle)
+            if let color = run.color {
+              payload.append(0x01)
+              var colorLE = color.littleEndian
+              payload.append(Data(bytes: &colorLE, count: 4))
+            } else {
+              payload.append(0x00)
+            }
+            if let fam = run.fontFamily, !fam.isEmpty {
+              let fBytes = Array(fam.utf8)
+              var fLenLE = UInt16(fBytes.count).littleEndian
+              payload.append(Data(bytes: &fLenLE, count: 2))
+              payload.append(contentsOf: fBytes)
+            } else {
+              var fLenLE: UInt16 = 0
+              payload.append(Data(bytes: &fLenLE, count: 2))
+            }
+          }
         }
 
       case .registerEvent(let id, let eventType):

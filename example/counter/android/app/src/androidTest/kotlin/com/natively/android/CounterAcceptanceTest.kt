@@ -684,6 +684,29 @@ class CounterAcceptanceTest {
                             payload.put(0x07)
                             payload.putInt(v.argb.toInt())
                         }
+                        is NativelyValue.AttributedTextValue -> {
+                            payload.put(0x08)
+                            val tBytes = v.value.text.toByteArray(Charsets.UTF_8)
+                            payload.putShort(tBytes.size.toShort())
+                            payload.put(tBytes)
+                            payload.putShort(v.value.runs.size.toShort())
+                            for (r in v.value.runs) {
+                                payload.putInt(r.start.toInt())
+                                payload.putInt(r.end.toInt())
+                                payload.putDouble(r.fontSize)
+                                payload.putShort(r.fontWeight.toShort())
+                                payload.put(r.fontStyle.toByte())
+                                if (r.color != null) {
+                                    payload.put(1.toByte())
+                                    payload.putInt(r.color.toInt())
+                                } else {
+                                    payload.put(0.toByte())
+                                }
+                                val famBytes = r.fontFamily?.toByteArray(Charsets.UTF_8) ?: ByteArray(0)
+                                payload.putShort(famBytes.size.toShort())
+                                payload.put(famBytes)
+                            }
+                        }
                     }
                 }
                 is NativelyCommand.MoveChild -> {

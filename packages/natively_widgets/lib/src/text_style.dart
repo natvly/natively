@@ -66,6 +66,22 @@ class TextStyle {
         (other?.metricsIdentity ?? const TextMetricsIdentity());
   }
 
+  /// Returns a new text style that is a combination of this style and the given [other] style.
+  ///
+  /// If [other] is null, returns this style. Any non-null property in [other]
+  /// overrides the corresponding property in this style; otherwise this style's
+  /// property is preserved.
+  TextStyle merge(TextStyle? other) {
+    if (other == null) return this;
+    return TextStyle(
+      color: other.color ?? color,
+      fontSize: other.fontSize ?? fontSize,
+      fontWeight: other.fontWeight ?? fontWeight,
+      fontStyle: other.fontStyle ?? fontStyle,
+      fontFamily: other.fontFamily ?? fontFamily,
+    );
+  }
+
   /// Creates a copy of this text style with the given fields replaced.
   TextStyle copyWith({
     Color? color,

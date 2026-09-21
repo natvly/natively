@@ -41,9 +41,9 @@ void main() {
 
   test('Row resolves ambient Directionality and updates when it changes', () {
     final scheduler = DeterministicScheduler();
-    final host = Directionality(
+    final host = const Directionality(
       textDirection: TextDirection.ltr,
-      child: const Row(
+      child: Row(
         children: [
           SizedBox(width: 10, height: 10),
           SizedBox(width: 10, height: 10),
@@ -137,20 +137,20 @@ void main() {
 
       final root = NativeControlRoot(
         measurementService: service,
-        child: Column(
+        child: const Column(
           textDirection: TextDirection.ltr,
           children: [
             Padding(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(8),
               child: Row(
                 textDirection: TextDirection.ltr,
                 children: [
-                  const Text('Child 1'),
-                  const Expanded(child: Text('Child 2')),
+                  Text('Child 1'),
+                  Expanded(child: Text('Child 2')),
                 ],
               ),
             ),
-            const SizedBox(
+            SizedBox(
               width: 100,
               height: 40,
               child: Button(title: 'Action', onPressed: _noop),

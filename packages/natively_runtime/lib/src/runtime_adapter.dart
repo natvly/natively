@@ -30,6 +30,7 @@ class RuntimeSession {
   final void Function() resetHost;
   final void Function()? afterFlush;
   bool _pending = false;
+  bool _eventLoopTurnPending = false;
   bool _closed = false;
   int _scheduleGeneration = 0;
 
@@ -65,6 +66,32 @@ class RuntimeSession {
     }
   }
 
+  /// Ensures Dart receives another event-loop turn after synchronous native
+  /// callback ingress, even when the callback did not schedule framework work.
+  ///
+  /// A `NativeCallable.isolateLocal` callback invokes Dart synchronously from
+  /// the native platform thread. If a user callback reaches its first `await`
+  /// before it calls [requestFlush], its continuation is queued as a Dart
+  /// microtask, but there may otherwise be no Dart event waiting to wake the
+  /// isolate after the native callback returns. Scheduling a no-op turn gives
+  /// those microtasks a chance to resume.
+  ///
+  /// A pending framework flush already provides that wake-up, so no additional
+  /// turn is scheduled in that case. Multiple wake requests coalesce.
+  void requestEventLoopTurn() {
+    if (_closed || _pending || _eventLoopTurnPending) return;
+    _eventLoopTurnPending = true;
+    try {
+      adapter.schedule(() {
+        if (_closed || !_eventLoopTurnPending) return;
+        _eventLoopTurnPending = false;
+      });
+    } catch (_) {
+      _eventLoopTurnPending = false;
+      rethrow;
+    }
+  }
+
   /// Consumes already-scheduled work from a native platform-frame callback.
   ///
   /// Control events still use [RuntimeAdapter.schedule], so framework work never
@@ -89,6 +116,7 @@ class RuntimeSession {
     if (_closed) return;
     _closed = true;
     _pending = false;
+    _eventLoopTurnPending = false;
     _scheduleGeneration++;
     // Teardown must attempt every owned resource even if one destructor fails.
     final failures = <Object>[];

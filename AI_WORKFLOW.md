@@ -56,6 +56,18 @@ Before giving a coding agent a task, prepare:
 
 Use `docs/TASK_SPEC_TEMPLATE.md`.
 
+### Mandatory API-fidelity clause in coding prompts
+
+If a task touches a Flutter-like public API, the prompt given to the coding agent must explicitly require the full pinned-baseline API-fidelity audit from `docs/API_FIDELITY.md` **before implementation and again before completion**. It is not sufficient for the repository documents to imply this requirement.
+
+The prompt must require every constructor parameter and relevant public property to be classified as:
+
+- admitted now,
+- deferred to a named later subsystem/phase with a concrete native implementation path, or
+- not admitted with a native-capability reason.
+
+No agent prompt may describe a Flutter-like surface or phase as complete while any baseline parameter/property remains unaudited.
+
 ## Context given to the AI
 
 For most tasks, give the agent:

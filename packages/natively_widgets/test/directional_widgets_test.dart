@@ -22,7 +22,7 @@ void main() {
         );
 
         // 1. Mount in LTR
-        final tree1 = Directionality(
+        final tree1 = const Directionality(
           textDirection: TextDirection.ltr,
           child: paddingWidget,
         );
@@ -38,7 +38,7 @@ void main() {
         expect(layoutNode.padding.right, equals(10));
 
         // 2. Switch to RTL
-        final tree2 = Directionality(
+        final tree2 = const Directionality(
           textDirection: TextDirection.rtl,
           child: paddingWidget,
         );
@@ -62,7 +62,7 @@ void main() {
         );
 
         // 1. Mount in LTR
-        final tree1 = Directionality(
+        final tree1 = const Directionality(
           textDirection: TextDirection.ltr,
           child: alignWidget,
         );
@@ -79,7 +79,7 @@ void main() {
         expect(layoutNode.alignment.y, equals(0.0));
 
         // 2. Switch to RTL
-        final tree2 = Directionality(
+        final tree2 = const Directionality(
           textDirection: TextDirection.rtl,
           child: alignWidget,
         );
@@ -103,7 +103,7 @@ void main() {
         );
 
         // 1. Mount in LTR
-        final tree1 = Directionality(
+        final tree1 = const Directionality(
           textDirection: TextDirection.ltr,
           child: stackWidget,
         );
@@ -120,7 +120,7 @@ void main() {
         expect(layoutNode.alignment.y, equals(-1.0));
 
         // 2. Switch to RTL
-        final tree2 = Directionality(
+        final tree2 = const Directionality(
           textDirection: TextDirection.rtl,
           child: stackWidget,
         );
@@ -146,7 +146,7 @@ void main() {
           child: SizedBox(width: 100, height: 60),
         );
 
-        final stack = Stack(children: const [positionedWidget]);
+        final stack = const Stack(children: [positionedWidget]);
 
         // 1. Mount in LTR
         final tree1 = Directionality(
@@ -206,9 +206,9 @@ void main() {
         const childBox = SizedBox(width: 50, height: 50);
         const positioned = PositionedDirectional(start: 10, child: childBox);
 
-        final tree1 = Directionality(
+        final tree1 = const Directionality(
           textDirection: TextDirection.ltr,
-          child: Stack(children: const [positioned]),
+          child: Stack(children: [positioned]),
         );
 
         final element = tree1.createElement();
@@ -223,9 +223,9 @@ void main() {
         final childBoxElement = positionedChildElement.child!;
 
         // Change Directionality
-        final tree2 = Directionality(
+        final tree2 = const Directionality(
           textDirection: TextDirection.rtl,
-          child: Stack(children: const [positioned]),
+          child: Stack(children: [positioned]),
         );
         element.update(tree2);
         scheduler.flush();

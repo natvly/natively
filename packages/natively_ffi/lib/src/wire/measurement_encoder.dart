@@ -7,6 +7,57 @@ import 'dart:typed_data';
 
 import 'measurement_protocol.dart';
 
+/// Measurement-affecting style metrics for a single span within a [NativeMeasurementRequest].
+class NativeMeasurementSpan {
+  /// Creates a native measurement span.
+  const NativeMeasurementSpan({
+    required this.start,
+    required this.end,
+    this.fontSize = 14.0,
+    this.fontWeight = 0,
+    this.fontStyle = 0,
+    this.fontFamily = '',
+  });
+
+  /// UTF-16 code unit offset at which this span begins (inclusive).
+  final int start;
+
+  /// UTF-16 code unit offset at which this span ends (exclusive).
+  final int end;
+
+  /// Font size in logical points.
+  final double fontSize;
+
+  /// Numeric font weight (0 for unspecified, or 100..900).
+  final int fontWeight;
+
+  /// Numeric font style (0 for normal, 1 for italic).
+  final int fontStyle;
+
+  /// Font family name.
+  final String fontFamily;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NativeMeasurementSpan &&
+          other.start == start &&
+          other.end == end &&
+          other.fontSize == fontSize &&
+          other.fontWeight == fontWeight &&
+          other.fontStyle == fontStyle &&
+          other.fontFamily == fontFamily);
+
+  @override
+  int get hashCode =>
+      Object.hash(start, end, fontSize, fontWeight, fontStyle, fontFamily);
+
+  @override
+  String toString() =>
+      'NativeMeasurementSpan(range: $start..$end, fontSize: $fontSize, '
+      'fontWeight: $fontWeight, fontStyle: $fontStyle, fontFamily: $fontFamily)';
+}
+
 /// Platform-neutral native measurement request structure for wire serialization.
 class NativeMeasurementRequest {
   /// Creates a measurement request structure.
@@ -20,6 +71,7 @@ class NativeMeasurementRequest {
     this.maxHeight = -1.0,
     this.maxLines = -1,
     this.textScaleFactor = 1.0,
+    this.spans = const [],
   });
 
   /// Text content to measure.
@@ -48,6 +100,9 @@ class NativeMeasurementRequest {
 
   /// Text scale factor for accessibility.
   final double textScaleFactor;
+
+  /// Styled runs for rich text measurement.
+  final List<NativeMeasurementSpan> spans;
 }
 
 /// Encodes batches of [NativeMeasurementRequest]s into the contiguous,
@@ -154,5 +209,30 @@ class NativelyMeasurementEncoder {
     endData.setInt32(16, request.maxLines, Endian.little);
     endData.setFloat64(20, request.textScaleFactor, Endian.little);
     builder.add(endData.buffer.asUint8List());
+
+    // Part 4: spans (ABI v2)
+    final spanCountHeader = ByteData(2);
+    spanCountHeader.setUint16(0, request.spans.length, Endian.little);
+    builder.add(spanCountHeader.buffer.asUint8List());
+
+    for (final span in request.spans) {
+      final spanFamilyBytes = utf8.encode(span.fontFamily);
+      if (spanFamilyBytes.length > 0xFFFF) {
+        throw ArgumentError(
+          'Measurement span fontFamily exceeds max byte length 65535: ${span.fontFamily}',
+        );
+      }
+      final spanData = ByteData(4 + 4 + 8 + 2 + 1 + 2);
+      spanData.setUint32(0, span.start, Endian.little);
+      spanData.setUint32(4, span.end, Endian.little);
+      spanData.setFloat64(8, span.fontSize, Endian.little);
+      spanData.setUint16(16, span.fontWeight, Endian.little);
+      spanData.setUint8(18, span.fontStyle);
+      spanData.setUint16(19, spanFamilyBytes.length, Endian.little);
+      builder.add(spanData.buffer.asUint8List());
+      if (spanFamilyBytes.isNotEmpty) {
+        builder.add(spanFamilyBytes);
+      }
+    }
   }
 }

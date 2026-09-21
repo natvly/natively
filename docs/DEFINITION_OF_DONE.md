@@ -5,6 +5,8 @@ A framework task is complete only when all applicable items below are true.
 ## Semantics
 
 - [ ] Flutter-compatible API shape was verified against the pinned baseline.
+- [ ] Every constructor parameter and relevant public property in the touched Flutter-like surface is classified as admitted now, deferred to a named later subsystem/phase, or not admitted with a native-capability reason.
+- [ ] The API-fidelity audit was repeated after implementation before completion.
 
 - [ ] Observable behaviour is specified.
 - [ ] Invalid behaviour is specified.

@@ -111,7 +111,7 @@ void main() {
 
     test('setState called in State constructor throws an error', () {
       expect(
-        () => ConstructorSetStateWidget().createState(),
+        () => const ConstructorSetStateWidget().createState(),
         throwsA(isA<Error>()),
       );
     });

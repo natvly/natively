@@ -201,14 +201,14 @@ class _NativelyAssetManifest {
       final content = raw.trim();
       if (RegExp(r'^natively\s*:\s*(?:#.*)?$').hasMatch(content)) {
         if (nativelyLine != null) {
-          throw FormatException(
+          throw const FormatException(
             'pubspec.yaml contains more than one top-level natively section.',
           );
         }
         nativelyLine = index;
         nativelyIndent = indent;
       } else if (RegExp(r'^natively\s*:').hasMatch(content)) {
-        throw FormatException(
+        throw const FormatException(
           'The natively section must use block mapping syntax. Use:\n'
           'natively:\n  assets:\n    - assets/',
         );

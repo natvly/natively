@@ -70,9 +70,9 @@ class NativelyMeasurementDecoder {
     }
 
     final version = byteData.getUint32(4, Endian.little);
-    if (version != NativelyMeasurementProtocol.version) {
+    if (version != 1 && version != 2) {
       throw NativelyWireFormatException(
-        'Unsupported response version $version (expected ${NativelyMeasurementProtocol.version})',
+        'Unsupported response version $version (expected 1 or 2)',
         4,
       );
     }

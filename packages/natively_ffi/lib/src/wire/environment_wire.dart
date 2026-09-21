@@ -338,7 +338,7 @@ class NativeEnvironmentCodec {
           paddingBottom,
           effectivePadding(viewPaddingBottom, viewInsetsBottom),
         )) {
-      throw FormatException(
+      throw const FormatException(
         'Malformed environment packet: padding must equal '
         'max(0, viewPadding - viewInsets) on every edge',
       );

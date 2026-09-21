@@ -223,6 +223,26 @@ class _MockBindings implements NativelyFfiBindings {
 
   @override
   void Function(int commits, int materialized)? get reportMetrics => null;
+
+  @override
+  NativeClipboardSetTextFn? get clipboardSetText => null;
+
+  @override
+  NativeClipboardGetTextFn? get clipboardGetText => null;
+
+  @override
+  NativeClipboardHasTextFn? get clipboardHasText => null;
+}
+
+class _RecordingClipboardService implements ClipboardPlatformService {
+  @override
+  ClipboardData? getData(String format) => null;
+
+  @override
+  bool hasStrings() => false;
+
+  @override
+  void setData(ClipboardData data) {}
 }
 
 class _TestWidget extends StatelessWidget {
@@ -232,6 +252,21 @@ class _TestWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(width: 200, height: 50, child: Text(title));
+  }
+}
+
+class _ButtonProbe extends StatelessWidget {
+  const _ButtonProbe({required this.onPressed});
+
+  final void Function() onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 200,
+      height: 50,
+      child: Button(title: 'Probe', onPressed: onPressed),
+    );
   }
 }
 
@@ -277,6 +312,62 @@ void main() {
   });
 
   group('Natively canonical bootstrap (runApp)', () {
+    test('session close releases injected clipboard platform service', () {
+      final clipboardService = _RecordingClipboardService();
+      setBootstrapTestOverrides(
+        bindings: _MockBindings(),
+        adapter: _FakeAdapter(),
+        viewportSize: const Size(393, 852),
+        clipboardService: clipboardService,
+      );
+
+      runApp(const _TestWidget(title: 'clipboard lifecycle'));
+      expect(identical(Clipboard.instance, clipboardService), isTrue);
+
+      activeSessionForTesting!.close();
+      expect(identical(Clipboard.instance, clipboardService), isFalse);
+    });
+
+    test(
+      'ordinary native control events schedule a Dart event-loop wake turn',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        var presses = 0;
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          viewportSize: const Size(393, 852),
+        );
+
+        runApp(_ButtonProbe(onPressed: () => presses++));
+        adapter.drain();
+        expect(adapter.scheduled, isEmpty);
+
+        bindings.dispatchNativeEvent(1, 'onPressed', null);
+
+        expect(presses, 1);
+        expect(adapter.scheduled.length, 1);
+      },
+    );
+
+    test('failed bootstrap releases injected clipboard platform service', () {
+      final clipboardService = _RecordingClipboardService();
+      final bindings = _MockBindings()..failMount = true;
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: _FakeAdapter(),
+        viewportSize: const Size(393, 852),
+        clipboardService: clipboardService,
+      );
+
+      expect(
+        () => runApp(const _TestWidget(title: 'clipboard failure')),
+        throwsStateError,
+      );
+      expect(identical(Clipboard.instance, clipboardService), isFalse);
+    });
+
     test('missing Flutter Zero hot restart capability fails loudly', () {
       final adapter = DefaultRuntimeAdapter(runsOnPlatformThread: true);
       expect(
@@ -675,9 +766,9 @@ void main() {
 
         // Initial tree in portrait: SafeArea containing Stack with PositionedDirectional
         runApp(
-          SafeArea(
+          const SafeArea(
             child: Stack(
-              children: const [
+              children: [
                 PositionedDirectional(
                   start: 10,
                   top: 10,

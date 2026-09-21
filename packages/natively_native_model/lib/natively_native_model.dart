@@ -29,6 +29,8 @@ export 'src/mutation.dart'
 export 'src/node.dart' show NativeNode, NativeViewType;
 export 'src/property.dart'
     show
+        NativeAttributedText,
+        NativeAttributedTextValue,
         NativeBoolValue,
         NativeColorValue,
         NativeDoubleValue,
@@ -38,5 +40,6 @@ export 'src/property.dart'
         NativeRectValue,
         NativeSizeValue,
         NativeStringValue,
+        NativeTextRun,
         NativeValue;
 export 'src/tree.dart' show NativeTreeSnapshot;

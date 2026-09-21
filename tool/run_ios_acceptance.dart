@@ -92,10 +92,10 @@ void main() {
       nodes: {
         testNodeId: NativeNode(
           id: testNodeId,
-          viewType: NativeViewType('UIView'),
-          frame: Rect.fromLTWH(20.0, 40.0, 280.0, 100.0),
+          viewType: const NativeViewType('UIView'),
+          frame: const Rect.fromLTWH(20.0, 40.0, 280.0, 100.0),
           properties: {
-            'backgroundColor': NativeValue.color(0xFF0000FF), // Blue
+            'backgroundColor': const NativeValue.color(0xFF0000FF), // Blue
           },
           eventTypes: {'onTap'},
         ),
@@ -140,10 +140,10 @@ void main() {
       nodes: {
         testNodeId: NativeNode(
           id: testNodeId,
-          viewType: NativeViewType('UIView'),
-          frame: Rect.fromLTWH(20.0, 40.0, 280.0, 100.0),
+          viewType: const NativeViewType('UIView'),
+          frame: const Rect.fromLTWH(20.0, 40.0, 280.0, 100.0),
           properties: {
-            'backgroundColor': NativeValue.color(0xFFFF0000), // Red
+            'backgroundColor': const NativeValue.color(0xFFFF0000), // Red
           },
           eventTypes: {'onTap'},
         ),

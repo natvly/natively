@@ -149,3 +149,4 @@ A public feature cannot be implemented until:
 4. semantics are specified
 5. required tests are identified
 6. unsupported platform asymmetry is documented
+7. if the feature is Flutter-like, the complete pinned-baseline API-fidelity audit from `docs/API_FIDELITY.md` is recorded before implementation and repeated before completion

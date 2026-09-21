@@ -56,8 +56,8 @@ void main() {
       'attaching a zero-offset controller queues native synchronisation',
       () {
         final owner = LayoutOwner();
-        final root = NativeControlRoot(
-          child: const SingleChildScrollView(
+        final root = const NativeControlRoot(
+          child: SingleChildScrollView(
             child: SizedBox(width: 100, height: 600),
           ),
         ).createElement();
@@ -85,10 +85,8 @@ void main() {
     );
 
     test('failed staged scroll command preserves callbacks across retry', () {
-      final root = NativeControlRoot(
-        child: const SingleChildScrollView(
-          child: SizedBox(width: 100, height: 600),
-        ),
+      final root = const NativeControlRoot(
+        child: SingleChildScrollView(child: SizedBox(width: 100, height: 600)),
       ).createElement();
       root.mount(null, null);
 
@@ -277,10 +275,8 @@ void main() {
     });
 
     test('layout produces correct content extent for vertical scrolling', () {
-      final root = NativeControlRoot(
-        child: const SingleChildScrollView(
-          child: SizedBox(width: 300, height: 1500),
-        ),
+      final root = const NativeControlRoot(
+        child: SingleChildScrollView(child: SizedBox(width: 300, height: 1500)),
       ).createElement();
       root.mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
@@ -306,8 +302,8 @@ void main() {
     });
 
     test('layout produces correct content extent for horizontal scrolling', () {
-      final root = NativeControlRoot(
-        child: const SingleChildScrollView(
+      final root = const NativeControlRoot(
+        child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(width: 2500, height: 400),
         ),
@@ -336,8 +332,8 @@ void main() {
     });
 
     test('padding insets child and contributes to content extent', () {
-      final root = NativeControlRoot(
-        child: const SingleChildScrollView(
+      final root = const NativeControlRoot(
+        child: SingleChildScrollView(
           padding: EdgeInsets.all(20.0),
           child: SizedBox(width: 200, height: 1000),
         ),
@@ -368,8 +364,8 @@ void main() {
     test(
       'Directionality RTL property is reflected in horizontal scrolling',
       () {
-        final root = NativeControlRoot(
-          child: const Directionality(
+        final root = const NativeControlRoot(
+          child: Directionality(
             textDirection: TextDirection.rtl,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -392,10 +388,8 @@ void main() {
     );
 
     test('native identity is retained across content extent changes', () {
-      final root = NativeControlRoot(
-        child: const SingleChildScrollView(
-          child: SizedBox(width: 200, height: 800),
-        ),
+      final root = const NativeControlRoot(
+        child: SingleChildScrollView(child: SizedBox(width: 200, height: 800)),
       ).createElement();
       root.mount(null, null);
       final owner = LayoutOwner();
@@ -414,8 +408,8 @@ void main() {
 
       // Update child height to 1600
       root.update(
-        NativeControlRoot(
-          child: const SingleChildScrollView(
+        const NativeControlRoot(
+          child: SingleChildScrollView(
             child: SizedBox(width: 200, height: 1600),
           ),
         ),
@@ -437,8 +431,8 @@ void main() {
       'SingleChildScrollView event subscription reflects controller presence',
       () {
         // 1. Without controller -> callbacks is empty (no native scroll event)
-        final noControllerRoot = NativeControlRoot(
-          child: const SingleChildScrollView(
+        final noControllerRoot = const NativeControlRoot(
+          child: SingleChildScrollView(
             child: SizedBox(width: 100, height: 600),
           ),
         ).createElement();

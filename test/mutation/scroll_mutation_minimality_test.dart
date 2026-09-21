@@ -179,8 +179,8 @@ void main() {
     test(
       'no observer produces 0 scroll event registrations in mutation batches',
       () {
-        final root = NativeControlRoot(
-          child: const Directionality(
+        final root = const NativeControlRoot(
+          child: Directionality(
             textDirection: TextDirection.ltr,
             child: SingleChildScrollView(
               // No controller attached -> no observer

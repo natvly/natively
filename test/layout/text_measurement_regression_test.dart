@@ -84,7 +84,7 @@ void main() {
 
         // Materialise initial tree incrementally from empty
         final initialSnapshot = rootElement.materialiseIncremental(
-          NativeTreeSnapshot.empty(),
+          const NativeTreeSnapshot.empty(),
         );
         expect(initialSnapshot.nodeCount, 2); // root + text
 
@@ -180,7 +180,7 @@ void main() {
         );
 
         final initialSnapshot = rootElement.materialiseIncremental(
-          NativeTreeSnapshot.empty(),
+          const NativeTreeSnapshot.empty(),
         );
         final textElement = rootElement.child! as NativeControlElement;
         final nativeId = textElement.nativeId;
@@ -245,7 +245,7 @@ void main() {
         );
 
         final initialSnapshot = rootElement.materialiseIncremental(
-          NativeTreeSnapshot.empty(),
+          const NativeTreeSnapshot.empty(),
         );
         final textElement = rootElement.child! as NativeControlElement;
         final nativeId = textElement.nativeId;

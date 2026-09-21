@@ -31,8 +31,6 @@ class _ScrollAcceptanceSurfaceState extends State<ScrollAcceptanceSurface> {
 
   @override
   Widget build(BuildContext context) {
-    print('Mode change $_mode');
-
     return SafeArea(
       bottom: false,
       child: Column(

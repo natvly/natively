@@ -200,16 +200,18 @@ For every non-trivial task:
 
 1. Read the relevant specs.
 2. Search for existing abstractions.
-3. State the module that owns the change.
-4. Write or update tests first when practical.
-5. Implement the smallest complete semantic slice.
-6. Run unit tests.
-7. Run invariant/property tests if layout or reconciliation changed.
-8. Run conformance tests if public semantics changed.
-9. Run ABI/native integration tests if the native boundary changed.
-10. Update `docs/SUPPORTED_SURFACE.md` only after tests pass.
-11. Update an ADR if architecture changed.
-12. Report remaining unsupported behaviour explicitly.
+3. If the task adds, changes, or completes a Flutter-like public API, perform the mandatory API-fidelity audit from `docs/API_FIDELITY.md` before implementation.
+4. State the module that owns the change.
+5. Write or update tests first when practical.
+6. Implement the smallest complete semantic slice.
+7. Run unit tests.
+8. Run invariant/property tests if layout or reconciliation changed.
+9. Run conformance tests if public semantics changed.
+10. Run ABI/native integration tests if the native boundary changed.
+11. Repeat the API-fidelity audit before claiming the public surface or phase complete; every baseline parameter/property must be classified.
+12. Update `docs/SUPPORTED_SURFACE.md` only after tests pass.
+13. Update an ADR if architecture changed.
+14. Report remaining deferred and not-admitted behaviour explicitly and separately.
 
 ## Definition of done
 
@@ -306,6 +308,14 @@ Read these whenever the task touches the relevant domain:
 Read `docs/API_FIDELITY.md` before adding or documenting any Flutter-like public API.
 
 If compatibility is claimed, verify the actual API against the pinned Flutter baseline.
+
+For every Flutter-like class or constructor touched by a task, audit the complete pinned-baseline public surface rather than only the parameters requested in the prompt. Every constructor parameter and relevant public property must be recorded as one of:
+
+- **admitted now** — implemented with a verified native/platform mapping,
+- **deferred** — a concrete native implementation path exists but belongs to an explicitly named later subsystem/phase, or
+- **not admitted** — no approved native mapping exists, or matching Flutter semantics would require Natively-owned emulation/custom rendering or interaction.
+
+A phase must not be marked complete while unaudited Flutter parameters remain. Missing from Natively is never evidence by itself that a Flutter API is unsupported.
 
 Never invent Flutter-looking convenience parameters from memory.
 

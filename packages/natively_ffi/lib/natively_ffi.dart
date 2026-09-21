@@ -8,10 +8,14 @@ library;
 
 export 'src/transport/bindings.dart'
     show
+        NativeClipboardGetTextFn,
+        NativeClipboardHasTextFn,
+        NativeClipboardSetTextFn,
         NativeEventCallback,
         NativeGetEnvironmentFn,
         NativeMeasureTextFn,
         NativelyFfiBindings;
+export 'src/transport/ffi_clipboard_service.dart' show FfiClipboardService;
 export 'src/transport/ffi_consumer.dart' show FfiMutationConsumer;
 export 'src/transport/ffi_event_bridge.dart' show FfiEventBridge;
 export 'src/transport/ffi_measurement_transport.dart'
@@ -23,7 +27,10 @@ export 'src/wire/environment_wire.dart'
 export 'src/wire/measurement_decoder.dart'
     show NativeMeasurementResult, NativelyMeasurementDecoder;
 export 'src/wire/measurement_encoder.dart'
-    show NativeMeasurementRequest, NativelyMeasurementEncoder;
+    show
+        NativeMeasurementRequest,
+        NativeMeasurementSpan,
+        NativelyMeasurementEncoder;
 export 'src/wire/measurement_protocol.dart' show NativelyMeasurementProtocol;
 export 'src/wire/protocol.dart'
     show

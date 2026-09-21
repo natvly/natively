@@ -1,25 +1,32 @@
 package com.natively.android
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Path
 import android.os.SystemClock
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
-import org.robolectric.RuntimeEnvironment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implements
 import org.robolectric.annotation.Implementation
@@ -650,6 +657,29 @@ class NativelyAndroidHostTest {
                             payload.put(0x07)
                             payload.putInt(v.argb.toInt())
                         }
+                        is NativelyValue.AttributedTextValue -> {
+                            payload.put(0x08)
+                            val tBytes = v.value.text.toByteArray(Charsets.UTF_8)
+                            payload.putShort(tBytes.size.toShort())
+                            payload.put(tBytes)
+                            payload.putShort(v.value.runs.size.toShort())
+                            for (r in v.value.runs) {
+                                payload.putInt(r.start.toInt())
+                                payload.putInt(r.end.toInt())
+                                payload.putDouble(r.fontSize)
+                                payload.putShort(r.fontWeight.toShort())
+                                payload.put(r.fontStyle.toByte())
+                                if (r.color != null) {
+                                    payload.put(1.toByte())
+                                    payload.putInt(r.color.toInt())
+                                } else {
+                                    payload.put(0.toByte())
+                                }
+                                val famBytes = r.fontFamily?.toByteArray(Charsets.UTF_8) ?: ByteArray(0)
+                                payload.putShort(famBytes.size.toShort())
+                                payload.put(famBytes)
+                            }
+                        }
                     }
                 }
                 is NativelyCommand.MoveChild -> {
@@ -682,7 +712,6 @@ class NativelyAndroidHostTest {
                         payload.put(cmd.curveId.toByte())
                     }
                 }
-                else -> {}
             }
         }
         payload.flip()
@@ -1773,6 +1802,243 @@ class NativelyAndroidHostTest {
         assertEquals(scrollView.maxScrollX - 200, scrollView.scrollX)
 
         host.reset()
+    }
+
+    @Test
+    fun testSelectableTextViewCreationAndProperties() {
+        host.reset()
+
+        var tapCount = 0
+        host.eventDispatcher = { nodeId, eventType, _ ->
+            if (nodeId == 701L && eventType == "onTap") tapCount++
+        }
+
+        val commands = listOf(
+            NativelyCommand.CreateNode(701L, "UITextView"),
+            NativelyCommand.SetFrame(701L, 0.0, 0.0, 250.0, 80.0),
+            NativelyCommand.SetProperty(701L, "text", NativelyValue.StringValue("Android Selectable Text")),
+            NativelyCommand.SetProperty(701L, "textColor", NativelyValue.ColorValue(-65536)),
+            NativelyCommand.SetProperty(701L, "fontSize", NativelyValue.DoubleValue(18.0)),
+            NativelyCommand.SetProperty(701L, "fontWeight", NativelyValue.IntValue(600L)),
+            NativelyCommand.SetProperty(701L, "textAlign", NativelyValue.IntValue(2L)),
+            NativelyCommand.SetProperty(701L, "interactiveSelectionEnabled", NativelyValue.BoolValue(false)),
+            NativelyCommand.SetProperty(701L, "semanticsLabel", NativelyValue.StringValue("Selectable accessibility")),
+            NativelyCommand.RegisterEvent(701L, "onTap")
+        )
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+
+        val view1 = host.registry[701L]
+        assertNotNull(view1)
+        assertTrue("Node 701 must keep the stable selectable native type", view1 is NativelySelectableTextView)
+        val textView = view1 as TextView
+        assertFalse("interactiveSelectionEnabled=false must disable native selection", textView.isTextSelectable)
+        assertTrue("onTap must remain clickable while selection is disabled", textView.isClickable)
+        assertEquals("Selectable accessibility", textView.contentDescription)
+        assertEquals("Android Selectable Text", textView.text.toString())
+        assertTrue(textView.performClick())
+        assertEquals(1, tapCount)
+        assertEquals(0, textView.paddingLeft)
+        assertEquals(0, textView.paddingRight)
+        assertEquals(0, textView.paddingTop)
+        assertEquals(0, textView.paddingBottom)
+        assertFalse(textView.includeFontPadding)
+
+        // Compatible property update on same node
+        val updateCmds = listOf(
+            NativelyCommand.SetProperty(701L, "text", NativelyValue.StringValue("Updated Selectable Text")),
+            NativelyCommand.SetProperty(701L, "textAlign", NativelyValue.IntValue(1L)),
+            NativelyCommand.SetProperty(701L, "textDirection", NativelyValue.IntValue(0L)),
+            NativelyCommand.SetProperty(701L, "interactiveSelectionEnabled", NativelyValue.BoolValue(true)),
+            NativelyCommand.SetProperty(701L, "semanticsLabel", NativelyValue.StringValue("Updated accessibility"))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(updateCmds)))
+
+        val view2 = host.registry[701L]
+        assertSame("Compatible property update must preserve identical TextView instance", view1, view2)
+        assertEquals("Updated Selectable Text", textView.text.toString())
+        assertTrue(textView.isTextSelectable)
+        assertEquals("Updated accessibility", textView.contentDescription)
+
+        val clearSemantics = listOf(
+            NativelyCommand.SetProperty(701L, "semanticsLabel", NativelyValue.NullValue)
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(clearSemantics)))
+        assertNull(textView.contentDescription)
+
+        val disableAgain = listOf(
+            NativelyCommand.SetProperty(701L, "interactiveSelectionEnabled", NativelyValue.BoolValue(false))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(disableAgain)))
+        assertFalse(textView.isTextSelectable)
+        assertTrue("existing onTap must survive a true -> false selection toggle", textView.isClickable)
+        assertTrue(textView.performClick())
+        assertEquals(2, tapCount)
+
+        // Robolectric does not reliably expose resolved TextView paragraph or
+        // layout direction for this host-created view. The mutation succeeding
+        // while retaining the same TextView proves the host update path; actual
+        // RTL paragraph behaviour is covered by the device/emulator acceptance
+        // surface where Android resolves the native view hierarchy.
+        assertEquals(Gravity.RIGHT, textView.gravity and Gravity.HORIZONTAL_GRAVITY_MASK)
+
+        // Delete node
+        val deleteCmds = listOf(
+            NativelyCommand.UnregisterEvent(701L, "onTap"),
+            NativelyCommand.DeleteNode(701L)
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(deleteCmds)))
+        assertEquals(null, host.registry[701L])
+    }
+
+    @Test
+    fun testAttributedTextPropertyOnTextViewAndUITextView() {
+        host.reset()
+        host.density = 2.0f
+
+        val attrText1 = NativelyAttributedText(
+            text = "Hello Natively",
+            runs = listOf(
+                NativelyTextRun(
+                    start = 0L,
+                    end = 5L,
+                    fontSize = 14.0,
+                    fontWeight = 400,
+                    fontStyle = 0,
+                    color = 0xFF0000FFL, // blue
+                    fontFamily = null
+                ),
+                NativelyTextRun(
+                    start = 6L,
+                    end = 14L,
+                    fontSize = 22.0,
+                    fontWeight = 700,
+                    fontStyle = 1,
+                    color = 0xFFFF0000L, // red
+                    fontFamily = null
+                )
+            )
+        )
+
+        // Create UILabel (TextView) and UITextView (selectable TextView) with attributed text
+        val commands = listOf(
+            NativelyCommand.CreateNode(801L, "UILabel"),
+            NativelyCommand.SetFrame(801L, 0.0, 0.0, 200.0, 50.0),
+            NativelyCommand.SetProperty(801L, "text", NativelyValue.AttributedTextValue(attrText1)),
+            NativelyCommand.SetProperty(801L, "textAlign", NativelyValue.IntValue(2L)),
+            NativelyCommand.SetProperty(801L, "textDirection", NativelyValue.IntValue(0L)),
+            NativelyCommand.SetProperty(801L, "semanticsLabel", NativelyValue.StringValue("Accessible rich label")),
+            NativelyCommand.CreateNode(802L, "UITextView"),
+            NativelyCommand.SetFrame(802L, 0.0, 60.0, 200.0, 50.0),
+            NativelyCommand.SetProperty(802L, "text", NativelyValue.AttributedTextValue(attrText1))
+        )
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+
+        val labelView = host.registry[801L] as? TextView
+        val textView = host.registry[802L] as? TextView
+        assertNotNull(labelView)
+        assertNotNull(textView)
+
+        assertFalse("UILabel is not selectable", labelView!!.isTextSelectable)
+        assertTrue("UITextView is selectable", textView!!.isTextSelectable)
+        assertEquals("Accessible rich label", labelView.contentDescription)
+
+        // Verify labelView text is Spanned and has expected runs
+        val labelSpanned = labelView.text as? Spanned
+        assertNotNull("UILabel text must be Spanned", labelSpanned)
+        assertEquals("Hello Natively", labelSpanned.toString())
+
+        val labelSizes = labelSpanned!!.getSpans(0, labelSpanned.length, AbsoluteSizeSpan::class.java)
+        assertEquals(2, labelSizes.size)
+        // In density 2.0: 14.0 * 2 = 28px, 22.0 * 2 = 44px
+        assertEquals(28, labelSizes[0].size)
+        assertEquals(44, labelSizes[1].size)
+
+        val labelColors = labelSpanned.getSpans(0, labelSpanned.length, ForegroundColorSpan::class.java)
+        assertEquals(2, labelColors.size)
+        assertEquals(0xFF0000FF.toInt(), labelColors[0].foregroundColor)
+        assertEquals(0xFFFF0000.toInt(), labelColors[1].foregroundColor)
+
+        // Verify textView text is Spanned
+        val textSpanned = textView.text as? Spanned
+        assertNotNull("UITextView text must be Spanned", textSpanned)
+        assertEquals("Hello Natively", textSpanned.toString())
+
+        // The same logical `text` property must support rich -> plain without
+        // recreating the native controls or relying on property clear ordering.
+        val plainCommands = listOf(
+            NativelyCommand.SetProperty(801L, "text", NativelyValue.StringValue("Plain Again")),
+            NativelyCommand.SetProperty(802L, "text", NativelyValue.StringValue("Plain Again"))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(plainCommands)))
+        assertSame(labelView, host.registry[801L])
+        assertSame(textView, host.registry[802L])
+        assertEquals("Plain Again", (host.registry[801L] as TextView).text.toString())
+        assertEquals("Plain Again", (host.registry[802L] as TextView).text.toString())
+
+        // Compatible rich-text update: update node 801 and 802
+        val attrText2 = NativelyAttributedText(
+            text = "Updated Rich",
+            runs = listOf(
+                NativelyTextRun(
+                    start = 0L,
+                    end = 12L,
+                    fontSize = 18.0,
+                    fontWeight = 600,
+                    fontStyle = 0,
+                    color = 0xFF00FF00L, // green
+                    fontFamily = null
+                )
+            )
+        )
+
+        val updateCommands = listOf(
+            NativelyCommand.SetProperty(801L, "text", NativelyValue.AttributedTextValue(attrText2)),
+            NativelyCommand.SetProperty(802L, "text", NativelyValue.AttributedTextValue(attrText2))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(updateCommands)))
+
+        val updatedLabel = host.registry[801L] as? TextView
+        val updatedTextView = host.registry[802L] as? TextView
+
+        assertSame("UILabel instance must be preserved across rich-text updates", labelView, updatedLabel)
+        assertSame("UITextView instance must be preserved across rich-text updates", textView, updatedTextView)
+
+        assertEquals("Updated Rich", updatedLabel!!.text.toString())
+        assertEquals("Updated Rich", updatedTextView!!.text.toString())
+        assertTrue("UITextView must remain selectable after rich-text update", updatedTextView.isTextSelectable)
+    }
+
+    @Test
+    fun testClipboardBridgeUsesSystemClipboardWithoutStaleShadowState() {
+        val previousHost = NativelyAndroidHost.shared
+        NativelyAndroidHost.shared = host
+        try {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val testText = "Android Clipboard Text 🚀"
+
+            assertEquals(0, NativelyAndroidBridge.clipboardSetText(testText))
+            assertEquals(testText, clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+            assertEquals(1, NativelyAndroidBridge.clipboardHasText())
+            assertEquals(testText, NativelyAndroidBridge.clipboardGetText())
+
+            // External clipboard changes must be observed immediately.
+            clipboard.setPrimaryClip(ClipData.newPlainText("external", "External Content"))
+            assertEquals("External Content", NativelyAndroidBridge.clipboardGetText())
+
+            // External clearing must not reveal a stale process-local cached value.
+            clipboard.clearPrimaryClip()
+            assertEquals(0, NativelyAndroidBridge.clipboardHasText())
+            assertEquals(null, NativelyAndroidBridge.clipboardGetText())
+
+            // Natively empty text follows the public clear contract.
+            assertEquals(0, NativelyAndroidBridge.clipboardSetText(""))
+            assertEquals(0, NativelyAndroidBridge.clipboardHasText())
+            assertEquals(null, NativelyAndroidBridge.clipboardGetText())
+        } finally {
+            NativelyAndroidHost.shared = previousHost
+        }
     }
 }
 

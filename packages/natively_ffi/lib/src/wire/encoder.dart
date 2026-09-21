@@ -235,6 +235,59 @@ class BinaryMutationBatchEncoder {
         data.setUint8(0, NativeValueTag.colorType.code);
         data.setUint32(1, argb, Endian.little);
         builder.add(data.buffer.asUint8List());
+
+      case NativeAttributedTextValue(:final value):
+        final strBytes = utf8.encode(value.text);
+        if (strBytes.length > 0xFFFF) {
+          throw ArgumentError(
+            'AttributedText string exceeds max length 65535: ${value.text}',
+          );
+        }
+        if (value.runs.length > 0xFFFF) {
+          throw ArgumentError(
+            'AttributedText runs count exceeds max 65535: ${value.runs.length}',
+          );
+        }
+        final prefix = ByteData(1 + 2);
+        prefix.setUint8(0, NativeValueTag.attributedTextType.code);
+        prefix.setUint16(1, strBytes.length, Endian.little);
+        builder.add(prefix.buffer.asUint8List());
+        builder.add(strBytes);
+
+        final runCountHeader = ByteData(2);
+        runCountHeader.setUint16(0, value.runs.length, Endian.little);
+        builder.add(runCountHeader.buffer.asUint8List());
+
+        for (final run in value.runs) {
+          final familyBytes = run.fontFamily != null
+              ? utf8.encode(run.fontFamily!)
+              : const <int>[];
+          if (familyBytes.length > 0xFFFF) {
+            throw ArgumentError(
+              'AttributedText run fontFamily exceeds max length 65535: ${run.fontFamily}',
+            );
+          }
+          final fixedRunData = ByteData(4 + 4 + 8 + 2 + 1 + 1);
+          fixedRunData.setUint32(0, run.start, Endian.little);
+          fixedRunData.setUint32(4, run.end, Endian.little);
+          fixedRunData.setFloat64(8, run.fontSize, Endian.little);
+          fixedRunData.setUint16(16, run.fontWeight, Endian.little);
+          fixedRunData.setUint8(18, run.fontStyle);
+          fixedRunData.setUint8(19, run.color != null ? 1 : 0);
+          builder.add(fixedRunData.buffer.asUint8List());
+          final color = run.color;
+          if (color != null) {
+            final colorData = ByteData(4)..setUint32(0, color, Endian.little);
+            builder.add(colorData.buffer.asUint8List());
+          }
+
+          final familyHeader = ByteData(2)
+            ..setUint16(0, familyBytes.length, Endian.little);
+          builder.add(familyHeader.buffer.asUint8List());
+          if (familyBytes.isNotEmpty) {
+            builder.add(familyBytes);
+          }
+        }
     }
   }
 }

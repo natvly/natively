@@ -3,8 +3,26 @@ package com.natively.android
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.MetricAffectingSpan
 import android.util.TypedValue
 import android.widget.TextView
+
+/**
+ * Metric-affecting span to apply Typeface across all Android API levels.
+ */
+class CustomTypefaceSpan(val typeface: Typeface) : MetricAffectingSpan() {
+    override fun updateDrawState(ds: TextPaint) {
+        ds.typeface = typeface
+    }
+    override fun updateMeasureState(paint: TextPaint) {
+        paint.typeface = typeface
+    }
+}
 
 /**
  * Shared text-style resolution for native Android measurement and TextView rendering.
@@ -82,5 +100,52 @@ object NativelyTextStyleResolver {
 
     fun resolveColor(argb: Long): Int {
         return argb.toInt()
+    }
+
+    fun buildSpannable(
+        attrText: NativelyAttributedText,
+        context: Context?,
+        density: Float
+    ): SpannableStringBuilder {
+        val ssb = SpannableStringBuilder(attrText.text)
+        val textLen = attrText.text.length
+        for (run in attrText.runs) {
+            val start = run.start.toInt()
+            val end = run.end.toInt()
+            if (start < 0 || end > textLen || start >= end) continue
+
+            val sizePx = Math.round(run.fontSize * density).toInt()
+            if (sizePx > 0) {
+                ssb.setSpan(
+                    AbsoluteSizeSpan(sizePx),
+                    start,
+                    end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+
+            val typeface = resolveTypeface(
+                context,
+                run.fontFamily,
+                run.fontWeight,
+                run.fontStyle
+            )
+            ssb.setSpan(
+                CustomTypefaceSpan(typeface),
+                start,
+                end,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+
+            if (run.color != null) {
+                ssb.setSpan(
+                    ForegroundColorSpan(resolveColor(run.color)),
+                    start,
+                    end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+        return ssb
     }
 }

@@ -19,7 +19,6 @@ analyzer:
   # flutter_lints). The canonical standalone Dart SDK must not analyse Flutter-engine-specific code.
   exclude:
     - spikes/flutter_zero/spike_app/**
-    - example/counter/**
     - packages/natively/lib/src/hot_restart_real.dart
     
   language:
@@ -52,6 +51,7 @@ linter:
     - no_duplicate_case_values
     - throw_in_finally
     - unnecessary_statements
+    - prefer_const_constructors
 
     # Boundary enforcement
     # Prevents importing internal implementation details (lib/src/) from other packages.
@@ -67,3 +67,4 @@ linter:
     - unnecessary_nullable_for_final_variable_declarations
     - unnecessary_string_interpolations
     - use_super_parameters
+

@@ -9,7 +9,7 @@ void main() {
     test(
       'ClipRect mounts NativeControl with clipBehavior and layout proxy',
       () {
-        final root = NativeControlRoot(
+        final root = const NativeControlRoot(
           child: ClipRect(
             clipBehavior: Clip.hardEdge,
             child: SizedBox(width: 100, height: 100),
@@ -41,7 +41,7 @@ void main() {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12.0),
           clipBehavior: Clip.antiAlias,
-          child: SizedBox(width: 80, height: 80),
+          child: const SizedBox(width: 80, height: 80),
         ),
       ).createElement();
       root.mount(null, null);
@@ -69,11 +69,11 @@ void main() {
     test(
       'ClipRRect preserves elliptical radii without collapsing to scalar',
       () {
-        final root = NativeControlRoot(
+        final root = const NativeControlRoot(
           child: ClipRRect(
-            borderRadius: const BorderRadius.all(Radius.elliptical(10.0, 20.0)),
+            borderRadius: BorderRadius.all(Radius.elliptical(10.0, 20.0)),
             clipBehavior: Clip.antiAlias,
-            child: const SizedBox(width: 80, height: 80),
+            child: SizedBox(width: 80, height: 80),
           ),
         ).createElement();
         root.mount(null, null);
@@ -98,7 +98,7 @@ void main() {
     test(
       'ClipOval passes admitted clipBehavior, oval shape, and clipOval flag',
       () {
-        final root = NativeControlRoot(
+        final root = const NativeControlRoot(
           child: ClipOval(
             clipBehavior: Clip.antiAlias,
             child: SizedBox(width: 50, height: 50),
@@ -132,10 +132,10 @@ void main() {
     );
 
     test('Clip.antiAliasWithSaveLayer is rejected at materialisation', () {
-      final root = NativeControlRoot(
+      final root = const NativeControlRoot(
         child: ClipOval(
           clipBehavior: Clip.antiAliasWithSaveLayer,
-          child: const SizedBox(width: 50, height: 50),
+          child: SizedBox(width: 50, height: 50),
         ),
       ).createElement();
       root.mount(null, null);
@@ -164,10 +164,10 @@ void main() {
       'Stack clipBehavior defaults to Clip.none (0 native nodes) and materializes native node when clipped',
       () {
         // 1. Unclipped Stack: 0 extra native control nodes (only root node)
-        final rootUnclipped = NativeControlRoot(
+        final rootUnclipped = const NativeControlRoot(
           child: Stack(
             textDirection: TextDirection.ltr,
-            children: const [SizedBox(width: 50, height: 50)],
+            children: [SizedBox(width: 50, height: 50)],
           ),
         ).createElement();
         rootUnclipped.mount(null, null);
@@ -183,11 +183,11 @@ void main() {
         expect(snapshotUnclipped.nodeCount, 1);
 
         // 2. Clipped Stack: materializes native clipping boundary (root + 1 node)
-        final rootClipped = NativeControlRoot(
+        final rootClipped = const NativeControlRoot(
           child: Stack(
             textDirection: TextDirection.ltr,
             clipBehavior: Clip.hardEdge,
-            children: const [SizedBox(width: 50, height: 50)],
+            children: [SizedBox(width: 50, height: 50)],
           ),
         ).createElement();
         rootClipped.mount(null, null);

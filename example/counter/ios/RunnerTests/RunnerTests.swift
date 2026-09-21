@@ -786,6 +786,78 @@ final class RunnerTests: XCTestCase {
     host.reset()
   }
 
+  @MainActor
+  func testSelectableTextAndClipboardUseRealUIKit() {
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 200))
+    host.rootView = rootView
+
+    let createCommands: [NativelyCommand] = [
+      .createNode(id: 5000, viewType: "UIView"),
+      .createNode(id: 5001, viewType: "UITextView"),
+      .insertChild(parentId: 5000, childId: 5001, index: 0),
+      .setProperty(id: 5001, name: "text", value: .stringValue("Selectable UIKit text")),
+      .setProperty(id: 5001, name: "textAlign", value: .intValue(1)),
+      .setProperty(id: 5001, name: "textDirection", value: .intValue(0)),
+      .setFrame(id: 5000, x: 0, y: 0, width: 320, height: 200),
+      .setFrame(id: 5001, x: 10, y: 10, width: 300, height: 80),
+    ]
+    let createBatch = buildBatchBuffer(commands: createCommands)
+    createBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    guard let textView = host.registry[5001] as? UITextView else {
+      return XCTFail("SelectableText must materialize as a real UIKit UITextView")
+    }
+    XCTAssertTrue(textView.isSelectable)
+    XCTAssertFalse(textView.isEditable)
+    XCTAssertFalse(textView.isScrollEnabled)
+    XCTAssertEqual(textView.text, "Selectable UIKit text")
+    XCTAssertEqual(textView.textAlignment, .right)
+    XCTAssertEqual(textView.semanticContentAttribute, .forceRightToLeft)
+
+    let updateCommands: [NativelyCommand] = [
+      .setProperty(id: 5001, name: "text", value: .stringValue("Updated UIKit text")),
+      .setProperty(id: 5001, name: "textDirection", value: .intValue(1)),
+    ]
+    let updateBatch = buildBatchBuffer(commands: updateCommands)
+    updateBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertTrue(host.registry[5001] === textView)
+    XCTAssertEqual(textView.text, "Updated UIKit text")
+    XCTAssertEqual(textView.semanticContentAttribute, .forceLeftToRight)
+
+    let pasteboard = UIPasteboard.general
+    let oldItems = pasteboard.items
+    defer { pasteboard.items = oldItems }
+
+    let clipboardText = "UIKit Clipboard 🚀"
+    let bytes = Array(clipboardText.utf8)
+    let setResult = bytes.withUnsafeBufferPointer { ptr in
+      natively_ios_clipboard_set_text(ptr.baseAddress, UInt64(bytes.count))
+    }
+    XCTAssertEqual(setResult, 0)
+    XCTAssertEqual(pasteboard.string, clipboardText)
+    XCTAssertEqual(natively_ios_clipboard_has_text(), 1)
+
+    var requiredLength: UInt64 = 0
+    XCTAssertEqual(natively_ios_clipboard_get_text(nil, 0, &requiredLength), 0)
+    XCTAssertEqual(requiredLength, UInt64(bytes.count))
+
+    var output = [UInt8](repeating: 0, count: Int(requiredLength))
+    let getResult = output.withUnsafeMutableBufferPointer { ptr in
+      natively_ios_clipboard_get_text(ptr.baseAddress, UInt64(ptr.count), &requiredLength)
+    }
+    XCTAssertEqual(getResult, 0)
+    XCTAssertEqual(String(bytes: output, encoding: .utf8), clipboardText)
+
+    XCTAssertEqual(natively_ios_clipboard_set_text(nil, 0), 0)
+    XCTAssertNil(pasteboard.string)
+    XCTAssertEqual(natively_ios_clipboard_has_text(), 0)
+  }
+
   private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
     var payload = Data()
     for cmd in commands {
@@ -890,6 +962,43 @@ final class RunnerTests: XCTestCase {
           payload.append(0x07)
           var cLE = c.littleEndian
           payload.append(Data(bytes: &cLE, count: 4))
+        case .attributedText(let attr):
+          payload.append(0x08)
+          let tBytes = Array(attr.text.utf8)
+          var tLenLE = UInt16(tBytes.count).littleEndian
+          payload.append(Data(bytes: &tLenLE, count: 2))
+          payload.append(contentsOf: tBytes)
+
+          var runCountLE = UInt16(attr.runs.count).littleEndian
+          payload.append(Data(bytes: &runCountLE, count: 2))
+
+          for run in attr.runs {
+            var startLE = run.start.littleEndian
+            payload.append(Data(bytes: &startLE, count: 4))
+            var endLE = run.end.littleEndian
+            payload.append(Data(bytes: &endLE, count: 4))
+            var fontBits = run.fontSize.bitPattern.littleEndian
+            payload.append(Data(bytes: &fontBits, count: 8))
+            var weightLE = run.fontWeight.littleEndian
+            payload.append(Data(bytes: &weightLE, count: 2))
+            payload.append(run.fontStyle)
+            if let color = run.color {
+              payload.append(0x01)
+              var colorLE = color.littleEndian
+              payload.append(Data(bytes: &colorLE, count: 4))
+            } else {
+              payload.append(0x00)
+            }
+            if let fam = run.fontFamily, !fam.isEmpty {
+              let fBytes = Array(fam.utf8)
+              var fLenLE = UInt16(fBytes.count).littleEndian
+              payload.append(Data(bytes: &fLenLE, count: 2))
+              payload.append(contentsOf: fBytes)
+            } else {
+              var fLenLE: UInt16 = 0
+              payload.append(Data(bytes: &fLenLE, count: 2))
+            }
+          }
         }
 
       case .registerEvent(let id, let eventType):

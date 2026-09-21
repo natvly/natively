@@ -221,14 +221,14 @@ class _FlexAcceptanceWidgetState extends State<_FlexAcceptanceWidget> {
             Expanded(child: Text('Dynamic details $count')),
           ],
         ),
-        Expanded(
+        const Expanded(
           child: Column(
             textDirection: TextDirection.ltr,
             children: [
               Flexible(
                 flex: 1,
                 fit: FlexFit.loose,
-                child: const SizedBox(width: 200, height: 30),
+                child: SizedBox(width: 200, height: 30),
               ),
             ],
           ),

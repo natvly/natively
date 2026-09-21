@@ -13,10 +13,8 @@ NativeNode _scrollNode(NativeTreeSnapshot snapshot) {
 void main() {
   group('Scrollbar', () {
     test('SingleChildScrollView hides native indicator by default', () {
-      final root = NativeControlRoot(
-        child: const SingleChildScrollView(
-          child: SizedBox(width: 100, height: 600),
-        ),
+      final root = const NativeControlRoot(
+        child: SingleChildScrollView(child: SizedBox(width: 100, height: 600)),
       ).createElement();
       root.mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
@@ -31,8 +29,8 @@ void main() {
     });
 
     test('Scrollbar opts SingleChildScrollView into native indicator', () {
-      final root = NativeControlRoot(
-        child: const Scrollbar(
+      final root = const NativeControlRoot(
+        child: Scrollbar(
           child: SingleChildScrollView(
             child: SizedBox(width: 100, height: 600),
           ),

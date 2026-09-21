@@ -52,12 +52,60 @@ void main() {
         equals(const NativeValue.color(0xFF00FF00)),
       );
 
+      const attr1 = NativeAttributedText(
+        text: 'Hello Natively',
+        runs: [
+          NativeTextRun(start: 0, end: 5, fontSize: 16.0),
+          NativeTextRun(
+            start: 6,
+            end: 14,
+            fontSize: 18.0,
+            fontWeight: 700,
+            color: 0xFFFF0000,
+          ),
+        ],
+      );
+      const attr2 = NativeAttributedText(
+        text: 'Hello Natively',
+        runs: [
+          NativeTextRun(start: 0, end: 5, fontSize: 16.0),
+          NativeTextRun(
+            start: 6,
+            end: 14,
+            fontSize: 18.0,
+            fontWeight: 700,
+            color: 0xFFFF0000,
+          ),
+        ],
+      );
+      const attrDiff = NativeAttributedText(
+        text: 'Hello Natively',
+        runs: [
+          NativeTextRun(start: 0, end: 5, fontSize: 16.0),
+          NativeTextRun(start: 6, end: 14, fontSize: 18.0, fontWeight: 400),
+        ],
+      );
+
+      expect(attr1, equals(attr2));
+      expect(attr1.hashCode, equals(attr2.hashCode));
+      expect(attr1, isNot(equals(attrDiff)));
+
+      expect(
+        const NativeValue.attributedText(attr1),
+        equals(const NativeValue.attributedText(attr2)),
+      );
+      expect(
+        const NativeValue.attributedText(attr1),
+        isNot(equals(const NativeValue.attributedText(attrDiff))),
+      );
+
       expect(
         const NativeValue.nullValue(),
         equals(const NativeValue.nullValue()),
       );
       expect(const NativeValue.nullValue().isNull, isTrue);
       expect(const NativeValue.string('test').isNull, isFalse);
+      expect(const NativeValue.attributedText(attr1).isNull, isFalse);
     });
 
     test('different types are not equal even with equivalent values', () {
@@ -68,6 +116,16 @@ void main() {
       expect(
         const NativeValue.string('true'),
         isNot(equals(const NativeValue.bool(true))),
+      );
+      expect(
+        const NativeValue.string('Hello'),
+        isNot(
+          equals(
+            const NativeValue.attributedText(
+              NativeAttributedText(text: 'Hello'),
+            ),
+          ),
+        ),
       );
     });
   });

@@ -119,6 +119,27 @@ void main() {
           name: 'backgroundColor',
           value: NativeValue.color(0xAABBCCDD),
         ),
+        const SetPropertyMutation(
+          id: NativeNodeId(42),
+          name: 'richText',
+          value: NativeValue.attributedText(
+            NativeAttributedText(
+              text: 'Hello 🚀 Natively',
+              runs: [
+                NativeTextRun(start: 0, end: 5, fontSize: 16.0),
+                NativeTextRun(
+                  start: 6,
+                  end: 17,
+                  fontSize: 20.0,
+                  fontWeight: 700,
+                  fontStyle: 1,
+                  fontFamily: 'Helvetica',
+                  color: 0xFF112233,
+                ),
+              ],
+            ),
+          ),
+        ),
         // Stage 7: REGISTER_EVENT
         const RegisterEventMutation(id: NativeNodeId(42), eventType: 'tap'),
         // Stage 8: MOVE_CHILD
@@ -331,6 +352,62 @@ void main() {
         );
       });
 
+      test('attributed text wire omits color bytes when hasColor is zero', () {
+        final batch = MutationBatch([
+          const SetPropertyMutation(
+            id: NativeNodeId(1),
+            name: 'text',
+            value: NativeValue.attributedText(
+              NativeAttributedText(
+                text: 'A',
+                runs: [
+                  NativeTextRun(
+                    start: 0,
+                    end: 1,
+                    fontSize: 14,
+                    fontWeight: 400,
+                    fontStyle: 0,
+                    fontFamily: 'F',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ]);
+
+        final bytes = encoder.encode(batch);
+        final data = ByteData.sublistView(bytes);
+        var offset = nativelyWireHeaderLength;
+
+        expect(data.getUint8(offset), NativeOpcode.setProperty.code);
+        offset += 1 + 8;
+        final nameLength = data.getUint16(offset, Endian.little);
+        offset += 2 + nameLength;
+        expect(data.getUint8(offset), NativeValueTag.attributedTextType.code);
+        offset += 1;
+        final textLength = data.getUint16(offset, Endian.little);
+        offset += 2 + textLength;
+        expect(data.getUint16(offset, Endian.little), 1);
+        offset += 2;
+
+        expect(data.getUint32(offset, Endian.little), 0);
+        expect(data.getUint32(offset + 4, Endian.little), 1);
+        expect(data.getFloat64(offset + 8, Endian.little), 14);
+        expect(data.getUint16(offset + 16, Endian.little), 400);
+        expect(data.getUint8(offset + 18), 0);
+        expect(data.getUint8(offset + 19), 0); // hasColor
+        offset += 20;
+
+        // Native wire contract places familyLength immediately after
+        // hasColor when no colour is present. There are no four placeholder
+        // colour bytes in this case.
+        expect(data.getUint16(offset, Endian.little), 1);
+        offset += 2;
+        expect(data.getUint8(offset), 'F'.codeUnitAt(0));
+        offset += 1;
+        expect(offset, bytes.length);
+      });
+
       test('rejects negative rect geometry in property value', () {
         final batch = MutationBatch([
           const SetPropertyMutation(
@@ -428,11 +505,11 @@ void main() {
         );
 
         final negDurationBatch = MutationBatch([
-          ScrollToMutation(
-            id: const NativeNodeId(1),
+          const ScrollToMutation(
+            id: NativeNodeId(1),
             offset: 10.0,
             animated: true,
-            duration: const Duration(milliseconds: -10),
+            duration: Duration(milliseconds: -10),
           ),
         ]);
         expect(

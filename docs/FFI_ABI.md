@@ -66,7 +66,7 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The current mutation protocol version is `2`. The Dart runtime must reject incompatible host versions with a clear error. Native text measurement has its own independently versioned ABI and remains at measurement ABI v1.
+The current mutation protocol version is `2`. The Dart runtime must reject incompatible host versions with a clear error. Native text measurement has its own independently versioned ABI and is currently at measurement ABI v2; both native hosts continue to accept legacy v1 plain-text requests.
 
 ## Canonical Binary Wire Protocol (ABI v2)
 
@@ -143,6 +143,7 @@ For `SET_PROPERTY` (`0x07`), the `valueTag` byte defines the typed payload:
 | `0x05` | `RECT` | 32 bytes (4x `float64`: x, y, width, height) |
 | `0x06` | `SIZE` | 16 bytes (2x `float64`: width, height) |
 | `0x07` | `COLOR` | 4 bytes (`uint32_t` ARGB Little-Endian) |
+| `0x08` | `ATTRIBUTED_TEXT` | `textLength: uint16`, `textUtf8: bytes`, `runCount: uint16`, followed by `runCount` styled run records: `start: uint32`, `end: uint32` (UTF-16 code unit offsets, validated against `0 <= start <= end <= text.length`), `fontSize: float64` (finite, > 0.0), `fontWeight: uint16`, `fontStyle: uint8` (0=normal, 1=italic), `hasColor: uint8` (0=none, 1=present), [`color: uint32` ARGB if `hasColor == 1`], `fontFamilyLength: uint16`, `fontFamilyUtf8: bytes` |
 
 ### 5. Host Error Codes (`int32_t`)
 
@@ -230,6 +231,64 @@ To ensure atomic commit semantics without cloning native view objects:
 1. **Phase A (Decode & Validate)**: The binary stream is decoded into validated native command structures. Preconditions (node existence, parent existence, child indices, view types, property types, geometry bounds) are checked against shadow registry/hierarchy state. If ANY check fails, the batch is rejected with a typed error code.
 2. **Phase B (Apply)**: Validated commands are executed against live platform objects (UIKit `UIView`s on iOS, `View`s on Android). Because Phase A guaranteed validity, Phase B cannot encounter structural or reference failures, preventing halfway-applied native state.
 
+## Clipboard Platform Service ABI
+
+Phase 12 adds three non-view clipboard service entry points per platform:
+
+```c
+int32_t natively_<platform>_clipboard_set_text(const uint8_t* utf8_bytes, uint64_t len);
+int32_t natively_<platform>_clipboard_get_text(uint8_t* out_buffer, uint64_t capacity, uint64_t* out_len);
+int32_t natively_<platform>_clipboard_has_text(void);
+```
+
+`clipboard_get_text` supports a size query by passing `out_buffer == NULL` and `capacity == 0`; the host writes the exact UTF-8 byte length to `out_len`. Dart queries the size first, allocates the exact buffer, then performs the read. If clipboard contents grow between those two calls and the supplied buffer is too small, the host returns `NATIVELY_ERROR_INVALID_LENGTH` (`-2`) and writes the new required length to `out_len`; Dart retries with that size. `-18` remains exclusively `NATIVELY_ERROR_ACTIVE_EVENTS` and is never used by clipboard transport.
+
+An empty string passed to `clipboard_set_text` clears Natively's plain-text clipboard content. `clipboard_get_text` then reports zero bytes and `clipboard_has_text` returns `0`. Native host/service failures return a negative error code; Dart surfaces those failures instead of treating them as an empty clipboard.
+
+## Native Text Measurement Protocol (`NATM` / `NATR`)
+
+Native text measurement operates through a dedicated, synchronous binary ABI on both platforms:
+
+```c
+int32_t natively_ios_measure_text(const uint8_t* request_bytes, uint64_t request_len,
+                                  uint8_t* response_bytes, uint64_t response_capacity,
+                                  uint64_t* out_response_len);
+int32_t natively_android_measure_text(const uint8_t* request_bytes, uint64_t request_len,
+                                      uint8_t* response_bytes, uint64_t response_capacity,
+                                      uint64_t* out_response_len);
+```
+
+### 1. Request Framing (`NATM`)
+- **Magic**: `0x4D54414E` ('NATM' Little-Endian uint32).
+- **Version**: uint32 (`1` is the legacy plain-text format; `2` is the current format and always includes `spanCount`, which is `0` for plain text and greater than `0` for rich text). Both hosts accept versions 1 and 2.
+- **Request Count**: uint32.
+- **Payload Byte Length**: uint32.
+- **Request Records**:
+  - `contentLength: uint16`, `contentUtf8: bytes`
+  - `fontSize: float64`, `fontWeight: uint16`, `fontStyle: uint8`, `fontFamilyLength: uint16`, `fontFamilyUtf8: bytes`
+  - `maxWidth: float64` (-1.0 if unconstrained), `maxHeight: float64` (-1.0 if unconstrained)
+  - `maxLines: int32` (-1 if unlimited), `textScaleFactor: float64`
+  - **Version 2 Spans Extension** (when Version >= 2):
+    - `spanCount: uint16`
+    - followed by `spanCount` records:
+      - `start: uint32`, `end: uint32` (UTF-16 code unit range validated against `0 <= start <= end <= content.length`)
+      - `fontSize: float64` (finite, > 0.0)
+      - `fontWeight: uint16`, `fontStyle: uint8` (0=normal, 1=italic)
+      - `fontFamilyLength: uint16`, `fontFamilyUtf8: bytes`
+
+### 2. Response Framing (`NATR`)
+- **Magic**: `0x5254414E` ('NATR' Little-Endian uint32).
+- **Version**: uint32 (matches request version).
+- **Result Count**: uint32.
+- **Payload Byte Length**: uint32 (`count * 28`).
+- **Result Records** (28 bytes each):
+  - `width: float64` (measured logical width)
+  - `height: float64` (measured logical height)
+  - `baseline: float64` (first line baseline)
+  - `status: int32` (0 = OK)
+
+Invalid request buffers or span bounds violations return negative status codes without modifying host state.
+
 ## Threading Invariant
 
 All platform object creation, hierarchy modification, property updates, and frame assignments occur strictly on the platform UI thread:
@@ -242,7 +301,7 @@ Any off-thread mutation attempt immediately returns `NATIVELY_ERROR_THREAD_VIOLA
 1. UIButton uses target/action for `.touchUpInside`, mapped to logical `onPressed`. The earlier `onTap` event remains available for low-level transport tests.
 2. The host invokes `NativelyEventDispatcher(node_id, event_type, payload, payload_len)` synchronously; the current button event carries null payload and zero length.
 3. Dart `FfiEventBridge` maps the C callback to `NativeEventDescriptor(nodeId, eventType)` and copies any payload before the borrowed native pointer becomes invalid.
-4. For an ordinary host-origin event while the engine is idle, `NativelyEngine.dispatchEvent(descriptor)` invokes the registered Dart callback synchronously. The callback may mutate `State` and schedule dirty framework work, but it may not start a nested framework commit.
+4. For an ordinary host-origin event while the engine is idle, `NativelyEngine.dispatchEvent(descriptor)` invokes the registered Dart callback synchronously. The callback may mutate `State` and schedule dirty framework work, but it may not start a nested framework commit. After non-scroll user events, the runtime also ensures at least one deferred Dart event-loop turn when no framework flush is already pending. This is required because an async callback can reach its first `await` while entered synchronously through `NativeCallable.isolateLocal`; the deferred turn lets the queued microtask continuation resume after native ingress unwinds.
 5. If native mutation application itself synchronously produces an event while the engine is in `COMMITTING_NATIVE` (for example a programmatic scroll offset or `scrollAnimationEnd`), the copied event is queued by the engine instead of re-entering Dart framework callbacks on the native commit stack.
 6. After `apply_mutations` returns successfully, the committed snapshot advances and pending mutation callbacks are acknowledged. The engine then returns to `IDLE` and drains the queued commit-generated events in order. If the native commit fails, commit-generated queued events are discarded with that failed transaction.
 7. Any resulting application state changes schedule later framework work; the native event/commit stack is never recursively used for another framework commit.

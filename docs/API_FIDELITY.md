@@ -103,6 +103,25 @@ Natively semantic differences:
 Conformance fixtures:
 ```
 
+## Mandatory completeness audit
+
+Every task that adds, changes, or closes a Flutter-like public API must audit the **entire relevant pinned-baseline surface**, not only the parameters named in the task.
+
+For every constructor parameter and relevant public property, record exactly one classification:
+
+1. **Admitted now** — implemented and verified through an approved native/platform capability.
+2. **Deferred** — a concrete native implementation path is known, but ownership belongs to an explicitly named later subsystem or roadmap phase.
+3. **Not admitted** — no approved cross-platform native mapping has been established, or matching the Flutter contract would require Natively to own custom rendering, gestures, selection UI, menus, overlays, or other behaviour that the native-first architecture deliberately leaves to the operating system.
+
+The audit is required twice:
+
+- **before implementation**, so scope is based on the real Flutter API rather than memory; and
+- **before completion**, so newly discovered omissions cannot silently escape the phase.
+
+A class, constructor, feature, or roadmap phase must not be described as complete while any pinned-baseline parameter/property is unaudited.
+
+`Deferred` and `not admitted` are not synonyms. Use `deferred` only when a concrete native implementation route is already identified. Otherwise record the API as `not admitted` pending native-capability proof.
+
 ## Partial compatibility
 
 Natively may intentionally support only part of a Flutter API.
@@ -550,3 +569,133 @@ Conformance coverage:
 - `packages/natively_widgets/test/box_scroll_view_media_query_padding_test.dart`
 - `packages/natively_widgets/test/scrollbar_test.dart`
 - existing `scroll_view_test.dart`, `list_view_test.dart`, and `grid_view_test.dart`
+
+## Phase 12 API-fidelity closure: `Text`, `Text.rich`, `SelectableText`, and `SelectableText.rich`
+
+Flutter API verified: yes
+
+Flutter baseline: Flutter 3.47.2 / Dart 3.13.2
+
+Source/API classes inspected:
+
+- `InlineSpan`
+- `TextSpan`
+- `TextStyle`
+- `Text`
+- `Text.rich`
+- `SelectableText`
+- `SelectableText.rich`
+- `SelectableText.selectionEnabled`
+
+### `InlineSpan` / `TextSpan` constructor audit
+
+Phase 12 introduced Natively's `InlineSpan` / `TextSpan` model, so their pinned Flutter 3.47.2 public constructor/property surface is audited here as part of the same closure. Flutter's paragraph-builder/traversal methods are rendering-framework internals and are not source-compatibility promises for Natively's native attributed-text model; the user-facing constructor/properties are the relevant fidelity surface.
+
+| Flutter parameter/property | Phase 12 classification | Natively decision |
+| --- | --- | --- |
+| `InlineSpan.style` / `TextSpan.style` | admitted now, partial `TextStyle` surface | Style inheritance is flattened once into the shared attributed-text representation used by native measurement and rendering. |
+| `TextSpan.text` | admitted now | Maps to a contiguous native attributed-text run. |
+| `TextSpan.children` | admitted now for admitted `InlineSpan` subclasses | Recursive `TextSpan` trees are supported. `WidgetSpan` is not admitted, so the current child surface is text spans only in practice. |
+| `recognizer` | not admitted | Flutter dispatches arbitrary framework `GestureRecognizer`s against span hit-test ranges. Natively would need its own per-run gesture/hit-test layer rather than leaving interaction to the native text control. |
+| `mouseCursor` | not admitted | Flutter mouse-tracker cursor semantics are framework-owned and no Phase 12 native mobile text-run cursor contract exists. |
+| `onEnter`, `onExit` | not admitted | Flutter pointer-hover callbacks depend on framework span hit testing/mouse tracking rather than native read-only text selection semantics. |
+| `semanticsLabel` | not admitted pending per-range accessibility proof | Whole-control `semanticsLabel` has a clean native mapping; replacing accessibility speech for arbitrary subranges does not yet have a proven equivalent contract on both supported platforms. |
+| `semanticsIdentifier` | not admitted pending per-range accessibility identity proof | No approved cross-platform native contract exists for stable automation identifiers attached to arbitrary text ranges. |
+| `locale` | not admitted pending text-locale architecture | Native attributed text systems have locale/language mechanisms, but Natively has not yet admitted a public locale model with verified shaping and accessibility semantics. |
+| `spellOut` | not admitted pending per-range accessibility speech proof | Both platforms have accessibility speech facilities, but exact inherited per-span Flutter semantics have not passed the native-capability gate. |
+
+No `TextSpan` constructor parameter in the pinned baseline is left unaudited.
+
+### `SelectableText` / `SelectableText.rich` constructor audit
+
+Both Flutter constructors expose the same named-parameter surface; only the positional content parameter differs (`String data` versus `TextSpan textSpan`). Natively applies the same classification to both constructors.
+
+| Flutter parameter/property | Phase 12 classification | Natively decision |
+| --- | --- | --- |
+| `data` / `textSpan` | admitted now | Plain and attributed content map to one native read-only text control. |
+| `key` | admitted now | Uses Natively's existing widget identity/reconciliation contract. |
+| `style` | admitted now, partial `TextStyle` surface | Uses the text-style properties already admitted by the text system; unsupported `TextStyle` members remain governed by their own surface audit. |
+| `textAlign` | admitted now, partial enum surface | `left`, `right`, `center`, `start`, `end`; `start`/`end` resolve using effective direction. `justify` remains outside the admitted enum surface until parity is proven for the supported Android range. |
+| `textDirection` | admitted now | Maps to UIKit semantic content direction and Android native text direction. |
+| `enableInteractiveSelection` | admitted now | Maps to `UITextView.isSelectable` and Android `TextView.setTextIsSelectable`. Defaults to `true`. |
+| `selectionEnabled` getter | admitted now | Mirrors `enableInteractiveSelection`, matching Flutter's public getter contract. |
+| `onTap` | admitted now | Uses native tap/click delivery. UIKit's recognizer does not cancel `UITextView` touches, so native selection interaction remains platform-owned. |
+| `semanticsLabel` | admitted now | Maps to native accessibility labels (`accessibilityLabel` / `contentDescription`). |
+| `focusNode` | deferred to Phase 13 | Both platforms have native focus, but public focus ownership and lifecycle belong to Natively's text-input/focus subsystem. |
+| `autofocus` | deferred to Phase 13 | Depends on the same public focus lifecycle as `focusNode`. |
+| `onSelectionChanged` | deferred to Phase 13 | Native selection-change observation exists, but admitting Flutter's callback requires Natively's public `TextSelection`/selection-cause model and lifecycle contract. |
+| deprecated `textScaleFactor` / `textScaler` | deferred to Phase 15 adaptive typography | Phase 10 already propagates ambient text scale. Per-widget Flutter `TextScaler` fidelity requires a public scaling strategy model rather than another ad-hoc scalar. |
+| `minLines` / `maxLines` | not admitted pending viewport/line-limit parity | Android exposes line limits directly, but the current iOS read-only `UITextView` contract and Natively intrinsic layout do not yet have a proven cross-platform mapping for Flutter's combined minimum/maximum line and scrolling semantics. |
+| `strutStyle` | not admitted pending native typography proof | No approved cross-platform mapping for Flutter `StrutStyle` semantics has been established. |
+| `showCursor` | not admitted | Flutter controls a framework-rendered caret; Natively leaves the read-only native selection/caret presentation to UIKit/Android. |
+| `cursorWidth`, `cursorHeight`, `cursorRadius`, `cursorColor` | not admitted | Exact Flutter caret geometry/painting controls do not have an approved equivalent across both native platforms without custom selection UI. |
+| deprecated `toolbarOptions` | not admitted | Natively intentionally uses the operating system's native selection/action menu rather than reproducing Flutter's toolbar configuration. |
+| `selectionColor` | not admitted | Android exposes a highlight colour, but UIKit has no equivalent simple `UITextView` property matching Flutter's selection-paint contract; implementing parity would require custom selection-highlight UI. Native platform defaults remain authoritative. |
+| `selectionHeightStyle`, `selectionWidthStyle` | not admitted | These are Flutter selection-paint geometry controls; Natively does not custom-render native text selection. |
+| `dragStartBehavior` | not admitted | Flutter gesture-arena behaviour is not a native selectable-text control property. |
+| `selectionControls` | not admitted | Flutter permits custom selection handles/toolbars. Natively deliberately leaves handles and menus to UIKit/Android. |
+| `scrollPhysics`, `scrollBehavior` | not admitted for Phase 12 | They are Flutter scrolling abstractions. Phase 12's native selectable control is intentionally non-scrolling and participates in Natively's surrounding scroll system instead. |
+| `textHeightBehavior`, `textWidthBasis` | not admitted pending native paragraph-layout proof | Exact Flutter paragraph-layout semantics have no approved cross-platform mapping in the current text system. |
+| `contextMenuBuilder` | not admitted | A Flutter widget-builder menu would replace the native selection/action menu and violate native ownership. |
+| `magnifierConfiguration` | not admitted | Natively uses each platform's native magnifier behaviour and does not recreate Flutter's configurable magnifier layer. |
+
+### `TextStyle` constructor/property audit used by Phase 12
+
+Phase 12 rich text reuses the foundational `TextStyle` introduced in Phase 6. Because `Text`, `Text.rich`, `SelectableText`, and `SelectableText.rich` all expose that type, the pinned Flutter 3.47.2 constructor surface is explicitly classified here rather than treating the current five-field subset as implicitly complete.
+
+| Flutter parameter/property | Phase 12 classification | Natively decision |
+| --- | --- | --- |
+| `color` | admitted now | Native foreground text colour; render-only for measurement invalidation. |
+| `fontSize` | admitted now | Native font size and intrinsic measurement identity. |
+| `fontWeight` | admitted now | Native font weight and intrinsic measurement identity. |
+| `fontStyle` | admitted now | Native normal/italic face selection and intrinsic measurement identity. |
+| `fontFamily` | admitted now | Native family resolution on both platforms. |
+| `inherit` | deferred to Phase 15 Theme and Adaptive Design Systems | Flutter-style inherited/default text-style resolution belongs to the theme/default-style layer; `TextSpan` ancestry already performs explicit span-style inheritance independently. |
+| `backgroundColor` | not admitted pending attributed-text parity proof | Both platforms have attributed background mechanisms, but plain/rich measurement/render/update parity has not yet passed the capability gate. |
+| `letterSpacing` | not admitted pending measurement/render parity proof | Native controls expose character spacing, but Phase 6/12 measurement identity and attributed measurement do not yet carry it end-to-end. |
+| `wordSpacing` | not admitted pending measurement/render parity proof | No completed cross-platform native measurement/render contract exists yet. |
+| `textBaseline` | not admitted | Flutter baseline alignment semantics are part of its paragraph/layout model and no equivalent public native-control contract has been established. |
+| `height` | not admitted pending line-height parity proof | Native paragraph line-height controls exist, but Phase 6 explicitly left line-height semantics outside the admitted measurement contract. |
+| `leadingDistribution` | not admitted | Flutter's leading distribution is a paragraph-layout semantic with no approved equivalent native-control contract. |
+| `locale` | not admitted pending locale/shaping proof | Locale-aware glyph shaping and accessibility require a dedicated native text-locale contract. |
+| `foreground` / `background` `Paint` | not admitted | Flutter `Paint` is a renderer-owned abstraction and is not a native text-control property. |
+| `shadows` | not admitted pending native parity proof | Native text shadow facilities differ and rich multi-shadow semantics have not been proven cross-platform. |
+| `fontFeatures` | not admitted pending native font-feature model | CoreText/UIKit and Android expose font-feature mechanisms, but Natively has no public cross-platform feature model yet. |
+| `fontVariations` | not admitted pending variable-font model | Native variable-font APIs exist, but no admitted cross-platform Natively contract exists. |
+| `decoration`, `decorationColor`, `decorationStyle`, `decorationThickness` | not admitted pending attributed-decoration parity proof | Underline/strike facilities exist natively, but Flutter's combined decoration styles/thickness semantics are not yet proven across the supported native controls. |
+| `debugLabel` | not admitted | Flutter diagnostic-only metadata has no runtime native rendering semantic. |
+| `fontFamilyFallback` / `package` | not admitted pending font-resolution architecture | Natively currently resolves one native family name; Flutter package-prefixed/fallback-family resolution requires a separate asset/font-resolution contract. |
+| `overflow` | not admitted pending paragraph-overflow proof | Governed by the same native paragraph-layout audit as `Text.overflow`; fade/visible semantics do not map directly to both native controls. |
+
+No Flutter 3.47.2 `TextStyle` constructor field used by these text widgets is left unaudited. The current small public `TextStyle` remains intentional rather than accidental.
+
+### `Text` / `Text.rich` constructor audit relevant to Phase 12
+
+Phase 12 introduced `Text.rich`, so the plain and rich constructors were audited together against the same pinned baseline.
+
+| Flutter parameter/property | Phase 12 classification | Natively decision |
+| --- | --- | --- |
+| `data` / `textSpan` | admitted now | Plain strings and attributed spans map to the native `text` content property. |
+| `key` | admitted now | Existing Natively widget identity/reconciliation contract. |
+| `style` | admitted now, partial `TextStyle` surface | Uses the currently admitted native-backed text-style subset; theme/default-style inheritance is part of Phase 15. |
+| `textAlign` | admitted now, partial enum surface | `left`, `right`, `center`, `start`, `end`; directional values resolve against effective direction. |
+| `textDirection` | admitted now | Maps to the native text/view direction on both platforms. |
+| `semanticsLabel` | admitted now | Maps to native accessibility label/content description. |
+| deprecated `textScaleFactor` / `textScaler` | deferred to Phase 15 adaptive typography | Ambient platform text scale is already supported; per-widget Flutter scaling strategy requires the Theme/Adaptive Typography model. |
+| `strutStyle` | not admitted pending native typography proof | Flutter strut semantics do not yet have an approved cross-platform native mapping. |
+| `locale` | not admitted pending shaping/locale proof | No public Natively locale-to-native text shaping contract has been established. |
+| `softWrap` | not admitted pending paragraph-layout proof | Exact Flutter wrap semantics are not yet specified against UILabel/TextView/native attributed measurement. |
+| `overflow` | not admitted pending paragraph-layout proof | Flutter clip/fade/ellipsis/visible semantics require a dedicated native parity audit. |
+| `maxLines` | not admitted pending paragraph-layout proof | Both platforms expose related native mechanisms, but Natively has not yet proven the combined measurement/rendering semantics required by Flutter. |
+| `semanticsIdentifier` | not admitted pending accessibility identity proof | `semanticsLabel` has a clean native mapping; Flutter's semantics identifier does not yet have an approved equivalent contract across UIKit and Android. |
+| `textWidthBasis` | not admitted pending native paragraph-layout proof | No approved cross-platform mapping for Flutter's width-basis measurement semantics. |
+| `textHeightBehavior` | not admitted pending native paragraph-layout proof | No approved cross-platform mapping for Flutter's first/last ascent/descent height application semantics. |
+| `selectionColor` | not admitted | Ordinary Natively `Text` is intentionally non-selectable because `SelectionArea`/`SelectableRegion` are not admitted; no framework selection paint is owned by `Text`. |
+
+No constructor parameter in the pinned `Text` / `Text.rich` surface is left unaudited by Phase 12.
+
+Intentional deviations:
+
+- Natively exposes only properties that survive the native-capability gate; constructor shape is therefore a deliberate partial Flutter surface rather than a claim of complete source compatibility.
+- Platform-native selection highlight colours, handles, magnifiers, and context menus are preserved rather than normalised across iOS and Android.
+- `SelectionArea`, `SelectableRegion`, and `WidgetSpan` remain not admitted unless a future capability audit proves a genuine native path.

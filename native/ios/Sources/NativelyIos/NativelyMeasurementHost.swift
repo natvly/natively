@@ -10,6 +10,15 @@ import CoreText
 ///
 /// Conforms to docs/FFI_ABI.md and ADR-0012.
 public enum NativelyMeasurementHost {
+    private struct MeasurementSpan {
+        let start: Int
+        let end: Int
+        let fontSize: Double
+        let fontWeight: UInt16
+        let fontStyle: UInt8
+        let fontFamily: String?
+    }
+
     /// Measures a batch of text requests from a binary `NATM` buffer and writes the results
     /// into a `NATR` response buffer.
     public static func measureBatch(
@@ -43,7 +52,7 @@ public enum NativelyMeasurementHost {
         if magic != 0x4D54414E { // 'NATM'
             return -3 // NATIVELY_ERROR_INVALID_MAGIC
         }
-        if version != 1 {
+        if version != 1 && version != 2 {
             return -4 // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
         if requestLen != 16 + UInt64(payloadLen) {
@@ -106,61 +115,191 @@ public enum NativelyMeasurementHost {
             let effectiveScale = (textScaleFactor > 0.0) ? textScaleFactor : 1.0
             let effectiveSize = (fontSize > 0.0 ? fontSize : 14.0) * effectiveScale
 
+            var spans: [MeasurementSpan] = []
+            if version >= 2 {
+                guard let spanCount16 = readUInt16LE(reqBuffer, at: &inOffset) else {
+                    return -5
+                }
+                let spanCount = Int(spanCount16)
+                let utf16Count = (content as NSString).length
+                spans.reserveCapacity(spanCount)
+
+                for _ in 0..<spanCount {
+                    guard let start32 = readUInt32LE(reqBuffer, at: &inOffset),
+                          let end32 = readUInt32LE(reqBuffer, at: &inOffset),
+                          let spanFontSize = readDoubleLE(reqBuffer, at: &inOffset),
+                          let spanFontWeight = readUInt16LE(reqBuffer, at: &inOffset) else {
+                        return -5
+                    }
+                    guard inOffset < reqBuffer.count else { return -5 }
+                    let spanFontStyle = reqBuffer[inOffset]
+                    inOffset += 1
+
+                    guard let spanFamilyLen16 = readUInt16LE(reqBuffer, at: &inOffset) else {
+                        return -5
+                    }
+                    let spanFamilyLen = Int(spanFamilyLen16)
+                    if inOffset + spanFamilyLen > requestLen { return -5 }
+                    let spanFamilyData = Data(reqBuffer[inOffset..<(inOffset + spanFamilyLen)])
+                    guard let spanFamily = String(data: spanFamilyData, encoding: .utf8) else {
+                        return -16
+                    }
+                    inOffset += spanFamilyLen
+
+                    let start = Int(start32)
+                    let end = Int(end32)
+                    guard start <= end, end <= utf16Count else {
+                        return -12 // NATIVELY_ERROR_INVALID_PROPERTY_TYPE
+                    }
+                    guard spanFontSize.isFinite, spanFontSize > 0.0 else {
+                        return -12
+                    }
+                    guard spanFontWeight == 0 || (100...900).contains(spanFontWeight) else {
+                        return -12
+                    }
+                    guard spanFontStyle <= 1 else {
+                        return -12
+                    }
+
+                    spans.append(MeasurementSpan(
+                        start: start,
+                        end: end,
+                        fontSize: spanFontSize,
+                        fontWeight: spanFontWeight,
+                        fontStyle: spanFontStyle,
+                        fontFamily: spanFamily.isEmpty ? nil : spanFamily
+                    ))
+                }
+            }
+
             let measuredWidth: Double
             let measuredHeight: Double
             let baseline: Double
 
             #if canImport(UIKit)
-            let font = NativelyTextStyleResolver.resolveFont(
-                fontFamily: family.isEmpty ? nil : family,
-                fontSize: effectiveSize,
-                fontWeight: fontWeight,
-                fontStyle: fontStyle
-            )
-            let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
-            // Phase 6 intrinsic shaping is width-driven. Dart applies the
-            // surrounding max-height constraint after measurement.
-            let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
-            let nsStr = content as NSString
-            let paragraphStyle = NSMutableParagraphStyle()
-            paragraphStyle.lineBreakMode = .byWordWrapping
-            let rect = nsStr.boundingRect(
-                with: constraintSize,
-                options: [.usesLineFragmentOrigin, .usesFontLeading],
-                attributes: [
-                    .font: font,
-                    .paragraphStyle: paragraphStyle,
-                ],
-                context: nil
-            )
-            measuredWidth = Double(ceil(rect.width))
-            measuredHeight = Double(ceil(rect.height))
-            baseline = Double(font.ascender)
-            #else
-            let font = NativelyTextStyleResolver.resolveCTFont(
-                fontFamily: family.isEmpty ? nil : family,
-                fontSize: effectiveSize,
-                fontWeight: fontWeight,
-                fontStyle: fontStyle
-            )
-            let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
-            let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
+            if !spans.isEmpty {
+                let attrStr = NSMutableAttributedString(string: content)
+                let paragraphStyle = NSMutableParagraphStyle()
+                paragraphStyle.lineBreakMode = .byWordWrapping
 
-            let attrStr = CFAttributedStringCreateMutable(kCFAllocatorDefault, 0)
-            CFAttributedStringReplaceString(attrStr, CFRangeMake(0, 0), content as CFString)
-            CFAttributedStringSetAttribute(attrStr, CFRangeMake(0, content.utf16.count), kCTFontAttributeName, font)
-            let framesetter = CTFramesetterCreateWithAttributedString(attrStr!)
-            var fitRange = CFRangeMake(0, 0)
-            let suggestedSize = CTFramesetterSuggestFrameSizeWithConstraints(
-                framesetter,
-                CFRangeMake(0, 0),
-                nil,
-                constraintSize,
-                &fitRange
-            )
-            measuredWidth = Double(ceil(suggestedSize.width))
-            measuredHeight = Double(ceil(suggestedSize.height))
-            baseline = Double(CTFontGetAscent(font))
+                for span in spans {
+                    let range = NSRange(location: span.start, length: span.end - span.start)
+                    if range.length == 0 { continue }
+                    let spanEffectiveSize = (span.fontSize > 0.0 ? span.fontSize : effectiveSize)
+                    let font = NativelyTextStyleResolver.resolveFont(
+                        fontFamily: span.fontFamily ?? (family.isEmpty ? nil : family),
+                        fontSize: spanEffectiveSize,
+                        fontWeight: span.fontWeight,
+                        fontStyle: span.fontStyle
+                    )
+                    attrStr.addAttributes([
+                        .font: font,
+                        .paragraphStyle: paragraphStyle,
+                    ], range: range)
+                }
+                let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
+                let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
+                let rect = attrStr.boundingRect(
+                    with: constraintSize,
+                    options: [.usesLineFragmentOrigin, .usesFontLeading],
+                    context: nil
+                )
+                measuredWidth = Double(ceil(rect.width))
+                measuredHeight = Double(ceil(rect.height))
+                let firstFont = NativelyTextStyleResolver.resolveFont(
+                    fontFamily: spans[0].fontFamily ?? (family.isEmpty ? nil : family),
+                    fontSize: (spans[0].fontSize > 0.0 ? spans[0].fontSize : effectiveSize),
+                    fontWeight: spans[0].fontWeight,
+                    fontStyle: spans[0].fontStyle
+                )
+                baseline = Double(firstFont.ascender)
+            } else {
+                let font = NativelyTextStyleResolver.resolveFont(
+                    fontFamily: family.isEmpty ? nil : family,
+                    fontSize: effectiveSize,
+                    fontWeight: fontWeight,
+                    fontStyle: fontStyle
+                )
+                let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
+                let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
+                let nsStr = content as NSString
+                let paragraphStyle = NSMutableParagraphStyle()
+                paragraphStyle.lineBreakMode = .byWordWrapping
+                let rect = nsStr.boundingRect(
+                    with: constraintSize,
+                    options: [.usesLineFragmentOrigin, .usesFontLeading],
+                    attributes: [
+                        .font: font,
+                        .paragraphStyle: paragraphStyle,
+                    ],
+                    context: nil
+                )
+                measuredWidth = Double(ceil(rect.width))
+                measuredHeight = Double(ceil(rect.height))
+                baseline = Double(font.ascender)
+            }
+            #else
+            if !spans.isEmpty {
+                let attrStr = CFAttributedStringCreateMutable(kCFAllocatorDefault, 0)
+                CFAttributedStringReplaceString(attrStr, CFRangeMake(0, 0), content as CFString)
+                for span in spans {
+                    let range = CFRangeMake(span.start, span.end - span.start)
+                    if range.length == 0 { continue }
+                    let spanEffectiveSize = (span.fontSize > 0.0 ? span.fontSize : effectiveSize)
+                    let font = NativelyTextStyleResolver.resolveCTFont(
+                        fontFamily: span.fontFamily ?? (family.isEmpty ? nil : family),
+                        fontSize: spanEffectiveSize,
+                        fontWeight: span.fontWeight,
+                        fontStyle: span.fontStyle
+                    )
+                    CFAttributedStringSetAttribute(attrStr, range, kCTFontAttributeName, font)
+                }
+                let framesetter = CTFramesetterCreateWithAttributedString(attrStr!)
+                var fitRange = CFRangeMake(0, 0)
+                let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
+                let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
+                let suggestedSize = CTFramesetterSuggestFrameSizeWithConstraints(
+                    framesetter,
+                    CFRangeMake(0, 0),
+                    nil,
+                    constraintSize,
+                    &fitRange
+                )
+                measuredWidth = Double(ceil(suggestedSize.width))
+                measuredHeight = Double(ceil(suggestedSize.height))
+                let firstFont = NativelyTextStyleResolver.resolveCTFont(
+                    fontFamily: spans[0].fontFamily ?? (family.isEmpty ? nil : family),
+                    fontSize: (spans[0].fontSize > 0.0 ? spans[0].fontSize : effectiveSize),
+                    fontWeight: spans[0].fontWeight,
+                    fontStyle: spans[0].fontStyle
+                )
+                baseline = Double(CTFontGetAscent(firstFont))
+            } else {
+                let font = NativelyTextStyleResolver.resolveCTFont(
+                    fontFamily: family.isEmpty ? nil : family,
+                    fontSize: effectiveSize,
+                    fontWeight: fontWeight,
+                    fontStyle: fontStyle
+                )
+                let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
+                let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
+
+                let attrStr = CFAttributedStringCreateMutable(kCFAllocatorDefault, 0)
+                CFAttributedStringReplaceString(attrStr, CFRangeMake(0, 0), content as CFString)
+                CFAttributedStringSetAttribute(attrStr, CFRangeMake(0, content.utf16.count), kCTFontAttributeName, font)
+                let framesetter = CTFramesetterCreateWithAttributedString(attrStr!)
+                var fitRange = CFRangeMake(0, 0)
+                let suggestedSize = CTFramesetterSuggestFrameSizeWithConstraints(
+                    framesetter,
+                    CFRangeMake(0, 0),
+                    nil,
+                    constraintSize,
+                    &fitRange
+                )
+                measuredWidth = Double(ceil(suggestedSize.width))
+                measuredHeight = Double(ceil(suggestedSize.height))
+                baseline = Double(CTFontGetAscent(font))
+            }
             #endif
 
             // Write 28-byte result record:
@@ -176,12 +315,12 @@ public enum NativelyMeasurementHost {
 
         // Write 16-byte response header:
         // magic: uint32 = 0x5254414E ('NATR')
-        // version: uint32 = 1
+        // version: uint32 = request version
         // count: uint32
         // payloadLen: uint32 = count * 28
         var headerOffset = 0
         writeUInt32LE(0x5254414E, to: respBuffer, at: &headerOffset)
-        writeUInt32LE(1, to: respBuffer, at: &headerOffset)
+        writeUInt32LE(version, to: respBuffer, at: &headerOffset)
         writeUInt32LE(count, to: respBuffer, at: &headerOffset)
         writeUInt32LE(UInt32(count * 28), to: respBuffer, at: &headerOffset)
 

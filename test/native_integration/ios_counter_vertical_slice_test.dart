@@ -88,6 +88,11 @@ void main() {
           value: NativeStringValue('Count: 0'),
         ),
         SetPropertyMutation(
+          id: NativeNodeId(1),
+          name: 'textDirection',
+          value: NativeIntValue(1),
+        ),
+        SetPropertyMutation(
           id: NativeNodeId(2),
           name: 'title',
           value: NativeStringValue('Increment'),
@@ -114,6 +119,7 @@ void main() {
         'fontSize': const NativeDoubleValue(14.0),
         'fontStyle': const NativeIntValue(0),
         'fontWeight': const NativeIntValue(400),
+        'textDirection': const NativeIntValue(1),
       });
       expect(before[const NativeNodeId(2)]!.properties, {
         'title': const NativeStringValue('Increment'),

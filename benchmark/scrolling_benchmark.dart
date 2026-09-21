@@ -392,8 +392,8 @@ BenchmarkStats _benchNoObserverScrollOverhead({
   required int iterations,
 }) {
   final samples = <double>[];
-  final root = NativeControlRoot(
-    child: const Directionality(
+  final root = const NativeControlRoot(
+    child: Directionality(
       textDirection: TextDirection.ltr,
       child: SingleChildScrollView(
         // controller: null -> No observer installed

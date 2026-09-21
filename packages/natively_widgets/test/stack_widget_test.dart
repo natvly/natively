@@ -219,9 +219,9 @@ void main() {
       'Stack default alignment is AlignmentDirectional.topStart and resolves in LTR and RTL',
       () {
         // 1. In LTR: 50x50 child in 100x100 stack aligns to (0, 0)
-        final ltrHost = Directionality(
+        final ltrHost = const Directionality(
           textDirection: TextDirection.ltr,
-          child: const Stack(children: [SizedBox(width: 50, height: 50)]),
+          child: Stack(children: [SizedBox(width: 50, height: 50)]),
         ).createElement();
         ltrHost.mount(null, null);
         final stackElement = ltrHost.child! as MultiChildLayoutElement;
@@ -235,9 +235,9 @@ void main() {
         );
 
         // 2. In RTL: 50x50 child in 100x100 stack aligns to (50, 0)
-        final rtlHost = Directionality(
+        final rtlHost = const Directionality(
           textDirection: TextDirection.rtl,
-          child: const Stack(children: [SizedBox(width: 50, height: 50)]),
+          child: Stack(children: [SizedBox(width: 50, height: 50)]),
         ).createElement();
         rtlHost.mount(null, null);
         final stackElementRtl = rtlHost.child! as MultiChildLayoutElement;
@@ -256,9 +256,9 @@ void main() {
       'Stack explicit textDirection override overrides ambient Directionality',
       () {
         // In RTL Directionality, but Stack has explicit textDirection: TextDirection.ltr
-        final host = Directionality(
+        final host = const Directionality(
           textDirection: TextDirection.rtl,
-          child: const Stack(
+          child: Stack(
             textDirection: TextDirection.ltr,
             children: [SizedBox(width: 50, height: 50)],
           ),
@@ -279,9 +279,9 @@ void main() {
 
     test('partially positioned children use resolved directional alignment', () {
       // In RTL: partially positioned child with only top: 20 should align horizontally to right
-      final rtlHost = Directionality(
+      final rtlHost = const Directionality(
         textDirection: TextDirection.rtl,
-        child: const Stack(
+        child: Stack(
           children: [
             Positioned(top: 20, child: SizedBox(width: 40, height: 40)),
           ],
@@ -308,9 +308,9 @@ void main() {
         );
 
         // 1. Mount in LTR
-        final treeLtr = Directionality(
+        final treeLtr = const Directionality(
           textDirection: TextDirection.ltr,
-          child: const Stack(children: [positioned]),
+          child: Stack(children: [positioned]),
         );
 
         final element = treeLtr.createElement();
@@ -324,9 +324,9 @@ void main() {
         final childBoxElement = positionedChildElement.child!;
 
         // 2. Update to RTL
-        final treeRtl = Directionality(
+        final treeRtl = const Directionality(
           textDirection: TextDirection.rtl,
-          child: const Stack(children: [positioned]),
+          child: Stack(children: [positioned]),
         );
         element.update(treeRtl);
 

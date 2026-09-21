@@ -6,12 +6,16 @@ library;
 
 export 'package:natively_foundation/natively_foundation.dart'
     show
+        Clipboard,
+        ClipboardData,
+        ClipboardPlatformService,
         Color,
         Colors,
         FontStyle,
         FontWeight,
         Key,
         LocalKey,
+        TextAlign,
         TextDirection,
         ValueKey;
 export 'package:natively_framework/natively_framework.dart'
@@ -97,6 +101,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         GridView,
         ImageProvider,
         ImageRepeat,
+        InlineSpan,
         LimitedBox,
         LinearGradient,
         ListView,
@@ -116,6 +121,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         ScrollPosition,
         ScrollView,
         Scrollbar,
+        SelectableText,
         SingleChildScrollView,
         SizedBox,
         SliverChildBuilderDelegate,
@@ -127,6 +133,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         Stack,
         SweepGradient,
         Text,
+        TextSpan,
         TextStyle,
         TileMode,
         Transform;

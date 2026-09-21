@@ -616,6 +616,7 @@ public class UIView: NSObject {
     public var backgroundColor: UIColor?
     public var isUserInteractionEnabled = true
     public var clipsToBounds: Bool = false
+    public var accessibilityLabel: String?
     public var layer: CALayer = CALayer()
     public weak var superview: UIView?
     public private(set) var subviews: [UIView] = []
@@ -678,9 +679,24 @@ public class UILabel: UIView {
     public var text: String?
     public var textColor: UIColor?
     public var font: Any?
+    public var textAlignment: Int = 0
+    public var textDirection: Int = 1
+    public var attributedText: NSAttributedString?
 }
 
 public class NativelyLabel: UILabel {}
+
+public class UITextView: UIView {
+    public var text: String?
+    public var textColor: UIColor?
+    public var font: Any?
+    public var isEditable: Bool = false
+    public var isSelectable: Bool = true
+    public var isScrollEnabled: Bool = false
+    public var textAlignment: Int = 0
+    public var textDirection: Int = 1
+    public var attributedText: NSAttributedString?
+}
 
 public class UIControl: UIView {}
 
@@ -697,6 +713,7 @@ public class UIButton: UIControl {
 
 public class UIGestureRecognizer: NSObject {
     public weak var view: UIView?
+    public var cancelsTouchesInView: Bool = true
     public init(target: AnyObject?, action: Selector?) {}
 }
 
@@ -957,6 +974,20 @@ public final class NativelyTapGestureRecognizer: UITapGestureRecognizer {
     public var nodeId: UInt64 = 0
     public var eventType = ""
 }
+
+#if canImport(UIKit)
+extension NativelyTapGestureRecognizer: UIGestureRecognizerDelegate {
+    public func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        // Selectable UITextView owns its native tap/long-press selection
+        // recognizers. An admitted onTap callback observes the tap without
+        // becoming a competing selection gesture.
+        return view is UITextView
+    }
+}
+#endif
 
 // MARK: - Environment Snapshot
 
@@ -1406,6 +1437,9 @@ public final class NativelyIosHost {
         if view is NativelyLabel {
             return "UILabel"
         }
+        if view is UITextView {
+            return "UITextView"
+        }
         if type(of: view) == UIView.self {
             return "UIView"
         }
@@ -1430,13 +1464,14 @@ public final class NativelyIosHost {
     private func captureRecyclableDefaults(_ view: UIView) {
         let key = ObjectIdentifier(view)
         guard recyclableViewDefaults[key] == nil else { return }
+        let textColor = (view as? UILabel)?.textColor ?? (view as? UITextView)?.textColor
         recyclableViewDefaults[key] = RecyclableViewDefaults(
             isHidden: view.isHidden,
             alpha: view.alpha,
             backgroundColor: view.backgroundColor,
             isUserInteractionEnabled: view.isUserInteractionEnabled,
             clipsToBounds: view.clipsToBounds,
-            textColor: (view as? UILabel)?.textColor
+            textColor: textColor
         )
     }
 
@@ -1444,6 +1479,19 @@ public final class NativelyIosHost {
         switch type {
         case "UILabel":
             return NativelyLabel()
+        case "UITextView":
+            #if canImport(UIKit)
+            let tv = UITextView()
+            tv.isEditable = false
+            tv.isSelectable = true
+            tv.isScrollEnabled = false
+            tv.textContainerInset = .zero
+            tv.textContainer.lineFragmentPadding = 0
+            tv.backgroundColor = .clear
+            return tv
+            #else
+            return UITextView()
+            #endif
         case "UIButton":
             #if canImport(UIKit)
             // Use UIKit's semantic system button so the title tint remains
@@ -1504,6 +1552,7 @@ public final class NativelyIosHost {
             view.backgroundColor = defaults?.backgroundColor
             view.isUserInteractionEnabled = defaults?.isUserInteractionEnabled ?? true
             view.clipsToBounds = defaults?.clipsToBounds ?? false
+            view.accessibilityLabel = nil
 
             view.layer.borderWidth = 0
             view.layer.borderColor = nil
@@ -1534,6 +1583,26 @@ public final class NativelyIosHost {
                 #else
                 label.textColor = defaults?.textColor
                 label.font = nil
+                label.textDirection = 1
+                #endif
+            }
+
+            if let tv = view as? UITextView {
+                tv.text = nil
+                #if canImport(UIKit)
+                tv.textColor = defaults?.textColor ?? .label
+                tv.font = UIFont.systemFont(ofSize: 14.0, weight: .regular)
+                tv.isEditable = false
+                tv.isSelectable = true
+                tv.isScrollEnabled = false
+                tv.textContainerInset = .zero
+                tv.textContainer.lineFragmentPadding = 0
+                tv.backgroundColor = .clear
+                tv.semanticContentAttribute = .unspecified
+                #else
+                tv.textColor = defaults?.textColor
+                tv.font = nil
+                tv.textDirection = 1
                 #endif
             }
 
@@ -1573,6 +1642,16 @@ public final class NativelyIosHost {
             // line count with word wrapping under finite width.
             label.numberOfLines = 0
             label.lineBreakMode = .byWordWrapping
+            #endif
+        }
+        if type == "UITextView", let tv = view as? UITextView {
+            #if canImport(UIKit)
+            tv.isEditable = false
+            tv.isSelectable = true
+            tv.isScrollEnabled = false
+            tv.textContainerInset = .zero
+            tv.textContainer.lineFragmentPadding = 0
+            tv.backgroundColor = .clear
             #endif
         }
     }
@@ -2583,6 +2662,7 @@ public final class NativelyIosHost {
         var nodes = Set(registry.keys)
         var types = registry.mapValues { view -> String in
             if view is UILabel { return "UILabel" }
+            if view is UITextView { return "UITextView" }
             if view is UIButton { return "UIButton" }
             if view is UIScrollView { return "UIScrollView" }
             return "UIView"
@@ -2597,7 +2677,7 @@ public final class NativelyIosHost {
         for command in commands {
             switch command {
             case .createNode(let id, let type):
-                guard ["UIView", "UILabel", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
+                guard ["UIView", "UILabel", "UITextView", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -2750,7 +2830,7 @@ public final class NativelyIosHost {
             switch command {
             case .createNode(let id, let type):
                 let view: UIView
-                if ["UIView", "UILabel", "UIButton"].contains(type),
+                if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type),
                    let recycled = takeRecycledPlatformView(type: type, from: &recyclePool) {
                     resetRecyclableView(recycled)
                     configurePlatformView(recycled, type: type)
@@ -2760,7 +2840,7 @@ public final class NativelyIosHost {
                 } else {
                     view = createPlatformView(type: type)
                     configurePlatformView(view, type: type)
-                    if ["UIView", "UILabel", "UIButton"].contains(type) {
+                    if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type) {
                         captureRecyclableDefaults(view)
                     }
                     lastMutationBatchCreatedViewCount += 1
@@ -2970,8 +3050,9 @@ public final class NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "text":
-            if viewType == nil || viewType == "UILabel" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
                 if case .stringValue = value { return true }
+                if case .attributedText = value { return true }
                 if case .nullValue = value { return true }
             }
 
@@ -2982,31 +3063,49 @@ public final class NativelyIosHost {
             }
 
         case "textColor":
-            if viewType == nil || viewType == "UILabel" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
                 if case .colorValue = value { return true }
                 if case .nullValue = value { return true }
             }
 
         case "fontSize":
-            if viewType == nil || viewType == "UILabel" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
                 if case .doubleValue(let d) = value { return d > 0 }
                 if case .nullValue = value { return true }
             }
 
         case "fontWeight":
-            if viewType == nil || viewType == "UILabel" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
                 if case .intValue(let w) = value { return w >= 100 && w <= 900 }
                 if case .nullValue = value { return true }
             }
 
         case "fontStyle":
-            if viewType == nil || viewType == "UILabel" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
                 if case .intValue(let s) = value { return s == 0 || s == 1 }
                 if case .nullValue = value { return true }
             }
 
         case "fontFamily":
-            if viewType == nil || viewType == "UILabel" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "textAlign":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+                if case .intValue(let a) = value { return a >= 0 && a <= 2 }
+                if case .nullValue = value { return true }
+            }
+
+        case "interactiveSelectionEnabled":
+            if viewType == nil || viewType == "UITextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "semanticsLabel":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
                 if case .stringValue = value { return true }
                 if case .nullValue = value { return true }
             }
@@ -3114,8 +3213,10 @@ public final class NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "textDirection":
-            if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
-            if case .nullValue = value { return true }
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "UILabel" || viewType == "UITextView" {
+                if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
+                if case .nullValue = value { return true }
+            }
 
         case "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax":
             if case .doubleValue(let d) = value { return !d.isNaN && !d.isInfinite && d >= 0 }
@@ -3156,10 +3257,26 @@ public final class NativelyIosHost {
             view.isHidden = false
 
         case ("text", .stringValue(let s)):
-            (view as? UILabel)?.text = s
+            if let label = view as? UILabel {
+                label.text = s
+            } else if let tv = view as? UITextView {
+                tv.text = s
+            }
+
+        case ("text", .attributedText(let attr)):
+            let attrStr = buildAttributedString(attr)
+            if let label = view as? UILabel {
+                label.attributedText = attrStr
+            } else if let tv = view as? UITextView {
+                tv.attributedText = attrStr
+            }
 
         case ("text", .nullValue):
-            (view as? UILabel)?.text = nil
+            if let label = view as? UILabel {
+                label.text = nil
+            } else if let tv = view as? UITextView {
+                tv.text = nil
+            }
 
         case ("title", .stringValue(let s)):
             #if canImport(UIKit)
@@ -3176,10 +3293,56 @@ public final class NativelyIosHost {
             #endif
 
         case ("textColor", .colorValue(let argb)):
-            (view as? UILabel)?.textColor = NativelyTextStyleResolver.resolveColor(argb)
+            let color = NativelyTextStyleResolver.resolveColor(argb)
+            if let label = view as? UILabel {
+                label.textColor = color
+            } else if let tv = view as? UITextView {
+                tv.textColor = color
+            }
 
         case ("textColor", .nullValue):
-            (view as? UILabel)?.textColor = nil
+            if let label = view as? UILabel {
+                label.textColor = nil
+            } else if let tv = view as? UITextView {
+                tv.textColor = nil
+            }
+
+        case ("textAlign", .intValue(let a)):
+            #if canImport(UIKit)
+            let alignment: NSTextAlignment
+            switch a {
+            case 0: alignment = .left
+            case 1: alignment = .right
+            case 2: alignment = .center
+            default: alignment = .natural
+            }
+            (view as? UILabel)?.textAlignment = alignment
+            (view as? UITextView)?.textAlignment = alignment
+            #else
+            (view as? UILabel)?.textAlignment = Int(a)
+            (view as? UITextView)?.textAlignment = Int(a)
+            #endif
+
+        case ("textAlign", .nullValue):
+            #if canImport(UIKit)
+            (view as? UILabel)?.textAlignment = .natural
+            (view as? UITextView)?.textAlignment = .natural
+            #else
+            (view as? UILabel)?.textAlignment = 0
+            (view as? UITextView)?.textAlignment = 0
+            #endif
+
+        case ("interactiveSelectionEnabled", .boolValue(let enabled)):
+            (view as? UITextView)?.isSelectable = enabled
+
+        case ("interactiveSelectionEnabled", .nullValue):
+            (view as? UITextView)?.isSelectable = true
+
+        case ("semanticsLabel", .stringValue(let label)):
+            view.accessibilityLabel = label
+
+        case ("semanticsLabel", .nullValue):
+            view.accessibilityLabel = nil
 
         case ("fontSize", .doubleValue(let d)):
             var style = labelStyles[nodeId] ?? LabelStyle()
@@ -3537,6 +3700,35 @@ public final class NativelyIosHost {
         case ("textDirection", .intValue(let dir)):
             if let scroll = view as? NativelyScrollView {
                 scroll.textDirection = Int(dir)
+            } else if let label = view as? UILabel {
+                #if canImport(UIKit)
+                label.semanticContentAttribute = dir == 0 ? .forceRightToLeft : .forceLeftToRight
+                #else
+                label.textDirection = Int(dir)
+                #endif
+            } else if let tv = view as? UITextView {
+                #if canImport(UIKit)
+                tv.semanticContentAttribute = dir == 0 ? .forceRightToLeft : .forceLeftToRight
+                #else
+                tv.textDirection = Int(dir)
+                #endif
+            }
+
+        case ("textDirection", .nullValue):
+            if let scroll = view as? NativelyScrollView {
+                scroll.textDirection = 1
+            } else if let label = view as? UILabel {
+                #if canImport(UIKit)
+                label.semanticContentAttribute = .unspecified
+                #else
+                label.textDirection = 1
+                #endif
+            } else if let tv = view as? UITextView {
+                #if canImport(UIKit)
+                tv.semanticContentAttribute = .unspecified
+                #else
+                tv.textDirection = 1
+                #endif
             }
 
         case ("contentWidth", .doubleValue(let w)):
@@ -3577,22 +3769,70 @@ public final class NativelyIosHost {
 
 
     private func updateLabelFont(_ view: UIView, style: LabelStyle) {
-        guard let label = view as? UILabel else { return }
         #if canImport(UIKit)
-        label.font = NativelyTextStyleResolver.resolveFont(
+        let resolvedFont = NativelyTextStyleResolver.resolveFont(
             fontFamily: style.family,
             fontSize: style.size,
             fontWeight: style.weight,
             fontStyle: style.style
         )
+        if let label = view as? UILabel {
+            label.font = resolvedFont
+        } else if let tv = view as? UITextView {
+            tv.font = resolvedFont
+        }
         #else
-        label.font = NativelyTextStyleResolver.resolveCTFont(
+        let resolvedFont = NativelyTextStyleResolver.resolveCTFont(
             fontFamily: style.family,
             fontSize: style.size,
             fontWeight: style.weight,
             fontStyle: style.style
         )
+        if let label = view as? UILabel {
+            label.font = resolvedFont
+        } else if let tv = view as? UITextView {
+            tv.font = resolvedFont
+        }
         #endif
+    }
+
+    private func buildAttributedString(_ attrText: NativelyAttributedText) -> NSAttributedString {
+        let result = NSMutableAttributedString(string: attrText.text)
+        let utf16Length = (attrText.text as NSString).length
+
+        for run in attrText.runs {
+            let start = Int(run.start)
+            let end = Int(run.end)
+            guard start <= end, end <= utf16Length else { continue }
+            let length = end - start
+            if length == 0 { continue }
+            let range = NSRange(location: start, length: length)
+
+            var attributes: [NSAttributedString.Key: Any] = [:]
+            #if canImport(UIKit)
+            let font = NativelyTextStyleResolver.resolveFont(
+                fontFamily: run.fontFamily,
+                fontSize: run.fontSize,
+                fontWeight: run.fontWeight,
+                fontStyle: run.fontStyle
+            )
+            attributes[.font] = font
+            if let colorVal = run.color {
+                attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(colorVal)
+            }
+            #else
+            let font = NativelyTextStyleResolver.resolveCTFont(
+                fontFamily: run.fontFamily,
+                fontSize: run.fontSize,
+                fontWeight: run.fontWeight,
+                fontStyle: run.fontStyle
+            )
+            attributes[NSAttributedString.Key(kCTFontAttributeName as String)] = font
+            #endif
+
+            result.addAttributes(attributes, range: range)
+        }
+        return result
     }
 
     // MARK: - Event Registration & Teardown
@@ -3627,6 +3867,12 @@ public final class NativelyIosHost {
         let tap = NativelyTapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
         tap.nodeId = id
         tap.eventType = eventType
+        if view is UITextView {
+            tap.cancelsTouchesInView = false
+            #if canImport(UIKit)
+            tap.delegate = tap
+            #endif
+        }
         view.addGestureRecognizer(tap)
         recognizers[key] = tap
     }
@@ -3758,6 +4004,8 @@ public final class NativelyIosHost {
         lastEnvironmentSnapshot = nil
         #if canImport(UIKit)
         keyboardFrameInScreen = nil
+        #else
+        s_inMemoryPasteboard = nil
         #endif
     }
 }
@@ -3849,4 +4097,82 @@ public func natively_ios_get_environment(_ outBuffer: UnsafeMutablePointer<UInt8
         }
     }
     return 0
+}
+
+private var s_inMemoryPasteboard: String? = nil
+
+@_cdecl("natively_ios_clipboard_set_text")
+public func natively_ios_clipboard_set_text(_ utf8Bytes: UnsafePointer<UInt8>?, _ len: UInt64) -> Int32 {
+    let stringVal: String
+    if let utf8Bytes = utf8Bytes, len > 0 {
+        let data = Data(bytes: utf8Bytes, count: Int(len))
+        guard let str = String(data: data, encoding: .utf8) else {
+            return -16 // NATIVELY_ERROR_MALFORMED_UTF8
+        }
+        stringVal = str
+    } else {
+        stringVal = ""
+    }
+    #if canImport(UIKit)
+    if stringVal.isEmpty {
+        UIPasteboard.general.items = []
+    } else {
+        UIPasteboard.general.string = stringVal
+    }
+    #else
+    s_inMemoryPasteboard = stringVal.isEmpty ? nil : stringVal
+    #endif
+    return 0
+}
+
+@_cdecl("natively_ios_clipboard_get_text")
+public func natively_ios_clipboard_get_text(
+    _ outBuffer: UnsafeMutablePointer<UInt8>?,
+    _ capacity: UInt64,
+    _ outLen: UnsafeMutablePointer<UInt64>?
+) -> Int32 {
+    guard let outLen = outLen else {
+        return -1
+    }
+    let text: String?
+    #if canImport(UIKit)
+    text = UIPasteboard.general.string
+    #else
+    text = s_inMemoryPasteboard
+    #endif
+
+    guard let text = text, !text.isEmpty else {
+        outLen.pointee = 0
+        return 0
+    }
+
+    let utf8Data = Data(text.utf8)
+    let needed = UInt64(utf8Data.count)
+    outLen.pointee = needed
+
+    guard let outBuffer = outBuffer else {
+        return 0 // Querying size only
+    }
+
+    if capacity < needed {
+        return -2 // Buffer too small
+    }
+
+    utf8Data.copyBytes(to: outBuffer, count: Int(needed))
+    return 0
+}
+
+@_cdecl("natively_ios_clipboard_has_text")
+public func natively_ios_clipboard_has_text() -> Int32 {
+    #if canImport(UIKit)
+    if let string = UIPasteboard.general.string, !string.isEmpty {
+        return 1
+    }
+    return 0
+    #else
+    if let str = s_inMemoryPasteboard, !str.isEmpty {
+        return 1
+    }
+    return 0
+    #endif
 }

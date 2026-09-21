@@ -1,3 +1,4 @@
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:test/test.dart';
 
@@ -112,6 +113,51 @@ void main() {
           ),
         ),
       );
+
+      const richBase = MeasurementRequest(
+        content: 'Hello World',
+        runs: [
+          TextRunMetrics(start: 0, end: 5, fontSize: 14.0),
+          TextRunMetrics(
+            start: 6,
+            end: 11,
+            fontSize: 20.0,
+            fontWeight: FontWeight.bold,
+          ),
+        ],
+      );
+      const richEqual = MeasurementRequest(
+        content: 'Hello World',
+        runs: [
+          TextRunMetrics(start: 0, end: 5, fontSize: 14.0),
+          TextRunMetrics(
+            start: 6,
+            end: 11,
+            fontSize: 20.0,
+            fontWeight: FontWeight.bold,
+          ),
+        ],
+      );
+      const richDiff = MeasurementRequest(
+        content: 'Hello World',
+        runs: [
+          TextRunMetrics(start: 0, end: 5, fontSize: 14.0),
+          TextRunMetrics(
+            start: 6,
+            end: 11,
+            fontSize: 16.0,
+            fontWeight: FontWeight.bold,
+          ),
+        ],
+      );
+
+      expect(richBase, equals(richEqual));
+      expect(richBase.hashCode, equals(richEqual.hashCode));
+      expect(richBase, isNot(equals(richDiff)));
+      expect(
+        richBase,
+        isNot(equals(const MeasurementRequest(content: 'Hello World'))),
+      );
     });
   });
 
@@ -199,6 +245,45 @@ void main() {
 
       leaf.content = 'New Content';
       expect(leaf.needsLayout, isTrue);
+    });
+
+    test('runs change invalidates layout and passes runs to measurement', () {
+      final service = FakeIntrinsicMeasurementService();
+      MeasurementRequest? lastRequest;
+      service.setHandler((request) {
+        lastRequest = request;
+        return const MeasurementResult(size: Size(50.0, 20.0));
+      });
+      final leaf = IntrinsicLeafLayoutNode(
+        content: 'Hello World',
+        measurementService: service,
+        runs: const [TextRunMetrics(start: 0, end: 5, fontSize: 14.0)],
+      );
+
+      leaf.layout(const BoxConstraints(maxWidth: 200.0, maxHeight: 100.0));
+      expect(leaf.needsLayout, isFalse);
+      expect(lastRequest?.runs.length, 1);
+      expect(lastRequest?.runs.first.fontSize, 14.0);
+
+      // Setting equal runs does not invalidate layout
+      leaf.runs = const [TextRunMetrics(start: 0, end: 5, fontSize: 14.0)];
+      expect(leaf.needsLayout, isFalse);
+
+      // Setting different runs invalidates layout
+      leaf.runs = const [
+        TextRunMetrics(start: 0, end: 5, fontSize: 14.0),
+        TextRunMetrics(
+          start: 6,
+          end: 11,
+          fontSize: 24.0,
+          fontWeight: FontWeight.bold,
+        ),
+      ];
+      expect(leaf.needsLayout, isTrue);
+
+      leaf.layout(const BoxConstraints(maxWidth: 200.0, maxHeight: 100.0));
+      expect(lastRequest?.runs.length, 2);
+      expect(lastRequest?.runs.last.fontSize, 24.0);
     });
   });
 }

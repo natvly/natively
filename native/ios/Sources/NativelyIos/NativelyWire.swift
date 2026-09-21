@@ -29,6 +29,36 @@ public enum NativelyWireError: Int32, Error {
 
 // MARK: - Value Types
 
+public struct NativelyTextRun: Equatable {
+    public let start: UInt32
+    public let end: UInt32
+    public let fontSize: Double
+    public let fontWeight: UInt16
+    public let fontStyle: UInt8
+    public let color: UInt32?
+    public let fontFamily: String?
+
+    public init(start: UInt32, end: UInt32, fontSize: Double, fontWeight: UInt16, fontStyle: UInt8, color: UInt32? = nil, fontFamily: String? = nil) {
+        self.start = start
+        self.end = end
+        self.fontSize = fontSize
+        self.fontWeight = fontWeight
+        self.fontStyle = fontStyle
+        self.color = color
+        self.fontFamily = fontFamily
+    }
+}
+
+public struct NativelyAttributedText: Equatable {
+    public let text: String
+    public let runs: [NativelyTextRun]
+
+    public init(text: String, runs: [NativelyTextRun]) {
+        self.text = text
+        self.runs = runs
+    }
+}
+
 /// Platform-neutral typed value representation for SET_PROPERTY commands.
 public enum NativelyValue: Equatable {
     case nullValue
@@ -39,6 +69,7 @@ public enum NativelyValue: Equatable {
     case rectValue(Double, Double, Double, Double)
     case sizeValue(Double, Double)
     case colorValue(UInt32)
+    case attributedText(NativelyAttributedText)
 }
 
 // MARK: - Decoded Commands
@@ -332,6 +363,67 @@ public final class NativelyWireDecoder {
         case 0x07: // COLOR
             let argb = try readUInt32LE(b, at: &o)
             return .colorValue(argb)
+
+        case 0x08: // ATTRIBUTED_TEXT
+            let text = try readString(b, at: &o)
+            let runCount = Int(try readUInt16LE(b, at: &o))
+            // Guard: each run has at least 22 bytes
+            guard o + runCount * 22 <= b.count else {
+                throw NativelyWireError.truncatedBuffer
+            }
+            let utf16Count = (text as NSString).length
+            var runs: [NativelyTextRun] = []
+            runs.reserveCapacity(runCount)
+
+            for _ in 0..<runCount {
+                let start = try readUInt32LE(b, at: &o)
+                let end = try readUInt32LE(b, at: &o)
+                guard start <= end, end <= utf16Count else {
+                    throw NativelyWireError.invalidPropertyType
+                }
+                let fontSize = try readFiniteDouble(b, at: &o)
+                guard fontSize > 0 else {
+                    throw NativelyWireError.invalidPropertyType
+                }
+                let fontWeight = try readUInt16LE(b, at: &o)
+                guard o < b.count else { throw NativelyWireError.truncatedBuffer }
+                let fontStyle = b[o]; o += 1
+                guard fontStyle <= 1 else { throw NativelyWireError.invalidPropertyType }
+
+                guard o < b.count else { throw NativelyWireError.truncatedBuffer }
+                let hasColor = b[o]; o += 1
+                var color: UInt32? = nil
+                if hasColor == 1 {
+                    color = try readUInt32LE(b, at: &o)
+                } else if hasColor != 0 {
+                    throw NativelyWireError.invalidPropertyType
+                }
+
+                let familyLen = Int(try readUInt16LE(b, at: &o))
+                var fontFamily: String? = nil
+                if familyLen > 0 {
+                    guard o + familyLen <= b.count else {
+                        throw NativelyWireError.truncatedBuffer
+                    }
+                    let familyBytes = b[o..<(o + familyLen)]
+                    o += familyLen
+                    guard let fam = String(bytes: familyBytes, encoding: .utf8) else {
+                        throw NativelyWireError.malformedUtf8
+                    }
+                    fontFamily = fam
+                }
+
+                runs.append(NativelyTextRun(
+                    start: start,
+                    end: end,
+                    fontSize: fontSize,
+                    fontWeight: fontWeight,
+                    fontStyle: fontStyle,
+                    color: color,
+                    fontFamily: fontFamily
+                ))
+            }
+            return .attributedText(NativelyAttributedText(text: text, runs: runs))
 
         default:
             throw NativelyWireError.invalidPropertyType

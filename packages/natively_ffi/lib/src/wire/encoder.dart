@@ -177,6 +177,65 @@ class BinaryMutationBatchEncoder {
           data.setUint8(17, 0);
           builder.add(data.buffer.asUint8List());
         }
+
+      case EnsureVisibleMutation(
+        :final id,
+        :final descendantRect,
+        :final scrollPadding,
+        :final viewportInsets,
+        :final animated,
+        :final duration,
+        :final curveId,
+      ):
+        final scalars = <double>[
+          descendantRect.left,
+          descendantRect.top,
+          descendantRect.width,
+          descendantRect.height,
+          scrollPadding.left,
+          scrollPadding.top,
+          scrollPadding.right,
+          scrollPadding.bottom,
+          viewportInsets.left,
+          viewportInsets.top,
+          viewportInsets.right,
+          viewportInsets.bottom,
+        ];
+        if (scalars.any((value) => !value.isFinite) ||
+            descendantRect.width < 0.0 ||
+            descendantRect.height < 0.0 ||
+            scrollPadding.left < 0.0 ||
+            scrollPadding.top < 0.0 ||
+            scrollPadding.right < 0.0 ||
+            scrollPadding.bottom < 0.0 ||
+            viewportInsets.left < 0.0 ||
+            viewportInsets.top < 0.0 ||
+            viewportInsets.right < 0.0 ||
+            viewportInsets.bottom < 0.0) {
+          throw ArgumentError('Invalid ENSURE_VISIBLE geometry: $mutation');
+        }
+        if (duration.isNegative || duration.inMicroseconds > 0xFFFFFFFF) {
+          throw ArgumentError('Invalid animation duration: $duration');
+        }
+        if (curveId < 0 || curveId > 4) {
+          throw ArgumentError('Invalid curve identifier: $curveId');
+        }
+        final suffixLength = animated ? 5 : 0;
+        final data = ByteData(1 + 8 + 12 * 8 + 1 + suffixLength);
+        data.setUint8(0, NativeOpcode.ensureVisible.code);
+        data.setUint64(1, id.value, Endian.little);
+        var byteOffset = 9;
+        for (final value in scalars) {
+          data.setFloat64(byteOffset, value, Endian.little);
+          byteOffset += 8;
+        }
+        data.setUint8(byteOffset, animated ? 1 : 0);
+        byteOffset += 1;
+        if (animated) {
+          data.setUint32(byteOffset, duration.inMicroseconds, Endian.little);
+          data.setUint8(byteOffset + 4, curveId);
+        }
+        builder.add(data.buffer.asUint8List());
     }
   }
 

@@ -886,7 +886,7 @@ Architectural boundary:
 
 Implemented surface:
 - Flutter-like public hierarchy: `ScrollView` -> `BoxScrollView` -> `ListView` / `GridView`; Natively's existing `LazyScrollView` remains an internal implementation detail. With null explicit padding, BoxScrollView automatically consumes ambient `MediaQuery.padding` on the scroll main axis while leaving cross-axis padding available to descendants, so already-consumed insets (for example a future Scaffold/AppBar body contract) are not re-added.
-- `ListView`, `ListView.builder`, `ListView.separated`, and `ListView.custom` expose the native-backed axis, reverse, controller, padding, pixel cache extent, fixed item extent, and delegate capabilities Natively currently implements. Builder item counts are required so virtualisation remains bounded.
+- `ListView`, `ListView.builder`, `ListView.separated`, and `ListView.custom` expose the native-backed axis, reverse, controller, padding, pixel cache extent, fixed item extent, keyboard-dismiss behaviour, and delegate capabilities Natively currently implements. Builder item counts are required so virtualisation remains bounded.
 - `GridView`, `GridView.builder`, `GridView.count`, `GridView.extent`, and `GridView.custom` expose the corresponding native-backed scrolling options and grid delegates. Builder item counts are required.
 - `Scrollbar` opts supported descendants into the real platform-native transient scroll indicator and optionally validates an explicit controller association.
 - `SliverChildDelegate`: `SliverChildBuilderDelegate`, `SliverChildListDelegate`.
@@ -896,7 +896,7 @@ Implemented surface:
 
 Deferred scope (not exposed as public constructor options until implemented):
 - `prototypeItem`, `itemExtentBuilder`, and unknown/unbounded builder child-count discovery
-- PrimaryScrollController inheritance, custom ScrollPhysics/ScrollBehavior, shrink-wrapping viewports, restoration, keyboard-dismiss behaviour, viewport-relative cache extents, and non-default hit-test/drag policies
+- PrimaryScrollController inheritance, custom ScrollPhysics/ScrollBehavior, shrink-wrapping viewports, restoration, viewport-relative cache extents, and non-default hit-test/drag policies
 - persistent/custom-painted scrollbar thumbs and tracks, thickness/radius styling, notification filtering, explicit scrollbar interaction/orientation, RawScrollbar/CupertinoScrollbar
 - `CustomScrollView`, `SliverList`, `SliverGrid`, `SliverAppBar`, `SliverPersistentHeader`
 - `KeepAlive` / persistent offscreen state retention
@@ -1031,6 +1031,8 @@ They may only be reconsidered if a genuine native implementation path is identif
 
 
 ## Phase 13: Native text input
+
+**Status: EXPERIMENTAL IMPLEMENTATION COMPLETE for the admitted surface.**
 
 Text input requires its own lifecycle/focus/editing specification and must build on
 the selection foundations established in Phase 12.

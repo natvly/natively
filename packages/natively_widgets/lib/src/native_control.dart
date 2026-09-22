@@ -238,6 +238,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   /// The active platform text scaling factor.
   double get textScaleFactor => (widget as NativeControlRoot).textScaleFactor;
+
   final NativeNodeIdAllocator _ids = NativeNodeIdAllocator();
   late final NativeNodeId nativeId;
   final Map<NativeNodeId, NativeHostElement> _controls = {};

@@ -6,6 +6,8 @@ import XCTest
 private var sFlexEventNodeId: UInt64 = 0
 private var sFlexEventType: String = ""
 private var sFlexEventCount: Int = 0
+private var sTextInputEventType: String = ""
+private var sTextInputPayload = Data()
 
 private func flexEventDispatcher(
   nodeId: UInt64,
@@ -18,6 +20,20 @@ private func flexEventDispatcher(
     sFlexEventType = String(cString: ptr)
   }
   sFlexEventCount += 1
+}
+
+private func textInputEventDispatcher(
+  nodeId: UInt64,
+  eventTypePtr: UnsafePointer<CChar>?,
+  payload: UnsafePointer<UInt8>?,
+  payloadLen: UInt64
+) {
+  sTextInputEventType = eventTypePtr.map(String.init(cString:)) ?? ""
+  if let payload, payloadLen > 0 {
+    sTextInputPayload = Data(bytes: payload, count: Int(payloadLen))
+  } else {
+    sTextInputPayload = Data()
+  }
 }
 
 final class RunnerTests: XCTestCase {
@@ -858,6 +874,94 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(natively_ios_clipboard_has_text(), 0)
   }
 
+  @MainActor
+  func testNativeTextInputUsesRealUIKitAndBinaryEvents() {
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 240))
+    host.rootView = rootView
+    host.eventDispatcher = textInputEventDispatcher
+
+    let createBatch = buildBatchBuffer(commands: [
+      .createNode(id: 5100, viewType: "UIView"),
+      .createNode(id: 5101, viewType: "UITextField"),
+      .createNode(id: 5102, viewType: "NativelyTextView"),
+      .insertChild(parentId: 5100, childId: 5101, index: 0),
+      .insertChild(parentId: 5100, childId: 5102, index: 1),
+      .setProperty(id: 5101, name: "text", value: .stringValue("start")),
+      .setProperty(id: 5101, name: "keyboardType", value: .intValue(2)),
+      .setProperty(id: 5101, name: "numberSigned", value: .boolValue(true)),
+      .setProperty(id: 5101, name: "obscureText", value: .boolValue(true)),
+      .setProperty(id: 5102, name: "textCapitalization", value: .intValue(0)),
+      .setProperty(id: 5102, name: "autocorrect", value: .boolValue(true)),
+      .setProperty(id: 5102, name: "enableSuggestions", value: .boolValue(false)),
+      .setProperty(id: 5102, name: "readOnly", value: .boolValue(true)),
+      .registerEvent(id: 5101, eventType: "edit"),
+      .registerEvent(id: 5101, eventType: "submit"),
+      .registerEvent(id: 5101, eventType: "focusChange"),
+    ])
+    createBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    guard let field = host.registry[5101] as? NativelyTextField,
+          let textView = host.registry[5102] as? NativelyTextView else {
+      return XCTFail("Phase 13 must materialize genuine UIKit editors")
+    }
+    XCTAssertEqual(field.text, "start")
+    XCTAssertEqual(field.keyboardType, .numbersAndPunctuation)
+    XCTAssertTrue(field.isSecureTextEntry)
+    XCTAssertEqual(textView.autocapitalizationType, .words)
+    XCTAssertEqual(textView.autocorrectionType, .yes)
+    XCTAssertTrue(textView.isReadOnly)
+    XCTAssertFalse(textView.delegate!.textView!(textView, shouldChangeTextIn: NSRange(location: 0, length: 0), replacementText: "x"))
+
+    field.text = "A😀"
+    let end = field.endOfDocument
+    field.selectedTextRange = field.textRange(from: end, to: end)
+    sTextInputEventType = ""
+    sTextInputPayload = Data()
+    field.sendActions(for: .editingChanged)
+    XCTAssertEqual(sTextInputEventType, "edit")
+    XCTAssertEqual(sTextInputPayload.count, 4 + 5 + 16)
+    XCTAssertEqual(sTextInputPayload.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 9, as: Int32.self) }.littleEndian, 3)
+
+    XCTAssertTrue(field.delegate!.textFieldShouldReturn!(field))
+    XCTAssertEqual(sTextInputEventType, "submit")
+    XCTAssertEqual(Array(sTextInputPayload.prefix(4)), [5, 0, 0, 0])
+
+    let originalField = field
+    let updateBatch = buildBatchBuffer(commands: [
+      .setProperty(id: 5101, name: "text", value: .stringValue("updated")),
+      .setProperty(id: 5101, name: "selectionBase", value: .intValue(2)),
+      .setProperty(id: 5101, name: "selectionExtent", value: .intValue(2)),
+      .setProperty(id: 5101, name: "composingStart", value: .intValue(0)),
+      .setProperty(id: 5101, name: "composingEnd", value: .intValue(3)),
+      .setProperty(id: 5101, name: "readOnly", value: .boolValue(true)),
+    ])
+    updateBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertTrue(host.registry[5101] === originalField)
+    XCTAssertEqual(field.currentSelectionOffsets().0, 2)
+    XCTAssertEqual(field.currentComposingOffsets().0, 0)
+    XCTAssertEqual(field.currentComposingOffsets().1, 3)
+    XCTAssertFalse(field.delegate!.textField!(field, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "x"))
+
+    // Clearing composition must work even when Dart intentionally sends an
+    // unset (-1/-1) selection. The native marked range must not survive as
+    // stale IME state.
+    let clearCompositionBatch = buildBatchBuffer(commands: [
+      .setProperty(id: 5101, name: "selectionBase", value: .intValue(-1)),
+      .setProperty(id: 5101, name: "selectionExtent", value: .intValue(-1)),
+      .setProperty(id: 5101, name: "composingStart", value: .intValue(-1)),
+      .setProperty(id: 5101, name: "composingEnd", value: .intValue(-1)),
+    ])
+    clearCompositionBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertNil(field.markedTextRange)
+  }
+
   private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
     var payload = Data()
     for cmd in commands {
@@ -1033,6 +1137,32 @@ final class RunnerTests: XCTestCase {
           payload.append(Data(bytes: &durationLE, count: 4))
           payload.append(Data(bytes: &curveByte, count: 1))
         }
+
+      case .ensureVisible(
+        let id, let x, let y, let width, let height,
+        let paddingLeft, let paddingTop, let paddingRight, let paddingBottom,
+        let insetLeft, let insetTop, let insetRight, let insetBottom,
+        let animated, let durationMicros, let curveId
+      ):
+        payload.append(0x0B)
+        var idLE = id.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+        for value in [
+          x, y, width, height,
+          paddingLeft, paddingTop, paddingRight, paddingBottom,
+          insetLeft, insetTop, insetRight, insetBottom,
+        ] {
+          var bits = value.bitPattern.littleEndian
+          payload.append(Data(bytes: &bits, count: 8))
+        }
+        var animByte: UInt8 = animated ? 1 : 0
+        payload.append(Data(bytes: &animByte, count: 1))
+        if animated {
+          var durationLE = durationMicros.littleEndian
+          var curveByte = curveId
+          payload.append(Data(bytes: &durationLE, count: 4))
+          payload.append(Data(bytes: &curveByte, count: 1))
+        }
       }
     }
 
@@ -1099,5 +1229,67 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(button.title(for: .normal), "Increment")
 
     host.reset()
+  }
+
+  @MainActor
+  func testEnsureVisibleUsesRealUIKitOffsetAndTemporaryRange() async {
+    NativelyIosHost.shared.reset()
+    let host = NativelyIosHost.shared
+    host.rootView = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 200))
+    let setup = buildBatchBuffer(commands: [
+      .createNode(id: 6100, viewType: "UIScrollView"),
+      .setFrame(id: 6100, x: 0, y: 0, width: 100, height: 200),
+      .setProperty(id: 6100, name: "contentWidth", value: .doubleValue(100)),
+      .setProperty(id: 6100, name: "contentHeight", value: .doubleValue(320)),
+      .setProperty(id: 6100, name: "keyboardDismissBehavior", value: .intValue(1)),
+      .scrollTo(id: 6100, offset: 100, animated: false, durationMicros: 0, curveId: 0),
+    ])
+    setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    guard let scrollView = host.registry[6100] as? NativelyScrollView else {
+      return XCTFail("Expected real NativelyScrollView")
+    }
+    XCTAssertEqual(scrollView.keyboardDismissMode, .interactive)
+
+    let visible = buildBatchBuffer(commands: [
+      .ensureVisible(
+        id: 6100,
+        descendantX: 0, descendantY: 120,
+        descendantWidth: 100, descendantHeight: 40,
+        paddingLeft: 20, paddingTop: 20, paddingRight: 20, paddingBottom: 20,
+        viewportInsetLeft: 0, viewportInsetTop: 0,
+        viewportInsetRight: 0, viewportInsetBottom: 80,
+        animated: false, durationMicros: 0, curveId: 0
+      ),
+    ])
+    visible.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertEqual(scrollView.contentOffset.y, 100, accuracy: 0.001)
+    XCTAssertEqual(scrollView.keyboardExtraEndRange, 0, accuracy: 0.001)
+
+    let obscured = buildBatchBuffer(commands: [
+      .ensureVisible(
+        id: 6100,
+        descendantX: 0, descendantY: 280,
+        descendantWidth: 100, descendantHeight: 40,
+        paddingLeft: 20, paddingTop: 20, paddingRight: 20, paddingBottom: 20,
+        viewportInsetLeft: 0, viewportInsetTop: 0,
+        viewportInsetRight: 0, viewportInsetBottom: 80,
+        animated: false, durationMicros: 0, curveId: 0
+      ),
+    ])
+    obscured.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertEqual(scrollView.contentOffset.y, 220, accuracy: 0.001)
+    XCTAssertEqual(scrollView.keyboardExtraEndRange, 100, accuracy: 0.001)
+
+    scrollView.beginKeyboardRangeCleanup(durationMicros: 100_000, curveId: 4)
+
+    // Cleanup must not collapse the temporary range synchronously. That would
+    // produce the visible jump seen when Done dismisses the keyboard on the
+    // final field. The offset and range remain intact at animation start.
+    XCTAssertEqual(scrollView.contentOffset.y, 220, accuracy: 0.001)
+    XCTAssertEqual(scrollView.keyboardExtraEndRange, 100, accuracy: 0.001)
+
+    try? await Task.sleep(nanoseconds: 200_000_000)
+    XCTAssertEqual(scrollView.contentOffset.y, 120, accuracy: 0.5)
+    XCTAssertEqual(scrollView.keyboardExtraEndRange, 0, accuracy: 0.001)
   }
 }

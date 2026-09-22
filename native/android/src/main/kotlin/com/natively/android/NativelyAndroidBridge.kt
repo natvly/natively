@@ -102,9 +102,7 @@ object NativelyAndroidBridge {
         return if (NativelyAndroidHost.shared.isHostReady) 1 else 0
     }
 
-    /**
-     * Invoked from C++ natively_android_get_environment.
-     */
+    /** Invoked from C++ natively_android_get_environment. */
     @JvmStatic
     fun getEnvironment(outBuffer: ByteBuffer): Int {
         if (outBuffer.capacity() < 176) return -2

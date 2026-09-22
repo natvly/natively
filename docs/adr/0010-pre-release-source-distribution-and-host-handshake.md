@@ -30,7 +30,7 @@ pipeline. Framework snapshots change only through explicit regeneration/upgradin
 Add the symmetric `bool natively_ios_is_main_thread(void)` host capability alongside
 the existing Android probe. Bootstrap requires readiness and thread probes and
 rejects old hosts missing these capabilities before resetting or dispatching.
-At the time of this decision the mutation wire format remained ABI v1. Phase 11 native-backed animated scrolling later extended `SCROLL_TO` and therefore advances the mutation wire to ABI v2 under ADR-0017. Existing symbols remain available for
+At the time of this decision the mutation wire format remained ABI v1. Phase 11 native-backed animated scrolling later extended `SCROLL_TO` and advanced the mutation wire to ABI v2 under ADR-0017; Phase 13's native ensure-visible command advances it again to ABI v3. Existing symbols remain available for
 low-level tests; phase report symbols are optional test instrumentation. The CLI,
 framework snapshot and native hosts are distributed together at the same version;
 mixing legacy hosts with the new bootstrap is unsupported and fails clearly.

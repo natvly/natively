@@ -540,6 +540,8 @@ Parameters intentionally supported:
 - existing `ListView`/`GridView` child delegates and finite lazy builders
 - native `Scrollbar` opt-in using the platform scroll indicator
 - `Scrollbar.controller` when it is the same controller as the descendant scrollable
+- `ScrollViewKeyboardDismissBehavior.manual` and `onDrag` on
+  `SingleChildScrollView`, `ScrollView`, `ListView`, and `GridView`
 
 Intentional omissions until native semantics exist:
 
@@ -547,7 +549,7 @@ Intentional omissions until native semantics exist:
 - custom `ScrollPhysics` and `ScrollBehavior`
 - `shrinkWrap`
 - viewport-relative cache extent
-- scroll restoration and automatic keyboard-dismiss behaviour
+- scroll restoration
 - non-default drag, clip, or hit-test policies
 - `prototypeItem` and `itemExtentBuilder`
 - semantic child-count overrides and automatic keep-alive/repaint/semantic flags
@@ -562,6 +564,11 @@ Intentional deviations:
 - `BoxScrollView` matches Flutter's null-padding behaviour: ambient `MediaQuery.padding` is consumed only on the scroll main axis, explicit padding replaces it, and already-consumed ancestor insets are not re-added.
 - Material `Scrollbar` is represented by the platform-native transient
   indicator rather than Flutter's `RawScrollbar` painting stack.
+- Flutter permits a nullable `keyboardDismissBehavior` so a `ScrollBehavior`
+  can supply the default. Natively has no admitted ambient `ScrollBehavior`;
+  null therefore resolves to `manual`. `onDrag` uses UIKit's interactive mode
+  and Android's native IME hide request after touch slop, rather than emulating
+  Flutter's gesture arena.
 
 Conformance coverage:
 
@@ -693,6 +700,114 @@ Phase 12 introduced `Text.rich`, so the plain and rich constructors were audited
 | `selectionColor` | not admitted | Ordinary Natively `Text` is intentionally non-selectable because `SelectionArea`/`SelectableRegion` are not admitted; no framework selection paint is owned by `Text`. |
 
 No constructor parameter in the pinned `Text` / `Text.rich` surface is left unaudited by Phase 12.
+
+## Phase 13 API-fidelity closure: native text input
+
+Flutter API verified: yes
+
+Flutter baseline: Flutter 3.47.2 / Dart 3.13.2
+
+Official source inspected: `material/text_field.dart`, `material/input_decorator.dart`,
+`services/text_input.dart`, `widgets/editable_text.dart`, and
+`widgets/focus_manager.dart` at the `3.47.2` Flutter tag.
+
+Intentional deviation: Natively exposes a native-control subset. Omitted members
+are classified below; omission never implies accidental support.
+
+### `TextField` constructor
+
+| Flutter parameter/property | Classification | Natively decision |
+| --- | --- | --- |
+| `key` | admitted now | Existing widget/element identity. |
+| `controller` | admitted now | Complete text/selection/composing value synchronisation. |
+| `focusNode` | admitted now, partial `FocusNode` surface | Commands and observes genuine native focus. |
+| `decoration` | admitted now, `hintText` subset | Native placeholder for single-line `UITextField`/`EditText`; multiline iOS rejects it because `UITextView` has no placeholder property. |
+| `keyboardType` | admitted now | Complete `TextInputType` values and numeric options map to native keyboard/input flags. |
+| `textInputAction` | admitted now with platform validation | Values with no valid platform mapping fail host validation: `none` and `previous` on iOS; `continueAction`, `join`, `route`, and `emergencyCall` on Android. |
+| `textCapitalization` | admitted now | Stable codes follow Flutter order: words 0, sentences 1, characters 2, none 3. |
+| `style` | admitted now, existing partial `TextStyle` surface | Native color, size, weight, style, and family. |
+| `textAlign` | admitted now, existing partial enum surface | Native left/right/center and resolved start/end. |
+| `textDirection` | admitted now | Native semantic/text direction. |
+| `readOnly` | admitted now | Delegate/key-listener edit rejection preserves native focus and selection interaction. |
+| `autofocus` | admitted now | One mount-time native focus request; not repeated on rebuild. |
+| `obscureText` | admitted now | `isSecureTextEntry` / `PasswordTransformationMethod`; multiline is rejected. |
+| `autocorrect` | admitted now | Native autocorrection/input flags. |
+| `enableSuggestions` | admitted now | Android maps the independent native suggestion flags. On iOS, UIKit ties suggestions to `autocorrect`, matching Flutter 3.47.2, so this setting does not override `autocorrectionType`. No custom suggestion UI is introduced. |
+| `maxLines` | admitted now only for `1` and `null` | `1` selects the single-line native class; `null` selects unbounded multiline. Fixed multiline limits are rejected and deferred to native editable measurement/layout parity. |
+| `scrollPadding` | admitted now | Defaults to Flutter's `EdgeInsets.all(20.0)`. Dart supplies descendant geometry and occlusion through a canonical ensure-visible mutation; the native scroll host uses its actual physical offset, preserves an already-visible field, performs the minimum movement when obscured, and may temporarily extend its native end range while the keyboard is present. No offset query or continuous observation is introduced. |
+| `onChanged` | admitted now | Fired for native user text changes, after controller update. |
+| `onEditingComplete` | admitted now | On submit it runs before `onSubmitted`. When supplied it replaces Natively's default completion behaviour, matching Flutter. Without it, Natively clears composing state and gives up focus for completion actions that have an admitted native-first mapping. |
+| `onSubmitted` | admitted now | Receives the strictly decoded length-prefixed UTF-8 submit payload after custom/default editing-complete handling. |
+| `enabled` | admitted now | Native enabled/user-interaction state. A disabled field cannot accept a Dart-originated focus request, and disabling a focused field clears Natively's requested/observed focus. |
+| `selectAllOnFocus` | admitted now | `selectAll(_:)` / `setSelectAllOnFocus`. |
+| `enableInteractiveSelection`, `selectionEnabled` | not admitted for editable `TextField` | Neither `UITextField` nor Android `EditText` exposes a symmetric switch that disables selection interaction while preserving the admitted native editing/focus contract. Natively keeps native editable-selection behaviour authoritative rather than intercepting gestures. |
+| `onTap` | admitted now | Existing native tap event path; does not replace native editing gestures. |
+| `canRequestFocus` | admitted now | Gates Dart-originated focus requests; changing it to false clears an existing focus request/focus on the attached native editor. |
+| `groupId`, `undoController`, `statesController`, `restorationId` | deferred to Phase 15 state/restoration systems | Native grouping/undo and restoration exist, but Natively lacks the owning public state/restoration contracts. |
+| `minLines`, fixed `maxLines`, `expands` | deferred to editable intrinsic-layout completion | Native editors can measure/limit lines, but cross-platform constraint/scroll semantics are not yet proven. |
+| `maxLength`, `maxLengthEnforcement`, static `TextField.noMaxLength` | deferred to the input-formatter subsystem | Flutter counts Unicode grapheme clusters; UTF-16 native length enforcement would be incorrect. The sentinel is not exposed until the owning `maxLength` API is admitted. |
+| `inputFormatters` | deferred to the input-formatter subsystem | Requires an ordered Dart edit-transform pipeline with IME-safe reconciliation. |
+| `autofillHints` | deferred to the native autofill subsystem | `UITextContentType` and Android autofill hints exist, but lifecycle/group semantics are not complete. |
+| `keyboardAppearance` | not admitted | Android has no equivalent per-editor light/dark keyboard contract. |
+| `smartDashesType`, `smartQuotesType` | not admitted | UIKit exposes independent traits; Android does not expose equivalent independent native switches. |
+| `strutStyle`, `textAlignVertical` | not admitted | Flutter paragraph/render-object geometry has no proven native editor parity. |
+| deprecated `toolbarOptions`, `selectionControls`, `contextMenuBuilder` | not admitted | Natively deliberately preserves native edit menus and selection controls. |
+| `showCursor`, `obscuringCharacter`, `cursorWidth`, `cursorHeight`, `cursorRadius`, `cursorOpacityAnimates`, `cursorColor`, `cursorErrorColor` | not admitted | Flutter-owned caret/masking painting knobs would require custom native-editor rendering; platform cursor and secure glyphs remain authoritative. |
+| `selectionHeightStyle`, `selectionWidthStyle`, `magnifierConfiguration` | not admitted | Flutter selection-paint/magnifier configuration is not a native editor property. |
+| `ignorePointers`, `dragStartBehavior`, `onTapAlwaysCalled`, `onTapOutside`, `onTapUpOutside`, `mouseCursor` | not admitted | These depend on Flutter pointer routing, gesture arena, mouse tracking, or tap-region semantics. |
+| `buildCounter` | not admitted | A Flutter widget-builder counter is part of Material rendering, not the native editor. |
+| `scrollController`, `scrollPhysics`, `clipBehavior` | not admitted | Flutter editor-internal scrolling/painting abstractions do not map to Natively's native editor without a competing scrolling model. Surrounding-scroll visibility is handled separately by the admitted `scrollPadding` contract. |
+| `onAppPrivateCommand` | not admitted | Android-specific Flutter text-input channel command with no symmetric native public contract. |
+| `contentInsertionConfiguration` | deferred to a native content-insertion subsystem | Both platforms have native rich-content insertion hooks; no Natively model/lifecycle exists yet. |
+| deprecated `scribbleEnabled`, `stylusHandwritingEnabled` | not admitted | Platform handwriting remains native and is not normalized behind Flutter's renderer-facing switches. |
+| `enableIMEPersonalizedLearning`, `enableInlinePrediction` | not admitted | No complete symmetric per-control native contract exists across the supported platforms. |
+| `spellCheckConfiguration` | deferred to a native spell-check subsystem | Native spell services exist; Natively has no public results/configuration model. |
+| `hintLocales` | deferred to the locale/text-input subsystem | Requires the public locale model and verified host mappings. |
+
+### Editing/focus support types
+
+| Type/member surface | Classification | Natively decision |
+| --- | --- | --- |
+| `Listenable`: `addListener`, `removeListener`; `ValueListenable.value`; `ChangeNotifier`: `hasListeners`, `addListener`, `removeListener`, `notifyListeners`, `dispose`; `ValueNotifier`: constructor, `value`, `toString` | admitted now | Foundation notification primitives used by controllers/focus. Duplicate listener registration/removal follows Flutter semantics. Natively additionally exposes `isDisposed` for its framework lifecycle. |
+| `Listenable.merge`, `ChangeNotifier.debugAssertNotDisposed`, `ChangeNotifier.maybeDispatchObjectCreation` | not admitted | These are Flutter composition/debug-memory instrumentation facilities rather than Phase 13 text-input semantics; Natively does not pretend to provide Flutter allocation instrumentation. |
+| `TextInputType`: `text`, `multiline`, `number`, `numberWithOptions(signed, decimal)`, `phone`, `datetime`, `emailAddress`, `url`, `visiblePassword`, `name`, `streetAddress`, `none`, `webSearch`, `twitter`, `values`, `index`, `signed`, `decimal`, equality/hash, `toString` | admitted now | Class-like Flutter shape and genuine native keyboard/InputType mappings. `toJson` is not admitted because Natively uses the binary mutation ABI rather than Flutter's platform-channel JSON contract. |
+| `TextInputAction`: `none`, `unspecified`, `done`, `go`, `search`, `send`, `next`, `previous`, `continueAction`, `join`, `route`, `emergencyCall`, `newline` | admitted now with platform validation | Complete enum; host rejects values invalid for that platform. Flutter's default `next`/`previous` completion traverses its focus tree. Phase 13 has no admitted cross-platform traversal system, so Natively preserves current native focus for those actions and lets application code move focus from `onSubmitted`; it does not invent traversal. |
+| `TextCapitalization`: `words`, `sentences`, `characters`, `none` | admitted now | Exact pinned order and native traits/flags. |
+| `SmartDashesType`, `SmartQuotesType` | not admitted | Removed from the public Phase 13 API because Android lacks independent native switches. |
+| `TextRange`: constructors, `empty`, `start`, `end`, `isValid`, `isCollapsed`, `isNormalized`, slicing, equality/hash, `toString` | admitted now | UTF-16 offsets. |
+| `TextPosition`: `offset`, `affinity`, equality/hash, `toString` | admitted now | UTF-16 offset; affinity is retained in Dart. |
+| `TextSelection`: constructors, base/extent offsets and positions, affinity, directionality, `copyWith`, `expandTo`, `extendTo`, equality/hash, `toString` | admitted now | Native editors report normalized platform selection; Dart retains the complete value surface for programmatic state. |
+| `TextEditingValue`: constructor, `empty`, text/selection/composing, `copyWith`, `isComposingRangeValid`, `replaced`, equality/hash, `toString` | admitted now | Complete editing state transported with validated UTF-16 ranges. `fromJSON`/`toJSON` are Flutter channel plumbing and not exposed. |
+| `TextEditingController`: constructors, `value`, `text`, `selection`, `clear`, `clearComposing`, listeners/dispose | admitted now | Selection changes outside composing clear composition. `buildTextSpan` is not admitted because Natively does not render an editor in Dart. |
+| `FocusNode`: `debugLabel`, `canRequestFocus`, `hasFocus`, `hasPrimaryFocus`, zero-argument `requestFocus`, `unfocus`, listeners/dispose | admitted now | Narrow native-focus token bound to genuine first-responder/View focus. |
+| `FocusNode` constructor/member remainder: deprecated `onKey`, `onKeyEvent`, `skipTraversal`, `descendantsAreFocusable`, `descendantsAreTraversable`, `context`, `parent`, `children`, `traversalChildren`, `descendants`, `traversalDescendants`, `ancestors`, `highlightMode`, `nearestScope`, `enclosingScope`, `size`, `offset`, `rect`, `consumeKeyboardToken`, `attach`, `requestFocus(FocusNode?)`, `nextFocus`, `previousFocus`, `focusInDirection` | deferred to a general focus/traversal subsystem | These describe Flutter's focus tree, widget attachment, key-event routing, traversal policy, and render-object geometry. Phase 13 does not create a fake tree around native editor focus. |
+| `Brightness` | not introduced by Phase 13 | The partial implementation added it solely for unsupported `keyboardAppearance`; both were removed. |
+
+### `InputDecoration`
+
+`hintText` is admitted only for single-line native placeholder support. The
+following complete Flutter 3.47.2 constructor fields are not admitted because
+they belong to Flutter's Material `InputDecorator` rendering/layout system:
+`icon`, `iconColor`, `label`, `labelText`, `labelStyle`, `floatingLabelStyle`,
+`helper`, `helperText`, `helperStyle`, `helperMaxLines`, `hint`, `hintStyle`,
+`hintTextDirection`, `hintMaxLines`, `hintFadeDuration`, `maintainHintHeight`,
+`maintainHintSize`, `maintainLabelSize`, `error`, `errorText`, `errorStyle`,
+`errorMaxLines`, `floatingLabelBehavior`, `floatingLabelAlignment`,
+`isCollapsed`, `isDense`, `contentPadding`, `prefixIcon`,
+`prefixIconConstraints`, `prefix`, `prefixText`, `prefixStyle`,
+`prefixIconColor`, `suffixIcon`, `suffix`, `suffixText`, `suffixStyle`,
+`suffixIconColor`, `suffixIconConstraints`, `counter`, `counterText`,
+`counterStyle`, `filled`, `fillColor`, `focusColor`, `hoverColor`,
+`errorBorder`, `focusedBorder`, `focusedErrorBorder`, `disabledBorder`,
+`enabledBorder`, `border`, `enabled`, `semanticCounterText`,
+`alignLabelWithHint`, `constraints`, and `visualDensity`.
+
+`InputDecoration.collapsed`, `copyWith`, `applyDefaults`, `copyWithDefaults`,
+`isDense`, `isCollapsed`, and Material diagnostic/theme-merging behavior are
+also not admitted. Natively does not claim Material `InputDecoration` parity.
+
+No Flutter 3.47.2 `TextField` constructor parameter or Phase 13 support-type
+member is left implicitly classified.
 
 Intentional deviations:
 

@@ -436,6 +436,35 @@ class NativelyWireDecoderTest {
     }
 
     @Test
+    fun testDecodeEnsureVisible() {
+        val payload = ByteBuffer.allocate(128).order(ByteOrder.LITTLE_ENDIAN)
+        payload.put(0x0B)
+        payload.putLong(200L)
+        listOf(
+            1.0, 280.0, 98.0, 40.0,
+            20.0, 20.0, 20.0, 20.0,
+            0.0, 0.0, 0.0, 80.0
+        ).forEach(payload::putDouble)
+        payload.put(1.toByte())
+        payload.putInt(250_000)
+        payload.put(3.toByte())
+        payload.flip()
+
+        val buf = header(1, payload.remaining())
+        buf.put(payload)
+        buf.flip()
+
+        val command = decoder.decode(buf).single() as NativelyCommand.EnsureVisible
+        assertEquals(200L, command.id)
+        assertEquals(280.0, command.descendantY, 0.001)
+        assertEquals(20.0, command.paddingBottom, 0.001)
+        assertEquals(80.0, command.viewportInsetBottom, 0.001)
+        assertTrue(command.animated)
+        assertEquals(250_000L, command.durationMicros)
+        assertEquals(3, command.curveId)
+    }
+
+    @Test
     fun testDecodeAttributedTextProperty() {
         val text = "Hello Rich"
         val textBytes = text.toByteArray(Charsets.UTF_8)

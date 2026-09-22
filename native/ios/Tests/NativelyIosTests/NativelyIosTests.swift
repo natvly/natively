@@ -125,7 +125,7 @@ final class NativelyIosTests: XCTestCase {
         let decoder = NativelyWireDecoder()
 
         // 1. empty_batch
-        let emptyHex = "4e415456020000000000000000000000"
+        let emptyHex = "4e415456030000000000000000000000"
         let emptyData = dataFromHex(emptyHex)
         try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -133,7 +133,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 2. create_single_view
-        let createHex = "4e415456020000000100000011000000012a000000000000000600554956696577"
+        let createHex = "4e415456030000000100000011000000012a000000000000000600554956696577"
         let createData = dataFromHex(createHex)
         try createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -142,7 +142,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 3. set_frame_basic
-        let frameHex = "4e415456020000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
+        let frameHex = "4e415456030000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
         let frameData = dataFromHex(frameHex)
         try frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -151,7 +151,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 4. set_property_int_color
-        let propHex = "4e41545602000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
+        let propHex = "4e41545603000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
         let propData = dataFromHex(propHex)
         try propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -160,7 +160,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 5. insert_child_basic
-        let insertHex = "4e4154560200000001000000150000000301000000000000002a0000000000000000000000"
+        let insertHex = "4e4154560300000001000000150000000301000000000000002a0000000000000000000000"
         let insertData = dataFromHex(insertHex)
         try insertData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -169,7 +169,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 6. register_event_tap
-        let regHex = "4e415456020000000100000010000000082a0000000000000005006f6e546170"
+        let regHex = "4e415456030000000100000010000000082a0000000000000005006f6e546170"
         let regData = dataFromHex(regHex)
         try regData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -182,7 +182,7 @@ final class NativelyIosTests: XCTestCase {
         let host = NativelyIosHost.shared
 
         // Create node 42
-        let createData = dataFromHex("4e415456020000000100000011000000012a000000000000000600554956696577")
+        let createData = dataFromHex("4e415456030000000100000011000000012a000000000000000600554956696577")
         createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -201,7 +201,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // Update frame on node 42
-        let frameData = dataFromHex("4e415456020000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
+        let frameData = dataFromHex("4e415456030000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
         frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -217,7 +217,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(view2.frame, CGRect(x: 10, y: 20, width: 100, height: 200))
 
         // Update backgroundColor property on node 42
-        let propData = dataFromHex("4e41545602000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
+        let propData = dataFromHex("4e41545603000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
         propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -231,7 +231,7 @@ final class NativelyIosTests: XCTestCase {
 
         // Delete node 42
         // Header (16) + opcode 0x02 + id 42 (8) = 25 bytes. payload = 9
-        let deleteHex = "4e415456020000000100000009000000022a00000000000000"
+        let deleteHex = "4e415456030000000100000009000000022a00000000000000"
         let deleteData = dataFromHex(deleteHex)
         deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
@@ -422,7 +422,7 @@ final class NativelyIosTests: XCTestCase {
     }
 
     func testMalformedHugeCountDoesNotAllocateFromUntrustedHeader() throws {
-        let bytes = dataFromHex("4e41545602000000ffffffff00000000")
+        let bytes = dataFromHex("4e41545603000000ffffffff00000000")
         try bytes.withUnsafeBytes { raw in
             XCTAssertThrowsError(try NativelyWireDecoder().decode(buffer: raw)) { error in
                 XCTAssertEqual(error as? NativelyWireError, .truncatedBuffer)
@@ -788,6 +788,32 @@ final class NativelyIosTests: XCTestCase {
                     var cByte = curveId
                     payload.append(Data(bytes: &durLE, count: 4))
                     payload.append(Data(bytes: &cByte, count: 1))
+                }
+
+            case .ensureVisible(
+                let id, let x, let y, let width, let height,
+                let paddingLeft, let paddingTop, let paddingRight, let paddingBottom,
+                let insetLeft, let insetTop, let insetRight, let insetBottom,
+                let animated, let durationMicros, let curveId
+            ):
+                payload.append(0x0B)
+                var idLE = id.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+                for value in [
+                    x, y, width, height,
+                    paddingLeft, paddingTop, paddingRight, paddingBottom,
+                    insetLeft, insetTop, insetRight, insetBottom,
+                ] {
+                    var bits = value.bitPattern.littleEndian
+                    payload.append(Data(bytes: &bits, count: 8))
+                }
+                var animByte: UInt8 = animated ? 1 : 0
+                payload.append(Data(bytes: &animByte, count: 1))
+                if animated {
+                    var durationLE = durationMicros.littleEndian
+                    var curve = curveId
+                    payload.append(Data(bytes: &durationLE, count: 4))
+                    payload.append(Data(bytes: &curve, count: 1))
                 }
             }
         }
@@ -1729,6 +1755,122 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNil(scrollView.onScroll)
     }
 
+    func testEnsureVisibleUsesNativeOffsetAndOnlyMovesWhenObscured() {
+        let host = NativelyIosHost.shared
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 150, viewType: "UIScrollView"),
+            .setFrame(id: 150, x: 0, y: 0, width: 100, height: 200),
+            .setProperty(id: 150, name: "contentWidth", value: .doubleValue(100)),
+            .setProperty(id: 150, name: "contentHeight", value: .doubleValue(320)),
+            .scrollTo(id: 150, offset: 100, animated: false, durationMicros: 0, curveId: 0),
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        guard let scrollView = host.registry[150] as? NativelyScrollView else {
+            return XCTFail("Node 150 must be a NativelyScrollView")
+        }
+
+        let alreadyVisible = buildBatchBuffer(commands: [
+            .ensureVisible(
+                id: 150,
+                descendantX: 0, descendantY: 120, descendantWidth: 100, descendantHeight: 40,
+                paddingLeft: 20, paddingTop: 20, paddingRight: 20, paddingBottom: 20,
+                viewportInsetLeft: 0, viewportInsetTop: 0,
+                viewportInsetRight: 0, viewportInsetBottom: 80,
+                animated: true, durationMicros: 250_000, curveId: 3
+            ),
+        ])
+        alreadyVisible.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertEqual(scrollView.contentOffset.y, 100, accuracy: 0.001)
+        XCTAssertNil(scrollView.lastEnsureVisibleTarget)
+        XCTAssertEqual(scrollView.keyboardExtraEndRange, 0, accuracy: 0.001)
+
+        let obscuredAtEnd = buildBatchBuffer(commands: [
+            .ensureVisible(
+                id: 150,
+                descendantX: 0, descendantY: 280, descendantWidth: 100, descendantHeight: 40,
+                paddingLeft: 20, paddingTop: 20, paddingRight: 20, paddingBottom: 20,
+                viewportInsetLeft: 0, viewportInsetTop: 0,
+                viewportInsetRight: 0, viewportInsetBottom: 80,
+                animated: true, durationMicros: 250_000, curveId: 3
+            ),
+        ])
+        obscuredAtEnd.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertEqual(Double(scrollView.lastEnsureVisibleTarget?.y ?? -1), 220, accuracy: 0.001)
+        XCTAssertTrue(scrollView.ensureVisibleAnimationActive)
+        XCTAssertEqual(scrollView.keyboardExtraEndRange, 100, accuracy: 0.001)
+
+        scrollView.currentLogical = 220
+        scrollView.contentOffset = CGPoint(x: 0, y: 220)
+        #if !canImport(UIKit)
+        // If the keyboard actually disappears while the user's finger still
+        // owns the scroll view, the keyboard-only range must stop being real
+        // content immediately. Preserve the physical offset so UIKit can treat
+        // the excess as ordinary overscroll instead of snapping the viewport.
+        scrollView.isDragging = true
+        #endif
+        scrollView.clearKeyboardRangeWhenHidden()
+        XCTAssertEqual(scrollView.keyboardExtraEndRange, 0, accuracy: 0.001)
+        XCTAssertEqual(scrollView.contentSize.height, 320, accuracy: 0.001)
+        #if !canImport(UIKit)
+        XCTAssertEqual(scrollView.contentOffset.y, 220, accuracy: 0.001)
+        scrollView.isDragging = false
+        // The stub has no native bounce engine; model the eventual UIKit settle.
+        scrollView.setContentOffset(CGPoint(x: 0, y: 120), animated: false)
+        XCTAssertEqual(scrollView.contentOffset.y, 120, accuracy: 0.001)
+        #else
+        XCTAssertEqual(scrollView.contentOffset.y, 120, accuracy: 0.001)
+        #endif
+    }
+
+    func testUserScrollCancelsEnsureVisibleIntentAndKeyboardDismissBehaviorMapsToNative() {
+        let host = NativelyIosHost.shared
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 151, viewType: "UIScrollView"),
+            .setFrame(id: 151, x: 0, y: 0, width: 100, height: 200),
+            .setProperty(id: 151, name: "contentWidth", value: .doubleValue(100)),
+            .setProperty(id: 151, name: "contentHeight", value: .doubleValue(400)),
+            .setProperty(id: 151, name: "keyboardDismissBehavior", value: .intValue(1)),
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        guard let scrollView = host.registry[151] as? NativelyScrollView else {
+            return XCTFail("Node 151 must be a NativelyScrollView")
+        }
+        #if canImport(UIKit)
+        XCTAssertEqual(scrollView.keyboardDismissMode, .interactive)
+        #else
+        XCTAssertEqual(scrollView.keyboardDismissMode, 1)
+        #endif
+
+        let request = NativelyEnsureVisibleRequest(
+            descendantRect: CGRect(x: 0, y: 300, width: 100, height: 40),
+            scrollPadding: NativelyInsets(left: 20, top: 20, right: 20, bottom: 20),
+            viewportInsets: NativelyInsets(left: 0, top: 0, right: 0, bottom: 80),
+            animated: false,
+            durationMicros: 250_000,
+            curveId: 3
+        )
+
+        // The initial focus/keyboard event may reveal the editor once.
+        scrollView.ensureVisible(request)
+        XCTAssertEqual(scrollView.contentOffset.y, 240, accuracy: 0.001)
+
+        // A later user scroll is authoritative. Ending the drag must not replay
+        // the old reveal intent and snap back to the still-focused editor.
+        scrollView.isDragging = true
+        scrollView.setContentOffset(CGPoint(x: 0, y: 0), animated: false)
+        scrollView.isDragging = false
+        scrollView.finishDeferredKeyboardWorkForTesting()
+        XCTAssertEqual(scrollView.contentOffset.y, 0, accuracy: 0.001)
+
+        // A new reveal request that arrives while the user owns the viewport is
+        // also dropped rather than deferred until the gesture ends.
+        scrollView.isDragging = true
+        scrollView.ensureVisible(request)
+        scrollView.isDragging = false
+        scrollView.finishDeferredKeyboardWorkForTesting()
+        XCTAssertEqual(scrollView.contentOffset.y, 0, accuracy: 0.001)
+    }
+
     func testNegativeScrollToOffsetRejected() {
         NativelyIosHost.shared.reset()
         let host = NativelyIosHost.shared
@@ -2459,5 +2601,47 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
-}
+    func testNativeTextInputClassesTraitsAndBinaryEvents() {
+        let host = NativelyIosHost.shared
+        let rootView = UIView()
+        host.rootView = rootView
+        host.eventDispatcher = testEventDispatcher
+        let commands: [NativelyCommand] = [
+            .createNode(id: 910, viewType: "UITextField"),
+            .createNode(id: 911, viewType: "NativelyTextView"),
+            .setProperty(id: 910, name: "text", value: .stringValue("start")),
+            .setProperty(id: 910, name: "textCapitalization", value: .intValue(0)),
+            .setProperty(id: 911, name: "readOnly", value: .boolValue(true)),
+            .registerEvent(id: 910, eventType: "edit"),
+            .registerEvent(id: 910, eventType: "submit"),
+            .registerEvent(id: 910, eventType: "focusChange"),
+        ]
+        let buffer = buildBatchBuffer(commands: commands)
+        buffer.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        let field = host.registry[910] as? NativelyTextField
+        let multiline = host.registry[911] as? NativelyTextView
+        XCTAssertNotNil(field)
+        XCTAssertNotNil(multiline)
+        XCTAssertEqual(field?.text, "start")
+        XCTAssertTrue(multiline?.isReadOnly == true)
 
+        sEventCount = 0
+        field?.simulateUserEdit(text: "A😀", selectionBase: 3, selectionExtent: 3)
+        XCTAssertEqual(sReceivedEventType, "edit")
+        XCTAssertEqual(sReceivedPayload.count, 4 + 5 + 16)
+        let payloadBytes = [UInt8](sReceivedPayload)
+        let selection = Int32(bitPattern:
+            UInt32(payloadBytes[9])
+                | (UInt32(payloadBytes[10]) << 8)
+                | (UInt32(payloadBytes[11]) << 16)
+                | (UInt32(payloadBytes[12]) << 24)
+        )
+        XCTAssertEqual(selection, 3)
+        field?.simulateSubmit()
+        XCTAssertEqual(sReceivedEventType, "submit")
+        XCTAssertEqual(sReceivedPayload.prefix(4), Data([5, 0, 0, 0]))
+    }
+
+}

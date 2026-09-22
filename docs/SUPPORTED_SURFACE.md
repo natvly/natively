@@ -65,9 +65,9 @@ Public API documentation and marketing must not claim more support than this fil
 | PositionedDirectional | experimental | Pure Dart virtual ParentDataWidget<StackParentData>; resolves start/end against ambient Directionality into left/right, 0 LayoutNodes, 0 native wrapper views (Phase 10) |
 | SafeArea | experimental | Pure Dart virtual composition over computed Padding, resolves MediaQueryData insets, 0 NativeNodes (Phase 10) |
 | Container | experimental | Pure Dart composition over existing layout and decoration primitives (LimitedBox -> Align -> Padding -> decoration-derived clip -> DecoratedBox -> ConstrainedBox -> Padding margin -> Transform); 0 NativeNodes when unadorned; Phase 9 Container oracle fixtures |
-| ScrollView / BoxScrollView | experimental | Flutter-like public type hierarchy shared by ListView and GridView. Public constructors expose only native-backed options currently implemented by Natively: axis, reverse, explicit controller, padding, and pixel cache extent. When padding is null, BoxScrollView consumes ambient MediaQuery padding on the scroll main axis and preserves cross-axis padding for descendants; explicit padding overrides this behaviour (Phase 11) |
-| SingleChildScrollView | experimental | Pure Dart SingleChildScrollLayoutNode (ADR-0017); exposes native-backed axis, reverse, padding, controller, and child options; vertical/horizontal axes, contentExtent, viewport clipping, dynamic event subscription, Directionality (LTR/RTL normalization with dynamic EdgeInsetsDirectional resolution) (Phase 11) |
-| ListView / GridView | experimental | Public classes extend BoxScrollView while retaining Natively's LazyScrollView implementation internally; current lazy virtualisation supports finite child counts, pixel cache extents, fixed ListView item extents, and existing child/grid delegates (ADR-0018, Phase 11B) |
+| ScrollView / BoxScrollView | experimental | Flutter-like public type hierarchy shared by ListView and GridView. Public constructors expose native-backed axis, reverse, explicit controller, padding, pixel cache extent, and `ScrollViewKeyboardDismissBehavior.manual/onDrag`. Null dismissal behaviour resolves to manual because ambient ScrollBehavior is not admitted. When padding is null, BoxScrollView consumes ambient MediaQuery padding on the scroll main axis and preserves cross-axis padding for descendants; explicit padding overrides this behaviour (Phase 11/13) |
+| SingleChildScrollView | experimental | Pure Dart SingleChildScrollLayoutNode (ADR-0017); exposes native-backed axis, reverse, padding, controller, child, and keyboard-dismiss options; vertical/horizontal axes, contentExtent, viewport clipping, dynamic event subscription, Directionality (LTR/RTL normalization with dynamic EdgeInsetsDirectional resolution) (Phase 11/13) |
+| ListView / GridView | experimental | Public classes extend BoxScrollView while retaining Natively's LazyScrollView implementation internally; current lazy virtualisation supports finite child counts, pixel cache extents, fixed ListView item extents, existing child/grid delegates, and native manual/on-drag keyboard dismissal (ADR-0018, Phase 11B/13) |
 | ScrollController | experimental | Programmatic jumpTo and native-backed animateTo with transactional rollback, duration and curve mapping (linear, ease, easeIn, easeOut, easeInOut), initialScrollOffset native sync, offset observation, attachment lifecycle, zero-mutation physical scrolling; keepScrollOffset deferred (Phase 11) |
 | Scrollbar | experimental | Native platform scroll indicator opt-in with optional explicit `ScrollController` validation. Styling, persistent-thumb, track, notification-filtering, interaction, and orientation controls are intentionally not exposed until native semantics exist (Phase 11) |
 
@@ -109,7 +109,7 @@ Public API documentation and marketing must not claim more support than this fil
 | SelectableText / SelectableText.rich | experimental | UITextView (`isEditable = false`, `isSelectable = true`, `isScrollEnabled = false`, zero insets); native selection handles, loupe, contextual action menu, and accessibility; preserved across compatible rebuilds; mixed styles via `NSAttributedString` (ADR-0020, Phase 12) | TextView (`setTextIsSelectable(true)`, zero padding, disabled font padding); native selection handles, floating action mode, copy/select all, and accessibility; preserved across compatible rebuilds; mixed styles via `Spannable` (ADR-0020, Phase 12) |
 | SelectionArea / SelectableRegion | unsupported | Not admitted; UIKit does not provide Flutter-style cross-view selection across independent native controls without framework-owned selection coordination/overlays (ADR-0020, Phase 12) | Not admitted; Android does not provide Flutter-style cross-view selection across independent native controls without framework-owned selection coordination/overlays (ADR-0020, Phase 12) |
 | Clipboard | experimental | UIPasteboard via C ABI `natively_ios_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) | ClipboardManager via C ABI `natively_android_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) |
-| TextField | planned | Phase 13; UITextField or admitted native editing control | Phase 13; EditText or admitted native editing control |
+| TextField | experimental | UITextField (single-line) / UITextView (unbounded multiline), native focus, selection, composition, secure entry and IME traits; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) | EditText configured single-line/multiline, native focus, selection/composing spans, secure entry and IME flags; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) |
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
 | SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, bounce, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); EdgeEffect/stretch overscroll deferred |
@@ -467,3 +467,42 @@ Semantics implemented:
   - `focusNode`, `autofocus`, and `onSelectionChanged` are deferred to the Phase 13 focus/selection model; per-widget `TextScaler` fidelity is deferred to Phase 15 adaptive typography.
   - Editable text, `TextField`, `EditableText`, keyboard/IME input, input formatters, and cursor editing are strictly deferred to Phase 13.
 
+## Phase 13: Native text input
+
+Phase 13 admits an experimental native `TextField` vertical slice on both
+platforms. The supported public subset is: controller, focus node, single-line
+native placeholder decoration, keyboard type (including numeric options), input
+action with platform validation, capitalization, the existing native text-style
+subset, alignment/direction, read-only, autofocus, secure entry, autocorrect,
+suggestions, single-line or unbounded multiline selection, native-backed
+`scrollPadding` focused-editor reveal above keyboard `viewInsets`, changed/submitted/
+editing-complete callbacks, enabled state, select-all-on-focus, tap, and focus
+request gating.
+
+Focused-editor reveal is an ABI v3 `EnsureVisibleMutation`. Dart supplies
+content-space geometry; the native scroll host uses its actual offset, leaves
+already-visible editors untouched, animates minimum movement over 250 ms with
+ease-out, and owns a temporary keyboard-only end range for the final editor.
+That range is removed only after keyboard-hidden state and is safely clamped.
+The former one-shot scroll-offset query ABI does not exist. Scrollables also
+admit `ScrollViewKeyboardDismissBehavior.manual/onDrag`; iOS uses interactive
+dismissal and Android requests IME hide only after touch slop.
+
+Selection, caret, handles, context menus, composition, autocorrect, keyboard and
+IME remain owned by `UITextField`/`UITextView` and `EditText`. `onEditingComplete`
+runs before `onSubmitted`; default completion clears composing state and resigns
+focus for completion actions. `next`/`previous` retain focus until a general
+focus-traversal capability is admitted rather than emulating Flutter traversal. Compatible updates
+preserve the platform object. Editable controls are intentionally not recycled
+between logical nodes.
+
+Deferred: fixed multiline limits/minimums/expansion, grapheme-aware max length,
+input formatters, autofill grouping/hints, restoration/state controllers,
+spell-check configuration, locale hints, and rich-content insertion.
+
+Not admitted: `EditableText`, custom caret/selection/magnifier/context-menu
+rendering, Material decoration fields other than the admitted placeholder,
+Flutter pointer/gesture/editor-internal scroll knobs other than admitted `scrollPadding`, per-field keyboard appearance, independent
+smart-dash/smart-quote switches, handwriting/personalized-learning/inline-
+prediction switches, and custom obscuring characters. The exhaustive pinned
+baseline classification is in `docs/API_FIDELITY.md`.

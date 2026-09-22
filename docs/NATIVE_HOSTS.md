@@ -58,7 +58,7 @@ The canonical Android host consists of:
 ```text
 NativelyAndroidBridge (Kotlin object / JNI bridge)
   ├── NativelyAndroidHost (View registry, two-phase commit, hierarchy state)
-  ├── NativelyWireDecoder (canonical binary ABI v2 Little-Endian decoder)
+  ├── NativelyWireDecoder (canonical binary ABI v3 Little-Endian decoder)
   ├── NativelyDensity (deterministic logical-to-device coordinate conversion)
   └── NativelyViewGroup (Dart-owned geometry layout container)
 ```

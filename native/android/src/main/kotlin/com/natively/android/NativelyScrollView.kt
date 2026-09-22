@@ -15,9 +15,32 @@ import android.view.animation.Interpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.OverScroller
+import android.view.inputmethod.InputMethodManager
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+data class NativelyEnsureVisibleRequest(
+    val descendantX: Double,
+    val descendantY: Double,
+    val descendantWidth: Double,
+    val descendantHeight: Double,
+    val paddingLeft: Double,
+    val paddingTop: Double,
+    val paddingRight: Double,
+    val paddingBottom: Double,
+    val viewportInsetLeft: Double,
+    val viewportInsetTop: Double,
+    val viewportInsetRight: Double,
+    val viewportInsetBottom: Double,
+    val animated: Boolean,
+    val durationMicros: Long,
+    val curveId: Int
+) {
+    val hasKeyboardOcclusion: Boolean
+        get() = viewportInsetLeft > 0.0 || viewportInsetTop > 0.0 ||
+            viewportInsetRight > 0.0 || viewportInsetBottom > 0.0
+}
 
 /**
  * Android native scrolling host for Natively.
@@ -115,6 +138,18 @@ class NativelyScrollView @JvmOverloads constructor(
 
     var isScrollEnabled: Boolean = true
 
+    /** 0 = manual, 1 = dismiss the IME once touch slop establishes a drag. */
+    var keyboardDismissBehavior: Int = 0
+    var imeDismissHandler: (() -> Unit)? = null
+    var imeDismissRequestCount: Int = 0
+        private set
+
+    var keyboardExtraEndRange: Double = 0.0
+        private set
+    private var pendingKeyboardRangeCleanup = false
+    private var suppressEnsureVisibleScrollDispatch = false
+    private var activeAnimatorIsEnsureVisible = false
+
     var onScroll: ((Double) -> Unit)? = null
     var onScrollAnimationEnd: ((Double) -> Unit)? = null
     var activeAnimator: ValueAnimator? = null
@@ -122,10 +157,13 @@ class NativelyScrollView @JvmOverloads constructor(
     fun cancelActiveAnimation(interruptedByUser: Boolean = false) {
         val anim = activeAnimator ?: return
         val interruptedOffset = currentLogicalOffset()
+        val wasEnsureVisible = activeAnimatorIsEnsureVisible
         currentLogical = interruptedOffset
         activeAnimator = null
         anim.cancel()
-        if (interruptedByUser) {
+        activeAnimatorIsEnsureVisible = false
+        suppressEnsureVisibleScrollDispatch = false
+        if (interruptedByUser && !wasEnsureVisible) {
             dispatchScrollAnimationEnd(interruptedOffset)
         }
     }
@@ -149,9 +187,13 @@ class NativelyScrollView @JvmOverloads constructor(
     private var velocityTracker: VelocityTracker? = null
 
     private var isBeingDragged = false
+    private var isTouchTracking = false
     private var lastTouchX = 0f
     private var lastTouchY = 0f
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
+    private var gestureStartX = 0f
+    private var gestureStartY = 0f
+    private var imeDismissedForGesture = false
     private var lastReportedOffset: Double = -1.0
     private var hostBatchDepth = 0
     private var pendingScrollOffset: Double? = null
@@ -224,8 +266,9 @@ class NativelyScrollView @JvmOverloads constructor(
     val maxScrollX: Int
         get() {
             val currentDensity = density.toDouble()
+            val extra = if (scrollDirection == 1) keyboardExtraEndRange else 0.0
             val effectiveWidth = if (currentDensity > 0.0 && contentWidth > 0.0) {
-                (contentWidth * currentDensity).roundToInt()
+                ((contentWidth + extra) * currentDensity).roundToInt()
             } else {
                 contentContainer.measuredWidth
             }
@@ -235,8 +278,9 @@ class NativelyScrollView @JvmOverloads constructor(
     val maxScrollY: Int
         get() {
             val currentDensity = density.toDouble()
+            val extra = if (scrollDirection == 0) keyboardExtraEndRange else 0.0
             val effectiveHeight = if (currentDensity > 0.0 && contentHeight > 0.0) {
-                (contentHeight * currentDensity).roundToInt()
+                ((contentHeight + extra) * currentDensity).roundToInt()
             } else {
                 contentContainer.measuredHeight
             }
@@ -433,6 +477,10 @@ class NativelyScrollView @JvmOverloads constructor(
         if (logicalOverride == null) {
             currentLogical = offset
         }
+        if (suppressEnsureVisibleScrollDispatch) {
+            lastReportedOffset = offset
+            return
+        }
         if (abs(offset - lastReportedOffset) > 0.001) {
             lastReportedOffset = offset
             dispatchScrollCoalesced(offset)
@@ -443,6 +491,16 @@ class NativelyScrollView @JvmOverloads constructor(
         val requestedX = x.coerceIn(0, maxScrollX)
         val requestedY = y.coerceIn(0, maxScrollY)
         val requestedLogical = logicalOffsetForPhysical(requestedX, requestedY)
+
+        if (suppressEnsureVisibleScrollDispatch) {
+            pendingPreparedLogicalOffset = null
+            if (requestedX != scrollX || requestedY != scrollY) {
+                super.scrollTo(requestedX, requestedY)
+            }
+            currentLogical = requestedLogical
+            lastReportedOffset = requestedLogical
+            return
+        }
         val (minPrepared, maxPrepared) = preparedBounds()
 
         if (hostBatchDepth == 0 &&
@@ -470,6 +528,134 @@ class NativelyScrollView @JvmOverloads constructor(
         }
     }
 
+    fun ensureVisible(request: NativelyEnsureVisibleRequest) {
+        // A user-owned drag/fling cancels reveal intent. Keyboard avoidance is
+        // one-shot and must not pull a focused editor back after the user has
+        // deliberately scrolled it out of the viewport.
+        if (isTouchTracking || isBeingDragged || !scroller.isFinished) {
+            return
+        }
+
+        if (!request.hasKeyboardOcclusion) {
+            clearKeyboardRangeWhenHidden()
+        }
+
+        val d = density.toDouble()
+        if (d <= 0.0) return
+        val current = if (scrollDirection == 0) scrollY.toDouble() else scrollX.toDouble()
+        val viewportExtent = if (scrollDirection == 0) height.toDouble() else width.toDouble()
+        val insetStart = (if (scrollDirection == 0) request.viewportInsetTop else request.viewportInsetLeft) * d
+        val insetEnd = (if (scrollDirection == 0) request.viewportInsetBottom else request.viewportInsetRight) * d
+        val targetStart = (if (scrollDirection == 0) {
+            request.descendantY - request.paddingTop
+        } else {
+            request.descendantX - request.paddingLeft
+        }) * d
+        val targetEnd = (if (scrollDirection == 0) {
+            request.descendantY + request.descendantHeight + request.paddingBottom
+        } else {
+            request.descendantX + request.descendantWidth + request.paddingRight
+        }) * d
+
+        var desired = current
+        if (targetStart < current + insetStart) {
+            desired = targetStart - insetStart
+        } else if (targetEnd > current + viewportExtent - insetEnd) {
+            desired = targetEnd - (viewportExtent - insetEnd)
+        } else {
+            // Already fully visible: absolutely no range or movement side effect.
+            return
+        }
+
+        val normalContentExtent = if (scrollDirection == 0) contentHeight else contentWidth
+        val normalMax = max(0.0, normalContentExtent * d - viewportExtent)
+        if (request.hasKeyboardOcclusion && desired > normalMax) {
+            keyboardExtraEndRange = max(keyboardExtraEndRange, (desired - normalMax) / d)
+        }
+        val effectiveMax = if (scrollDirection == 0) maxScrollY.toDouble() else maxScrollX.toDouble()
+        desired = desired.coerceIn(0.0, effectiveMax)
+        if (abs(desired - current) <= 0.5) return
+
+        cancelActiveAnimation(interruptedByUser = false)
+        if (!scroller.isFinished) scroller.abortAnimation()
+        val targetX = if (scrollDirection == 1) desired.roundToInt() else scrollX
+        val targetY = if (scrollDirection == 0) desired.roundToInt() else scrollY
+        suppressEnsureVisibleScrollDispatch = true
+        val durationMillis = if (request.durationMicros > 0L) {
+            maxOf(1L, request.durationMicros / 1000L)
+        } else {
+            0L
+        }
+        if (request.animated && durationMillis > 0L) {
+            activeAnimatorIsEnsureVisible = true
+            val startX = scrollX
+            val startY = scrollY
+            val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = durationMillis
+                interpolator = getInterpolatorForCurve(request.curveId)
+                addUpdateListener { animation ->
+                    val fraction = animation.animatedValue as Float
+                    scrollTo(
+                        (startX + fraction * (targetX - startX)).roundToInt(),
+                        (startY + fraction * (targetY - startY)).roundToInt()
+                    )
+                }
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (activeAnimator === animation) {
+                            activeAnimator = null
+                            scrollTo(targetX, targetY)
+                            activeAnimatorIsEnsureVisible = false
+                            suppressEnsureVisibleScrollDispatch = false
+                            currentLogical = currentLogicalOffset()
+                        }
+                    }
+                })
+            }
+            activeAnimator = animator
+            animator.start()
+        } else {
+            scrollTo(targetX, targetY)
+            suppressEnsureVisibleScrollDispatch = false
+            currentLogical = currentLogicalOffset()
+        }
+    }
+
+    fun clearKeyboardRangeWhenHidden() {
+        if (isBeingDragged || !scroller.isFinished) {
+            pendingKeyboardRangeCleanup = true
+            return
+        }
+        pendingKeyboardRangeCleanup = false
+        if (keyboardExtraEndRange == 0.0) return
+        keyboardExtraEndRange = 0.0
+        val targetX = scrollX.coerceIn(0, maxScrollX)
+        val targetY = scrollY.coerceIn(0, maxScrollY)
+        super.scrollTo(targetX, targetY)
+        currentLogical = currentLogicalOffset()
+        invalidate()
+    }
+
+    private fun finishDeferredKeyboardWork() {
+        if (pendingKeyboardRangeCleanup) {
+            clearKeyboardRangeWhenHidden()
+            return
+        }
+    }
+
+    private fun dismissImeForDragIfNeeded() {
+        if (keyboardDismissBehavior != 1 || imeDismissedForGesture) return
+        imeDismissedForGesture = true
+        imeDismissRequestCount++
+        val handler = imeDismissHandler
+        if (handler != null) {
+            handler()
+        } else {
+            val manager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            manager?.hideSoftInputFromWindow(windowToken, 0)
+        }
+    }
+
     fun jumpTo(
         logicalOffset: Double,
         animated: Boolean,
@@ -477,6 +663,8 @@ class NativelyScrollView @JvmOverloads constructor(
         curveId: Int = 0
     ) {
         cancelActiveAnimation(interruptedByUser = false)
+        activeAnimatorIsEnsureVisible = false
+        suppressEnsureVisibleScrollDispatch = false
         if (!scroller.isFinished) {
             scroller.abortAnimation()
         }
@@ -530,9 +718,13 @@ class NativelyScrollView @JvmOverloads constructor(
 
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                isTouchTracking = true
                 activePointerId = ev.getPointerId(0)
                 lastTouchX = ev.x
                 lastTouchY = ev.y
+                gestureStartX = ev.x
+                gestureStartY = ev.y
+                imeDismissedForGesture = false
                 cancelActiveAnimation(interruptedByUser = true)
                 if (!scroller.isFinished) {
                     scroller.abortAnimation()
@@ -556,16 +748,18 @@ class NativelyScrollView @JvmOverloads constructor(
                 val y = ev.getY(pointerIndex)
 
                 if (scrollDirection == 0) {
-                    val dy = abs(y - lastTouchY)
+                    val dy = abs(y - gestureStartY)
                     if (dy > touchSlop) {
                         isBeingDragged = true
+                        dismissImeForDragIfNeeded()
                         lastTouchY = y
                         parent?.requestDisallowInterceptTouchEvent(true)
                     }
                 } else {
-                    val dx = abs(x - lastTouchX)
+                    val dx = abs(x - gestureStartX)
                     if (dx > touchSlop) {
                         isBeingDragged = true
+                        dismissImeForDragIfNeeded()
                         lastTouchX = x
                         parent?.requestDisallowInterceptTouchEvent(true)
                     }
@@ -584,8 +778,10 @@ class NativelyScrollView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                isTouchTracking = false
                 isBeingDragged = false
                 activePointerId = MotionEvent.INVALID_POINTER_ID
+                if (scroller.isFinished) finishDeferredKeyboardWork()
             }
         }
 
@@ -602,9 +798,13 @@ class NativelyScrollView @JvmOverloads constructor(
 
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                isTouchTracking = true
                 activePointerId = ev.getPointerId(0)
                 lastTouchX = ev.x
                 lastTouchY = ev.y
+                gestureStartX = ev.x
+                gestureStartY = ev.y
+                imeDismissedForGesture = false
                 cancelActiveAnimation(interruptedByUser = true)
                 if (!scroller.isFinished) {
                     scroller.abortAnimation()
@@ -623,6 +823,18 @@ class NativelyScrollView @JvmOverloads constructor(
                 if (pointerIndex == -1) return false
                 val x = ev.getX(pointerIndex)
                 val y = ev.getY(pointerIndex)
+
+                if (!isBeingDragged) {
+                    val distance = if (scrollDirection == 0) {
+                        abs(y - gestureStartY)
+                    } else {
+                        abs(x - gestureStartX)
+                    }
+                    if (distance > touchSlop) {
+                        isBeingDragged = true
+                    }
+                }
+                if (isBeingDragged) dismissImeForDragIfNeeded()
 
                 if (scrollDirection == 0) {
                     val dy = (lastTouchY - y).toInt()
@@ -647,31 +859,38 @@ class NativelyScrollView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP -> {
+                isTouchTracking = false
                 velocityTracker?.computeCurrentVelocity(1000, maxFlingVelocity.toFloat())
+                var flingStarted = false
                 if (scrollDirection == 0) {
                     val vy = velocityTracker?.getYVelocity(activePointerId)?.toInt() ?: 0
                     if (abs(vy) > minFlingVelocity) {
                         scroller.fling(scrollX, scrollY, 0, -vy, 0, 0, 0, maxScrollY)
                         postInvalidateOnAnimation()
+                        flingStarted = true
                     }
                 } else {
                     val vx = velocityTracker?.getXVelocity(activePointerId)?.toInt() ?: 0
                     if (abs(vx) > minFlingVelocity) {
                         scroller.fling(scrollX, scrollY, -vx, 0, 0, maxScrollX, 0, 0)
                         postInvalidateOnAnimation()
+                        flingStarted = true
                     }
                 }
                 isBeingDragged = false
                 activePointerId = MotionEvent.INVALID_POINTER_ID
                 velocityTracker?.recycle()
                 velocityTracker = null
+                if (!flingStarted) finishDeferredKeyboardWork()
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                isTouchTracking = false
                 isBeingDragged = false
                 activePointerId = MotionEvent.INVALID_POINTER_ID
                 velocityTracker?.recycle()
                 velocityTracker = null
+                finishDeferredKeyboardWork()
             }
         }
 
@@ -688,6 +907,8 @@ class NativelyScrollView @JvmOverloads constructor(
                 scrollTo(x, y)
             }
             postInvalidateOnAnimation()
+        } else if (!isBeingDragged) {
+            finishDeferredKeyboardWork()
         }
     }
 
@@ -699,6 +920,7 @@ class NativelyScrollView @JvmOverloads constructor(
         velocityTracker?.recycle()
         velocityTracker = null
         pendingPreparedLogicalOffset = null
+        isTouchTracking = false
         onScroll = null
         onScrollAnimationEnd = null
     }

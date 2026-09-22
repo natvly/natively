@@ -9,13 +9,18 @@ import android.graphics.Color
 import android.graphics.Path
 import android.os.SystemClock
 import android.text.Spanned
+import android.text.InputType
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.TextView
+import android.text.method.PasswordTransformationMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -26,6 +31,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implements
@@ -712,6 +718,29 @@ class NativelyAndroidHostTest {
                         payload.put(cmd.curveId.toByte())
                     }
                 }
+                is NativelyCommand.EnsureVisible -> {
+                    payload.put(0x0B)
+                    payload.putLong(cmd.id)
+                    listOf(
+                        cmd.descendantX,
+                        cmd.descendantY,
+                        cmd.descendantWidth,
+                        cmd.descendantHeight,
+                        cmd.paddingLeft,
+                        cmd.paddingTop,
+                        cmd.paddingRight,
+                        cmd.paddingBottom,
+                        cmd.viewportInsetLeft,
+                        cmd.viewportInsetTop,
+                        cmd.viewportInsetRight,
+                        cmd.viewportInsetBottom
+                    ).forEach(payload::putDouble)
+                    payload.put(if (cmd.animated) 1.toByte() else 0.toByte())
+                    if (cmd.animated) {
+                        payload.putInt(cmd.durationMicros.toInt())
+                        payload.put(cmd.curveId.toByte())
+                    }
+                }
             }
         }
         payload.flip()
@@ -1326,12 +1355,195 @@ class NativelyAndroidHostTest {
         scrollView.scrollTo(0, 800)
         assertEquals(800, scrollView.scrollY)
         assertEquals(400.0, scrollView.currentLogicalOffset(), 0.001)
-
         // 4. Retained identity: contentChild and button are still identical instances
         assertSame(contentChild, host.registry[9001L])
         assertSame(button, host.registry[9002L])
 
         host.reset()
+    }
+
+    @Test
+    fun testEnsureVisibleUsesNativeOffsetAndTemporaryKeyboardRange() {
+        host.reset()
+        host.density = 2.0f
+        val setup = listOf(
+            NativelyCommand.CreateNode(9050L, "UIScrollView"),
+            NativelyCommand.SetFrame(9050L, 0.0, 0.0, 100.0, 200.0),
+            NativelyCommand.SetProperty(9050L, "contentWidth", NativelyValue.DoubleValue(100.0)),
+            NativelyCommand.SetProperty(9050L, "contentHeight", NativelyValue.DoubleValue(320.0)),
+            NativelyCommand.ScrollTo(9050L, 100.0, false)
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(setup)))
+        val scrollView = host.registry[9050L] as NativelyScrollView
+        scrollView.measure(
+            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 200, 400)
+        scrollView.jumpTo(100.0, animated = false)
+        scrollView.preparedScrollMin = 0.0
+        scrollView.preparedScrollMax = 120.0
+
+        val alreadyVisible = NativelyCommand.EnsureVisible(
+            id = 9050L,
+            descendantX = 0.0,
+            descendantY = 120.0,
+            descendantWidth = 100.0,
+            descendantHeight = 40.0,
+            paddingLeft = 20.0,
+            paddingTop = 20.0,
+            paddingRight = 20.0,
+            paddingBottom = 20.0,
+            viewportInsetLeft = 0.0,
+            viewportInsetTop = 0.0,
+            viewportInsetRight = 0.0,
+            viewportInsetBottom = 80.0,
+            animated = false
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(alreadyVisible))))
+        assertEquals(200, scrollView.scrollY)
+        assertEquals(0.0, scrollView.keyboardExtraEndRange, 0.001)
+
+        val obscuredAtEnd = alreadyVisible.copy(descendantY = 280.0)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(obscuredAtEnd))))
+        assertEquals(440, scrollView.scrollY)
+        assertEquals(100.0, scrollView.keyboardExtraEndRange, 0.001)
+        assertEquals(440, scrollView.maxScrollY)
+
+        scrollView.clearKeyboardRangeWhenHidden()
+        assertEquals(0.0, scrollView.keyboardExtraEndRange, 0.001)
+        assertEquals(240, scrollView.scrollY)
+        assertEquals(240, scrollView.maxScrollY)
+    }
+
+    @Test
+    fun testOnDragDismissesImeOnlyAfterTouchSlop() {
+        host.reset()
+        val scrollView = NativelyScrollView(context).apply {
+            density = 1.0f
+            contentWidth = 100.0
+            contentHeight = 400.0
+            keyboardDismissBehavior = 1
+        }
+        scrollView.measure(
+            View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 100, 200)
+        var dismissals = 0
+        scrollView.imeDismissHandler = { dismissals++ }
+
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 50f, 100f, 0)
+        val smallMove = MotionEvent.obtain(downTime, downTime + 10, MotionEvent.ACTION_MOVE, 50f, 99f, 0)
+        val dragMove = MotionEvent.obtain(downTime, downTime + 20, MotionEvent.ACTION_MOVE, 50f, 0f, 0)
+        try {
+            assertTrue(scrollView.onTouchEvent(down))
+            assertTrue(scrollView.onTouchEvent(smallMove))
+            assertEquals(0, dismissals)
+            assertTrue(scrollView.onTouchEvent(dragMove))
+            assertEquals(1, dismissals)
+            assertEquals(1, scrollView.imeDismissRequestCount)
+        } finally {
+            down.recycle()
+            smallMove.recycle()
+            dragMove.recycle()
+        }
+    }
+
+    @Test
+    fun testEnsureVisibleDuringActiveTouchInteractionIsDropped() {
+        val scrollView = NativelyScrollView(context).apply {
+            density = 1.0f
+            contentWidth = 100.0
+            contentHeight = 400.0
+        }
+        scrollView.measure(
+            View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 100, 200)
+        val request = NativelyEnsureVisibleRequest(
+            descendantX = 0.0,
+            descendantY = 300.0,
+            descendantWidth = 100.0,
+            descendantHeight = 40.0,
+            paddingLeft = 20.0,
+            paddingTop = 20.0,
+            paddingRight = 20.0,
+            paddingBottom = 20.0,
+            viewportInsetLeft = 0.0,
+            viewportInsetTop = 0.0,
+            viewportInsetRight = 0.0,
+            viewportInsetBottom = 80.0,
+            animated = false,
+            durationMicros = 250_000,
+            curveId = 3
+        )
+
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 50f, 100f, 0)
+        val up = MotionEvent.obtain(downTime, downTime + 10, MotionEvent.ACTION_UP, 50f, 100f, 0)
+        try {
+            scrollView.onTouchEvent(down)
+            scrollView.ensureVisible(request)
+            assertEquals(0, scrollView.scrollY)
+            scrollView.onTouchEvent(up)
+            assertEquals(0, scrollView.scrollY)
+        } finally {
+            down.recycle()
+            up.recycle()
+        }
+    }
+
+    @Test
+    fun testUserDragDoesNotReplayPreviousEnsureVisibleIntent() {
+        val scrollView = NativelyScrollView(context).apply {
+            density = 1.0f
+            contentWidth = 100.0
+            contentHeight = 400.0
+        }
+        scrollView.measure(
+            View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        )
+        scrollView.layout(0, 0, 100, 200)
+        val request = NativelyEnsureVisibleRequest(
+            descendantX = 0.0,
+            descendantY = 300.0,
+            descendantWidth = 100.0,
+            descendantHeight = 40.0,
+            paddingLeft = 20.0,
+            paddingTop = 20.0,
+            paddingRight = 20.0,
+            paddingBottom = 20.0,
+            viewportInsetLeft = 0.0,
+            viewportInsetTop = 0.0,
+            viewportInsetRight = 0.0,
+            viewportInsetBottom = 80.0,
+            animated = false,
+            durationMicros = 250_000,
+            curveId = 3
+        )
+        scrollView.ensureVisible(request)
+        assertEquals(240, scrollView.scrollY)
+
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 50f, 100f, 0)
+        val move = MotionEvent.obtain(downTime, downTime + 500, MotionEvent.ACTION_MOVE, 50f, 260f, 0)
+        val cancel = MotionEvent.obtain(downTime, downTime + 1000, MotionEvent.ACTION_CANCEL, 50f, 260f, 0)
+        try {
+            assertTrue(scrollView.onTouchEvent(down))
+            assertTrue(scrollView.onTouchEvent(move))
+            val userOffset = scrollView.scrollY
+            assertTrue(userOffset < 240)
+            assertTrue(scrollView.onTouchEvent(cancel))
+            assertEquals(userOffset, scrollView.scrollY)
+        } finally {
+            down.recycle()
+            move.recycle()
+            cancel.recycle()
+        }
     }
 
     @Test
@@ -2039,6 +2251,225 @@ class NativelyAndroidHostTest {
         } finally {
             NativelyAndroidHost.shared = previousHost
         }
+    }
+
+    @Test
+    fun testNativeEditableTextLifecycleAndUtf16Payload() {
+        val events = mutableListOf<Triple<Long, String, ByteArray?>>()
+        host.eventDispatcher = { id, type, payload -> events.add(Triple(id, type, payload)) }
+        val commands = listOf(
+            NativelyCommand.CreateNode(900L, "UITextField"),
+            NativelyCommand.SetProperty(900L, "text", NativelyValue.StringValue("start")),
+            NativelyCommand.SetProperty(900L, "keyboardType", NativelyValue.IntValue(2)),
+            NativelyCommand.SetProperty(900L, "numberSigned", NativelyValue.BoolValue(true)),
+            NativelyCommand.SetProperty(900L, "textCapitalization", NativelyValue.IntValue(0)),
+            NativelyCommand.RegisterEvent(900L, "edit"),
+            NativelyCommand.RegisterEvent(900L, "submit"),
+            NativelyCommand.RegisterEvent(900L, "focusChange"),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+        val editor = host.registry[900L] as NativelyEditText
+        assertEquals("start", editor.text.toString())
+        assertTrue(editor.inputType and InputType.TYPE_NUMBER_FLAG_SIGNED != 0)
+
+        events.clear()
+        editor.setText("A😀")
+        editor.setSelection(editor.text.length)
+        events.clear()
+        editor.afterTextChanged(editor.text)
+        assertTrue(events.any { it.second == "edit" })
+        val payload = events.last { it.second == "edit" }.third!!
+        val bytes = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+        val utf8Length = bytes.int
+        bytes.position(4 + utf8Length)
+        assertEquals(3, bytes.int) // UTF-16 offset: A (1) + 😀 (2).
+
+        editor.onEditorAction(EditorInfo.IME_ACTION_DONE)
+        assertTrue(events.any { it.second == "submit" })
+
+        val update = listOf(
+            NativelyCommand.SetProperty(900L, "keyboardType", NativelyValue.IntValue(0)),
+            NativelyCommand.SetProperty(900L, "textCapitalization", NativelyValue.IntValue(0)),
+            NativelyCommand.SetProperty(900L, "textInputAction", NativelyValue.IntValue(4)),
+            NativelyCommand.SetProperty(900L, "selectionBase", NativelyValue.IntValue(3)),
+            NativelyCommand.SetProperty(900L, "selectionExtent", NativelyValue.IntValue(3)),
+            NativelyCommand.SetProperty(900L, "composingStart", NativelyValue.IntValue(1)),
+            NativelyCommand.SetProperty(900L, "composingEnd", NativelyValue.IntValue(3)),
+            NativelyCommand.SetProperty(900L, "obscureText", NativelyValue.BoolValue(true)),
+            NativelyCommand.SetProperty(900L, "readOnly", NativelyValue.BoolValue(true)),
+            NativelyCommand.SetProperty(900L, "enabled", NativelyValue.BoolValue(false)),
+        )
+        for (command in update) {
+            assertEquals(command.toString(), NativelyWireError.OK, host.applyMutations(buildBatch(listOf(command))))
+        }
+        assertSame(editor, host.registry[900L])
+        assertTrue(editor.inputType and InputType.TYPE_TEXT_FLAG_CAP_WORDS != 0)
+        assertEquals(EditorInfo.IME_ACTION_SEARCH, editor.imeOptions)
+        assertEquals(3, editor.selectionStart)
+        assertEquals(1, BaseInputConnection.getComposingSpanStart(editor.text))
+        assertEquals(3, BaseInputConnection.getComposingSpanEnd(editor.text))
+        assertTrue(editor.transformationMethod is PasswordTransformationMethod)
+        assertNull(editor.keyListener)
+        assertFalse(editor.isEnabled)
+
+        val delete = listOf(
+            NativelyCommand.UnregisterEvent(900L, "edit"),
+            NativelyCommand.UnregisterEvent(900L, "submit"),
+            NativelyCommand.UnregisterEvent(900L, "focusChange"),
+            NativelyCommand.DeleteNode(900L),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(delete)))
+        assertNull(host.registry[900L])
+        assertNull(editor.nodeId)
+        assertNull(editor.host)
+    }
+
+    @Test
+    fun testNativeEditableSelectionOnlyChangeDispatchesEdit() {
+        val events = mutableListOf<Triple<Long, String, ByteArray?>>()
+        host.eventDispatcher = { id, type, payload -> events.add(Triple(id, type, payload)) }
+        val commands = listOf(
+            NativelyCommand.CreateNode(920L, "UITextField"),
+            NativelyCommand.SetProperty(920L, "text", NativelyValue.StringValue("hello")),
+            NativelyCommand.RegisterEvent(920L, "edit"),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+        val editor = host.registry[920L] as NativelyEditText
+
+        events.clear()
+        editor.setSelection(2)
+
+        val edit = events.lastOrNull { it.second == "edit" }
+        assertNotNull(edit)
+        val payload = edit!!.third!!
+        val buffer = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+        val utf8Length = buffer.int
+        buffer.position(4 + utf8Length)
+        assertEquals(2, buffer.int)
+        assertEquals(2, buffer.int)
+    }
+
+    @Test
+    fun testNativeEditableReadOnlySurvivesTraitRebuildAndCanBeRestored() {
+        val commands = listOf(
+            NativelyCommand.CreateNode(921L, "UITextField"),
+            NativelyCommand.SetProperty(921L, "readOnly", NativelyValue.BoolValue(true)),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+        val editor = host.registry[921L] as NativelyEditText
+        assertNull(editor.keyListener)
+
+        // Rebuilding keyboard/input traits must not accidentally make a
+        // read-only editor writable again.
+        assertEquals(
+            NativelyWireError.OK,
+            host.applyMutations(
+                buildBatch(
+                    listOf(
+                        NativelyCommand.SetProperty(921L, "keyboardType", NativelyValue.IntValue(2)),
+                        NativelyCommand.SetProperty(921L, "numberSigned", NativelyValue.BoolValue(true)),
+                    )
+                )
+            )
+        )
+        assertNull(editor.keyListener)
+        assertTrue(editor.inputType and InputType.TYPE_NUMBER_FLAG_SIGNED != 0)
+
+        // Turning readOnly back off must restore the native editing path.
+        assertEquals(
+            NativelyWireError.OK,
+            host.applyMutations(
+                buildBatch(
+                    listOf(
+                        NativelyCommand.SetProperty(921L, "readOnly", NativelyValue.BoolValue(false)),
+                    )
+                )
+            )
+        )
+        assertNotNull(editor.keyListener)
+
+        // TextInputType.none may temporarily use TYPE_NULL, but returning to a
+        // normal keyboard must not lose the editor's native key listener.
+        assertEquals(
+            NativelyWireError.OK,
+            host.applyMutations(
+                buildBatch(
+                    listOf(
+                        NativelyCommand.SetProperty(921L, "keyboardType", NativelyValue.IntValue(10)),
+                    )
+                )
+            )
+        )
+        assertEquals(InputType.TYPE_NULL, editor.inputType and InputType.TYPE_MASK_CLASS)
+        assertEquals(
+            NativelyWireError.OK,
+            host.applyMutations(
+                buildBatch(
+                    listOf(
+                        NativelyCommand.SetProperty(921L, "keyboardType", NativelyValue.IntValue(0)),
+                    )
+                )
+            )
+        )
+        assertNotNull(editor.keyListener)
+    }
+
+    @Test
+    fun testClearingFocusedNativeEditableDismissesSoftKeyboard() {
+        val commands = listOf(
+            NativelyCommand.CreateNode(924L, "UITextField"),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+        val editor = host.registry[924L] as NativelyEditText
+        assertTrue(editor.requestFocus())
+        assertTrue(editor.hasFocus())
+
+        val inputMethodManager =
+            context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        val shadowInputMethodManager = Shadows.shadowOf(inputMethodManager)
+        inputMethodManager.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+        assertTrue(shadowInputMethodManager.isSoftInputVisible)
+
+        assertEquals(
+            NativelyWireError.OK,
+            host.applyMutations(
+                buildBatch(
+                    listOf(
+                        NativelyCommand.SetProperty(
+                            924L,
+                            "isFocused",
+                            NativelyValue.BoolValue(false),
+                        ),
+                    )
+                )
+            )
+        )
+
+        assertFalse(editor.hasFocus())
+        assertFalse(shadowInputMethodManager.isSoftInputVisible)
+    }
+
+    @Test
+    fun testNativeEditableNewlineSubmitSemanticsMatchSingleAndMultilineControls() {
+        val events = mutableListOf<Triple<Long, String, ByteArray?>>()
+        host.eventDispatcher = { id, type, payload -> events.add(Triple(id, type, payload)) }
+        val commands = listOf(
+            NativelyCommand.CreateNode(922L, "NativelyTextView"),
+            NativelyCommand.RegisterEvent(922L, "submit"),
+            NativelyCommand.CreateNode(923L, "UITextField"),
+            NativelyCommand.SetProperty(923L, "textInputAction", NativelyValue.IntValue(12)),
+            NativelyCommand.RegisterEvent(923L, "submit"),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+        val multiline = host.registry[922L] as NativelyEditText
+        val singleLine = host.registry[923L] as NativelyEditText
+
+        events.clear()
+        multiline.onEditorAction(EditorInfo.IME_ACTION_NONE)
+        assertFalse(events.any { it.first == 922L && it.second == "submit" })
+
+        singleLine.onEditorAction(EditorInfo.IME_ACTION_NONE)
+        assertTrue(events.any { it.first == 923L && it.second == "submit" })
     }
 }
 

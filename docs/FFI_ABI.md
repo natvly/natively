@@ -66,9 +66,9 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The current mutation protocol version is `2`. The Dart runtime must reject incompatible host versions with a clear error. Native text measurement has its own independently versioned ABI and is currently at measurement ABI v2; both native hosts continue to accept legacy v1 plain-text requests.
+The current mutation protocol version is `3`. The Dart runtime must reject incompatible host versions with a clear error. Native text measurement has its own independently versioned ABI and is currently at measurement ABI v2; both native hosts continue to accept legacy v1 plain-text requests.
 
-## Canonical Binary Wire Protocol (ABI v2)
+## Canonical Binary Wire Protocol (ABI v3)
 
 The production transport uses a contiguous, binary, deterministic, length-bounded, Little-Endian wire format.
 
@@ -80,7 +80,7 @@ The production transport uses a contiguous, binary, deterministic, length-bounde
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                       Magic: 'NATV' (0x5654414E)              |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                       ABI Version: 2                          |
+|                       ABI Version: 3                          |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                       Mutation Count                          |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -89,7 +89,7 @@ The production transport uses a contiguous, binary, deterministic, length-bounde
 ```
 
 - **Magic**: 4 bytes ASCII `'N', 'A', 'T', 'V'` (`0x5654414E` in Little-Endian `uint32`).
-- **ABI Version**: `uint32_t` (currently `2`).
+- **ABI Version**: `uint32_t` (currently `3`).
 - **Mutation Count**: `uint32_t` specifying the exact number of mutation records in the batch.
 - **Payload Byte Length**: `uint32_t` specifying the total length in bytes of all mutation records following the header. The total buffer size must equal `16 + Payload Byte Length`. Any mismatch is rejected.
 
@@ -117,6 +117,7 @@ Each mutation record begins with a 1-byte opcode (`uint8_t`):
 | `0x08` | `REGISTER_EVENT` | `nodeId: uint64`, `eventLength: uint16`, `eventUtf8: bytes` |
 | `0x09` | `UNREGISTER_EVENT` | `nodeId: uint64`, `eventLength: uint16`, `eventUtf8: bytes` |
 | `0x0A` | `SCROLL_TO` | `nodeId: uint64`, `offset: float64`, `animated: uint8` [, `durationMicros: uint32`, `curveId: uint8` if `animated == 1`] |
+| `0x0B` | `ENSURE_VISIBLE` | `nodeId: uint64`, 12x `float64` (`descendantX`, `descendantY`, `descendantWidth`, `descendantHeight`, `paddingLeft`, `paddingTop`, `paddingRight`, `paddingBottom`, `viewportInsetLeft`, `viewportInsetTop`, `viewportInsetRight`, `viewportInsetBottom`), `animated: uint8` [, `durationMicros: uint32`, `curveId: uint8` if `animated == 1`] |
 
 For `SCROLL_TO` (`0x0A`), `offset` must be a finite, non-negative IEEE-754 `float64` (`offset >= 0.0`). If `offset` is negative, NaN, or Infinite (`+Inf`, `-Inf`), hosts return `NATIVELY_ERROR_INVALID_GEOMETRY (-13)` without applying the mutation. `animated` must be `0` (false) or `1` (true). When `animated == 1`, the payload includes `durationMicros` (`uint32` Little-Endian) and `curveId` (`uint8`).
 Valid `curveId` values:
@@ -128,6 +129,24 @@ Valid `curveId` values:
 If `curveId > 0x04`, hosts return `NATIVELY_ERROR_INVALID_PROPERTY_TYPE (-12)`.
 
 When an animation completes or is cancelled/interrupted, the native host dispatches a `scrollAnimationEnd` event with an 8-byte Little-Endian IEEE-754 `float64` payload representing the final logical offset.
+
+`ENSURE_VISIBLE` (`0x0B`) is a native-backed visibility command, not a second
+layout path and not a scroll-offset query. Descendant geometry is expressed in
+the scroll content's Dart-computed logical coordinate space. The native host
+uses its actual physical offset to decide whether the padded rectangle is
+already visible, moves by the minimum required distance when it is obscured,
+and emits no ordinary scroll event for its internal reveal animation. Geometry
+and inset values must be finite; width, height, padding, and insets must be
+non-negative. Animation flags, durations, and curve identifiers use the same
+encoding and validation as `SCROLL_TO`.
+
+While keyboard occlusion is non-zero, a host may temporarily extend only the
+native scrollable end range enough to reveal a final descendant. That range is
+not Dart content geometry. It is removed only after the platform reports that
+the keyboard is actually hidden, at which point the physical offset is safely
+clamped to the normal content range. A reveal received during native dragging
+or deceleration is dropped rather than replayed after interaction ends. User
+scroll position is authoritative once a gesture takes ownership of the viewport.
 
 ### 4. Typed Property Value Tags
 
@@ -171,6 +190,24 @@ For `SET_PROPERTY` (`0x07`), the `valueTag` byte defines the typed payload:
 | `-19` | `NATIVELY_ERROR_HOST_NOT_READY` | Host is not ready to receive mutations (e.g. root view not attached) |
 
 ## C ABI Entry Points
+
+## Text-input native event payloads (Phase 13)
+
+Text input reuses the existing native event dispatcher; it does not add JSON or
+a second transport. Payloads are contiguous little-endian bytes:
+
+- `edit`: `uint32 utf8Length`, exactly that many strict UTF-8 bytes, then
+  `int32 selectionBase`, `int32 selectionExtent`, `int32 composingStart`, and
+  `int32 composingEnd`. Offsets are UTF-16 code units. An unset pair is
+  `(-1, -1)`; otherwise both offsets must be in bounds and composing must be
+  normalized.
+- `submit`: `uint32 utf8Length` followed by exactly that many strict UTF-8
+  bytes.
+- `focusChange`: exactly one byte, `0` or `1`.
+
+Decoders reject underflow, overflow/trailing bytes, malformed UTF-8, and invalid
+selection/composing ranges. Native callbacks retain ownership of the pointer;
+the Dart FFI event bridge copies the payload synchronously before return.
 
 Exported native C interface:
 
@@ -340,6 +377,6 @@ Both hosts export `bool natively_<platform>_is_main_thread(void)` and
 missing capabilities or failed checks are rejected before host reset, callback
 registration, layout or mutation. iOS no longer uses the example-only
 `natively_spike_is_main_thread` symbol. These additive entry points do not change
-ABI v2 mutation encoding. Legacy hosts without the capability handshake are not
+ABI v3 mutation encoding. Legacy hosts without the capability handshake are not
 compatible with the new composition root and must be rebuilt with its matching
 source distribution. Phase report exports are optional acceptance instrumentation.

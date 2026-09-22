@@ -151,6 +151,15 @@ int32_t natively_ios_measure_text(
  */
 int32_t natively_ios_get_environment(uint8_t* out_buffer, uint64_t buffer_len);
 
+
+/**
+ * Reads a native scroll host's current logical offset synchronously.
+ *
+ * @param node_id Native scroll node identifier.
+ * @param out_offset Pointer receiving the current logical scroll offset.
+ * @return 0 on success, or a negative int32_t error code on failure.
+ */
+
 /**
  * Sets plain text on the system clipboard (UIPasteboard.general).
  *

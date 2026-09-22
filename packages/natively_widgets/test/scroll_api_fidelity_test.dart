@@ -23,6 +23,7 @@ void main() {
       expect(list.controller, isNull);
       expect(list.padding, isNull);
       expect(list.cacheExtent, isNull);
+      expect(list.keyboardDismissBehavior, isNull);
     });
 
     test('supported ListView scrolling options remain public', () {
@@ -34,6 +35,7 @@ void main() {
         padding: const EdgeInsets.all(8),
         itemExtent: 40,
         cacheExtent: 320,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         itemCount: 10,
         itemBuilder: (_, index) => Text('Item $index'),
       );
@@ -44,6 +46,10 @@ void main() {
       expect(list.padding, const EdgeInsets.all(8));
       expect(list.itemExtent, 40);
       expect(list.cacheExtent, 320);
+      expect(
+        list.keyboardDismissBehavior,
+        ScrollViewKeyboardDismissBehavior.onDrag,
+      );
     });
 
     test('SingleChildScrollView exposes only supported native options', () {
@@ -53,6 +59,7 @@ void main() {
         reverse: true,
         padding: const EdgeInsets.all(4),
         controller: controller,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: const SizedBox(width: 10, height: 20),
       );
 
@@ -61,6 +68,10 @@ void main() {
       expect(view.reverse, isTrue);
       expect(view.padding, const EdgeInsets.all(4));
       expect(view.controller, same(controller));
+      expect(
+        view.keyboardDismissBehavior,
+        ScrollViewKeyboardDismissBehavior.onDrag,
+      );
     });
 
     test('Scrollbar exposes only supported native configuration', () {

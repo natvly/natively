@@ -150,3 +150,22 @@ A public feature cannot be implemented until:
 5. required tests are identified
 6. unsupported platform asymmetry is documented
 7. if the feature is Flutter-like, the complete pinned-baseline API-fidelity audit from `docs/API_FIDELITY.md` is recorded before implementation and repeated before completion
+
+## Phase 13 admission: native text input
+
+- Capability class: C (native platform subsystem) backed by Class A controls.
+- iOS: `UITextField` for single-line and `UITextView` for multiline.
+- Android: `EditText` configured single-line or multiline.
+- Native materialisation: one editor platform object per compatible `TextField`
+  element; Phase 12 read-only selectable text remains a distinct logical type.
+- Layout impact: intrinsic editable-text measurement only; Dart retains
+  structural geometry.
+- Native-owned behavior: cursor, selection UI, context menu, marked/composing
+  text, keyboard/IME, autocorrect, secure glyphs, and accessibility editing.
+- Focused visibility: Dart supplies content-space descendant geometry through
+  the ABI v3 ensure-visible command; the native scroll host uses its physical
+  offset, temporary keyboard-only end range, and 250 ms ease-out animation.
+- Keyboard dismissal: manual by default; UIKit interactive dismissal and
+  Android IME hide after native touch slop are admitted mappings for `onDrag`.
+- Unsupported: any Flutter API requiring custom caret/selection overlays,
+  renderer gesture semantics, or Material decoration emulation.

@@ -86,6 +86,16 @@ public enum NativelyCommand: Equatable {
     case registerEvent(id: UInt64, eventType: String)
     case unregisterEvent(id: UInt64, eventType: String)
     case scrollTo(id: UInt64, offset: Double, animated: Bool, durationMicros: UInt32, curveId: UInt8)
+    case ensureVisible(
+        id: UInt64,
+        descendantX: Double, descendantY: Double,
+        descendantWidth: Double, descendantHeight: Double,
+        paddingLeft: Double, paddingTop: Double,
+        paddingRight: Double, paddingBottom: Double,
+        viewportInsetLeft: Double, viewportInsetTop: Double,
+        viewportInsetRight: Double, viewportInsetBottom: Double,
+        animated: Bool, durationMicros: UInt32, curveId: UInt8
+    )
 }
 
 // MARK: - Wire Decoder
@@ -96,7 +106,7 @@ public enum NativelyCommand: Equatable {
 /// UTF-8 validation, and geometry finiteness checks.
 public final class NativelyWireDecoder {
     public static let magic: UInt32 = 0x5654414E // 'NATV'
-    public static let abiVersion: UInt32 = 2
+    public static let abiVersion: UInt32 = 3
     public static let headerLength = 16
 
     public init() {}
@@ -237,6 +247,51 @@ public final class NativelyWireDecoder {
                 } else {
                     commands.append(.scrollTo(id: id, offset: scrollOffset, animated: false, durationMicros: 0, curveId: 0))
                 }
+
+            case 0x0B: // ENSURE_VISIBLE
+                let id = try readUInt64LE(buffer, at: &offset)
+                var values: [Double] = []
+                values.reserveCapacity(12)
+                for _ in 0..<12 {
+                    values.append(try readFiniteDouble(buffer, at: &offset))
+                }
+                guard values[2] >= 0, values[3] >= 0,
+                      values[4...11].allSatisfy({ $0 >= 0 }) else {
+                    throw NativelyWireError.invalidGeometry
+                }
+                guard offset < buffer.count else {
+                    throw NativelyWireError.truncatedBuffer
+                }
+                let animatedByte = buffer[offset]
+                offset += 1
+                guard animatedByte <= 1 else {
+                    throw NativelyWireError.invalidPropertyType
+                }
+                var durationMicros: UInt32 = 0
+                var curveId: UInt8 = 0
+                if animatedByte == 1 {
+                    durationMicros = try readUInt32LE(buffer, at: &offset)
+                    guard offset < buffer.count else {
+                        throw NativelyWireError.truncatedBuffer
+                    }
+                    curveId = buffer[offset]
+                    offset += 1
+                    guard curveId <= 4 else {
+                        throw NativelyWireError.invalidPropertyType
+                    }
+                }
+                commands.append(.ensureVisible(
+                    id: id,
+                    descendantX: values[0], descendantY: values[1],
+                    descendantWidth: values[2], descendantHeight: values[3],
+                    paddingLeft: values[4], paddingTop: values[5],
+                    paddingRight: values[6], paddingBottom: values[7],
+                    viewportInsetLeft: values[8], viewportInsetTop: values[9],
+                    viewportInsetRight: values[10], viewportInsetBottom: values[11],
+                    animated: animatedByte == 1,
+                    durationMicros: durationMicros,
+                    curveId: curveId
+                ))
 
             default:
                 throw NativelyWireError.unknownOpcode

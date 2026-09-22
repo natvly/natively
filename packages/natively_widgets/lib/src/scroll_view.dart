@@ -9,6 +9,15 @@ import 'package:natively_layout/natively_layout.dart';
 
 import 'scroll_controller.dart';
 
+/// How a scroll view dismisses the on-screen keyboard.
+enum ScrollViewKeyboardDismissBehavior {
+  /// Scrolling does not automatically dismiss the keyboard.
+  manual,
+
+  /// The native host dismisses the keyboard once a real drag begins.
+  onDrag,
+}
+
 /// Base class for Natively scroll views that combine scrolling and a viewport.
 abstract class ScrollView extends StatelessWidget {
   const ScrollView({
@@ -17,6 +26,7 @@ abstract class ScrollView extends StatelessWidget {
     this.reverse = false,
     this.controller,
     this.cacheExtent,
+    this.keyboardDismissBehavior,
   });
 
   final Axis scrollDirection;
@@ -26,6 +36,11 @@ abstract class ScrollView extends StatelessWidget {
   /// The extent of the cache area in logical pixels before and after the
   /// viewport.
   final double? cacheExtent;
+
+  /// The native keyboard dismissal policy. A null value resolves to
+  /// [ScrollViewKeyboardDismissBehavior.manual] because Natively does not yet
+  /// expose Flutter's inherited ScrollBehavior policy.
+  final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior;
 }
 
 /// A [ScrollView] whose children use box layout.
@@ -37,6 +52,7 @@ abstract class BoxScrollView extends ScrollView {
     super.controller,
     this.padding,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
   });
 
   /// The amount of space by which to inset the children.

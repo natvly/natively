@@ -1,0 +1,91 @@
+// Shared focused-descendant visibility support for Natively scrollables.
+//
+// This remains an internal widget-layer contract. Dart supplies resolved
+// content-space geometry; the native scroll host owns the physical visibility
+// decision, temporary keyboard range, clamping, and animation.
+
+import 'dart:math' as math;
+
+import 'package:natively_layout/natively_layout.dart';
+
+/// Internal contract implemented by scrollable elements that can reveal a
+/// focused descendant using their actual native physical scroll position.
+abstract interface class ScrollVisibilityHost {
+  /// The axis this host can move along.
+  Axis get visibilityAxis;
+
+  /// Ensures [descendant] is visible inside this scrollable after platform
+  /// occlusion represented by [viewInsets] is removed from the root viewport.
+  void ensureDescendantVisible(
+    LayoutNode descendant, {
+    required EdgeInsets viewInsets,
+    required EdgeInsets scrollPadding,
+  });
+}
+
+final class EnsureVisibleGeometry {
+  const EnsureVisibleGeometry({
+    required this.descendantRect,
+    required this.viewportInsets,
+  });
+
+  final Rect descendantRect;
+  final EdgeInsets viewportInsets;
+}
+
+/// Resolves only the structural geometry that the native scroll host cannot
+/// derive. No scroll offset is read and no visibility decision is made here.
+EnsureVisibleGeometry? ensureVisibleGeometry({
+  required LayoutNode descendant,
+  required LayoutNode scrollNode,
+  required LayoutNode rootNode,
+  required EdgeInsets viewInsets,
+}) {
+  if (!descendant.hasSize ||
+      descendant.needsLayout ||
+      !scrollNode.hasSize ||
+      scrollNode.needsLayout ||
+      !rootNode.hasSize ||
+      rootNode.needsLayout) {
+    return null;
+  }
+
+  final descendantRect = _rectInAncestor(descendant, scrollNode);
+  final viewportRect = _rectInAncestor(scrollNode, rootNode);
+  if (descendantRect == null || viewportRect == null) return null;
+
+  final unobscuredLeft = viewInsets.left;
+  final unobscuredTop = viewInsets.top;
+  final unobscuredRight = rootNode.size.width - viewInsets.right;
+  final unobscuredBottom = rootNode.size.height - viewInsets.bottom;
+
+  final visibleLeft = math.max(viewportRect.left, unobscuredLeft);
+  final visibleTop = math.max(viewportRect.top, unobscuredTop);
+  final visibleRight = math.min(viewportRect.right, unobscuredRight);
+  final visibleBottom = math.min(viewportRect.bottom, unobscuredBottom);
+  if (visibleRight <= visibleLeft || visibleBottom <= visibleTop) return null;
+
+  return EnsureVisibleGeometry(
+    descendantRect: descendantRect,
+    viewportInsets: EdgeInsets.fromLTRB(
+      visibleLeft - viewportRect.left,
+      visibleTop - viewportRect.top,
+      viewportRect.right - visibleRight,
+      viewportRect.bottom - visibleBottom,
+    ),
+  );
+}
+
+Rect? _rectInAncestor(LayoutNode node, LayoutNode ancestor) {
+  var offset = Offset.zero;
+  LayoutNode? current = node;
+  while (current != null && current != ancestor) {
+    final parentData = current.parentData;
+    if (parentData is BoxParentData) {
+      offset += parentData.offset;
+    }
+    current = current.parent;
+  }
+  if (current == null) return null;
+  return Rect.fromLTWH(offset.dx, offset.dy, node.size.width, node.size.height);
+}

@@ -4,6 +4,50 @@ import CoreGraphics
 import QuartzCore
 #endif
 
+public struct NativelyInsets: Equatable {
+    public let left: Double
+    public let top: Double
+    public let right: Double
+    public let bottom: Double
+
+    public init(left: Double, top: Double, right: Double, bottom: Double) {
+        self.left = left
+        self.top = top
+        self.right = right
+        self.bottom = bottom
+    }
+}
+
+public struct NativelyEnsureVisibleRequest: Equatable {
+    public let descendantRect: CGRect
+    public let scrollPadding: NativelyInsets
+    public let viewportInsets: NativelyInsets
+    public let animated: Bool
+    public let durationMicros: UInt32
+    public let curveId: UInt8
+
+    public init(
+        descendantRect: CGRect,
+        scrollPadding: NativelyInsets,
+        viewportInsets: NativelyInsets,
+        animated: Bool,
+        durationMicros: UInt32,
+        curveId: UInt8
+    ) {
+        self.descendantRect = descendantRect
+        self.scrollPadding = scrollPadding
+        self.viewportInsets = viewportInsets
+        self.animated = animated
+        self.durationMicros = durationMicros
+        self.curveId = curveId
+    }
+
+    public var hasKeyboardOcclusion: Bool {
+        viewportInsets.top > 0 || viewportInsets.left > 0 ||
+            viewportInsets.bottom > 0 || viewportInsets.right > 0
+    }
+}
+
 #if canImport(UIKit)
 import UIKit
 
@@ -18,6 +62,350 @@ public class NativelyLabel: UILabel {
         let actualRect = textRect(forBounds: rect, limitedToNumberOfLines: numberOfLines)
         super.drawText(in: actualRect)
     }
+}
+
+public class NativelyTextField: UITextField, UITextFieldDelegate {
+    public var nodeId: UInt64?
+    public weak var host: NativelyIosHost?
+    public var isProgrammaticUpdate: Bool = false
+    public var desiredSelectionBase: Int = -1
+    public var desiredSelectionExtent: Int = -1
+    public var desiredComposingStart: Int = -1
+    public var desiredComposingEnd: Int = -1
+    public var isReadOnly = false
+    public var selectAllOnFocus = false
+    public var usesNumberKeyboard = false
+    public var numberSigned = false
+    public var numberDecimal = false
+
+    public override init(frame: CGRect) {
+        super.init(frame: frame)
+        self.delegate = self
+        self.addTarget(self, action: #selector(handleEditingChanged), for: .editingChanged)
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        self.delegate = self
+        self.addTarget(self, action: #selector(handleEditingChanged), for: .editingChanged)
+    }
+
+    @objc private func handleEditingChanged() {
+        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        let currentText = text ?? ""
+        let (base, extent) = currentSelectionOffsets()
+        let (compStart, compEnd) = currentComposingOffsets()
+        host.dispatchTextEdit(
+            nodeId: nodeId,
+            text: currentText,
+            selectionBase: base,
+            selectionExtent: extent,
+            composingStart: compStart,
+            composingEnd: compEnd
+        )
+    }
+
+    public func textFieldDidChangeSelection(_ textField: UITextField) {
+        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        let currentText = text ?? ""
+        let (base, extent) = currentSelectionOffsets()
+        let (compStart, compEnd) = currentComposingOffsets()
+        host.dispatchTextEdit(
+            nodeId: nodeId,
+            text: currentText,
+            selectionBase: base,
+            selectionExtent: extent,
+            composingStart: compStart,
+            composingEnd: compEnd
+        )
+    }
+
+    public func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        guard let nodeId = nodeId, let host = host else { return true }
+        host.dispatchTextSubmit(nodeId: nodeId, text: text ?? "")
+        return true
+    }
+
+    public func textField(
+        _ textField: UITextField,
+        shouldChangeCharactersIn range: NSRange,
+        replacementString string: String
+    ) -> Bool {
+        return !isReadOnly
+    }
+
+    public func textFieldDidBeginEditing(_ textField: UITextField) {
+        guard let nodeId = nodeId, let host = host else { return }
+        host.dispatchFocusChange(nodeId: nodeId, hasFocus: true)
+        if selectAllOnFocus { selectAll(nil) }
+    }
+
+    public func textFieldDidEndEditing(_ textField: UITextField) {
+        guard let nodeId = nodeId, let host = host else { return }
+        host.dispatchFocusChange(nodeId: nodeId, hasFocus: false)
+    }
+
+    public func currentSelectionOffsets() -> (Int32, Int32) {
+        if let sel = selectedTextRange {
+            let base = Int32(offset(from: beginningOfDocument, to: sel.start))
+            let extent = Int32(offset(from: beginningOfDocument, to: sel.end))
+            return (base, extent)
+        }
+        return (-1, -1)
+    }
+
+    public func currentComposingOffsets() -> (Int32, Int32) {
+        if let marked = markedTextRange {
+            let start = Int32(offset(from: beginningOfDocument, to: marked.start))
+            let end = Int32(offset(from: beginningOfDocument, to: marked.end))
+            return (start, end)
+        }
+        return (-1, -1)
+    }
+
+    public func applyDesiredSelection() {
+        applyDesiredEditingState()
+    }
+
+    public func applyDesiredEditingState() {
+        let currentText = text ?? ""
+        let length = currentText.utf16.count
+        let selectionUnset = desiredSelectionBase == -1 && desiredSelectionExtent == -1
+        let selectionValid = desiredSelectionBase >= 0 && desiredSelectionBase <= length &&
+            desiredSelectionExtent >= 0 && desiredSelectionExtent <= length
+        guard selectionUnset || selectionValid else { return }
+
+        let composingUnset = desiredComposingStart == -1 && desiredComposingEnd == -1
+        let composingValid = desiredComposingStart >= 0 &&
+            desiredComposingEnd >= desiredComposingStart && desiredComposingEnd <= length
+        guard composingUnset || composingValid else { return }
+        // UIKit's marked-text API needs a concrete selection within/around the
+        // marked range. An unset programmatic selection can still clear marked
+        // text, but cannot establish a new composing range safely.
+        guard composingUnset || selectionValid else { return }
+
+        let currentSelection = currentSelectionOffsets()
+        let currentComposing = currentComposingOffsets()
+        if (!selectionValid || currentSelection == (Int32(desiredSelectionBase), Int32(desiredSelectionExtent))) &&
+            currentComposing == (Int32(desiredComposingStart), Int32(desiredComposingEnd)) {
+            return
+        }
+
+        isProgrammaticUpdate = true
+        defer { isProgrammaticUpdate = false }
+        if composingUnset {
+            if markedTextRange != nil { unmarkText() }
+        } else if let composingStart = position(from: beginningOfDocument, offset: desiredComposingStart),
+                  let composingEnd = position(from: beginningOfDocument, offset: desiredComposingEnd) {
+            selectedTextRange = textRange(from: composingStart, to: composingEnd)
+            let markedText = (currentText as NSString).substring(
+                with: NSRange(location: desiredComposingStart, length: desiredComposingEnd - desiredComposingStart)
+            )
+            let relativeStart = max(
+                0,
+                min(
+                    desiredSelectionBase - desiredComposingStart,
+                    desiredComposingEnd - desiredComposingStart
+                )
+            )
+            let relativeEnd = max(
+                relativeStart,
+                min(
+                    desiredSelectionExtent - desiredComposingStart,
+                    desiredComposingEnd - desiredComposingStart
+                )
+            )
+            setMarkedText(
+                markedText,
+                selectedRange: NSRange(
+                    location: relativeStart,
+                    length: relativeEnd - relativeStart
+                )
+            )
+        }
+
+        guard selectionValid else { return }
+        let startOffset = min(desiredSelectionBase, desiredSelectionExtent)
+        let endOffset = max(desiredSelectionBase, desiredSelectionExtent)
+        guard let startPos = position(from: beginningOfDocument, offset: startOffset),
+              let endPos = position(from: beginningOfDocument, offset: endOffset) else {
+            return
+        }
+        selectedTextRange = textRange(from: startPos, to: endPos)
+    }
+
+    public func setupEditingHooks() {}
+}
+
+public class NativelyTextView: UITextView, UITextViewDelegate {
+    public var nodeId: UInt64?
+    public weak var host: NativelyIosHost?
+    public var isProgrammaticUpdate: Bool = false
+    public var desiredSelectionBase: Int = -1
+    public var desiredSelectionExtent: Int = -1
+    public var desiredComposingStart: Int = -1
+    public var desiredComposingEnd: Int = -1
+    public var isReadOnly = false
+    public var submitOnReturn = false
+    public var selectAllOnFocus = false
+    public var usesNumberKeyboard = false
+    public var numberSigned = false
+    public var numberDecimal = false
+
+    public override init(frame: CGRect, textContainer: NSTextContainer?) {
+        super.init(frame: frame, textContainer: textContainer)
+        self.delegate = self
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        self.delegate = self
+    }
+
+    public func textViewDidChange(_ textView: UITextView) {
+        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        let currentText = text ?? ""
+        let (base, extent) = currentSelectionOffsets()
+        let (compStart, compEnd) = currentComposingOffsets()
+        host.dispatchTextEdit(
+            nodeId: nodeId,
+            text: currentText,
+            selectionBase: base,
+            selectionExtent: extent,
+            composingStart: compStart,
+            composingEnd: compEnd
+        )
+    }
+
+    public func textViewDidChangeSelection(_ textView: UITextView) {
+        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        let currentText = text ?? ""
+        let (base, extent) = currentSelectionOffsets()
+        let (compStart, compEnd) = currentComposingOffsets()
+        host.dispatchTextEdit(
+            nodeId: nodeId,
+            text: currentText,
+            selectionBase: base,
+            selectionExtent: extent,
+            composingStart: compStart,
+            composingEnd: compEnd
+        )
+    }
+
+    public func textViewDidBeginEditing(_ textView: UITextView) {
+        guard let nodeId = nodeId, let host = host else { return }
+        host.dispatchFocusChange(nodeId: nodeId, hasFocus: true)
+        if selectAllOnFocus { selectAll(nil) }
+    }
+
+    public func textViewDidEndEditing(_ textView: UITextView) {
+        guard let nodeId = nodeId, let host = host else { return }
+        host.dispatchFocusChange(nodeId: nodeId, hasFocus: false)
+    }
+
+    public func textView(
+        _ textView: UITextView,
+        shouldChangeTextIn range: NSRange,
+        replacementText text: String
+    ) -> Bool {
+        if isReadOnly { return false }
+        if submitOnReturn && text == "\n", let nodeId, let host {
+            host.dispatchTextSubmit(nodeId: nodeId, text: self.text ?? "")
+            return false
+        }
+        return true
+    }
+
+    public func currentSelectionOffsets() -> (Int32, Int32) {
+        if let sel = selectedTextRange {
+            let base = Int32(offset(from: beginningOfDocument, to: sel.start))
+            let extent = Int32(offset(from: beginningOfDocument, to: sel.end))
+            return (base, extent)
+        }
+        return (-1, -1)
+    }
+
+    public func currentComposingOffsets() -> (Int32, Int32) {
+        if let marked = markedTextRange {
+            let start = Int32(offset(from: beginningOfDocument, to: marked.start))
+            let end = Int32(offset(from: beginningOfDocument, to: marked.end))
+            return (start, end)
+        }
+        return (-1, -1)
+    }
+
+    public func applyDesiredSelection() {
+        applyDesiredEditingState()
+    }
+
+    public func applyDesiredEditingState() {
+        let currentText = text ?? ""
+        let length = currentText.utf16.count
+        let selectionUnset = desiredSelectionBase == -1 && desiredSelectionExtent == -1
+        let selectionValid = desiredSelectionBase >= 0 && desiredSelectionBase <= length &&
+            desiredSelectionExtent >= 0 && desiredSelectionExtent <= length
+        guard selectionUnset || selectionValid else { return }
+
+        let composingUnset = desiredComposingStart == -1 && desiredComposingEnd == -1
+        let composingValid = desiredComposingStart >= 0 &&
+            desiredComposingEnd >= desiredComposingStart && desiredComposingEnd <= length
+        guard composingUnset || composingValid else { return }
+        // UIKit's marked-text API needs a concrete selection within/around the
+        // marked range. An unset programmatic selection can still clear marked
+        // text, but cannot establish a new composing range safely.
+        guard composingUnset || selectionValid else { return }
+
+        let currentSelection = currentSelectionOffsets()
+        let currentComposing = currentComposingOffsets()
+        if (!selectionValid || currentSelection == (Int32(desiredSelectionBase), Int32(desiredSelectionExtent))) &&
+            currentComposing == (Int32(desiredComposingStart), Int32(desiredComposingEnd)) {
+            return
+        }
+
+        isProgrammaticUpdate = true
+        defer { isProgrammaticUpdate = false }
+        if composingUnset {
+            if markedTextRange != nil { unmarkText() }
+        } else if let composingStart = position(from: beginningOfDocument, offset: desiredComposingStart),
+                  let composingEnd = position(from: beginningOfDocument, offset: desiredComposingEnd) {
+            selectedTextRange = textRange(from: composingStart, to: composingEnd)
+            let markedText = (currentText as NSString).substring(
+                with: NSRange(location: desiredComposingStart, length: desiredComposingEnd - desiredComposingStart)
+            )
+            let relativeStart = max(
+                0,
+                min(
+                    desiredSelectionBase - desiredComposingStart,
+                    desiredComposingEnd - desiredComposingStart
+                )
+            )
+            let relativeEnd = max(
+                relativeStart,
+                min(
+                    desiredSelectionExtent - desiredComposingStart,
+                    desiredComposingEnd - desiredComposingStart
+                )
+            )
+            setMarkedText(
+                markedText,
+                selectedRange: NSRange(
+                    location: relativeStart,
+                    length: relativeEnd - relativeStart
+                )
+            )
+        }
+
+        guard selectionValid else { return }
+        let startOffset = min(desiredSelectionBase, desiredSelectionExtent)
+        let endOffset = max(desiredSelectionBase, desiredSelectionExtent)
+        guard let startPos = position(from: beginningOfDocument, offset: startOffset),
+              let endPos = position(from: beginningOfDocument, offset: endOffset) else {
+            return
+        }
+        selectedTextRange = textRange(from: startPos, to: endPos)
+    }
+
+    public func setupEditingHooks() {}
 }
 
 private final class NativelyRuntimeFrameScheduler: NSObject {
@@ -155,7 +543,10 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public var onScroll: ((Double) -> Void)?
     public var onScrollAnimationEnd: ((Double) -> Void)?
     public var scrollDirection: Int = 0 { // 0 = vertical, 1 = horizontal
-        didSet { updateScrollIndicatorVisibility() }
+        didSet {
+            updateScrollIndicatorVisibility()
+            applyEffectiveContentSize()
+        }
     }
     public var scrollbarVisible: Bool = false {
         didSet { updateScrollIndicatorVisibility() }
@@ -167,6 +558,15 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     private var pendingPreparedLogicalOffset: Double?
     private var applyingPreparedGate = false
     private var animator: NativelyScrollAnimator?
+    private var baseContentSize: CGSize = .zero
+    public private(set) var keyboardExtraEndRange: Double = 0.0
+    private var pendingKeyboardRangeCleanup = false
+    private var keyboardRangeCleanupAnimationActive = false
+    private var keyboardOcclusionEnded = false
+    private var keyboardRangeCleanupDurationMicros: UInt32 = 250_000
+    private var keyboardRangeCleanupCurveId: UInt8 = 4
+    private var suppressEnsureVisibleScrollDispatch = false
+    private var ensureVisibleAnimationActive = false
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -277,10 +677,224 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     public func updateContentSize(width: Double, height: Double, applyOffset: Bool = true) {
         let size = CGSize(width: width, height: height)
-        contentSize = size
+        baseContentSize = size
+        applyEffectiveContentSize()
         contentContainer.frame = CGRect(origin: .zero, size: size)
         if applyOffset {
             applyCurrentLogicalOffset()
+        }
+    }
+
+    private func applyEffectiveContentSize() {
+        var effective = baseContentSize
+        if scrollDirection == 0 {
+            effective.height += CGFloat(keyboardExtraEndRange)
+        } else {
+            effective.width += CGFloat(keyboardExtraEndRange)
+        }
+        contentSize = effective
+    }
+
+    private func normalPhysicalMax() -> Double {
+        if scrollDirection == 0 {
+            return max(0.0, Double(baseContentSize.height - bounds.height))
+        }
+        return max(0.0, Double(baseContentSize.width - bounds.width))
+    }
+
+    public func ensureVisible(_ request: NativelyEnsureVisibleRequest) {
+        if request.hasKeyboardOcclusion {
+            keyboardOcclusionEnded = false
+            if keyboardRangeCleanupAnimationActive {
+                cancelActiveAnimation(notifyCompletion: false)
+            }
+            pendingKeyboardRangeCleanup = false
+        }
+        // A user-owned scroll gesture cancels reveal intent. Keyboard avoidance
+        // is a one-shot response to focus/occlusion changes, not a persistent
+        // constraint that keeps a focused editor pinned inside the viewport.
+        if isDragging || isTracking || isDecelerating {
+            return
+        }
+
+        if !request.hasKeyboardOcclusion {
+            clearKeyboardRangeWhenHidden()
+        }
+
+        let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
+        let viewportExtent = scrollDirection == 0 ? Double(bounds.height) : Double(bounds.width)
+        let insetStart = scrollDirection == 0
+            ? Double(request.viewportInsets.top)
+            : Double(request.viewportInsets.left)
+        let insetEnd = scrollDirection == 0
+            ? Double(request.viewportInsets.bottom)
+            : Double(request.viewportInsets.right)
+        let targetStart = scrollDirection == 0
+            ? Double(request.descendantRect.minY) - request.scrollPadding.top
+            : Double(request.descendantRect.minX) - request.scrollPadding.left
+        let targetEnd = scrollDirection == 0
+            ? Double(request.descendantRect.maxY) + request.scrollPadding.bottom
+            : Double(request.descendantRect.maxX) + request.scrollPadding.right
+        let visibleStart = current + insetStart
+        let visibleEnd = current + viewportExtent - insetEnd
+
+        var desired = current
+        if targetStart < visibleStart {
+            desired = targetStart - insetStart
+        } else if targetEnd > visibleEnd {
+            desired = targetEnd - (viewportExtent - insetEnd)
+        } else {
+            // Minimum-scroll invariant: an already-visible target causes no
+            // range, offset, or animation side effect.
+            return
+        }
+
+        let normalMax = normalPhysicalMax()
+        if request.hasKeyboardOcclusion && desired > normalMax {
+            keyboardExtraEndRange = max(keyboardExtraEndRange, desired - normalMax)
+            applyEffectiveContentSize()
+        }
+        desired = max(0.0, min(desired, maxLogicalOffset()))
+        if abs(desired - current) <= 0.000001 { return }
+
+        let target = scrollDirection == 0
+            ? CGPoint(x: contentOffset.x, y: CGFloat(desired))
+            : CGPoint(x: CGFloat(desired), y: contentOffset.y)
+        cancelActiveAnimation(notifyCompletion: true)
+        suppressEnsureVisibleScrollDispatch = true
+        ensureVisibleAnimationActive = request.animated && request.durationMicros > 0
+        if ensureVisibleAnimationActive {
+            animator?.start(
+                from: contentOffset,
+                to: target,
+                durationMicros: request.durationMicros,
+                curveId: request.curveId
+            )
+        } else {
+            setContentOffset(target, animated: false)
+            suppressEnsureVisibleScrollDispatch = false
+            currentLogical = currentLogicalOffset()
+        }
+    }
+
+    /// Starts releasing the temporary keyboard-only scroll range in step with
+    /// the platform keyboard dismissal instead of snapping immediately back to
+    /// the normal content extent. The extra range stays alive until the native
+    /// offset reaches the normal range, so shrinking contentSize cannot clamp
+    /// the scroll view underneath the keyboard animation.
+    public func beginKeyboardRangeCleanup(durationMicros: UInt32, curveId: UInt8) {
+        keyboardRangeCleanupDurationMicros = durationMicros
+        keyboardRangeCleanupCurveId = curveId
+        pendingKeyboardRangeCleanup = true
+        startKeyboardRangeCleanupIfPossible()
+    }
+
+    public func clearKeyboardRangeWhenHidden(animated: Bool = false) {
+        keyboardOcclusionEnded = true
+
+        // Once UIKit says the keyboard is actually gone, its temporary range
+        // must stop being real scrollable content immediately. If the user's
+        // finger or native inertia still owns the viewport, preserve the exact
+        // physical offset while shrinking contentSize. That turns any portion
+        // beyond the normal maximum into ordinary UIScrollView overscroll, so
+        // native bounce physics can settle it without a snap and without a
+        // second fast drag being able to scroll through keyboard-only space.
+        if isDragging || isTracking || isDecelerating {
+            retireKeyboardRangePreservingPhysicalOffset()
+            return
+        }
+
+        if keyboardRangeCleanupAnimationActive {
+            return
+        }
+        if animated {
+            pendingKeyboardRangeCleanup = true
+            startKeyboardRangeCleanupIfPossible()
+            return
+        }
+        finalizeKeyboardRangeCleanup()
+    }
+
+    private func retireKeyboardRangePreservingPhysicalOffset() {
+        pendingKeyboardRangeCleanup = false
+        keyboardRangeCleanupAnimationActive = false
+        guard keyboardExtraEndRange != 0 else {
+            suppressEnsureVisibleScrollDispatch = false
+            return
+        }
+
+        let physicalOffset = contentOffset
+        suppressEnsureVisibleScrollDispatch = true
+        keyboardExtraEndRange = 0
+        applyEffectiveContentSize()
+
+        // UIKit is allowed to adjust contentOffset when contentSize changes.
+        // Restore the gesture-owned physical position without clamping it to
+        // the new maximum; offsets beyond that maximum are now native bounce.
+        if contentOffset != physicalOffset {
+            setContentOffset(physicalOffset, animated: false)
+        }
+        currentLogical = currentLogicalOffset()
+        suppressEnsureVisibleScrollDispatch = false
+    }
+
+    private func startKeyboardRangeCleanupIfPossible() {
+        guard pendingKeyboardRangeCleanup, keyboardExtraEndRange != 0 else {
+            pendingKeyboardRangeCleanup = false
+            return
+        }
+        guard !isDragging, !isTracking else { return }
+
+        let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
+        let targetValue = max(0.0, min(current, normalPhysicalMax()))
+        guard abs(targetValue - current) > 0.000001 else {
+            finalizeKeyboardRangeCleanup()
+            return
+        }
+
+        cancelActiveAnimation(notifyCompletion: true)
+        pendingKeyboardRangeCleanup = false
+        suppressEnsureVisibleScrollDispatch = true
+
+        // A fast interactive keyboard dismissal can leave UIScrollView
+        // decelerating inside the temporary keyboard-only range after the
+        // finger is up. Stop that inertia at its current physical position
+        // before starting our range-retirement animation. Otherwise momentum
+        // can continue further into the extra range and reveal blank space.
+        if isDecelerating {
+            setContentOffset(contentOffset, animated: false)
+        }
+
+        keyboardRangeCleanupAnimationActive = true
+        let target = scrollDirection == 0
+            ? CGPoint(x: contentOffset.x, y: CGFloat(targetValue))
+            : CGPoint(x: CGFloat(targetValue), y: contentOffset.y)
+        animator?.start(
+            from: contentOffset,
+            to: target,
+            durationMicros: keyboardRangeCleanupDurationMicros,
+            curveId: keyboardRangeCleanupCurveId
+        )
+    }
+
+    private func finalizeKeyboardRangeCleanup() {
+        pendingKeyboardRangeCleanup = false
+        keyboardRangeCleanupAnimationActive = false
+        guard keyboardExtraEndRange != 0 else {
+            suppressEnsureVisibleScrollDispatch = false
+            return
+        }
+        keyboardExtraEndRange = 0
+        applyEffectiveContentSize()
+        currentLogical = currentLogicalOffset()
+        suppressEnsureVisibleScrollDispatch = false
+        applyCurrentLogicalOffset()
+    }
+
+    private func finishDeferredKeyboardWork() {
+        if pendingKeyboardRangeCleanup {
+            startKeyboardRangeCleanupIfPossible()
+            return
         }
     }
 
@@ -312,7 +926,19 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             return
         }
         currentLogical = currentLogicalOffset()
-        if notifyCompletion {
+        let wasEnsureVisible = ensureVisibleAnimationActive
+        let wasKeyboardRangeCleanup = keyboardRangeCleanupAnimationActive
+        ensureVisibleAnimationActive = false
+        keyboardRangeCleanupAnimationActive = false
+        suppressEnsureVisibleScrollDispatch = false
+        if wasKeyboardRangeCleanup {
+            if keyboardOcclusionEnded {
+                retireKeyboardRangePreservingPhysicalOffset()
+            } else {
+                pendingKeyboardRangeCleanup = keyboardExtraEndRange != 0
+            }
+        }
+        if notifyCompletion && !wasEnsureVisible && !wasKeyboardRangeCleanup {
             flushPendingScrollDispatch()
             onScrollAnimationEnd?(currentLogical)
         }
@@ -320,8 +946,15 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     fileprivate func finishAnimation() {
         currentLogical = currentLogicalOffset()
-        flushPendingScrollDispatch()
-        onScrollAnimationEnd?(currentLogical)
+        if keyboardRangeCleanupAnimationActive {
+            finalizeKeyboardRangeCleanup()
+        } else if ensureVisibleAnimationActive {
+            ensureVisibleAnimationActive = false
+            suppressEnsureVisibleScrollDispatch = false
+        } else {
+            flushPendingScrollDispatch()
+            onScrollAnimationEnd?(currentLogical)
+        }
     }
 
     public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -331,6 +964,14 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         cancelActiveAnimation(notifyCompletion: true)
+    }
+
+    public func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if !decelerate { finishDeferredKeyboardWork() }
+    }
+
+    public func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        finishDeferredKeyboardWork()
     }
 
     public func maxLogicalOffset() -> Double {
@@ -424,6 +1065,10 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         if applyingPreparedGate { return }
 
         let requested = currentLogicalOffset()
+        if suppressEnsureVisibleScrollDispatch {
+            currentLogical = requested
+            return
+        }
         let (lower, upper) = preparedBounds()
         if hostBatchDepth == 0 && (requested < lower || requested > upper) {
             // The physical viewport has outrun the children committed by Dart.
@@ -445,7 +1090,9 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
         pendingPreparedLogicalOffset = nil
         currentLogical = requested
-        dispatchScrollCoalesced(requested)
+        if !suppressEnsureVisibleScrollDispatch {
+            dispatchScrollCoalesced(requested)
+        }
     }
 }
 #else
@@ -623,6 +1270,18 @@ public class UIView: NSObject {
     public var safeAreaInsets: UIEdgeInsets = .zero
     public var effectiveUserInterfaceLayoutDirection: UIUserInterfaceLayoutDirection = .leftToRight
     public var window: UIWindow?
+    public var tintColor: UIColor?
+    public var isFirstResponder: Bool = false
+
+    public func becomeFirstResponder() -> Bool {
+        isFirstResponder = true
+        return true
+    }
+
+    public func resignFirstResponder() -> Bool {
+        isFirstResponder = false
+        return true
+    }
 
     public func addSubview(_ view: UIView) {
         insertSubview(view, at: subviews.count)
@@ -688,6 +1347,7 @@ public class NativelyLabel: UILabel {}
 
 public class UITextView: UIView {
     public var text: String?
+    public var placeholder: String?
     public var textColor: UIColor?
     public var font: Any?
     public var isEditable: Bool = false
@@ -696,6 +1356,11 @@ public class UITextView: UIView {
     public var textAlignment: Int = 0
     public var textDirection: Int = 1
     public var attributedText: NSAttributedString?
+    public weak var delegate: AnyObject?
+    public var keyboardType: Int = 0
+    public var returnKeyType: Int = 0
+    public var autocapitalizationType: Int = 0
+    public var autocorrectionType: Int = 0
 }
 
 public class UIControl: UIView {}
@@ -709,6 +1374,119 @@ public class UIButton: UIControl {
 
     public func addTarget(_ target: Any?, action: Selector, for event: Int) {}
     public func removeTarget(_ target: Any?, action: Selector?, for event: Int) {}
+}
+
+public class UITextField: UIControl {
+    public var text: String?
+    public var placeholder: String?
+    public var textColor: UIColor?
+    public var font: Any?
+    public var textAlignment: Int = 0
+    public var textDirection: Int = 1
+    public var isSecureTextEntry: Bool = false
+    public var isEnabled: Bool = true
+    public var keyboardType: Int = 0
+    public var returnKeyType: Int = 0
+    public var autocapitalizationType: Int = 0
+    public var autocorrectionType: Int = 0
+    public weak var delegate: AnyObject?
+}
+
+public class NativelyTextField: UITextField {
+    public var nodeId: UInt64?
+    public weak var host: NativelyIosHost?
+    public var isProgrammaticUpdate: Bool = false
+    public var desiredSelectionBase: Int = -1
+    public var desiredSelectionExtent: Int = -1
+    public var desiredComposingStart: Int = -1
+    public var desiredComposingEnd: Int = -1
+    public var isReadOnly = false
+    public var selectAllOnFocus = false
+    public var usesNumberKeyboard = false
+    public var numberSigned = false
+    public var numberDecimal = false
+
+    public func setupEditingHooks() {}
+
+    public func applyDesiredSelection() {}
+    public func applyDesiredEditingState() {}
+
+    public func simulateUserEdit(text: String, selectionBase: Int32 = -1, selectionExtent: Int32 = -1, composingStart: Int32 = -1, composingEnd: Int32 = -1) {
+        self.text = text
+        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        host.dispatchTextEdit(
+            nodeId: nodeId,
+            text: text,
+            selectionBase: selectionBase,
+            selectionExtent: selectionExtent,
+            composingStart: composingStart,
+            composingEnd: composingEnd
+        )
+    }
+
+    public func simulateSubmit() {
+        guard let nodeId = nodeId, let host = host else { return }
+        host.dispatchTextSubmit(nodeId: nodeId, text: text ?? "")
+    }
+
+    public func simulateFocusChange(hasFocus: Bool) {
+        guard let nodeId = nodeId, let host = host else { return }
+        if hasFocus {
+            _ = becomeFirstResponder()
+        } else {
+            _ = resignFirstResponder()
+        }
+        host.dispatchFocusChange(nodeId: nodeId, hasFocus: hasFocus)
+    }
+}
+
+public class NativelyTextView: UITextView {
+    public var nodeId: UInt64?
+    public weak var host: NativelyIosHost?
+    public var isProgrammaticUpdate: Bool = false
+    public var desiredSelectionBase: Int = -1
+    public var desiredSelectionExtent: Int = -1
+    public var desiredComposingStart: Int = -1
+    public var desiredComposingEnd: Int = -1
+    public var isReadOnly = false
+    public var submitOnReturn = false
+    public var selectAllOnFocus = false
+    public var usesNumberKeyboard = false
+    public var numberSigned = false
+    public var numberDecimal = false
+
+    public func setupEditingHooks() {}
+
+    public func applyDesiredSelection() {}
+    public func applyDesiredEditingState() {}
+
+    public func simulateUserEdit(text: String, selectionBase: Int32 = -1, selectionExtent: Int32 = -1, composingStart: Int32 = -1, composingEnd: Int32 = -1) {
+        self.text = text
+        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        host.dispatchTextEdit(
+            nodeId: nodeId,
+            text: text,
+            selectionBase: selectionBase,
+            selectionExtent: selectionExtent,
+            composingStart: composingStart,
+            composingEnd: composingEnd
+        )
+    }
+
+    public func simulateSubmit() {
+        guard let nodeId = nodeId, let host = host else { return }
+        host.dispatchTextSubmit(nodeId: nodeId, text: text ?? "")
+    }
+
+    public func simulateFocusChange(hasFocus: Bool) {
+        guard let nodeId = nodeId, let host = host else { return }
+        if hasFocus {
+            _ = becomeFirstResponder()
+        } else {
+            _ = resignFirstResponder()
+        }
+        host.dispatchFocusChange(nodeId: nodeId, hasFocus: hasFocus)
+    }
 }
 
 public class UIGestureRecognizer: NSObject {
@@ -728,6 +1506,10 @@ public class UIScrollView: UIView {
     public var contentOffset: CGPoint = .zero
     public var contentSize: CGSize = .zero
     public var isScrollEnabled: Bool = true
+    public var isDragging: Bool = false
+    public var isTracking: Bool = false
+    public var isDecelerating: Bool = false
+    public var keyboardDismissMode: Int = 0
     public func setContentOffset(_ offset: CGPoint, animated: Bool) {
         contentOffset = offset
         delegate?.scrollViewDidScroll(self)
@@ -738,7 +1520,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public let contentContainer = UIView()
     public var onScroll: ((Double) -> Void)?
     public var onScrollAnimationEnd: ((Double) -> Void)?
-    public var scrollDirection: Int = 0 // 0 = vertical, 1 = horizontal
+    public var scrollDirection: Int = 0 { didSet { applyEffectiveContentSize() } } // 0 = vertical, 1 = horizontal
     public var scrollbarVisible: Bool = false
     public var isReverse: Bool = false
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
@@ -752,6 +1534,11 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     private var pendingScrollLogical: Double?
     private var scrollDispatchScheduled = false
     private var lastScrollDispatchUptime: TimeInterval = -.infinity
+    private var baseContentSize: CGSize = .zero
+    public private(set) var keyboardExtraEndRange: Double = 0.0
+    public private(set) var ensureVisibleAnimationActive = false
+    public private(set) var lastEnsureVisibleTarget: CGPoint?
+    private var pendingKeyboardRangeCleanup = false
 
     private func dispatchScrollCoalesced(_ logical: Double) {
         guard onScroll != nil else {
@@ -816,10 +1603,96 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     public func updateContentSize(width: Double, height: Double, applyOffset: Bool = true) {
         let size = CGSize(width: width, height: height)
-        contentSize = size
+        baseContentSize = size
+        applyEffectiveContentSize()
         contentContainer.frame = CGRect(origin: .zero, size: size)
         if applyOffset {
             applyCurrentLogicalOffset()
+        }
+    }
+
+    private func applyEffectiveContentSize() {
+        var effective = baseContentSize
+        if scrollDirection == 0 {
+            effective.height += CGFloat(keyboardExtraEndRange)
+        } else {
+            effective.width += CGFloat(keyboardExtraEndRange)
+        }
+        contentSize = effective
+    }
+
+    private func normalPhysicalMax() -> Double {
+        scrollDirection == 0
+            ? max(0.0, Double(baseContentSize.height - bounds.height))
+            : max(0.0, Double(baseContentSize.width - bounds.width))
+    }
+
+    public func ensureVisible(_ request: NativelyEnsureVisibleRequest) {
+        // Do not replay a reveal after a user-controlled scroll. If the user
+        // deliberately moves the focused editor off-screen, that position wins.
+        if isDragging || isTracking || isDecelerating {
+            return
+        }
+        if !request.hasKeyboardOcclusion { clearKeyboardRangeWhenHidden() }
+        let current = scrollDirection == 0 ? Double(contentOffset.y) : Double(contentOffset.x)
+        let viewportExtent = scrollDirection == 0 ? Double(bounds.height) : Double(bounds.width)
+        let insetStart = scrollDirection == 0 ? Double(request.viewportInsets.top) : Double(request.viewportInsets.left)
+        let insetEnd = scrollDirection == 0 ? Double(request.viewportInsets.bottom) : Double(request.viewportInsets.right)
+        let targetStart = scrollDirection == 0
+            ? Double(request.descendantRect.minY) - request.scrollPadding.top
+            : Double(request.descendantRect.minX) - request.scrollPadding.left
+        let targetEnd = scrollDirection == 0
+            ? Double(request.descendantRect.maxY) + request.scrollPadding.bottom
+            : Double(request.descendantRect.maxX) + request.scrollPadding.right
+        var desired = current
+        if targetStart < current + insetStart {
+            desired = targetStart - insetStart
+        } else if targetEnd > current + viewportExtent - insetEnd {
+            desired = targetEnd - (viewportExtent - insetEnd)
+        } else {
+            return
+        }
+        let normalMax = normalPhysicalMax()
+        if request.hasKeyboardOcclusion && desired > normalMax {
+            keyboardExtraEndRange = max(keyboardExtraEndRange, desired - normalMax)
+            applyEffectiveContentSize()
+        }
+        desired = max(0.0, min(desired, maxLogicalOffset()))
+        guard abs(desired - current) > 0.000001 else { return }
+        let target = scrollDirection == 0
+            ? CGPoint(x: contentOffset.x, y: CGFloat(desired))
+            : CGPoint(x: CGFloat(desired), y: contentOffset.y)
+        lastEnsureVisibleTarget = target
+        ensureVisibleAnimationActive = request.animated && request.durationMicros > 0
+        if !ensureVisibleAnimationActive {
+            setContentOffset(target, animated: false)
+        }
+    }
+
+    public func clearKeyboardRangeWhenHidden() {
+        if isDragging || isTracking || isDecelerating {
+            retireKeyboardRangePreservingPhysicalOffset()
+            return
+        }
+        pendingKeyboardRangeCleanup = false
+        keyboardExtraEndRange = 0
+        applyEffectiveContentSize()
+        applyCurrentLogicalOffset()
+    }
+
+    private func retireKeyboardRangePreservingPhysicalOffset() {
+        pendingKeyboardRangeCleanup = false
+        guard keyboardExtraEndRange != 0 else { return }
+        let physicalOffset = contentOffset
+        keyboardExtraEndRange = 0
+        applyEffectiveContentSize()
+        contentOffset = physicalOffset
+        currentLogical = currentLogicalOffset()
+    }
+
+    public func finishDeferredKeyboardWorkForTesting() {
+        if pendingKeyboardRangeCleanup {
+            clearKeyboardRangeWhenHidden()
         }
     }
 
@@ -1390,6 +2263,16 @@ public final class NativelyIosHost {
     }
 
     public func cleanupNodeResources(_ id: UInt64) {
+        if let tf = registry[id] as? NativelyTextField {
+            tf.nodeId = nil
+            tf.host = nil
+            _ = tf.resignFirstResponder()
+        }
+        if let tv = registry[id] as? NativelyTextView {
+            tv.nodeId = nil
+            tv.host = nil
+            _ = tv.resignFirstResponder()
+        }
         if let scroll = registry[id] as? NativelyScrollView {
             scroll.cancelActiveAnimation()
             scroll.delegate = nil
@@ -1437,6 +2320,9 @@ public final class NativelyIosHost {
         if view is NativelyLabel {
             return "UILabel"
         }
+        if view is NativelyTextView || view is NativelyTextField {
+            return nil
+        }
         if view is UITextView {
             return "UITextView"
         }
@@ -1464,7 +2350,7 @@ public final class NativelyIosHost {
     private func captureRecyclableDefaults(_ view: UIView) {
         let key = ObjectIdentifier(view)
         guard recyclableViewDefaults[key] == nil else { return }
-        let textColor = (view as? UILabel)?.textColor ?? (view as? UITextView)?.textColor
+        let textColor = (view as? UILabel)?.textColor ?? (view as? UITextView)?.textColor ?? (view as? UITextField)?.textColor
         recyclableViewDefaults[key] = RecyclableViewDefaults(
             isHidden: view.isHidden,
             alpha: view.alpha,
@@ -1479,6 +2365,14 @@ public final class NativelyIosHost {
         switch type {
         case "UILabel":
             return NativelyLabel()
+        case "UITextField":
+            #if canImport(UIKit)
+            let tf = NativelyTextField()
+            tf.backgroundColor = .clear
+            return tf
+            #else
+            return NativelyTextField()
+            #endif
         case "UITextView":
             #if canImport(UIKit)
             let tv = UITextView()
@@ -1491,6 +2385,17 @@ public final class NativelyIosHost {
             return tv
             #else
             return UITextView()
+            #endif
+        case "NativelyTextView":
+            #if canImport(UIKit)
+            let tv = NativelyTextView()
+            tv.isEditable = true
+            tv.isSelectable = true
+            tv.isScrollEnabled = true
+            tv.backgroundColor = .clear
+            return tv
+            #else
+            return NativelyTextView()
             #endif
         case "UIButton":
             #if canImport(UIKit)
@@ -1606,6 +2511,24 @@ public final class NativelyIosHost {
                 #endif
             }
 
+            if let tf = view as? UITextField {
+                tf.text = nil
+                tf.placeholder = nil
+                tf.isSecureTextEntry = false
+                tf.isEnabled = true
+                #if canImport(UIKit)
+                tf.textColor = defaults?.textColor ?? .label
+                tf.font = UIFont.systemFont(ofSize: 14.0, weight: .regular)
+                tf.keyboardType = .default
+                tf.returnKeyType = .default
+                tf.autocapitalizationType = .none
+                tf.autocorrectionType = .default
+                #else
+                tf.textColor = defaults?.textColor
+                tf.font = nil
+                #endif
+            }
+
             if let button = view as? UIButton {
                 #if canImport(UIKit)
                 button.removeTarget(nil, action: nil, for: .allEvents)
@@ -1642,6 +2565,11 @@ public final class NativelyIosHost {
             // line count with word wrapping under finite width.
             label.numberOfLines = 0
             label.lineBreakMode = .byWordWrapping
+            #endif
+        }
+        if type == "UITextField", let tf = view as? UITextField {
+            #if canImport(UIKit)
+            tf.backgroundColor = .clear
             #endif
         }
         if type == "UITextView", let tv = view as? UITextView {
@@ -2570,20 +3498,64 @@ public final class NativelyIosHost {
                 queue: .main
             ) { [weak self] notification in
                 guard let self else { return }
+                let previousFrame = self.keyboardFrameInScreen
                 self.keyboardFrameInScreen = notification.userInfo?[
                     UIResponder.keyboardFrameEndUserInfoKey
                 ] as? CGRect
-                _ = self.updateEnvironment()
+                let snapshot = self.sampleEnvironment()
+                let stillOccluded = snapshot.viewInsetsLeft > 0 ||
+                    snapshot.viewInsetsTop > 0 ||
+                    snapshot.viewInsetsRight > 0 ||
+                    snapshot.viewInsetsBottom > 0
+                if stillOccluded {
+                    _ = self.updateEnvironment()
+                } else {
+                    // A will-change notification carries the final off-screen
+                    // frame before the dismissal animation completes. Keep the
+                    // old Dart occlusion until keyboardDidHide, but start
+                    // returning any keyboard-only scroll range to its normal
+                    // extent now so the content settles alongside the keyboard.
+                    let durationSeconds = (notification.userInfo?[
+                        UIResponder.keyboardAnimationDurationUserInfoKey
+                    ] as? NSNumber)?.doubleValue ?? 0.25
+                    let durationMicros = UInt32(
+                        max(0.0, min(durationSeconds * 1_000_000.0, Double(UInt32.max)))
+                    )
+                    let nativeCurve = (notification.userInfo?[
+                        UIResponder.keyboardAnimationCurveUserInfoKey
+                    ] as? NSNumber)?.intValue ?? UIView.AnimationCurve.easeInOut.rawValue
+                    let curveId: UInt8
+                    switch nativeCurve {
+                    case UIView.AnimationCurve.linear.rawValue:
+                        curveId = 0
+                    case UIView.AnimationCurve.easeIn.rawValue:
+                        curveId = 2
+                    case UIView.AnimationCurve.easeOut.rawValue:
+                        curveId = 3
+                    default:
+                        curveId = 4
+                    }
+                    for view in self.registry.values {
+                        (view as? NativelyScrollView)?.beginKeyboardRangeCleanup(
+                            durationMicros: durationMicros,
+                            curveId: curveId
+                        )
+                    }
+                    self.keyboardFrameInScreen = previousFrame
+                }
             }
         )
         environmentObservers.append(
             center.addObserver(
-                forName: UIResponder.keyboardWillHideNotification,
+                forName: UIResponder.keyboardDidHideNotification,
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
                 guard let self else { return }
                 self.keyboardFrameInScreen = nil
+                for view in self.registry.values {
+                    (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden(animated: true)
+                }
                 _ = self.updateEnvironment()
             }
         )
@@ -2661,8 +3633,10 @@ public final class NativelyIosHost {
         // Shadow state for Phase A validation.
         var nodes = Set(registry.keys)
         var types = registry.mapValues { view -> String in
+            if view is NativelyTextView { return "NativelyTextView" }
             if view is UILabel { return "UILabel" }
             if view is UITextView { return "UITextView" }
+            if view is UITextField { return "UITextField" }
             if view is UIButton { return "UIButton" }
             if view is UIScrollView { return "UIScrollView" }
             return "UIView"
@@ -2677,7 +3651,7 @@ public final class NativelyIosHost {
         for command in commands {
             switch command {
             case .createNode(let id, let type):
-                guard ["UIView", "UILabel", "UITextView", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
+                guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -2775,7 +3749,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) else {
+                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -2788,7 +3762,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) else {
+                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -2810,6 +3784,25 @@ public final class NativelyIosHost {
                 if animated && curveId > 4 {
                     return .invalidPropertyType
                 }
+
+            case .ensureVisible(
+                let id, _, _, let width, let height,
+                let paddingLeft, let paddingTop, let paddingRight, let paddingBottom,
+                let insetLeft, let insetTop, let insetRight, let insetBottom,
+                let animated, _, let curveId
+            ):
+                guard nodes.contains(id) else { return .unknownNodeId }
+                guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
+                    return .unsupportedViewType
+                }
+                guard width >= 0, height >= 0,
+                      paddingLeft >= 0, paddingTop >= 0,
+                      paddingRight >= 0, paddingBottom >= 0,
+                      insetLeft >= 0, insetTop >= 0,
+                      insetRight >= 0, insetBottom >= 0 else {
+                    return .invalidGeometry
+                }
+                if animated && curveId > 4 { return .invalidPropertyType }
             }
         }
 
@@ -2851,6 +3844,14 @@ public final class NativelyIosHost {
                 if let scroll = view as? NativelyScrollView {
                     scroll.beginHostBatchUpdate()
                     scrollBatchNeedsRemap[id] = true
+                }
+                if let tf = view as? NativelyTextField {
+                    tf.nodeId = id
+                    tf.host = self
+                }
+                if let tv = view as? NativelyTextView {
+                    tv.nodeId = id
+                    tv.host = self
                 }
 
             case .deleteNode(let id):
@@ -2967,6 +3968,33 @@ public final class NativelyIosHost {
                     // this back to true and request a final remap.
                     scrollBatchNeedsRemap[id] = false
                 }
+
+            case .ensureVisible(
+                let id, let x, let y, let width, let height,
+                let paddingLeft, let paddingTop, let paddingRight, let paddingBottom,
+                let insetLeft, let insetTop, let insetRight, let insetBottom,
+                let animated, let durationMicros, let curveId
+            ):
+                (registry[id] as? NativelyScrollView)?.ensureVisible(
+                    NativelyEnsureVisibleRequest(
+                        descendantRect: CGRect(x: x, y: y, width: width, height: height),
+                        scrollPadding: NativelyInsets(
+                            left: paddingLeft,
+                            top: paddingTop,
+                            right: paddingRight,
+                            bottom: paddingBottom
+                        ),
+                        viewportInsets: NativelyInsets(
+                            left: insetLeft,
+                            top: insetTop,
+                            right: insetRight,
+                            bottom: insetBottom
+                        ),
+                        animated: animated,
+                        durationMicros: durationMicros,
+                        curveId: curveId
+                    )
+                )
             }
         }
 
@@ -3050,7 +4078,7 @@ public final class NativelyIosHost {
             if case .nullValue = value { return true }
 
         case "text":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .stringValue = value { return true }
                 if case .attributedText = value { return true }
                 if case .nullValue = value { return true }
@@ -3063,37 +4091,37 @@ public final class NativelyIosHost {
             }
 
         case "textColor":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .colorValue = value { return true }
                 if case .nullValue = value { return true }
             }
 
         case "fontSize":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .doubleValue(let d) = value { return d > 0 }
                 if case .nullValue = value { return true }
             }
 
         case "fontWeight":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let w) = value { return w >= 100 && w <= 900 }
                 if case .nullValue = value { return true }
             }
 
         case "fontStyle":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let s) = value { return s == 0 || s == 1 }
                 if case .nullValue = value { return true }
             }
 
         case "fontFamily":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .stringValue = value { return true }
                 if case .nullValue = value { return true }
             }
 
         case "textAlign":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let a) = value { return a >= 0 && a <= 2 }
                 if case .nullValue = value { return true }
             }
@@ -3105,7 +4133,7 @@ public final class NativelyIosHost {
             }
 
         case "semanticsLabel":
-            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .stringValue = value { return true }
                 if case .nullValue = value { return true }
             }
@@ -3208,12 +4236,18 @@ public final class NativelyIosHost {
             if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
             if case .nullValue = value { return true }
 
+        case "keyboardDismissBehavior":
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" {
+                if case .intValue(let behavior) = value { return behavior == 0 || behavior == 1 }
+                if case .nullValue = value { return true }
+            }
+
         case "reverse":
             if case .boolValue = value { return true }
             if case .nullValue = value { return true }
 
         case "textDirection":
-            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "UILabel" || viewType == "UITextView" {
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
                 if case .nullValue = value { return true }
             }
@@ -3222,9 +4256,83 @@ public final class NativelyIosHost {
             if case .doubleValue(let d) = value { return !d.isNaN && !d.isInfinite && d >= 0 }
             if case .nullValue = value { return true }
 
+
         case "scrollEnabled", "scrollbarVisible":
             if case .boolValue = value { return true }
             if case .nullValue = value { return true }
+
+        // Phase 13: Text input properties
+        case "placeholder":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "isFocused":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "readOnly":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "obscureText":
+            if viewType == nil || viewType == "UITextField" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "autocorrect":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "enableSuggestions":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "keyboardType":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let k) = value { return k >= 0 && k <= 12 }
+                if case .nullValue = value { return true }
+            }
+
+        case "textInputAction":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let a) = value { return a >= 1 && a <= 12 && a != 7 }
+                if case .nullValue = value { return true }
+            }
+
+        case "textCapitalization":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let c) = value { return c >= 0 && c <= 3 }
+                if case .nullValue = value { return true }
+            }
+
+        case "selectionBase", "selectionExtent", "composingStart", "composingEnd":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let offset) = value { return offset >= -1 }
+                if case .nullValue = value { return true }
+            }
+
+        case "enabled":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "numberSigned", "numberDecimal", "selectAllOnFocus":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
 
         default:
             break
@@ -3259,8 +4367,16 @@ public final class NativelyIosHost {
         case ("text", .stringValue(let s)):
             if let label = view as? UILabel {
                 label.text = s
+            } else if let tv = view as? NativelyTextView {
+                tv.isProgrammaticUpdate = true
+                if tv.text != s { tv.text = s }
+                tv.isProgrammaticUpdate = false
             } else if let tv = view as? UITextView {
                 tv.text = s
+            } else if let tf = view as? NativelyTextField {
+                tf.isProgrammaticUpdate = true
+                if tf.text != s { tf.text = s }
+                tf.isProgrammaticUpdate = false
             }
 
         case ("text", .attributedText(let attr)):
@@ -3276,6 +4392,10 @@ public final class NativelyIosHost {
                 label.text = nil
             } else if let tv = view as? UITextView {
                 tv.text = nil
+            } else if let tf = view as? NativelyTextField {
+                tf.isProgrammaticUpdate = true
+                tf.text = nil
+                tf.isProgrammaticUpdate = false
             }
 
         case ("title", .stringValue(let s)):
@@ -3299,6 +4419,11 @@ public final class NativelyIosHost {
             } else if let tv = view as? UITextView {
                 tv.textColor = color
             }
+            #if canImport(UIKit)
+            (view as? UITextField)?.textColor = color
+            #else
+            (view as? UITextField)?.textColor = color
+            #endif
 
         case ("textColor", .nullValue):
             if let label = view as? UILabel {
@@ -3306,6 +4431,7 @@ public final class NativelyIosHost {
             } else if let tv = view as? UITextView {
                 tv.textColor = nil
             }
+            (view as? UITextField)?.textColor = nil
 
         case ("textAlign", .intValue(let a)):
             #if canImport(UIKit)
@@ -3318,18 +4444,22 @@ public final class NativelyIosHost {
             }
             (view as? UILabel)?.textAlignment = alignment
             (view as? UITextView)?.textAlignment = alignment
+            (view as? UITextField)?.textAlignment = alignment
             #else
             (view as? UILabel)?.textAlignment = Int(a)
             (view as? UITextView)?.textAlignment = Int(a)
+            (view as? UITextField)?.textAlignment = Int(a)
             #endif
 
         case ("textAlign", .nullValue):
             #if canImport(UIKit)
             (view as? UILabel)?.textAlignment = .natural
             (view as? UITextView)?.textAlignment = .natural
+            (view as? UITextField)?.textAlignment = .natural
             #else
             (view as? UILabel)?.textAlignment = 0
             (view as? UITextView)?.textAlignment = 0
+            (view as? UITextField)?.textAlignment = 0
             #endif
 
         case ("interactiveSelectionEnabled", .boolValue(let enabled)):
@@ -3692,6 +4822,24 @@ public final class NativelyIosHost {
                 scroll.scrollDirection = Int(dir)
             }
 
+        case ("keyboardDismissBehavior", .intValue(let behavior)):
+            if let scroll = view as? NativelyScrollView {
+                #if canImport(UIKit)
+                scroll.keyboardDismissMode = behavior == 1 ? .interactive : .none
+                #else
+                scroll.keyboardDismissMode = Int(behavior)
+                #endif
+            }
+
+        case ("keyboardDismissBehavior", .nullValue):
+            if let scroll = view as? NativelyScrollView {
+                #if canImport(UIKit)
+                scroll.keyboardDismissMode = .none
+                #else
+                scroll.keyboardDismissMode = 0
+                #endif
+            }
+
         case ("reverse", .boolValue(let rev)):
             if let scroll = view as? NativelyScrollView {
                 scroll.isReverse = rev
@@ -3712,6 +4860,12 @@ public final class NativelyIosHost {
                 #else
                 tv.textDirection = Int(dir)
                 #endif
+            } else if let tf = view as? UITextField {
+                #if canImport(UIKit)
+                tf.semanticContentAttribute = dir == 0 ? .forceRightToLeft : .forceLeftToRight
+                #else
+                tf.textDirection = Int(dir)
+                #endif
             }
 
         case ("textDirection", .nullValue):
@@ -3728,6 +4882,12 @@ public final class NativelyIosHost {
                 tv.semanticContentAttribute = .unspecified
                 #else
                 tv.textDirection = 1
+                #endif
+            } else if let tf = view as? UITextField {
+                #if canImport(UIKit)
+                tf.semanticContentAttribute = .unspecified
+                #else
+                tf.textDirection = 1
                 #endif
             }
 
@@ -3762,11 +4922,279 @@ public final class NativelyIosHost {
         case ("scrollbarVisible", .nullValue):
             (view as? NativelyScrollView)?.scrollbarVisible = false
 
+        // Phase 13: Text input properties
+
+        case ("placeholder", .stringValue(let s)):
+            (view as? UITextField)?.placeholder = s
+
+        case ("placeholder", .nullValue):
+            (view as? UITextField)?.placeholder = nil
+
+        case ("isFocused", .boolValue(let focused)):
+            if focused {
+                _ = view.becomeFirstResponder()
+            } else {
+                _ = view.resignFirstResponder()
+            }
+
+        case ("isFocused", .nullValue):
+            _ = view.resignFirstResponder()
+
+        case ("readOnly", .boolValue(let readOnly)):
+            (view as? NativelyTextField)?.isReadOnly = readOnly
+            if let tv = view as? NativelyTextView {
+                tv.isReadOnly = readOnly
+                tv.isEditable = !readOnly
+            }
+
+        case ("readOnly", .nullValue):
+            (view as? NativelyTextField)?.isReadOnly = false
+            (view as? NativelyTextView)?.isReadOnly = false
+            (view as? NativelyTextView)?.isEditable = true
+
+        case ("obscureText", .boolValue(let secure)):
+            (view as? UITextField)?.isSecureTextEntry = secure
+
+        case ("obscureText", .nullValue):
+            (view as? UITextField)?.isSecureTextEntry = false
+
+        case ("autocorrect", .boolValue(let enabled)):
+            #if canImport(UIKit)
+            let correctionType: UITextAutocorrectionType = enabled ? .yes : .no
+            (view as? UITextField)?.autocorrectionType = correctionType
+            (view as? UITextView)?.autocorrectionType = correctionType
+            #else
+            (view as? UITextField)?.autocorrectionType = enabled ? 1 : 2
+            (view as? UITextView)?.autocorrectionType = enabled ? 1 : 2
+            #endif
+
+        case ("autocorrect", .nullValue):
+            #if canImport(UIKit)
+            (view as? UITextField)?.autocorrectionType = .default
+            (view as? UITextView)?.autocorrectionType = .default
+            #else
+            (view as? UITextField)?.autocorrectionType = 0
+            (view as? UITextView)?.autocorrectionType = 0
+            #endif
+
+        case ("enableSuggestions", .boolValue), ("enableSuggestions", .nullValue):
+            // Flutter's own TextInputConfiguration documents enableSuggestions
+            // as Android-only. UIKit ties suggestions to autocorrection, so this
+            // property must not override the independently admitted autocorrect
+            // setting on iOS.
+            break
+
+        case ("keyboardType", .intValue(let k)):
+            (view as? NativelyTextField)?.usesNumberKeyboard = k == 2
+            (view as? NativelyTextView)?.usesNumberKeyboard = k == 2
+            #if canImport(UIKit)
+            (view as? UITextField)?.inputView = k == 10 ? UIView() : nil
+            (view as? UITextView)?.inputView = k == 10 ? UIView() : nil
+            let kbType: UIKeyboardType
+            switch k {
+            case 0: kbType = .default          // text
+            case 1: kbType = .default          // multiline (same kb)
+            case 2: kbType = .numberPad        // number
+            case 3: kbType = .phonePad         // phone
+            case 4: kbType = .numbersAndPunctuation // datetime
+            case 5: kbType = .emailAddress     // emailAddress
+            case 6: kbType = .URL              // url
+            case 7: kbType = .asciiCapable     // visiblePassword
+            case 8: kbType = .namePhonePad
+            case 9: kbType = .default
+            case 10: kbType = .default
+            case 11: kbType = .webSearch
+            case 12: kbType = .twitter
+            default: kbType = .default
+            }
+            (view as? UITextField)?.keyboardType = kbType
+            (view as? UITextView)?.keyboardType = kbType
+            #else
+            (view as? UITextField)?.keyboardType = Int(k)
+            (view as? UITextView)?.keyboardType = Int(k)
+            #endif
+            // Numeric signed/decimal options are stored independently. Reapply
+            // them after the base keyboard type so mutation order cannot change
+            // the resulting UIKit keyboard.
+            applyNumberKeyboardOptions(view)
+
+        case ("keyboardType", .nullValue):
+            #if canImport(UIKit)
+            (view as? UITextField)?.keyboardType = .default
+            (view as? UITextView)?.keyboardType = .default
+            #else
+            (view as? UITextField)?.keyboardType = 0
+            (view as? UITextView)?.keyboardType = 0
+            #endif
+
+        case ("textInputAction", .intValue(let a)):
+            #if canImport(UIKit)
+            let returnKey: UIReturnKeyType
+            switch a {
+            case 0: returnKey = .default       // none
+            case 1: returnKey = .default       // unspecified
+            case 2: returnKey = .done          // done
+            case 3: returnKey = .go            // go
+            case 4: returnKey = .search        // search
+            case 5: returnKey = .send          // send
+            case 6: returnKey = .next          // next
+            case 7: returnKey = .default       // previous (no iOS equivalent)
+            case 8: returnKey = .continue
+            case 9: returnKey = .join
+            case 10: returnKey = .route
+            case 11: returnKey = .emergencyCall
+            case 12: returnKey = .default      // newline
+            default: returnKey = .default
+            }
+            (view as? UITextField)?.returnKeyType = returnKey
+            (view as? UITextView)?.returnKeyType = returnKey
+            (view as? NativelyTextView)?.submitOnReturn = a != 12
+            #else
+            (view as? UITextField)?.returnKeyType = Int(a)
+            (view as? UITextView)?.returnKeyType = Int(a)
+            #endif
+
+        case ("textInputAction", .nullValue):
+            #if canImport(UIKit)
+            (view as? UITextField)?.returnKeyType = .default
+            (view as? UITextView)?.returnKeyType = .default
+            #else
+            (view as? UITextField)?.returnKeyType = 0
+            (view as? UITextView)?.returnKeyType = 0
+            #endif
+
+        case ("textCapitalization", .intValue(let c)):
+            #if canImport(UIKit)
+            let capType: UITextAutocapitalizationType
+            switch c {
+            case 0: capType = .words
+            case 1: capType = .sentences
+            case 2: capType = .allCharacters
+            case 3: capType = .none
+            default: capType = .none
+            }
+            (view as? UITextField)?.autocapitalizationType = capType
+            (view as? UITextView)?.autocapitalizationType = capType
+            #else
+            (view as? UITextField)?.autocapitalizationType = Int(c)
+            (view as? UITextView)?.autocapitalizationType = Int(c)
+            #endif
+
+        case ("textCapitalization", .nullValue):
+            #if canImport(UIKit)
+            (view as? UITextField)?.autocapitalizationType = .none
+            (view as? UITextView)?.autocapitalizationType = .none
+            #else
+            (view as? UITextField)?.autocapitalizationType = 0
+            (view as? UITextView)?.autocapitalizationType = 0
+            #endif
+
+        case ("selectionBase", .intValue(let base)):
+            if let tf = view as? NativelyTextField {
+                tf.desiredSelectionBase = Int(base)
+                tf.applyDesiredSelection()
+            } else if let tv = view as? NativelyTextView {
+                tv.desiredSelectionBase = Int(base)
+                tv.applyDesiredSelection()
+            }
+
+        case ("selectionBase", .nullValue):
+            (view as? NativelyTextField)?.desiredSelectionBase = -1
+            (view as? NativelyTextView)?.desiredSelectionBase = -1
+
+        case ("selectionExtent", .intValue(let extent)):
+            if let tf = view as? NativelyTextField {
+                tf.desiredSelectionExtent = Int(extent)
+                tf.applyDesiredSelection()
+            } else if let tv = view as? NativelyTextView {
+                tv.desiredSelectionExtent = Int(extent)
+                tv.applyDesiredSelection()
+            }
+
+        case ("selectionExtent", .nullValue):
+            (view as? NativelyTextField)?.desiredSelectionExtent = -1
+            (view as? NativelyTextView)?.desiredSelectionExtent = -1
+
+        case ("composingStart", .intValue(let start)):
+            (view as? NativelyTextField)?.desiredComposingStart = Int(start)
+            (view as? NativelyTextView)?.desiredComposingStart = Int(start)
+            (view as? NativelyTextField)?.applyDesiredEditingState()
+            (view as? NativelyTextView)?.applyDesiredEditingState()
+
+        case ("composingEnd", .intValue(let end)):
+            (view as? NativelyTextField)?.desiredComposingEnd = Int(end)
+            (view as? NativelyTextView)?.desiredComposingEnd = Int(end)
+            (view as? NativelyTextField)?.applyDesiredEditingState()
+            (view as? NativelyTextView)?.applyDesiredEditingState()
+
+        case ("composingStart", .nullValue):
+            (view as? NativelyTextField)?.desiredComposingStart = -1
+            (view as? NativelyTextView)?.desiredComposingStart = -1
+            (view as? NativelyTextField)?.applyDesiredEditingState()
+            (view as? NativelyTextView)?.applyDesiredEditingState()
+
+        case ("composingEnd", .nullValue):
+            (view as? NativelyTextField)?.desiredComposingEnd = -1
+            (view as? NativelyTextView)?.desiredComposingEnd = -1
+            (view as? NativelyTextField)?.applyDesiredEditingState()
+            (view as? NativelyTextView)?.applyDesiredEditingState()
+
+        case ("isEditable", .boolValue(let editable)):
+            (view as? UITextView)?.isEditable = editable
+
+        case ("isEditable", .nullValue):
+            (view as? UITextView)?.isEditable = false
+
+        case ("enabled", .boolValue(let enabled)):
+            (view as? UITextField)?.isEnabled = enabled
+            (view as? NativelyTextView)?.isUserInteractionEnabled = enabled
+
+        case ("enabled", .nullValue):
+            (view as? UITextField)?.isEnabled = true
+            (view as? NativelyTextView)?.isUserInteractionEnabled = true
+
+        case ("selectAllOnFocus", .boolValue(let enabled)):
+            (view as? NativelyTextField)?.selectAllOnFocus = enabled
+            (view as? NativelyTextView)?.selectAllOnFocus = enabled
+
+        case ("selectAllOnFocus", .nullValue):
+            (view as? NativelyTextField)?.selectAllOnFocus = false
+            (view as? NativelyTextView)?.selectAllOnFocus = false
+
+        case ("numberSigned", .boolValue(let enabled)):
+            (view as? NativelyTextField)?.numberSigned = enabled
+            (view as? NativelyTextView)?.numberSigned = enabled
+            applyNumberKeyboardOptions(view)
+
+        case ("numberDecimal", .boolValue(let enabled)):
+            (view as? NativelyTextField)?.numberDecimal = enabled
+            (view as? NativelyTextView)?.numberDecimal = enabled
+            applyNumberKeyboardOptions(view)
+
         default:
             break
         }
     }
 
+
+    private func applyNumberKeyboardOptions(_ view: UIView) {
+        let usesNumber = (view as? NativelyTextField)?.usesNumberKeyboard ??
+            (view as? NativelyTextView)?.usesNumberKeyboard ?? false
+        guard usesNumber else { return }
+        let signed = (view as? NativelyTextField)?.numberSigned ??
+            (view as? NativelyTextView)?.numberSigned ?? false
+        let decimal = (view as? NativelyTextField)?.numberDecimal ??
+            (view as? NativelyTextView)?.numberDecimal ?? false
+        #if canImport(UIKit)
+        let keyboard: UIKeyboardType = signed ? .numbersAndPunctuation : (decimal ? .decimalPad : .numberPad)
+        (view as? UITextField)?.keyboardType = keyboard
+        (view as? UITextView)?.keyboardType = keyboard
+        #else
+        let keyboard = signed ? 4 : (decimal ? 8 : 2)
+        (view as? UITextField)?.keyboardType = keyboard
+        (view as? UITextView)?.keyboardType = keyboard
+        #endif
+    }
 
     private func updateLabelFont(_ view: UIView, style: LabelStyle) {
         #if canImport(UIKit)
@@ -3780,6 +5208,8 @@ public final class NativelyIosHost {
             label.font = resolvedFont
         } else if let tv = view as? UITextView {
             tv.font = resolvedFont
+        } else if let tf = view as? UITextField {
+            tf.font = resolvedFont
         }
         #else
         let resolvedFont = NativelyTextStyleResolver.resolveCTFont(
@@ -3792,6 +5222,8 @@ public final class NativelyIosHost {
             label.font = resolvedFont
         } else if let tv = view as? UITextView {
             tv.font = resolvedFont
+        } else if let tf = view as? UITextField {
+            tf.font = resolvedFont
         }
         #endif
     }
@@ -3857,6 +5289,10 @@ public final class NativelyIosHost {
             return
         }
 
+        if ["edit", "submit", "focusChange"].contains(eventType) {
+            return
+        }
+
         #if canImport(UIKit)
         if let button = view as? UIButton {
             button.addTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
@@ -3888,6 +5324,10 @@ public final class NativelyIosHost {
 
         if eventType == "scrollAnimationEnd", let scroll = registry[id] as? NativelyScrollView {
             scroll.onScrollAnimationEnd = nil
+            return
+        }
+
+        if ["edit", "submit", "focusChange"].contains(eventType) {
             return
         }
 
@@ -3966,6 +5406,80 @@ public final class NativelyIosHost {
             }
         }
         dispatch(nodeId: nodeId, eventType: "scrollAnimationEnd", payload: bytes)
+    }
+
+    // MARK: - Text Input Event Dispatchers
+
+    /// Dispatches an editing state change to Dart.
+    ///
+    /// Binary payload (little-endian):
+    ///   textLength: uint32, textUtf8: bytes,
+    ///   selectionBase: int32, selectionExtent: int32,
+    ///   composingStart: int32, composingEnd: int32.
+    func dispatchTextEdit(
+        nodeId: UInt64,
+        text: String,
+        selectionBase: Int32,
+        selectionExtent: Int32,
+        composingStart: Int32,
+        composingEnd: Int32
+    ) {
+        let utf8 = Array(text.utf8)
+        let textLen = UInt32(utf8.count)
+        // 4 (textLength) + utf8.count + 4*4 (selection/composing offsets)
+        var bytes = [UInt8](repeating: 0, count: 4 + utf8.count + 16)
+        var offset = 0
+        // textLength: uint32 LE
+        withUnsafeBytes(of: textLen.littleEndian) { raw in
+            for i in 0..<4 { bytes[offset + i] = raw[i] }
+        }
+        offset += 4
+        // textUtf8
+        for i in 0..<utf8.count { bytes[offset + i] = utf8[i] }
+        offset += utf8.count
+        // selectionBase: int32 LE
+        withUnsafeBytes(of: selectionBase.littleEndian) { raw in
+            for i in 0..<4 { bytes[offset + i] = raw[i] }
+        }
+        offset += 4
+        // selectionExtent: int32 LE
+        withUnsafeBytes(of: selectionExtent.littleEndian) { raw in
+            for i in 0..<4 { bytes[offset + i] = raw[i] }
+        }
+        offset += 4
+        // composingStart: int32 LE
+        withUnsafeBytes(of: composingStart.littleEndian) { raw in
+            for i in 0..<4 { bytes[offset + i] = raw[i] }
+        }
+        offset += 4
+        // composingEnd: int32 LE
+        withUnsafeBytes(of: composingEnd.littleEndian) { raw in
+            for i in 0..<4 { bytes[offset + i] = raw[i] }
+        }
+        dispatch(nodeId: nodeId, eventType: "edit", payload: bytes)
+    }
+
+    /// Dispatches a text submission event to Dart.
+    ///
+    /// Binary payload (little-endian):
+    ///   textLength: uint32, textUtf8: bytes.
+    func dispatchTextSubmit(nodeId: UInt64, text: String) {
+        let utf8 = Array(text.utf8)
+        let textLen = UInt32(utf8.count)
+        var bytes = [UInt8](repeating: 0, count: 4 + utf8.count)
+        withUnsafeBytes(of: textLen.littleEndian) { raw in
+            for i in 0..<4 { bytes[i] = raw[i] }
+        }
+        for i in 0..<utf8.count { bytes[4 + i] = utf8[i] }
+        dispatch(nodeId: nodeId, eventType: "submit", payload: bytes)
+    }
+
+    /// Dispatches a focus change event to Dart.
+    ///
+    /// Binary payload: hasFocus: uint8 (1 = true, 0 = false).
+    func dispatchFocusChange(nodeId: UInt64, hasFocus: Bool) {
+        let bytes: [UInt8] = [hasFocus ? 1 : 0]
+        dispatch(nodeId: nodeId, eventType: "focusChange", payload: bytes)
     }
 
     /// Injects an event programmatically for testing.

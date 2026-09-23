@@ -8,6 +8,18 @@ private var sFlexEventType: String = ""
 private var sFlexEventCount: Int = 0
 private var sTextInputEventType: String = ""
 private var sTextInputPayload = Data()
+private var sTextInputEventTypes: [String] = []
+
+@available(iOS 16.0, *)
+private final class ImmediateEditMenuAnimator: NSObject, UIEditMenuInteractionAnimating {
+  func addAnimations(_ animations: @escaping () -> Void) {
+    animations()
+  }
+
+  func addCompletion(_ completion: @escaping () -> Void) {
+    completion()
+  }
+}
 
 private func flexEventDispatcher(
   nodeId: UInt64,
@@ -29,6 +41,7 @@ private func textInputEventDispatcher(
   payloadLen: UInt64
 ) {
   sTextInputEventType = eventTypePtr.map(String.init(cString:)) ?? ""
+  sTextInputEventTypes.append(sTextInputEventType)
   if let payload, payloadLen > 0 {
     sTextInputPayload = Data(bytes: payload, count: Int(payloadLen))
   } else {
@@ -1291,5 +1304,115 @@ final class RunnerTests: XCTestCase {
     try? await Task.sleep(nanoseconds: 200_000_000)
     XCTAssertEqual(scrollView.contentOffset.y, 120, accuracy: 0.5)
     XCTAssertEqual(scrollView.keyboardExtraEndRange, 0, accuracy: 0.001)
+  }
+
+  @available(iOS 16.0, *)
+  @MainActor
+  func testSystemTextInteractionPreservesLogicalFocusAndNativeSelection() {
+    guard let windowScene = UIApplication.shared.connectedScenes
+      .compactMap({ $0 as? UIWindowScene })
+      .first else {
+      return XCTFail("UIKit text-interaction test requires a window scene")
+    }
+
+    let previousKeyWindow = windowScene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: windowScene)
+    let presenter = UIViewController()
+    window.rootViewController = presenter
+    window.makeKeyAndVisible()
+    defer {
+      window.isHidden = true
+      previousKeyWindow?.makeKeyAndVisible()
+    }
+
+    let host = NativelyIosHost()
+    host.rootView = presenter.view
+    host.eventDispatcher = textInputEventDispatcher
+    let createBatch = buildBatchBuffer(commands: [
+      .createNode(id: 5201, viewType: "UITextField"),
+      .createNode(id: 5202, viewType: "NativelyTextView"),
+      .setProperty(id: 5201, name: "text", value: .stringValue("native selection")),
+      .setProperty(id: 5202, name: "text", value: .stringValue("multiline selection")),
+      .registerEvent(id: 5201, eventType: "focusChange"),
+      .registerEvent(id: 5202, eventType: "focusChange"),
+    ])
+    createBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    guard let field = host.registry[5201] as? NativelyTextField,
+          let textView = host.registry[5202] as? NativelyTextView else {
+      return XCTFail("Expected both UIKit editor types")
+    }
+    presenter.view.addSubview(field)
+    presenter.view.addSubview(textView)
+    let animator = ImmediateEditMenuAnimator()
+
+    func setFieldSelection(_ start: Int, _ end: Int) {
+      let startPosition = field.position(from: field.beginningOfDocument, offset: start)!
+      let endPosition = field.position(from: field.beginningOfDocument, offset: end)!
+      field.selectedTextRange = field.textRange(from: startPosition, to: endPosition)
+    }
+
+    let fieldSystemController = UIViewController()
+    fieldSystemController.modalPresentationStyle = .overFullScreen
+    setFieldSelection(0, 6)
+    field.textField(field, willDismissEditMenuWith: animator)
+    // Physical iOS can present the system controller after willDismissEditMenu
+    // but before didEndEditing. Preserve that ordering in the regression test.
+    presenter.present(fieldSystemController, animated: false)
+    sTextInputEventTypes = []
+    field.textFieldDidEndEditing(field)
+    XCTAssertTrue(
+      sTextInputEventTypes.isEmpty,
+      "Temporary UIKit ownership must not emit Dart focus loss"
+    )
+    setFieldSelection(16, 16)
+    field.textFieldDidBeginEditing(field)
+    XCTAssertEqual(field.currentSelectionOffsets().0, 0)
+    XCTAssertEqual(field.currentSelectionOffsets().1, 6)
+    XCTAssertTrue(
+      sTextInputEventTypes.isEmpty,
+      "Returning from UIKit must not emit a duplicate focus gain"
+    )
+
+    fieldSystemController.dismiss(animated: false)
+    sTextInputEventTypes = []
+    field.textFieldDidEndEditing(field)
+    XCTAssertEqual(
+      sTextInputEventTypes,
+      ["focusChange"],
+      "A genuine blur must still reach Dart"
+    )
+    XCTAssertEqual(sTextInputPayload, Data([0]))
+
+    let textViewSystemController = UIViewController()
+    textViewSystemController.modalPresentationStyle = .overFullScreen
+    textView.selectedRange = NSRange(location: 0, length: 9)
+    textView.textView(textView, willDismissEditMenuWith: animator)
+    presenter.present(textViewSystemController, animated: false)
+    sTextInputEventTypes = []
+    textView.textViewDidEndEditing(textView)
+    XCTAssertTrue(
+      sTextInputEventTypes.isEmpty,
+      "Temporary UITextView ownership must not emit Dart focus loss"
+    )
+    textView.selectedRange = NSRange(location: 19, length: 0)
+    textView.textViewDidBeginEditing(textView)
+    XCTAssertEqual(textView.selectedRange, NSRange(location: 0, length: 9))
+    XCTAssertTrue(
+      sTextInputEventTypes.isEmpty,
+      "UITextView resume must not emit a duplicate focus gain"
+    )
+
+    textViewSystemController.dismiss(animated: false)
+    sTextInputEventTypes = []
+    textView.textViewDidEndEditing(textView)
+    XCTAssertEqual(
+      sTextInputEventTypes,
+      ["focusChange"],
+      "A genuine UITextView blur must still reach Dart"
+    )
+    XCTAssertEqual(sTextInputPayload, Data([0]))
   }
 }

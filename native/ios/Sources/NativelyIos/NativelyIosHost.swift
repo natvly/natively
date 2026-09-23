@@ -77,6 +77,10 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
     public var usesNumberKeyboard = false
     public var numberSigned = false
     public var numberDecimal = false
+    // UIKit can temporarily transfer responder ownership to system text UI.
+    // Keep that transient lifecycle native instead of publishing it as focus.
+    private var isSystemTextInteractionTransition = false
+    private var suspendedSystemSelection: (base: Int32, extent: Int32)?
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -106,7 +110,11 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
     }
 
     public func textFieldDidChangeSelection(_ textField: UITextField) {
-        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        // UIKit owns temporary selection/responder transitions used by system
+        // text UI (Look Up, Translate, etc.). Only publish user-visible native
+        // selection while this editor actually owns first responder.
+        guard !isProgrammaticUpdate, isFirstResponder,
+              let nodeId = nodeId, let host = host else { return }
         let currentText = text ?? ""
         let (base, extent) = currentSelectionOffsets()
         let (compStart, compEnd) = currentComposingOffsets()
@@ -118,6 +126,25 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
             composingStart: compStart,
             composingEnd: compEnd
         )
+    }
+
+    @available(iOS 16.0, *)
+    public func textField(
+        _ textField: UITextField,
+        willPresentEditMenuWith animator: any UIEditMenuInteractionAnimating
+    ) {
+        isSystemTextInteractionTransition = false
+    }
+
+    @available(iOS 16.0, *)
+    public func textField(
+        _ textField: UITextField,
+        willDismissEditMenuWith animator: any UIEditMenuInteractionAnimating
+    ) {
+        // On a physical device UIKit may not present the destination controller
+        // until after this callback. Record the eligible menu transition here,
+        // then require actual presentation if editing subsequently ends.
+        isSystemTextInteractionTransition = canBeginSystemTextInteractionTransition
     }
 
     public func textFieldShouldReturn(_ textField: UITextField) -> Bool {
@@ -135,14 +162,63 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
     }
 
     public func textFieldDidBeginEditing(_ textField: UITextField) {
+        if restoreSuspendedSystemSelection() { return }
         guard let nodeId = nodeId, let host = host else { return }
         host.dispatchFocusChange(nodeId: nodeId, hasFocus: true)
         if selectAllOnFocus { selectAll(nil) }
     }
 
     public func textFieldDidEndEditing(_ textField: UITextField) {
+        let shouldSuspend: Bool
+        if #available(iOS 16.0, *) {
+            shouldSuspend = isSystemTextInteractionTransition && hasPresentedSystemTextInteraction
+        } else {
+            shouldSuspend = hasPresentedSystemTextInteraction
+        }
+        if shouldSuspend {
+            let selection = currentSelectionOffsets()
+            suspendedSystemSelection = (selection.0, selection.1)
+            return
+        }
+        cancelSystemTextInteractionRestoration()
         guard let nodeId = nodeId, let host = host else { return }
         host.dispatchFocusChange(nodeId: nodeId, hasFocus: false)
+    }
+
+    func cancelSystemTextInteractionRestoration() {
+        isSystemTextInteractionTransition = false
+        suspendedSystemSelection = nil
+    }
+
+    private var hasPresentedSystemTextInteraction: Bool {
+        return canBeginSystemTextInteractionTransition &&
+            window?.rootViewController?.presentedViewController != nil
+    }
+
+    private var canBeginSystemTextInteractionTransition: Bool {
+        let selection = currentSelectionOffsets()
+        return selection.0 >= 0 && selection.1 > selection.0 &&
+            window?.isKeyWindow == true &&
+            UIApplication.shared.applicationState == .active
+    }
+
+    private func restoreSuspendedSystemSelection() -> Bool {
+        guard let selection = suspendedSystemSelection else { return false }
+        cancelSystemTextInteractionRestoration()
+
+        let length = (text ?? "").utf16.count
+        guard selection.base >= 0, selection.extent >= selection.base,
+              selection.extent <= length,
+              let start = position(from: beginningOfDocument, offset: Int(selection.base)),
+              let end = position(from: beginningOfDocument, offset: Int(selection.extent)) else {
+            return true
+        }
+
+        let wasProgrammaticUpdate = isProgrammaticUpdate
+        isProgrammaticUpdate = true
+        selectedTextRange = textRange(from: start, to: end)
+        isProgrammaticUpdate = wasProgrammaticUpdate
+        return true
     }
 
     public func currentSelectionOffsets() -> (Int32, Int32) {
@@ -251,6 +327,10 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
     public var usesNumberKeyboard = false
     public var numberSigned = false
     public var numberDecimal = false
+    // UIKit can temporarily transfer responder ownership to system text UI.
+    // Keep that transient lifecycle native instead of publishing it as focus.
+    private var isSystemTextInteractionTransition = false
+    private var suspendedSystemSelection: (base: Int32, extent: Int32)?
 
     public override init(frame: CGRect, textContainer: NSTextContainer?) {
         super.init(frame: frame, textContainer: textContainer)
@@ -278,7 +358,11 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
     }
 
     public func textViewDidChangeSelection(_ textView: UITextView) {
-        guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
+        // Match UITextField: system-owned responder transitions are not a Dart
+        // selection command. UIKit remains authoritative while this view is not
+        // first responder.
+        guard !isProgrammaticUpdate, isFirstResponder,
+              let nodeId = nodeId, let host = host else { return }
         let currentText = text ?? ""
         let (base, extent) = currentSelectionOffsets()
         let (compStart, compEnd) = currentComposingOffsets()
@@ -292,15 +376,82 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
         )
     }
 
+    @available(iOS 16.0, *)
+    public func textView(
+        _ textView: UITextView,
+        willPresentEditMenuWith animator: any UIEditMenuInteractionAnimating
+    ) {
+        isSystemTextInteractionTransition = false
+    }
+
+    @available(iOS 16.0, *)
+    public func textView(
+        _ textView: UITextView,
+        willDismissEditMenuWith animator: any UIEditMenuInteractionAnimating
+    ) {
+        // Match UITextField's two-phase check: presentation may begin between
+        // the menu callback and didEndEditing on a physical device.
+        isSystemTextInteractionTransition = canBeginSystemTextInteractionTransition
+    }
+
     public func textViewDidBeginEditing(_ textView: UITextView) {
+        if restoreSuspendedSystemSelection() { return }
         guard let nodeId = nodeId, let host = host else { return }
         host.dispatchFocusChange(nodeId: nodeId, hasFocus: true)
         if selectAllOnFocus { selectAll(nil) }
     }
 
     public func textViewDidEndEditing(_ textView: UITextView) {
+        let shouldSuspend: Bool
+        if #available(iOS 16.0, *) {
+            shouldSuspend = isSystemTextInteractionTransition && hasPresentedSystemTextInteraction
+        } else {
+            shouldSuspend = hasPresentedSystemTextInteraction
+        }
+        if shouldSuspend {
+            let selection = currentSelectionOffsets()
+            suspendedSystemSelection = (selection.0, selection.1)
+            return
+        }
+        cancelSystemTextInteractionRestoration()
         guard let nodeId = nodeId, let host = host else { return }
         host.dispatchFocusChange(nodeId: nodeId, hasFocus: false)
+    }
+
+    func cancelSystemTextInteractionRestoration() {
+        isSystemTextInteractionTransition = false
+        suspendedSystemSelection = nil
+    }
+
+    private var hasPresentedSystemTextInteraction: Bool {
+        return canBeginSystemTextInteractionTransition &&
+            window?.rootViewController?.presentedViewController != nil
+    }
+
+    private var canBeginSystemTextInteractionTransition: Bool {
+        let selection = currentSelectionOffsets()
+        return selection.0 >= 0 && selection.1 > selection.0 &&
+            window?.isKeyWindow == true &&
+            UIApplication.shared.applicationState == .active
+    }
+
+    private func restoreSuspendedSystemSelection() -> Bool {
+        guard let selection = suspendedSystemSelection else { return false }
+        cancelSystemTextInteractionRestoration()
+
+        let length = (text ?? "").utf16.count
+        guard selection.base >= 0, selection.extent >= selection.base,
+              selection.extent <= length,
+              let start = position(from: beginningOfDocument, offset: Int(selection.base)),
+              let end = position(from: beginningOfDocument, offset: Int(selection.extent)) else {
+            return true
+        }
+
+        let wasProgrammaticUpdate = isProgrammaticUpdate
+        isProgrammaticUpdate = true
+        selectedTextRange = textRange(from: start, to: end)
+        isProgrammaticUpdate = wasProgrammaticUpdate
+        return true
     }
 
     public func textView(
@@ -1410,6 +1561,7 @@ public class NativelyTextField: UITextField {
 
     public func applyDesiredSelection() {}
     public func applyDesiredEditingState() {}
+    func cancelSystemTextInteractionRestoration() {}
 
     public func simulateUserEdit(text: String, selectionBase: Int32 = -1, selectionExtent: Int32 = -1, composingStart: Int32 = -1, composingEnd: Int32 = -1) {
         self.text = text
@@ -1459,6 +1611,7 @@ public class NativelyTextView: UITextView {
 
     public func applyDesiredSelection() {}
     public func applyDesiredEditingState() {}
+    func cancelSystemTextInteractionRestoration() {}
 
     public func simulateUserEdit(text: String, selectionBase: Int32 = -1, selectionExtent: Int32 = -1, composingStart: Int32 = -1, composingEnd: Int32 = -1) {
         self.text = text
@@ -2264,11 +2417,13 @@ public final class NativelyIosHost {
 
     public func cleanupNodeResources(_ id: UInt64) {
         if let tf = registry[id] as? NativelyTextField {
+            tf.cancelSystemTextInteractionRestoration()
             tf.nodeId = nil
             tf.host = nil
             _ = tf.resignFirstResponder()
         }
         if let tv = registry[id] as? NativelyTextView {
+            tv.cancelSystemTextInteractionRestoration()
             tv.nodeId = nil
             tv.host = nil
             _ = tv.resignFirstResponder()
@@ -3814,6 +3969,7 @@ public final class NativelyIosHost {
         // commands have been applied so intermediate property ordering cannot
         // clamp away the preserved logical position.
         var scrollBatchNeedsRemap: [UInt64: Bool] = [:]
+        var editingStateNodes = Set<UInt64>()
         var recyclePool: [String: [UIView]] = [:]
         var recycledNodeIds = Set<UInt64>()
         lastMutationBatchCreatedViewCount = 0
@@ -3943,6 +4099,10 @@ public final class NativelyIosHost {
                 } else {
                     applyValue()
                 }
+                if (view is NativelyTextField || view is NativelyTextView),
+                   ["text", "selectionBase", "selectionExtent", "composingStart", "composingEnd"].contains(name) {
+                    editingStateNodes.insert(id)
+                }
                 if let scroll = view as? NativelyScrollView,
                    ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name) {
                     if scrollBatchNeedsRemap[id] == nil {
@@ -3996,6 +4156,14 @@ public final class NativelyIosHost {
                     )
                 )
             }
+        }
+
+        // Selection and composing are one logical editing state. Apply them
+        // once after every property in the canonical batch has landed so UIKit
+        // never observes mixed old/new ranges during an active edit transaction.
+        for id in editingStateNodes {
+            (registry[id] as? NativelyTextField)?.applyDesiredEditingState()
+            (registry[id] as? NativelyTextView)?.applyDesiredEditingState()
         }
 
         for (id, needsRemap) in scrollBatchNeedsRemap {
@@ -4934,10 +5102,14 @@ public final class NativelyIosHost {
             if focused {
                 _ = view.becomeFirstResponder()
             } else {
+                (view as? NativelyTextField)?.cancelSystemTextInteractionRestoration()
+                (view as? NativelyTextView)?.cancelSystemTextInteractionRestoration()
                 _ = view.resignFirstResponder()
             }
 
         case ("isFocused", .nullValue):
+            (view as? NativelyTextField)?.cancelSystemTextInteractionRestoration()
+            (view as? NativelyTextView)?.cancelSystemTextInteractionRestoration()
             _ = view.resignFirstResponder()
 
         case ("readOnly", .boolValue(let readOnly)):
@@ -5090,26 +5262,16 @@ public final class NativelyIosHost {
             #endif
 
         case ("selectionBase", .intValue(let base)):
-            if let tf = view as? NativelyTextField {
-                tf.desiredSelectionBase = Int(base)
-                tf.applyDesiredSelection()
-            } else if let tv = view as? NativelyTextView {
-                tv.desiredSelectionBase = Int(base)
-                tv.applyDesiredSelection()
-            }
+            (view as? NativelyTextField)?.desiredSelectionBase = Int(base)
+            (view as? NativelyTextView)?.desiredSelectionBase = Int(base)
 
         case ("selectionBase", .nullValue):
             (view as? NativelyTextField)?.desiredSelectionBase = -1
             (view as? NativelyTextView)?.desiredSelectionBase = -1
 
         case ("selectionExtent", .intValue(let extent)):
-            if let tf = view as? NativelyTextField {
-                tf.desiredSelectionExtent = Int(extent)
-                tf.applyDesiredSelection()
-            } else if let tv = view as? NativelyTextView {
-                tv.desiredSelectionExtent = Int(extent)
-                tv.applyDesiredSelection()
-            }
+            (view as? NativelyTextField)?.desiredSelectionExtent = Int(extent)
+            (view as? NativelyTextView)?.desiredSelectionExtent = Int(extent)
 
         case ("selectionExtent", .nullValue):
             (view as? NativelyTextField)?.desiredSelectionExtent = -1
@@ -5118,26 +5280,18 @@ public final class NativelyIosHost {
         case ("composingStart", .intValue(let start)):
             (view as? NativelyTextField)?.desiredComposingStart = Int(start)
             (view as? NativelyTextView)?.desiredComposingStart = Int(start)
-            (view as? NativelyTextField)?.applyDesiredEditingState()
-            (view as? NativelyTextView)?.applyDesiredEditingState()
 
         case ("composingEnd", .intValue(let end)):
             (view as? NativelyTextField)?.desiredComposingEnd = Int(end)
             (view as? NativelyTextView)?.desiredComposingEnd = Int(end)
-            (view as? NativelyTextField)?.applyDesiredEditingState()
-            (view as? NativelyTextView)?.applyDesiredEditingState()
 
         case ("composingStart", .nullValue):
             (view as? NativelyTextField)?.desiredComposingStart = -1
             (view as? NativelyTextView)?.desiredComposingStart = -1
-            (view as? NativelyTextField)?.applyDesiredEditingState()
-            (view as? NativelyTextView)?.applyDesiredEditingState()
 
         case ("composingEnd", .nullValue):
             (view as? NativelyTextField)?.desiredComposingEnd = -1
             (view as? NativelyTextView)?.desiredComposingEnd = -1
-            (view as? NativelyTextField)?.applyDesiredEditingState()
-            (view as? NativelyTextView)?.applyDesiredEditingState()
 
         case ("isEditable", .boolValue(let editable)):
             (view as? UITextView)?.isEditable = editable

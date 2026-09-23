@@ -967,6 +967,7 @@ class NativelyAndroidHost(
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
         val currentDensity = density
         val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
+        val editingStateNodes = LinkedHashSet<Long>()
         val recyclePool = HashMap<String, ArrayDeque<View>>()
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
@@ -1086,6 +1087,15 @@ class NativelyAndroidHost(
                 is NativelyCommand.SetProperty -> {
                     val view = registry[cmd.id] ?: continue
                     applyProperty(view, cmd.id, cmd.name, cmd.value)
+                    if (view is NativelyEditText &&
+                        (cmd.name == "text" ||
+                            cmd.name == "selectionBase" ||
+                            cmd.name == "selectionExtent" ||
+                            cmd.name == "composingStart" ||
+                            cmd.name == "composingEnd")
+                    ) {
+                        editingStateNodes.add(cmd.id)
+                    }
                     if (view is NativelyScrollView &&
                         (cmd.name == "scrollDirection" ||
                             cmd.name == "reverse" ||
@@ -1135,6 +1145,20 @@ class NativelyAndroidHost(
                         )
                     )
                 }
+            }
+        }
+
+        // Selection and composing form one editing state. Apply the complete
+        // state once per canonical batch rather than exposing transient mixed
+        // ranges to EditText while individual properties are arriving.
+        for (id in editingStateNodes) {
+            val editor = registry[id] as? NativelyEditText ?: continue
+            val wasProgrammatic = editor.isProgrammaticUpdate
+            editor.isProgrammaticUpdate = true
+            try {
+                editor.applyEditingRanges()
+            } finally {
+                editor.isProgrammaticUpdate = wasProgrammatic
             }
         }
 
@@ -1358,7 +1382,6 @@ class NativelyAndroidHost(
                         view.isProgrammaticUpdate = true
                         try {
                             if (view.text?.toString() != value.value) view.setText(value.value)
-                            view.applyEditingRanges()
                         } finally {
                             view.isProgrammaticUpdate = false
                         }
@@ -1533,8 +1556,7 @@ class NativelyAndroidHost(
                     "composingStart" -> editor?.desiredComposingStart = offset
                     "composingEnd" -> editor?.desiredComposingEnd = offset
                 }
-                editor?.isProgrammaticUpdate = true
-                try { editor?.applyEditingRanges() } finally { editor?.isProgrammaticUpdate = false }
+                // Applied atomically once after the complete mutation batch.
             }
             "selectAllOnFocus" -> {
                 val enabled = (value as? NativelyValue.BoolValue)?.value ?: false

@@ -159,6 +159,75 @@ void main() {
       expect(changedText, 'Typed text');
     });
 
+    test(
+      'native selection stays out of the Dart command projection during unrelated dirtiness',
+      () {
+        const initialText = 'Autofocus should put the caret here';
+        const nativeText =
+            'Autofocus should put the caret here while this field stays lengthy';
+        final controller = TextEditingController(text: initialText);
+        final focusNode = FocusNode();
+        final root = NativeControlRoot(
+          child: TextField(controller: controller, focusNode: focusNode),
+        ).createElement();
+
+        root.mount(null, null);
+        root.layoutNode.attach(LayoutOwner());
+        root.layoutNode.layout(BoxConstraints.tight(const Size(200, 48)));
+        final snapshot1 = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+
+        root.dispatchEvent(
+          const NativeEventDescriptor(
+            nodeId: NativeNodeId(1),
+            eventType: 'edit',
+          ),
+          _encodeEditPayload(nativeText, 0, 9, -1, -1),
+        );
+
+        // A handle drag produces several native ranges. The latest range is
+        // observable through the controller, but none of those transient
+        // ranges becomes a command back to the horizontally scrolling field.
+        root.dispatchEvent(
+          const NativeEventDescriptor(
+            nodeId: NativeNodeId(1),
+            eventType: 'edit',
+          ),
+          _encodeEditPayload(nativeText, 0, nativeText.length, -1, -1),
+        );
+        expect(controller.selection.baseOffset, 0);
+        expect(controller.selection.extentOffset, nativeText.length);
+
+        // A later unrelated focus event dirties the same node. Materialisation
+        // must retain the last Dart command instead of turning the accepted
+        // native range into a delayed command back to the editor.
+        root.dispatchEvent(
+          const NativeEventDescriptor(
+            nodeId: NativeNodeId(1),
+            eventType: 'focusChange',
+          ),
+          Uint8List.fromList([1]),
+        );
+        final snapshot2 = root.materialiseIncremental(snapshot1);
+        final properties = snapshot2[const NativeNodeId(1)]!.properties;
+        expect(properties['text'], const NativeStringValue(nativeText));
+        expect(properties['selectionBase'], const NativeIntValue(-1));
+        expect(properties['selectionExtent'], const NativeIntValue(-1));
+
+        // A subsequent controller change is explicitly Dart-authored and must
+        // replace that command projection.
+        controller.selection = const TextSelection(
+          baseOffset: 0,
+          extentOffset: 16,
+        );
+        final snapshot3 = root.materialiseIncremental(snapshot2);
+        final commanded = snapshot3[const NativeNodeId(1)]!.properties;
+        expect(commanded['selectionBase'], const NativeIntValue(0));
+        expect(commanded['selectionExtent'], const NativeIntValue(16));
+      },
+    );
+
     test('Binary wire payload decodes properly in host edit event', () {
       final controller = TextEditingController(text: 'Start');
       final root = NativeControlRoot(

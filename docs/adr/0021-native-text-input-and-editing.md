@@ -66,6 +66,22 @@ Native user focus changes (tapping into/out of the field) dispatch
 `focusChange` events back to Dart. Setting `canRequestFocus` to false clears an
 existing native focus request/focus.
 
+On iOS, native selection remains UIKit-owned during system text actions such as
+Look Up and Translate. Natively does not treat selection callbacks that arrive
+while the editor is not first responder as application editing commands. Native
+editing state accepted by Dart is adopted by the controller. Adopted text stays
+current in the declarative projection, while native selection/composing ranges
+do not replace the last Dart-authored range command. They are therefore not
+echoed back to the same editor during a later unrelated frame; a later explicit
+controller change remains a genuine Dart -> native range command.
+
+UIKit may temporarily invoke `didEndEditing` while presenting its system text
+interaction controller and later invoke `didBeginEditing` for the same editor.
+The iOS host treats that pair as one uninterrupted logical focus session: it
+does not emit a Dart focus loss/gain pair, and it restores the selection UIKit
+held when the system interaction took ownership. Ordinary responder changes
+continue to emit `focusChange` normally.
+
 Flutter's default `next`/`previous` submission behaviour depends on its focus
 traversal tree. Phase 13 deliberately does not recreate that tree. Those action
 keys are still represented where the platform supports them, but default

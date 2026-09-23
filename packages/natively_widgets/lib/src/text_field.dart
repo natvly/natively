@@ -470,12 +470,36 @@ class TextFieldElement extends NativeControlElement implements FocusClient {
       textField.focusNode ?? (_internalFocusNode ??= FocusNode());
 
   bool _isHandlingHostEdit = false;
+  TextEditingValue? _lastCommandedEditingValue;
   bool _localFocused = false;
   bool _ensureVisibleScheduled = false;
   EdgeInsets _viewInsets = EdgeInsets.zero;
 
   /// Whether the control is currently focused.
   bool get isFocused => _localFocused;
+
+  /// Native selection/composing changes are authoritative until Dart
+  /// deliberately changes the controller again. Keep only the last
+  /// Dart-commanded ranges in the declarative command projection; accepted
+  /// native ranges must not become delayed commands during an unrelated
+  /// rebuild. Text still follows the controller so native typing adopted by
+  /// Dart cannot be replaced by stale pre-edit content.
+  @override
+  Map<String, NativeValue> get properties {
+    final properties = Map<String, NativeValue>.of(
+      textField.computeProperties(this),
+    );
+    final commanded = _lastCommandedEditingValue ?? effectiveController.value;
+    properties['selectionBase'] = NativeIntValue(
+      commanded.selection.baseOffset,
+    );
+    properties['selectionExtent'] = NativeIntValue(
+      commanded.selection.extentOffset,
+    );
+    properties['composingStart'] = NativeIntValue(commanded.composing.start);
+    properties['composingEnd'] = NativeIntValue(commanded.composing.end);
+    return properties;
+  }
 
   @override
   void performRebuild() {
@@ -493,6 +517,7 @@ class TextFieldElement extends NativeControlElement implements FocusClient {
 
   @override
   void mount(Element? parent, Object? newSlot) {
+    _lastCommandedEditingValue = effectiveController.value;
     super.mount(parent, newSlot);
     effectiveController.addListener(_handleControllerChange);
     effectiveFocusNode.addListener(_handleFocusNodeChange);
@@ -522,6 +547,8 @@ class TextFieldElement extends NativeControlElement implements FocusClient {
         oldController.dispose();
       }
       effectiveController.addListener(_handleControllerChange);
+      _lastCommandedEditingValue = effectiveController.value;
+      root.markPropertyChanged(nativeId);
     }
 
     if (!identical(oldTextField.focusNode, newTextField.focusNode)) {
@@ -580,6 +607,7 @@ class TextFieldElement extends NativeControlElement implements FocusClient {
 
   void _handleControllerChange() {
     if (_isHandlingHostEdit) return;
+    _lastCommandedEditingValue = effectiveController.value;
     root.markPropertyChanged(nativeId);
     if (layoutNode is IntrinsicLeafLayoutNode) {
       (layoutNode as IntrinsicLeafLayoutNode).content =
@@ -696,10 +724,21 @@ class TextFieldElement extends NativeControlElement implements FocusClient {
       if (oldText != editPayload.text) {
         textField.onChanged?.call(editPayload.text);
       }
+      final controllerValue = effectiveController.value;
       if (layoutNode is IntrinsicLeafLayoutNode) {
-        (layoutNode as IntrinsicLeafLayoutNode).content = editPayload.text;
+        (layoutNode as IntrinsicLeafLayoutNode).content = controllerValue.text;
       }
-      root.markPropertyChanged(nativeId);
+
+      // The native editor already owns [newValue]. The controller adopts it,
+      // but the declarative command projection deliberately stays at the last
+      // explicit Dart value. Otherwise an unrelated frame can turn an
+      // intermediate handle-drag callback into a delayed selection command and
+      // pull UIKit's live selection backwards. A different controller value is
+      // application-authored and remains a genuine Dart -> native command.
+      if (controllerValue != newValue) {
+        _lastCommandedEditingValue = controllerValue;
+        root.markPropertyChanged(nativeId);
+      }
     } finally {
       _isHandlingHostEdit = false;
     }

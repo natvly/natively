@@ -192,6 +192,21 @@ throughout the reveal operation.
 
 Selection changes are first-class editing state.
 
+On iOS, UIKit remains authoritative for system-owned text-selection UI such as
+Look Up and Translate. Selection callbacks are published to Dart only while the
+native editor is first responder. Accepted native editing state is adopted by
+the Dart controller. Text continues to follow that adopted controller value,
+while the declarative selection/composing projection retains the last explicit
+Dart-authored ranges. Only a subsequent Dart controller change becomes a native
+range command. This prevents unrelated rebuilds or keyboard/environment changes
+from replaying an intermediate handle-drag range or stale caret over UIKit's
+current selection without restoring stale text over native typing.
+If UIKit temporarily ends editing while presenting one of those system text
+interactions, the iOS host keeps logical focus in Dart, snapshots the native
+selection, and restores it when the same editor resumes. A genuine blur still
+emits `focusChange(false)`. The temporary UIKit lifecycle must not be translated
+into a Dart focus command and then echoed back to the editor.
+
 Programmatic selection must map to the native control.
 
 Native selection changes must be observable where the API promises them.

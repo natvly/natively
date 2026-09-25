@@ -16,9 +16,13 @@ import android.os.Looper
 import android.text.Layout
 import android.text.Editable
 import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.TextWatcher
 import android.text.method.KeyListener
 import android.text.method.PasswordTransformationMethod
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -27,9 +31,12 @@ import android.util.Log
 import android.util.TypedValue
 import android.view.Choreographer
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.autofill.AutofillManager
+import android.view.autofill.AutofillValue
 import android.widget.Button
 import android.widget.EditText
 import android.view.WindowInsets
@@ -40,6 +47,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
+import org.json.JSONArray
 
 /**
  * Event key identifying an event registration by node ID and event type name.
@@ -131,6 +139,26 @@ class NativelyEditText(context: Context) : EditText(context), TextWatcher {
     var nativelyEnableSuggestions = true
     var nativelyObscureText = false
     var nativelyTextInputAction = 2
+    var nativelyPlaceholder: String? = null
+    var nativelyPlaceholderColor: Long? = null
+    var nativelyPlaceholderFontSize: Double? = null
+    var nativelyPlaceholderFontWeight: Int? = null
+    var nativelyPlaceholderFontStyle: Int? = null
+    var nativelyPlaceholderFontFamily: String? = null
+    var nativelyAutofillGroupId: String? = null
+    var nativelyAutofillHints: List<String> = emptyList()
+    private val defaultContentPaddingLeft =
+        NativelyDensity.toLogicalPixels(paddingLeft, resources.displayMetrics.density)
+    private val defaultContentPaddingTop =
+        NativelyDensity.toLogicalPixels(paddingTop, resources.displayMetrics.density)
+    private val defaultContentPaddingRight =
+        NativelyDensity.toLogicalPixels(paddingRight, resources.displayMetrics.density)
+    private val defaultContentPaddingBottom =
+        NativelyDensity.toLogicalPixels(paddingBottom, resources.displayMetrics.density)
+    var nativelyContentPaddingLeft = defaultContentPaddingLeft
+    var nativelyContentPaddingTop = defaultContentPaddingTop
+    var nativelyContentPaddingRight = defaultContentPaddingRight
+    var nativelyContentPaddingBottom = defaultContentPaddingBottom
     private var nativelyReadOnly = false
     private var editableKeyListener: KeyListener? = keyListener
     private val composingInputConnection = object : BaseInputConnection(this, true) {
@@ -152,9 +180,37 @@ class NativelyEditText(context: Context) : EditText(context), TextWatcher {
     }
 
     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        // Reserve an overflowing editor's gesture before a scrolling ancestor
+        // can intercept its first MOVE. EditText still owns scrolling, caret,
+        // selection and touch slop; no offsets or editing state are replayed.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && isEnabled &&
+            !nativelySingleLine && (canScrollVertically(-1) || canScrollVertically(1))) {
+            parent?.requestDisallowInterceptTouchEvent(true)
+        }
+        val handled = super.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP ||
+            event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            parent?.requestDisallowInterceptTouchEvent(false)
+        }
+        return handled
+    }
+
     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
     override fun afterTextChanged(editable: Editable?) {
         if (!isProgrammaticUpdate) nodeId?.let { host?.dispatchTextEdit(it, this) }
+    }
+
+    /** Android autofill mutates both text and selection; expose it as one edit transaction. */
+    override fun autofill(value: AutofillValue) {
+        isProgrammaticUpdate = true
+        try {
+            super.autofill(value)
+        } finally {
+            isProgrammaticUpdate = false
+        }
+        nodeId?.let { host?.dispatchTextEdit(it, this) }
     }
 
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
@@ -174,6 +230,72 @@ class NativelyEditText(context: Context) : EditText(context), TextWatcher {
         rebuildInputType()
     }
 
+    fun rebuildPlaceholder(density: Float) {
+        val value = nativelyPlaceholder
+        if (value == null) {
+            hint = null
+            return
+        }
+        val styled = SpannableString(value)
+        if (value.isNotEmpty()) {
+            nativelyPlaceholderColor?.let { color ->
+                styled.setSpan(
+                    ForegroundColorSpan(NativelyTextStyleResolver.resolveColor(color)),
+                    0,
+                    value.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            nativelyPlaceholderFontSize?.let { size ->
+                styled.setSpan(
+                    AbsoluteSizeSpan(
+                        NativelyTextStyleResolver.resolveTextSizePx(size, density).toInt()
+                    ),
+                    0,
+                    value.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            if (nativelyPlaceholderFontWeight != null ||
+                nativelyPlaceholderFontStyle != null ||
+                nativelyPlaceholderFontFamily != null
+            ) {
+                styled.setSpan(
+                    CustomTypefaceSpan(
+                        NativelyTextStyleResolver.resolveTypeface(
+                            context,
+                            nativelyPlaceholderFontFamily,
+                            nativelyPlaceholderFontWeight ?: 400,
+                            nativelyPlaceholderFontStyle ?: 0
+                        )
+                    ),
+                    0,
+                    value.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+        hint = styled
+    }
+
+    fun applyContentPadding(density: Float) {
+        setPadding(
+            NativelyDensity.toDevicePixels(nativelyContentPaddingLeft, density),
+            NativelyDensity.toDevicePixels(nativelyContentPaddingTop, density),
+            NativelyDensity.toDevicePixels(nativelyContentPaddingRight, density),
+            NativelyDensity.toDevicePixels(nativelyContentPaddingBottom, density)
+        )
+    }
+
+    fun resetContentPadding(name: String) {
+        when (name) {
+            "contentPaddingLeft" -> nativelyContentPaddingLeft = defaultContentPaddingLeft
+            "contentPaddingTop" -> nativelyContentPaddingTop = defaultContentPaddingTop
+            "contentPaddingRight" -> nativelyContentPaddingRight = defaultContentPaddingRight
+            "contentPaddingBottom" -> nativelyContentPaddingBottom = defaultContentPaddingBottom
+        }
+    }
+
     fun setTextInputAction(action: Int) {
         nativelyTextInputAction = action
         imeOptions = when (action) {
@@ -190,9 +312,37 @@ class NativelyEditText(context: Context) : EditText(context), TextWatcher {
         }
     }
 
+    private var focusOnAttachment = false
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (focusOnAttachment) {
+            focusOnAttachment = false
+            setNativeFocus(true)
+        }
+    }
+
     fun setNativeFocus(focused: Boolean) {
+        // Creation properties precede event registration and hierarchy insertion.
+        // A detached request would emit its gain before Dart can observe it and
+        // before Android can transfer focus away from the previous sibling.
+        focusOnAttachment = focused && !isAttachedToWindow
+        if (focusOnAttachment) return
         if (focused) {
             requestFocus()
+            // A text action reaches Dart before the destination editor is
+            // selected, so Android may finish the source editor's IME action
+            // before the focus mutation returns. Re-assert the ordinary
+            // platform contract after the mutation batch: a focused editable
+            // view owns the active input method. This does not synthesize
+            // traversal in the host; Dart still chooses the eligible logical
+            // destination and Android still owns the editor/IME session.
+            post {
+                if (!hasFocus() || !isEnabled || !isAttachedToWindow) return@post
+                val inputMethodManager =
+                    context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                inputMethodManager?.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
+            }
             return
         }
 
@@ -310,6 +460,7 @@ class NativelyEditText(context: Context) : EditText(context), TextWatcher {
     }
 
     fun cleanup() {
+        focusOnAttachment = false
         removeTextChangedListener(this)
         onFocusChangeListener = null
         setOnEditorActionListener(null)
@@ -339,6 +490,8 @@ class NativelyAndroidHost(
         Looper.myLooper() != null && Looper.myLooper() == Looper.getMainLooper()
     }
 ) {
+    var lastAutofillContextAction: String? = null
+        private set
     val context: Context? get() = contextProvider()
     companion object {
         @JvmStatic
@@ -1296,6 +1449,19 @@ class NativelyAndroidHost(
             "scrollEnabled", "scrollbarVisible" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "placeholder" -> (viewType == null || isEditableTextType(viewType)) &&
                 (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "placeholderColor" -> (viewType == null || isEditableTextType(viewType)) &&
+                (value is NativelyValue.ColorValue || value is NativelyValue.NullValue)
+            "placeholderFontSize" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.DoubleValue && value.value > 0.0) || value is NativelyValue.NullValue)
+            "placeholderFontWeight" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.IntValue && value.value in 100..900) || value is NativelyValue.NullValue)
+            "placeholderFontStyle" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.IntValue && value.value in 0L..1L) || value is NativelyValue.NullValue)
+            "placeholderFontFamily" -> (viewType == null || isEditableTextType(viewType)) &&
+                (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom" ->
+                (viewType == null || isEditableTextType(viewType)) &&
+                    ((value is NativelyValue.DoubleValue && value.value >= 0.0) || value is NativelyValue.NullValue)
             "isFocused", "readOnly", "obscureText", "autocorrect", "enableSuggestions",
             "numberSigned", "numberDecimal", "enabled", "selectAllOnFocus" ->
                 (viewType == null || isEditableTextType(viewType)) &&
@@ -1309,6 +1475,14 @@ class NativelyAndroidHost(
             "selectionBase", "selectionExtent", "composingStart", "composingEnd" ->
                 (viewType == null || isEditableTextType(viewType)) &&
                     ((value is NativelyValue.IntValue && value.value >= -1L) || value is NativelyValue.NullValue)
+            "autofillEnabled" -> (viewType == null || isEditableTextType(viewType)) &&
+                (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
+            "autofillHints", "autofillGroupId" ->
+                (viewType == null || isEditableTextType(viewType)) &&
+                    (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "finishAutofillContext" -> (viewType == null || isContainerType(viewType)) &&
+                value is NativelyValue.StringValue &&
+                (value.value == "commit" || value.value == "cancel")
             else -> false
         }
     }
@@ -1512,10 +1686,21 @@ class NativelyAndroidHost(
             }
 
             "placeholder" -> when (value) {
-                is NativelyValue.StringValue -> (view as? NativelyEditText)?.hint = value.value
-                is NativelyValue.NullValue -> (view as? NativelyEditText)?.hint = null
+                is NativelyValue.StringValue -> (view as? NativelyEditText)?.let { editor ->
+                    editor.nativelyPlaceholder = value.value
+                    editor.rebuildPlaceholder(density)
+                }
+                is NativelyValue.NullValue -> (view as? NativelyEditText)?.let { editor ->
+                    editor.nativelyPlaceholder = null
+                    editor.rebuildPlaceholder(density)
+                }
                 else -> {}
             }
+            "placeholderColor", "placeholderFontSize", "placeholderFontWeight",
+            "placeholderFontStyle", "placeholderFontFamily" ->
+                applyPlaceholderStyle(view as? NativelyEditText, name, value)
+            "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom" ->
+                applyEditableContentPadding(view as? NativelyEditText, name, value)
             "isFocused" -> when (value) {
                 is NativelyValue.BoolValue ->
                     (view as? NativelyEditText)?.setNativeFocus(value.value)
@@ -1561,6 +1746,45 @@ class NativelyAndroidHost(
             "selectAllOnFocus" -> {
                 val enabled = (value as? NativelyValue.BoolValue)?.value ?: false
                 (view as? NativelyEditText)?.setSelectAllOnFocus(enabled)
+            }
+            "autofillEnabled" -> {
+                val editor = view as? NativelyEditText
+                val enabled = (value as? NativelyValue.BoolValue)?.value ?: false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    editor?.importantForAutofill = if (enabled) {
+                        View.IMPORTANT_FOR_AUTOFILL_YES
+                    } else {
+                        View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                    }
+                    if (!enabled) editor?.setAutofillHints(null)
+                }
+            }
+            "autofillHints" -> {
+                val editor = view as? NativelyEditText
+                val canonical = when (value) {
+                    is NativelyValue.StringValue -> parseAutofillHints(value.value)
+                    else -> emptyList()
+                }
+                editor?.nativelyAutofillHints = canonical
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    editor?.setAutofillHints(
+                        *canonical.map(::mapAndroidAutofillHint).toTypedArray()
+                    )
+                }
+            }
+            "autofillGroupId" -> {
+                (view as? NativelyEditText)?.nativelyAutofillGroupId =
+                    (value as? NativelyValue.StringValue)?.value
+            }
+            "finishAutofillContext" -> {
+                lastAutofillContextAction = (value as? NativelyValue.StringValue)?.value
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val manager = view.context.getSystemService(AutofillManager::class.java)
+                    when (lastAutofillContextAction) {
+                        "commit" -> manager?.commit()
+                        "cancel" -> manager?.cancel()
+                    }
+                }
             }
             "semanticsLabel" -> when (value) {
                 is NativelyValue.StringValue -> view.contentDescription = value.value
@@ -2116,6 +2340,7 @@ class NativelyAndroidHost(
                 }
             }
         }
+        (view as? NativelyEditText)?.applyContentPadding(currentDensity)
 
         // Clipping
         if (state.clipBehavior != 0) {
@@ -2701,6 +2926,9 @@ class NativelyAndroidHost(
                 includeFontPadding = false
                 nativelySingleLine = type == "UITextField"
                 isSingleLine = nativelySingleLine
+                if (!nativelySingleLine) {
+                    gravity = (gravity and Gravity.VERTICAL_GRAVITY_MASK.inv()) or Gravity.TOP
+                }
                 nativelyKeyboardType = if (nativelySingleLine) 0 else 1
                 nativelyTextInputAction = if (nativelySingleLine) 2 else 12
                 rebuildInputType()
@@ -2767,6 +2995,48 @@ class NativelyAndroidHost(
         )
     }
 
+    private fun applyPlaceholderStyle(
+        editor: NativelyEditText?,
+        name: String,
+        value: NativelyValue
+    ) {
+        editor ?: return
+        when (name) {
+            "placeholderColor" -> editor.nativelyPlaceholderColor =
+                (value as? NativelyValue.ColorValue)?.argb
+            "placeholderFontSize" -> editor.nativelyPlaceholderFontSize =
+                (value as? NativelyValue.DoubleValue)?.value
+            "placeholderFontWeight" -> editor.nativelyPlaceholderFontWeight =
+                (value as? NativelyValue.IntValue)?.value?.toInt()
+            "placeholderFontStyle" -> editor.nativelyPlaceholderFontStyle =
+                (value as? NativelyValue.IntValue)?.value?.toInt()
+            "placeholderFontFamily" -> editor.nativelyPlaceholderFontFamily =
+                (value as? NativelyValue.StringValue)?.value
+        }
+        editor.rebuildPlaceholder(density)
+    }
+
+    private fun applyEditableContentPadding(
+        editor: NativelyEditText?,
+        name: String,
+        value: NativelyValue
+    ) {
+        editor ?: return
+        if (value is NativelyValue.NullValue) {
+            editor.resetContentPadding(name)
+            editor.applyContentPadding(density)
+            return
+        }
+        val amount = (value as? NativelyValue.DoubleValue)?.value ?: return
+        when (name) {
+            "contentPaddingLeft" -> editor.nativelyContentPaddingLeft = amount
+            "contentPaddingTop" -> editor.nativelyContentPaddingTop = amount
+            "contentPaddingRight" -> editor.nativelyContentPaddingRight = amount
+            "contentPaddingBottom" -> editor.nativelyContentPaddingBottom = amount
+        }
+        editor.applyContentPadding(density)
+    }
+
     private fun applyEditableInputType(editor: NativelyEditText?, name: String, value: NativelyValue) {
         editor ?: return
         when (name) {
@@ -2782,6 +3052,33 @@ class NativelyAndroidHost(
                 (value as? NativelyValue.BoolValue)?.value ?: true
         }
         editor.rebuildInputType()
+    }
+
+    private fun parseAutofillHints(serialized: String): List<String> {
+        return runCatching {
+            val array = JSONArray(serialized)
+            (0 until array.length()).map { array.getString(it) }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun mapAndroidAutofillHint(hint: String): String = when (hint) {
+        "name" -> View.AUTOFILL_HINT_NAME
+        "username" -> View.AUTOFILL_HINT_USERNAME
+        "email" -> View.AUTOFILL_HINT_EMAIL_ADDRESS
+        "telephoneNumber" -> View.AUTOFILL_HINT_PHONE
+        "password" -> View.AUTOFILL_HINT_PASSWORD
+        "newPassword" -> "newPassword"
+        "postalAddress" -> View.AUTOFILL_HINT_POSTAL_ADDRESS
+        "postalCode" -> View.AUTOFILL_HINT_POSTAL_CODE
+        "addressCity" -> "addressLocality"
+        "addressState" -> "addressRegion"
+        "countryName" -> "addressCountry"
+        "givenName" -> "personGivenName"
+        "familyName" -> "personFamilyName"
+        "streetAddressLine1" -> "streetAddress"
+        "streetAddressLine2" -> "extendedAddress"
+        "oneTimeCode" -> "smsOTPCode"
+        else -> throw IllegalArgumentException("Unsupported canonical autofill hint: $hint")
     }
 
     // -------------------------------------------------------------------------
@@ -2931,5 +3228,6 @@ class NativelyAndroidHost(
         lastEnvironmentSnapshot = null
         currentWindowInsets = null
         imeActuallyVisible = false
+        lastAutofillContextAction = null
     }
 }

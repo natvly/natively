@@ -855,7 +855,7 @@ Architectural boundary:
 Implemented surface:
 - `SingleChildScrollView` supporting `scrollDirection` (`Axis.vertical`, `Axis.horizontal`), `reverse`, `padding` (directional padding auto-updating upon `Directionality` rebuilds), `controller`, and `child`.
 - `ScrollController` supporting `initialScrollOffset` (synchronised with native physical offset), `offset`, `jumpTo`, `animateTo` (native-backed with duration and curve support), `hasClients`, `hasListeners`, `addListener`, `removeListener`, `attach`, `detach`, and `dispose`. `keepScrollOffset` is explicitly deferred.
-- Native hosts: iOS `UIScrollView` (real touch, momentum, bounce, `contentOffset`/`contentSize`, `contentInsetAdjustmentBehavior = .never`), Android `NativelyScrollView` (real touch interception, multi-pointer tracking, `OverScroller` fling/momentum, viewport clipping; Android platform `EdgeEffect`/stretch overscroll is explicitly deferred to avoid synthetic physics).
+- Native hosts: iOS `UIScrollView` (real touch, momentum, active-axis bounce even when content is shorter than the viewport, `contentOffset`/`contentSize`, `contentInsetAdjustmentBehavior = .never`), Android `NativelyScrollView` (real touch interception, multi-pointer tracking, `OverScroller` fling/momentum, viewport clipping; Android platform `EdgeEffect`/stretch overscroll is explicitly deferred to avoid synthetic physics).
 - Dynamic event subscription: native `"scroll"` events are registered only when an observer (`ScrollController`) is attached. When unobserved, native scroll event emission is completely disabled (0 FFI dispatches, 0 Dart callbacks, 0 flush requests).
 - Event ingress work isolation: incoming scroll offset events update Dart controller state without scheduling an engine flush pass unless a listener explicitly invokes `setState()`.
 - Success-aware transaction staging: imperative `SCROLL_TO` mutations participate in transactional staging with acknowledgement on commit success and rollback/retry on commit failure.
@@ -1032,7 +1032,8 @@ They may only be reconsidered if a genuine native implementation path is identif
 
 ## Phase 13: Native text input
 
-**Status: EXPERIMENTAL IMPLEMENTATION COMPLETE for the admitted surface.**
+**Status: EXPERIMENTAL IMPLEMENTATION COMPLETE for the admitted text input,
+forms/validation, and native-autofill surface.**
 
 Text input requires its own lifecycle/focus/editing specification and must build on
 the selection foundations established in Phase 12.
@@ -1049,6 +1050,11 @@ Implement only after defining:
 - platform callbacks
 - Dart/native state synchronisation
 - reset/hot-restart behaviour
+- deterministic form-field registration, synchronous validation, save/reset,
+  and interaction-driven autovalidation
+- native autofill hints, group lifecycle, and native-first autofill edits
+- deterministic Next/Previous text-action traversal across eligible mounted
+  fields without application-authored `requestFocus()` calls
 
 Exit criteria:
 
@@ -1058,6 +1064,13 @@ Exit criteria:
 - reentrancy and update ordering are tested
 - text input reuses the shared selection/clipboard foundations rather than defining
   incompatible semantics
+- validation/error state preserves native editor identity, focus, selection,
+  composing state, IME, and autofill association
+- iOS and Android hosts prove autofill hint mapping, one-edit delivery, and
+  destruction/reset cleanup independently of real OS suggestion availability
+- iOS and Android keyboard Next/Previous actions traverse eligible `TextField`
+  and `TextFormField` editors, skip disabled/removed/non-requestable fields, and
+  preserve editor identity and selection during focus transfer
 
 ## Phase 14: Navigation
 

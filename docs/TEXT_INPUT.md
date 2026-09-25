@@ -136,6 +136,13 @@ Natively must eventually define:
 - focus restoration
 - lifecycle disposal
 
+Phase 13 admits the narrow traversal slice required by native text-action keys.
+It uses mounted logical element preorder and the root's default closed loop;
+disabled editors, editors whose widget or `FocusNode` has
+`canRequestFocus == false`, and removed/unmounted editors are not destinations.
+This does not expose Flutter's general `FocusTraversalPolicy`, traversal groups,
+directional geometry, or public `FocusNode.nextFocus`/`previousFocus` APIs.
+
 ## Keyboard/IME
 
 The framework must account for:
@@ -233,7 +240,22 @@ Natively should not implement masking manually in Dart.
 
 Autofill uses native platform facilities.
 
-A future autofill API must map declarative hints/roles to native equivalents.
+`TextField.autofillHints` and `TextFormField.autofillHints` map only the audited
+declarative subset in `docs/API_FIDELITY.md`. Null disables autofill. An empty
+iterable enables native inference. Unknown hints fail loudly.
+
+An `AutofillGroup` supplies stable group identity and registration for its
+mounted native editor clients. Only the topmost group finishes the platform
+context when disposed; nested groups share that context. Android API 26+ maps
+all supplied hints to `setAutofillHints`, sets the appropriate importance, and
+uses `AutofillManager.commit`/`cancel`. iOS maps the first hint to
+`UITextContentType`; UIKit has no public explicit context commit/cancel call,
+so native editor teardown and UIKit own completion.
+
+An autofill replacement is a native user edit, not a second state channel. It
+must emit exactly one ordinary `edit` payload, update the controller and form
+state once, run applicable validation, invoke `onChanged` once, and suppress a
+Dart-to-native property echo.
 
 ## Text scaling/style
 
@@ -286,8 +308,10 @@ Do not recreate a Dart text editing engine when the real native editor already p
   `NativelyEditText` configured multiline. The logical type
   `NativelyTextView` is deliberately distinct from Phase 12's read-only
   `UITextView` node.
-- `maxLines: 1` is single-line; `maxLines: null` is unbounded multiline.
-  Fixed multiline limits remain deferred and fail loudly.
+- `maxLines: 1` is single-line; every value greater than one creates a fixed
+  multiline viewport, and `maxLines: null` is unbounded multiline. Fixed
+  multiline overflow remains in the genuine native editor and scrolls through
+  its platform-owned text interaction rather than a Dart scrolling model.
 - Editable native controls are not transaction-recycled. Compatible element
   updates retain the same node/platform object; deletion performs delegate,
   watcher, host, focus, and event cleanup.
@@ -312,6 +336,72 @@ Do not recreate a Dart text editing engine when the real native editor already p
 - UIKit has no independent suggestions switch: on iOS `enableSuggestions`
   follows the native `autocorrect` relationship and therefore does not override
   `autocorrectionType`. Android applies its independent suggestion flags.
+- `TextField.style` and `InputDecoration.hintStyle` independently map the
+  admitted color, size, weight, style, and family subset to the retained native
+  editor and native placeholder/hint.
+- `filled` uses the canonical native decoration background and requires an
+  explicit `fillColor`; Natively does not synthesize a Material theme default.
+  Null/false `filled` does not apply `fillColor`.
+- `contentPadding` resolves directionally in Dart, contributes to the
+  framework-owned intrinsic height, and maps directly to the retained platform
+  editor's native text inset. It does not create a Dart or generic-native
+  decoration container.
+- An outlined Material 3 field with omitted `contentPadding` uses Flutter's
+  observable 56px outer minimum and centered 16px native content inset. The
+  intermediate asymmetric decorator padding is not sent directly to the
+  platform editor, because doing so visibly shifts native text downward.
+- `InputDecoration.isCollapsed` and the admitted subset of
+  `InputDecoration.collapsed` remove the ordinary decoration minimum and use
+  zero padding unless explicit `contentPadding` is supplied.
+- Input borders resolve in this order: `disabledBorder` when disabled;
+  otherwise `focusedBorder` when the native editor is focused; otherwise
+  `enabledBorder`; then `border`; then the default `UnderlineInputBorder`.
+  Disabled state takes precedence over focus. `InputBorder.none`,
+  `UnderlineInputBorder`, and `OutlineInputBorder` reuse the canonical native
+  decoration properties rather than introducing a second rendering path.
+- Fill, border, and content-inset properties belong to the retained native
+  editor itself. Decoration/style changes must not replace that editor,
+  disturb focus or IME state, or rewrite text/selection/composing state.
+- `prefixIcon`, `prefix`, `suffix`, and `suffixIcon` are not admitted. A
+  non-null value fails loudly because no complete symmetric native accessory
+  representation currently exists across `UITextField`, `UITextView`, and
+  Android `EditText`. A future admission must use platform-native accessory
+  mechanisms and independently prove editor identity preservation.
+
+### Forms and validation contract
+
+- `Form` owns an ordered set of its currently mounted `FormField` descendants.
+  Dynamic removal unregisters immediately; a later reinsertion appends in the
+  new registration order.
+- `save`, `reset`, `clearError`, `validate`, and `validateGranularly` operate on
+  that current set. Explicit validation includes disabled fields, while
+  autovalidation skips them.
+- `AutovalidateMode.disabled`, `always`, `onUserInteraction`, and
+  `onUserInteractionIfError` follow the pinned Flutter 3.47.2 lifecycle.
+  `onUnfocus` throws until Natively admits a generic focus-tree notification
+  contract; native editor focus alone is not substituted for Flutter's tree.
+- Compatible widget updates preserve `FormFieldState`, its current value, and
+  the retained native editor. `clearError` never resets the value.
+- `TextFormField` is a `FormField<String>` around exactly one existing
+  `TextField`. A caller-owned controller and `initialValue` are mutually
+  exclusive. Programmatic controller edits update form state/autovalidation
+  without invoking `onChanged`; reset restores the captured initial value and
+  invokes `onChanged` once.
+- Basic validation errors are accessible text below the editor. They are not
+  presented as full Material `InputDecoration.errorText` and do not admit
+  error borders, helper layout, or theme-driven decoration.
+
+### Autofill cleanup and restart contract
+
+- Compatible rebuild and hot reload preserve group state, registration IDs,
+  the editor `NativeNodeId`, platform object, text, selection, composing state,
+  focus, and active IME/autofill session.
+- Removing a field unregisters it and destroys its native view through the
+  ordinary lifecycle cleanup. Disposing a topmost group requests its configured
+  commit/cancel action once; nested disposal does not finish the context.
+- Hot restart performs the existing host reset, clearing native editor
+  registries, group metadata, pending context-action diagnostics, delegates,
+  watchers, and event callbacks. No stale client may receive a later fill.
 
 ### Submit/completion contract
 
@@ -324,10 +414,18 @@ Do not recreate a Dart text editing engine when the real native editor already p
   `done`, `go`, `search`, `send`, and single-line `newline` then give up native
   focus before `onSubmitted`.
 - `none`, `unspecified`, `continueAction`, `join`, `route`, and
-  `emergencyCall` retain focus. `next` and `previous` also retain focus in
-  Phase 13 because Flutter's default behaviour depends on a focus-traversal
-  tree that Natively has not admitted. Application code may explicitly move
-  focus from `onSubmitted`; Natively does not fake traversal.
+  `emergencyCall` retain focus.
+- `next` and `previous` traverse eligible mounted text editors in deterministic
+  logical preorder, wrapping at the edge. Disabled, removed/unmounted, and
+  `canRequestFocus == false` destinations are skipped. Transfer completes
+  before `onSubmitted`, preserves both retained native editor objects and their
+  selections, and does not require application code to call `requestFocus()`.
+  Selection preservation is a one-shot replay of the destination controller's
+  last platform-reported selection after responder acquisition; the native
+  editor remains authoritative during ordinary editing and selection changes.
+- Android displays native Next/Previous IME actions. UIKit has a native Next
+  return-key style but no Previous style, so iOS displays its neutral return key
+  for `previous` while dispatching the same semantic action and traversal.
 
 ## Event ABI
 

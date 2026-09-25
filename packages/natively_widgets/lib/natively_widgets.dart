@@ -20,6 +20,7 @@ export 'package:natively_layout/natively_layout.dart'
         VerticalDirection;
 
 export 'src/align.dart';
+export 'src/autofill.dart';
 export 'src/borders.dart';
 export 'src/box_shadow.dart';
 export 'src/button.dart';
@@ -34,6 +35,7 @@ export 'src/decoration_image.dart';
 export 'src/directionality.dart';
 export 'src/flex.dart';
 export 'src/focus_node.dart';
+export 'src/form.dart';
 export 'src/gradients.dart';
 export 'src/grid_view.dart';
 export 'src/inline_span.dart';
@@ -61,6 +63,7 @@ export 'src/stack.dart';
 export 'src/text.dart';
 export 'src/text_editing_controller.dart';
 export 'src/text_field.dart';
+export 'src/text_form_field.dart';
 export 'src/text_input_configuration.dart';
 export 'src/text_style.dart';
 export 'src/transform.dart';

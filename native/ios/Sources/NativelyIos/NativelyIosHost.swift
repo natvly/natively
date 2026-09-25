@@ -77,6 +77,15 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
     public var usesNumberKeyboard = false
     public var numberSigned = false
     public var numberDecimal = false
+    public var nativelyPlaceholder: String?
+    public var nativelyPlaceholderColor: UInt32?
+    public var nativelyPlaceholderFontSize: Double?
+    public var nativelyPlaceholderFontWeight: UInt16?
+    public var nativelyPlaceholderFontStyle: UInt8?
+    public var nativelyPlaceholderFontFamily: String?
+    public var nativelyContentInsets: NativelyInsets?
+    public var nativelyAutofillGroupId: String?
+    public var nativelyAutofillHints: [String] = []
     // UIKit can temporarily transfer responder ownership to system text UI.
     // Keep that transient lifecycle native instead of publishing it as focus.
     private var isSystemTextInteractionTransition = false
@@ -92,6 +101,59 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
         super.init(coder: coder)
         self.delegate = self
         self.addTarget(self, action: #selector(handleEditingChanged), for: .editingChanged)
+    }
+
+    public func refreshAttributedPlaceholder() {
+        guard let text = nativelyPlaceholder else {
+            placeholder = nil
+            attributedPlaceholder = nil
+            return
+        }
+        placeholder = text
+        var attributes: [NSAttributedString.Key: Any] = [:]
+        if let size = nativelyPlaceholderFontSize {
+            attributes[.font] = NativelyTextStyleResolver.resolveFont(
+                fontFamily: nativelyPlaceholderFontFamily,
+                fontSize: size,
+                fontWeight: nativelyPlaceholderFontWeight ?? 400,
+                fontStyle: nativelyPlaceholderFontStyle ?? 0
+            )
+        }
+        if let color = nativelyPlaceholderColor {
+            attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(color)
+        }
+        attributedPlaceholder = NSAttributedString(string: text, attributes: attributes)
+    }
+
+    private var nativelyUIContentInsets: UIEdgeInsets? {
+        guard let nativelyContentInsets else { return nil }
+        return UIEdgeInsets(
+            top: CGFloat(nativelyContentInsets.top),
+            left: CGFloat(nativelyContentInsets.left),
+            bottom: CGFloat(nativelyContentInsets.bottom),
+            right: CGFloat(nativelyContentInsets.right)
+        )
+    }
+
+    public override func textRect(forBounds bounds: CGRect) -> CGRect {
+        guard let insets = nativelyUIContentInsets else {
+            return super.textRect(forBounds: bounds)
+        }
+        return bounds.inset(by: insets)
+    }
+
+    public override func editingRect(forBounds bounds: CGRect) -> CGRect {
+        guard let insets = nativelyUIContentInsets else {
+            return super.editingRect(forBounds: bounds)
+        }
+        return bounds.inset(by: insets)
+    }
+
+    public override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
+        guard let insets = nativelyUIContentInsets else {
+            return super.placeholderRect(forBounds: bounds)
+        }
+        return bounds.inset(by: insets)
     }
 
     @objc private func handleEditingChanged() {
@@ -314,6 +376,55 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
 }
 
 public class NativelyTextView: UITextView, UITextViewDelegate {
+    public var nativelyPlaceholder: String? {
+        didSet { refreshPlaceholder() }
+    }
+    private let placeholderLabel = UILabel()
+    public var nativelyPlaceholderStyle: [String: NativelyValue] = [:]
+
+    public override var text: String! {
+        didSet { refreshPlaceholder() }
+    }
+
+    public func refreshPlaceholder() {
+        if placeholderLabel.superview == nil {
+            placeholderLabel.isUserInteractionEnabled = false
+            placeholderLabel.isAccessibilityElement = false
+            placeholderLabel.numberOfLines = 0
+            addSubview(placeholderLabel)
+        }
+        placeholderLabel.text = nativelyPlaceholder
+        placeholderLabel.font = font
+        placeholderLabel.textColor = .placeholderText
+        if case .doubleValue(let size) = nativelyPlaceholderStyle["placeholderFontSize"] {
+            var weight: UInt16 = 400
+            var style: UInt8 = 0
+            var family: String?
+            if case .intValue(let value) = nativelyPlaceholderStyle["placeholderFontWeight"] {
+                weight = UInt16(value)
+            }
+            if case .intValue(let value) = nativelyPlaceholderStyle["placeholderFontStyle"] {
+                style = UInt8(value)
+            }
+            if case .stringValue(let value) = nativelyPlaceholderStyle["placeholderFontFamily"] {
+                family = value
+            }
+            placeholderLabel.font = NativelyTextStyleResolver.resolveFont(
+                fontFamily: family, fontSize: size, fontWeight: weight, fontStyle: style)
+        }
+        if case .colorValue(let color) = nativelyPlaceholderStyle["placeholderColor"] {
+            placeholderLabel.textColor = NativelyTextStyleResolver.resolveColor(color)
+        }
+        placeholderLabel.textAlignment = textAlignment
+        placeholderLabel.isHidden = !(text ?? "").isEmpty
+        let inset = textContainerInset
+        let padding = textContainer.lineFragmentPadding
+        let width = max(0, bounds.width - inset.left - inset.right - padding * 2)
+        let size = placeholderLabel.sizeThatFits(
+            CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
+        placeholderLabel.frame = CGRect(
+            x: inset.left + padding, y: inset.top, width: width, height: size.height)
+    }
     public var nodeId: UInt64?
     public weak var host: NativelyIosHost?
     public var isProgrammaticUpdate: Bool = false
@@ -327,6 +438,11 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
     public var usesNumberKeyboard = false
     public var numberSigned = false
     public var numberDecimal = false
+    public var nativelyContentInsets: NativelyInsets?
+    public var nativelyAutofillGroupId: String?
+    public var nativelyAutofillHints: [String] = []
+    public private(set) var nativelyDefaultTextContainerInset = UIEdgeInsets.zero
+    public private(set) var nativelyDefaultLineFragmentPadding: CGFloat = 0
     // UIKit can temporarily transfer responder ownership to system text UI.
     // Keep that transient lifecycle native instead of publishing it as focus.
     private var isSystemTextInteractionTransition = false
@@ -334,15 +450,27 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
 
     public override init(frame: CGRect, textContainer: NSTextContainer?) {
         super.init(frame: frame, textContainer: textContainer)
+        nativelyDefaultTextContainerInset = textContainerInset
+        nativelyDefaultLineFragmentPadding = self.textContainer.lineFragmentPadding
         self.delegate = self
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
+        nativelyDefaultTextContainerInset = textContainerInset
+        nativelyDefaultLineFragmentPadding = textContainer.lineFragmentPadding
         self.delegate = self
     }
 
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        refreshPlaceholder()
+        guard let nodeId = nodeId else { return }
+        host?.anchorDecorationToViewport(view: self, nodeId: nodeId)
+    }
+
     public func textViewDidChange(_ textView: UITextView) {
+        refreshPlaceholder()
         guard !isProgrammaticUpdate, let nodeId = nodeId, let host = host else { return }
         let currentText = text ?? ""
         let (base, extent) = currentSelectionOffsets()
@@ -696,6 +824,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public var scrollDirection: Int = 0 { // 0 = vertical, 1 = horizontal
         didSet {
             updateScrollIndicatorVisibility()
+            updateBounceAxes()
             applyEffectiveContentSize()
         }
     }
@@ -739,9 +868,19 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         clipsToBounds = true
         showsVerticalScrollIndicator = false
         showsHorizontalScrollIndicator = false
+        updateBounceAxes()
         delegate = self
         addSubview(contentContainer)
         animator = NativelyScrollAnimator(scrollView: self)
+    }
+
+    private func updateBounceAxes() {
+        // Flutter's default iOS scroll behavior remains drag-responsive when
+        // content is shorter than the viewport. Let UIScrollView provide that
+        // elastic interaction on the configured axis; logical range and
+        // settled offsets remain unchanged.
+        alwaysBounceVertical = scrollDirection == 0
+        alwaysBounceHorizontal = scrollDirection == 1
     }
 
     private func updateScrollIndicatorVisibility() {
@@ -1512,6 +1651,7 @@ public class UITextView: UIView {
     public var returnKeyType: Int = 0
     public var autocapitalizationType: Int = 0
     public var autocorrectionType: Int = 0
+    public var textContentType: String?
 }
 
 public class UIControl: UIView {}
@@ -1540,6 +1680,7 @@ public class UITextField: UIControl {
     public var returnKeyType: Int = 0
     public var autocapitalizationType: Int = 0
     public var autocorrectionType: Int = 0
+    public var textContentType: String?
     public weak var delegate: AnyObject?
 }
 
@@ -1556,6 +1697,19 @@ public class NativelyTextField: UITextField {
     public var usesNumberKeyboard = false
     public var numberSigned = false
     public var numberDecimal = false
+    public var nativelyPlaceholder: String?
+    public var nativelyPlaceholderColor: UInt32?
+    public var nativelyPlaceholderFontSize: Double?
+    public var nativelyPlaceholderFontWeight: UInt16?
+    public var nativelyPlaceholderFontStyle: UInt8?
+    public var nativelyPlaceholderFontFamily: String?
+    public var nativelyContentInsets: NativelyInsets?
+    public var nativelyAutofillGroupId: String?
+    public var nativelyAutofillHints: [String] = []
+
+    public func refreshAttributedPlaceholder() {
+        placeholder = nativelyPlaceholder
+    }
 
     public func setupEditingHooks() {}
 
@@ -1593,6 +1747,9 @@ public class NativelyTextField: UITextField {
 }
 
 public class NativelyTextView: UITextView {
+    public var nativelyPlaceholder: String?
+    public var nativelyPlaceholderStyle: [String: NativelyValue] = [:]
+    public func refreshPlaceholder() {}
     public var nodeId: UInt64?
     public weak var host: NativelyIosHost?
     public var isProgrammaticUpdate: Bool = false
@@ -1606,6 +1763,9 @@ public class NativelyTextView: UITextView {
     public var usesNumberKeyboard = false
     public var numberSigned = false
     public var numberDecimal = false
+    public var nativelyContentInsets: NativelyInsets?
+    public var nativelyAutofillGroupId: String?
+    public var nativelyAutofillHints: [String] = []
 
     public func setupEditingHooks() {}
 
@@ -1662,6 +1822,8 @@ public class UIScrollView: UIView {
     public var isDragging: Bool = false
     public var isTracking: Bool = false
     public var isDecelerating: Bool = false
+    public var alwaysBounceVertical: Bool = false
+    public var alwaysBounceHorizontal: Bool = false
     public var keyboardDismissMode: Int = 0
     public func setContentOffset(_ offset: CGPoint, animated: Bool) {
         contentOffset = offset
@@ -1673,7 +1835,12 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public let contentContainer = UIView()
     public var onScroll: ((Double) -> Void)?
     public var onScrollAnimationEnd: ((Double) -> Void)?
-    public var scrollDirection: Int = 0 { didSet { applyEffectiveContentSize() } } // 0 = vertical, 1 = horizontal
+    public var scrollDirection: Int = 0 { // 0 = vertical, 1 = horizontal
+        didSet {
+            updateBounceAxes()
+            applyEffectiveContentSize()
+        }
+    }
     public var scrollbarVisible: Bool = false
     public var isReverse: Bool = false
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
@@ -1746,8 +1913,14 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public override init() {
         super.init()
         clipsToBounds = true
+        updateBounceAxes()
         delegate = self
         addSubview(contentContainer)
+    }
+
+    private func updateBounceAxes() {
+        alwaysBounceVertical = scrollDirection == 0
+        alwaysBounceHorizontal = scrollDirection == 1
     }
 
     public func insertContentChild(_ child: UIView, at index: Int) {
@@ -2161,6 +2334,10 @@ public final class NativelyIosHost {
     /// the most recent committed mutation batch.
     public private(set) var lastMutationBatchReusedViewCount: Int = 0
 
+    /// Last logical context action received. UIKit owns context completion and
+    /// exposes no public commit/cancel API, so this is intentionally diagnostic.
+    public private(set) var lastAutofillContextAction: String?
+
     private struct RecyclableViewDefaults {
         let isHidden: Bool
         let alpha: CGFloat
@@ -2404,6 +2581,22 @@ public final class NativelyIosHost {
 
     public func getDecorationState(nodeId: UInt64) -> NodeDecorationState? {
         return decorationStates[nodeId]
+    }
+
+    /// UIScrollView subclasses express their scroll offset through a non-zero
+    /// bounds origin. Decoration planes attached to that layer must follow the
+    /// viewport or their borders and effects scroll with the editable text.
+    public func anchorDecorationToViewport(view: UIView, nodeId: UInt64) {
+        guard let state = decorationStates[nodeId] else { return }
+        #if canImport(UIKit)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        #endif
+        let viewport = view.bounds
+        state.backgroundLayer?.frame = viewport
+        state.foregroundLayer?.frame = viewport
+        state.maskLayer?.frame = viewport
     }
 
     private func getOrCreateDecorationState(nodeId: UInt64) -> NodeDecorationState {
@@ -3167,7 +3360,15 @@ public final class NativelyIosHost {
 
     public func applyDecorationLayers(view: UIView, nodeId: UInt64) {
         guard let state = decorationStates[nodeId] else { return }
-        let bounds = view.bounds
+        #if canImport(UIKit)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        #endif
+        // Only the outer planes follow UIScrollView's bounds origin. Their
+        // children and paths use local coordinates or the offset is doubled.
+        let viewport = view.bounds
+        let bounds = CGRect(origin: .zero, size: viewport.size)
         let path = buildAsymmetricPath(rect: bounds, state: state)
 
         // 1. Decoration paint planes.
@@ -3202,7 +3403,7 @@ public final class NativelyIosHost {
                 }
             }
 
-            state.foregroundLayer?.frame = bounds
+            state.foregroundLayer?.frame = viewport
             view.backgroundColor = nil
             if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
                 state.foregroundLayer?.backgroundColor = argbToUIColor(bg).cgColor
@@ -3225,7 +3426,7 @@ public final class NativelyIosHost {
                 }
             }
 
-            state.backgroundLayer?.frame = bounds
+            state.backgroundLayer?.frame = viewport
             if let bg = state.backgroundColor, state.backgroundBlendMode == nil {
                 view.backgroundColor = argbToUIColor(bg)
             } else {
@@ -3315,7 +3516,7 @@ public final class NativelyIosHost {
         // 5. Clipping
         if state.clipBehavior != 0 {
             let mask = state.maskLayer ?? CAShapeLayer()
-            mask.frame = bounds
+            mask.frame = viewport
             mask.path = path
             view.layer.mask = mask
             view.clipsToBounds = true
@@ -3325,7 +3526,9 @@ public final class NativelyIosHost {
                 view.layer.mask = nil
             }
             state.maskLayer = nil
-            view.clipsToBounds = false
+            // No decorative clip is not permission to disable a native
+            // scroll viewport's clipping. UITextView inherits UIScrollView.
+            view.clipsToBounds = view is UIScrollView
         }
 
         // 5. Multiple Shadows
@@ -4436,6 +4639,42 @@ public final class NativelyIosHost {
                 if case .nullValue = value { return true }
             }
 
+        case "placeholderColor":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .colorValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderFontSize":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .doubleValue(let size) = value { return size > 0 }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderFontWeight":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let weight) = value { return weight >= 100 && weight <= 900 }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderFontStyle":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let style) = value { return style == 0 || style == 1 }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderFontFamily":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .doubleValue(let inset) = value { return inset >= 0 }
+                if case .nullValue = value { return true }
+            }
+
         case "isFocused":
             if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .boolValue = value { return true }
@@ -4474,7 +4713,9 @@ public final class NativelyIosHost {
 
         case "textInputAction":
             if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
-                if case .intValue(let a) = value { return a >= 1 && a <= 12 && a != 7 }
+                // UIKit has no Previous return-key glyph, but the neutral key
+                // can still submit action 7 for Dart-owned reverse traversal.
+                if case .intValue(let a) = value { return a >= 1 && a <= 12 }
                 if case .nullValue = value { return true }
             }
 
@@ -4488,6 +4729,25 @@ public final class NativelyIosHost {
             if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .intValue(let offset) = value { return offset >= -1 }
                 if case .nullValue = value { return true }
+            }
+
+        case "autofillEnabled":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "autofillHints", "autofillGroupId":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "finishAutofillContext":
+            if viewType == nil || viewType == "UIView" {
+                if case .stringValue(let action) = value {
+                    return action == "commit" || action == "cancel"
+                }
             }
 
         case "enabled":
@@ -4507,6 +4767,58 @@ public final class NativelyIosHost {
         }
         return false
     }
+
+    private func parseAutofillHints(_ serialized: String) -> [String] {
+        guard let data = serialized.data(using: .utf8),
+              let values = try? JSONSerialization.jsonObject(with: data) as? [String] else {
+            return []
+        }
+        return values
+    }
+
+    private func clearAutofillContentType(_ view: UIView) {
+        (view as? UITextField)?.textContentType = nil
+        (view as? UITextView)?.textContentType = nil
+    }
+
+    private func applyAutofillHints(_ view: UIView, serialized: String) {
+        let canonical = parseAutofillHints(serialized)
+        (view as? NativelyTextField)?.nativelyAutofillHints = canonical
+        (view as? NativelyTextView)?.nativelyAutofillHints = canonical
+        #if canImport(UIKit)
+        let mapped = canonical.first.flatMap(mapIosAutofillHint)
+        (view as? UITextField)?.textContentType = mapped
+        (view as? UITextView)?.textContentType = mapped
+        #else
+        let mapped = canonical.first
+        (view as? UITextField)?.textContentType = mapped
+        (view as? UITextView)?.textContentType = mapped
+        #endif
+    }
+
+    #if canImport(UIKit)
+    private func mapIosAutofillHint(_ hint: String) -> UITextContentType? {
+        switch hint {
+        case "name": return .name
+        case "username": return .username
+        case "email": return .emailAddress
+        case "telephoneNumber": return .telephoneNumber
+        case "password": return .password
+        case "newPassword": return .newPassword
+        case "postalAddress": return .fullStreetAddress
+        case "postalCode": return .postalCode
+        case "addressCity": return .addressCity
+        case "addressState": return .addressState
+        case "countryName": return .countryName
+        case "givenName": return .givenName
+        case "familyName": return .familyName
+        case "streetAddressLine1": return .streetAddressLine1
+        case "streetAddressLine2": return .streetAddressLine2
+        case "oneTimeCode": return .oneTimeCode
+        default: return nil
+        }
+    }
+    #endif
 
     private func applyProperty(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) {
         switch (name, value) {
@@ -5093,10 +5405,33 @@ public final class NativelyIosHost {
         // Phase 13: Text input properties
 
         case ("placeholder", .stringValue(let s)):
-            (view as? UITextField)?.placeholder = s
+            if let field = view as? NativelyTextField {
+                field.nativelyPlaceholder = s
+                field.refreshAttributedPlaceholder()
+            } else if let editor = view as? NativelyTextView {
+                editor.nativelyPlaceholder = s
+            }
 
         case ("placeholder", .nullValue):
-            (view as? UITextField)?.placeholder = nil
+            if let field = view as? NativelyTextField {
+                field.nativelyPlaceholder = nil
+                field.refreshAttributedPlaceholder()
+            } else if let editor = view as? NativelyTextView {
+                editor.nativelyPlaceholder = nil
+            }
+
+        case ("placeholderColor", _), ("placeholderFontSize", _),
+             ("placeholderFontWeight", _), ("placeholderFontStyle", _),
+             ("placeholderFontFamily", _):
+            applyPlaceholderStyle(view as? NativelyTextField, name: name, value: value)
+            if let editor = view as? NativelyTextView {
+                editor.nativelyPlaceholderStyle[name] = value
+                editor.refreshPlaceholder()
+            }
+
+        case ("contentPaddingLeft", _), ("contentPaddingTop", _),
+             ("contentPaddingRight", _), ("contentPaddingBottom", _):
+            applyEditableContentPadding(view, name: name, value: value)
 
         case ("isFocused", .boolValue(let focused)):
             if focused {
@@ -5155,6 +5490,32 @@ public final class NativelyIosHost {
             // property must not override the independently admitted autocorrect
             // setting on iOS.
             break
+
+        case ("autofillEnabled", .boolValue(let enabled)):
+            if !enabled { clearAutofillContentType(view) }
+
+        case ("autofillEnabled", .nullValue):
+            clearAutofillContentType(view)
+
+        case ("autofillHints", .stringValue(let serialized)):
+            applyAutofillHints(view, serialized: serialized)
+
+        case ("autofillHints", .nullValue):
+            applyAutofillHints(view, serialized: "[]")
+
+        case ("autofillGroupId", .stringValue(let groupId)):
+            (view as? NativelyTextField)?.nativelyAutofillGroupId = groupId
+            (view as? NativelyTextView)?.nativelyAutofillGroupId = groupId
+
+        case ("autofillGroupId", .nullValue):
+            (view as? NativelyTextField)?.nativelyAutofillGroupId = nil
+            (view as? NativelyTextView)?.nativelyAutofillGroupId = nil
+
+        case ("finishAutofillContext", .stringValue(let action)):
+            // UIKit exposes no equivalent of Android's explicit
+            // AutofillManager.commit/cancel. Removing fields releases all
+            // Natively references; UIKit owns its transaction completion.
+            lastAutofillContextAction = action
 
         case ("keyboardType", .intValue(let k)):
             (view as? NativelyTextField)?.usesNumberKeyboard = k == 2
@@ -5382,6 +5743,105 @@ public final class NativelyIosHost {
         #endif
     }
 
+    private func applyPlaceholderStyle(
+        _ field: NativelyTextField?,
+        name: String,
+        value: NativelyValue
+    ) {
+        guard let field = field else { return }
+        switch (name, value) {
+        case ("placeholderColor", .colorValue(let color)):
+            field.nativelyPlaceholderColor = color
+        case ("placeholderColor", .nullValue):
+            field.nativelyPlaceholderColor = nil
+        case ("placeholderFontSize", .doubleValue(let size)):
+            field.nativelyPlaceholderFontSize = size
+        case ("placeholderFontSize", .nullValue):
+            field.nativelyPlaceholderFontSize = nil
+        case ("placeholderFontWeight", .intValue(let weight)):
+            field.nativelyPlaceholderFontWeight = UInt16(weight)
+        case ("placeholderFontWeight", .nullValue):
+            field.nativelyPlaceholderFontWeight = nil
+        case ("placeholderFontStyle", .intValue(let style)):
+            field.nativelyPlaceholderFontStyle = UInt8(style)
+        case ("placeholderFontStyle", .nullValue):
+            field.nativelyPlaceholderFontStyle = nil
+        case ("placeholderFontFamily", .stringValue(let family)):
+            field.nativelyPlaceholderFontFamily = family
+        case ("placeholderFontFamily", .nullValue):
+            field.nativelyPlaceholderFontFamily = nil
+        default:
+            return
+        }
+        field.refreshAttributedPlaceholder()
+    }
+
+    private func applyEditableContentPadding(
+        _ view: UIView,
+        name: String,
+        value: NativelyValue
+    ) {
+        if let field = view as? NativelyTextField {
+            guard case .doubleValue(let amount) = value else {
+                if case .nullValue = value {
+                    field.nativelyContentInsets = nil
+                    #if canImport(UIKit)
+                    field.setNeedsLayout()
+                    #endif
+                }
+                return
+            }
+            let insets = field.nativelyContentInsets ?? NativelyInsets(
+                left: 0, top: 0, right: 0, bottom: 0
+            )
+            let updated = NativelyInsets(
+                left: name == "contentPaddingLeft" ? amount : insets.left,
+                top: name == "contentPaddingTop" ? amount : insets.top,
+                right: name == "contentPaddingRight" ? amount : insets.right,
+                bottom: name == "contentPaddingBottom" ? amount : insets.bottom
+            )
+            field.nativelyContentInsets = updated
+            #if canImport(UIKit)
+            field.setNeedsLayout()
+            #endif
+            return
+        }
+
+        guard let textView = view as? NativelyTextView else { return }
+        guard case .doubleValue(let amount) = value else {
+            if case .nullValue = value {
+                textView.nativelyContentInsets = nil
+                #if canImport(UIKit)
+                textView.textContainerInset = textView.nativelyDefaultTextContainerInset
+                textView.textContainer.lineFragmentPadding = textView.nativelyDefaultLineFragmentPadding
+                #endif
+            }
+            return
+        }
+        let insets = textView.nativelyContentInsets ?? NativelyInsets(
+            left: 0, top: 0, right: 0, bottom: 0
+        )
+        let updated = NativelyInsets(
+            left: name == "contentPaddingLeft" ? amount : insets.left,
+            top: name == "contentPaddingTop" ? amount : insets.top,
+            right: name == "contentPaddingRight" ? amount : insets.right,
+            bottom: name == "contentPaddingBottom" ? amount : insets.bottom
+        )
+        textView.nativelyContentInsets = updated
+        #if canImport(UIKit)
+        // Natively's contentPadding is the complete content inset. Remove
+        // UITextView's additional implicit horizontal fragment padding so
+        // native text geometry agrees with the outer Dart measurement.
+        textView.textContainer.lineFragmentPadding = 0
+        textView.textContainerInset = UIEdgeInsets(
+            top: CGFloat(updated.top),
+            left: CGFloat(updated.left),
+            bottom: CGFloat(updated.bottom),
+            right: CGFloat(updated.right)
+        )
+        #endif
+    }
+
     private func buildAttributedString(_ attrText: NativelyAttributedText) -> NSAttributedString {
         let result = NSMutableAttributedString(string: attrText.text)
         let utf16Length = (attrText.text as NSString).length
@@ -5457,8 +5917,11 @@ public final class NativelyIosHost {
         let tap = NativelyTapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
         tap.nodeId = id
         tap.eventType = eventType
+        // Container-level callbacks (for example, a decorated text field's
+        // tap-to-focus handler) observe touches without consuming events owned
+        // by interactive descendants such as suffix buttons.
+        tap.cancelsTouchesInView = false
         if view is UITextView {
-            tap.cancelsTouchesInView = false
             #if canImport(UIKit)
             tap.delegate = tap
             #endif
@@ -5667,6 +6130,7 @@ public final class NativelyIosHost {
         recyclableViewDefaults.removeAll()
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
+        lastAutofillContextAction = nil
         mountedContentRoot = nil
         eventDispatcher = nil
         lastEnvironmentSnapshot = nil

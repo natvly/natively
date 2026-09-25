@@ -5,6 +5,8 @@
 // Conforms to docs/LAYOUT.md and ADR-0012. Establishes the architectural boundary for
 // leaf measurement without native/platform dependencies.
 
+import 'dart:math' as math;
+
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_geometry/natively_geometry.dart';
 
@@ -346,6 +348,12 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
     String? fontFamily,
     double textScaleFactor = 1.0,
     List<TextRunMetrics> runs = const [],
+    bool softWrap = true,
+    int? maxLines,
+    EdgeInsets contentPadding = EdgeInsets.zero,
+    double minimumHeight = 0.0,
+    String? secondaryContent,
+    TextMetricsIdentity? secondaryTextMetricsIdentity,
     this.onLayout,
   }) : _content = content,
        _measurementService = measurementService,
@@ -354,10 +362,24 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
        _fontStyle = fontStyle,
        _fontFamily = fontFamily,
        _textScaleFactor = textScaleFactor,
-       _runs = runs;
+       _runs = runs,
+       _softWrap = softWrap,
+       _maxLines = maxLines,
+       _contentPadding = contentPadding,
+       _minimumHeight = minimumHeight,
+       _secondaryContent = secondaryContent,
+       _secondaryTextMetricsIdentity = secondaryTextMetricsIdentity {
+    assert(contentPadding.isNonNegative);
+    assert(minimumHeight >= 0.0);
+  }
 
   /// Optional callback invoked after layout completes.
   void Function()? onLayout;
+
+  /// Extra vertical space introduced by [minimumHeight] in the last layout.
+  /// Parent-imposed expansion and measured secondary content are not surplus.
+  double get minimumHeightSurplus => _minimumHeightSurplus;
+  double _minimumHeightSurplus = 0.0;
 
   String _content;
   IntrinsicMeasurementService _measurementService;
@@ -367,6 +389,63 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
   String? _fontFamily;
   double _textScaleFactor;
   List<TextRunMetrics> _runs;
+  bool _softWrap;
+  int? _maxLines;
+  EdgeInsets _contentPadding;
+  double _minimumHeight;
+  String? _secondaryContent;
+  TextMetricsIdentity? _secondaryTextMetricsIdentity;
+
+  /// Whether intrinsic text may wrap within the available content width.
+  bool get softWrap => _softWrap;
+  set softWrap(bool value) {
+    if (_softWrap == value) return;
+    _softWrap = value;
+    markNeedsLayout();
+  }
+
+  /// Maximum measured line count, or null when unbounded.
+  int? get maxLines => _maxLines;
+  set maxLines(int? value) {
+    if (_maxLines == value) return;
+    _maxLines = value;
+    markNeedsLayout();
+  }
+
+  /// Insets between the native leaf bounds and its measured content.
+  EdgeInsets get contentPadding => _contentPadding;
+  set contentPadding(EdgeInsets value) {
+    assert(value.isNonNegative);
+    if (_contentPadding == value) return;
+    _contentPadding = value;
+    markNeedsLayout();
+  }
+
+  /// Minimum outer height of the intrinsic leaf.
+  double get minimumHeight => _minimumHeight;
+  set minimumHeight(double value) {
+    assert(value >= 0.0);
+    if (_minimumHeight == value) return;
+    _minimumHeight = value;
+    markNeedsLayout();
+  }
+
+  /// Optional second text sample whose metrics also contribute to sizing.
+  String? get secondaryContent => _secondaryContent;
+  set secondaryContent(String? value) {
+    if (_secondaryContent == value) return;
+    _secondaryContent = value;
+    markNeedsLayout();
+  }
+
+  /// Metrics used for [secondaryContent].
+  TextMetricsIdentity? get secondaryTextMetricsIdentity =>
+      _secondaryTextMetricsIdentity;
+  set secondaryTextMetricsIdentity(TextMetricsIdentity? value) {
+    if (_secondaryTextMetricsIdentity == value) return;
+    _secondaryTextMetricsIdentity = value;
+    markNeedsLayout();
+  }
 
   /// Styled runs for rich text measurement.
   List<TextRunMetrics> get runs => _runs;
@@ -452,21 +531,71 @@ class IntrinsicLeafLayoutNode extends LayoutNode {
 
   @override
   void performLayout() {
-    final request = MeasurementRequest(
+    final outerConstraints = constraints!;
+    final contentMaxWidth = _softWrap
+        ? math.max(0.0, outerConstraints.maxWidth - _contentPadding.horizontal)
+        : double.infinity;
+    final contentMaxHeight = math.max(
+      0.0,
+      outerConstraints.maxHeight - _contentPadding.vertical,
+    );
+    final result = _measure(
       content: _content,
-      fontSize: _fontSize,
-      fontWeight: _fontWeight,
-      fontStyle: _fontStyle,
-      fontFamily: _fontFamily,
-      maxWidth: constraints!.maxWidth,
-      maxHeight: constraints!.maxHeight,
-      textScaleFactor: _textScaleFactor,
+      metrics: textMetricsIdentity,
+      maxWidth: contentMaxWidth,
+      maxHeight: contentMaxHeight,
       runs: _runs,
     );
-    final result = _measurementService.measure(request);
-    size = constraints!.constrain(result.size);
+    var measuredWidth = result.size.width;
+    var measuredHeight = result.size.height;
+    final secondaryContent = _secondaryContent;
+    final secondaryMetrics = _secondaryTextMetricsIdentity;
+    if (secondaryContent != null && secondaryMetrics != null) {
+      final secondary = _measure(
+        content: secondaryContent,
+        metrics: secondaryMetrics,
+        maxWidth: contentMaxWidth,
+        maxHeight: contentMaxHeight,
+      );
+      measuredWidth = math.max(measuredWidth, secondary.size.width);
+      measuredHeight = math.max(measuredHeight, secondary.size.height);
+    }
+    size = outerConstraints.constrain(
+      Size(
+        measuredWidth + _contentPadding.horizontal,
+        math.max(_minimumHeight, measuredHeight + _contentPadding.vertical),
+      ),
+    );
+    _minimumHeightSurplus = math.max(
+      0.0,
+      math.min(size.height, _minimumHeight) -
+          measuredHeight -
+          _contentPadding.vertical,
+    );
     onLayout?.call();
   }
+
+  MeasurementResult _measure({
+    required String content,
+    required TextMetricsIdentity metrics,
+    required double maxWidth,
+    required double maxHeight,
+    List<TextRunMetrics> runs = const [],
+  }) => _measurementService.measure(
+    MeasurementRequest(
+      content: content,
+      fontSize: metrics.fontSize,
+      fontWeight: metrics.fontWeight,
+      fontStyle: metrics.fontStyle,
+      fontFamily: metrics.fontFamily,
+      maxLines: _maxLines,
+      wrappingMode: _softWrap ? 'wrap' : 'noWrap',
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      textScaleFactor: _textScaleFactor,
+      runs: runs,
+    ),
+  );
 
   @override
   void visitChildren(void Function(LayoutNode child) visitor) {

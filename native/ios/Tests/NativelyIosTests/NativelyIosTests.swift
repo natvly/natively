@@ -1082,6 +1082,49 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertGreaterThan(results[1].height, results[0].height)
     }
 
+    func testNativeTextMeasurementFixedMaxLinesCapsNativeLayoutHeight() {
+        let requests = [
+            MeasurementTestRequest(
+                text: "One\nTwo\nThree",
+                maxWidth: 200.0,
+                fontSize: 20.0,
+                maxLines: 3
+            ),
+            MeasurementTestRequest(
+                text: "One\nTwo\nThree\nFour\nFive",
+                maxWidth: 200.0,
+                fontSize: 20.0,
+                maxLines: 3
+            ),
+            MeasurementTestRequest(
+                text: "One\nTwo\nThree\nFour\nFive",
+                maxWidth: 200.0,
+                fontSize: 20.0
+            ),
+        ]
+        let reqData = encodeMeasurementRequests(requests)
+        var outBuf = [UInt8](repeating: 0, count: 16 + requests.count * 28)
+        var outLen: UInt64 = 0
+
+        let status = reqData.withUnsafeBytes { reqPtr in
+            outBuf.withUnsafeMutableBytes { outPtr in
+                natively_ios_measure_text(
+                    reqPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(reqData.count),
+                    outPtr.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt64(outPtr.count),
+                    &outLen
+                )
+            }
+        }
+
+        XCTAssertEqual(status, 0)
+        let results = decodeMeasurementResults(Data(outBuf))
+        XCTAssertEqual(results.count, 3)
+        XCTAssertEqual(results[0].height, results[1].height, accuracy: 0.01)
+        XCTAssertLessThan(results[1].height, results[2].height)
+    }
+
     func testNativeTextMeasurementMalformedBuffer() {
         var outBuf = [UInt8](repeating: 0, count: 100)
         var outLen: UInt64 = 0
@@ -1753,6 +1796,32 @@ final class NativelyIosTests: XCTestCase {
         host.reset()
         XCTAssertNil(scrollView.delegate)
         XCTAssertNil(scrollView.onScroll)
+    }
+
+    func testShortScrollContentKeepsNativeBounceOnTheActiveAxis() {
+        NativelyIosHost.shared.reset()
+        let host = NativelyIosHost.shared
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 149, viewType: "UIScrollView"),
+            .setFrame(id: 149, x: 0, y: 0, width: 390, height: 800),
+            .setProperty(id: 149, name: "contentWidth", value: .doubleValue(390)),
+            .setProperty(id: 149, name: "contentHeight", value: .doubleValue(200)),
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        guard let scrollView = host.registry[149] as? NativelyScrollView else {
+            return XCTFail("Node 149 must be a NativelyScrollView")
+        }
+
+        XCTAssertLessThan(scrollView.contentSize.height, scrollView.bounds.height)
+        XCTAssertTrue(scrollView.alwaysBounceVertical)
+        XCTAssertFalse(scrollView.alwaysBounceHorizontal)
+
+        let horizontal = buildBatchBuffer(commands: [
+            .setProperty(id: 149, name: "scrollDirection", value: .intValue(1)),
+        ])
+        horizontal.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertFalse(scrollView.alwaysBounceVertical)
+        XCTAssertTrue(scrollView.alwaysBounceHorizontal)
     }
 
     func testEnsureVisibleUsesNativeOffsetAndOnlyMovesWhenObscured() {
@@ -2612,6 +2681,10 @@ final class NativelyIosTests: XCTestCase {
             .setProperty(id: 910, name: "text", value: .stringValue("start")),
             .setProperty(id: 910, name: "textCapitalization", value: .intValue(0)),
             .setProperty(id: 911, name: "readOnly", value: .boolValue(true)),
+            .setProperty(id: 911, name: "contentPaddingLeft", value: .doubleValue(6)),
+            .setProperty(id: 911, name: "contentPaddingTop", value: .doubleValue(7)),
+            .setProperty(id: 911, name: "contentPaddingRight", value: .doubleValue(8)),
+            .setProperty(id: 911, name: "contentPaddingBottom", value: .doubleValue(9)),
             .registerEvent(id: 910, eventType: "edit"),
             .registerEvent(id: 910, eventType: "submit"),
             .registerEvent(id: 910, eventType: "focusChange"),
@@ -2626,6 +2699,11 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNotNil(multiline)
         XCTAssertEqual(field?.text, "start")
         XCTAssertTrue(multiline?.isReadOnly == true)
+        XCTAssertEqual(multiline?.nativelyContentInsets, NativelyInsets(left: 6, top: 7, right: 8, bottom: 9))
+        #if canImport(UIKit)
+        XCTAssertEqual(multiline?.textContainerInset, UIEdgeInsets(top: 7, left: 6, bottom: 9, right: 8))
+        XCTAssertEqual(multiline?.textContainer.lineFragmentPadding, 0)
+        #endif
 
         sEventCount = 0
         field?.simulateUserEdit(text: "A😀", selectionBase: 3, selectionExtent: 3)
@@ -2642,6 +2720,359 @@ final class NativelyIosTests: XCTestCase {
         field?.simulateSubmit()
         XCTAssertEqual(sReceivedEventType, "submit")
         XCTAssertEqual(sReceivedPayload.prefix(4), Data([5, 0, 0, 0]))
+    }
+
+    func testMultilineEditorDecorationRemainsAnchoredWhileTextScrolls() {
+        let host = NativelyIosHost.shared
+        host.reset()
+        let commands: [NativelyCommand] = [
+            .createNode(id: 909, viewType: "NativelyTextView"),
+            .setFrame(id: 909, x: 0, y: 0, width: 240, height: 120),
+            .setProperty(id: 909, name: "backgroundColor", value: .colorValue(0xFFF0F1F2)),
+            .setProperty(id: 909, name: "borderWidth", value: .doubleValue(2)),
+            .setProperty(id: 909, name: "borderColor", value: .colorValue(0xFF112233)),
+            .setProperty(id: 909, name: "borderRadius", value: .doubleValue(8)),
+        ]
+        let buffer = buildBatchBuffer(commands: commands)
+        XCTAssertEqual(
+            buffer.withUnsafeBytes { host.applyMutations(buffer: $0) },
+            .ok
+        )
+
+        guard let editor = host.registry[909] as? NativelyTextView,
+              let decoration = host.getDecorationState(nodeId: 909),
+              let backgroundPlane = decoration.backgroundLayer else {
+            return XCTFail("Expected retained multiline editor decoration")
+        }
+        XCTAssertEqual(backgroundPlane.frame, editor.bounds)
+
+        editor.bounds = CGRect(x: 0, y: 48, width: 240, height: 120)
+        host.anchorDecorationToViewport(view: editor, nodeId: 909)
+
+        XCTAssertEqual(editor.bounds.origin.y, 48)
+        XCTAssertEqual(backgroundPlane.frame, editor.bounds)
+        XCTAssertTrue(host.registry[909] === editor)
+
+        // A style update while scrolled must rebuild paths in the paint
+        // plane's local coordinates, not apply the scroll origin twice.
+        host.applyDecorationLayers(view: editor, nodeId: 909)
+        XCTAssertEqual(backgroundPlane.frame, editor.bounds)
+        XCTAssertEqual(decoration.borderLayers.first?.frame,
+                       CGRect(x: 0, y: 0, width: 240, height: 120))
+    }
+
+    func testMultilinePlaceholderDoesNotBecomeEditableText() {
+        let host = NativelyIosHost.shared
+        host.reset()
+        let buffer = buildBatchBuffer(commands: [
+            .createNode(id: 910, viewType: "NativelyTextView"),
+            .setProperty(id: 910, name: "placeholder", value: .stringValue("Enter your message")),
+        ])
+        XCTAssertEqual(buffer.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+        guard let editor = host.registry[910] as? NativelyTextView else {
+            return XCTFail("Expected real multiline editor")
+        }
+        XCTAssertEqual(editor.nativelyPlaceholder, "Enter your message")
+        XCTAssertTrue((editor.text ?? "").isEmpty)
+        editor.simulateUserEdit(text: "pasted text")
+        XCTAssertEqual(editor.nativelyPlaceholder, "Enter your message")
+        XCTAssertEqual(editor.text, "pasted text")
+    }
+
+    func testNextPreviousActionsTransferFocusWithoutRecreatingEditors() {
+        let host = NativelyIosHost.shared
+        let rootView = UIView()
+        host.rootView = rootView
+        host.eventDispatcher = testEventDispatcher
+        let commands: [NativelyCommand] = [
+            .createNode(id: 925, viewType: "UITextField"),
+            .createNode(id: 926, viewType: "UITextField"),
+            .setProperty(id: 925, name: "text", value: .stringValue("first")),
+            .setProperty(id: 925, name: "selectionBase", value: .intValue(2)),
+            .setProperty(id: 925, name: "selectionExtent", value: .intValue(2)),
+            .setProperty(id: 925, name: "textInputAction", value: .intValue(6)),
+            .setProperty(id: 926, name: "text", value: .stringValue("second")),
+            .setProperty(id: 926, name: "selectionBase", value: .intValue(1)),
+            .setProperty(id: 926, name: "selectionExtent", value: .intValue(4)),
+            .setProperty(id: 926, name: "textInputAction", value: .intValue(7)),
+            .registerEvent(id: 925, eventType: "submit"),
+            .registerEvent(id: 926, eventType: "submit"),
+        ]
+        let buffer = buildBatchBuffer(commands: commands)
+        buffer.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        guard let first = host.registry[925] as? NativelyTextField,
+              let second = host.registry[926] as? NativelyTextField else {
+            return XCTFail("Expected two retained native text fields")
+        }
+        #if canImport(UIKit)
+        XCTAssertEqual(first.returnKeyType, .next)
+        XCTAssertEqual(second.returnKeyType, .default)
+        #else
+        XCTAssertEqual(first.returnKeyType, 6)
+        XCTAssertEqual(second.returnKeyType, 7)
+        #endif
+
+        sEventCount = 0
+        first.simulateSubmit()
+        XCTAssertEqual(sReceivedNodeId, 925)
+        XCTAssertEqual(sReceivedEventType, "submit")
+
+        let forward = buildBatchBuffer(commands: [
+            .setProperty(id: 926, name: "isFocused", value: .boolValue(true)),
+            .setProperty(id: 925, name: "isFocused", value: .boolValue(false)),
+        ])
+        forward.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertTrue(host.registry[925] === first)
+        XCTAssertTrue(host.registry[926] === second)
+        #if canImport(UIKit)
+        XCTAssertEqual(first.currentSelectionOffsets().0, 2)
+        XCTAssertEqual(second.currentSelectionOffsets().0, 1)
+        XCTAssertEqual(second.currentSelectionOffsets().1, 4)
+        #else
+        XCTAssertEqual(first.desiredSelectionBase, 2)
+        XCTAssertEqual(second.desiredSelectionBase, 1)
+        XCTAssertEqual(second.desiredSelectionExtent, 4)
+        #endif
+
+        second.simulateSubmit()
+        XCTAssertEqual(sReceivedNodeId, 926)
+        XCTAssertEqual(sReceivedEventType, "submit")
+        let reverse = buildBatchBuffer(commands: [
+            .setProperty(id: 925, name: "isFocused", value: .boolValue(true)),
+            .setProperty(id: 926, name: "isFocused", value: .boolValue(false)),
+        ])
+        reverse.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertTrue(host.registry[925] === first)
+        XCTAssertTrue(host.registry[926] === second)
+        #if canImport(UIKit)
+        XCTAssertEqual(first.currentSelectionOffsets().0, 2)
+        XCTAssertEqual(second.currentSelectionOffsets().0, 1)
+        XCTAssertEqual(second.currentSelectionOffsets().1, 4)
+        #else
+        XCTAssertEqual(first.desiredSelectionBase, 2)
+        XCTAssertEqual(second.desiredSelectionBase, 1)
+        XCTAssertEqual(second.desiredSelectionExtent, 4)
+        #endif
+    }
+
+    func testNativeAutofillHintsLifecycleAndEditEventPath() {
+        let host = NativelyIosHost.shared
+        host.eventDispatcher = testEventDispatcher
+        let commands: [NativelyCommand] = [
+            .createNode(id: 930, viewType: "UIView"),
+            .createNode(id: 931, viewType: "UITextField"),
+            .insertChild(parentId: 930, childId: 931, index: 0),
+            .setProperty(id: 931, name: "autofillEnabled", value: .boolValue(true)),
+            .setProperty(
+                id: 931,
+                name: "autofillHints",
+                value: .stringValue("[\"email\",\"username\"]")
+            ),
+            .setProperty(id: 931, name: "autofillGroupId", value: .stringValue("account")),
+            .registerEvent(id: 931, eventType: "edit"),
+            .setProperty(id: 930, name: "finishAutofillContext", value: .stringValue("cancel")),
+        ]
+        let buffer = buildBatchBuffer(commands: commands)
+        buffer.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        let field = host.registry[931] as? NativelyTextField
+        XCTAssertEqual(field?.nativelyAutofillHints, ["email", "username"])
+        XCTAssertEqual(field?.nativelyAutofillGroupId, "account")
+        #if canImport(UIKit)
+        XCTAssertEqual(field?.textContentType, .emailAddress)
+        #else
+        XCTAssertEqual(field?.textContentType, "email")
+        #endif
+        XCTAssertEqual(host.lastAutofillContextAction, "cancel")
+
+        sEventCount = 0
+        field?.simulateUserEdit(text: "native@example.com", selectionBase: 18, selectionExtent: 18)
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedEventType, "edit")
+
+        let disabled = buildBatchBuffer(commands: [
+            .setProperty(id: 931, name: "autofillEnabled", value: .boolValue(false)),
+            .setProperty(id: 931, name: "autofillHints", value: .nullValue),
+            .setProperty(id: 931, name: "autofillGroupId", value: .nullValue),
+        ])
+        disabled.withUnsafeBytes { raw in
+            XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+        }
+        XCTAssertNil(field?.textContentType)
+        XCTAssertNil(field?.nativelyAutofillGroupId)
+    }
+
+    func testNativeTextFieldStylingPreservesEditorIdentityAndEditingState() {
+        let host = NativelyIosHost.shared
+        host.reset()
+        let initial = buildBatchBuffer(commands: [
+            .createNode(id: 912, viewType: "UITextField"),
+            .setProperty(id: 912, name: "text", value: .stringValue("editing")),
+            .setProperty(id: 912, name: "selectionBase", value: .intValue(1)),
+            .setProperty(id: 912, name: "selectionExtent", value: .intValue(5)),
+            .setProperty(id: 912, name: "composingStart", value: .intValue(0)),
+            .setProperty(id: 912, name: "composingEnd", value: .intValue(7)),
+            .setProperty(id: 912, name: "isFocused", value: .boolValue(true)),
+            .setProperty(id: 912, name: "placeholder", value: .stringValue("Hint")),
+            .setProperty(id: 912, name: "placeholderColor", value: .colorValue(0xFF506070)),
+            .setProperty(id: 912, name: "placeholderFontSize", value: .doubleValue(12)),
+            .setProperty(id: 912, name: "placeholderFontWeight", value: .intValue(600)),
+            .setProperty(id: 912, name: "placeholderFontStyle", value: .intValue(1)),
+            .setProperty(id: 912, name: "placeholderFontFamily", value: .stringValue("Hint Family")),
+            .setProperty(id: 912, name: "contentPaddingLeft", value: .doubleValue(11)),
+            .setProperty(id: 912, name: "contentPaddingTop", value: .doubleValue(7)),
+            .setProperty(id: 912, name: "contentPaddingRight", value: .doubleValue(13)),
+            .setProperty(id: 912, name: "contentPaddingBottom", value: .doubleValue(9)),
+            .setProperty(id: 912, name: "backgroundColor", value: .colorValue(0xFFF0F1F2)),
+            .setProperty(id: 912, name: "borderWidth", value: .doubleValue(2)),
+            .setProperty(id: 912, name: "borderColor", value: .colorValue(0xFF112233)),
+            .setProperty(id: 912, name: "borderRadius", value: .doubleValue(8)),
+        ])
+        XCTAssertEqual(
+            initial.withUnsafeBytes { host.applyMutations(buffer: $0) },
+            .ok
+        )
+        guard let field = host.registry[912] as? NativelyTextField else {
+            return XCTFail("Expected retained native text field")
+        }
+        XCTAssertEqual(field.text, "editing")
+        XCTAssertEqual(field.desiredSelectionBase, 1)
+        XCTAssertEqual(field.desiredSelectionExtent, 5)
+        XCTAssertEqual(field.desiredComposingStart, 0)
+        XCTAssertEqual(field.desiredComposingEnd, 7)
+        XCTAssertTrue(field.isFirstResponder)
+        XCTAssertEqual(field.nativelyPlaceholder, "Hint")
+        XCTAssertEqual(field.nativelyPlaceholderColor, 0xFF506070)
+        XCTAssertEqual(field.nativelyPlaceholderFontSize, 12)
+        XCTAssertEqual(field.nativelyPlaceholderFontWeight, 600)
+        XCTAssertEqual(field.nativelyPlaceholderFontStyle, 1)
+        XCTAssertEqual(field.nativelyPlaceholderFontFamily, "Hint Family")
+        XCTAssertEqual(field.nativelyContentInsets, NativelyInsets(left: 11, top: 7, right: 13, bottom: 9))
+        XCTAssertEqual(host.getDecorationState(nodeId: 912)?.backgroundColor, 0xFFF0F1F2)
+        XCTAssertEqual(host.getDecorationState(nodeId: 912)?.borderColor, 0xFF112233)
+
+        let focusedBorder = buildBatchBuffer(commands: [
+            .setProperty(id: 912, name: "borderColor", value: .colorValue(0xFF334455)),
+            .setProperty(id: 912, name: "contentPaddingLeft", value: .doubleValue(0)),
+            .setProperty(id: 912, name: "contentPaddingTop", value: .doubleValue(0)),
+            .setProperty(id: 912, name: "contentPaddingRight", value: .doubleValue(0)),
+            .setProperty(id: 912, name: "contentPaddingBottom", value: .doubleValue(0)),
+        ])
+        XCTAssertEqual(
+            focusedBorder.withUnsafeBytes { host.applyMutations(buffer: $0) },
+            .ok
+        )
+        XCTAssertTrue(host.registry[912] === field)
+        XCTAssertEqual(field.text, "editing")
+        XCTAssertEqual(field.desiredSelectionBase, 1)
+        XCTAssertEqual(field.desiredSelectionExtent, 5)
+        XCTAssertEqual(field.desiredComposingStart, 0)
+        XCTAssertEqual(field.desiredComposingEnd, 7)
+        XCTAssertTrue(field.isFirstResponder)
+        XCTAssertEqual(field.nativelyContentInsets, NativelyInsets(left: 0, top: 0, right: 0, bottom: 0))
+        XCTAssertEqual(host.getDecorationState(nodeId: 912)?.borderColor, 0xFF334455)
+    }
+
+    func testGenericNativeHierarchyRetainsEditorStateDuringSiblingChanges() {
+        let host = NativelyIosHost.shared
+        host.eventDispatcher = testEventDispatcher
+        let initial = buildBatchBuffer(commands: [
+            .createNode(id: 940, viewType: "UIView"),
+            .createNode(id: 941, viewType: "UILabel"),
+            .createNode(id: 942, viewType: "UILabel"),
+            .createNode(id: 943, viewType: "UITextField"),
+            .createNode(id: 944, viewType: "UIButton"),
+            .createNode(id: 945, viewType: "UILabel"),
+            .setFrame(id: 940, x: 0, y: 0, width: 300, height: 48),
+            .setFrame(id: 941, x: 0, y: 0, width: 48, height: 48),
+            .setFrame(id: 942, x: 48, y: 0, width: 32, height: 48),
+            .setFrame(id: 943, x: 80, y: 0, width: 140, height: 48),
+            .setFrame(id: 944, x: 220, y: 0, width: 32, height: 48),
+            .setFrame(id: 945, x: 252, y: 0, width: 48, height: 48),
+            .setProperty(id: 943, name: "text", value: .stringValue("editing")),
+            .setProperty(id: 943, name: "selectionBase", value: .intValue(1)),
+            .setProperty(id: 943, name: "selectionExtent", value: .intValue(5)),
+            .setProperty(id: 943, name: "composingStart", value: .intValue(0)),
+            .setProperty(id: 943, name: "composingEnd", value: .intValue(7)),
+            .registerEvent(id: 940, eventType: "onTap"),
+            .registerEvent(id: 944, eventType: "onPressed"),
+            .insertChild(parentId: 940, childId: 941, index: 0),
+            .insertChild(parentId: 940, childId: 942, index: 1),
+            .insertChild(parentId: 940, childId: 943, index: 2),
+            .insertChild(parentId: 940, childId: 944, index: 3),
+            .insertChild(parentId: 940, childId: 945, index: 4),
+        ])
+        XCTAssertEqual(initial.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+        XCTAssertEqual(host.mountContentRoot(940), .ok)
+
+        guard let container = host.registry[940],
+              let editor = host.registry[943] as? NativelyTextField,
+              let prefixIcon = host.registry[941],
+              let suffixButton = host.registry[944],
+              let suffixIcon = host.registry[945] else {
+            return XCTFail("Expected retained generic native hierarchy")
+        }
+        XCTAssertEqual(container.subviews.count, 5)
+        XCTAssertTrue(container.subviews[0] === prefixIcon)
+        XCTAssertTrue(container.subviews[2] === editor)
+        XCTAssertTrue(container.subviews[3] === suffixButton)
+        XCTAssertTrue(container.subviews[4] === suffixIcon)
+        XCTAssertEqual(editor.text, "editing")
+        XCTAssertEqual(editor.desiredSelectionBase, 1)
+        XCTAssertEqual(editor.desiredSelectionExtent, 5)
+        XCTAssertEqual(editor.desiredComposingStart, 0)
+        XCTAssertEqual(editor.desiredComposingEnd, 7)
+
+        sEventCount = 0
+        XCTAssertEqual(host.triggerEvent(nodeId: 944, eventType: "onPressed"), 0)
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedNodeId, 944)
+        XCTAssertEqual(sReceivedEventType, "onPressed")
+
+        #if canImport(UIKit)
+        let containerTap = container.gestureRecognizers?.compactMap { $0 as? NativelyTapGestureRecognizer }.first
+        XCTAssertNotNil(containerTap)
+        XCTAssertFalse(containerTap?.cancelsTouchesInView ?? true)
+        #endif
+
+        let replacement = buildBatchBuffer(commands: [
+            .removeChild(parentId: 940, childId: 942),
+            .deleteNode(id: 942),
+            .createNode(id: 946, viewType: "UILabel"),
+            .setFrame(id: 946, x: 48, y: 0, width: 32, height: 48),
+            .insertChild(parentId: 940, childId: 946, index: 1),
+        ])
+        XCTAssertEqual(replacement.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+        XCTAssertTrue(host.registry[943] === editor)
+        XCTAssertTrue(host.registry[941] === prefixIcon)
+        XCTAssertTrue(host.registry[944] === suffixButton)
+        XCTAssertTrue(host.registry[945] === suffixIcon)
+        XCTAssertNil(host.registry[942])
+        XCTAssertTrue(container.subviews[1] === host.registry[946])
+        XCTAssertEqual(editor.text, "editing")
+        XCTAssertEqual(editor.desiredSelectionBase, 1)
+        XCTAssertEqual(editor.desiredSelectionExtent, 5)
+        XCTAssertEqual(editor.desiredComposingStart, 0)
+        XCTAssertEqual(editor.desiredComposingEnd, 7)
+
+        let removal = buildBatchBuffer(commands: [
+            .removeChild(parentId: 940, childId: 946),
+            .deleteNode(id: 946),
+        ])
+        XCTAssertEqual(removal.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+        XCTAssertEqual(container.subviews.count, 4)
+        XCTAssertTrue(container.subviews[0] === prefixIcon)
+        XCTAssertTrue(container.subviews[1] === editor)
+        XCTAssertTrue(container.subviews[2] === suffixButton)
+        XCTAssertTrue(container.subviews[3] === suffixIcon)
+        XCTAssertTrue(host.registry[943] === editor)
     }
 
 }

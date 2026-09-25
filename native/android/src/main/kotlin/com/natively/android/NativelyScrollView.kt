@@ -713,6 +713,17 @@ class NativelyScrollView @JvmOverloads constructor(
         }
     }
 
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val handled = super.dispatchTouchEvent(ev)
+        // A descendant may disallow interception for its complete gesture.
+        // In that case onInterceptTouchEvent never receives the terminal event.
+        if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+            isTouchTracking = false
+            if (!isBeingDragged && scroller.isFinished) finishDeferredKeyboardWork()
+        }
+        return handled
+    }
+
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         if (!isScrollEnabled) return false
 

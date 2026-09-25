@@ -6,8 +6,16 @@ import 'package:natively_foundation/natively_foundation.dart';
 
 /// An interface for elements that can accept focus commands from a [FocusNode].
 abstract interface class FocusClient {
+  /// Whether this mounted client may be selected by implicit focus traversal.
+  bool get isEligibleForFocusTraversal;
+
   /// Requests focus on the underlying native platform view.
-  void requestNativeFocus();
+  ///
+  /// [restoreSelection] is used by action-key traversal to replay the
+  /// controller's last platform-reported selection after the destination
+  /// editor becomes active. The native editor remains the source of that
+  /// selection; this only prevents responder acquisition from replacing it.
+  void requestNativeFocus({bool restoreSelection = false});
 
   /// Resigns focus on the underlying native platform view.
   void resignNativeFocus();

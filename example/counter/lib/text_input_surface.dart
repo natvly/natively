@@ -16,6 +16,7 @@ class TextInputAcceptanceSurface extends StatefulWidget {
 
 class _TextInputAcceptanceSurfaceState
     extends State<TextInputAcceptanceSurface> {
+  final _styledController = TextEditingController();
   final _autofocusController = TextEditingController(
     text: 'Autofocus should put the caret here',
   );
@@ -34,7 +35,10 @@ class _TextInputAcceptanceSurfaceState
   final _secureController = TextEditingController(text: 'secret');
   final _defaultDoneController = TextEditingController(text: 'Default Done');
   final _customDoneController = TextEditingController(text: 'Custom Done');
-  final _nextController = TextEditingController(text: 'Next retains focus');
+  final _nextController = TextEditingController(text: 'Next moves forward');
+  final _previousController = TextEditingController(
+    text: 'Previous moves backward',
+  );
   final _multilineController = TextEditingController(
     text: 'This is multiline.\nAdd more lines with Return.',
   );
@@ -49,14 +53,21 @@ class _TextInputAcceptanceSurfaceState
   final _hotReloadController = TextEditingController(
     text: 'Edit me, move/select the caret, then hot reload.',
   );
+  final _formNameController = TextEditingController();
+  final _formEmailController = TextEditingController();
+  final _formPhoneController = TextEditingController();
+  final _formPasswordController = TextEditingController();
+  final _formPostalController = TextEditingController();
 
   final _autofocusNode = FocusNode(debugLabel: 'autofocus');
+  final _styledNode = FocusNode(debugLabel: 'styled');
   final _selectionNode = FocusNode(debugLabel: 'selection');
   final _focusGateNode = FocusNode(debugLabel: 'focus-gate');
   final _enabledNode = FocusNode(debugLabel: 'enabled');
   final _defaultDoneNode = FocusNode(debugLabel: 'default-done');
   final _customDoneNode = FocusNode(debugLabel: 'custom-done');
   final _nextNode = FocusNode(debugLabel: 'next');
+  final _previousNode = FocusNode(debugLabel: 'previous');
   final _noneNode = FocusNode(debugLabel: 'none');
   final _selectAllNode = FocusNode(debugLabel: 'select-all');
   final _swapANode = FocusNode(debugLabel: 'swap-a');
@@ -64,6 +75,7 @@ class _TextInputAcceptanceSurfaceState
   final _hotReloadNode = FocusNode(debugLabel: 'hot-reload');
 
   bool _fieldCanRequestFocus = true;
+  bool _styledEnabled = true;
   bool _enabled = true;
   bool _readOnly = false;
   bool _readOnlyUsesNumberKeyboard = false;
@@ -71,6 +83,10 @@ class _TextInputAcceptanceSurfaceState
   bool _suggestions = true;
   bool _obscure = true;
   bool _useAlternateBinding = false;
+  bool _includePostalField = true;
+  bool _formFieldsEnabled = true;
+  bool _includePreviousField = true;
+  bool _previousFieldEnabled = true;
 
   int _unrelatedRebuilds = 0;
   int _tapCount = 0;
@@ -80,10 +96,15 @@ class _TextInputAcceptanceSurfaceState
   String _defaultDoneResult = '(submit not triggered yet)';
   String _customCompletionLog = '(submit not triggered yet)';
   String _nextResult = '(submit not triggered yet)';
+  String _formStatus = 'Edit a value, then validate, save, reset, or autofill.';
+  String _savedName = '';
+  String _savedEmail = '';
+  String _savedPhone = '';
 
   bool _statusRefreshScheduled = false;
 
   List<TextEditingController> get _controllers => [
+    _styledController,
     _autofocusController,
     _selectionController,
     _programmaticController,
@@ -95,15 +116,22 @@ class _TextInputAcceptanceSurfaceState
     _defaultDoneController,
     _customDoneController,
     _nextController,
+    _previousController,
     _multilineController,
     _noneController,
     _selectAllController,
     _swapAController,
     _swapBController,
     _hotReloadController,
+    _formNameController,
+    _formEmailController,
+    _formPhoneController,
+    _formPasswordController,
+    _formPostalController,
   ];
 
   List<FocusNode> get _focusNodes => [
+    _styledNode,
     _autofocusNode,
     _selectionNode,
     _focusGateNode,
@@ -111,6 +139,7 @@ class _TextInputAcceptanceSurfaceState
     _defaultDoneNode,
     _customDoneNode,
     _nextNode,
+    _previousNode,
     _noneNode,
     _selectAllNode,
     _swapANode,
@@ -123,6 +152,7 @@ class _TextInputAcceptanceSurfaceState
     super.initState();
 
     for (final controller in [
+      _styledController,
       _selectionController,
       _programmaticController,
       _selectAllController,
@@ -155,6 +185,7 @@ class _TextInputAcceptanceSurfaceState
   @override
   void dispose() {
     for (final controller in [
+      _styledController,
       _selectionController,
       _programmaticController,
       _selectAllController,
@@ -240,7 +271,12 @@ class _TextInputAcceptanceSurfaceState
     return SafeArea(
       child: SingleChildScrollView(
         keyboardDismissBehavior: .onDrag,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ).copyWith(bottom: MediaQuery.viewInsetsOf(context).bottom + 20),
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -255,6 +291,71 @@ class _TextInputAcceptanceSurfaceState
             ),
             const SizedBox(height: 20),
 
+            _title('Styling: native fill, padding, hint and state borders'),
+            _hint(
+              'The hint uses a different style from entered text. Focus must '
+              'switch the outline from gray to blue without losing the native '
+              'caret, selection, composing range, or keyboard. Disable switches '
+              'to the muted border; re-enable and continue editing.',
+            ),
+            const SizedBox(height: 6),
+
+            SizedBox(
+              height: 50,
+              child: TextField(
+                controller: _styledController,
+                focusNode: _styledNode,
+                enabled: _styledEnabled,
+                style: const TextStyle(
+                  color: Color(0xFF162238),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                ),
+                decoration: const InputDecoration(
+                  hintText: 'Independent native placeholder style',
+                  hintStyle: TextStyle(
+                    color: Color(0xFF7A5AF8),
+                    fontSize: 13,
+                    fontStyle: FontStyle.italic,
+                  ),
+                  filled: true,
+                  fillColor: Color(0xFFF5F7FF),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 5,
+                  ),
+                  border: OutlineInputBorder(),
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0xFF98A2B3)),
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0xFF2563EB), width: 3),
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ),
+                  disabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0xFFD0D5DD)),
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            _button(
+              _styledEnabled ? 'Disable styled field' : 'Enable styled field',
+              () {
+                setState(() {
+                  _styledEnabled = !_styledEnabled;
+                });
+              },
+            ),
+            const SizedBox(height: 8),
+            _status(
+              'enabled=$_styledEnabled | focused=${_styledNode.hasFocus} | '
+              '${_editingSummary(_styledController)}',
+            ),
+            const SizedBox(height: 20),
+
             _title('1. Autofocus + genuine native keyboard'),
             _hint(
               'On a cold launch this field should immediately own focus and '
@@ -266,7 +367,8 @@ class _TextInputAcceptanceSurfaceState
                 controller: _autofocusController,
                 focusNode: _autofocusNode,
                 autofocus: true,
-                style: TextStyle(fontSize: 20),
+                textInputAction: .next,
+                style: const TextStyle(fontSize: 20),
                 decoration: const InputDecoration(hintText: 'Autofocus target'),
                 onChanged: (value) {
                   setState(() {
@@ -582,10 +684,13 @@ class _TextInputAcceptanceSurfaceState
             _status(_customCompletionLog),
             const SizedBox(height: 20),
 
-            _title('11. Next action intentionally retains focus'),
+            _title('11. Deterministic Next / Previous focus traversal'),
             _hint(
-              'Press Next. Phase 13 has no fake focus-traversal tree, so the '
-              'field should remain focused and the keyboard should stay open.',
+              'Press Next in the first field to focus the second. Press '
+              'Previous in the second to return to the first. Disable or '
+              'remove the second field: Next must skip it and wrap to the '
+              'only eligible field without dismissing the keyboard. Selection '
+              'in both retained editors must survive every transfer.',
             ),
             const SizedBox(height: 6),
             _singleLineField(
@@ -596,10 +701,61 @@ class _TextInputAcceptanceSurfaceState
                 onSubmitted: (value) {
                   setState(() {
                     _nextResult =
-                        'submitted="$value" | focused=${_nextNode.hasFocus}';
+                        'Next submitted="$value" | '
+                        'first=${_nextNode.hasFocus}, '
+                        'second=${_previousNode.hasFocus}';
                   });
                 },
               ),
+            ),
+            if (_includePreviousField) ...[
+              const SizedBox(height: 8),
+              _singleLineField(
+                TextField(
+                  controller: _previousController,
+                  focusNode: _previousNode,
+                  enabled: _previousFieldEnabled,
+                  textInputAction: TextInputAction.previous,
+                  onSubmitted: (value) {
+                    setState(() {
+                      _nextResult =
+                          'Previous submitted="$value" | '
+                          'first=${_nextNode.hasFocus}, '
+                          'second=${_previousNode.hasFocus}';
+                    });
+                  },
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: _button(
+                    _previousFieldEnabled
+                        ? 'Disable Previous field'
+                        : 'Enable Previous field',
+                    () {
+                      setState(() {
+                        _previousFieldEnabled = !_previousFieldEnabled;
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _button(
+                    _includePreviousField
+                        ? 'Remove Previous field'
+                        : 'Restore Previous field',
+                    () {
+                      setState(() {
+                        _includePreviousField = !_includePreviousField;
+                      });
+                    },
+                  ),
+                ),
+              ],
             ),
             _status(_nextResult),
             const SizedBox(height: 20),
@@ -738,6 +894,147 @@ class _TextInputAcceptanceSurfaceState
               'focused=${_hotReloadNode.hasFocus} | '
               '${_editingSummary(_hotReloadController)}',
             ),
+            const SizedBox(height: 20),
+
+            _title('18. Form validation, save/reset + native autofill'),
+            _hint(
+              'Use the platform autofill UI on the name/email/phone/password '
+              'and postal '
+              'fields. Autofill must update validation and controller state '
+              'once, without recreating the native editor. Validate displays '
+              'accessible errors; Save records the current values; Reset '
+              'restores initial values. Toggle the postal field to exercise '
+              'dynamic registration.',
+            ),
+            const SizedBox(height: 8),
+            AutofillGroup(
+              child: Form(
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                onChanged: () {
+                  setState(() {
+                    _formStatus =
+                        'Form changed: '
+                        '${_formNameController.text} / '
+                        '${_formEmailController.text} / '
+                        '${_formPhoneController.text}; postal field '
+                        '${_includePostalField ? 'registered' : 'removed'}.';
+                  });
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextFormField(
+                      controller: _formNameController,
+                      enabled: _formFieldsEnabled,
+                      keyboardType: TextInputType.name,
+                      textInputAction: .next,
+                      decoration: const InputDecoration(
+                        hintText: 'Full name (required)',
+                        border: OutlineInputBorder(),
+                      ),
+                      autofillHints: const <String>[AutofillHints.name],
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Name is required'
+                          : null,
+                      onSaved: (value) => _savedName = value ?? '',
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _formEmailController,
+                      enabled: _formFieldsEnabled,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: .next,
+                      decoration: const InputDecoration(
+                        hintText: 'Email address',
+                        border: OutlineInputBorder(),
+                      ),
+                      autofillHints: const <String>[AutofillHints.email],
+                      validator: (value) => value != null && value.contains('@')
+                          ? null
+                          : 'Enter an email address containing @',
+                      onSaved: (value) => _savedEmail = value ?? '',
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _formPhoneController,
+                      enabled: _formFieldsEnabled,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: .next,
+                      decoration: const InputDecoration(
+                        hintText: 'Phone number',
+                        border: OutlineInputBorder(),
+                      ),
+                      autofillHints: const <String>[
+                        AutofillHints.telephoneNumber,
+                      ],
+                      validator: (value) => value != null && value.length >= 7
+                          ? null
+                          : 'Enter at least 7 phone-number characters',
+                      onSaved: (value) => _savedPhone = value ?? '',
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _formPasswordController,
+                      enabled: _formFieldsEnabled,
+                      obscureText: true,
+                      textInputAction: .done,
+                      decoration: const InputDecoration(
+                        hintText: 'Password (8 or more characters)',
+                        border: OutlineInputBorder(),
+                      ),
+                      autofillHints: const <String>[AutofillHints.password],
+                      validator: (value) => value != null && value.length >= 8
+                          ? null
+                          : 'Password must contain at least 8 characters',
+                    ),
+                    if (_includePostalField) ...<Widget>[
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _formPostalController,
+                        enabled: _formFieldsEnabled,
+                        decoration: const InputDecoration(
+                          hintText: 'Postal code (dynamic field)',
+                          border: OutlineInputBorder(),
+                        ),
+                        autofillHints: const <String>[AutofillHints.postalCode],
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    _FormActions(
+                      onStatus: (String status) {
+                        setState(() {
+                          _formStatus = status;
+                        });
+                      },
+                      savedSummary: () =>
+                          'Saved name="$_savedName", email="$_savedEmail", '
+                          'phone="$_savedPhone"',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            _twoButtons(
+              _includePostalField ? 'Remove postal field' : 'Add postal field',
+              () {
+                setState(() {
+                  _includePostalField = !_includePostalField;
+                });
+              },
+              _formFieldsEnabled ? 'Disable form fields' : 'Enable form fields',
+              () {
+                setState(() {
+                  _formFieldsEnabled = !_formFieldsEnabled;
+                });
+              },
+            ),
+            const SizedBox(height: 8),
+            _button('Programmatically set a valid email', () {
+              _formEmailController.text = 'programmatic@example.com';
+            }),
+            const SizedBox(height: 8),
+            _status(_formStatus),
             const SizedBox(height: 28),
 
             Container(
@@ -755,6 +1052,65 @@ class _TextInputAcceptanceSurfaceState
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FormActions extends StatelessWidget {
+  const _FormActions({required this.onStatus, required this.savedSummary});
+
+  final void Function(String) onStatus;
+  final String Function() savedSummary;
+
+  @override
+  Widget build(BuildContext context) {
+    final form = Form.of(context);
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: SizedBox(
+            height: 40,
+            child: Button(
+              title: 'Validate',
+              onPressed: () {
+                onStatus(
+                  form.validate() ? 'Validation passed.' : 'Validation failed.',
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: SizedBox(
+            height: 40,
+            child: Button(
+              title: 'Save',
+              onPressed: () {
+                if (!form.validate()) {
+                  onStatus('Save blocked by validation errors.');
+                  return;
+                }
+                form.save();
+                onStatus(savedSummary());
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: SizedBox(
+            height: 40,
+            child: Button(
+              title: 'Reset',
+              onPressed: () {
+                form.reset();
+                onStatus('Form reset to its initial values.');
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

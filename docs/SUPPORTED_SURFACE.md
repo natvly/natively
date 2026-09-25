@@ -109,10 +109,10 @@ Public API documentation and marketing must not claim more support than this fil
 | SelectableText / SelectableText.rich | experimental | UITextView (`isEditable = false`, `isSelectable = true`, `isScrollEnabled = false`, zero insets); native selection handles, loupe, contextual action menu, and accessibility; preserved across compatible rebuilds; mixed styles via `NSAttributedString` (ADR-0020, Phase 12) | TextView (`setTextIsSelectable(true)`, zero padding, disabled font padding); native selection handles, floating action mode, copy/select all, and accessibility; preserved across compatible rebuilds; mixed styles via `Spannable` (ADR-0020, Phase 12) |
 | SelectionArea / SelectableRegion | unsupported | Not admitted; UIKit does not provide Flutter-style cross-view selection across independent native controls without framework-owned selection coordination/overlays (ADR-0020, Phase 12) | Not admitted; Android does not provide Flutter-style cross-view selection across independent native controls without framework-owned selection coordination/overlays (ADR-0020, Phase 12) |
 | Clipboard | experimental | UIPasteboard via C ABI `natively_ios_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) | ClipboardManager via C ABI `natively_android_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) |
-| TextField | experimental | UITextField (single-line) / UITextView (unbounded multiline), native focus, selection, composition, secure entry and IME traits; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) | EditText configured single-line/multiline, native focus, selection/composing spans, secure entry and IME flags; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) |
+| TextField | experimental | One retained directly decorated UITextField (single-line) / UITextView (fixed or unbounded multiline with native overflow scrolling); native focus, selection, composition, secure entry and IME traits; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) | One retained directly decorated EditText configured single-line or fixed/unbounded multiline with native overflow scrolling; native focus, selection/composing spans, secure entry and IME flags; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) |
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
-| SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, bounce, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); EdgeEffect/stretch overscroll deferred |
+| SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, active-axis bounce for long and short content, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); EdgeEffect/stretch overscroll deferred |
 
 
 ## Runtime and tooling
@@ -471,13 +471,24 @@ Semantics implemented:
 
 Phase 13 admits an experimental native `TextField` vertical slice on both
 platforms. The supported public subset is: controller, focus node, single-line
-native placeholder decoration, keyboard type (including numeric options), input
+and multiline placeholder decoration with independent native hint styling, explicit
+fill, editor-owned native content insets, none/underline/outline borders with
+enabled/focused/disabled fallback, keyboard type (including numeric options), input
 action with platform validation, capitalization, the existing native text-style
 subset, alignment/direction, read-only, autofocus, secure entry, autocorrect,
-suggestions, single-line or unbounded multiline selection, native-backed
+suggestions, `minLines`/`maxLines` fixed, growing, or unbounded multiline sizing,
+native multiline selection and scrolling, native-backed
 `scrollPadding` focused-editor reveal above keyboard `viewInsets`, changed/submitted/
 editing-complete callbacks, enabled state, select-all-on-focus, tap, and focus
 request gating.
+
+Multiline iOS hints use a non-interactive label owned by the native editor;
+Android retains `EditText.hint`. Finite `maxLines` with omitted `minLines`
+reserves a fixed viewport; explicit `minLines` permits growth up to that maximum.
+These APIs remain experimental: Android manual interaction and iOS large-paste
+selection-handle dragging are still incomplete. Passing geometry and lifecycle
+tests do not establish those manual requirements; the evidence and broader
+UIKit test failures are recorded in `docs/tasks/multiline_editor_correctness.md`.
 
 Focused-editor reveal is an ABI v3 `EnsureVisibleMutation`. Dart supplies
 content-space geometry; the native scroll host uses its actual offset, leaves
@@ -491,17 +502,59 @@ dismissal and Android requests IME hide only after touch slop.
 Selection, caret, handles, context menus, composition, autocorrect, keyboard and
 IME remain owned by `UITextField`/`UITextView` and `EditText`. `onEditingComplete`
 runs before `onSubmitted`; default completion clears composing state and resigns
-focus for completion actions. `next`/`previous` retain focus until a general
-focus-traversal capability is admitted rather than emulating Flutter traversal. Compatible updates
-preserve the platform object. Editable controls are intentionally not recycled
-between logical nodes.
+focus for completion actions. `next`/`previous` traverse eligible mounted text
+editors in deterministic logical preorder with default closed-loop edge
+behavior, skipping disabled, removed/unmounted, and widget- or node-level
+`canRequestFocus == false` fields. The transfer precedes `onSubmitted`, keeps
+the IME active, and preserves the retained platform editors and selection.
+Selection is replayed once from the destination controller after responder
+acquisition; ordinary live selection remains native-owned.
+Compatible updates preserve the platform object. Editable controls are
+intentionally not recycled between logical nodes.
 
-Deferred: fixed multiline limits/minimums/expansion, grapheme-aware max length,
-input formatters, autofill grouping/hints, restoration/state controllers,
-spell-check configuration, locale hints, and rich-content insertion.
+Phase 13 also admits experimental framework-owned forms and native autofill:
+`Form`, `FormState`, `FormField<T>`, `FormFieldState<T>`, `TextFormField`,
+`AutovalidateMode`, `AutofillGroup`, `AutofillGroupState`,
+`AutofillContextAction`, and the explicitly listed `AutofillHints` subset in
+`docs/API_FIDELITY.md`. Forms provide deterministic dynamic registration,
+save/reset/clear-error/whole-form and granular validation, disabled-field
+autovalidation gating, and accessible basic error text. `TextFormField`
+composes the existing retained `TextField`; validation never creates a second
+editor or changes its native identity.
 
-Not admitted: `EditableText`, custom caret/selection/magnifier/context-menu
-rendering, Material decoration fields other than the admitted placeholder,
+Autofill hint null disables participation; an empty iterable enables native
+inference. Android API 26+ applies the mapped hint array and commits/cancels via
+`AutofillManager`. iOS applies the first hint as `UITextContentType`, matching
+the platform behaviour used by Flutter. Native autofill updates take the same
+single native-first edit path as typing, including controller, selection,
+validation, and `onChanged`, without a Dart property echo. Only a topmost
+`AutofillGroup` finishes the shared context on disposal.
+
+Deferred: multiline minimums/expansion, grapheme-aware max length,
+input formatters, restoration/state controllers, spell-check configuration,
+locale hints, and rich-content insertion. `AutovalidateMode.onUnfocus` is
+present only to fail loudly until a generic focus-tree contract is admitted.
+Autofill hint constants outside the audited subset are not admitted.
+
+Decoration/style updates retain the editor object, `NativeNodeId`, text,
+selection, composing range, focus, and IME session. Text metrics and
+`contentPadding` participate in Dart-owned intrinsic geometry and map to the
+same editor's native content inset. Fill and borders also belong to that editor;
+there is no generic native decoration wrapper.
+
+The admitted decoration surface also includes `isCollapsed` and the supported
+subset of `InputDecoration.collapsed`. Omitted padding on an outlined field is
+normalized to Flutter 3.47.2's observable 56-pixel outer minimum and centered
+16-pixel content inset on both hosts; a collapsed field removes that decoration
+minimum and defaults to zero content inset.
+
+Not admitted: `EditableText`, Material-integrated form error decoration,
+custom caret/selection/magnifier/context-menu
+rendering, Material labels/helper/error/counter layout, prefix/suffix text,
+style, color, and custom-constraint conveniences, baseline-aligned prefix/suffix layout,
+error borders, theme-derived fill and padding defaults, floating-label outline
+gaps, Flutter border painting/path APIs,
+arbitrary `prefixIcon`/`prefix`/`suffix`/`suffixIcon` widget accessories,
 Flutter pointer/gesture/editor-internal scroll knobs other than admitted `scrollPadding`, per-field keyboard appearance, independent
 smart-dash/smart-quote switches, handwriting/personalized-learning/inline-
 prediction switches, and custom obscuring characters. The exhaustive pinned

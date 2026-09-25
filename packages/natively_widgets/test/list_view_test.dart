@@ -15,6 +15,49 @@ NativeNode _nodeWithText(NativeTreeSnapshot snapshot, String text) {
 
 void main() {
   group('ListView - Bounded Materialisation and Laziness', () {
+    test('overflowing TextFields materialise inside the native viewport', () {
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 20,
+            itemExtent: 70,
+            cacheExtent: 140,
+            itemBuilder: (context, index) => index < 3
+                ? TextField(
+                    key: ValueKey('field-$index'),
+                    textInputAction: index == 2
+                        ? TextInputAction.done
+                        : TextInputAction.next,
+                  )
+                : SizedBox(key: ValueKey('spacer-$index'), height: 70),
+          ),
+        ),
+      ).createElement();
+
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 200)));
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final scrollNode = snapshot.nodes.values.singleWhere(
+        (node) => node.viewType == const NativeViewType('UIScrollView'),
+      );
+      final editors = snapshot.nodes.values.where(
+        (node) => node.viewType == const NativeViewType('UITextField'),
+      );
+
+      expect(scrollNode.frame, const Rect.fromLTWH(0, 0, 300, 200));
+      expect(controller.position.maxScrollExtent, 1200);
+      expect(editors, hasLength(3));
+      expect(
+        (scrollNode.properties['contentHeight'] as NativeDoubleValue).value,
+        greaterThan(scrollNode.frame.height),
+      );
+    });
+
     test(
       'ListView.builder with 100,000 items builds only visible + cache range',
       () {

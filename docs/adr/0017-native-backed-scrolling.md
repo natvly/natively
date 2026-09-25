@@ -58,7 +58,9 @@ Native platform owns:
 - touch gesture handling & touch slop
 - active physical scrolling & multi-pointer tracking
 - momentum & deceleration curves (OverScroller on Android)
-- platform bounce physics (iOS UIScrollView bounce; Android EdgeEffect/stretch overscroll deferred)
+- platform bounce physics (iOS `UIScrollView` bounce remains drag-responsive
+  on the active axis even when the content extent is smaller than the
+  viewport; Android EdgeEffect/stretch overscroll deferred)
 - viewport clipping
 - native scroll animations
 ```

@@ -1,11 +1,11 @@
-// Canonical wire protocol definitions for Natively ABI v2.
+// Canonical wire protocol definitions for Natively ABI v3.
 //
 // Defines the binary representation of MutationBatch, opcodes, value tags,
 // and typed host error codes exchanged across the C FFI boundary.
 //
 // Invariants:
 // - Little-Endian byte order for all multi-byte integers and floating-point values.
-// - 16-byte fixed header: Magic ('NATV'), Version (2), MutationCount, PayloadLength.
+// - 16-byte fixed header: Magic ('NATV'), Version (3), MutationCount, PayloadLength.
 // - enum.index is never part of the ABI. Every wire-facing enum has an explicit,
 //   permanent numeric code.
 
@@ -39,7 +39,10 @@ enum NativeOpcode {
   unregisterEvent(0x09, 'UNREGISTER_EVENT'),
 
   /// Scrolls a native scroll container to a logical offset.
-  scrollTo(0x0A, 'SCROLL_TO');
+  scrollTo(0x0A, 'SCROLL_TO'),
+
+  /// Reveals a descendant using the native host's actual physical scroll state.
+  ensureVisible(0x0B, 'ENSURE_VISIBLE');
 
   const NativeOpcode(this.code, this.wireName);
 
@@ -205,7 +208,7 @@ enum NativeHostErrorCode {
 const int nativelyWireMagic = 0x5654414E;
 
 /// Current supported wire protocol ABI version.
-const int nativelyWireAbiVersion = 2;
+const int nativelyWireAbiVersion = 3;
 
 /// Fixed length of the binary wire header in bytes.
 const int nativelyWireHeaderLength = 16;

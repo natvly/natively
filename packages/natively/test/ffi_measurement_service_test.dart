@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:natively/natively.dart';
 import 'package:natively_ffi/natively_ffi.dart';
@@ -48,7 +49,32 @@ class _NoopBindings implements NativelyFfiBindings {
       () => true;
 
   @override
-  NativeMeasureTextFn? get measureText => null;
+  NativeMeasureTextFn? get measureText =>
+      (request, requestLength, response, capacity, responseLength) {
+        final requestBytes = request.asTypedList(requestLength);
+        final requestData = ByteData.sublistView(requestBytes);
+        final count = requestData.getUint32(8, Endian.little);
+        final resultLength = 16 + count * 28;
+        if (capacity < resultLength) return -2;
+        final result = ByteData(resultLength)
+          ..setUint32(0, 0x5254414E, Endian.little)
+          ..setUint32(4, requestData.getUint32(4, Endian.little), Endian.little)
+          ..setUint32(8, count, Endian.little)
+          ..setUint32(12, count * 28, Endian.little);
+        for (var index = 0; index < count; index++) {
+          final offset = 16 + index * 28;
+          result
+            ..setFloat64(offset, 10, Endian.little)
+            ..setFloat64(offset + 8, 20, Endian.little)
+            ..setFloat64(offset + 16, 15, Endian.little)
+            ..setInt32(offset + 24, 0, Endian.little);
+        }
+        response
+            .asTypedList(resultLength)
+            .setAll(0, result.buffer.asUint8List());
+        responseLength.value = resultLength;
+        return 0;
+      };
 
   @override
   NativeGetEnvironmentFn? get getEnvironment => null;
@@ -80,8 +106,13 @@ void main() {
     test('fails loudly for unadmitted production measurement inputs', () {
       final unsupported = <MeasurementRequest>[
         const MeasurementRequest(content: 'x', lineHeight: 1.2),
-        const MeasurementRequest(content: 'x', maxLines: 2),
-        const MeasurementRequest(content: 'x', wrappingMode: 'noWrap'),
+        const MeasurementRequest(content: 'x', wrappingMode: 'ellipsis'),
+        const MeasurementRequest(
+          content: 'x',
+          maxWidth: 100,
+          maxLines: 1,
+          wrappingMode: 'noWrap',
+        ),
         const MeasurementRequest(content: 'x', locale: 'en-NG'),
         const MeasurementRequest(
           content: 'x',
@@ -97,6 +128,58 @@ void main() {
               '$request must not be silently accepted by the admitted measurement surface',
         );
       }
+    });
+
+    test('rejects non-positive finite maxLines', () {
+      for (final maxLines in const [0, -1]) {
+        expect(
+          () => service.measure(
+            MeasurementRequest(content: 'x', maxLines: maxLines),
+          ),
+          throwsArgumentError,
+        );
+      }
+    });
+
+    test('admits native wrap and finite-line requests', () {
+      expect(
+        service
+            .measure(
+              const MeasurementRequest(
+                content: 'single line',
+                maxWidth: double.infinity,
+                maxLines: 1,
+                wrappingMode: 'noWrap',
+              ),
+            )
+            .size,
+        const Size(10, 20),
+      );
+      expect(
+        service
+            .measure(
+              const MeasurementRequest(
+                content: 'wrapping text',
+                maxWidth: 100,
+                wrappingMode: 'wrap',
+              ),
+            )
+            .size,
+        const Size(10, 20),
+      );
+      expect(
+        service
+            .measure(
+              const MeasurementRequest(
+                content: 'one\ntwo\nthree\nfour',
+                maxWidth: 100,
+                maxLines: 3,
+                wrappingMode: 'wrap',
+              ),
+            )
+            .size,
+        const Size(10, 20),
+      );
     });
   });
 }

@@ -21,6 +21,7 @@ class GridView extends BoxScrollView {
     super.padding,
     required this.gridDelegate,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
     List<Widget> children = const <Widget>[],
   }) : childrenDelegate = SliverChildListDelegate(children) {
     _validateGridInputs();
@@ -37,6 +38,7 @@ class GridView extends BoxScrollView {
     ChildIndexGetter? findChildIndexCallback,
     required int itemCount,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
   }) : childrenDelegate = SliverChildBuilderDelegate(
          itemBuilder,
          childCount: itemCount,
@@ -57,6 +59,7 @@ class GridView extends BoxScrollView {
     required this.gridDelegate,
     required this.childrenDelegate,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
   }) {
     if (childrenDelegate.estimatedChildCount == null) {
       throw UnsupportedError(
@@ -78,6 +81,7 @@ class GridView extends BoxScrollView {
     double childAspectRatio = 1.0,
     double? mainAxisExtent,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
     List<Widget> children = const <Widget>[],
   }) : gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
          crossAxisCount: crossAxisCount,
@@ -102,6 +106,7 @@ class GridView extends BoxScrollView {
     double childAspectRatio = 1.0,
     double? mainAxisExtent,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
     List<Widget> children = const <Widget>[],
   }) : gridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
          maxCrossAxisExtent: maxCrossAxisExtent,
@@ -138,6 +143,8 @@ class GridView extends BoxScrollView {
         padding: effectivePadding,
         controller: controller,
         cacheExtent: resolveNativelyCacheExtent(this),
+        keyboardDismissBehavior:
+            keyboardDismissBehavior ?? ScrollViewKeyboardDismissBehavior.manual,
         childrenDelegate: childrenDelegate,
         strategy: GridViewportStrategy(gridDelegate: gridDelegate),
       ),

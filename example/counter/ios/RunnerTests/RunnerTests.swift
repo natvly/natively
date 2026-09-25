@@ -6,6 +6,21 @@ import XCTest
 private var sFlexEventNodeId: UInt64 = 0
 private var sFlexEventType: String = ""
 private var sFlexEventCount: Int = 0
+private var sTextInputNodeId: UInt64 = 0
+private var sTextInputEventType: String = ""
+private var sTextInputPayload = Data()
+private var sTextInputEventTypes: [String] = []
+
+@available(iOS 16.0, *)
+private final class ImmediateEditMenuAnimator: NSObject, UIEditMenuInteractionAnimating {
+  func addAnimations(_ animations: @escaping () -> Void) {
+    animations()
+  }
+
+  func addCompletion(_ completion: @escaping () -> Void) {
+    completion()
+  }
+}
 
 private func flexEventDispatcher(
   nodeId: UInt64,
@@ -20,7 +35,46 @@ private func flexEventDispatcher(
   sFlexEventCount += 1
 }
 
+private func textInputEventDispatcher(
+  nodeId: UInt64,
+  eventTypePtr: UnsafePointer<CChar>?,
+  payload: UnsafePointer<UInt8>?,
+  payloadLen: UInt64
+) {
+  sTextInputNodeId = nodeId
+  sTextInputEventType = eventTypePtr.map(String.init(cString:)) ?? ""
+  sTextInputEventTypes.append(sTextInputEventType)
+  if let payload, payloadLen > 0 {
+    sTextInputPayload = Data(bytes: payload, count: Int(payloadLen))
+  } else {
+    sTextInputPayload = Data()
+  }
+}
+
 final class RunnerTests: XCTestCase {
+  @MainActor
+  func testTextOnlyCorrectionRetainsObservedNativeRanges() {
+    let host = NativelyIosHost()
+    for (id, type) in [(UInt64(5601), "UITextField"), (UInt64(5602), "NativelyTextView")] {
+      buildBatchBuffer(commands: [
+        .createNode(id: id, viewType: type),
+        .setProperty(id: id, name: "text", value: .stringValue("abcd")),
+        .setProperty(id: id, name: "selectionBase", value: .intValue(0)),
+        .setProperty(id: id, name: "selectionExtent", value: .intValue(0)),
+      ]).withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+      let input = host.registry[id] as! UITextInput
+      let position = input.position(from: input.beginningOfDocument, offset: 2)!
+      input.selectedTextRange = input.textRange(from: position, to: position)
+      host.dispatchTextEdit(nodeId: id, text: "abcd", selectionBase: 2,
+                            selectionExtent: 2, composingStart: -1, composingEnd: -1)
+      buildBatchBuffer(commands: [
+        .setProperty(id: id, name: "text", value: .stringValue("ABCD")),
+      ]).withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+      XCTAssertEqual(input.offset(from: input.beginningOfDocument,
+                                   to: input.selectedTextRange!.start), 2)
+    }
+  }
+
   @MainActor
   func testCustomFamilyResolvesWeightAndStyleTogether() {
     let font = NativelyTextStyleResolver.resolveFont(
@@ -66,7 +120,7 @@ final class RunnerTests: XCTestCase {
         append(UInt16(0))
         append(Double(width).bitPattern)
         append(Double(-1).bitPattern)
-        append(Int32(0))
+        append(Int32(-1))
         append(Double(1).bitPattern)
         var request = Data()
         for value in [UInt32(0x4D54414E), 1, 1, UInt32(payload.count)] {
@@ -92,6 +146,247 @@ final class RunnerTests: XCTestCase {
       }
     }
     print("PHASE6 UIKIT MEASUREMENT PASSED: native NATM query matches UILabel wrapping")
+  }
+
+  @MainActor
+  func testFixedMaxLinesUsesUIKitViewportAndNativeScrolling() {
+    func measure(_ text: String, maxLines: Int32) -> CGSize {
+      var payload = Data()
+      func append<T: FixedWidthInteger>(_ value: T) {
+        var little = value.littleEndian
+        withUnsafeBytes(of: &little) { payload.append(contentsOf: $0) }
+      }
+      append(UInt16(text.utf8.count))
+      payload.append(contentsOf: text.utf8)
+      append(Double(20).bitPattern)
+      append(UInt16(400))
+      append(UInt8(0))
+      append(UInt16(0))
+      append(Double(200).bitPattern)
+      append(Double(-1).bitPattern)
+      append(maxLines)
+      append(Double(1).bitPattern)
+
+      var request = Data()
+      for value in [UInt32(0x4D54414E), 1, 1, UInt32(payload.count)] {
+        var little = value.littleEndian
+        withUnsafeBytes(of: &little) { request.append(contentsOf: $0) }
+      }
+      request.append(payload)
+      var response = [UInt8](repeating: 0, count: 44)
+      var length: UInt64 = 0
+      let status = request.withUnsafeBytes { bytes in
+        response.withUnsafeMutableBufferPointer { output in
+          natively_ios_measure_text(
+            bytes.baseAddress!.assumingMemoryBound(to: UInt8.self),
+            UInt64(request.count),
+            output.baseAddress!,
+            UInt64(output.count),
+            &length
+          )
+        }
+      }
+      XCTAssertEqual(status, 0)
+      XCTAssertEqual(length, 44)
+      return response.withUnsafeBytes { bytes in
+        CGSize(
+          width: Double(bitPattern: UInt64(littleEndian: bytes.loadUnaligned(fromByteOffset: 16, as: UInt64.self))),
+          height: Double(bitPattern: UInt64(littleEndian: bytes.loadUnaligned(fromByteOffset: 24, as: UInt64.self)))
+        )
+      }
+    }
+
+    let threeLines = "One\nTwo\nThree"
+    let fiveLines = "One\nTwo\nThree\nFour\nFive"
+    let fixedThree = measure(threeLines, maxLines: 3)
+    let cappedFive = measure(fiveLines, maxLines: 3)
+    let unboundedFive = measure(fiveLines, maxLines: -1)
+    XCTAssertEqual(fixedThree.height, cappedFive.height, accuracy: 0.01)
+    XCTAssertLessThan(cappedFive.height, unboundedFive.height)
+
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: cappedFive.height))
+    let window = UIWindow(frame: rootView.frame)
+    let viewController = UIViewController()
+    viewController.view = rootView
+    window.rootViewController = viewController
+    window.makeKeyAndVisible()
+    defer { window.isHidden = true }
+    host.rootView = rootView
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 5300, viewType: "NativelyTextView"),
+      .setProperty(id: 5300, name: "text", value: .stringValue(fiveLines)),
+      .setProperty(id: 5300, name: "fontSize", value: .doubleValue(20)),
+      .setProperty(id: 5300, name: "contentPaddingLeft", value: .doubleValue(0)),
+      .setProperty(id: 5300, name: "contentPaddingTop", value: .doubleValue(0)),
+      .setProperty(id: 5300, name: "contentPaddingRight", value: .doubleValue(0)),
+      .setProperty(id: 5300, name: "contentPaddingBottom", value: .doubleValue(0)),
+      .setProperty(id: 5300, name: "backgroundColor", value: .colorValue(0xFFF0F1F2)),
+      .setProperty(id: 5300, name: "borderWidth", value: .doubleValue(2)),
+      .setProperty(id: 5300, name: "borderColor", value: .colorValue(0xFF112233)),
+      .setProperty(id: 5300, name: "borderRadius", value: .doubleValue(8)),
+      .setFrame(id: 5300, x: 0, y: 0, width: 200, height: cappedFive.height),
+    ])
+    batch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(5300), .ok)
+    guard let editor = host.registry[5300] as? NativelyTextView else {
+      return XCTFail("Fixed multiline TextField must remain a genuine UITextView")
+    }
+    rootView.layoutIfNeeded()
+    editor.layoutManager.ensureLayout(for: editor.textContainer)
+    editor.layoutIfNeeded()
+    XCTAssertTrue(editor.isScrollEnabled)
+    XCTAssertTrue(editor.clipsToBounds,
+      "Decoration without an explicit clip must preserve the native scroll viewport")
+    let nativeTextHeight = editor.layoutManager.usedRect(for: editor.textContainer).height
+      + editor.textContainerInset.top + editor.textContainerInset.bottom
+    XCTAssertGreaterThan(nativeTextHeight, editor.bounds.height)
+    guard let backgroundPlane = host.getDecorationState(nodeId: 5300)?.backgroundLayer else {
+      return XCTFail("Expected the multiline editor to own its decoration plane")
+    }
+    editor.setContentOffset(CGPoint(x: 0, y: 20), animated: false)
+    editor.layoutIfNeeded()
+    XCTAssertEqual(editor.bounds.origin.y, 20, accuracy: 0.01)
+    XCTAssertEqual(backgroundPlane.frame.origin.y, editor.bounds.origin.y, accuracy: 0.01)
+    XCTAssertEqual(backgroundPlane.frame.size, editor.bounds.size)
+    XCTAssertTrue(host.registry[5300] === editor)
+  }
+
+  @MainActor
+  func testMultilinePaddingBeforeScrollingAndPlaceholderIndependence() {
+    let host = NativelyIosHost()
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 5310, viewType: "NativelyTextView"),
+      .setFrame(id: 5310, x: 0, y: 0, width: 260, height: 160),
+      .setProperty(id: 5310, name: "fontSize", value: .doubleValue(20)),
+      .setProperty(id: 5310, name: "contentPaddingLeft", value: .doubleValue(24)),
+      .setProperty(id: 5310, name: "contentPaddingTop", value: .doubleValue(18)),
+      .setProperty(id: 5310, name: "contentPaddingRight", value: .doubleValue(30)),
+      .setProperty(id: 5310, name: "contentPaddingBottom", value: .doubleValue(22)),
+      .setProperty(id: 5310, name: "placeholder", value: .stringValue("Message")),
+      .setProperty(id: 5310, name: "placeholderFontSize", value: .doubleValue(18)),
+      .setProperty(id: 5310, name: "placeholderColor", value: .colorValue(0xFF607D8B)),
+    ])
+    XCTAssertEqual(batch.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+    guard let editor = host.registry[5310] as? NativelyTextView else {
+      return XCTFail("Expected native multiline editor")
+    }
+    editor.layoutIfNeeded()
+    XCTAssertEqual(editor.textContainerInset, UIEdgeInsets(top: 18, left: 24, bottom: 22, right: 30))
+    XCTAssertEqual(editor.textContainer.lineFragmentPadding, 0)
+    guard let hint = editor.subviews.compactMap({ $0 as? UILabel }).first else {
+      return XCTFail("Expected owned placeholder label")
+    }
+    XCTAssertEqual(hint.frame.origin, CGPoint(x: 24, y: 18))
+    XCTAssertEqual(hint.frame.width, 206)
+    XCTAssertEqual(hint.font.pointSize, 18)
+    XCTAssertFalse(hint.isHidden)
+    XCTAssertFalse(hint.isUserInteractionEnabled)
+    XCTAssertFalse(hint.isAccessibilityElement)
+    editor.text = "Short text"
+    editor.layoutIfNeeded()
+    XCTAssertTrue(hint.isHidden)
+    XCTAssertEqual(editor.contentOffset, .zero)
+    let caret = editor.caretRect(for: editor.beginningOfDocument)
+    XCTAssertEqual(caret.minX, 24, accuracy: 1)
+    // UIKit owns caret overhang relative to the text line. Compare the
+    // displacement caused by padding rather than imposing a caret shape.
+    let reference = UITextView(frame: editor.frame)
+    reference.font = editor.font
+    reference.textContainerInset = .zero
+    reference.textContainer.lineFragmentPadding = 0
+    reference.text = "Short text"
+    reference.layoutIfNeeded()
+    let referenceCaret = reference.caretRect(for: reference.beginningOfDocument)
+    XCTAssertEqual(caret.minY - referenceCaret.minY, 18, accuracy: 0.01)
+    XCTAssertEqual(editor.font?.pointSize, 20)
+    editor.text = ""
+    XCTAssertFalse(hint.isHidden)
+  }
+
+  @MainActor
+  func testSingleAndMultilineMinimumHeightPlacementEvidence() {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+    let controller = UIViewController()
+    window.rootViewController = controller
+    window.makeKeyAndVisible()
+    defer { window.isHidden = true }
+    let font = UIFont.systemFont(ofSize: 16)
+    let insets = NativelyInsets(left: 16, top: 16, right: 16, bottom: 16)
+    let single = NativelyTextField(frame: CGRect(x: 0, y: 0, width: 300, height: 56))
+    single.font = font
+    single.nativelyContentInsets = insets
+    single.text = "Message"
+    controller.view.addSubview(single)
+    XCTAssertTrue(single.becomeFirstResponder())
+    single.layoutIfNeeded()
+    let singleCaret = single.caretRect(for: single.beginningOfDocument)
+    single.resignFirstResponder()
+
+    let multiline = NativelyTextView(frame: single.frame, textContainer: nil)
+    multiline.font = font
+    multiline.textContainerInset = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+    multiline.textContainer.lineFragmentPadding = 0
+    multiline.nativelyPlaceholder = "Message"
+    controller.view.addSubview(multiline)
+    multiline.layoutIfNeeded()
+    guard let hint = multiline.subviews.compactMap({ $0 as? UILabel }).first else {
+      return XCTFail("Expected multiline hint label")
+    }
+    let hintTop = hint.frame.minY
+    multiline.text = "Message"
+    multiline.layoutIfNeeded()
+    let multilineCaret = multiline.caretRect(for: multiline.beginningOfDocument)
+
+    // Diagnostic evidence uses UIKit's own line metrics, not a Dart estimate.
+    // Do not assert equal caret shapes: those remain platform control details.
+    XCTAssertEqual(hintTop, 16, accuracy: 0.001)
+    XCTAssertGreaterThan(singleCaret.height, 0)
+    XCTAssertGreaterThan(multilineCaret.height, 0)
+    print("NATIVELY_PLACEMENT fontLineHeight=\(font.lineHeight) singleCaret=\(singleCaret) multilineCaret=\(multilineCaret) hintTop=\(hintTop) minimumSurplus=\(56 - 32 - font.lineHeight)")
+  }
+
+  @MainActor
+  func testSingleLineEditorUsesNativeParagraphNormalization() {
+    let host = NativelyIosHost()
+    let original = "First paragraph\nSecond paragraph\nThird paragraph"
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 5311, viewType: "UITextField"),
+      .setFrame(id: 5311, x: 0, y: 0, width: 260, height: 56),
+      .setProperty(id: 5311, name: "text", value: .stringValue(original)),
+    ])
+    XCTAssertEqual(batch.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+    guard let editor = host.registry[5311] as? NativelyTextField else {
+      return XCTFail("Expected native single-line editor")
+    }
+    // The platform owns single-line normalization, including after replacing
+    // a multiline editor. Compare against an independent UIKit control.
+    let reference = UITextField(frame: editor.frame)
+    reference.text = original
+    XCTAssertEqual(editor.text, reference.text)
+    XCTAssertEqual(editor.text, "First paragraph Second paragraph Third paragraph")
+  }
+
+  @MainActor
+  func testUIKitAttributedAssignmentNormalizesParagraphBreaks() {
+    let original = "First paragraph\nSecond paragraph\nThird paragraph"
+    let editor = UITextField(frame: CGRect(x: 0, y: 0, width: 260, height: 56))
+    editor.attributedText = NSAttributedString(string: original)
+    XCTAssertEqual(editor.text, "First paragraph Second paragraph Third paragraph")
+    XCTAssertEqual(editor.attributedText?.string, "First paragraph Second paragraph Third paragraph")
+  }
+
+  @MainActor
+  func testUIKitTextInputReplacementNormalizesParagraphBreaks() {
+    let original = "First paragraph\nSecond paragraph\nThird paragraph"
+    let editor = UITextField(frame: CGRect(x: 0, y: 0, width: 260, height: 56))
+    guard let range = editor.textRange(
+      from: editor.beginningOfDocument, to: editor.endOfDocument
+    ) else { return XCTFail("Expected native text range") }
+    editor.replace(range, withText: original)
+    XCTAssertEqual(editor.text, "First paragraph Second paragraph Third paragraph")
   }
 
   @MainActor
@@ -212,7 +507,7 @@ final class RunnerTests: XCTestCase {
     // UNREGISTER_EVENT(2, "onPressed").
     let unregister = Data([
       0x4e, 0x41, 0x54, 0x56,
-      2, 0, 0, 0,
+      3, 0, 0, 0,
       1, 0, 0, 0,
       20, 0, 0, 0,
       9,
@@ -297,7 +592,7 @@ final class RunnerTests: XCTestCase {
     // Binary wire batch produced by Dart Flex layout kernel:
     // Column(children: [Text, Row(children: [Text, Expanded]), Flexible, Button])
     let initialBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x02, 0x00, 0x00, 0x00, 0x1c, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x79, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x76, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x08, 0x00, 0x50, 0x72, 0x65, 0x66, 0x69, 0x78, 0x3a, 0x20, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x30, 0x07, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00
+      0x4e, 0x41, 0x54, 0x56, 0x03, 0x00, 0x00, 0x00, 0x1c, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x79, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x76, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x08, 0x00, 0x50, 0x72, 0x65, 0x66, 0x69, 0x78, 0x3a, 0x20, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x30, 0x07, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00
     ])
 
     initialBatch.withUnsafeBytes { raw in
@@ -340,7 +635,7 @@ final class RunnerTests: XCTestCase {
 
     // Apply geometry-changing state update batch
     let updateBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x02, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0xba, 0x00, 0x00, 0x00, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x31, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x31
+      0x4e, 0x41, 0x54, 0x56, 0x03, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0xba, 0x00, 0x00, 0x00, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x31, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x31
     ])
     updateBatch.withUnsafeBytes { raw in
       XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
@@ -384,7 +679,7 @@ final class RunnerTests: XCTestCase {
     //   Positioned(right: 15, bottom: 20, width: 100, height: 44, Button('Action', onPressed)),
     // ])
     let initialBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x02, 0x00, 0x00, 0x00, 0x0f, 0x00, 0x00, 0x00, 0x93, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x69, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x67, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x6d, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x4f, 0x76, 0x65, 0x72, 0x6c, 0x61, 0x79, 0x3a, 0x20, 0x30, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00
+      0x4e, 0x41, 0x54, 0x56, 0x03, 0x00, 0x00, 0x00, 0x0f, 0x00, 0x00, 0x00, 0x93, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x69, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x67, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x6d, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x4f, 0x76, 0x65, 0x72, 0x6c, 0x61, 0x79, 0x3a, 0x20, 0x30, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00
     ])
 
     initialBatch.withUnsafeBytes { raw in
@@ -430,7 +725,7 @@ final class RunnerTests: XCTestCase {
 
     // Apply update batch: move Positioned button and update text
     let updateBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x02, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x64, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6b, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x31
+      0x4e, 0x41, 0x54, 0x56, 0x03, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x64, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6b, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x31
     ])
     updateBatch.withUnsafeBytes { raw in
       XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
@@ -858,6 +1153,383 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(natively_ios_clipboard_has_text(), 0)
   }
 
+  @MainActor
+  func testNativeTextInputUsesRealUIKitAndBinaryEvents() {
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 240))
+    host.rootView = rootView
+    host.eventDispatcher = textInputEventDispatcher
+
+    let createBatch = buildBatchBuffer(commands: [
+      .createNode(id: 5100, viewType: "UIView"),
+      .createNode(id: 5101, viewType: "UITextField"),
+      .createNode(id: 5102, viewType: "NativelyTextView"),
+      .insertChild(parentId: 5100, childId: 5101, index: 0),
+      .insertChild(parentId: 5100, childId: 5102, index: 1),
+      .setProperty(id: 5101, name: "text", value: .stringValue("start")),
+      .setProperty(id: 5101, name: "keyboardType", value: .intValue(2)),
+      .setProperty(id: 5101, name: "numberSigned", value: .boolValue(true)),
+      .setProperty(id: 5101, name: "obscureText", value: .boolValue(true)),
+      .setProperty(id: 5102, name: "textCapitalization", value: .intValue(0)),
+      .setProperty(id: 5102, name: "autocorrect", value: .boolValue(true)),
+      .setProperty(id: 5102, name: "enableSuggestions", value: .boolValue(false)),
+      .setProperty(id: 5102, name: "readOnly", value: .boolValue(true)),
+      .registerEvent(id: 5101, eventType: "edit"),
+      .registerEvent(id: 5101, eventType: "submit"),
+      .registerEvent(id: 5101, eventType: "focusChange"),
+    ])
+    createBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    guard let field = host.registry[5101] as? NativelyTextField,
+          let textView = host.registry[5102] as? NativelyTextView else {
+      return XCTFail("Phase 13 must materialize genuine UIKit editors")
+    }
+    XCTAssertEqual(field.text, "start")
+    XCTAssertEqual(field.keyboardType, .numbersAndPunctuation)
+    XCTAssertTrue(field.isSecureTextEntry)
+    XCTAssertEqual(textView.autocapitalizationType, .words)
+    XCTAssertEqual(textView.autocorrectionType, .yes)
+    XCTAssertTrue(textView.isReadOnly)
+    XCTAssertFalse(textView.delegate!.textView!(textView, shouldChangeTextIn: NSRange(location: 0, length: 0), replacementText: "x"))
+
+    field.text = "A😀"
+    let end = field.endOfDocument
+    field.selectedTextRange = field.textRange(from: end, to: end)
+    sTextInputEventType = ""
+    sTextInputPayload = Data()
+    field.sendActions(for: .editingChanged)
+    XCTAssertEqual(sTextInputEventType, "edit")
+    XCTAssertEqual(sTextInputPayload.count, 4 + 5 + 16)
+    XCTAssertEqual(sTextInputPayload.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 9, as: Int32.self) }.littleEndian, 3)
+
+    XCTAssertTrue(field.delegate!.textFieldShouldReturn!(field))
+    XCTAssertEqual(sTextInputEventType, "submit")
+    XCTAssertEqual(Array(sTextInputPayload.prefix(4)), [5, 0, 0, 0])
+
+    let originalField = field
+    let updateBatch = buildBatchBuffer(commands: [
+      .setProperty(id: 5101, name: "text", value: .stringValue("updated")),
+      .setProperty(id: 5101, name: "selectionBase", value: .intValue(2)),
+      .setProperty(id: 5101, name: "selectionExtent", value: .intValue(2)),
+      .setProperty(id: 5101, name: "composingStart", value: .intValue(0)),
+      .setProperty(id: 5101, name: "composingEnd", value: .intValue(3)),
+      .setProperty(id: 5101, name: "readOnly", value: .boolValue(true)),
+    ])
+    updateBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertTrue(host.registry[5101] === originalField)
+    XCTAssertEqual(field.currentSelectionOffsets().0, 2)
+    XCTAssertEqual(field.currentComposingOffsets().0, 0)
+    XCTAssertEqual(field.currentComposingOffsets().1, 3)
+    XCTAssertFalse(field.delegate!.textField!(field, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "x"))
+
+    // Clearing composition must work even when Dart intentionally sends an
+    // unset (-1/-1) selection. The native marked range must not survive as
+    // stale IME state.
+    let clearCompositionBatch = buildBatchBuffer(commands: [
+      .setProperty(id: 5101, name: "selectionBase", value: .intValue(-1)),
+      .setProperty(id: 5101, name: "selectionExtent", value: .intValue(-1)),
+      .setProperty(id: 5101, name: "composingStart", value: .intValue(-1)),
+      .setProperty(id: 5101, name: "composingEnd", value: .intValue(-1)),
+    ])
+    clearCompositionBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertNil(field.markedTextRange)
+  }
+
+  @MainActor
+  func testNextPreviousKeyboardActionsTransferRetainedUIKitFocus() {
+    guard let windowScene = UIApplication.shared.connectedScenes
+      .compactMap({ $0 as? UIWindowScene })
+      .first else {
+      return XCTFail("UIKit focus traversal test requires a window scene")
+    }
+
+    let previousKeyWindow = windowScene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: windowScene)
+    let presenter = UIViewController()
+    window.rootViewController = presenter
+    window.makeKeyAndVisible()
+    defer {
+      window.isHidden = true
+      previousKeyWindow?.makeKeyAndVisible()
+    }
+
+    let host = NativelyIosHost()
+    host.rootView = presenter.view
+    host.eventDispatcher = textInputEventDispatcher
+    let createBatch = buildBatchBuffer(commands: [
+      .createNode(id: 5150, viewType: "UIView"),
+      .createNode(id: 5151, viewType: "UITextField"),
+      .createNode(id: 5152, viewType: "UITextField"),
+      .insertChild(parentId: 5150, childId: 5151, index: 0),
+      .insertChild(parentId: 5150, childId: 5152, index: 1),
+      .setFrame(id: 5150, x: 0, y: 0, width: 320, height: 160),
+      .setFrame(id: 5151, x: 20, y: 20, width: 280, height: 48),
+      .setFrame(id: 5152, x: 20, y: 84, width: 280, height: 48),
+      .setProperty(id: 5151, name: "text", value: .stringValue("first")),
+      .setProperty(id: 5151, name: "selectionBase", value: .intValue(2)),
+      .setProperty(id: 5151, name: "selectionExtent", value: .intValue(2)),
+      .setProperty(id: 5151, name: "textInputAction", value: .intValue(6)),
+      .setProperty(id: 5152, name: "text", value: .stringValue("second")),
+      .setProperty(id: 5152, name: "selectionBase", value: .intValue(1)),
+      .setProperty(id: 5152, name: "selectionExtent", value: .intValue(4)),
+      .setProperty(id: 5152, name: "textInputAction", value: .intValue(7)),
+      .registerEvent(id: 5151, eventType: "submit"),
+      .registerEvent(id: 5152, eventType: "submit"),
+    ])
+    createBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(5150), .ok)
+
+    guard let first = host.registry[5151] as? NativelyTextField,
+          let second = host.registry[5152] as? NativelyTextField else {
+      return XCTFail("Expected two genuine UIKit text fields")
+    }
+    XCTAssertEqual(first.returnKeyType, .next)
+    XCTAssertEqual(second.returnKeyType, .default)
+    let initialFocus = buildBatchBuffer(commands: [
+      .setProperty(id: 5151, name: "isFocused", value: .boolValue(true)),
+      .setProperty(id: 5151, name: "selectionBase", value: .intValue(2)),
+      .setProperty(id: 5151, name: "selectionExtent", value: .intValue(2)),
+    ])
+    initialFocus.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertTrue(first.isFirstResponder)
+    XCTAssertEqual(first.currentSelectionOffsets().0, 2)
+
+    XCTAssertTrue(first.delegate!.textFieldShouldReturn!(first))
+    XCTAssertEqual(sTextInputNodeId, 5151)
+    XCTAssertEqual(sTextInputEventType, "submit")
+    let forward = buildBatchBuffer(commands: [
+      .setProperty(id: 5152, name: "isFocused", value: .boolValue(true)),
+      .setProperty(id: 5151, name: "isFocused", value: .boolValue(false)),
+      .setProperty(id: 5152, name: "selectionBase", value: .intValue(1)),
+      .setProperty(id: 5152, name: "selectionExtent", value: .intValue(4)),
+    ])
+    forward.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertFalse(first.isFirstResponder)
+    XCTAssertTrue(second.isFirstResponder)
+    XCTAssertTrue(host.registry[5151] === first)
+    XCTAssertTrue(host.registry[5152] === second)
+    XCTAssertEqual(first.currentSelectionOffsets().0, 2)
+    XCTAssertEqual(second.currentSelectionOffsets().0, 1)
+    XCTAssertEqual(second.currentSelectionOffsets().1, 4)
+
+    XCTAssertTrue(second.delegate!.textFieldShouldReturn!(second))
+    XCTAssertEqual(sTextInputNodeId, 5152)
+    XCTAssertEqual(sTextInputEventType, "submit")
+    let reverse = buildBatchBuffer(commands: [
+      .setProperty(id: 5151, name: "isFocused", value: .boolValue(true)),
+      .setProperty(id: 5152, name: "isFocused", value: .boolValue(false)),
+      .setProperty(id: 5151, name: "selectionBase", value: .intValue(2)),
+      .setProperty(id: 5151, name: "selectionExtent", value: .intValue(2)),
+    ])
+    reverse.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertTrue(first.isFirstResponder)
+    XCTAssertFalse(second.isFirstResponder)
+    XCTAssertEqual(first.currentSelectionOffsets().0, 2)
+    XCTAssertEqual(second.currentSelectionOffsets().0, 1)
+    XCTAssertEqual(second.currentSelectionOffsets().1, 4)
+  }
+
+  @MainActor
+  func testNativeTextFieldStylingRetainsRealUIKitEditor() {
+    let host = NativelyIosHost()
+    let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 240))
+    host.rootView = rootView
+
+    let createBatch = buildBatchBuffer(commands: [
+      .createNode(id: 5200, viewType: "UIView"),
+      .createNode(id: 5201, viewType: "UITextField"),
+      .insertChild(parentId: 5200, childId: 5201, index: 0),
+      .setFrame(id: 5200, x: 0, y: 0, width: 320, height: 240),
+      .setFrame(id: 5201, x: 20, y: 30, width: 240, height: 60),
+      .setProperty(id: 5201, name: "text", value: .stringValue("editing")),
+      .setProperty(id: 5201, name: "selectionBase", value: .intValue(2)),
+      .setProperty(id: 5201, name: "selectionExtent", value: .intValue(5)),
+      .setProperty(id: 5201, name: "composingStart", value: .intValue(1)),
+      .setProperty(id: 5201, name: "composingEnd", value: .intValue(6)),
+      .setProperty(id: 5201, name: "placeholder", value: .stringValue("Styled hint")),
+      .setProperty(id: 5201, name: "placeholderColor", value: .colorValue(0xFF506070)),
+      .setProperty(id: 5201, name: "placeholderFontSize", value: .doubleValue(12)),
+      .setProperty(id: 5201, name: "placeholderFontWeight", value: .intValue(600)),
+      .setProperty(id: 5201, name: "placeholderFontStyle", value: .intValue(1)),
+      .setProperty(id: 5201, name: "contentPaddingLeft", value: .doubleValue(11)),
+      .setProperty(id: 5201, name: "contentPaddingTop", value: .doubleValue(7)),
+      .setProperty(id: 5201, name: "contentPaddingRight", value: .doubleValue(13)),
+      .setProperty(id: 5201, name: "contentPaddingBottom", value: .doubleValue(9)),
+      .setProperty(id: 5201, name: "backgroundColor", value: .colorValue(0xFFF0F1F2)),
+      .setProperty(id: 5201, name: "borderWidth", value: .doubleValue(2)),
+      .setProperty(id: 5201, name: "borderColor", value: .colorValue(0xFF112233)),
+      .setProperty(id: 5201, name: "borderRadius", value: .doubleValue(8)),
+    ])
+    createBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(5200), .ok)
+
+    guard let field = host.registry[5201] as? NativelyTextField else {
+      return XCTFail("Styled TextField must materialize as a real UITextField")
+    }
+    let originalField = field
+    XCTAssertEqual(field.text, "editing")
+    XCTAssertEqual(field.currentSelectionOffsets().0, 2)
+    XCTAssertEqual(field.currentSelectionOffsets().1, 5)
+    XCTAssertEqual(field.currentComposingOffsets().0, 1)
+    XCTAssertEqual(field.currentComposingOffsets().1, 6)
+    XCTAssertEqual(field.nativelyContentInsets, NativelyInsets(left: 11, top: 7, right: 13, bottom: 9))
+    XCTAssertEqual(field.textRect(forBounds: CGRect(x: 0, y: 0, width: 100, height: 50)),
+                   CGRect(x: 11, y: 7, width: 76, height: 34))
+
+    guard let attributed = field.attributedPlaceholder else {
+      return XCTFail("Styled placeholder must remain attributed")
+    }
+    XCTAssertEqual(attributed.string, "Styled hint")
+    XCTAssertEqual(
+      attributed.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor,
+      NativelyTextStyleResolver.resolveColor(0xFF506070)
+    )
+    guard let font = attributed.attribute(.font, at: 0, effectiveRange: nil) as? UIFont else {
+      return XCTFail("Styled placeholder must carry its font")
+    }
+    XCTAssertEqual(font.pointSize, 12, accuracy: 0.01)
+    XCTAssertTrue(font.fontDescriptor.symbolicTraits.contains(.traitBold))
+    XCTAssertTrue(font.fontDescriptor.symbolicTraits.contains(.traitItalic))
+    let initialDecoration = host.getDecorationState(nodeId: 5201)
+    XCTAssertEqual(initialDecoration?.backgroundColor, 0xFFF0F1F2)
+    XCTAssertEqual(initialDecoration?.borderWidth, 2)
+    XCTAssertEqual(initialDecoration?.borderColor, 0xFF112233)
+    XCTAssertEqual(initialDecoration?.borderRadius, 8)
+
+    let updateBatch = buildBatchBuffer(commands: [
+      .setProperty(id: 5201, name: "borderColor", value: .colorValue(0xFF445566)),
+      .setProperty(id: 5201, name: "contentPaddingLeft", value: .doubleValue(0)),
+      .setProperty(id: 5201, name: "contentPaddingTop", value: .doubleValue(0)),
+      .setProperty(id: 5201, name: "contentPaddingRight", value: .doubleValue(0)),
+      .setProperty(id: 5201, name: "contentPaddingBottom", value: .doubleValue(0)),
+    ])
+    updateBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    XCTAssertTrue(host.registry[5201] === originalField)
+    XCTAssertEqual(field.text, "editing")
+    XCTAssertEqual(field.currentSelectionOffsets().0, 2)
+    XCTAssertEqual(field.currentSelectionOffsets().1, 5)
+    XCTAssertEqual(field.currentComposingOffsets().0, 1)
+    XCTAssertEqual(field.currentComposingOffsets().1, 6)
+    XCTAssertEqual(field.nativelyContentInsets, NativelyInsets(left: 0, top: 0, right: 0, bottom: 0))
+    XCTAssertEqual(field.textRect(forBounds: CGRect(x: 0, y: 0, width: 100, height: 50)),
+                   CGRect(x: 0, y: 0, width: 100, height: 50))
+    XCTAssertEqual(host.getDecorationState(nodeId: 5201)?.borderColor, 0xFF445566)
+  }
+
+  @MainActor
+  func testGenericUIKitHierarchyRetainsEditorDuringSiblingChanges() {
+    let host = NativelyIosHost()
+    host.rootView = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 240))
+    host.eventDispatcher = flexEventDispatcher
+
+    let initial = buildBatchBuffer(commands: [
+      .createNode(id: 5400, viewType: "UIView"),
+      .createNode(id: 5401, viewType: "UILabel"),
+      .createNode(id: 5402, viewType: "UILabel"),
+      .createNode(id: 5403, viewType: "UITextField"),
+      .createNode(id: 5404, viewType: "UIButton"),
+      .createNode(id: 5405, viewType: "UILabel"),
+      .setFrame(id: 5400, x: 0, y: 0, width: 300, height: 48),
+      .setFrame(id: 5401, x: 0, y: 0, width: 48, height: 48),
+      .setFrame(id: 5402, x: 52, y: 0, width: 20, height: 48),
+      .setFrame(id: 5403, x: 72, y: 0, width: 154, height: 48),
+      .setFrame(id: 5404, x: 226, y: 0, width: 26, height: 48),
+      .setFrame(id: 5405, x: 252, y: 0, width: 48, height: 48),
+      .setProperty(id: 5403, name: "text", value: .stringValue("editing")),
+      .setProperty(id: 5403, name: "selectionBase", value: .intValue(1)),
+      .setProperty(id: 5403, name: "selectionExtent", value: .intValue(5)),
+      .setProperty(id: 5403, name: "composingStart", value: .intValue(0)),
+      .setProperty(id: 5403, name: "composingEnd", value: .intValue(7)),
+      .registerEvent(id: 5400, eventType: "onTap"),
+      .registerEvent(id: 5404, eventType: "onPressed"),
+      .insertChild(parentId: 5400, childId: 5401, index: 0),
+      .insertChild(parentId: 5400, childId: 5402, index: 1),
+      .insertChild(parentId: 5400, childId: 5403, index: 2),
+      .insertChild(parentId: 5400, childId: 5404, index: 3),
+      .insertChild(parentId: 5400, childId: 5405, index: 4),
+    ])
+    initial.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(host.mountContentRoot(5400), .ok)
+
+    guard let container = host.registry[5400],
+          let editor = host.registry[5403] as? NativelyTextField,
+          let suffixButton = host.registry[5404] as? UIButton else {
+      return XCTFail("Expected real generic UIKit hierarchy")
+    }
+    XCTAssertEqual(container.subviews.count, 5)
+    XCTAssertTrue(container.subviews[2] === editor)
+    XCTAssertTrue(container.subviews[3] === suffixButton)
+    XCTAssertEqual(editor.text, "editing")
+    XCTAssertEqual(editor.desiredSelectionBase, 1)
+    XCTAssertEqual(editor.desiredSelectionExtent, 5)
+    XCTAssertEqual(editor.desiredComposingStart, 0)
+    XCTAssertEqual(editor.desiredComposingEnd, 7)
+
+    sFlexEventCount = 0
+    suffixButton.sendActions(for: .touchUpInside)
+    XCTAssertEqual(sFlexEventCount, 1)
+    XCTAssertEqual(sFlexEventNodeId, 5404)
+    XCTAssertEqual(sFlexEventType, "onPressed")
+    let containerTap = container.gestureRecognizers?
+      .compactMap { $0 as? NativelyTapGestureRecognizer }
+      .first
+    XCTAssertNotNil(containerTap)
+    XCTAssertFalse(containerTap?.cancelsTouchesInView ?? true)
+
+    let replacePrefix = buildBatchBuffer(commands: [
+      .removeChild(parentId: 5400, childId: 5402),
+      .deleteNode(id: 5402),
+      .createNode(id: 5406, viewType: "UILabel"),
+      .setFrame(id: 5406, x: 52, y: 0, width: 20, height: 48),
+      .insertChild(parentId: 5400, childId: 5406, index: 1),
+    ])
+    replacePrefix.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertTrue(host.registry[5403] === editor)
+    XCTAssertTrue(host.registry[5404] === suffixButton)
+    XCTAssertNil(host.registry[5402])
+    XCTAssertTrue(container.subviews[1] === host.registry[5406])
+    XCTAssertEqual(editor.text, "editing")
+    XCTAssertEqual(editor.desiredSelectionBase, 1)
+    XCTAssertEqual(editor.desiredSelectionExtent, 5)
+    XCTAssertEqual(editor.desiredComposingStart, 0)
+    XCTAssertEqual(editor.desiredComposingEnd, 7)
+
+    let removePrefix = buildBatchBuffer(commands: [
+      .removeChild(parentId: 5400, childId: 5406),
+      .deleteNode(id: 5406),
+    ])
+    removePrefix.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertEqual(container.subviews.count, 4)
+    XCTAssertTrue(container.subviews[1] === editor)
+    XCTAssertTrue(container.subviews[2] === suffixButton)
+    XCTAssertTrue(host.registry[5403] === editor)
+  }
+
   private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
     var payload = Data()
     for cmd in commands {
@@ -1033,6 +1705,32 @@ final class RunnerTests: XCTestCase {
           payload.append(Data(bytes: &durationLE, count: 4))
           payload.append(Data(bytes: &curveByte, count: 1))
         }
+
+      case .ensureVisible(
+        let id, let x, let y, let width, let height,
+        let paddingLeft, let paddingTop, let paddingRight, let paddingBottom,
+        let insetLeft, let insetTop, let insetRight, let insetBottom,
+        let animated, let durationMicros, let curveId
+      ):
+        payload.append(0x0B)
+        var idLE = id.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+        for value in [
+          x, y, width, height,
+          paddingLeft, paddingTop, paddingRight, paddingBottom,
+          insetLeft, insetTop, insetRight, insetBottom,
+        ] {
+          var bits = value.bitPattern.littleEndian
+          payload.append(Data(bytes: &bits, count: 8))
+        }
+        var animByte: UInt8 = animated ? 1 : 0
+        payload.append(Data(bytes: &animByte, count: 1))
+        if animated {
+          var durationLE = durationMicros.littleEndian
+          var curveByte = curveId
+          payload.append(Data(bytes: &durationLE, count: 4))
+          payload.append(Data(bytes: &curveByte, count: 1))
+        }
       }
     }
 
@@ -1085,6 +1783,24 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(scrollView.contentSize, CGSize(width: 390, height: 2200))
     XCTAssertTrue(scrollView.clipsToBounds)
     XCTAssertTrue(scrollView.contentContainer.subviews.contains(button))
+    XCTAssertTrue(scrollView.alwaysBounceVertical)
+    XCTAssertFalse(scrollView.alwaysBounceHorizontal)
+
+    let horizontalBatch = buildBatchBuffer(commands: [
+      .setProperty(id: 1, name: "scrollDirection", value: .intValue(1)),
+    ])
+    horizontalBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+    XCTAssertFalse(scrollView.alwaysBounceVertical)
+    XCTAssertTrue(scrollView.alwaysBounceHorizontal)
+
+    let verticalBatch = buildBatchBuffer(commands: [
+      .setProperty(id: 1, name: "scrollDirection", value: .intValue(0)),
+    ])
+    verticalBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
 
     // Programmatic jump
     let jumpBatch = buildBatchBuffer(commands: [.scrollTo(id: 1, offset: 500.0, animated: false, durationMicros: 0, curveId: 0)])
@@ -1099,5 +1815,177 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(button.title(for: .normal), "Increment")
 
     host.reset()
+  }
+
+  @MainActor
+  func testEnsureVisibleUsesRealUIKitOffsetAndTemporaryRange() async {
+    NativelyIosHost.shared.reset()
+    let host = NativelyIosHost.shared
+    host.rootView = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 200))
+    let setup = buildBatchBuffer(commands: [
+      .createNode(id: 6100, viewType: "UIScrollView"),
+      .setFrame(id: 6100, x: 0, y: 0, width: 100, height: 200),
+      .setProperty(id: 6100, name: "contentWidth", value: .doubleValue(100)),
+      .setProperty(id: 6100, name: "contentHeight", value: .doubleValue(320)),
+      .setProperty(id: 6100, name: "keyboardDismissBehavior", value: .intValue(1)),
+      .scrollTo(id: 6100, offset: 100, animated: false, durationMicros: 0, curveId: 0),
+    ])
+    setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    guard let scrollView = host.registry[6100] as? NativelyScrollView else {
+      return XCTFail("Expected real NativelyScrollView")
+    }
+    XCTAssertEqual(scrollView.keyboardDismissMode, .interactive)
+
+    let visible = buildBatchBuffer(commands: [
+      .ensureVisible(
+        id: 6100,
+        descendantX: 0, descendantY: 120,
+        descendantWidth: 100, descendantHeight: 40,
+        paddingLeft: 20, paddingTop: 20, paddingRight: 20, paddingBottom: 20,
+        viewportInsetLeft: 0, viewportInsetTop: 0,
+        viewportInsetRight: 0, viewportInsetBottom: 80,
+        animated: false, durationMicros: 0, curveId: 0
+      ),
+    ])
+    visible.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertEqual(scrollView.contentOffset.y, 100, accuracy: 0.001)
+    XCTAssertEqual(scrollView.keyboardExtraEndRange, 0, accuracy: 0.001)
+
+    let obscured = buildBatchBuffer(commands: [
+      .ensureVisible(
+        id: 6100,
+        descendantX: 0, descendantY: 280,
+        descendantWidth: 100, descendantHeight: 40,
+        paddingLeft: 20, paddingTop: 20, paddingRight: 20, paddingBottom: 20,
+        viewportInsetLeft: 0, viewportInsetTop: 0,
+        viewportInsetRight: 0, viewportInsetBottom: 80,
+        animated: false, durationMicros: 0, curveId: 0
+      ),
+    ])
+    obscured.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertEqual(scrollView.contentOffset.y, 220, accuracy: 0.001)
+    XCTAssertEqual(scrollView.keyboardExtraEndRange, 100, accuracy: 0.001)
+
+    scrollView.beginKeyboardRangeCleanup(durationMicros: 100_000, curveId: 4)
+
+    // Cleanup must not collapse the temporary range synchronously. That would
+    // produce the visible jump seen when Done dismisses the keyboard on the
+    // final field. The offset and range remain intact at animation start.
+    XCTAssertEqual(scrollView.contentOffset.y, 220, accuracy: 0.001)
+    XCTAssertEqual(scrollView.keyboardExtraEndRange, 100, accuracy: 0.001)
+
+    try? await Task.sleep(nanoseconds: 200_000_000)
+    XCTAssertEqual(scrollView.contentOffset.y, 120, accuracy: 0.5)
+    XCTAssertEqual(scrollView.keyboardExtraEndRange, 0, accuracy: 0.001)
+  }
+
+  @available(iOS 16.0, *)
+  @MainActor
+  func testSystemTextInteractionPreservesLogicalFocusAndNativeSelection() {
+    guard let windowScene = UIApplication.shared.connectedScenes
+      .compactMap({ $0 as? UIWindowScene })
+      .first else {
+      return XCTFail("UIKit text-interaction test requires a window scene")
+    }
+
+    let previousKeyWindow = windowScene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: windowScene)
+    let presenter = UIViewController()
+    window.rootViewController = presenter
+    window.makeKeyAndVisible()
+    defer {
+      window.isHidden = true
+      previousKeyWindow?.makeKeyAndVisible()
+    }
+
+    let host = NativelyIosHost()
+    host.rootView = presenter.view
+    host.eventDispatcher = textInputEventDispatcher
+    let createBatch = buildBatchBuffer(commands: [
+      .createNode(id: 5201, viewType: "UITextField"),
+      .createNode(id: 5202, viewType: "NativelyTextView"),
+      .setProperty(id: 5201, name: "text", value: .stringValue("native selection")),
+      .setProperty(id: 5202, name: "text", value: .stringValue("multiline selection")),
+      .registerEvent(id: 5201, eventType: "focusChange"),
+      .registerEvent(id: 5202, eventType: "focusChange"),
+    ])
+    createBatch.withUnsafeBytes { raw in
+      XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+    }
+
+    guard let field = host.registry[5201] as? NativelyTextField,
+          let textView = host.registry[5202] as? NativelyTextView else {
+      return XCTFail("Expected both UIKit editor types")
+    }
+    presenter.view.addSubview(field)
+    presenter.view.addSubview(textView)
+    let animator = ImmediateEditMenuAnimator()
+
+    func setFieldSelection(_ start: Int, _ end: Int) {
+      let startPosition = field.position(from: field.beginningOfDocument, offset: start)!
+      let endPosition = field.position(from: field.beginningOfDocument, offset: end)!
+      field.selectedTextRange = field.textRange(from: startPosition, to: endPosition)
+    }
+
+    let fieldSystemController = UIViewController()
+    fieldSystemController.modalPresentationStyle = .overFullScreen
+    setFieldSelection(0, 6)
+    field.textField(field, willDismissEditMenuWith: animator)
+    // Physical iOS can present the system controller after willDismissEditMenu
+    // but before didEndEditing. Preserve that ordering in the regression test.
+    presenter.present(fieldSystemController, animated: false)
+    sTextInputEventTypes = []
+    field.textFieldDidEndEditing(field)
+    XCTAssertTrue(
+      sTextInputEventTypes.isEmpty,
+      "Temporary UIKit ownership must not emit Dart focus loss"
+    )
+    setFieldSelection(16, 16)
+    field.textFieldDidBeginEditing(field)
+    XCTAssertEqual(field.currentSelectionOffsets().0, 0)
+    XCTAssertEqual(field.currentSelectionOffsets().1, 6)
+    XCTAssertTrue(
+      sTextInputEventTypes.isEmpty,
+      "Returning from UIKit must not emit a duplicate focus gain"
+    )
+
+    fieldSystemController.dismiss(animated: false)
+    sTextInputEventTypes = []
+    field.textFieldDidEndEditing(field)
+    XCTAssertEqual(
+      sTextInputEventTypes,
+      ["focusChange"],
+      "A genuine blur must still reach Dart"
+    )
+    XCTAssertEqual(sTextInputPayload, Data([0]))
+
+    let textViewSystemController = UIViewController()
+    textViewSystemController.modalPresentationStyle = .overFullScreen
+    textView.selectedRange = NSRange(location: 0, length: 9)
+    textView.textView(textView, willDismissEditMenuWith: animator)
+    presenter.present(textViewSystemController, animated: false)
+    sTextInputEventTypes = []
+    textView.textViewDidEndEditing(textView)
+    XCTAssertTrue(
+      sTextInputEventTypes.isEmpty,
+      "Temporary UITextView ownership must not emit Dart focus loss"
+    )
+    textView.selectedRange = NSRange(location: 19, length: 0)
+    textView.textViewDidBeginEditing(textView)
+    XCTAssertEqual(textView.selectedRange, NSRange(location: 0, length: 9))
+    XCTAssertTrue(
+      sTextInputEventTypes.isEmpty,
+      "UITextView resume must not emit a duplicate focus gain"
+    )
+
+    textViewSystemController.dismiss(animated: false)
+    sTextInputEventTypes = []
+    textView.textViewDidEndEditing(textView)
+    XCTAssertEqual(
+      sTextInputEventTypes,
+      ["focusChange"],
+      "A genuine UITextView blur must still reach Dart"
+    )
+    XCTAssertEqual(sTextInputPayload, Data([0]))
   }
 }

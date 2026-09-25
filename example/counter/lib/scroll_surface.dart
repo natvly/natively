@@ -204,12 +204,12 @@ class _ScrollAcceptanceSurfaceState extends State<ScrollAcceptanceSurface> {
                   key: ValueKey('list_item_$index'),
                   height: 64.0,
                   child: Container(
-                    padding: .symmetric(horizontal: 10),
+                    padding: const .symmetric(horizontal: 10),
                     decoration: BoxDecoration(
                       color: Color(
                         0xFF000000 | math.Random(index).nextInt(0x01000000),
                       ),
-                      borderRadius: .all(.circular(10)),
+                      borderRadius: const .all(.circular(10)),
                     ),
                     child: Row(
                       children: [

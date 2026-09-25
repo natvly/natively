@@ -4,6 +4,25 @@
 
 Accepted
 
+## 2026-09-22 amendment: native ensure-visible command
+
+Phase 13 adds a second imperative scrolling command, `ENSURE_VISIBLE` (opcode
+`0x0B`). This advances the mutation ABI from v2 to **v3**. The command carries
+Dart-computed descendant geometry, scroll padding, and viewport occlusion, but
+not a requested offset. The native host alone reads its actual physical offset,
+decides whether movement is necessary, and applies the minimum movement. This
+replaces and removes the rejected one-shot native scroll-offset query design.
+
+For keyboard occlusion, the host may temporarily extend its native end range
+without changing Dart-owned content geometry. It removes that range only after
+the keyboard is actually hidden and clamps safely. Ensure-visible animation is
+native-owned (250 ms, ease-out), is suppressed during drag/deceleration, and
+stale reveal intent is not replayed after a user-owned scroll. It does not
+enable the ordinary scroll event stream. Phase 13 also admits
+`ScrollViewKeyboardDismissBehavior.manual/onDrag`: iOS maps `onDrag` to
+interactive UIKit dismissal; Android requests IME hide only after native touch
+slop establishes a drag.
+
 ## Context
 
 Phase 11 introduces scrolling into Natively. Previous phases established that:
@@ -39,7 +58,9 @@ Native platform owns:
 - touch gesture handling & touch slop
 - active physical scrolling & multi-pointer tracking
 - momentum & deceleration curves (OverScroller on Android)
-- platform bounce physics (iOS UIScrollView bounce; Android EdgeEffect/stretch overscroll deferred)
+- platform bounce physics (iOS `UIScrollView` bounce remains drag-responsive
+  on the active axis even when the content extent is smaller than the
+  viewport; Android EdgeEffect/stretch overscroll deferred)
 - viewport clipping
 - native scroll animations
 ```
@@ -89,6 +110,9 @@ Scrolling semantics are partitioned into three explicit domains:
   - Programmatic scrolling (`ScrollController.jumpTo` and `ScrollController.animateTo`) is represented as a canonical mutation command:
     `SCROLL_TO`: `nodeId: uint64`, `offset: float64`, `animated: uint8` [, `durationMicros: uint32`, `curveId: uint8` if `animated == 1`].
   - Adding the animated duration/curve suffix changes the mutation record shape from the earlier Phase 4-10 wire contract. The mutation protocol therefore advances from ABI v1 to **ABI v2**. Dart, iOS, and Android advertise/require v2 together; a v1 host must be rejected during bootstrap rather than interpreting the new record under the old version number. The independently versioned text-measurement ABI remains v1.
+  - The Phase 13 `ENSURE_VISIBLE` record subsequently advances the mutation
+    protocol to ABI v3 as described in the amendment above. Hosts and Dart must
+    negotiate v3 together; v2 hosts are rejected before mutation delivery.
   - Negative offsets, NaN, and Infinite values are strictly rejected across Dart, iOS Swift, and Android Kotlin wire decoders with `INVALID_GEOMETRY`. If `animated == 1`, `curveId > 4` is rejected with `INVALID_PROPERTY_TYPE`.
   - Imperative scroll commands participate in success-aware transaction staging (`stagePendingMutations()`). On commit success, staged mutations are acknowledged; on commit failure, staged mutations are rolled back and retained for retry, preventing silent desynchronisation between Dart and native.
   - Native animation ownership: Dart issues a single animation command (`SCROLL_TO` with `animated == true`, duration in microseconds, and a curve identifier). Native platforms (iOS via `CADisplayLink` on the main runloop, Android via `ValueAnimator`) execute the frame-by-frame animation, driving the physical content offset.

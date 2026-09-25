@@ -1,0 +1,1378 @@
+{
+  "category": "text_field_geometry",
+  "constraints": {
+    "width": 300.0
+  },
+  "cases": {
+    "default_single_line": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 48.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 12.0,
+        "width": 300.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "padding_10_font_20_hint": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 50.0
+      },
+      "editable": {
+        "left": 10.0,
+        "top": 10.0,
+        "width": 280.0,
+        "height": 30.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "collapsed_single_line": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 24.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "is_collapsed_with_explicit_padding": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 38.0
+      },
+      "editable": {
+        "left": 3.0,
+        "top": 5.0,
+        "width": 290.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_default_padding": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 56.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_horizontal_only_padding": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 48.0
+      },
+      "editable": {
+        "left": 14.0,
+        "top": 12.0,
+        "width": 272.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "asymmetric_directional_large_hint": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 70.0
+      },
+      "editable": {
+        "left": 11.0,
+        "top": 13.0,
+        "width": 286.0,
+        "height": 45.0
+      },
+      "caret": {
+        "left": 283.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 45.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "all_widget_slots_ltr": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 48.0
+      },
+      "editable": {
+        "left": 72.0,
+        "top": 10.0,
+        "width": 154.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0,
+      "prefixIcon": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 48.0,
+        "height": 48.0
+      },
+      "prefix": {
+        "left": 52.0,
+        "top": 8.0,
+        "width": 20.0,
+        "height": 18.0
+      },
+      "suffix": {
+        "left": 226.0,
+        "top": 8.0,
+        "width": 22.0,
+        "height": 18.0
+      },
+      "suffixIcon": {
+        "left": 252.0,
+        "top": 0.0,
+        "width": 48.0,
+        "height": 48.0
+      }
+    },
+    "all_widget_slots_rtl": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 48.0
+      },
+      "editable": {
+        "left": 74.0,
+        "top": 10.0,
+        "width": 154.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 151.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0,
+      "prefixIcon": {
+        "left": 252.0,
+        "top": 0.0,
+        "width": 48.0,
+        "height": 48.0
+      },
+      "prefix": {
+        "left": 228.0,
+        "top": 8.0,
+        "width": 20.0,
+        "height": 18.0
+      },
+      "suffix": {
+        "left": 52.0,
+        "top": 8.0,
+        "width": 22.0,
+        "height": 18.0
+      },
+      "suffixIcon": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 48.0,
+        "height": 48.0
+      }
+    },
+    "long_single_line_focused": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 50.0
+      },
+      "editable": {
+        "left": 10.0,
+        "top": 10.0,
+        "width": 280.0,
+        "height": 30.0
+      },
+      "caret": {
+        "left": 143.66666666666666,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 2080.5
+    },
+    "multiline_three_lines": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 110.0
+      },
+      "editable": {
+        "left": 10.0,
+        "top": 10.0,
+        "width": 280.0,
+        "height": 90.0
+      },
+      "caret": {
+        "left": 205.33333333333331,
+        "top": 60.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "fixed_three_lines_empty": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 110.0
+      },
+      "editable": {
+        "left": 10.0,
+        "top": 10.0,
+        "width": 280.0,
+        "height": 90.0
+      },
+      "caret": {
+        "left": 205.33333333333331,
+        "top": 60.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "fixed_three_lines_one_line_content": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 110.0
+      },
+      "editable": {
+        "left": 10.0,
+        "top": 10.0,
+        "width": 280.0,
+        "height": 90.0
+      },
+      "caret": {
+        "left": 205.33333333333331,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "fixed_three_lines_five_line_content": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 110.0
+      },
+      "editable": {
+        "left": 10.0,
+        "top": 10.0,
+        "width": 280.0,
+        "height": 90.0
+      },
+      "caret": {
+        "left": 143.66666666666666,
+        "top": 30.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 60.0
+    },
+    "min_1_max_5_content_1": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 30.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 30.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_1_max_5_content_2": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 60.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 60.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 30.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_1_max_5_content_3": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 90.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 90.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 60.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_1_max_5_content_4": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 90.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_1_max_5_content_5": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 120.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_1_max_5_content_7": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 180.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 60.0
+    },
+    "min_3_max_5_content_1": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 90.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 90.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_3_max_5_content_2": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 90.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 90.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 30.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_3_max_5_content_3": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 90.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 90.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 60.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_3_max_5_content_4": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 90.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_3_max_5_content_5": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 120.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_3_max_5_content_7": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 180.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 60.0
+    },
+    "min_5_max_5_content_1": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_5_max_5_content_2": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 30.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_5_max_5_content_3": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 60.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_5_max_5_content_4": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 90.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_5_max_5_content_5": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 120.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "min_5_max_5_content_7": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 150.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 180.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 60.0
+    },
+    "outline_min_null_max_5_content_1_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 152.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_null_max_5_content_1_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 0.0,
+        "width": 292.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_null_max_5_content_1_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 144.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_null_max_5_content_5_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 152.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_null_max_5_content_5_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 0.0,
+        "width": 292.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_null_max_5_content_5_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 144.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_null_max_5_content_7_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 152.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_min_null_max_5_content_7_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 0.0,
+        "width": 292.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_min_null_max_5_content_7_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 144.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_min_1_max_5_content_1_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 56.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_1_max_5_content_1_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 48.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 12.0,
+        "width": 292.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_1_max_5_content_1_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 48.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_1_max_5_content_5_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 152.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_1_max_5_content_5_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 0.0,
+        "width": 292.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_1_max_5_content_5_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 144.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_1_max_5_content_7_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 152.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_min_1_max_5_content_7_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 0.0,
+        "width": 292.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_min_1_max_5_content_7_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 144.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_min_2_max_5_content_1_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 80.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 48.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_2_max_5_content_1_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 48.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 0.0,
+        "width": 292.0,
+        "height": 48.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_2_max_5_content_1_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 72.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 48.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_2_max_5_content_5_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 152.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_2_max_5_content_5_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 0.0,
+        "width": 292.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_2_max_5_content_5_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 144.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 96.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0
+    },
+    "outline_min_2_max_5_content_7_padding_default": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 152.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_min_2_max_5_content_7_padding_zero": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 120.0
+      },
+      "editable": {
+        "left": 4.0,
+        "top": 0.0,
+        "width": 292.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_min_2_max_5_content_7_padding_12": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 144.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 12.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 66.33333333333333,
+        "top": 144.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 48.0
+    },
+    "outline_hint_max_1": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 56.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 24.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0,
+      "hint": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 24.0
+      }
+    },
+    "outline_hint_max_5": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 152.0
+      },
+      "editable": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 120.0
+      },
+      "caret": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 2.0,
+        "height": 24.0
+      },
+      "horizontal_scroll_extent": 0.0,
+      "hint": {
+        "left": 16.0,
+        "top": 16.0,
+        "width": 268.0,
+        "height": 24.0
+      }
+    },
+    "min_1_max_null_content_7": {
+      "field": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 210.0
+      },
+      "editable": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 300.0,
+        "height": 210.0
+      },
+      "caret": {
+        "left": 82.33333333333333,
+        "top": 180.0,
+        "width": 2.0,
+        "height": 30.0
+      },
+      "horizontal_scroll_extent": 0.0
+    }
+  },
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generator": "tool/flutter_text_field_oracle/generate.dart"
+  }
+}

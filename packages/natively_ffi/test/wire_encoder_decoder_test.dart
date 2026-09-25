@@ -160,6 +160,16 @@ void main() {
           offset: 1250.5,
           animated: true,
         ),
+        // Stage 11: ENSURE_VISIBLE
+        const EnsureVisibleMutation(
+          id: NativeNodeId(42),
+          descendantRect: Rect.fromLTWH(20, 980, 280, 48),
+          scrollPadding: EdgeInsets.all(20),
+          viewportInsets: EdgeInsets.only(bottom: 320),
+          animated: true,
+          duration: Duration(milliseconds: 250),
+          curveId: 3,
+        ),
       ]);
 
       final bytes = encoder.encode(batch);
@@ -516,6 +526,22 @@ void main() {
           () => encoder.encode(negDurationBatch),
           throwsA(isA<ArgumentError>()),
         );
+      });
+
+      test('encodes the complete EnsureVisibleMutation payload', () {
+        const mutation = EnsureVisibleMutation(
+          id: NativeNodeId(77),
+          descendantRect: Rect.fromLTWH(5, 280, 90, 40),
+          scrollPadding: EdgeInsets.fromLTRB(10, 20, 30, 40),
+          viewportInsets: EdgeInsets.fromLTRB(1, 2, 3, 80),
+          animated: true,
+          duration: Duration(milliseconds: 250),
+          curveId: 3,
+        );
+        final decoded = decoder.decode(
+          encoder.encode(MutationBatch([mutation])),
+        );
+        expect(decoded.mutations, equals([mutation]));
       });
 
       test('decoder rejects negative scroll offset in wire bytes', () {

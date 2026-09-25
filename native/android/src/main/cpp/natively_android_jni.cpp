@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
+#include <cmath>
 
 #include "natively_android.h"
 
@@ -151,7 +152,7 @@ Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
 
 __attribute__((visibility("default")))
 uint32_t natively_android_abi_version(void) {
-    return 2;
+    return 3;
 }
 
 __attribute__((visibility("default")))

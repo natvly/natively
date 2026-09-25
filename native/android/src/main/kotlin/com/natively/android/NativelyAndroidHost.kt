@@ -14,15 +14,31 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.Layout
+import android.text.Editable
+import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextWatcher
+import android.text.method.KeyListener
+import android.text.method.PasswordTransformationMethod
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.util.Base64
 import android.util.Log
 import android.util.TypedValue
 import android.view.Choreographer
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.autofill.AutofillManager
+import android.view.autofill.AutofillValue
 import android.widget.Button
+import android.widget.EditText
 import android.view.WindowInsets
 import android.widget.TextView
 import java.net.HttpURLConnection
@@ -31,6 +47,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
+import org.json.JSONArray
 
 /**
  * Event key identifying an event registration by node ID and event type name.
@@ -103,6 +120,355 @@ data class NativelyEnvironmentSnapshot(
  */
 class NativelySelectableTextView(context: Context) : TextView(context)
 
+/** Genuine Android editor used by Phase 13. Selection, cursor and IME remain native. */
+class NativelyEditText(context: Context) : EditText(context), TextWatcher {
+    var nodeId: Long? = null
+    var host: NativelyAndroidHost? = null
+    var isProgrammaticUpdate = false
+    var desiredSelectionBase = -1
+    var desiredSelectionExtent = -1
+    var desiredComposingStart = -1
+    var desiredComposingEnd = -1
+
+    var nativelySingleLine = true
+    var nativelyKeyboardType = 0
+    var numberSigned = false
+    var numberDecimal = false
+    var nativelyTextCapitalization = 3
+    var nativelyAutocorrect = true
+    var nativelyEnableSuggestions = true
+    var nativelyObscureText = false
+    var nativelyTextInputAction = 2
+    var nativelyPlaceholder: String? = null
+    var nativelyPlaceholderColor: Long? = null
+    var nativelyPlaceholderFontSize: Double? = null
+    var nativelyPlaceholderFontWeight: Int? = null
+    var nativelyPlaceholderFontStyle: Int? = null
+    var nativelyPlaceholderFontFamily: String? = null
+    var nativelyAutofillGroupId: String? = null
+    var nativelyAutofillHints: List<String> = emptyList()
+    private val defaultContentPaddingLeft =
+        NativelyDensity.toLogicalPixels(paddingLeft, resources.displayMetrics.density)
+    private val defaultContentPaddingTop =
+        NativelyDensity.toLogicalPixels(paddingTop, resources.displayMetrics.density)
+    private val defaultContentPaddingRight =
+        NativelyDensity.toLogicalPixels(paddingRight, resources.displayMetrics.density)
+    private val defaultContentPaddingBottom =
+        NativelyDensity.toLogicalPixels(paddingBottom, resources.displayMetrics.density)
+    var nativelyContentPaddingLeft = defaultContentPaddingLeft
+    var nativelyContentPaddingTop = defaultContentPaddingTop
+    var nativelyContentPaddingRight = defaultContentPaddingRight
+    var nativelyContentPaddingBottom = defaultContentPaddingBottom
+    private var nativelyReadOnly = false
+    private var editableKeyListener: KeyListener? = keyListener
+    private val composingInputConnection = object : BaseInputConnection(this, true) {
+        override fun getEditable(): Editable? = this@NativelyEditText.text
+    }
+
+    init {
+        addTextChangedListener(this)
+        setOnFocusChangeListener { _, focused -> nodeId?.let { host?.dispatchFocusChange(it, focused) } }
+        setOnEditorActionListener { _, _, _ ->
+            // Multiline newline belongs to the native editor and must remain an
+            // ordinary edit instead of becoming a submit event.
+            if (nativelyTextInputAction == 12 && !nativelySingleLine) {
+                return@setOnEditorActionListener false
+            }
+            nodeId?.let { host?.dispatchTextSubmit(it, text?.toString().orEmpty()) }
+            true
+        }
+    }
+
+    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        // Reserve an overflowing editor's gesture before a scrolling ancestor
+        // can intercept its first MOVE. EditText still owns scrolling, caret,
+        // selection and touch slop; no offsets or editing state are replayed.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && isEnabled &&
+            !nativelySingleLine && (canScrollVertically(-1) || canScrollVertically(1))) {
+            parent?.requestDisallowInterceptTouchEvent(true)
+        }
+        val handled = super.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP ||
+            event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            parent?.requestDisallowInterceptTouchEvent(false)
+        }
+        return handled
+    }
+
+    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+    override fun afterTextChanged(editable: Editable?) {
+        if (!isProgrammaticUpdate) nodeId?.let { host?.dispatchTextEdit(it, this) }
+    }
+
+    /** Android autofill mutates both text and selection; expose it as one edit transaction. */
+    override fun autofill(value: AutofillValue) {
+        isProgrammaticUpdate = true
+        try {
+            super.autofill(value)
+        } finally {
+            isProgrammaticUpdate = false
+        }
+        nodeId?.let { host?.dispatchTextEdit(it, this) }
+    }
+
+    override fun onSelectionChanged(selStart: Int, selEnd: Int) {
+        super.onSelectionChanged(selStart, selEnd)
+        if (!isProgrammaticUpdate) nodeId?.let { host?.dispatchTextEdit(it, this) }
+    }
+
+    fun setReadOnly(readOnly: Boolean) {
+        if (nativelyReadOnly == readOnly) return
+        nativelyReadOnly = readOnly
+        rebuildInputType()
+    }
+
+    fun setObscureText(obscure: Boolean) {
+        if (nativelyObscureText == obscure) return
+        nativelyObscureText = obscure
+        rebuildInputType()
+    }
+
+    fun rebuildPlaceholder(density: Float) {
+        val value = nativelyPlaceholder
+        if (value == null) {
+            hint = null
+            return
+        }
+        val styled = SpannableString(value)
+        if (value.isNotEmpty()) {
+            nativelyPlaceholderColor?.let { color ->
+                styled.setSpan(
+                    ForegroundColorSpan(NativelyTextStyleResolver.resolveColor(color)),
+                    0,
+                    value.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            nativelyPlaceholderFontSize?.let { size ->
+                styled.setSpan(
+                    AbsoluteSizeSpan(
+                        NativelyTextStyleResolver.resolveTextSizePx(size, density).toInt()
+                    ),
+                    0,
+                    value.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            if (nativelyPlaceholderFontWeight != null ||
+                nativelyPlaceholderFontStyle != null ||
+                nativelyPlaceholderFontFamily != null
+            ) {
+                styled.setSpan(
+                    CustomTypefaceSpan(
+                        NativelyTextStyleResolver.resolveTypeface(
+                            context,
+                            nativelyPlaceholderFontFamily,
+                            nativelyPlaceholderFontWeight ?: 400,
+                            nativelyPlaceholderFontStyle ?: 0
+                        )
+                    ),
+                    0,
+                    value.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+        hint = styled
+    }
+
+    fun applyContentPadding(density: Float) {
+        setPadding(
+            NativelyDensity.toDevicePixels(nativelyContentPaddingLeft, density),
+            NativelyDensity.toDevicePixels(nativelyContentPaddingTop, density),
+            NativelyDensity.toDevicePixels(nativelyContentPaddingRight, density),
+            NativelyDensity.toDevicePixels(nativelyContentPaddingBottom, density)
+        )
+    }
+
+    fun resetContentPadding(name: String) {
+        when (name) {
+            "contentPaddingLeft" -> nativelyContentPaddingLeft = defaultContentPaddingLeft
+            "contentPaddingTop" -> nativelyContentPaddingTop = defaultContentPaddingTop
+            "contentPaddingRight" -> nativelyContentPaddingRight = defaultContentPaddingRight
+            "contentPaddingBottom" -> nativelyContentPaddingBottom = defaultContentPaddingBottom
+        }
+    }
+
+    fun setTextInputAction(action: Int) {
+        nativelyTextInputAction = action
+        imeOptions = when (action) {
+            0 -> EditorInfo.IME_ACTION_NONE
+            1 -> EditorInfo.IME_ACTION_UNSPECIFIED
+            2 -> EditorInfo.IME_ACTION_DONE
+            3 -> EditorInfo.IME_ACTION_GO
+            4 -> EditorInfo.IME_ACTION_SEARCH
+            5 -> EditorInfo.IME_ACTION_SEND
+            6 -> EditorInfo.IME_ACTION_NEXT
+            7 -> EditorInfo.IME_ACTION_PREVIOUS
+            12 -> EditorInfo.IME_ACTION_NONE
+            else -> EditorInfo.IME_ACTION_UNSPECIFIED
+        }
+    }
+
+    private var focusOnAttachment = false
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (focusOnAttachment) {
+            focusOnAttachment = false
+            setNativeFocus(true)
+        }
+    }
+
+    fun setNativeFocus(focused: Boolean) {
+        // Creation properties precede event registration and hierarchy insertion.
+        // A detached request would emit its gain before Dart can observe it and
+        // before Android can transfer focus away from the previous sibling.
+        focusOnAttachment = focused && !isAttachedToWindow
+        if (focusOnAttachment) return
+        if (focused) {
+            requestFocus()
+            // A text action reaches Dart before the destination editor is
+            // selected, so Android may finish the source editor's IME action
+            // before the focus mutation returns. Re-assert the ordinary
+            // platform contract after the mutation batch: a focused editable
+            // view owns the active input method. This does not synthesize
+            // traversal in the host; Dart still chooses the eligible logical
+            // destination and Android still owns the editor/IME session.
+            post {
+                if (!hasFocus() || !isEnabled || !isAttachedToWindow) return@post
+                val inputMethodManager =
+                    context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                inputMethodManager?.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
+            }
+            return
+        }
+
+        // Clearing Android View focus does not itself guarantee that the IME
+        // is dismissed. Only request an IME hide when this editor still owns
+        // native focus so a stale false mutation from a field-to-field focus
+        // transfer cannot dismiss the keyboard belonging to the new editor.
+        val shouldDismissKeyboard = hasFocus()
+        val token = windowToken
+        clearFocus()
+        if (shouldDismissKeyboard) {
+            val inputMethodManager =
+                context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            inputMethodManager?.hideSoftInputFromWindow(token, 0)
+        }
+    }
+
+    fun rebuildInputType() {
+        var flags = when (nativelyKeyboardType) {
+            0 -> InputType.TYPE_CLASS_TEXT
+            1 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            2 -> InputType.TYPE_CLASS_NUMBER
+            3 -> InputType.TYPE_CLASS_PHONE
+            4 -> InputType.TYPE_CLASS_DATETIME
+            5 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            6 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            7 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            8 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+            9 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS
+            10 -> InputType.TYPE_NULL
+            11 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            12 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            else -> InputType.TYPE_CLASS_TEXT
+        }
+
+        when (flags and InputType.TYPE_MASK_CLASS) {
+            InputType.TYPE_CLASS_NUMBER -> {
+                if (numberSigned) flags = flags or InputType.TYPE_NUMBER_FLAG_SIGNED
+                if (numberDecimal) flags = flags or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                if (nativelyObscureText) {
+                    flags = flags or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                }
+            }
+            InputType.TYPE_CLASS_TEXT -> {
+                flags = flags or when (nativelyTextCapitalization) {
+                    0 -> InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                    1 -> InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                    2 -> InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                    else -> 0
+                }
+                if (nativelyObscureText) {
+                    flags = flags or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                    flags = flags or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                } else {
+                    if (nativelyAutocorrect) flags = flags or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+                    if (!nativelyEnableSuggestions) {
+                        // Match Android's native Flutter-engine mapping: some
+                        // IMEs ignore NO_SUGGESTIONS unless the visible-password
+                        // variation accompanies it.
+                        flags = flags or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                        flags = flags or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    }
+                }
+            }
+        }
+
+        val wasProgrammatic = isProgrammaticUpdate
+        isProgrammaticUpdate = true
+        try {
+            if (nativelyReadOnly) {
+                // `keyListener = null` is Android's genuine read-only editing
+                // gate. Preserve the last editable listener for restoration,
+                // then update only EditorInfo/input-type metadata. Calling the
+                // public `inputType` setter while read-only can recreate or
+                // normalise the KeyListener and lose flags such as SIGNED/CAPS.
+                keyListener?.let { editableKeyListener = it }
+                keyListener = null
+                setRawInputType(flags)
+            } else {
+                // TYPE_NULL and read-only mode can both leave the current
+                // KeyListener null. Restore the native editor listener before
+                // applying the canonical input-type flags.
+                if (keyListener == null) {
+                    keyListener = editableKeyListener
+                }
+                inputType = flags
+                keyListener?.let { editableKeyListener = it }
+            }
+            transformationMethod = if (nativelyObscureText) {
+                PasswordTransformationMethod.getInstance()
+            } else {
+                null
+            }
+            isCursorVisible = true
+            isFocusable = true
+            isFocusableInTouchMode = true
+            applyEditingRanges()
+        } finally {
+            isProgrammaticUpdate = wasProgrammatic
+        }
+    }
+
+    fun applyEditingRanges() {
+        val length = text?.length ?: 0
+        if (desiredSelectionBase in 0..length && desiredSelectionExtent in 0..length) {
+            setSelection(desiredSelectionBase, desiredSelectionExtent)
+        }
+        val editable = text ?: return
+        if (desiredComposingStart == -1 && desiredComposingEnd == -1) {
+            BaseInputConnection.removeComposingSpans(editable)
+        } else if (desiredComposingStart in 0..length && desiredComposingEnd in desiredComposingStart..length) {
+            BaseInputConnection.removeComposingSpans(editable)
+            composingInputConnection.setComposingRegion(desiredComposingStart, desiredComposingEnd)
+        }
+    }
+
+    fun cleanup() {
+        focusOnAttachment = false
+        removeTextChangedListener(this)
+        onFocusChangeListener = null
+        setOnEditorActionListener(null)
+        nodeId = null
+        host = null
+    }
+}
+
 /**
  * Android Native Host managing the platform view registry, two-phase mutation
  * commits, Dart layout application, and native-to-Dart event dispatching.
@@ -124,6 +490,8 @@ class NativelyAndroidHost(
         Looper.myLooper() != null && Looper.myLooper() == Looper.getMainLooper()
     }
 ) {
+    var lastAutofillContextAction: String? = null
+        private set
     val context: Context? get() = contextProvider()
     companion object {
         @JvmStatic
@@ -255,9 +623,17 @@ class NativelyAndroidHost(
 
     var currentWindowInsets: WindowInsets? = null
     var lastEnvironmentSnapshot: NativelyEnvironmentSnapshot? = null
+    private var imeActuallyVisible = false
 
     fun onWindowInsetsChanged(insets: WindowInsets) {
         currentWindowInsets = insets
+        imeActuallyVisible = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            insets.isVisible(WindowInsets.Type.ime())
+        } else {
+            @Suppress("DEPRECATION")
+            val transientBottom = insets.systemWindowInsetBottom - insets.stableInsetBottom
+            transientBottom > 0
+        }
         updateEnvironment()
     }
 
@@ -413,6 +789,11 @@ class NativelyAndroidHost(
             // dispatches even if other fields are unchanged.
             return false
         }
+        if (!imeActuallyVisible) {
+            registry.values.forEach { view ->
+                (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden()
+            }
+        }
         if (lastEnvironmentSnapshot == snapshot) {
             return false
         }
@@ -519,6 +900,7 @@ class NativelyAndroidHost(
                 is TextView -> when {
                     view is Button -> "UIButton"
                     view is NativelySelectableTextView -> "UITextView"
+                    view is NativelyEditText -> "UITextField"
                     else -> "UILabel"
                 }
                 is NativelyScrollView -> "UIScrollView"
@@ -706,6 +1088,29 @@ class NativelyAndroidHost(
                         return NativelyWireError.INVALID_PROPERTY_TYPE
                     }
                 }
+
+                is NativelyCommand.EnsureVisible -> {
+                    if (!shadowNodes.contains(cmd.id)) return NativelyWireError.UNKNOWN_NODE_ID
+                    val type = shadowTypes[cmd.id]
+                    if (type == null || !isScrollType(type)) {
+                        return NativelyWireError.UNSUPPORTED_VIEW_TYPE
+                    }
+                    val geometry = doubleArrayOf(
+                        cmd.descendantX, cmd.descendantY,
+                        cmd.descendantWidth, cmd.descendantHeight,
+                        cmd.paddingLeft, cmd.paddingTop, cmd.paddingRight, cmd.paddingBottom,
+                        cmd.viewportInsetLeft, cmd.viewportInsetTop,
+                        cmd.viewportInsetRight, cmd.viewportInsetBottom
+                    )
+                    if (geometry.any { !it.isFinite() } ||
+                        cmd.descendantWidth < 0.0 || cmd.descendantHeight < 0.0 ||
+                        geometry.copyOfRange(4, 12).any { it < 0.0 }) {
+                        return NativelyWireError.INVALID_GEOMETRY
+                    }
+                    if (cmd.animated && cmd.curveId > 4) {
+                        return NativelyWireError.INVALID_PROPERTY_TYPE
+                    }
+                }
             }
         }
 
@@ -715,6 +1120,7 @@ class NativelyAndroidHost(
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
         val currentDensity = density
         val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
+        val editingStateNodes = LinkedHashSet<Long>()
         val recyclePool = HashMap<String, ArrayDeque<View>>()
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
@@ -734,6 +1140,10 @@ class NativelyAndroidHost(
                     }
 
                     registry[cmd.id] = view
+                    if (view is NativelyEditText) {
+                        view.nodeId = cmd.id
+                        view.host = this
+                    }
                     childrenMap[cmd.id] = ArrayList()
                     if (view is NativelyScrollView) {
                         view.beginHostBatchUpdate()
@@ -830,6 +1240,15 @@ class NativelyAndroidHost(
                 is NativelyCommand.SetProperty -> {
                     val view = registry[cmd.id] ?: continue
                     applyProperty(view, cmd.id, cmd.name, cmd.value)
+                    if (view is NativelyEditText &&
+                        (cmd.name == "text" ||
+                            cmd.name == "selectionBase" ||
+                            cmd.name == "selectionExtent" ||
+                            cmd.name == "composingStart" ||
+                            cmd.name == "composingEnd")
+                    ) {
+                        editingStateNodes.add(cmd.id)
+                    }
                     if (view is NativelyScrollView &&
                         (cmd.name == "scrollDirection" ||
                             cmd.name == "reverse" ||
@@ -864,6 +1283,35 @@ class NativelyAndroidHost(
                     // order. Later geometry/mapping commands can request remap.
                     scrollBatchNeedsRemap[cmd.id] = false
                 }
+
+                is NativelyCommand.EnsureVisible -> {
+                    val scrollView = registry[cmd.id] as? NativelyScrollView ?: continue
+                    scrollView.ensureVisible(
+                        NativelyEnsureVisibleRequest(
+                            cmd.descendantX, cmd.descendantY,
+                            cmd.descendantWidth, cmd.descendantHeight,
+                            cmd.paddingLeft, cmd.paddingTop,
+                            cmd.paddingRight, cmd.paddingBottom,
+                            cmd.viewportInsetLeft, cmd.viewportInsetTop,
+                            cmd.viewportInsetRight, cmd.viewportInsetBottom,
+                            cmd.animated, cmd.durationMicros, cmd.curveId
+                        )
+                    )
+                }
+            }
+        }
+
+        // Selection and composing form one editing state. Apply the complete
+        // state once per canonical batch rather than exposing transient mixed
+        // ranges to EditText while individual properties are arriving.
+        for (id in editingStateNodes) {
+            val editor = registry[id] as? NativelyEditText ?: continue
+            val wasProgrammatic = editor.isProgrammaticUpdate
+            editor.isProgrammaticUpdate = true
+            try {
+                editor.applyEditingRanges()
+            } finally {
+                editor.isProgrammaticUpdate = wasProgrammatic
             }
         }
 
@@ -895,7 +1343,10 @@ class NativelyAndroidHost(
         type == "UIScrollView" || type == "ScrollView"
 
     private fun isSupportedViewType(type: String): Boolean =
-        isTextType(type) || isSelectableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
+        isTextType(type) || isSelectableTextType(type) || isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
+
+    private fun isEditableTextType(type: String): Boolean =
+        type == "UITextField" || type == "NativelyTextView"
 
     private fun isSelectableTextType(type: String): Boolean =
         type == "UITextView"
@@ -904,7 +1355,7 @@ class NativelyAndroidHost(
         type == "UILabel" || type == "TextView" || type == "Text"
 
     private fun isAnyTextType(type: String): Boolean =
-        isTextType(type) || isSelectableTextType(type)
+        isTextType(type) || isSelectableTextType(type) || isEditableTextType(type)
 
     private fun isButtonType(type: String): Boolean =
         type == "UIButton" || type == "Button"
@@ -917,6 +1368,7 @@ class NativelyAndroidHost(
         if (eventType == "onPressed" && type != null && isButtonType(type)) return true
         if (eventType == "scroll" && type != null && isScrollType(type)) return true
         if (eventType == "scrollAnimationEnd" && type != null && isScrollType(type)) return true
+        if (eventType in setOf("edit", "submit", "focusChange") && type != null && isEditableTextType(type)) return true
         return false
     }
 
@@ -987,12 +1439,50 @@ class NativelyAndroidHost(
             "backgroundBlendMode" -> value is NativelyValue.NullValue
             "isForeground" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "scrollDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
+            "keyboardDismissBehavior" -> (viewType == null || isScrollType(viewType)) &&
+                ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
             "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "textDirection" ->
                 (viewType == null || isScrollType(viewType) || isAnyTextType(viewType)) &&
                     ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
             "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
             "scrollEnabled", "scrollbarVisible" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
+            "placeholder" -> (viewType == null || isEditableTextType(viewType)) &&
+                (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "placeholderColor" -> (viewType == null || isEditableTextType(viewType)) &&
+                (value is NativelyValue.ColorValue || value is NativelyValue.NullValue)
+            "placeholderFontSize" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.DoubleValue && value.value > 0.0) || value is NativelyValue.NullValue)
+            "placeholderFontWeight" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.IntValue && value.value in 100..900) || value is NativelyValue.NullValue)
+            "placeholderFontStyle" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.IntValue && value.value in 0L..1L) || value is NativelyValue.NullValue)
+            "placeholderFontFamily" -> (viewType == null || isEditableTextType(viewType)) &&
+                (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom" ->
+                (viewType == null || isEditableTextType(viewType)) &&
+                    ((value is NativelyValue.DoubleValue && value.value >= 0.0) || value is NativelyValue.NullValue)
+            "isFocused", "readOnly", "obscureText", "autocorrect", "enableSuggestions",
+            "numberSigned", "numberDecimal", "enabled", "selectAllOnFocus" ->
+                (viewType == null || isEditableTextType(viewType)) &&
+                    (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
+            "keyboardType" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.IntValue && value.value in 0L..12L) || value is NativelyValue.NullValue)
+            "textInputAction" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.IntValue && (value.value in 0L..7L || value.value == 12L)) || value is NativelyValue.NullValue)
+            "textCapitalization" -> (viewType == null || isEditableTextType(viewType)) &&
+                ((value is NativelyValue.IntValue && value.value in 0L..3L) || value is NativelyValue.NullValue)
+            "selectionBase", "selectionExtent", "composingStart", "composingEnd" ->
+                (viewType == null || isEditableTextType(viewType)) &&
+                    ((value is NativelyValue.IntValue && value.value >= -1L) || value is NativelyValue.NullValue)
+            "autofillEnabled" -> (viewType == null || isEditableTextType(viewType)) &&
+                (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
+            "autofillHints", "autofillGroupId" ->
+                (viewType == null || isEditableTextType(viewType)) &&
+                    (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
+            "finishAutofillContext" -> (viewType == null || isContainerType(viewType)) &&
+                value is NativelyValue.StringValue &&
+                (value.value == "commit" || value.value == "cancel")
             else -> false
         }
     }
@@ -1061,7 +1551,22 @@ class NativelyAndroidHost(
             }
 
             "text" -> when (value) {
-                is NativelyValue.StringValue -> (view as? TextView)?.text = value.value
+                is NativelyValue.StringValue -> {
+                    if (view is NativelyEditText) {
+                        view.isProgrammaticUpdate = true
+                        try {
+                            if (view.text?.toString() != value.value) {
+                                // Keep the live Editable/InputConnection during formatter
+                                // corrections; setText restarts the IME and drops queued input.
+                                view.editableText.replace(0, view.length(), value.value)
+                            }
+                        } finally {
+                            view.isProgrammaticUpdate = false
+                        }
+                    } else {
+                        (view as? TextView)?.text = value.value
+                    }
+                }
                 is NativelyValue.AttributedTextValue -> {
                     (view as? TextView)?.let { tv ->
                         tv.text = NativelyTextStyleResolver.buildSpannable(
@@ -1184,6 +1689,107 @@ class NativelyAndroidHost(
                 else -> {}
             }
 
+            "placeholder" -> when (value) {
+                is NativelyValue.StringValue -> (view as? NativelyEditText)?.let { editor ->
+                    editor.nativelyPlaceholder = value.value
+                    editor.rebuildPlaceholder(density)
+                }
+                is NativelyValue.NullValue -> (view as? NativelyEditText)?.let { editor ->
+                    editor.nativelyPlaceholder = null
+                    editor.rebuildPlaceholder(density)
+                }
+                else -> {}
+            }
+            "placeholderColor", "placeholderFontSize", "placeholderFontWeight",
+            "placeholderFontStyle", "placeholderFontFamily" ->
+                applyPlaceholderStyle(view as? NativelyEditText, name, value)
+            "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom" ->
+                applyEditableContentPadding(view as? NativelyEditText, name, value)
+            "isFocused" -> when (value) {
+                is NativelyValue.BoolValue ->
+                    (view as? NativelyEditText)?.setNativeFocus(value.value)
+                is NativelyValue.NullValue ->
+                    (view as? NativelyEditText)?.setNativeFocus(false)
+                else -> {}
+            }
+            "readOnly" -> when (value) {
+                is NativelyValue.BoolValue -> (view as? NativelyEditText)?.setReadOnly(value.value)
+                is NativelyValue.NullValue -> (view as? NativelyEditText)?.setReadOnly(false)
+                else -> {}
+            }
+            "enabled" -> when (value) {
+                is NativelyValue.BoolValue -> view.isEnabled = value.value
+                is NativelyValue.NullValue -> view.isEnabled = true
+                else -> {}
+            }
+            "obscureText" -> when (value) {
+                is NativelyValue.BoolValue -> (view as? NativelyEditText)?.setObscureText(value.value)
+                is NativelyValue.NullValue -> (view as? NativelyEditText)?.setObscureText(false)
+                else -> {}
+            }
+            "keyboardType", "numberSigned", "numberDecimal", "textCapitalization",
+            "autocorrect", "enableSuggestions" -> applyEditableInputType(view as? NativelyEditText, name, value)
+            "textInputAction" -> when (value) {
+                is NativelyValue.IntValue -> (view as? NativelyEditText)?.setTextInputAction(value.value.toInt())
+                is NativelyValue.NullValue -> (view as? NativelyEditText)?.let { editor ->
+                    editor.setTextInputAction(if (editor.nativelySingleLine) 2 else 12)
+                }
+                else -> {}
+            }
+            "selectionBase", "selectionExtent", "composingStart", "composingEnd" -> {
+                val editor = view as? NativelyEditText
+                val offset = (value as? NativelyValue.IntValue)?.value?.toInt() ?: -1
+                when (name) {
+                    "selectionBase" -> editor?.desiredSelectionBase = offset
+                    "selectionExtent" -> editor?.desiredSelectionExtent = offset
+                    "composingStart" -> editor?.desiredComposingStart = offset
+                    "composingEnd" -> editor?.desiredComposingEnd = offset
+                }
+                // Applied atomically once after the complete mutation batch.
+            }
+            "selectAllOnFocus" -> {
+                val enabled = (value as? NativelyValue.BoolValue)?.value ?: false
+                (view as? NativelyEditText)?.setSelectAllOnFocus(enabled)
+            }
+            "autofillEnabled" -> {
+                val editor = view as? NativelyEditText
+                val enabled = (value as? NativelyValue.BoolValue)?.value ?: false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    editor?.importantForAutofill = if (enabled) {
+                        View.IMPORTANT_FOR_AUTOFILL_YES
+                    } else {
+                        View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                    }
+                    if (!enabled) editor?.setAutofillHints(null)
+                }
+            }
+            "autofillHints" -> {
+                val editor = view as? NativelyEditText
+                val canonical = when (value) {
+                    is NativelyValue.StringValue -> parseAutofillHints(value.value)
+                    else -> emptyList()
+                }
+                editor?.nativelyAutofillHints = canonical
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    editor?.setAutofillHints(
+                        *canonical.map(::mapAndroidAutofillHint).toTypedArray()
+                    )
+                }
+            }
+            "autofillGroupId" -> {
+                (view as? NativelyEditText)?.nativelyAutofillGroupId =
+                    (value as? NativelyValue.StringValue)?.value
+            }
+            "finishAutofillContext" -> {
+                lastAutofillContextAction = (value as? NativelyValue.StringValue)?.value
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val manager = view.context.getSystemService(AutofillManager::class.java)
+                    when (lastAutofillContextAction) {
+                        "commit" -> manager?.commit()
+                        "cancel" -> manager?.cancel()
+                    }
+                }
+            }
             "semanticsLabel" -> when (value) {
                 is NativelyValue.StringValue -> view.contentDescription = value.value
                 is NativelyValue.NullValue -> view.contentDescription = null
@@ -1594,6 +2200,14 @@ class NativelyAndroidHost(
                 }
             }
 
+            "keyboardDismissBehavior" -> if (view is NativelyScrollView) {
+                when (value) {
+                    is NativelyValue.IntValue -> view.keyboardDismissBehavior = value.value.toInt()
+                    is NativelyValue.NullValue -> view.keyboardDismissBehavior = 0
+                    else -> {}
+                }
+            }
+
             "reverse" -> if (view is NativelyScrollView) {
                 when (value) {
                     is NativelyValue.BoolValue -> view.isReverse = value.value
@@ -1730,6 +2344,7 @@ class NativelyAndroidHost(
                 }
             }
         }
+        (view as? NativelyEditText)?.applyContentPadding(currentDensity)
 
         // Clipping
         if (state.clipBehavior != 0) {
@@ -2194,6 +2809,7 @@ class NativelyAndroidHost(
 
     private fun recyclingKeyForView(view: View): String? = when (view) {
         is NativelyScrollView -> null
+        is NativelyEditText -> null
         is Button -> "UIButton"
         is NativelySelectableTextView -> "UITextView"
         is TextView -> "UILabel"
@@ -2309,6 +2925,19 @@ class NativelyAndroidHost(
 
     private fun createPlatformView(context: Context, type: String, density: Float): View {
         val view: View = when {
+            isEditableTextType(type) -> NativelyEditText(context).apply {
+                setPadding(0, 0, 0, 0)
+                includeFontPadding = false
+                nativelySingleLine = type == "UITextField"
+                isSingleLine = nativelySingleLine
+                if (!nativelySingleLine) {
+                    gravity = (gravity and Gravity.VERTICAL_GRAVITY_MASK.inv()) or Gravity.TOP
+                }
+                nativelyKeyboardType = if (nativelySingleLine) 0 else 1
+                nativelyTextInputAction = if (nativelySingleLine) 2 else 12
+                rebuildInputType()
+                setTextInputAction(nativelyTextInputAction)
+            }
             isSelectableTextType(type) -> NativelySelectableTextView(context).apply {
                 setTextIsSelectable(true)
                 setPadding(0, 0, 0, 0)
@@ -2344,6 +2973,7 @@ class NativelyAndroidHost(
     fun cleanupNodeResources(nodeId: Long) {
         val view = registry[nodeId]
         (view as? NativelyScrollView)?.cleanup()
+        (view as? NativelyEditText)?.cleanup()
         val state = decorationStates.remove(nodeId)
         if (state != null) {
             state.bitmap = null
@@ -2369,6 +2999,92 @@ class NativelyAndroidHost(
         )
     }
 
+    private fun applyPlaceholderStyle(
+        editor: NativelyEditText?,
+        name: String,
+        value: NativelyValue
+    ) {
+        editor ?: return
+        when (name) {
+            "placeholderColor" -> editor.nativelyPlaceholderColor =
+                (value as? NativelyValue.ColorValue)?.argb
+            "placeholderFontSize" -> editor.nativelyPlaceholderFontSize =
+                (value as? NativelyValue.DoubleValue)?.value
+            "placeholderFontWeight" -> editor.nativelyPlaceholderFontWeight =
+                (value as? NativelyValue.IntValue)?.value?.toInt()
+            "placeholderFontStyle" -> editor.nativelyPlaceholderFontStyle =
+                (value as? NativelyValue.IntValue)?.value?.toInt()
+            "placeholderFontFamily" -> editor.nativelyPlaceholderFontFamily =
+                (value as? NativelyValue.StringValue)?.value
+        }
+        editor.rebuildPlaceholder(density)
+    }
+
+    private fun applyEditableContentPadding(
+        editor: NativelyEditText?,
+        name: String,
+        value: NativelyValue
+    ) {
+        editor ?: return
+        if (value is NativelyValue.NullValue) {
+            editor.resetContentPadding(name)
+            editor.applyContentPadding(density)
+            return
+        }
+        val amount = (value as? NativelyValue.DoubleValue)?.value ?: return
+        when (name) {
+            "contentPaddingLeft" -> editor.nativelyContentPaddingLeft = amount
+            "contentPaddingTop" -> editor.nativelyContentPaddingTop = amount
+            "contentPaddingRight" -> editor.nativelyContentPaddingRight = amount
+            "contentPaddingBottom" -> editor.nativelyContentPaddingBottom = amount
+        }
+        editor.applyContentPadding(density)
+    }
+
+    private fun applyEditableInputType(editor: NativelyEditText?, name: String, value: NativelyValue) {
+        editor ?: return
+        when (name) {
+            "keyboardType" -> editor.nativelyKeyboardType =
+                (value as? NativelyValue.IntValue)?.value?.toInt()
+                    ?: if (editor.nativelySingleLine) 0 else 1
+            "numberSigned" -> editor.numberSigned = (value as? NativelyValue.BoolValue)?.value ?: false
+            "numberDecimal" -> editor.numberDecimal = (value as? NativelyValue.BoolValue)?.value ?: false
+            "textCapitalization" -> editor.nativelyTextCapitalization =
+                (value as? NativelyValue.IntValue)?.value?.toInt() ?: 3
+            "autocorrect" -> editor.nativelyAutocorrect = (value as? NativelyValue.BoolValue)?.value ?: true
+            "enableSuggestions" -> editor.nativelyEnableSuggestions =
+                (value as? NativelyValue.BoolValue)?.value ?: true
+        }
+        editor.rebuildInputType()
+    }
+
+    private fun parseAutofillHints(serialized: String): List<String> {
+        return runCatching {
+            val array = JSONArray(serialized)
+            (0 until array.length()).map { array.getString(it) }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun mapAndroidAutofillHint(hint: String): String = when (hint) {
+        "name" -> View.AUTOFILL_HINT_NAME
+        "username" -> View.AUTOFILL_HINT_USERNAME
+        "email" -> View.AUTOFILL_HINT_EMAIL_ADDRESS
+        "telephoneNumber" -> View.AUTOFILL_HINT_PHONE
+        "password" -> View.AUTOFILL_HINT_PASSWORD
+        "newPassword" -> "newPassword"
+        "postalAddress" -> View.AUTOFILL_HINT_POSTAL_ADDRESS
+        "postalCode" -> View.AUTOFILL_HINT_POSTAL_CODE
+        "addressCity" -> "addressLocality"
+        "addressState" -> "addressRegion"
+        "countryName" -> "addressCountry"
+        "givenName" -> "personGivenName"
+        "familyName" -> "personFamilyName"
+        "streetAddressLine1" -> "streetAddress"
+        "streetAddressLine2" -> "extendedAddress"
+        "oneTimeCode" -> "smsOTPCode"
+        else -> throw IllegalArgumentException("Unsupported canonical autofill hint: $hint")
+    }
+
     // -------------------------------------------------------------------------
     // Event Registration & Dispatch
     // -------------------------------------------------------------------------
@@ -2390,7 +3106,7 @@ class NativelyAndroidHost(
                     dispatchScrollAnimationEnd(nodeId, logicalOffset)
                 }
             }
-        } else {
+        } else if (eventType == "onTap" || eventType == "onPressed") {
             view.setOnClickListener {
                 // Dispatches logical onPressed and legacy onTap
                 dispatch(nodeId, "onPressed")
@@ -2407,8 +3123,10 @@ class NativelyAndroidHost(
             (registry[nodeId] as? NativelyScrollView)?.onScroll = null
         } else if (eventType == "scrollAnimationEnd") {
             (registry[nodeId] as? NativelyScrollView)?.onScrollAnimationEnd = null
-        } else {
-            val hasRemainingClickEvents = registeredEvents.any { it.nodeId == nodeId && it.eventType != "scroll" && it.eventType != "scrollAnimationEnd" }
+        } else if (eventType == "onTap" || eventType == "onPressed") {
+            val hasRemainingClickEvents = registeredEvents.any {
+                it.nodeId == nodeId && (it.eventType == "onTap" || it.eventType == "onPressed")
+            }
             if (!hasRemainingClickEvents) {
                 registry[nodeId]?.setOnClickListener(null)
             }
@@ -2434,6 +3152,40 @@ class NativelyAndroidHost(
         val buffer = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
         buffer.putDouble(logicalOffset)
         dispatch(nodeId, "scrollAnimationEnd", buffer.array())
+    }
+
+    fun dispatchTextEdit(nodeId: Long, editor: NativelyEditText) {
+        val text = editor.text?.toString().orEmpty()
+        val textBytes = text.toByteArray(Charsets.UTF_8)
+        val editable = editor.text
+        val composingStart = editable?.let { BaseInputConnection.getComposingSpanStart(it) } ?: -1
+        val composingEnd = editable?.let { BaseInputConnection.getComposingSpanEnd(it) } ?: -1
+        // Future canonical corrections may change only text. Retain native
+        // ranges as the baseline for properties absent from that sparse batch.
+        editor.desiredSelectionBase = editor.selectionStart
+        editor.desiredSelectionExtent = editor.selectionEnd
+        editor.desiredComposingStart = composingStart
+        editor.desiredComposingEnd = composingEnd
+        val buffer = ByteBuffer.allocate(4 + textBytes.size + 16).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putInt(textBytes.size)
+        buffer.put(textBytes)
+        buffer.putInt(editor.selectionStart)
+        buffer.putInt(editor.selectionEnd)
+        buffer.putInt(composingStart)
+        buffer.putInt(composingEnd)
+        dispatch(nodeId, "edit", buffer.array())
+    }
+
+    fun dispatchTextSubmit(nodeId: Long, text: String) {
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        val buffer = ByteBuffer.allocate(4 + bytes.size).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putInt(bytes.size)
+        buffer.put(bytes)
+        dispatch(nodeId, "submit", buffer.array())
+    }
+
+    fun dispatchFocusChange(nodeId: Long, focused: Boolean) {
+        dispatch(nodeId, "focusChange", byteArrayOf(if (focused) 1 else 0))
     }
 
     fun dispatch(nodeId: Long, eventType: String, payload: ByteArray? = null) {
@@ -2485,5 +3237,7 @@ class NativelyAndroidHost(
         explicitDensity = null
         lastEnvironmentSnapshot = null
         currentWindowInsets = null
+        imeActuallyVisible = false
+        lastAutofillContextAction = null
     }
 }

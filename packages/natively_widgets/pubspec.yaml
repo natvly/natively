@@ -9,10 +9,12 @@ environment:
 resolution: workspace
 
 dependencies:
+  characters: ^1.4.1
   natively_foundation:
   natively_framework:
   natively_layout:
   natively_native_model:
 
 dev_dependencies:
+  natively_engine:
   test:

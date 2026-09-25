@@ -152,6 +152,7 @@ int32_t natively_android_is_host_ready(void);
  */
 int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len);
 
+
 /**
  * Threading inspection API: returns true if called on the Android main UI thread.
  */

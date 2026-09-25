@@ -53,6 +53,15 @@ void main() {
           contains("import 'package:natively/natively.dart';"),
         );
         expect(mainContent, contains('runApp(const CounterApp());'));
+        expect(
+          mainContent,
+          contains("import 'counter_app.dart' show CounterApp;"),
+        );
+        final counterApp = File(
+          '${projectDir.path}/lib/counter_app.dart',
+        ).readAsStringSync();
+        expect(counterApp, contains('class CounterApp'));
+        expect(counterApp, isNot(contains('package:counter/')));
 
         // Check android structure
         expect(

@@ -14,6 +14,8 @@ import 'curves.dart';
 import 'directionality.dart';
 import 'native_control.dart';
 import 'scroll_controller.dart';
+import 'scroll_view.dart';
+import 'scroll_visibility.dart';
 import 'scrollbar_scope.dart';
 
 /// A box in which a single widget can be scrolled.
@@ -27,6 +29,7 @@ class SingleChildScrollView extends StatelessWidget {
     this.reverse = false,
     this.padding,
     this.controller,
+    this.keyboardDismissBehavior,
     this.child,
   });
 
@@ -34,6 +37,7 @@ class SingleChildScrollView extends StatelessWidget {
   final bool reverse;
   final EdgeInsetsGeometry? padding;
   final ScrollController? controller;
+  final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior;
   final Widget? child;
 
   @override
@@ -43,6 +47,8 @@ class SingleChildScrollView extends StatelessWidget {
       reverse: reverse,
       padding: padding,
       controller: controller,
+      keyboardDismissBehavior:
+          keyboardDismissBehavior ?? ScrollViewKeyboardDismissBehavior.manual,
       child: child,
     );
   }
@@ -55,6 +61,7 @@ class _NativelySingleChildScrollView extends NativeControl {
     required this.reverse,
     required this.padding,
     required this.controller,
+    required this.keyboardDismissBehavior,
     super.child,
   });
 
@@ -62,6 +69,7 @@ class _NativelySingleChildScrollView extends NativeControl {
   final bool reverse;
   final EdgeInsetsGeometry? padding;
   final ScrollController? controller;
+  final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
 
   @override
   NativeViewType get viewType => const NativeViewType('UIScrollView');
@@ -87,6 +95,11 @@ class _NativelySingleChildScrollView extends NativeControl {
       ),
       'reverse': NativeValue.bool(reverse),
       'scrollbarVisible': NativeValue.bool(scrollbarVisible),
+      'keyboardDismissBehavior': NativeValue.int(
+        keyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.manual
+            ? 0
+            : 1,
+      ),
       if (textDirection != null)
         'textDirection': NativeValue.int(
           textDirection == TextDirection.rtl ? 0 : 1,
@@ -109,7 +122,7 @@ class _NativelySingleChildScrollView extends NativeControl {
 /// Element for [SingleChildScrollView] managing native scroll host properties,
 /// layout synchronization, [ScrollController] attachment, and scroll events.
 class SingleChildScrollViewElement extends NativeControlElement
-    implements ScrollPosition {
+    implements ScrollPosition, ScrollVisibilityHost {
   SingleChildScrollViewElement._(_NativelySingleChildScrollView super.widget);
 
   _NativelySingleChildScrollView get _scrollWidget =>
@@ -129,6 +142,32 @@ class SingleChildScrollViewElement extends NativeControlElement
 
   SingleChildScrollLayoutNode get _scrollLayoutNode =>
       layoutNode as SingleChildScrollLayoutNode;
+
+  @override
+  Axis get visibilityAxis => _scrollWidget.scrollDirection;
+
+  @override
+  void ensureDescendantVisible(
+    LayoutNode descendant, {
+    required EdgeInsets viewInsets,
+    required EdgeInsets scrollPadding,
+  }) {
+    final geometry = ensureVisibleGeometry(
+      descendant: descendant,
+      scrollNode: _scrollLayoutNode,
+      rootNode: root.layoutNode,
+      viewInsets: viewInsets,
+    );
+    if (geometry == null) return;
+    root.queueMutation(
+      EnsureVisibleMutation(
+        id: nativeId,
+        descendantRect: geometry.descendantRect,
+        scrollPadding: scrollPadding,
+        viewportInsets: geometry.viewportInsets,
+      ),
+    );
+  }
 
   @override
   void mount(Element? parent, Object? newSlot) {

@@ -3,6 +3,39 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'intrinsic minimum surplus respects constraints and reserved content',
+    () {
+      final service = FakeIntrinsicMeasurementService()
+        ..setHandler(
+          (request) => MeasurementResult(
+            size: Size(30, request.content == 'reserved' ? 90 : 18),
+          ),
+        );
+      final node = IntrinsicLeafLayoutNode(
+        content: 'line',
+        measurementService: service,
+        contentPadding: const EdgeInsets.all(16),
+        minimumHeight: 56,
+      );
+      node.layout(const BoxConstraints(maxWidth: 300, maxHeight: 300));
+      expect(node.size.height, 56);
+      expect(node.minimumHeightSurplus, 6);
+      node.layout(const BoxConstraints(maxWidth: 300, maxHeight: 53));
+      expect(node.size.height, 53);
+      expect(node.minimumHeightSurplus, 3);
+      node.layout(const BoxConstraints(maxWidth: 300, maxHeight: 40));
+      expect(node.minimumHeightSurplus, 0);
+      node.layout(BoxConstraints.tight(const Size(300, 100)));
+      expect(node.minimumHeightSurplus, 6);
+      node.secondaryContent = 'reserved';
+      node.secondaryTextMetricsIdentity = const TextMetricsIdentity();
+      node.layout(const BoxConstraints(maxWidth: 300, maxHeight: 300));
+      expect(node.size.height, 122);
+      expect(node.minimumHeightSurplus, 0);
+    },
+  );
+
   group('FakeIntrinsicMeasurementService', () {
     test('static seed lookup uses the complete request key', () {
       final service = FakeIntrinsicMeasurementService();
@@ -168,6 +201,7 @@ void main() {
         const MeasurementRequest(
           content: 'Button Label',
           fontSize: 14.0,
+          wrappingMode: 'wrap',
           maxWidth: 200.0,
           maxHeight: 100.0,
         ),
@@ -177,6 +211,7 @@ void main() {
         const MeasurementRequest(
           content: 'Button Label',
           fontSize: 14.0,
+          wrappingMode: 'wrap',
           maxWidth: 100.0,
           maxHeight: 30.0,
         ),
@@ -245,6 +280,74 @@ void main() {
 
       leaf.content = 'New Content';
       expect(leaf.needsLayout, isTrue);
+    });
+
+    test(
+      'no-wrap measurement uses unconstrained width and includes content insets',
+      () {
+        final service = FakeIntrinsicMeasurementService();
+        MeasurementRequest? request;
+        service.setHandler((value) {
+          request = value;
+          return const MeasurementResult(size: Size(320.0, 24.0));
+        });
+        final leaf = IntrinsicLeafLayoutNode(
+          content: 'a long single-line editable value',
+          measurementService: service,
+          softWrap: false,
+          maxLines: 1,
+          contentPadding: const EdgeInsets.fromLTRB(10, 7, 14, 9),
+          minimumHeight: 48,
+        );
+
+        leaf.layout(const BoxConstraints(maxWidth: 120.0, maxHeight: 200.0));
+
+        expect(request!.maxWidth, double.infinity);
+        expect(request!.maxLines, 1);
+        expect(request!.wrappingMode, 'noWrap');
+        expect(leaf.size, const Size(120.0, 48.0));
+      },
+    );
+
+    test('wrapped measurement receives the content box width', () {
+      final service = FakeIntrinsicMeasurementService();
+      MeasurementRequest? request;
+      service.setHandler((value) {
+        request = value;
+        return const MeasurementResult(size: Size(80.0, 60.0));
+      });
+      final leaf = IntrinsicLeafLayoutNode(
+        content: 'multiline editable value',
+        measurementService: service,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      );
+
+      leaf.layout(const BoxConstraints(maxWidth: 100.0, maxHeight: 200.0));
+
+      expect(request!.maxWidth, 80.0);
+      expect(request!.wrappingMode, 'wrap');
+      expect(leaf.size, const Size(100.0, 76.0));
+    });
+
+    test('secondary text metrics contribute to intrinsic height', () {
+      final service = FakeIntrinsicMeasurementService();
+      final requests = <MeasurementRequest>[];
+      service.setHandler((request) {
+        requests.add(request);
+        return MeasurementResult(size: Size(20.0, request.fontSize));
+      });
+      final leaf = IntrinsicLeafLayoutNode(
+        content: ' ',
+        measurementService: service,
+        secondaryContent: 'Large hint',
+        secondaryTextMetricsIdentity: const TextMetricsIdentity(fontSize: 30),
+        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+      );
+
+      leaf.layout(const BoxConstraints(maxWidth: 200.0, maxHeight: 200.0));
+
+      expect(requests.map((request) => request.fontSize), [14.0, 30.0]);
+      expect(leaf.size.height, 50.0);
     });
 
     test('runs change invalidates layout and passes runs to measurement', () {

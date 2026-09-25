@@ -2,6 +2,7 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'focus_node.dart';
 import 'layout_element.dart';
 
 /// Internal native-leaf and container contract. Identity belongs to the mounted element.
@@ -163,8 +164,7 @@ class NativeControlElement extends NativeHostElement {
 
   @override
   void unmount() {
-    _root._controls.remove(nativeId);
-    _root.markNativeStructureChanged();
+    _root.unregisterControl(nativeId);
     final parentNode = layoutNode.parent;
     if (parentNode is SingleChildLayoutNode) {
       parentNode.child = null;
@@ -238,14 +238,17 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   /// The active platform text scaling factor.
   double get textScaleFactor => (widget as NativeControlRoot).textScaleFactor;
+
   final NativeNodeIdAllocator _ids = NativeNodeIdAllocator();
   late final NativeNodeId nativeId;
   final Map<NativeNodeId, NativeHostElement> _controls = {};
   final Set<NativeNodeId> _frames = {};
   final Set<NativeNodeId> _properties = {};
+  FocusClient? _focusedClient;
   final Set<NativeNodeId> _events = {};
   final List<NativeMutation> _pendingMutations = [];
   final List<NativeMutation> _stagedMutations = [];
+  final Map<NativeNodeId, Map<String, NativeValue>> _observedProperties = {};
   bool _full = true;
   NativeTreeSnapshot? _lastBase;
   NativeTreeSnapshot? _lastDesired;
@@ -254,10 +257,21 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   /// Optional hook invoked when work (such as an imperative mutation) is queued.
   void Function()? onWorkScheduled;
+  int _nativeAdoptionDepth = 0;
+  bool _adoptionScheduledWork = false;
+
+  void _scheduleWork() {
+    if (_nativeAdoptionDepth > 0) {
+      _adoptionScheduledWork = true;
+    } else {
+      onWorkScheduled?.call();
+    }
+  }
 
   NativeChangeSet get changeSet => _lastChanges;
   bool get hasPendingNativeChanges =>
       _full ||
+      _observedProperties.isNotEmpty ||
       _frames.isNotEmpty ||
       _properties.isNotEmpty ||
       _events.isNotEmpty ||
@@ -269,6 +283,65 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final List<void Function()> _stagedCommitSuccess = [];
   final List<void Function()> _stagedCommitFailure = [];
 
+  /// Records authoritative properties and adopts the matching controller value
+  /// before notifying the native-work scheduler. The engine event guard also
+  /// prevents synchronous flushing from controller/application callbacks.
+  /// Later observations coalesce before a flush; desired properties remain
+  /// independently owned by the element/controller (ADR-0022).
+  void adoptNativeProperties(
+    NativeNodeId id,
+    Map<String, NativeValue> properties,
+    void Function() adopt,
+  ) {
+    if (!_controls.containsKey(id)) return;
+    _observedProperties[id] = Map.unmodifiable({
+      ...?_observedProperties[id],
+      ...properties,
+    });
+    _nativeAdoptionDepth++;
+    try {
+      adopt();
+    } finally {
+      markPropertyChanged(id);
+      _nativeAdoptionDepth--;
+      if (_nativeAdoptionDepth == 0 && _adoptionScheduledWork) {
+        _adoptionScheduledWork = false;
+        _scheduleWork();
+      }
+    }
+  }
+
+  /// Captures an immutable observation generation for one reconciliation.
+  /// Success acknowledges only this capture; newer observations remain pending.
+  /// Failure must not invoke the returned acknowledgment callback.
+  ({NativeTreeSnapshot snapshot, void Function() acknowledge})
+  captureNativeObservations(NativeTreeSnapshot previous) {
+    final captured = Map<NativeNodeId, Map<String, NativeValue>>.unmodifiable(
+      _observedProperties,
+    );
+    final baseline = captured.isEmpty
+        ? previous
+        : previous.update(
+            upsertNodes: [
+              for (final entry in captured.entries)
+                if (previous[entry.key] case final node?)
+                  node.copyWith(
+                    properties: {...node.properties, ...entry.value},
+                  ),
+            ],
+          );
+    return (
+      snapshot: baseline,
+      acknowledge: () {
+        for (final entry in captured.entries) {
+          if (identical(_observedProperties[entry.key], entry.value)) {
+            _observedProperties.remove(entry.key);
+          }
+        }
+      },
+    );
+  }
+
   /// Queues an out-of-band native mutation (e.g. programmatic scroll jump)
   /// to be committed in the next engine flush.
   void queueMutation(
@@ -279,7 +352,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     _pendingMutations.add(mutation);
     if (onSuccess != null) _onCommitSuccess.add(onSuccess);
     if (onFailure != null) _onCommitFailure.add(onFailure);
-    onWorkScheduled?.call();
+    _scheduleWork();
   }
 
   /// Stages any pending mutations for the candidate transaction.
@@ -342,7 +415,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Marks event registrations for [id] as dirty.
   void markEventsChanged(NativeNodeId id) {
     _events.add(id);
-    onWorkScheduled?.call();
+    _scheduleWork();
   }
 
   @override
@@ -377,12 +450,38 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Unregisters a native control/host element from this root.
   void unregisterControl(NativeNodeId id) {
     _controls.remove(id);
+    _observedProperties.remove(id);
     markNativeStructureChanged();
   }
 
   /// Marks a property on a native node as changed.
   void markPropertyChanged(NativeNodeId id) {
     _properties.add(id);
+    _scheduleWork();
+  }
+
+  /// Claims the root's single logical focus slot for [client].
+  ///
+  /// Native editor focus is exclusive on both supported platforms. Mirroring
+  /// that invariant here prevents multiple `autofocus` controls from becoming
+  /// logically focused before the native hierarchy has finished mounting.
+  /// Explicit requests transfer the slot; later autofocus requests do not
+  /// displace the first autofocus winner.
+  bool claimFocus(FocusClient client, {bool autofocus = false}) {
+    final previous = _focusedClient;
+    if (identical(previous, client)) return true;
+    if (autofocus && previous != null) return false;
+
+    _focusedClient = client;
+    previous?.resignNativeFocus();
+    return true;
+  }
+
+  /// Releases the logical focus slot when it is still owned by [client].
+  void releaseFocus(FocusClient client) {
+    if (identical(_focusedClient, client)) {
+      _focusedClient = null;
+    }
   }
 
   @override
@@ -444,6 +543,60 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         Function.apply(callback, const []);
       }
     }
+  }
+
+  /// Moves focus to the next eligible client in logical tree order.
+  ///
+  /// The traversal wraps at the edge, matching Flutter's default closed-loop
+  /// focus-scope behavior. Clients that are no longer in the mounted tree are
+  /// absent from this walk; mounted clients decide whether their current
+  /// enabled/focusable state admits them as a destination.
+  bool traverseFocus(FocusClient current, {required bool forward}) {
+    final clients = <FocusClient>[];
+
+    void collect(Element element) {
+      if (element is FocusClient) {
+        clients.add(element as FocusClient);
+      }
+      element.visitChildren(collect);
+    }
+
+    visitChildren(collect);
+    final currentIndex = clients.indexWhere(
+      (client) => identical(client, current),
+    );
+    if (currentIndex < 0 || clients.length < 2) return false;
+
+    for (var distance = 1; distance < clients.length; distance += 1) {
+      final offset = forward ? distance : -distance;
+      final candidateIndex = (currentIndex + offset) % clients.length;
+      final candidate = clients[candidateIndex];
+      if (!candidate.isEligibleForFocusTraversal) continue;
+
+      // Keep logical focus notifications in the conventional
+      // old-false/new-true order.
+      current.resignNativeFocus();
+      candidate.requestNativeFocus(restoreSelection: true);
+      final currentHost = current is NativeHostElement
+          ? current as NativeHostElement
+          : null;
+      final candidateHost = candidate is NativeHostElement
+          ? candidate as NativeHostElement
+          : null;
+      if (currentHost != null && candidateHost != null) {
+        // Composition may already have dirtied the old editor before traversal.
+        // Reorder the retained-node changes explicitly so the host focuses the
+        // destination before applying the old editor's stale false value. That
+        // direct responder transfer keeps the active IME open.
+        _properties
+          ..remove(candidateHost.nativeId)
+          ..remove(currentHost.nativeId)
+          ..add(candidateHost.nativeId)
+          ..add(currentHost.nativeId);
+      }
+      return true;
+    }
+    return false;
   }
 
   void _requireResolvedGeometry(LayoutNode node) {

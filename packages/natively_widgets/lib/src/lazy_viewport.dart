@@ -18,6 +18,8 @@ import 'directionality.dart';
 import 'layout_element.dart';
 import 'native_control.dart';
 import 'scroll_controller.dart';
+import 'scroll_view.dart';
+import 'scroll_visibility.dart';
 import 'scrollbar_scope.dart';
 import 'sliver_child_delegate.dart';
 import 'sliver_grid_delegate.dart';
@@ -647,6 +649,7 @@ class LazyScrollView extends NativeControl {
     this.padding,
     this.controller,
     this.cacheExtent = 250.0,
+    this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.manual,
     required this.childrenDelegate,
     required this.strategy,
   }) : assert(cacheExtent >= 0.0, 'cacheExtent must be non-negative');
@@ -665,6 +668,7 @@ class LazyScrollView extends NativeControl {
 
   /// The extent of the cache area in logical pixels before and after the viewport.
   final double cacheExtent;
+  final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
 
   /// The delegate that provides children for this lazy scroll view.
   final SliverChildDelegate childrenDelegate;
@@ -694,6 +698,11 @@ class LazyScrollView extends NativeControl {
       ),
       'reverse': NativeValue.bool(reverse),
       'scrollbarVisible': NativeValue.bool(scrollbarVisible),
+      'keyboardDismissBehavior': NativeValue.int(
+        keyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.manual
+            ? 0
+            : 1,
+      ),
       if (textDirection != null)
         'textDirection': NativeValue.int(
           textDirection == TextDirection.rtl ? 0 : 1,
@@ -715,7 +724,7 @@ class LazyScrollView extends NativeControl {
 /// Element for [LazyScrollView] managing lazy child lifecycle, cache ranges,
 /// native event observation, and [ScrollController] attachment.
 class LazyScrollViewElement extends NativeControlElement
-    implements ScrollPosition {
+    implements ScrollPosition, ScrollVisibilityHost {
   LazyScrollViewElement(LazyScrollView super.widget);
 
   LazyScrollView get lazyWidget => widget as LazyScrollView;
@@ -792,6 +801,32 @@ class LazyScrollViewElement extends NativeControlElement
 
   LazyScrollLayoutNode get _lazyLayoutNode =>
       layoutNode as LazyScrollLayoutNode;
+
+  @override
+  Axis get visibilityAxis => lazyWidget.scrollDirection;
+
+  @override
+  void ensureDescendantVisible(
+    LayoutNode descendant, {
+    required EdgeInsets viewInsets,
+    required EdgeInsets scrollPadding,
+  }) {
+    final geometry = ensureVisibleGeometry(
+      descendant: descendant,
+      scrollNode: _lazyLayoutNode,
+      rootNode: root.layoutNode,
+      viewInsets: viewInsets,
+    );
+    if (geometry == null) return;
+    root.queueMutation(
+      EnsureVisibleMutation(
+        id: nativeId,
+        descendantRect: geometry.descendantRect,
+        scrollPadding: scrollPadding,
+        viewportInsets: geometry.viewportInsets,
+      ),
+    );
+  }
 
   int get _itemCount {
     final count = lazyWidget.childrenDelegate.estimatedChildCount;

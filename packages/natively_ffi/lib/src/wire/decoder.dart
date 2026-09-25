@@ -374,6 +374,74 @@ class BinaryMutationBatchDecoder {
               ),
             );
           }
+
+        case NativeOpcode.ensureVisible:
+          _requireRemaining(bytes, offset, 8 + 12 * 8 + 1);
+          final id = byteData.getUint64(offset, Endian.little);
+          offset += 8;
+          final values = List<double>.generate(12, (_) {
+            final value = byteData.getFloat64(offset, Endian.little);
+            offset += 8;
+            return value;
+          });
+          if (values.any((value) => !value.isFinite) ||
+              values[2] < 0.0 ||
+              values[3] < 0.0 ||
+              values.skip(4).any((value) => value < 0.0)) {
+            throw NativelyWireFormatException(
+              'Invalid geometry in ENSURE_VISIBLE record',
+              offset - 12 * 8,
+            );
+          }
+          final animatedByte = byteData.getUint8(offset++);
+          if (animatedByte != 0 && animatedByte != 1) {
+            throw NativelyWireFormatException(
+              'Invalid animated flag in ENSURE_VISIBLE record: $animatedByte',
+              offset - 1,
+            );
+          }
+          var duration = Duration.zero;
+          var curveId = 0;
+          if (animatedByte == 1) {
+            _requireRemaining(bytes, offset, 5);
+            duration = Duration(
+              microseconds: byteData.getUint32(offset, Endian.little),
+            );
+            offset += 4;
+            curveId = byteData.getUint8(offset++);
+            if (curveId > 4) {
+              throw NativelyWireFormatException(
+                'Invalid curve identifier in ENSURE_VISIBLE record: $curveId',
+                offset - 1,
+              );
+            }
+          }
+          mutations.add(
+            EnsureVisibleMutation(
+              id: NativeNodeId(id),
+              descendantRect: Rect.fromLTWH(
+                values[0],
+                values[1],
+                values[2],
+                values[3],
+              ),
+              scrollPadding: EdgeInsets.fromLTRB(
+                values[4],
+                values[5],
+                values[6],
+                values[7],
+              ),
+              viewportInsets: EdgeInsets.fromLTRB(
+                values[8],
+                values[9],
+                values[10],
+                values[11],
+              ),
+              animated: animatedByte == 1,
+              duration: duration,
+              curveId: curveId,
+            ),
+          );
       }
     }
 

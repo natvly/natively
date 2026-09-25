@@ -270,6 +270,67 @@ final class ScrollToMutation extends NativeMutation {
       : 'ScrollToMutation($id, offset: $offset, animated: false)';
 }
 
+/// Asks a native scroll host to reveal a descendant using its actual physical
+/// scroll position.
+///
+/// [descendantRect] is expressed in the scroll host's Dart-computed content
+/// coordinate space. [scrollPadding] is the caller's requested margin around
+/// that rectangle. [viewportInsets] describes the portion of the native
+/// viewport currently unavailable because it lies outside the unobscured root
+/// viewport. The host owns the visibility decision, temporary keyboard scroll
+/// range, clamping, and animation.
+final class EnsureVisibleMutation extends NativeMutation {
+  const EnsureVisibleMutation({
+    required this.id,
+    required this.descendantRect,
+    required this.scrollPadding,
+    required this.viewportInsets,
+    this.animated = true,
+    this.duration = const Duration(milliseconds: 250),
+    this.curveId = 3,
+  }) : assert(
+         curveId >= 0 && curveId <= 4,
+         'curveId must be between 0 and 4: $curveId',
+       );
+
+  final NativeNodeId id;
+  final Rect descendantRect;
+  final EdgeInsets scrollPadding;
+  final EdgeInsets viewportInsets;
+  final bool animated;
+  final Duration duration;
+  final int curveId;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EnsureVisibleMutation &&
+          other.id == id &&
+          other.descendantRect == descendantRect &&
+          other.scrollPadding == scrollPadding &&
+          other.viewportInsets == viewportInsets &&
+          other.animated == animated &&
+          (!animated ||
+              (other.duration == duration && other.curveId == curveId)));
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    descendantRect,
+    scrollPadding,
+    viewportInsets,
+    animated,
+    animated ? duration : null,
+    animated ? curveId : null,
+  );
+
+  @override
+  String toString() =>
+      'EnsureVisibleMutation($id, descendantRect: $descendantRect, '
+      'scrollPadding: $scrollPadding, viewportInsets: $viewportInsets, '
+      'animated: $animated, duration: $duration, curveId: $curveId)';
+}
+
 /// An immutable, ordered batch of canonical platform-neutral mutations.
 ///
 /// Per ADR-0003, exactly one canonical mutation stream is produced by the engine,

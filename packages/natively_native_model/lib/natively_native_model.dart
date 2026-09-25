@@ -6,7 +6,7 @@
 library;
 
 export 'package:natively_geometry/natively_geometry.dart'
-    show Offset, Rect, Size;
+    show EdgeInsets, Offset, Rect, Size;
 
 export 'src/change_set.dart' show NativeChangeSet, NativeChangeSetBuilder;
 export 'src/event.dart' show NativeEventDescriptor;
@@ -15,6 +15,7 @@ export 'src/mutation.dart'
     show
         CreateNodeMutation,
         DeleteNodeMutation,
+        EnsureVisibleMutation,
         InsertChildMutation,
         MoveChildMutation,
         MutationBatch,

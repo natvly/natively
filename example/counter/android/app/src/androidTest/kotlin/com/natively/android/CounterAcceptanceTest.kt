@@ -6,10 +6,15 @@ import android.graphics.Color
 import android.os.Build
 import android.os.SystemClock
 import android.text.Layout
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
 import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsetsController
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
@@ -47,7 +52,7 @@ class CounterAcceptanceTest {
                     request.putInt(0x4D54414E).putInt(1).putInt(1).putInt(43 + content.size)
                     request.putShort(content.size.toShort()).put(content)
                     request.putDouble(14.0).putShort(400.toShort()).put(0.toByte()).putShort(0.toShort())
-                    request.putDouble(width).putDouble(-1.0).putInt(0).putDouble(1.0).flip()
+                    request.putDouble(width).putDouble(-1.0).putInt(-1).putDouble(1.0).flip()
                     val response = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
                     assertEquals(44L, NativelyMeasurementHost.measureBatch(request, response, context, density))
                     assertEquals(0, response.getInt(40))
@@ -55,6 +60,318 @@ class CounterAcceptanceTest {
                     assertTrue(label.layout.lineCount > 1)
                 }
             }
+        }
+    }
+
+    @Test
+    fun nativeTextFieldStylingRetainsRealEditText() {
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val density = context.resources.displayMetrics.density
+            val host = NativelyAndroidHost(
+                contextProvider = { context },
+                mainThreadChecker = { true },
+            )
+            host.rootView = NativelyViewGroup(context)
+            try {
+                val createCommands = listOf(
+                    NativelyCommand.CreateNode(5200L, "UIView"),
+                    NativelyCommand.CreateNode(5201L, "UITextField"),
+                    NativelyCommand.InsertChild(5200L, 5201L, 0),
+                    NativelyCommand.SetFrame(5200L, 0.0, 0.0, 320.0, 240.0),
+                    NativelyCommand.SetFrame(5201L, 20.0, 30.0, 240.0, 60.0),
+                    NativelyCommand.SetProperty(5201L, "text", NativelyValue.StringValue("editing")),
+                    NativelyCommand.SetProperty(5201L, "selectionBase", NativelyValue.IntValue(2L)),
+                    NativelyCommand.SetProperty(5201L, "selectionExtent", NativelyValue.IntValue(5L)),
+                    NativelyCommand.SetProperty(5201L, "composingStart", NativelyValue.IntValue(1L)),
+                    NativelyCommand.SetProperty(5201L, "composingEnd", NativelyValue.IntValue(6L)),
+                    NativelyCommand.SetProperty(5201L, "placeholder", NativelyValue.StringValue("Styled hint")),
+                    NativelyCommand.SetProperty(5201L, "placeholderColor", NativelyValue.ColorValue(0xFF506070L)),
+                    NativelyCommand.SetProperty(5201L, "placeholderFontSize", NativelyValue.DoubleValue(12.0)),
+                    NativelyCommand.SetProperty(5201L, "placeholderFontWeight", NativelyValue.IntValue(600L)),
+                    NativelyCommand.SetProperty(5201L, "placeholderFontStyle", NativelyValue.IntValue(1L)),
+                    NativelyCommand.SetProperty(5201L, "contentPaddingLeft", NativelyValue.DoubleValue(11.0)),
+                    NativelyCommand.SetProperty(5201L, "contentPaddingTop", NativelyValue.DoubleValue(7.0)),
+                    NativelyCommand.SetProperty(5201L, "contentPaddingRight", NativelyValue.DoubleValue(13.0)),
+                    NativelyCommand.SetProperty(5201L, "contentPaddingBottom", NativelyValue.DoubleValue(9.0)),
+                    NativelyCommand.SetProperty(5201L, "backgroundColor", NativelyValue.ColorValue(0xFFF0F1F2L)),
+                    NativelyCommand.SetProperty(5201L, "borderWidth", NativelyValue.DoubleValue(2.0)),
+                    NativelyCommand.SetProperty(5201L, "borderColor", NativelyValue.ColorValue(0xFF112233L)),
+                    NativelyCommand.SetProperty(5201L, "borderRadius", NativelyValue.DoubleValue(8.0)),
+                )
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(createCommands)))
+                assertEquals(NativelyWireError.OK, host.mountContentRoot(5200L))
+
+                val editor = host.registry[5201L] as NativelyEditText
+                assertEquals("editing", editor.text.toString())
+                assertEquals(2, editor.selectionStart)
+                assertEquals(5, editor.selectionEnd)
+                assertEquals(1, BaseInputConnection.getComposingSpanStart(editor.text))
+                assertEquals(6, BaseInputConnection.getComposingSpanEnd(editor.text))
+                assertEquals(NativelyDensity.toDevicePixels(11.0, density), editor.paddingLeft)
+                assertEquals(NativelyDensity.toDevicePixels(7.0, density), editor.paddingTop)
+                assertEquals(NativelyDensity.toDevicePixels(13.0, density), editor.paddingRight)
+                assertEquals(NativelyDensity.toDevicePixels(9.0, density), editor.paddingBottom)
+
+                val hint = editor.hint as Spanned
+                assertEquals("Styled hint", hint.toString())
+                val colors = hint.getSpans(0, hint.length, ForegroundColorSpan::class.java)
+                assertEquals(1, colors.size)
+                assertEquals(Color.rgb(0x50, 0x60, 0x70), colors.single().foregroundColor)
+                val sizes = hint.getSpans(0, hint.length, AbsoluteSizeSpan::class.java)
+                assertEquals(1, sizes.size)
+                assertEquals((12 * density).toInt(), sizes.single().size)
+
+                val initialDecoration = requireNotNull(host.getDecorationState(5201L))
+                assertEquals(0xFFF0F1F2L, initialDecoration.backgroundColor)
+                assertEquals(2.0, initialDecoration.borderWidth)
+                assertEquals(0xFF112233L, initialDecoration.borderColor)
+                assertEquals(8.0, initialDecoration.borderRadius, 0.001)
+
+                val updateCommands = listOf(
+                    NativelyCommand.SetProperty(5201L, "borderColor", NativelyValue.ColorValue(0xFF445566L)),
+                    NativelyCommand.SetProperty(5201L, "contentPaddingLeft", NativelyValue.DoubleValue(0.0)),
+                    NativelyCommand.SetProperty(5201L, "contentPaddingTop", NativelyValue.DoubleValue(0.0)),
+                    NativelyCommand.SetProperty(5201L, "contentPaddingRight", NativelyValue.DoubleValue(0.0)),
+                    NativelyCommand.SetProperty(5201L, "contentPaddingBottom", NativelyValue.DoubleValue(0.0)),
+                )
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(updateCommands)))
+                assertSame(editor, host.registry[5201L])
+                assertEquals("editing", editor.text.toString())
+                assertEquals(2, editor.selectionStart)
+                assertEquals(5, editor.selectionEnd)
+                assertEquals(1, BaseInputConnection.getComposingSpanStart(editor.text))
+                assertEquals(6, BaseInputConnection.getComposingSpanEnd(editor.text))
+                assertEquals(0, editor.paddingLeft)
+                assertEquals(0, editor.paddingTop)
+                assertEquals(0, editor.paddingRight)
+                assertEquals(0, editor.paddingBottom)
+                assertEquals(0xFF445566L, host.getDecorationState(5201L)?.borderColor)
+            } finally {
+                host.reset()
+                host.rootView = null
+            }
+        }
+    }
+
+    @Test
+    fun genericNativeHierarchyRetainsEditorStateDuringSiblingChanges() {
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val host = NativelyAndroidHost(
+                contextProvider = { context },
+                mainThreadChecker = { true },
+            )
+            host.rootView = NativelyViewGroup(context)
+            val events = mutableListOf<Pair<Long, String>>()
+            host.eventDispatcher = { nodeId, eventType, _ ->
+                events.add(nodeId to eventType)
+            }
+            try {
+                val initial = listOf(
+                    NativelyCommand.CreateNode(5400L, "UIView"),
+                    NativelyCommand.CreateNode(5401L, "UILabel"),
+                    NativelyCommand.CreateNode(5402L, "UILabel"),
+                    NativelyCommand.CreateNode(5403L, "UITextField"),
+                    NativelyCommand.CreateNode(5404L, "UIButton"),
+                    NativelyCommand.CreateNode(5405L, "UILabel"),
+                    NativelyCommand.SetFrame(5400L, 0.0, 0.0, 300.0, 48.0),
+                    NativelyCommand.SetFrame(5401L, 0.0, 0.0, 48.0, 48.0),
+                    NativelyCommand.SetFrame(5402L, 52.0, 0.0, 20.0, 48.0),
+                    NativelyCommand.SetFrame(5403L, 72.0, 0.0, 154.0, 48.0),
+                    NativelyCommand.SetFrame(5404L, 226.0, 0.0, 26.0, 48.0),
+                    NativelyCommand.SetFrame(5405L, 252.0, 0.0, 48.0, 48.0),
+                    NativelyCommand.SetProperty(5403L, "text", NativelyValue.StringValue("editing")),
+                    NativelyCommand.SetProperty(5403L, "selectionBase", NativelyValue.IntValue(1L)),
+                    NativelyCommand.SetProperty(5403L, "selectionExtent", NativelyValue.IntValue(5L)),
+                    NativelyCommand.SetProperty(5403L, "composingStart", NativelyValue.IntValue(0L)),
+                    NativelyCommand.SetProperty(5403L, "composingEnd", NativelyValue.IntValue(7L)),
+                    NativelyCommand.RegisterEvent(5400L, "onTap"),
+                    NativelyCommand.RegisterEvent(5404L, "onPressed"),
+                    NativelyCommand.InsertChild(5400L, 5401L, 0),
+                    NativelyCommand.InsertChild(5400L, 5402L, 1),
+                    NativelyCommand.InsertChild(5400L, 5403L, 2),
+                    NativelyCommand.InsertChild(5400L, 5404L, 3),
+                    NativelyCommand.InsertChild(5400L, 5405L, 4),
+                )
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(initial)))
+                assertEquals(NativelyWireError.OK, host.mountContentRoot(5400L))
+
+                val container = host.registry[5400L] as NativelyViewGroup
+                val editor = host.registry[5403L] as NativelyEditText
+                val suffixButton = host.registry[5404L] as Button
+                assertEquals(5, container.childCount)
+                assertSame(editor, container.getChildAt(2))
+                assertSame(suffixButton, container.getChildAt(3))
+                assertEquals("editing", editor.text.toString())
+                assertEquals(1, editor.selectionStart)
+                assertEquals(5, editor.selectionEnd)
+                assertEquals(0, BaseInputConnection.getComposingSpanStart(editor.text))
+                assertEquals(7, BaseInputConnection.getComposingSpanEnd(editor.text))
+
+                assertTrue(suffixButton.performClick())
+                assertTrue(events.contains(5404L to "onPressed"))
+
+                val replacePrefix = listOf(
+                    NativelyCommand.RemoveChild(5400L, 5402L),
+                    NativelyCommand.DeleteNode(5402L),
+                    NativelyCommand.CreateNode(5406L, "UILabel"),
+                    NativelyCommand.SetFrame(5406L, 52.0, 0.0, 20.0, 48.0),
+                    NativelyCommand.InsertChild(5400L, 5406L, 1),
+                )
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(replacePrefix)))
+                assertSame(editor, host.registry[5403L])
+                assertSame(suffixButton, host.registry[5404L])
+                assertNull(host.registry[5402L])
+                assertSame(host.registry[5406L], container.getChildAt(1))
+                assertEquals("editing", editor.text.toString())
+                assertEquals(1, editor.selectionStart)
+                assertEquals(5, editor.selectionEnd)
+                assertEquals(0, BaseInputConnection.getComposingSpanStart(editor.text))
+                assertEquals(7, BaseInputConnection.getComposingSpanEnd(editor.text))
+
+                val removePrefix = listOf(
+                    NativelyCommand.RemoveChild(5400L, 5406L),
+                    NativelyCommand.DeleteNode(5406L),
+                )
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(removePrefix)))
+                assertEquals(4, container.childCount)
+                assertSame(editor, container.getChildAt(1))
+                assertSame(suffixButton, container.getChildAt(2))
+                assertSame(editor, host.registry[5403L])
+            } finally {
+                host.reset()
+                host.rootView = null
+            }
+        }
+    }
+
+    @Test
+    fun nextPreviousImeActionsTransferRealEditorFocusAndSelection() {
+        val intent = Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity = instrumentation.startActivitySync(intent)
+        try {
+            instrumentation.runOnMainSync {
+                val context = instrumentation.targetContext
+                val host = NativelyAndroidHost(
+                    contextProvider = { context },
+                    mainThreadChecker = { true },
+                )
+                host.rootView = NativelyViewGroup(activity)
+                // Focus is intentionally deferred until attachment by the host.
+                activity.addContentView(host.rootView, android.view.ViewGroup.LayoutParams(960, 720))
+                val events = mutableListOf<Pair<Long, String>>()
+                host.eventDispatcher = { nodeId, eventType, _ ->
+                    events.add(nodeId to eventType)
+                }
+                try {
+                    val commands = listOf(
+                        NativelyCommand.CreateNode(5300L, "UIView"),
+                        NativelyCommand.CreateNode(5301L, "UITextField"),
+                        NativelyCommand.CreateNode(5302L, "UITextField"),
+                        NativelyCommand.InsertChild(5300L, 5301L, 0),
+                        NativelyCommand.InsertChild(5300L, 5302L, 1),
+                        NativelyCommand.SetFrame(5300L, 0.0, 0.0, 320.0, 240.0),
+                        NativelyCommand.SetFrame(5301L, 20.0, 20.0, 240.0, 48.0),
+                        NativelyCommand.SetFrame(5302L, 20.0, 88.0, 240.0, 48.0),
+                        NativelyCommand.SetProperty(5301L, "text", NativelyValue.StringValue("first")),
+                        NativelyCommand.SetProperty(5301L, "selectionBase", NativelyValue.IntValue(2L)),
+                        NativelyCommand.SetProperty(5301L, "selectionExtent", NativelyValue.IntValue(2L)),
+                        NativelyCommand.SetProperty(5301L, "textInputAction", NativelyValue.IntValue(6L)),
+                        NativelyCommand.SetProperty(5302L, "text", NativelyValue.StringValue("second")),
+                        NativelyCommand.SetProperty(5302L, "selectionBase", NativelyValue.IntValue(1L)),
+                        NativelyCommand.SetProperty(5302L, "selectionExtent", NativelyValue.IntValue(4L)),
+                        NativelyCommand.SetProperty(5302L, "textInputAction", NativelyValue.IntValue(7L)),
+                        NativelyCommand.RegisterEvent(5301L, "submit"),
+                        NativelyCommand.RegisterEvent(5302L, "submit"),
+                    )
+                    assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+                    assertEquals(NativelyWireError.OK, host.mountContentRoot(5300L))
+
+                    val first = host.registry[5301L] as NativelyEditText
+                    val second = host.registry[5302L] as NativelyEditText
+                    assertEquals(EditorInfo.IME_ACTION_NEXT, first.imeOptions)
+                    assertEquals(EditorInfo.IME_ACTION_PREVIOUS, second.imeOptions)
+
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(true)),
+                            NativelyCommand.SetProperty(5301L, "selectionBase", NativelyValue.IntValue(2L)),
+                            NativelyCommand.SetProperty(5301L, "selectionExtent", NativelyValue.IntValue(2L)),
+                        ))),
+                    )
+                    assertTrue(first.hasFocus())
+                    assertEquals(2, first.selectionStart)
+                    events.clear()
+                    first.onEditorAction(EditorInfo.IME_ACTION_NEXT)
+                    assertTrue(events.contains(5301L to "submit"))
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(true)),
+                            NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(false)),
+                            NativelyCommand.SetProperty(5302L, "selectionBase", NativelyValue.IntValue(1L)),
+                            NativelyCommand.SetProperty(5302L, "selectionExtent", NativelyValue.IntValue(4L)),
+                        ))),
+                    )
+                    assertSame(first, host.registry[5301L])
+                    assertSame(second, host.registry[5302L])
+                    assertFalse(first.hasFocus())
+                    assertTrue(second.hasFocus())
+                    assertEquals(2, first.selectionStart)
+                    assertEquals(1, second.selectionStart)
+                    assertEquals(4, second.selectionEnd)
+
+                    events.clear()
+                    second.onEditorAction(EditorInfo.IME_ACTION_PREVIOUS)
+                    assertTrue(events.contains(5302L to "submit"))
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(true)),
+                            NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(false)),
+                            NativelyCommand.SetProperty(5301L, "selectionBase", NativelyValue.IntValue(2L)),
+                            NativelyCommand.SetProperty(5301L, "selectionExtent", NativelyValue.IntValue(2L)),
+                        ))),
+                    )
+                    assertTrue(first.hasFocus())
+                    assertFalse(second.hasFocus())
+                    assertEquals(2, first.selectionStart)
+                    assertEquals(1, second.selectionStart)
+                    assertEquals(4, second.selectionEnd)
+
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(false)),
+                            NativelyCommand.SetProperty(5302L, "textInputAction", NativelyValue.IntValue(2L)),
+                            NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(true)),
+                        ))),
+                    )
+                    assertEquals(EditorInfo.IME_ACTION_DONE, second.imeOptions)
+                    assertTrue(second.hasFocus())
+                    events.clear()
+                    second.onEditorAction(EditorInfo.IME_ACTION_DONE)
+                    assertTrue(events.contains(5302L to "submit"))
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(false)),
+                        ))),
+                    )
+                    assertFalse(first.hasFocus())
+                    assertFalse(second.hasFocus())
+                    assertSame(first, host.registry[5301L])
+                    assertSame(second, host.registry[5302L])
+                } finally {
+                    host.reset()
+                    host.rootView = null
+                }
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
         }
     }
 
@@ -715,6 +1032,11 @@ class CounterAcceptanceTest {
                     payload.putLong(cmd.childId)
                     payload.putInt(cmd.newIndex)
                 }
+                is NativelyCommand.RemoveChild -> {
+                    payload.put(0x05)
+                    payload.putLong(cmd.parentId)
+                    payload.putLong(cmd.childId)
+                }
                 is NativelyCommand.RegisterEvent -> {
                     payload.put(0x08)
                     payload.putLong(cmd.id)
@@ -772,22 +1094,25 @@ class CounterAcceptanceTest {
     @Test
     fun testScrollingAcceptance() {
         instrumentation.runOnMainSync {
-            val host = NativelyAndroidHost.shared
-            host.reset()
-            // This acceptance test owns its native root so it is independent of
-            // whatever Activity lifecycle happened in earlier instrumentation tests.
+            val context = instrumentation.targetContext
+            // Use a local host so Activity teardown cannot detach the root between
+            // this test's setup and its first mutation batch.
+            val host = NativelyAndroidHost(
+                contextProvider = { context },
+                mainThreadChecker = { true },
+            )
             host.rootView = NativelyViewGroup(instrumentation.targetContext)
-
-            var lastScrollOffset: Double? = null
-            host.eventDispatcher = { nodeId, eventType, payload ->
-                if (nodeId == 8000L && eventType == "scroll" && payload != null) {
-                    val buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
-                    lastScrollOffset = buf.getDouble(0)
+            try {
+                var lastScrollOffset: Double? = null
+                host.eventDispatcher = { nodeId, eventType, payload ->
+                    if (nodeId == 8000L && eventType == "scroll" && payload != null) {
+                        val buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+                        lastScrollOffset = buf.getDouble(0)
+                    }
                 }
-            }
 
-            // 1. Create native hierarchy: UIScrollView (8000) -> UIView (8001) -> Button (8002)
-            val batch = listOf(
+                // 1. Create native hierarchy: UIScrollView (8000) -> UIView (8001) -> Button (8002)
+                val batch = listOf(
                 NativelyCommand.CreateNode(8000L, "UIScrollView"),
                 NativelyCommand.SetFrame(8000L, 0.0, 0.0, 390.0, 844.0),
                 NativelyCommand.SetProperty(8000L, "scrollDirection", NativelyValue.IntValue(0L)),
@@ -803,96 +1128,97 @@ class CounterAcceptanceTest {
                 NativelyCommand.RegisterEvent(8002L, "onPressed"),
                 NativelyCommand.InsertChild(8001L, 8002L, 0)
             )
-            val err = host.applyMutations(buildBatch(batch))
-            assertEquals(NativelyWireError.OK, err)
+                val err = host.applyMutations(buildBatch(batch))
+                assertEquals(NativelyWireError.OK, err)
 
-            val scrollView = host.registry[8000L] as? NativelyScrollView
-            assertNotNull(scrollView)
-            val density = host.density
-            val viewportW = (390.0 * density).toInt()
-            val viewportH = (844.0 * density).toInt()
+                val scrollView = host.registry[8000L] as? NativelyScrollView
+                assertNotNull(scrollView)
+                val density = host.density
+                val viewportW = (390.0 * density).toInt()
+                val viewportH = (844.0 * density).toInt()
 
-            scrollView!!.measure(
+                scrollView!!.measure(
                 View.MeasureSpec.makeMeasureSpec(viewportW, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(viewportH, View.MeasureSpec.EXACTLY)
             )
-            scrollView.layout(0, 0, viewportW, viewportH)
+                scrollView.layout(0, 0, viewportW, viewportH)
 
-            val button = host.registry[8002L] as? Button
-            assertNotNull(button)
-            assertSame(button, (host.registry[8001L] as? NativelyViewGroup)?.getChildAt(0))
+                val button = host.registry[8002L] as? Button
+                assertNotNull(button)
+                assertSame(button, (host.registry[8001L] as? NativelyViewGroup)?.getChildAt(0))
 
             // 2. Test programmatic jump
-            val jumpBatch = listOf(
+                val jumpBatch = listOf(
                 NativelyCommand.ScrollTo(8000L, 300.0, false)
             )
-            val jumpErr = host.applyMutations(buildBatch(jumpBatch))
-            assertEquals(NativelyWireError.OK, jumpErr)
+                val jumpErr = host.applyMutations(buildBatch(jumpBatch))
+                assertEquals(NativelyWireError.OK, jumpErr)
 
-            val expectedPx = (300.0 * density).toInt()
-            assertEquals(expectedPx, scrollView.scrollY)
+                val expectedPx = (300.0 * density).toInt()
+                assertEquals(expectedPx, scrollView.scrollY)
 
             // 3. Real MotionEvent physical drag gesture (native scrolling without Dart driving frames)
-            val downTime = SystemClock.uptimeMillis()
-            var eventTime = downTime
-            val dragDown = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 200f, 600f, 0)
-            scrollView.dispatchTouchEvent(dragDown)
-            dragDown.recycle()
+                val downTime = SystemClock.uptimeMillis()
+                var eventTime = downTime
+                val dragDown = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 200f, 600f, 0)
+                scrollView.dispatchTouchEvent(dragDown)
+                dragDown.recycle()
 
-            eventTime += 20
+                eventTime += 20
             // Drag upward by 150px (exceeds touch slop)
-            val dragMove = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 200f, 450f, 0)
-            scrollView.dispatchTouchEvent(dragMove)
-            dragMove.recycle()
+                val dragMove = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 200f, 450f, 0)
+                scrollView.dispatchTouchEvent(dragMove)
+                dragMove.recycle()
 
-            assertTrue("Native physical drag must increase scrollY", scrollView.scrollY > expectedPx)
+                assertTrue("Native physical drag must increase scrollY", scrollView.scrollY > expectedPx)
 
-            eventTime += 20
-            val dragUp = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 200f, 450f, 0)
-            scrollView.dispatchTouchEvent(dragUp)
-            dragUp.recycle()
+                eventTime += 20
+                val dragUp = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 200f, 450f, 0)
+                scrollView.dispatchTouchEvent(dragUp)
+                dragUp.recycle()
 
             // 4. Touch arbitration: button tap vs drag
-            var buttonPressed = false
-            host.eventDispatcher = { nodeId, eventType, _ ->
-                if (nodeId == 8002L && (eventType == "onPressed" || eventType == "onTap")) {
-                    buttonPressed = true
+                var buttonPressed = false
+                host.eventDispatcher = { nodeId, eventType, _ ->
+                    if (nodeId == 8002L && (eventType == "onPressed" || eventType == "onTap")) {
+                        buttonPressed = true
+                    }
                 }
-            }
-            button!!.setOnClickListener {
-                host.eventDispatcher?.invoke(8002L, "onPressed", null)
-            }
+                button!!.setOnClickListener {
+                    host.eventDispatcher?.invoke(8002L, "onPressed", null)
+                }
 
             // Tap on button -> button click fires
-            button.performClick()
-            assertTrue("Button should dispatch onPressed when tapped after scrolling", buttonPressed)
+                button.performClick()
+                assertTrue("Button should dispatch onPressed when tapped after scrolling", buttonPressed)
 
             // Drag starting on button -> scroll view intercepts, button click does NOT fire
-            buttonPressed = false
-            val startY = scrollView.scrollY
-            val btnDragDown = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 100f, 300f, 0)
-            scrollView.dispatchTouchEvent(btnDragDown)
-            btnDragDown.recycle()
+                buttonPressed = false
+                val startY = scrollView.scrollY
+                val btnDragDown = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, 100f, 300f, 0)
+                scrollView.dispatchTouchEvent(btnDragDown)
+                btnDragDown.recycle()
 
-            eventTime += 20
-            val btnDragMove = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 100f, 100f, 0)
-            scrollView.dispatchTouchEvent(btnDragMove)
-            btnDragMove.recycle()
+                eventTime += 20
+                val btnDragMove = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_MOVE, 100f, 100f, 0)
+                scrollView.dispatchTouchEvent(btnDragMove)
+                btnDragMove.recycle()
 
-            assertTrue("Scroll view must intercept gesture and scroll", scrollView.scrollY > startY)
-            assertFalse("Drag gesture starting on button must NOT trigger button click (touch arbitration)", buttonPressed)
+                assertTrue("Scroll view must intercept gesture and scroll", scrollView.scrollY > startY)
+                assertFalse("Drag gesture starting on button must NOT trigger button click (touch arbitration)", buttonPressed)
 
-            eventTime += 20
-            val btnDragUp = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 100f, 100f, 0)
-            scrollView.dispatchTouchEvent(btnDragUp)
-            btnDragUp.recycle()
+                eventTime += 20
+                val btnDragUp = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_UP, 100f, 100f, 0)
+                scrollView.dispatchTouchEvent(btnDragUp)
+                btnDragUp.recycle()
 
             // 5. Retained identity: no view recreation
-            assertSame(scrollView, host.registry[8000L])
-            assertSame(button, host.registry[8002L])
-
-            host.reset()
-            host.rootView = null
+                assertSame(scrollView, host.registry[8000L])
+                assertSame(button, host.registry[8002L])
+            } finally {
+                host.reset()
+                host.rootView = null
+            }
         }
     }
 }

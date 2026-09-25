@@ -83,14 +83,24 @@ void _validatePhase6Request(MeasurementRequest request) {
       'Phase 6 production text measurement does not support lineHeight yet.',
     );
   }
-  if (request.maxLines != null) {
-    throw UnsupportedError(
-      'Phase 6 production text measurement does not support maxLines yet.',
+  if (request.maxLines != null && request.maxLines! <= 0) {
+    throw ArgumentError.value(
+      request.maxLines,
+      'request.maxLines',
+      'must be null or greater than zero',
     );
   }
-  if (request.wrappingMode != null) {
+  if (request.wrappingMode != null &&
+      request.wrappingMode != 'wrap' &&
+      request.wrappingMode != 'noWrap') {
     throw UnsupportedError(
-      'Phase 6 production text measurement does not expose wrappingMode yet.',
+      'Production text measurement supports only wrap and noWrap.',
+    );
+  }
+  if (request.wrappingMode == 'noWrap' && request.maxWidth.isFinite) {
+    throw UnsupportedError(
+      'A noWrap production measurement must use an unconstrained width so '
+      'the native measurer cannot introduce line breaks.',
     );
   }
   if (request.locale != null) {

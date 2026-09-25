@@ -19,6 +19,63 @@ public enum NativelyMeasurementHost {
         let fontFamily: String?
     }
 
+    #if !canImport(UIKit)
+    /// Returns the native Core Text bounds of the first `maxLines` laid-out
+    /// lines. Measuring those fragments directly avoids rounding drift between
+    /// a three-line value and a longer value capped to three visible lines.
+    private static func cappedCoreTextSize(
+        attributedString: CFAttributedString,
+        framesetter: CTFramesetter,
+        maxWidth: Double,
+        maxLines: Int32,
+        fallback: CGSize
+    ) -> CGSize {
+        guard maxLines > 0 else { return fallback }
+        let width = maxWidth >= 0.0 ? CGFloat(maxWidth) : max(1.0, ceil(fallback.width))
+        let path = CGPath(
+            rect: CGRect(x: 0.0, y: 0.0, width: width, height: 1_000_000.0),
+            transform: nil
+        )
+        let frame = CTFramesetterCreateFrame(
+            framesetter,
+            CFRange(location: 0, length: CFAttributedStringGetLength(attributedString)),
+            path,
+            nil
+        )
+        let lines = CTFrameGetLines(frame) as NSArray
+        let visibleCount = min(Int(maxLines), lines.count)
+        guard visibleCount > 0 else { return .zero }
+
+        var origins = [CGPoint](repeating: .zero, count: lines.count)
+        CTFrameGetLineOrigins(frame, CFRange(location: 0, length: 0), &origins)
+        var minimumY = CGFloat.greatestFiniteMagnitude
+        var maximumY = -CGFloat.greatestFiniteMagnitude
+        var measuredWidth = 0.0
+        for index in 0..<visibleCount {
+            let line = lines[index] as! CTLine
+            var ascent: CGFloat = 0.0
+            var descent: CGFloat = 0.0
+            var leading: CGFloat = 0.0
+            let lineWidth = CTLineGetTypographicBounds(
+                line,
+                &ascent,
+                &descent,
+                &leading
+            )
+            minimumY = min(minimumY, origins[index].y - CGFloat(descent))
+            maximumY = max(maximumY, origins[index].y + CGFloat(ascent))
+            measuredWidth = max(
+                measuredWidth,
+                Double(origins[index].x) + lineWidth
+            )
+        }
+        return CGSize(
+            width: ceil(measuredWidth),
+            height: ceil(maximumY - minimumY)
+        )
+    }
+    #endif
+
     /// Measures a batch of text requests from a binary `NATM` buffer and writes the results
     /// into a `NATR` response buffer.
     public static func measureBatch(
@@ -107,9 +164,12 @@ public enum NativelyMeasurementHost {
             // Read maxWidth (8), maxHeight (8), maxLines (4), textScaleFactor (8)
             guard let maxWidth = readDoubleLE(reqBuffer, at: &inOffset),
                   let _ = readDoubleLE(reqBuffer, at: &inOffset), // maxHeight: Dart applies this constraint after intrinsic measurement.
-                  let _ = readInt32LE(reqBuffer, at: &inOffset),
+                  let maxLines = readInt32LE(reqBuffer, at: &inOffset),
                   let textScaleFactor = readDoubleLE(reqBuffer, at: &inOffset) else {
                 return -5
+            }
+            guard maxLines == -1 || maxLines > 0 else {
+                return -12 // NATIVELY_ERROR_INVALID_PROPERTY_TYPE
             }
 
             let effectiveScale = (textScaleFactor > 0.0) ? textScaleFactor : 1.0
@@ -177,66 +237,76 @@ public enum NativelyMeasurementHost {
             let baseline: Double
 
             #if canImport(UIKit)
-            if !spans.isEmpty {
-                let attrStr = NSMutableAttributedString(string: content)
-                let paragraphStyle = NSMutableParagraphStyle()
-                paragraphStyle.lineBreakMode = .byWordWrapping
-
-                for span in spans {
-                    let range = NSRange(location: span.start, length: span.end - span.start)
-                    if range.length == 0 { continue }
-                    let spanEffectiveSize = (span.fontSize > 0.0 ? span.fontSize : effectiveSize)
-                    let font = NativelyTextStyleResolver.resolveFont(
-                        fontFamily: span.fontFamily ?? (family.isEmpty ? nil : family),
-                        fontSize: spanEffectiveSize,
-                        fontWeight: span.fontWeight,
-                        fontStyle: span.fontStyle
-                    )
-                    attrStr.addAttributes([
-                        .font: font,
-                        .paragraphStyle: paragraphStyle,
-                    ], range: range)
-                }
-                let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
-                let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
-                let rect = attrStr.boundingRect(
-                    with: constraintSize,
-                    options: [.usesLineFragmentOrigin, .usesFontLeading],
-                    context: nil
+            let baseFont = NativelyTextStyleResolver.resolveFont(
+                fontFamily: family.isEmpty ? nil : family,
+                fontSize: effectiveSize,
+                fontWeight: fontWeight,
+                fontStyle: fontStyle
+            )
+            let paragraphStyle = NSMutableParagraphStyle()
+            paragraphStyle.lineBreakMode = .byWordWrapping
+            let attrStr = NSMutableAttributedString(
+                string: content,
+                attributes: [
+                    .font: baseFont,
+                    .paragraphStyle: paragraphStyle,
+                ]
+            )
+            for span in spans {
+                let range = NSRange(location: span.start, length: span.end - span.start)
+                if range.length == 0 { continue }
+                let spanEffectiveSize = (span.fontSize > 0.0 ? span.fontSize : effectiveSize)
+                let font = NativelyTextStyleResolver.resolveFont(
+                    fontFamily: span.fontFamily ?? (family.isEmpty ? nil : family),
+                    fontSize: spanEffectiveSize,
+                    fontWeight: span.fontWeight,
+                    fontStyle: span.fontStyle
                 )
-                measuredWidth = Double(ceil(rect.width))
-                measuredHeight = Double(ceil(rect.height))
+                attrStr.addAttribute(.font, value: font, range: range)
+            }
+            let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
+            let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
+            let unboundedRect = attrStr.boundingRect(
+                with: constraintSize,
+                options: [.usesLineFragmentOrigin, .usesFontLeading],
+                context: nil
+            )
+            if maxLines > 0 {
+                // A fixed-line editable is a native scrolling viewport. TextKit
+                // supplies the intrinsic geometry of only the visible line
+                // fragments; UIKit's UITextView remains responsible for
+                // scrolling the complete value inside the resulting frame.
+                let layoutManager = NSLayoutManager()
+                let storage = NSTextStorage(attributedString: attrStr)
+                let containerWidth = maxWidth >= 0.0
+                    ? CGFloat(maxWidth)
+                    : max(1.0, ceil(unboundedRect.width))
+                let textContainer = NSTextContainer(
+                    size: CGSize(width: containerWidth, height: CGFloat.greatestFiniteMagnitude)
+                )
+                textContainer.lineFragmentPadding = 0.0
+                textContainer.maximumNumberOfLines = Int(maxLines)
+                textContainer.lineBreakMode = .byWordWrapping
+                layoutManager.addTextContainer(textContainer)
+                storage.addLayoutManager(layoutManager)
+                layoutManager.ensureLayout(for: textContainer)
+                let usedRect = layoutManager.usedRect(for: textContainer)
+                measuredWidth = Double(ceil(usedRect.width))
+                measuredHeight = Double(ceil(usedRect.height))
+            } else {
+                measuredWidth = Double(ceil(unboundedRect.width))
+                measuredHeight = Double(ceil(unboundedRect.height))
+            }
+            if let firstSpan = spans.first {
                 let firstFont = NativelyTextStyleResolver.resolveFont(
-                    fontFamily: spans[0].fontFamily ?? (family.isEmpty ? nil : family),
-                    fontSize: (spans[0].fontSize > 0.0 ? spans[0].fontSize : effectiveSize),
-                    fontWeight: spans[0].fontWeight,
-                    fontStyle: spans[0].fontStyle
+                    fontFamily: firstSpan.fontFamily ?? (family.isEmpty ? nil : family),
+                    fontSize: (firstSpan.fontSize > 0.0 ? firstSpan.fontSize : effectiveSize),
+                    fontWeight: firstSpan.fontWeight,
+                    fontStyle: firstSpan.fontStyle
                 )
                 baseline = Double(firstFont.ascender)
             } else {
-                let font = NativelyTextStyleResolver.resolveFont(
-                    fontFamily: family.isEmpty ? nil : family,
-                    fontSize: effectiveSize,
-                    fontWeight: fontWeight,
-                    fontStyle: fontStyle
-                )
-                let maxW = (maxWidth >= 0.0) ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
-                let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
-                let nsStr = content as NSString
-                let paragraphStyle = NSMutableParagraphStyle()
-                paragraphStyle.lineBreakMode = .byWordWrapping
-                let rect = nsStr.boundingRect(
-                    with: constraintSize,
-                    options: [.usesLineFragmentOrigin, .usesFontLeading],
-                    attributes: [
-                        .font: font,
-                        .paragraphStyle: paragraphStyle,
-                    ],
-                    context: nil
-                )
-                measuredWidth = Double(ceil(rect.width))
-                measuredHeight = Double(ceil(rect.height))
-                baseline = Double(font.ascender)
+                baseline = Double(baseFont.ascender)
             }
             #else
             if !spans.isEmpty {
@@ -265,8 +335,15 @@ public enum NativelyMeasurementHost {
                     constraintSize,
                     &fitRange
                 )
-                measuredWidth = Double(ceil(suggestedSize.width))
-                measuredHeight = Double(ceil(suggestedSize.height))
+                let visibleSize = cappedCoreTextSize(
+                    attributedString: attrStr!,
+                    framesetter: framesetter,
+                    maxWidth: maxWidth,
+                    maxLines: maxLines,
+                    fallback: suggestedSize
+                )
+                measuredWidth = Double(ceil(visibleSize.width))
+                measuredHeight = Double(ceil(visibleSize.height))
                 let firstFont = NativelyTextStyleResolver.resolveCTFont(
                     fontFamily: spans[0].fontFamily ?? (family.isEmpty ? nil : family),
                     fontSize: (spans[0].fontSize > 0.0 ? spans[0].fontSize : effectiveSize),
@@ -296,8 +373,15 @@ public enum NativelyMeasurementHost {
                     constraintSize,
                     &fitRange
                 )
-                measuredWidth = Double(ceil(suggestedSize.width))
-                measuredHeight = Double(ceil(suggestedSize.height))
+                let visibleSize = cappedCoreTextSize(
+                    attributedString: attrStr!,
+                    framesetter: framesetter,
+                    maxWidth: maxWidth,
+                    maxLines: maxLines,
+                    fallback: suggestedSize
+                )
+                measuredWidth = Double(ceil(visibleSize.width))
+                measuredHeight = Double(ceil(visibleSize.height))
                 baseline = Double(CTFontGetAscent(font))
             }
             #endif

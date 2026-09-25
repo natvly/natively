@@ -27,7 +27,7 @@ class ScrollScreen extends StatelessWidget {
                     color: Color(
                       0xFF000000 | math.Random(index).nextInt(0x01000000),
                     ),
-                    borderRadius: .all(.circular(8)),
+                    borderRadius: const .all(.circular(8)),
                   ),
 
                   child: Text('List Item #$index'),
@@ -40,7 +40,7 @@ class ScrollScreen extends StatelessWidget {
         Container(
           alignment: .center,
           height: 50,
-          child: Text(
+          child: const Text(
             'Divider',
             style: TextStyle(fontSize: 20, fontWeight: .bold),
           ),
@@ -61,7 +61,7 @@ class ScrollScreen extends StatelessWidget {
                   color: Color(
                     0xFF000000 | math.Random(index).nextInt(0x01000000),
                   ),
-                  borderRadius: .all(.circular(8)),
+                  borderRadius: const .all(.circular(8)),
                 ),
 
                 child: Center(child: Text('List Item #$index')),

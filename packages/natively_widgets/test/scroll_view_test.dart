@@ -301,6 +301,53 @@ void main() {
       );
     });
 
+    test(
+      'overflowing TextFields remain children of a scrollable native host',
+      () {
+        final firstFocus = FocusNode();
+        final secondFocus = FocusNode();
+        final root = NativeControlRoot(
+          measurementService: _ScrollTextMeasurementService(),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  TextField(focusNode: firstFocus),
+                  const SizedBox(height: 600),
+                  TextField(focusNode: secondFocus),
+                ],
+              ),
+            ),
+          ),
+        ).createElement();
+        root.mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(300, 200)));
+
+        final snapshot = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        final scrollNode = snapshot.nodes.values.singleWhere(
+          (node) => node.viewType == const NativeViewType('UIScrollView'),
+        );
+        final editors = snapshot.nodes.values.where(
+          (node) => node.viewType == const NativeViewType('UITextField'),
+        );
+
+        expect(scrollNode.frame.height, 200);
+        expect(
+          (scrollNode.properties['contentHeight'] as NativeDoubleValue).value,
+          greaterThan(scrollNode.frame.height),
+        );
+        expect(editors, hasLength(2));
+        expect(firstFocus.hasFocus, isFalse);
+        firstFocus.requestFocus();
+        expect(firstFocus.hasFocus, isTrue);
+        expect(secondFocus.hasFocus, isFalse);
+      },
+    );
+
     test('layout produces correct content extent for horizontal scrolling', () {
       final root = const NativeControlRoot(
         child: SingleChildScrollView(
@@ -923,6 +970,18 @@ void main() {
       expect(cancel.animated, isFalse);
     });
   });
+}
+
+final class _ScrollTextMeasurementService
+    implements IntrinsicMeasurementService {
+  @override
+  MeasurementResult measure(MeasurementRequest request) => MeasurementResult(
+    size: Size(request.fontSize * 0.5, request.fontSize * 1.5),
+  );
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList(growable: false);
 }
 
 extension on Element {

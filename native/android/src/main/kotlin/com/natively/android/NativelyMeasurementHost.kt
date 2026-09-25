@@ -111,6 +111,7 @@ object NativelyMeasurementHost {
             val maxHeight = requestBuffer.double
             val maxLines = requestBuffer.int
             val textScaleFactor = requestBuffer.double
+            if (maxLines != -1 && maxLines <= 0) return -12L
 
             var spans: List<MeasurementSpan> = emptyList()
             if (version >= 2) {
@@ -220,7 +221,12 @@ object NativelyMeasurementHost {
                     val widthConstraintPx = max(1, ceil(maxWidth * density).toInt())
                     layout = createStaticLayout(charSequence, paint, widthConstraintPx, maxLines)
                     var maxLineWidth = 0.0f
-                    for (line in 0 until layout.lineCount) {
+                    val visibleLineCount = if (maxLines > 0) {
+                        min(layout.lineCount, maxLines)
+                    } else {
+                        layout.lineCount
+                    }
+                    for (line in 0 until visibleLineCount) {
                         maxLineWidth = max(maxLineWidth, layout.getLineWidth(line))
                     }
                     val measuredPx = ceil(maxLineWidth).toDouble()
@@ -229,14 +235,25 @@ object NativelyMeasurementHost {
                     val desiredWidthPx = max(1, ceil(Layout.getDesiredWidth(charSequence, paint)).toInt())
                     layout = createStaticLayout(charSequence, paint, desiredWidthPx, maxLines)
                     var maxLineWidth = 0.0f
-                    for (line in 0 until layout.lineCount) {
+                    val visibleLineCount = if (maxLines > 0) {
+                        min(layout.lineCount, maxLines)
+                    } else {
+                        layout.lineCount
+                    }
+                    for (line in 0 until visibleLineCount) {
                         maxLineWidth = max(maxLineWidth, layout.getLineWidth(line))
                     }
                     val measuredPx = ceil(maxLineWidth).toDouble()
                     measuredWidthLogical = ceil(measuredPx / density)
                 }
 
-                measuredHeightLogical = ceil(layout.height / density.toDouble())
+                val visibleLineCount = if (maxLines > 0) {
+                    min(layout.lineCount, maxLines)
+                } else {
+                    layout.lineCount
+                }
+                val visibleHeightPx = layout.getLineBottom(visibleLineCount - 1)
+                measuredHeightLogical = ceil(visibleHeightPx / density.toDouble())
                 baselineLogical = (layout.getLineBaseline(0) / density).toDouble()
             }
 

@@ -263,6 +263,40 @@ class NativelyMeasurementHostTest {
     }
 
     @Test
+    fun testMeasurementFixedMaxLinesCapsNativeLayoutHeight() {
+        val requests = listOf(
+            TestMeasurementRequest(
+                text = "One\nTwo\nThree",
+                maxWidth = 200.0,
+                fontSize = 20.0,
+                maxLines = 3
+            ),
+            TestMeasurementRequest(
+                text = "One\nTwo\nThree\nFour\nFive",
+                maxWidth = 200.0,
+                fontSize = 20.0,
+                maxLines = 3
+            ),
+            TestMeasurementRequest(
+                text = "One\nTwo\nThree\nFour\nFive",
+                maxWidth = 200.0,
+                fontSize = 20.0
+            )
+        )
+        val reqBuf = encodeRequests(requests)
+        val respBuf = ByteBuffer.allocate(16 + requests.size * 28)
+            .order(ByteOrder.LITTLE_ENDIAN)
+
+        val bytesWritten = NativelyMeasurementHost.measureBatch(reqBuf, respBuf, context, 2.0f)
+        assertEquals(16 + requests.size * 28L, bytesWritten)
+        respBuf.flip()
+        val results = decodeResults(respBuf)
+
+        assertEquals(results[0].height, results[1].height, 0.01)
+        assertTrue(results[1].height < results[2].height)
+    }
+
+    @Test
     fun testMeasurementDensityScalingInvariance() {
         val text = "Consistent Logical Size Across Densities"
         val densities = listOf(1.0f, 1.5f, 2.0f, 3.0f, 4.0f)
@@ -288,6 +322,37 @@ class NativelyMeasurementHostTest {
             val diffH = Math.abs(logicalHeights[i] - baseHeight)
             assertTrue("Width at density ${densities[i]} ($diffW) should be close to base ($baseWidth)", diffW <= 8.0)
             assertTrue("Height at density ${densities[i]} ($diffH) should be close to base ($baseHeight)", diffH <= 5.0)
+        }
+    }
+
+    @Test
+    fun testMultilineMeasurementMatchesEditTextLineViewport() {
+        val density = 2.0f
+        for (count in listOf(1, 2, 5)) {
+            val text = List(count) { "line" }.joinToString("\n")
+            val request = encodeRequests(listOf(TestMeasurementRequest(
+                text = text, maxWidth = 300.0, fontSize = 16.0, maxLines = 5
+            )))
+            val response = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+            assertEquals(44L, NativelyMeasurementHost.measureBatch(request, response, context, density))
+            response.flip()
+            val measured = decodeResults(response).single()
+            val editor = android.widget.EditText(context).apply {
+                setSingleLine(false)
+                includeFontPadding = false
+                setPadding(0, 0, 0, 0)
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 16 * density)
+                gravity = android.view.Gravity.TOP or android.view.Gravity.START
+                setText(text)
+            }
+            editor.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(600, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(1000, android.view.View.MeasureSpec.EXACTLY)
+            )
+            editor.layout(0, 0, 600, 1000)
+            val nativeHeight = editor.layout.getLineBottom(count - 1) / density.toDouble()
+            assertEquals("Native editor line viewport for $count lines", nativeHeight, measured.height, 1.0)
+            println("MULTILINE_GEOMETRY lines=$count measured=${measured.height} native=$nativeHeight defaultOutlineSurplus=${kotlin.math.max(0.0, 56.0 - measured.height - 32.0)}")
         }
     }
 

@@ -20,6 +20,11 @@ analyzer:
   exclude:
     - spikes/flutter_zero/spike_app/**
     - packages/natively/lib/src/hot_restart_real.dart
+    # This source is copied into a temporary project and analysed/run by the
+    # pinned Flutter 3.47.2 SDK. The standalone repository SDK has no Flutter
+    # package configuration and therefore cannot resolve its imports.
+    - tool/flutter_text_field_oracle/oracle_test.dart
+    - tool/flutter_text_field_oracle/formatter_oracle_test.dart
     
   language:
     # Disallow implicit downcasts and implicit dynamic behaviour.
@@ -67,4 +72,3 @@ linter:
     - unnecessary_nullable_for_final_variable_declarations
     - unnecessary_string_interpolations
     - use_super_parameters
-

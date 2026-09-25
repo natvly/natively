@@ -2,7 +2,7 @@
 
 This directory contains the canonical Phase 4 Counter application for Natively.
 
-The application mounts a genuine Natively `Counter` `StatefulWidget` through the core framework, Dart-owned layout (`Phase4VerticalFixture`), fine-grained incremental native materialisation, binary Little-Endian wire protocol (ABI v2) FFI transport, and the canonical iOS native host (`NativelyIosHost`).
+The application mounts a genuine Natively `Counter` `StatefulWidget` through the core framework, Dart-owned layout (`Phase4VerticalFixture`), fine-grained incremental native materialisation, binary Little-Endian wire protocol (ABI v3) FFI transport, and the canonical iOS native host (`NativelyIosHost`).
 
 The application runner owns only the platform window/container. Native host sources are compiled by reference from `native/ios/Sources/NativelyIos`.
 

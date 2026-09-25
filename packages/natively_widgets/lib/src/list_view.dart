@@ -22,6 +22,7 @@ class ListView extends BoxScrollView {
     super.padding,
     this.itemExtent,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
     List<Widget> children = const <Widget>[],
   }) : childrenDelegate = SliverChildListDelegate(children),
        _estimatePatternLength = 1,
@@ -40,6 +41,7 @@ class ListView extends BoxScrollView {
     required int itemCount,
     ChildIndexGetter? findChildIndexCallback,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
   }) : childrenDelegate = SliverChildBuilderDelegate(
          itemBuilder,
          childCount: itemCount,
@@ -69,6 +71,7 @@ class ListView extends BoxScrollView {
     required IndexedWidgetBuilder separatorBuilder,
     required int itemCount,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
   }) : itemExtent = null,
        _estimatePatternLength = 2,
        _learnPatternFromLeadingCycle = true,
@@ -107,6 +110,7 @@ class ListView extends BoxScrollView {
     this.itemExtent,
     required this.childrenDelegate,
     super.cacheExtent,
+    super.keyboardDismissBehavior,
   }) : _estimatePatternLength = 1,
        _learnPatternFromLeadingCycle = false {
     if (childrenDelegate.estimatedChildCount == null) {
@@ -150,6 +154,8 @@ class ListView extends BoxScrollView {
         padding: effectivePadding,
         controller: controller,
         cacheExtent: resolveNativelyCacheExtent(this),
+        keyboardDismissBehavior:
+            keyboardDismissBehavior ?? ScrollViewKeyboardDismissBehavior.manual,
         childrenDelegate: childrenDelegate,
         strategy: ListViewportStrategy(
           itemExtent: itemExtent,

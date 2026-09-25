@@ -82,15 +82,33 @@ sealed class NativelyCommand {
     data class RegisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class UnregisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class ScrollTo(val id: Long, val offset: Double, val animated: Boolean, val durationMicros: Long = 0L, val curveId: Int = 0) : NativelyCommand()
+    data class EnsureVisible(
+        val id: Long,
+        val descendantX: Double,
+        val descendantY: Double,
+        val descendantWidth: Double,
+        val descendantHeight: Double,
+        val paddingLeft: Double,
+        val paddingTop: Double,
+        val paddingRight: Double,
+        val paddingBottom: Double,
+        val viewportInsetLeft: Double,
+        val viewportInsetTop: Double,
+        val viewportInsetRight: Double,
+        val viewportInsetBottom: Double,
+        val animated: Boolean,
+        val durationMicros: Long = 0L,
+        val curveId: Int = 0
+    ) : NativelyCommand()
 }
 
 /**
- * Canonical Little-Endian binary wire protocol decoder (ABI v2).
+ * Canonical Little-Endian binary wire protocol decoder (ABI v3).
  */
 class NativelyWireDecoder {
     companion object {
         const val MAGIC = 0x5654414E // 'NATV' in Little-Endian
-        const val ABI_VERSION = 2
+        const val ABI_VERSION = 3
         const val HEADER_SIZE = 16
 
         const val OPCODE_CREATE_NODE: Byte = 0x01
@@ -103,6 +121,7 @@ class NativelyWireDecoder {
         const val OPCODE_REGISTER_EVENT: Byte = 0x08
         const val OPCODE_UNREGISTER_EVENT: Byte = 0x09
         const val OPCODE_SCROLL_TO: Byte = 0x0A
+        const val OPCODE_ENSURE_VISIBLE: Byte = 0x0B
 
         const val TAG_NULL: Byte = 0x00
         const val TAG_BOOL: Byte = 0x01
@@ -256,6 +275,44 @@ class NativelyWireDecoder {
                         curveId = curveByte
                     }
                     commands.add(NativelyCommand.ScrollTo(id, offset, animated, durationMicros, curveId))
+                }
+
+                OPCODE_ENSURE_VISIBLE -> {
+                    if (le.remaining() < 8 + 12 * 8 + 1) {
+                        throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    }
+                    val id = le.getLong()
+                    val values = DoubleArray(12) { le.getDouble() }
+                    if (values.any { !it.isFinite() } || values[2] < 0.0 || values[3] < 0.0 ||
+                        values.copyOfRange(4, 12).any { it < 0.0 }) {
+                        throw NativelyWireException(NativelyWireError.INVALID_GEOMETRY)
+                    }
+                    val animatedByte = le.get()
+                    if (animatedByte != 0.toByte() && animatedByte != 1.toByte()) {
+                        throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    }
+                    val animated = animatedByte == 1.toByte()
+                    var durationMicros = 0L
+                    var curveId = 0
+                    if (animated) {
+                        if (le.remaining() < 5) {
+                            throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                        }
+                        durationMicros = le.getInt().toLong() and 0xFFFFFFFFL
+                        curveId = le.get().toInt() and 0xFF
+                        if (curveId > 4) {
+                            throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                        }
+                    }
+                    commands.add(
+                        NativelyCommand.EnsureVisible(
+                            id,
+                            values[0], values[1], values[2], values[3],
+                            values[4], values[5], values[6], values[7],
+                            values[8], values[9], values[10], values[11],
+                            animated, durationMicros, curveId
+                        )
+                    )
                 }
 
                 else -> throw NativelyWireException(NativelyWireError.UNKNOWN_OPCODE)

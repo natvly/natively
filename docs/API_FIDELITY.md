@@ -748,8 +748,8 @@ are classified below; omission never implies accidental support.
 | `canRequestFocus` | admitted now | Gates Dart-originated focus requests; changing it to false clears an existing focus request/focus on the attached native editor. |
 | `groupId`, `undoController`, `statesController`, `restorationId` | deferred to Phase 15 state/restoration systems | Native grouping/undo and restoration exist, but Natively lacks the owning public state/restoration contracts. |
 | `expands` | deferred to editable intrinsic-layout completion | Filling the parent's height independently of line bounds still needs its own native sizing/constraint verification. |
-| `maxLength`, `maxLengthEnforcement`, static `TextField.noMaxLength` | deferred to the input-formatter subsystem | Flutter counts Unicode grapheme clusters; UTF-16 native length enforcement would be incorrect. The sentinel is not exposed until the owning `maxLength` API is admitted. |
-| `inputFormatters` | deferred to the input-formatter subsystem | Requires an ordered Dart edit-transform pipeline with IME-safe reconciliation. |
+| `maxLength`, `maxLengthEnforcement`, static `TextField.noMaxLength` | admitted now, experimental editing semantics | Grapheme-aware Dart limiting follows the pinned formatter oracle. Null/-1 disable enforcement; no counter UI is admitted. |
+| `inputFormatters` | admitted now, experimental | Ordered complete-value transformations on native text edits and composition commits; programmatic controller updates bypass formatting. ADR-0022 prevents accepted-edit replay. |
 | `autofillHints` | admitted now, scoped hint subset | Null disables autofill; an empty iterable enables platform inference; admitted hints map to `UITextContentType` and Android autofill hints. A field registers with the nearest `AutofillGroup` without replacing its native editor. The complete hint subset is audited below. |
 | `keyboardAppearance` | not admitted | Android has no equivalent per-editor light/dark keyboard contract. |
 | `smartDashesType`, `smartQuotesType` | not admitted | UIKit exposes independent traits; Android does not expose equivalent independent native switches. |
@@ -851,7 +851,7 @@ state itself changed.
 | `groupId`, `restorationId`, `undoController`, `statesController` | deferred to Phase 15 state/restoration systems | The owning state, restoration, and undo-controller contracts are absent. Autofill grouping is represented only by `AutofillGroup`, not Flutter's editable group object. |
 | `strutStyle`, `textAlignVertical`, deprecated `toolbarOptions`, `showCursor`, `obscuringCharacter`, `smartDashesType`, `smartQuotesType`, `keyboardAppearance`, cursor styling, selection styling/controls, context menu, magnifier, pointer/gesture/mouse parameters | not admitted | These have the same native-capability or Flutter-renderer mismatch recorded for `TextField`. |
 | `expands` | deferred to editable intrinsic-layout completion | No second layout implementation is introduced by the form wrapper. |
-| `maxLength`, `maxLengthEnforcement`, `inputFormatters` | deferred to the input-formatter subsystem | Grapheme-aware enforcement and IME-safe transformations remain one future subsystem. |
+| `maxLength`, `maxLengthEnforcement`, `inputFormatters` | admitted now, experimental | Forwarded to the same TextField pipeline; validation sees the final accepted value. |
 | `ignorePointers`, `buildCounter`, `scrollController`, `scrollPhysics`, `clipBehavior` | not admitted | Flutter gesture, counter, and editor-internal scrolling/painting ownership is not reproduced. |
 | `enableInteractiveSelection`, `dragStartBehavior`, `onTapAlwaysCalled`, `onTapOutside`, `onTapUpOutside` | not admitted | Native selection and gesture routing remain authoritative. |
 | `enableIMEPersonalizedLearning`, `spellCheckConfiguration`, `hintLocales`, `cursorOpacityAnimates`, `scribbleEnabled`, `stylusHandwritingEnabled` | not admitted | No symmetric, tested per-control mapping exists across both native hosts. |
@@ -900,3 +900,17 @@ Intentional deviations:
 - Natively exposes only properties that survive the native-capability gate; constructor shape is therefore a deliberate partial Flutter surface rather than a claim of complete source compatibility.
 - Platform-native selection highlight colours, handles, magnifiers, and context menus are preserved rather than normalised across iOS and Android.
 - `SelectionArea`, `SelectableRegion`, and `WidgetSpan` remain not admitted unless a future capability audit proves a genuine native path.
+
+
+## Formatter API audit (Flutter 3.47.2, 2026-09-25)
+
+The complete public surface and intentional deviations are recorded in
+[the formatter task audit](tasks/text_input_formatters.md#formatter-public-surface-admission-plan).
+Base constructor, withFunction, formatEditUpdate, filtering constructors,
+properties and static helpers, length limiter constructor/properties/truncate,
+and all MaxLengthEnforcement values are admitted experimentally. The optional
+TargetPlatform override on getDefaultMaxLengthEnforcement is deferred to ambient
+platform configuration; the zero-argument actual-platform helper is admitted.
+No unlisted TextField/TextFormField constructor parameter changes classification.
+Invalid length values fail validation; the reusable limiter also rejects them
+in release mode with ArgumentError. Counter presentation remains out of scope.

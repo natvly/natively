@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart' show Widget;
 import 'package:natively_framework/src/scheduler.dart';
@@ -11,6 +12,47 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'formatting a growing multiline proposal shrinks to accepted line count',
+    () {
+      final controller = TextEditingController(
+        text: 'one\ntwo\nthree\nfour\nfive',
+      );
+      final root = NativeControlRoot(
+        measurementService: _FlutterOracleTextMeasure(),
+        child: TextField(
+          controller: controller,
+          minLines: 1,
+          maxLines: 5,
+          decoration: null,
+          style: const TextStyle(fontSize: 20),
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        ),
+      ).createElement()..mount(null, null);
+      final owner = LayoutOwner();
+      root.layoutNode.attach(owner);
+      root.layoutNode.layout(
+        const BoxConstraints(maxWidth: 300, maxHeight: 500),
+      );
+      final before = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final editor = _editorNode(before);
+      root.dispatchEvent(
+        NativeEventDescriptor(nodeId: editor.id, eventType: 'edit'),
+        _encodeEditPayload('1\n2\n3\n4\n5\n6', 11, 11, -1, -1),
+      );
+      owner.flushLayout();
+      final after = root.materialiseIncremental(before);
+      expect(controller.text, '123456');
+      expect(_editorNode(after).frame.height, 30);
+      expect(_editorNode(after).frame.height, lessThan(editor.frame.height));
+      expect(_editorNode(after).id, editor.id);
+      root.deactivate();
+      root.unmount();
+    },
+  );
+
   group('TextField Widget and Lifecycle Tests', () {
     test('TextField scrollPadding defaults to Flutter-compatible 20px', () {
       expect(const TextField().scrollPadding, const EdgeInsets.all(20.0));
@@ -821,7 +863,7 @@ void main() {
         expect(_editorNode(after).id, editor.id);
         expect(
           _editorNode(after).properties['selectionBase'],
-          editor.properties['selectionBase'],
+          NativeIntValue(text.length),
         );
         expect(controller.selection.extentOffset, text.length);
       },
@@ -1589,7 +1631,7 @@ void main() {
     });
 
     test(
-      'native selection stays out of the Dart command projection during unrelated dirtiness',
+      'native selection is adopted without replay during unrelated dirtiness',
       () {
         const initialText = 'Autofocus should put the caret here';
         const nativeText =
@@ -1623,9 +1665,7 @@ void main() {
         expect(controller.selection.baseOffset, 0);
         expect(controller.selection.extentOffset, nativeText.length);
 
-        // A later unrelated focus event dirties the same node. Materialisation
-        // must retain the last Dart command instead of turning the accepted
-        // native range into a delayed command back to the editor.
+        // Unrelated focus dirtiness must not replay the adopted native range.
         root.dispatchEvent(
           NativeEventDescriptor(nodeId: editorId, eventType: 'focusChange'),
           Uint8List.fromList([1]),
@@ -1633,8 +1673,33 @@ void main() {
         final snapshot2 = root.materialiseIncremental(snapshot1);
         final properties = snapshot2[editorId]!.properties;
         expect(properties['text'], const NativeStringValue(nativeText));
-        expect(properties['selectionBase'], const NativeIntValue(-1));
-        expect(properties['selectionExtent'], const NativeIntValue(-1));
+        expect(properties['selectionBase'], const NativeIntValue(0));
+        expect(
+          properties['selectionExtent'],
+          const NativeIntValue(nativeText.length),
+        );
+        final observations = root.captureNativeObservations(snapshot1);
+        final mutations = const NativeDiffer()
+            .diff(
+              previous: observations.snapshot,
+              next: snapshot2,
+              changeSet: root.changeSet,
+            )
+            .mutations;
+        expect(
+          mutations.whereType<SetPropertyMutation>().where(
+            (m) => [
+              'text',
+              'selectionBase',
+              'selectionExtent',
+              'composingStart',
+              'composingEnd',
+            ].contains(m.name),
+          ),
+          isEmpty,
+        );
+        observations.acknowledge();
+        root.acknowledgePendingMutations();
 
         // A subsequent controller change is explicitly Dart-authored and must
         // replace that command projection.

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_framework/src/scheduler.dart';
@@ -781,9 +782,18 @@ void main() {
       final after = root.materialiseIncremental(before);
       expect(
         after[editor.id]!.properties['text'],
-        before[editor.id]!.properties['text'],
+        const NativeStringValue('person@example.com'),
       );
-      expect(root.changeSet.propertyChangedNodeIds, isEmpty);
+      expect(
+        const NativeDiffer()
+            .diff(
+              previous: root.captureNativeObservations(before).snapshot,
+              next: after,
+              changeSet: root.changeSet,
+            )
+            .mutations,
+        isEmpty,
+      );
     });
 
     test(

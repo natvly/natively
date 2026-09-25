@@ -93,6 +93,112 @@ class _TestWidget extends Widget {
 }
 
 void main() {
+  test(
+    'zero-mutation adoption commits desired state and acknowledges capture',
+    () {
+      const id = NativeNodeId(10);
+      var desired = NativeTreeSnapshot(
+        rootId: id,
+        nodes: {
+          id: NativeNode(
+            id: id,
+            viewType: const NativeViewType('editor'),
+            properties: const {'text': NativeStringValue('12')},
+          ),
+        },
+      );
+      NativeTreeSnapshot? observed;
+      var acknowledgments = 0;
+      final consumer = _MockConsumer();
+      final engine = NativelyEngine(
+        consumer: consumer,
+        materializer: DelegateNativeTreeMaterializer(
+          (_) => desired,
+          materialiseIncrementalCallback: (_, previous) =>
+              NativeMaterializationResult(
+                snapshot: desired,
+                observedDiffBase: observed,
+                onCommitSuccess: () {
+                  acknowledgments++;
+                },
+              ),
+        ),
+      );
+      engine.rootElement = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.flush();
+      desired = desired.update(
+        upsertNodes: [
+          desired[id]!.copyWith(
+            properties: const {'text': NativeStringValue('123')},
+          ),
+        ],
+      );
+      observed = desired;
+      expect(engine.flush().mutations, isEmpty);
+      expect(consumer.committedBatches, hasLength(1));
+      expect(acknowledgments, 2);
+      expect(engine.committedSnapshot, same(desired));
+    },
+  );
+
+  test(
+    'observed diff baseline corrects rejection and survives failed flush',
+    () {
+      const id = NativeNodeId(10);
+      final desired = NativeTreeSnapshot(
+        rootId: id,
+        nodes: {
+          id: NativeNode(
+            id: id,
+            viewType: const NativeViewType('editor'),
+            properties: const {'text': NativeStringValue('12')},
+          ),
+        },
+      );
+      NativeTreeSnapshot? observed;
+      var acknowledgments = 0;
+      final consumer = _MockConsumer();
+      final engine = NativelyEngine(
+        consumer: consumer,
+        materializer: DelegateNativeTreeMaterializer(
+          (_) => desired,
+          materialiseIncrementalCallback: (_, previous) =>
+              NativeMaterializationResult(
+                snapshot: desired,
+                observedDiffBase: observed,
+                onCommitSuccess: () {
+                  acknowledgments++;
+                  observed = null;
+                },
+              ),
+        ),
+      );
+      engine.rootElement = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.flush();
+      observed = desired.update(
+        upsertNodes: [
+          desired[id]!.copyWith(
+            properties: const {'text': NativeStringValue('12a')},
+          ),
+        ],
+      );
+      consumer.shouldThrow = true;
+      expect(engine.flush, throwsStateError);
+      expect(acknowledgments, 1);
+      expect(observed, isNotNull);
+      consumer.shouldThrow = false;
+      final batch = engine.flush();
+      expect(
+        batch.mutations.whereType<SetPropertyMutation>().single.value,
+        const NativeStringValue('12'),
+      );
+      expect(acknowledgments, 2);
+      expect(observed, isNull);
+    },
+  );
+
   group('NativelyEngine flush lifecycle & coordination', () {
     test(
       'execution order: dirty elements -> layout -> materialise -> diff -> commit',

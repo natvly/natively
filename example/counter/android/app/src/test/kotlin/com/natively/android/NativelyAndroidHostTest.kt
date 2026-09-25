@@ -51,6 +51,46 @@ class NativelyAndroidHostTest {
     private lateinit var host: NativelyAndroidHost
     private lateinit var rootContainer: NativelyViewGroup
 
+    @Test
+    fun formatterCorrectionPreservesEditableAndInputConnection() {
+        host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(960L, "UITextField"),
+            NativelyCommand.SetProperty(960L, "text", NativelyValue.StringValue("12a34")),
+        )))
+        val editor = host.registry[960L] as NativelyEditText
+        val editable = editor.editableText
+        val connection = editor.onCreateInputConnection(EditorInfo())!!
+        editor.setSelection(3)
+        host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(960L, "text", NativelyValue.StringValue("1234")),
+            NativelyCommand.SetProperty(960L, "selectionBase", NativelyValue.IntValue(2)),
+            NativelyCommand.SetProperty(960L, "selectionExtent", NativelyValue.IntValue(2)),
+        )))
+        assertSame(editable, editor.editableText)
+        assertEquals(2, editor.selectionStart)
+        assertTrue(connection.commitText("5", 1))
+        assertEquals("12534", editor.text.toString())
+        assertEquals(3, editor.selectionStart)
+    }
+
+    @Test
+    fun textOnlyCorrectionRetainsObservedNativeRanges() {
+        host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(961L, "UITextField"),
+            NativelyCommand.SetProperty(961L, "text", NativelyValue.StringValue("abcd")),
+            NativelyCommand.SetProperty(961L, "selectionBase", NativelyValue.IntValue(0)),
+            NativelyCommand.SetProperty(961L, "selectionExtent", NativelyValue.IntValue(0)),
+        )))
+        val editor = host.registry[961L] as NativelyEditText
+        editor.setSelection(2)
+        host.dispatchTextEdit(961L, editor)
+        host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(961L, "text", NativelyValue.StringValue("ABCD")),
+        )))
+        assertEquals(2, editor.selectionStart)
+        assertEquals(2, editor.selectionEnd)
+    }
+
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()

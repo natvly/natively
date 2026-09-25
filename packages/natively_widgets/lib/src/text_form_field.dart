@@ -10,6 +10,7 @@ import 'text.dart';
 import 'text_editing_controller.dart';
 import 'text_field.dart';
 import 'text_input_configuration.dart';
+import 'text_input_formatter.dart';
 import 'text_style.dart';
 
 class TextFormField extends FormField<String> {
@@ -32,6 +33,9 @@ class TextFormField extends FormField<String> {
     this.enableSuggestions = true,
     this.maxLines = 1,
     this.minLines,
+    this.inputFormatters,
+    this.maxLength,
+    this.maxLengthEnforcement,
     this.onChanged,
     this.onTap,
     this.onEditingComplete,
@@ -52,6 +56,11 @@ class TextFormField extends FormField<String> {
        ),
        assert(maxLines == null || maxLines > 0),
        assert(minLines == null || minLines > 0),
+       assert(
+         maxLength == null ||
+             maxLength == TextField.noMaxLength ||
+             maxLength > 0,
+       ),
        assert(maxLines == null || minLines == null || maxLines >= minLines),
        assert(
          !obscureText || maxLines == 1,
@@ -79,6 +88,16 @@ class TextFormField extends FormField<String> {
   final bool enableSuggestions;
   final int? maxLines;
   final int? minLines;
+
+  /// Ordered transformations of user edits; controller assignments bypass these.
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Maximum Unicode grapheme clusters, enforced after [inputFormatters].
+  /// Null and [TextField.noMaxLength] disable limiting. Counter UI is not admitted.
+  final int? maxLength;
+
+  /// Composition policy for [maxLength]; null uses the native platform default.
+  final MaxLengthEnforcement? maxLengthEnforcement;
   final ValueChanged<String>? onChanged;
   final GestureTapCallback? onTap;
   final VoidCallback? onEditingComplete;
@@ -191,6 +210,9 @@ class _TextFormFieldState extends FormFieldState<String> {
           enableSuggestions: widget.enableSuggestions,
           maxLines: widget.maxLines,
           minLines: widget.minLines,
+          inputFormatters: widget.inputFormatters,
+          maxLength: widget.maxLength,
+          maxLengthEnforcement: widget.maxLengthEnforcement,
           onChanged: widget.onChanged,
           onTap: widget.onTap,
           onEditingComplete: widget.onEditingComplete,

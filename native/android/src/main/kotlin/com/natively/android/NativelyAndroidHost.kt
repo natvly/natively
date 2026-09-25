@@ -1555,7 +1555,11 @@ class NativelyAndroidHost(
                     if (view is NativelyEditText) {
                         view.isProgrammaticUpdate = true
                         try {
-                            if (view.text?.toString() != value.value) view.setText(value.value)
+                            if (view.text?.toString() != value.value) {
+                                // Keep the live Editable/InputConnection during formatter
+                                // corrections; setText restarts the IME and drops queued input.
+                                view.editableText.replace(0, view.length(), value.value)
+                            }
                         } finally {
                             view.isProgrammaticUpdate = false
                         }
@@ -3156,6 +3160,12 @@ class NativelyAndroidHost(
         val editable = editor.text
         val composingStart = editable?.let { BaseInputConnection.getComposingSpanStart(it) } ?: -1
         val composingEnd = editable?.let { BaseInputConnection.getComposingSpanEnd(it) } ?: -1
+        // Future canonical corrections may change only text. Retain native
+        // ranges as the baseline for properties absent from that sparse batch.
+        editor.desiredSelectionBase = editor.selectionStart
+        editor.desiredSelectionExtent = editor.selectionEnd
+        editor.desiredComposingStart = composingStart
+        editor.desiredComposingEnd = composingEnd
         val buffer = ByteBuffer.allocate(4 + textBytes.size + 16).order(ByteOrder.LITTLE_ENDIAN)
         buffer.putInt(textBytes.size)
         buffer.put(textBytes)

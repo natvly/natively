@@ -24,6 +24,7 @@ analyzer:
     # pinned Flutter 3.47.2 SDK. The standalone repository SDK has no Flutter
     # package configuration and therefore cannot resolve its imports.
     - tool/flutter_text_field_oracle/oracle_test.dart
+    - tool/flutter_text_field_oracle/formatter_oracle_test.dart
     
   language:
     # Disallow implicit downcasts and implicit dynamic behaviour.

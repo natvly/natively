@@ -129,7 +129,7 @@ class _FormScreenState extends State<FormScreen> {
               maxLines: 5,
               decoration: const InputDecoration(
                 hintText: 'Enter your message',
-                hintStyle: TextStyle(color: Color(0xFF607D8B), fontSize: 18),c
+                hintStyle: TextStyle(color: Color(0xFF607D8B), fontSize: 18),
                 fillColor: Color(0x1F607D8B),
                 contentPadding: .all(12),
 

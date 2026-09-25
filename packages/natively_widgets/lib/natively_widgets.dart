@@ -65,5 +65,6 @@ export 'src/text_editing_controller.dart';
 export 'src/text_field.dart';
 export 'src/text_form_field.dart';
 export 'src/text_input_configuration.dart';
+export 'src/text_input_formatter.dart';
 export 'src/text_style.dart';
 export 'src/transform.dart';

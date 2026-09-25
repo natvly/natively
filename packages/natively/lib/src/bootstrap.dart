@@ -468,13 +468,18 @@ void _runApp(Widget app) {
       root.materialise,
       hasPendingNativeChanges: () => root.hasPendingNativeChanges,
       materialiseIncrementalCallback: (_, previous) {
+        final observations = root.captureNativeObservations(previous);
         final snapshot = root.materialiseIncremental(previous);
         return NativeMaterializationResult(
           snapshot: snapshot,
+          observedDiffBase: observations.snapshot,
           changeSet: root.changeSet,
           materializedNodeCount: root.materializedNodeCount,
           additionalMutations: root.stagePendingMutations(),
-          onCommitSuccess: root.acknowledgePendingMutations,
+          onCommitSuccess: () {
+            observations.acknowledge();
+            root.acknowledgePendingMutations();
+          },
           onCommitFailure: root.rollbackPendingMutations,
         );
       },

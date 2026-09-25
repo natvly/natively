@@ -327,3 +327,13 @@ needed. This proposal does not approve a public API or claim conformance.
 - `docs/FFI_ABI.md`
 - Flutter 3.47.2 `TextField`, `TextFormField`, `Form`, `FormField`,
   `AutofillGroup`, `AutofillHints`, and `EditableText` API documentation
+
+## 2026-09-25 formatter admission amendment
+
+The formerly deferred input-formatter subsystem is now implemented in
+`natively_widgets`: ordered `TextInputFormatter` transformations, allow/deny
+filtering, grapheme length limits and composition-aware enforcement. The same
+native edit path serves TextField and TextFormField, including native autofill.
+ADR-0022 governs observed-state reconciliation and no-replay acknowledgment.
+Counter presentation and `expands` remain deferred/not admitted as classified in
+`docs/API_FIDELITY.md`; this amendment admits no other editable surface.

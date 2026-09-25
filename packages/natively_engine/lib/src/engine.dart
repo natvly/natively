@@ -270,9 +270,9 @@ class NativelyEngine {
         metrics.nativeNodesMaterialised += matResult.materializedNodeCount!;
       }
 
-      // Step 4: Diff against last successfully committed state
+      // Step 4: Include authoritative native observations in the diff baseline.
       final batch = differ.diff(
-        previous: _committedSnapshot,
+        previous: matResult.observedDiffBase ?? _committedSnapshot,
         next: nextSnapshot,
         changeSet: matResult.changeSet,
         metrics: metrics,

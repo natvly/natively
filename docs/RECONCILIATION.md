@@ -218,3 +218,13 @@ Before releasing native identity:
 - text property update without forced recreation (planned for native control phase)
 - layout invalidation propagation (planned for Phase 2: Layout kernel)
 - native-sync-only update (planned for Phase 3: Engine/native model)
+
+## Observed native property baseline (ADR-0022)
+
+A materializer may supply an observed diff base: the last successfully committed
+desired snapshot with authoritative native property observations overlaid.
+Desired materialization remains independent. Every reconciliation captures an
+immutable observation generation; success acknowledges only that capture,
+including an empty mutation batch, while failure acknowledges nothing. Newer
+observations remain pending for a subsequent pass. Removing a native node
+invalidates its observations; they never migrate to a replacement lifetime.

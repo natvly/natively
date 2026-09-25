@@ -1,4 +1,3 @@
-import 'package:counter/form_screen.dart';
 import 'package:natively/natively.dart';
 
 import 'box_decoration_surface.dart';
@@ -9,7 +8,7 @@ import 'text_input_surface.dart';
 import 'text_selection_surface.dart';
 
 void main() {
-  runApp(const FormScreen());
+  runApp(const CounterApp());
 }
 
 /// Canonical Counter application widget using the public bootstrap.

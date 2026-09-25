@@ -16,6 +16,9 @@ void main() {
         final service = FakeIntrinsicMeasurementService();
         service.seed(
           MeasurementRequest(
+            fontWeight: FontWeight.normal,
+            fontStyle: FontStyle.normal,
+            wrappingMode: 'wrap',
             content: 'Long text exceeds the parent extent',
             maxWidth: axis == Axis.horizontal ? double.infinity : 100,
             maxHeight: axis == Axis.horizontal ? 80 : double.infinity,
@@ -66,6 +69,9 @@ void main() {
         // Seed request for 'Hello' (fontSize 14)
         fakeService.seed(
           const MeasurementRequest(
+            fontWeight: FontWeight.normal,
+            fontStyle: FontStyle.normal,
+            wrappingMode: 'wrap',
             content: 'Hello',
             maxWidth: double.infinity,
             maxHeight: 100,
@@ -75,6 +81,9 @@ void main() {
         // Seed request for 'Expanded World' under allocated width 255 (300 - 45)
         fakeService.seed(
           const MeasurementRequest(
+            fontWeight: FontWeight.normal,
+            fontStyle: FontStyle.normal,
+            wrappingMode: 'wrap',
             content: 'Expanded World',
             maxWidth: 255,
             maxHeight: 100,
@@ -126,6 +135,9 @@ void main() {
         final fakeService = FakeIntrinsicMeasurementService();
         fakeService.seed(
           const MeasurementRequest(
+            fontWeight: FontWeight.normal,
+            fontStyle: FontStyle.normal,
+            wrappingMode: 'wrap',
             content: 'Status',
             maxWidth: double.infinity,
             maxHeight: 100,

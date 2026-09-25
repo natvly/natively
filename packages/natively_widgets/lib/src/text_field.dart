@@ -21,6 +21,7 @@ import 'native_control.dart';
 import 'scroll_visibility.dart';
 import 'text_editing_controller.dart';
 import 'text_input_configuration.dart';
+import 'text_input_formatter.dart';
 import 'text_style.dart';
 
 /// Decoded payload for the 'edit' event emitted by the native text input control.
@@ -173,6 +174,9 @@ class TextField extends StatefulWidget {
     this.enableSuggestions = true,
     this.maxLines = 1,
     this.minLines,
+    this.inputFormatters,
+    this.maxLength,
+    this.maxLengthEnforcement,
     this.scrollPadding = const EdgeInsets.all(20.0),
     this.onChanged,
     this.onEditingComplete,
@@ -184,11 +188,19 @@ class TextField extends StatefulWidget {
     this.autofillHints,
   }) : assert(maxLines == null || maxLines > 0),
        assert(minLines == null || minLines > 0),
+       assert(
+         maxLength == null ||
+             maxLength == TextField.noMaxLength ||
+             maxLength > 0,
+       ),
        assert(maxLines == null || minLines == null || maxLines >= minLines),
        assert(
          !obscureText || maxLines == 1,
          'Obscured fields cannot be multiline.',
        );
+
+  /// Disables length enforcement. Flutter's count-only counter is not displayed.
+  static const int noMaxLength = -1;
 
   /// Controls the text being edited.
   final TextEditingController? controller;
@@ -237,6 +249,16 @@ class TextField extends StatefulWidget {
 
   /// Minimum visible lines. A distinct maximum permits content-driven growth.
   final int? minLines;
+
+  /// Ordered transformations of user edits; controller assignments bypass these.
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Maximum Unicode grapheme clusters, enforced after [inputFormatters].
+  /// Null and [TextField.noMaxLength] disable limiting. Counter UI is not admitted.
+  final int? maxLength;
+
+  /// Composition policy for [maxLength]; null uses the native platform default.
+  final MaxLengthEnforcement? maxLengthEnforcement;
 
   bool get _growsWithContent =>
       maxLines == null || (minLines != null && minLines != maxLines);
@@ -893,7 +915,6 @@ class _TextFieldElement extends NativeControlElement
   FocusNode get effectiveFocusNode => editor.focusNode;
 
   bool _isHandlingHostEdit = false;
-  TextEditingValue? _lastCommandedEditingValue;
   bool _localFocused = false;
   bool _ensureVisibleScheduled = false;
   double _lastMinimumHeightSurplus = 0.0;
@@ -919,12 +940,8 @@ class _TextFieldElement extends NativeControlElement
       textField.canRequestFocus &&
       effectiveFocusNode.canRequestFocus;
 
-  /// Native selection/composing changes are authoritative until Dart
-  /// deliberately changes the controller again. Keep only the last
-  /// Dart-commanded ranges in the declarative command projection; accepted
-  /// native ranges must not become delayed commands during an unrelated
-  /// rebuild. Text still follows the controller so native typing adopted by
-  /// Dart cannot be replaced by stale pre-edit content.
+  /// The desired editing state is independent of the last native observation.
+  /// ADR-0022 prevents accepted native ranges from becoming delayed commands.
   @override
   Map<String, NativeValue> get properties {
     final properties = Map<String, NativeValue>.of(
@@ -938,15 +955,6 @@ class _TextFieldElement extends NativeControlElement
         properties[name] = NativeDoubleValue(padding.value + halfSurplus);
       }
     }
-    final commanded = _lastCommandedEditingValue ?? effectiveController.value;
-    properties['selectionBase'] = NativeIntValue(
-      commanded.selection.baseOffset,
-    );
-    properties['selectionExtent'] = NativeIntValue(
-      commanded.selection.extentOffset,
-    );
-    properties['composingStart'] = NativeIntValue(commanded.composing.start);
-    properties['composingEnd'] = NativeIntValue(commanded.composing.end);
     return properties;
   }
 
@@ -977,7 +985,6 @@ class _TextFieldElement extends NativeControlElement
 
   @override
   void mount(Element? parent, Object? newSlot) {
-    _lastCommandedEditingValue = effectiveController.value;
     super.mount(parent, newSlot);
     effectiveController.addListener(_handleControllerChange);
     effectiveFocusNode.addListener(_handleFocusNodeChange);
@@ -1007,7 +1014,6 @@ class _TextFieldElement extends NativeControlElement
     if (!identical(oldEditor.controller, newEditor.controller)) {
       oldController.removeListener(_handleControllerChange);
       effectiveController.addListener(_handleControllerChange);
-      _lastCommandedEditingValue = effectiveController.value;
       root.markPropertyChanged(nativeId);
     }
 
@@ -1064,7 +1070,6 @@ class _TextFieldElement extends NativeControlElement
 
   void _handleControllerChange() {
     if (_isHandlingHostEdit) return;
-    _lastCommandedEditingValue = effectiveController.value;
     root.markPropertyChanged(nativeId);
     if (textField._growsWithContent && layoutNode is IntrinsicLeafLayoutNode) {
       (layoutNode as IntrinsicLeafLayoutNode).content =
@@ -1174,7 +1179,6 @@ class _TextFieldElement extends NativeControlElement
     _syncLayoutGeometry();
     if (restoreSelection) {
       final value = effectiveController.value;
-      _lastCommandedEditingValue = value;
       root.queueMutation(
         SetPropertyMutation(
           id: nativeId,
@@ -1233,28 +1237,45 @@ class _TextFieldElement extends NativeControlElement
         ),
       );
 
-      final oldText = effectiveController.text;
-      effectiveController.value = newValue;
-
-      if (oldText != editPayload.text) {
-        textField.onChanged?.call(editPayload.text);
+      final oldValue = effectiveController.value;
+      var accepted = newValue;
+      // Selection motion belongs to the host. Composition commit must still
+      // enforce a deferred limit even when the text itself did not change.
+      if (oldValue.text != newValue.text ||
+          (!oldValue.composing.isCollapsed && newValue.composing.isCollapsed)) {
+        for (final formatter
+            in textField.inputFormatters ?? const <TextInputFormatter>[]) {
+          accepted = formatter.formatEditUpdate(oldValue, accepted);
+        }
+        if (textField.maxLength != null) {
+          accepted = LengthLimitingTextInputFormatter(
+            textField.maxLength,
+            maxLengthEnforcement: textField.maxLengthEnforcement,
+          ).formatEditUpdate(oldValue, accepted);
+        }
       }
-      final controllerValue = effectiveController.value;
-      if (textField._growsWithContent &&
-          layoutNode is IntrinsicLeafLayoutNode) {
-        (layoutNode as IntrinsicLeafLayoutNode).content = controllerValue.text;
-      }
-
-      // The native editor already owns [newValue]. The controller adopts it,
-      // but the declarative command projection deliberately stays at the last
-      // explicit Dart value. Otherwise an unrelated frame can turn an
-      // intermediate handle-drag callback into a delayed selection command and
-      // pull UIKit's live selection backwards. A different controller value is
-      // application-authored and remains a genuine Dart -> native command.
-      if (controllerValue != newValue) {
-        _lastCommandedEditingValue = controllerValue;
-        root.markPropertyChanged(nativeId);
-      }
+      root.adoptNativeProperties(
+        nativeId,
+        {
+          'text': NativeStringValue(newValue.text),
+          'selectionBase': NativeIntValue(newValue.selection.baseOffset),
+          'selectionExtent': NativeIntValue(newValue.selection.extentOffset),
+          'composingStart': NativeIntValue(newValue.composing.start),
+          'composingEnd': NativeIntValue(newValue.composing.end),
+        },
+        () {
+          effectiveController.value = accepted;
+          if (oldValue.text != accepted.text) {
+            textField.onChanged?.call(accepted.text);
+          }
+          final controllerValue = effectiveController.value;
+          if (textField._growsWithContent &&
+              layoutNode is IntrinsicLeafLayoutNode) {
+            (layoutNode as IntrinsicLeafLayoutNode).content =
+                controllerValue.text;
+          }
+        },
+      );
     } finally {
       _isHandlingHostEdit = false;
     }

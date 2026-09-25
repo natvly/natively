@@ -53,6 +53,29 @@ private func textInputEventDispatcher(
 
 final class RunnerTests: XCTestCase {
   @MainActor
+  func testTextOnlyCorrectionRetainsObservedNativeRanges() {
+    let host = NativelyIosHost()
+    for (id, type) in [(UInt64(5601), "UITextField"), (UInt64(5602), "NativelyTextView")] {
+      buildBatchBuffer(commands: [
+        .createNode(id: id, viewType: type),
+        .setProperty(id: id, name: "text", value: .stringValue("abcd")),
+        .setProperty(id: id, name: "selectionBase", value: .intValue(0)),
+        .setProperty(id: id, name: "selectionExtent", value: .intValue(0)),
+      ]).withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+      let input = host.registry[id] as! UITextInput
+      let position = input.position(from: input.beginningOfDocument, offset: 2)!
+      input.selectedTextRange = input.textRange(from: position, to: position)
+      host.dispatchTextEdit(nodeId: id, text: "abcd", selectionBase: 2,
+                            selectionExtent: 2, composingStart: -1, composingEnd: -1)
+      buildBatchBuffer(commands: [
+        .setProperty(id: id, name: "text", value: .stringValue("ABCD")),
+      ]).withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+      XCTAssertEqual(input.offset(from: input.beginningOfDocument,
+                                   to: input.selectedTextRange!.start), 2)
+    }
+  }
+
+  @MainActor
   func testCustomFamilyResolvesWeightAndStyleTogether() {
     let font = NativelyTextStyleResolver.resolveFont(
       fontFamily: "Helvetica Neue",

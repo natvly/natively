@@ -29,14 +29,14 @@ class Images extends StatelessWidget {
             height: 120,
             decoration: BoxDecoration(
               border: .all(color: Colors.green, width: 5),
-              image: DecorationImage(
+              image: const DecorationImage(
                 image: NetworkImage(
                   'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXCfVzG1K2Ee42JTm0o0yAmbpLfnCKrxhWPHrK6DfO3Q&s',
                 ),
                 fit: .cover,
               ),
 
-              borderRadius: .all(.circular(16)),
+              borderRadius: const .all(.circular(16)),
               color: Colors.red,
             ),
           ),

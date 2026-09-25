@@ -465,7 +465,7 @@ Semantics implemented:
   - Flutter `selectionColor` is not admitted for `SelectableText`: Android has a direct highlight-colour API, but UIKit has no equivalent simple `UITextView` property with the same contract. Natively preserves each platform's native selection colour rather than custom-rendering a replacement.
   - Flutter custom `selectionControls`, selection-height/width painting styles, `contextMenuBuilder`, cursor-painting knobs, drag-start policy, scroll physics/behaviour, and magnifier configuration are not admitted because they describe Flutter-owned interaction/painting systems rather than the platform-native selectable control.
   - `focusNode`, `autofocus`, and `onSelectionChanged` are deferred to the Phase 13 focus/selection model; per-widget `TextScaler` fidelity is deferred to Phase 15 adaptive typography.
-  - Editable text, `TextField`, `EditableText`, keyboard/IME input, input formatters, and cursor editing are strictly deferred to Phase 13.
+  - Editable text and keyboard/IME work belongs to Phase 13; see the experimental TextField and formatter admission below. A public `EditableText` remains unadmitted.
 
 ## Phase 13: Native text input
 
@@ -530,8 +530,15 @@ single native-first edit path as typing, including controller, selection,
 validation, and `onChanged`, without a Dart property echo. Only a topmost
 `AutofillGroup` finishes the shared context on disposal.
 
-Deferred: multiline minimums/expansion, grapheme-aware max length,
-input formatters, restoration/state controllers, spell-check configuration,
+Experimental input formatting is admitted through `TextField` and
+`TextFormField`: `inputFormatters`, `maxLength`, `maxLengthEnforcement`, and
+`TextField.noMaxLength`. `TextInputFormatter` (including `withFunction`),
+`FilteringTextInputFormatter`, `LengthLimitingTextInputFormatter` and
+`MaxLengthEnforcement` use complete editing values and Unicode graphemes.
+Accepted native edits are not replayed; corrections use ADR-0022. Programmatic
+controller assignments bypass formatters. Counter UI is not admitted.
+
+Deferred: `expands`, restoration/state controllers, spell-check configuration,
 locale hints, and rich-content insertion. `AutovalidateMode.onUnfocus` is
 present only to fail loudly until a generic focus-tree contract is admitted.
 Autofill hint constants outside the audited subset are not admitted.

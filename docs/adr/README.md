@@ -56,3 +56,4 @@ If a decision needs to change:
 - ADR-0016: Environment Propagation, Viewport Insets, Granular MediaQuery, and Directionality Architecture (accepted 2026-09-18)
 - ADR-0017: Native-Backed Scrolling with Dart-Owned Structural Layout (accepted 2026-09-19)
 - ADR-0018: Lazy Viewport Virtualisation, Bounded Child Materialisation, and Cache Ranges (proposed; developer verification pending)
+- ADR-0022: Reconcile against observed native editing state (accepted 2026-09-25)

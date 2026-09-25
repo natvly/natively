@@ -10,6 +10,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 class NativeMaterializationResult {
   const NativeMaterializationResult({
     required this.snapshot,
+    this.observedDiffBase,
     this.changeSet = NativeChangeSet.full,
     this.materializedNodeCount,
     this.additionalMutations = const [],
@@ -19,6 +20,12 @@ class NativeMaterializationResult {
 
   /// Resulting platform-neutral desired native tree.
   final NativeTreeSnapshot snapshot;
+
+  /// Committed state overlaid with authoritative host event observations.
+  /// This is a diff baseline only; [snapshot] remains the state committed on
+  /// success. Observations must survive failure and be acknowledged on success.
+  /// See ADR-0022.
+  final NativeTreeSnapshot? observedDiffBase;
 
   /// Precise changes relative to the previous committed snapshot.
   final NativeChangeSet changeSet;

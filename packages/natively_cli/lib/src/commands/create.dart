@@ -163,6 +163,27 @@ natively:
       ).listSync().whereType<File>()) {
         _copy(file, File('${staging.path}/lib/${file.uri.pathSegments.last}'));
       }
+      // The interactive example may launch a development surface. Generated
+      // applications retain the canonical Counter acceptance entry point.
+      File(
+        '${staging.path}/lib/main.dart',
+      ).renameSync('${staging.path}/lib/counter_app.dart');
+      final counterEntry = File(
+        '${staging.path}/lib/counter_acceptance_main.dart',
+      ).readAsStringSync().replaceAll("'main.dart'", "'counter_app.dart'");
+      File('${staging.path}/lib/main.dart').writeAsStringSync(
+        "export 'counter_app.dart' show CounterApp;\n$counterEntry",
+      );
+      for (final file in Directory(
+        '${staging.path}/lib',
+      ).listSync().whereType<File>()) {
+        file.writeAsStringSync(
+          file.readAsStringSync().replaceAll(
+            'package:counter/',
+            'package:$name/',
+          ),
+        );
+      }
       for (final file in staging.listSync(recursive: true).whereType<File>()) {
         if (!RegExp(
           r'\.(swift|kt|kts|xml|plist|pbxproj|txt)$',

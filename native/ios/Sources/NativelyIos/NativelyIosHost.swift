@@ -6041,6 +6041,19 @@ public final class NativelyIosHost {
         composingStart: Int32,
         composingEnd: Int32
     ) {
+        // Sparse corrections inherit unchanged ranges from the observed editor,
+        // rather than replaying ranges from the last Dart-authored command.
+        if let editor = registry[nodeId] as? NativelyTextField {
+            editor.desiredSelectionBase = Int(selectionBase)
+            editor.desiredSelectionExtent = Int(selectionExtent)
+            editor.desiredComposingStart = Int(composingStart)
+            editor.desiredComposingEnd = Int(composingEnd)
+        } else if let editor = registry[nodeId] as? NativelyTextView {
+            editor.desiredSelectionBase = Int(selectionBase)
+            editor.desiredSelectionExtent = Int(selectionExtent)
+            editor.desiredComposingStart = Int(composingStart)
+            editor.desiredComposingEnd = Int(composingEnd)
+        }
         let utf8 = Array(text.utf8)
         let textLen = UInt32(utf8.count)
         // 4 (textLength) + utf8.count + 4*4 (selection/composing offsets)

@@ -450,3 +450,36 @@ focusChange:
 ```
 
 Trailing bytes, truncation, malformed UTF-8, and invalid ranges are rejected.
+
+## Input formatting and length limits
+
+The widget layer transforms complete native-proposed TextEditingValues. User
+formatters run in order with the same pre-edit old value; maxLength limiting
+runs last. Text changes and composition commits trigger the chain. Native
+selection-only changes and programmatic controller assignments bypass it.
+TextFormField forwards this configuration and validates the accepted value.
+
+Length is counted with Unicode extended grapheme clusters (`characters`), while
+selection/composition retain UTF-16 offsets. Null and TextField.noMaxLength (-1)
+disable enforcement; -1's Flutter count-only presentation is not implemented.
+Positive limits use the chosen MaxLengthEnforcement: none allows overflow;
+enforced rejects overflow at an already-full collapsed old selection, otherwise
+truncates; truncateAfterCompositionEnds permits active composition overflow
+unless the old state was already full without composition, and truncates on
+commit. Android defaults to enforced, iOS to truncateAfterCompositionEnds.
+Custom formatters retain responsibility for their own IME composition policy.
+
+The reconciliation baseline is the last committed desired snapshot overlaid
+with an immutable captured generation of observed native properties (ADR-0022).
+Adoption and recording are atomic with respect to scheduling. Accepted edits
+emit no editing mutations; rejected edits are corrected even if the desired
+value equals an earlier committed value. Successful zero-mutation passes still
+advance the snapshot. Success acknowledges only the capture; newer observations
+remain scheduled. Failure acknowledges nothing. Observations expire with their
+native node lifetime, including single-line/multiline replacement.
+
+Each complete native edit must record internally valid text, selection and
+composition together. Native hosts use reported ranges for unchanged fields in
+sparse corrections. Android keeps the live Editable/InputConnection during text
+correction. Native caret, handles, IME, secure masking and scrolling stay owned
+by the platform editor. No native max-length filter or new ABI opcode is used.

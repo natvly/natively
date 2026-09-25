@@ -52,7 +52,7 @@ class CounterAcceptanceTest {
                     request.putInt(0x4D54414E).putInt(1).putInt(1).putInt(43 + content.size)
                     request.putShort(content.size.toShort()).put(content)
                     request.putDouble(14.0).putShort(400.toShort()).put(0.toByte()).putShort(0.toShort())
-                    request.putDouble(width).putDouble(-1.0).putInt(0).putDouble(1.0).flip()
+                    request.putDouble(width).putDouble(-1.0).putInt(-1).putDouble(1.0).flip()
                     val response = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
                     assertEquals(44L, NativelyMeasurementHost.measureBatch(request, response, context, density))
                     assertEquals(0, response.getInt(40))
@@ -248,121 +248,130 @@ class CounterAcceptanceTest {
 
     @Test
     fun nextPreviousImeActionsTransferRealEditorFocusAndSelection() {
-        instrumentation.runOnMainSync {
-            val context = instrumentation.targetContext
-            val host = NativelyAndroidHost(
-                contextProvider = { context },
-                mainThreadChecker = { true },
-            )
-            host.rootView = NativelyViewGroup(context)
-            val events = mutableListOf<Pair<Long, String>>()
-            host.eventDispatcher = { nodeId, eventType, _ ->
-                events.add(nodeId to eventType)
-            }
-            try {
-                val commands = listOf(
-                    NativelyCommand.CreateNode(5300L, "UIView"),
-                    NativelyCommand.CreateNode(5301L, "UITextField"),
-                    NativelyCommand.CreateNode(5302L, "UITextField"),
-                    NativelyCommand.InsertChild(5300L, 5301L, 0),
-                    NativelyCommand.InsertChild(5300L, 5302L, 1),
-                    NativelyCommand.SetFrame(5300L, 0.0, 0.0, 320.0, 240.0),
-                    NativelyCommand.SetFrame(5301L, 20.0, 20.0, 240.0, 48.0),
-                    NativelyCommand.SetFrame(5302L, 20.0, 88.0, 240.0, 48.0),
-                    NativelyCommand.SetProperty(5301L, "text", NativelyValue.StringValue("first")),
-                    NativelyCommand.SetProperty(5301L, "selectionBase", NativelyValue.IntValue(2L)),
-                    NativelyCommand.SetProperty(5301L, "selectionExtent", NativelyValue.IntValue(2L)),
-                    NativelyCommand.SetProperty(5301L, "textInputAction", NativelyValue.IntValue(6L)),
-                    NativelyCommand.SetProperty(5302L, "text", NativelyValue.StringValue("second")),
-                    NativelyCommand.SetProperty(5302L, "selectionBase", NativelyValue.IntValue(1L)),
-                    NativelyCommand.SetProperty(5302L, "selectionExtent", NativelyValue.IntValue(4L)),
-                    NativelyCommand.SetProperty(5302L, "textInputAction", NativelyValue.IntValue(7L)),
-                    NativelyCommand.RegisterEvent(5301L, "submit"),
-                    NativelyCommand.RegisterEvent(5302L, "submit"),
+        val intent = Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity = instrumentation.startActivitySync(intent)
+        try {
+            instrumentation.runOnMainSync {
+                val context = instrumentation.targetContext
+                val host = NativelyAndroidHost(
+                    contextProvider = { context },
+                    mainThreadChecker = { true },
                 )
-                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
-                assertEquals(NativelyWireError.OK, host.mountContentRoot(5300L))
-
-                val first = host.registry[5301L] as NativelyEditText
-                val second = host.registry[5302L] as NativelyEditText
-                assertEquals(EditorInfo.IME_ACTION_NEXT, first.imeOptions)
-                assertEquals(EditorInfo.IME_ACTION_PREVIOUS, second.imeOptions)
-
-                assertEquals(
-                    NativelyWireError.OK,
-                    host.applyMutations(buildBatch(listOf(
-                        NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(true)),
+                host.rootView = NativelyViewGroup(activity)
+                // Focus is intentionally deferred until attachment by the host.
+                activity.addContentView(host.rootView, android.view.ViewGroup.LayoutParams(960, 720))
+                val events = mutableListOf<Pair<Long, String>>()
+                host.eventDispatcher = { nodeId, eventType, _ ->
+                    events.add(nodeId to eventType)
+                }
+                try {
+                    val commands = listOf(
+                        NativelyCommand.CreateNode(5300L, "UIView"),
+                        NativelyCommand.CreateNode(5301L, "UITextField"),
+                        NativelyCommand.CreateNode(5302L, "UITextField"),
+                        NativelyCommand.InsertChild(5300L, 5301L, 0),
+                        NativelyCommand.InsertChild(5300L, 5302L, 1),
+                        NativelyCommand.SetFrame(5300L, 0.0, 0.0, 320.0, 240.0),
+                        NativelyCommand.SetFrame(5301L, 20.0, 20.0, 240.0, 48.0),
+                        NativelyCommand.SetFrame(5302L, 20.0, 88.0, 240.0, 48.0),
+                        NativelyCommand.SetProperty(5301L, "text", NativelyValue.StringValue("first")),
                         NativelyCommand.SetProperty(5301L, "selectionBase", NativelyValue.IntValue(2L)),
                         NativelyCommand.SetProperty(5301L, "selectionExtent", NativelyValue.IntValue(2L)),
-                    ))),
-                )
-                assertTrue(first.hasFocus())
-                assertEquals(2, first.selectionStart)
-                events.clear()
-                first.onEditorAction(EditorInfo.IME_ACTION_NEXT)
-                assertTrue(events.contains(5301L to "submit"))
-                assertEquals(
-                    NativelyWireError.OK,
-                    host.applyMutations(buildBatch(listOf(
-                        NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(true)),
-                        NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(false)),
+                        NativelyCommand.SetProperty(5301L, "textInputAction", NativelyValue.IntValue(6L)),
+                        NativelyCommand.SetProperty(5302L, "text", NativelyValue.StringValue("second")),
                         NativelyCommand.SetProperty(5302L, "selectionBase", NativelyValue.IntValue(1L)),
                         NativelyCommand.SetProperty(5302L, "selectionExtent", NativelyValue.IntValue(4L)),
-                    ))),
-                )
-                assertSame(first, host.registry[5301L])
-                assertSame(second, host.registry[5302L])
-                assertFalse(first.hasFocus())
-                assertTrue(second.hasFocus())
-                assertEquals(2, first.selectionStart)
-                assertEquals(1, second.selectionStart)
-                assertEquals(4, second.selectionEnd)
+                        NativelyCommand.SetProperty(5302L, "textInputAction", NativelyValue.IntValue(7L)),
+                        NativelyCommand.RegisterEvent(5301L, "submit"),
+                        NativelyCommand.RegisterEvent(5302L, "submit"),
+                    )
+                    assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+                    assertEquals(NativelyWireError.OK, host.mountContentRoot(5300L))
 
-                events.clear()
-                second.onEditorAction(EditorInfo.IME_ACTION_PREVIOUS)
-                assertTrue(events.contains(5302L to "submit"))
-                assertEquals(
-                    NativelyWireError.OK,
-                    host.applyMutations(buildBatch(listOf(
-                        NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(true)),
-                        NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(false)),
-                        NativelyCommand.SetProperty(5301L, "selectionBase", NativelyValue.IntValue(2L)),
-                        NativelyCommand.SetProperty(5301L, "selectionExtent", NativelyValue.IntValue(2L)),
-                    ))),
-                )
-                assertTrue(first.hasFocus())
-                assertFalse(second.hasFocus())
-                assertEquals(2, first.selectionStart)
-                assertEquals(1, second.selectionStart)
-                assertEquals(4, second.selectionEnd)
+                    val first = host.registry[5301L] as NativelyEditText
+                    val second = host.registry[5302L] as NativelyEditText
+                    assertEquals(EditorInfo.IME_ACTION_NEXT, first.imeOptions)
+                    assertEquals(EditorInfo.IME_ACTION_PREVIOUS, second.imeOptions)
 
-                assertEquals(
-                    NativelyWireError.OK,
-                    host.applyMutations(buildBatch(listOf(
-                        NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(false)),
-                        NativelyCommand.SetProperty(5302L, "textInputAction", NativelyValue.IntValue(2L)),
-                        NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(true)),
-                    ))),
-                )
-                assertEquals(EditorInfo.IME_ACTION_DONE, second.imeOptions)
-                assertTrue(second.hasFocus())
-                events.clear()
-                second.onEditorAction(EditorInfo.IME_ACTION_DONE)
-                assertTrue(events.contains(5302L to "submit"))
-                assertEquals(
-                    NativelyWireError.OK,
-                    host.applyMutations(buildBatch(listOf(
-                        NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(false)),
-                    ))),
-                )
-                assertFalse(first.hasFocus())
-                assertFalse(second.hasFocus())
-                assertSame(first, host.registry[5301L])
-                assertSame(second, host.registry[5302L])
-            } finally {
-                host.reset()
-                host.rootView = null
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(true)),
+                            NativelyCommand.SetProperty(5301L, "selectionBase", NativelyValue.IntValue(2L)),
+                            NativelyCommand.SetProperty(5301L, "selectionExtent", NativelyValue.IntValue(2L)),
+                        ))),
+                    )
+                    assertTrue(first.hasFocus())
+                    assertEquals(2, first.selectionStart)
+                    events.clear()
+                    first.onEditorAction(EditorInfo.IME_ACTION_NEXT)
+                    assertTrue(events.contains(5301L to "submit"))
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(true)),
+                            NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(false)),
+                            NativelyCommand.SetProperty(5302L, "selectionBase", NativelyValue.IntValue(1L)),
+                            NativelyCommand.SetProperty(5302L, "selectionExtent", NativelyValue.IntValue(4L)),
+                        ))),
+                    )
+                    assertSame(first, host.registry[5301L])
+                    assertSame(second, host.registry[5302L])
+                    assertFalse(first.hasFocus())
+                    assertTrue(second.hasFocus())
+                    assertEquals(2, first.selectionStart)
+                    assertEquals(1, second.selectionStart)
+                    assertEquals(4, second.selectionEnd)
+
+                    events.clear()
+                    second.onEditorAction(EditorInfo.IME_ACTION_PREVIOUS)
+                    assertTrue(events.contains(5302L to "submit"))
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(true)),
+                            NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(false)),
+                            NativelyCommand.SetProperty(5301L, "selectionBase", NativelyValue.IntValue(2L)),
+                            NativelyCommand.SetProperty(5301L, "selectionExtent", NativelyValue.IntValue(2L)),
+                        ))),
+                    )
+                    assertTrue(first.hasFocus())
+                    assertFalse(second.hasFocus())
+                    assertEquals(2, first.selectionStart)
+                    assertEquals(1, second.selectionStart)
+                    assertEquals(4, second.selectionEnd)
+
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5301L, "isFocused", NativelyValue.BoolValue(false)),
+                            NativelyCommand.SetProperty(5302L, "textInputAction", NativelyValue.IntValue(2L)),
+                            NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(true)),
+                        ))),
+                    )
+                    assertEquals(EditorInfo.IME_ACTION_DONE, second.imeOptions)
+                    assertTrue(second.hasFocus())
+                    events.clear()
+                    second.onEditorAction(EditorInfo.IME_ACTION_DONE)
+                    assertTrue(events.contains(5302L to "submit"))
+                    assertEquals(
+                        NativelyWireError.OK,
+                        host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(5302L, "isFocused", NativelyValue.BoolValue(false)),
+                        ))),
+                    )
+                    assertFalse(first.hasFocus())
+                    assertFalse(second.hasFocus())
+                    assertSame(first, host.registry[5301L])
+                    assertSame(second, host.registry[5302L])
+                } finally {
+                    host.reset()
+                    host.rootView = null
+                }
             }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
         }
     }
 

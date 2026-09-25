@@ -11,7 +11,7 @@ class GridScreen extends StatelessWidget {
       child: GridView.builder(
         itemCount: 1000,
 
-        padding: EdgeInsets.symmetric(
+        padding: const EdgeInsets.symmetric(
           horizontal: 20,
         ).copyWith(top: MediaQuery.viewPaddingOf(context).top + 20),
 
@@ -28,7 +28,7 @@ class GridScreen extends StatelessWidget {
 
             decoration: BoxDecoration(
               color: Color(0xFF000000 | math.Random(index).nextInt(0x01000000)),
-              borderRadius: .all(.circular(8)),
+              borderRadius: const .all(.circular(8)),
             ),
 
             child: Text('Grid Item #$index'),

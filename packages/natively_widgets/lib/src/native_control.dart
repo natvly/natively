@@ -164,8 +164,7 @@ class NativeControlElement extends NativeHostElement {
 
   @override
   void unmount() {
-    _root._controls.remove(nativeId);
-    _root.markNativeStructureChanged();
+    _root.unregisterControl(nativeId);
     final parentNode = layoutNode.parent;
     if (parentNode is SingleChildLayoutNode) {
       parentNode.child = null;
@@ -249,6 +248,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final Set<NativeNodeId> _events = {};
   final List<NativeMutation> _pendingMutations = [];
   final List<NativeMutation> _stagedMutations = [];
+  final Map<NativeNodeId, Map<String, NativeValue>> _observedProperties = {};
   bool _full = true;
   NativeTreeSnapshot? _lastBase;
   NativeTreeSnapshot? _lastDesired;
@@ -257,10 +257,21 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   /// Optional hook invoked when work (such as an imperative mutation) is queued.
   void Function()? onWorkScheduled;
+  int _nativeAdoptionDepth = 0;
+  bool _adoptionScheduledWork = false;
+
+  void _scheduleWork() {
+    if (_nativeAdoptionDepth > 0) {
+      _adoptionScheduledWork = true;
+    } else {
+      onWorkScheduled?.call();
+    }
+  }
 
   NativeChangeSet get changeSet => _lastChanges;
   bool get hasPendingNativeChanges =>
       _full ||
+      _observedProperties.isNotEmpty ||
       _frames.isNotEmpty ||
       _properties.isNotEmpty ||
       _events.isNotEmpty ||
@@ -272,6 +283,65 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final List<void Function()> _stagedCommitSuccess = [];
   final List<void Function()> _stagedCommitFailure = [];
 
+  /// Records authoritative properties and adopts the matching controller value
+  /// before notifying the native-work scheduler. The engine event guard also
+  /// prevents synchronous flushing from controller/application callbacks.
+  /// Later observations coalesce before a flush; desired properties remain
+  /// independently owned by the element/controller (ADR-0022).
+  void adoptNativeProperties(
+    NativeNodeId id,
+    Map<String, NativeValue> properties,
+    void Function() adopt,
+  ) {
+    if (!_controls.containsKey(id)) return;
+    _observedProperties[id] = Map.unmodifiable({
+      ...?_observedProperties[id],
+      ...properties,
+    });
+    _nativeAdoptionDepth++;
+    try {
+      adopt();
+    } finally {
+      markPropertyChanged(id);
+      _nativeAdoptionDepth--;
+      if (_nativeAdoptionDepth == 0 && _adoptionScheduledWork) {
+        _adoptionScheduledWork = false;
+        _scheduleWork();
+      }
+    }
+  }
+
+  /// Captures an immutable observation generation for one reconciliation.
+  /// Success acknowledges only this capture; newer observations remain pending.
+  /// Failure must not invoke the returned acknowledgment callback.
+  ({NativeTreeSnapshot snapshot, void Function() acknowledge})
+  captureNativeObservations(NativeTreeSnapshot previous) {
+    final captured = Map<NativeNodeId, Map<String, NativeValue>>.unmodifiable(
+      _observedProperties,
+    );
+    final baseline = captured.isEmpty
+        ? previous
+        : previous.update(
+            upsertNodes: [
+              for (final entry in captured.entries)
+                if (previous[entry.key] case final node?)
+                  node.copyWith(
+                    properties: {...node.properties, ...entry.value},
+                  ),
+            ],
+          );
+    return (
+      snapshot: baseline,
+      acknowledge: () {
+        for (final entry in captured.entries) {
+          if (identical(_observedProperties[entry.key], entry.value)) {
+            _observedProperties.remove(entry.key);
+          }
+        }
+      },
+    );
+  }
+
   /// Queues an out-of-band native mutation (e.g. programmatic scroll jump)
   /// to be committed in the next engine flush.
   void queueMutation(
@@ -282,7 +352,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     _pendingMutations.add(mutation);
     if (onSuccess != null) _onCommitSuccess.add(onSuccess);
     if (onFailure != null) _onCommitFailure.add(onFailure);
-    onWorkScheduled?.call();
+    _scheduleWork();
   }
 
   /// Stages any pending mutations for the candidate transaction.
@@ -345,7 +415,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Marks event registrations for [id] as dirty.
   void markEventsChanged(NativeNodeId id) {
     _events.add(id);
-    onWorkScheduled?.call();
+    _scheduleWork();
   }
 
   @override
@@ -380,13 +450,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Unregisters a native control/host element from this root.
   void unregisterControl(NativeNodeId id) {
     _controls.remove(id);
+    _observedProperties.remove(id);
     markNativeStructureChanged();
   }
 
   /// Marks a property on a native node as changed.
   void markPropertyChanged(NativeNodeId id) {
     _properties.add(id);
-    onWorkScheduled?.call();
+    _scheduleWork();
   }
 
   /// Claims the root's single logical focus slot for [client].

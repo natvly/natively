@@ -4,16 +4,22 @@ import 'dart:io';
 const _marker = 'NATIVELY_TEXT_FIELD_ORACLE=';
 
 Future<void> main(List<String> arguments) async {
-  if (arguments.length != 1) {
+  if (arguments.length != 1 &&
+      !(arguments.length == 2 && arguments[1] == '--formatters')) {
     stderr.writeln(
       'Usage: dart run tool/flutter_text_field_oracle/generate.dart '
-      '/path/to/flutter/bin/flutter',
+      '/path/to/flutter/bin/flutter [--formatters]',
     );
     exitCode = 64;
     return;
   }
 
-  final flutter = File(arguments.single).absolute;
+  final formatters = arguments.length == 2;
+  final source = formatters ? 'formatter_oracle_test.dart' : 'oracle_test.dart';
+  final outputName = formatters
+      ? 'text_input_formatters.json'
+      : 'text_field_geometry.json';
+  final flutter = File(arguments.first).absolute;
   if (!flutter.existsSync()) {
     throw StateError('Flutter executable does not exist: ${flutter.path}');
   }
@@ -56,7 +62,7 @@ dev_dependencies:
 ''');
     final testDirectory = Directory('${temporary.path}/test')..createSync();
     await File(
-      '${repository.path}/tool/flutter_text_field_oracle/oracle_test.dart',
+      '${repository.path}/tool/flutter_text_field_oracle/$source',
     ).copy('${testDirectory.path}/oracle_test.dart');
 
     final pub = await Process.run(flutter.path, const <String>[
@@ -100,15 +106,18 @@ dev_dependencies:
       'framework_revision': metadata['frameworkRevision'],
       'engine_revision': metadata['engineRevision'],
       'fixture_schema_version': 1,
+      'generation_date': DateTime.now().toUtc().toIso8601String(),
       'generator': 'tool/flutter_text_field_oracle/generate.dart',
     };
 
     final output = File(
-      '${repository.path}/tool/flutter_text_field_oracle/fixtures/text_field_geometry.json',
+      '${repository.path}/tool/flutter_text_field_oracle/fixtures/$outputName',
     );
     output.parent.createSync(recursive: true);
     await output.writeAsString(
-      '${const JsonEncoder.withIndent('  ').convert(fixture)}\n',
+      formatters
+          ? '{\n  "oracle": ${jsonEncode(fixture['oracle'])},\n  "cases": [\n${(fixture['cases'] as List<dynamic>).map((row) => '    ${jsonEncode(row)}').join(',\n')}\n  ]\n}\n'
+          : '${const JsonEncoder.withIndent('  ').convert(fixture)}\n',
     );
     stdout.writeln('Wrote ${output.path}');
   } finally {

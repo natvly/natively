@@ -1032,8 +1032,7 @@ They may only be reconsidered if a genuine native implementation path is identif
 
 ## Phase 13: Native text input
 
-**Status: EXPERIMENTAL IMPLEMENTATION COMPLETE for the admitted text input,
-forms/validation, and native-autofill surface.**
+**Status: COMPLETED**
 
 Text input requires its own lifecycle/focus/editing specification and must build on
 the selection foundations established in Phase 12.
@@ -1079,30 +1078,74 @@ Exit criteria:
 Create and accept a dedicated navigation ADR/spec before implementation. Navigation
 precedes Phase 15 visual design and must work without a Scaffold, app bar or tab bar.
 
+Phase 14 owns navigation state, routing policy, native presentation mechanics, route
+guards, deep links, route results and native back/dismiss interactions. Phase 15 may
+style navigation chrome and advanced presentation appearance, but must not redefine
+the routing or route-lifecycle contract established here.
+
 ### Ownership and extension contract
 
-- `Navigator` owns the authoritative Dart page stack, page identity, lifecycle,
-  reconciliation and disposal. Support imperative operations and declarative pages
-  through one consistent state model.
-- A public router abstraction connects location changes, deep links and back events
-  to navigation state. `NativelyApp.router` accepts that abstraction, not only the
-  built-in concrete implementation.
-- The built-in path router is named `Router`, not `AppRouter`. It supplies nested
-  path matching, parameters, redirects and location-to-page-stack construction.
+- `Navigator` owns the authoritative Dart page/route stack, route identity, lifecycle,
+  reconciliation, results and disposal. Support imperative operations and declarative
+  pages through one consistent state model.
+- A public router abstraction connects location changes, deep links, guards, redirects
+  and back/dismiss events to navigation state. `NativelyApp.router` accepts that
+  abstraction, not only the built-in concrete implementation.
+- The built-in path router is named `Router`, not `AppRouter`. It supplies nested path
+  matching, parameters, guards, redirects and location-to-route-stack construction.
 - Third-party package developers can implement alternative routers using the same
-  public hooks as the built-in router, without importing engine/runtime internals
-  or reimplementing native navigation. Prove this contract in Phase 14; broader
-  package distribution and compatibility acceptance belongs to Phase 17.
-- Native hosts perform agreed presentation transitions and platform back gestures.
-  They must not maintain a competing authoritative route stack.
-- Dart retains structural layout ownership. Specify the boundary between native
-  controller presentation, page-root viewport metrics and Dart child geometry.
+  public hooks as the built-in router, without importing engine/runtime internals or
+  reimplementing native navigation. Prove this contract in Phase 14; broader package
+  distribution and compatibility acceptance belongs to Phase 17.
+- Native hosts perform agreed page/modal/sheet presentation transitions and platform
+  back/dismiss gestures. They must not maintain a competing authoritative route stack.
+- Dart retains structural layout ownership inside presented route content. Specify the
+  boundary between native controller/presentation ownership, page-root viewport
+  metrics and Dart child geometry.
+- Route identity and route presentation are separate concerns. Presenting a route as a
+  page, modal or sheet must not by itself redefine the logical identity of that route.
+- `Navigator.of(context)` is the canonical application-facing navigation entry point
+  from within the widget tree. The supplied `BuildContext` resolves the nearest
+  navigation scope rather than assuming one global Navigator for the entire app.
+- The public Navigator surface should support direct route/page operations as well as
+  path-based and named navigation through that same nearest scope. Illustrative API
+  only:
+
+  ```dart
+  Navigator.of(context).push(...);
+  Navigator.of(context).pushPath('/orders/42');
+  Navigator.of(context).pushNamed('order');
+
+  Navigator.of(context).goPath('/orders/42');
+  Navigator.of(context).goNamed('order');
+
+  Navigator.of(context).replacePath('/login');
+  Navigator.of(context).replaceNamed('login');
+
+  Navigator.of(context).pop();
+  Navigator.of(context).canPop();
+  ```
+
+  Exact method names and argument shapes remain subject to the Phase 14 ADR.
+- Path-based and named Navigator operations delegate resolution to the configured
+  router abstraction when required. The router owns matching, names, guards,
+  redirects, deep links and location-to-route-hierarchy construction; the Navigator
+  remains the canonical widget-tree access point for navigation actions.
+- Natively must not require a global `Navigator.instance` or global router for ordinary
+  widget-tree navigation. Direct Navigator/router references may still be used when
+  deliberately retained or injected for code operating outside a `BuildContext`.
+- This context-scoped lookup must remain compatible with future nested Navigators,
+  shell routes and independent branch stacks if those capabilities are admitted.
 
 ### Routing surface and nested routes
 
 The ADR must specify push, pop, replace, removal, typed route results, unknown
 locations, parameter decoding/validation, redirects, asynchronous navigation races,
-route identity and restoration expectations before freezing the API.
+route identity and restoration expectations before freezing the API. It must also
+define nearest-Navigator lookup through `BuildContext`, root-vs-nested scope
+selection, the relationship between direct Navigator operations and router-resolved
+path/name operations, and how an explicitly retained Navigator/router reference may
+be used outside the widget tree without introducing a global navigation authority.
 
 Illustrative syntax, not implemented or guaranteed to compile:
 
@@ -1145,8 +1188,150 @@ Required proposed semantics:
 - Nested paths do not inherently require nested navigators or visually nested
   widgets. Specify shell layouts and independent tab stacks separately; explicitly
   admit or defer their public APIs before closing the phase.
+- Route results use one deterministic contract across ordinary pages, modals and
+  sheets. Dismissing/popping a presented route completes its result exactly once.
 
-### Native navigation and acceptance
+### Route guards and protected routes
+
+Protected navigation must be modelled as a general route-guard capability rather
+than an authentication-specific feature.
+
+Illustrative syntax only:
+
+```dart
+Route(
+  path: '/account',
+  guard: (context, state) {
+    if (!session.isSignedIn) {
+      return const Redirect('/login');
+    }
+    return const Allow();
+  },
+  builder: (state) => const AccountPage(),
+)
+```
+
+The ADR must define:
+
+- a public guard result/decision contract such as allow, redirect and any explicitly
+  admitted denial/cancellation state
+- synchronous and, if admitted, asynchronous guard evaluation semantics
+- ordering when multiple ancestor/route guards apply
+- inheritance of a parent guard across a protected route subtree
+- guard re-evaluation rules when application state changes
+- redirect-loop detection and deterministic failure behaviour
+- races between in-flight guard/redirect work and newer navigation intents
+- whether imperative `push`, hierarchy-changing `go`, warm deep links and cold-start
+  deep links pass through the same guard pipeline
+- how route results behave if entry is redirected or denied
+
+Authentication is one use case, not the ownership model. The same guard mechanism
+must be capable of representing policies such as onboarding completion, permissions,
+roles/entitlements or application-defined access checks without adding separate
+navigation subsystems.
+
+When a protected destination redirects to an intermediate route such as login, the
+router must be able to preserve the intended destination so a successful flow can
+resume deterministically:
+
+```text
+/orders/500
+    ↓ guard
+/login
+    ↓ success
+/orders/500
+```
+
+The exact continuation API is part of the ADR. It must not depend on a hard-coded
+authentication service.
+
+### Route presentation: page, modal and sheet
+
+Phase 14 must define route presentation as part of navigation mechanics.
+
+Illustrative syntax only:
+
+```dart
+Route(
+  path: '/filters',
+  presentation: RoutePresentation.sheet,
+  builder: (state) => const FiltersPage(),
+)
+```
+
+At minimum, investigate and explicitly admit or defer presentation intents equivalent
+to:
+
+- `page`
+- `modal`
+- `sheet`
+
+The same logical route model should drive native presentation on both platforms while
+allowing each platform to use its genuine presentation behaviour.
+
+Conceptually:
+
+```text
+RoutePresentation.page
+    iOS     → normal native navigation presentation
+    Android → normal native screen presentation
+
+RoutePresentation.modal
+    iOS     → native modal presentation
+    Android → native modal/full-screen presentation chosen by the host contract
+
+RoutePresentation.sheet
+    iOS     → native sheet presentation
+    Android → native bottom-sheet presentation
+```
+
+Do not require iOS and Android presentations to look identical. Presentation is an
+intent that maps to the appropriate native mechanism on each platform.
+
+The ADR must specify:
+
+- how presentation metadata participates in route-stack reconciliation
+- that presentation style alone does not redefine route identity
+- push/pop/result semantics for pages, modals and sheets
+- whether deep links may construct modal/sheet routes and, if so, how their parent
+  route hierarchy is built
+- programmatic dismissal and native interactive dismissal
+- lifecycle ordering when a presented route appears, disappears, is cancelled or is
+  replaced
+- focus, keyboard, selection and accessibility hand-off for presented routes
+- races between native interactive dismissal and Dart navigation commands
+- whether nested navigation inside a presented modal/sheet is admitted or deferred
+- how presentation behaves across viewport/orientation changes
+
+Native interactive dismissal must reconcile at commit/cancel boundaries:
+
+```text
+native dismissal begins
+    ↓
+gesture cancelled
+    ↓
+Dart route remains
+```
+
+```text
+native dismissal begins
+    ↓
+gesture completes
+    ↓
+Dart route is removed exactly once
+```
+
+Advanced presentation styling and design-system policy are deferred to Phase 15.
+Examples include sheet detents, Material 3 Expressive styling, Liquid Glass styling,
+navigation chrome and other visual treatment. Phase 14 establishes the route,
+lifecycle, presentation and dismissal mechanics those features depend on.
+
+The architecture should leave room for future adaptive presentation without requiring
+it in Phase 14. For example, a future policy may choose a sheet in a compact
+environment and another native presentation in a regular-width environment while
+preserving the same logical route identity.
+
+### Native navigation, back/dismiss protocol and acceptance
 
 Specify native controller integration, page visibility, focus/keyboard hand-off,
 selection cleanup, event ordering and hot restart. Native transitions and their
@@ -1159,18 +1344,43 @@ cancelled gesture retains the route; a completed transition commits exactly once
 Define back eligibility before an interactive gesture begins and test races with
 programmatic navigation.
 
-Exit criteria:
+The same commit/cancel discipline applies to native modal/sheet dismissal. A native
+back or dismiss action must never create a second authoritative stack or cause Dart
+and the native host to pop/dismiss the same route twice.
 
-- accepted ADR documents ownership, router contract, identity and supported scope
+### Exit criteria
+
+- accepted ADR documents ownership, router contract, identity, guards, presentation
+  semantics and supported scope
 - push/pop/replace, results and declarative reconciliation are deterministic
-- nested parameters and cold/warm deep links have page-stack acceptance tests
-- redirects preserve intended destinations through authentication where supported
+- nested parameters and cold/warm deep links have route-stack acceptance tests
+- generic route guards are supported for the admitted surface and can protect a route
+  subtree without authentication-specific coupling
+- protected-route redirects can preserve and later resume an intended destination
+  using the accepted continuation contract
+- redirect loops, asynchronous navigation races and guard/navigation races are
+  deterministic and tested for the admitted surface
+- page/modal/sheet presentation uses genuine native host mechanisms on both platforms
+  for the admitted presentation surface
+- route results behave consistently across pages, modals and sheets
 - cancelled/completed native back transitions keep Dart and native state coherent
-- compatible pages preserve state and native identity; removed pages dispose once
-- focus, keyboard, selection and callbacks follow route lifecycle correctly
+- cancelled/completed native modal/sheet dismissals keep Dart and native state
+  coherent and commit route removal exactly once
+- compatible routes preserve state and native identity where semantics permit;
+  removed routes dispose exactly once
+- focus, keyboard, selection and callbacks follow route lifecycle and presentation
+  transitions correctly
 - a minimal alternative router works entirely through public extension points
-- pages navigate on both native hosts without Scaffold or navigation chrome
-- restoration, shell routes and other deferred capabilities are explicitly listed
+- `Navigator.of(context)` resolves the nearest navigation scope and supports the
+  admitted direct/path/named operations without requiring a global Navigator/router
+- nested/shell navigation tests prove that context-scoped lookup reaches the intended
+  Navigator when more than one navigation scope exists for the admitted surface
+- routes navigate and present on both native hosts without requiring Scaffold or
+  navigation chrome
+- advanced presentation styling remains a Phase 15 concern and does not alter the
+  Phase 14 routing contract
+- restoration, shell routes, independent tab stacks, nested modal navigators,
+  adaptive-presentation policy and other deferred capabilities are explicitly listed
 
 ## Phase 15: Theme and Adaptive Design Systems
 

@@ -1,0 +1,8 @@
+
+com.natively.probe.CompositionTest:.....
+
+Time: 22.747
+
+OK (5 tests)
+
+

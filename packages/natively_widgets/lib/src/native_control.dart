@@ -4,6 +4,14 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'focus_node.dart';
 import 'layout_element.dart';
+import 'navigation/activity.dart';
+
+typedef _QueuedMutation = ({
+  NativeMutation mutation,
+  bool Function()? isCurrent,
+  void Function()? onSuccess,
+  void Function()? onFailure,
+});
 
 /// Internal native-leaf and container contract. Identity belongs to the mounted element.
 abstract class NativeControl extends Widget {
@@ -53,6 +61,13 @@ abstract class NativeHostElement extends LayoutElement {
 
   /// Whether this element is currently an active native container.
   bool get isNativeContainer => true;
+
+  /// Whether navigation owns this view's native parent edge (ADR-0023).
+  ///
+  /// This role is fixed for the element lifetime. The element stays in the
+  /// single application tree/registry; ordinary child mutations never attach
+  /// it to an ancestor view. Descendants still use ordinary local geometry.
+  bool get isPresentationRoot => false;
 }
 
 class NativeControlElement extends NativeHostElement {
@@ -209,8 +224,12 @@ class NativeControlRoot extends SingleChildLayoutWidget {
     super.key,
     required Widget super.child,
     this.measurementService,
+    this.navigationSessionEpoch,
     this.textScaleFactor = 1.0,
   });
+
+  /// Native process session identity, retained for this application root lifetime.
+  final int? navigationSessionEpoch;
 
   /// Optional intrinsic measurement service for native text sizing.
   final IntrinsicMeasurementService? measurementService;
@@ -228,9 +247,18 @@ class NativeControlRoot extends SingleChildLayoutWidget {
 
 /// Widget-side materialisation, connected to the engine by its existing delegate.
 class NativeControlRootElement extends SingleChildLayoutElement {
-  NativeControlRootElement(NativeControlRoot super.widget) {
+  NativeControlRootElement(NativeControlRoot widget) : super(widget) {
+    navigationSessionEpoch = widget.navigationSessionEpoch;
+    if (navigationSessionEpoch != null && navigationSessionEpoch! <= 0) {
+      throw ArgumentError.value(
+        navigationSessionEpoch,
+        'navigationSessionEpoch',
+      );
+    }
     nativeId = _ids.allocate();
   }
+
+  late final int? navigationSessionEpoch;
 
   /// The active measurement service configured on the root, if any.
   IntrinsicMeasurementService? get measurementService =>
@@ -246,8 +274,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final Set<NativeNodeId> _properties = {};
   FocusClient? _focusedClient;
   final Set<NativeNodeId> _events = {};
-  final List<NativeMutation> _pendingMutations = [];
-  final List<NativeMutation> _stagedMutations = [];
+  final List<_QueuedMutation> _pendingMutations = [];
+  final List<_QueuedMutation> _stagedMutations = [];
   final Map<NativeNodeId, Map<String, NativeValue>> _observedProperties = {};
   bool _full = true;
   NativeTreeSnapshot? _lastBase;
@@ -277,11 +305,6 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       _events.isNotEmpty ||
       _pendingMutations.isNotEmpty ||
       _stagedMutations.isNotEmpty;
-
-  final List<void Function()> _onCommitSuccess = [];
-  final List<void Function()> _onCommitFailure = [];
-  final List<void Function()> _stagedCommitSuccess = [];
-  final List<void Function()> _stagedCommitFailure = [];
 
   /// Records authoritative properties and adopts the matching controller value
   /// before notifying the native-work scheduler. The engine event guard also
@@ -342,70 +365,125 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
   }
 
-  /// Queues an out-of-band native mutation (e.g. programmatic scroll jump)
-  /// to be committed in the next engine flush.
+  NativeTreeSnapshot? _committedNativeTree;
+  bool _contentRootMounted = false;
+  final _mountWaiters = <NativeNodeId, Set<void Function()>>{};
+
+  /// Waits for a committed ordinary node attached through the application root.
+  /// Detached presentation roots require their own native preparation handshake.
+  /// The returned function cancels this one-shot registration.
+  void Function() whenNativeNodeMounted(
+    NativeNodeId id,
+    void Function() ready,
+  ) {
+    if (!mounted || (id != nativeId && !_controls.containsKey(id))) {
+      throw StateError('Mount readiness requires a live node in this root.');
+    }
+    var pending = true;
+    void invoke() {
+      if (!pending) return;
+      pending = false;
+      ready();
+    }
+
+    _mountWaiters.putIfAbsent(id, () => {}).add(invoke);
+    _notifyNativeMounts();
+    return () {
+      pending = false;
+      _mountWaiters[id]?.remove(invoke);
+      if (_mountWaiters[id]?.isEmpty ?? false) _mountWaiters.remove(id);
+    };
+  }
+
+  /// Bootstrap calls this only after mount_content_root succeeds.
+  void didMountNativeContentRoot() {
+    if (!mounted || _committedNativeTree?.rootId != nativeId) {
+      throw StateError('Native content mounting requires a committed root.');
+    }
+    _contentRootMounted = true;
+    _notifyNativeMounts();
+  }
+
+  bool _hasMountedNativePath(NativeNodeId id) {
+    if (!_contentRootMounted || !mounted) return false;
+    if (id != nativeId && !_controls.containsKey(id)) return false;
+    final tree = _committedNativeTree;
+    if (tree == null || tree[id] == null) return false;
+    NativeNodeId? current = id;
+    while (current != null) {
+      if (current == nativeId) return true;
+      current = tree[current]?.parentId;
+    }
+    return false;
+  }
+
+  void _notifyNativeMounts() {
+    for (final id in _mountWaiters.keys.toList()) {
+      if (!_hasMountedNativePath(id)) continue;
+      final callbacks = _mountWaiters[id]?.toList() ?? const [];
+      for (final callback in callbacks) {
+        // A previous callback may cancel another waiter or remove its node.
+        if (!_hasMountedNativePath(id)) break;
+        if (_mountWaiters[id]?.remove(callback) ?? false) callback();
+      }
+      if (_mountWaiters[id]?.isEmpty ?? false) _mountWaiters.remove(id);
+    }
+  }
+
+  /// Queues an out-of-band mutation for the next ordinary engine commit.
+  ///
+  /// [isCurrent] is an optional side-effect-free eligibility check evaluated
+  /// when pending work is staged, including after rollback. Obsolete commands
+  /// and their callbacks are discarded together. A batch already in flight is
+  /// immutable; observations arriving later cannot rewrite its outcome.
   void queueMutation(
     NativeMutation mutation, {
+    bool Function()? isCurrent,
     void Function()? onSuccess,
     void Function()? onFailure,
   }) {
-    _pendingMutations.add(mutation);
-    if (onSuccess != null) _onCommitSuccess.add(onSuccess);
-    if (onFailure != null) _onCommitFailure.add(onFailure);
+    _pendingMutations.add((
+      mutation: mutation,
+      isCurrent: isCurrent,
+      onSuccess: onSuccess,
+      onFailure: onFailure,
+    ));
     _scheduleWork();
   }
 
-  /// Stages any pending mutations for the candidate transaction.
+  /// Stages pending commands after ordinary materialization has completed.
   List<NativeMutation> stagePendingMutations() {
-    if (_pendingMutations.isEmpty && _stagedMutations.isEmpty) return const [];
-    if (_pendingMutations.isNotEmpty) {
-      _stagedMutations.addAll(_pendingMutations);
+    if (_stagedMutations.isEmpty && _pendingMutations.isNotEmpty) {
+      // Finish validation before mutating either queue. If a predicate throws,
+      // commands and callbacks remain available for diagnosis/retry.
+      final eligible = _pendingMutations
+          .where((entry) => entry.isCurrent?.call() ?? true)
+          .toList();
+      _stagedMutations.addAll(eligible);
       _pendingMutations.clear();
-      _stagedCommitSuccess.addAll(_onCommitSuccess);
-      _onCommitSuccess.clear();
-      _stagedCommitFailure.addAll(_onCommitFailure);
-      _onCommitFailure.clear();
     }
-    return List.unmodifiable(_stagedMutations);
+    return List.unmodifiable(_stagedMutations.map((entry) => entry.mutation));
   }
 
-  /// Acknowledges that the active mutation batch committed successfully,
-  /// clearing staged mutations and invoking commit success listeners.
-  void acknowledgePendingMutations() {
+  /// Acknowledges this captured batch before callbacks can enqueue more work.
+  void acknowledgePendingMutations({NativeTreeSnapshot? snapshot}) {
+    if (snapshot != null) _committedNativeTree = snapshot;
+    final completed = List<_QueuedMutation>.of(_stagedMutations);
     _stagedMutations.clear();
-    final callbacks = List<void Function()>.of(_stagedCommitSuccess);
-    _stagedCommitSuccess.clear();
-    _stagedCommitFailure.clear();
-    for (final cb in callbacks) {
-      cb();
+    for (final entry in completed) {
+      entry.onSuccess?.call();
     }
+    _notifyNativeMounts();
   }
 
-  /// Restores staged mutations to the front of the pending queue after a failed commit,
-  /// invoking rollback failure listeners.
+  /// Restores commands and their callbacks before notifying failed attempts.
+  /// Retry staging revalidates eligibility against the latest logical state.
   void rollbackPendingMutations() {
-    if (_stagedMutations.isNotEmpty) {
-      _pendingMutations.insertAll(0, _stagedMutations);
-      _stagedMutations.clear();
-    }
-
-    // A failed transaction is retryable, so its commit callbacks must be
-    // retryable too. Restore both callback sets alongside the mutations before
-    // invoking this attempt's failure callbacks. A later successful retry will
-    // still acknowledge the original success callbacks, and another failed
-    // retry will notify failure again without losing either set.
-    final failureCallbacks = List<void Function()>.of(_stagedCommitFailure);
-    if (_stagedCommitSuccess.isNotEmpty) {
-      _onCommitSuccess.insertAll(0, _stagedCommitSuccess);
-    }
-    if (_stagedCommitFailure.isNotEmpty) {
-      _onCommitFailure.insertAll(0, _stagedCommitFailure);
-    }
-    _stagedCommitSuccess.clear();
-    _stagedCommitFailure.clear();
-
-    for (final cb in failureCallbacks) {
-      cb();
+    final failed = List<_QueuedMutation>.of(_stagedMutations);
+    _pendingMutations.insertAll(0, failed);
+    _stagedMutations.clear();
+    for (final entry in failed) {
+      entry.onFailure?.call();
     }
   }
 
@@ -420,6 +498,11 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   @override
   void update(covariant NativeControlRoot newWidget) {
+    if (newWidget.navigationSessionEpoch != navigationSessionEpoch) {
+      throw StateError(
+        'A navigation session epoch requires a new application root.',
+      );
+    }
     final oldScale = textScaleFactor;
     super.update(newWidget);
     if (oldScale == newWidget.textScaleFactor) {
@@ -450,6 +533,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Unregisters a native control/host element from this root.
   void unregisterControl(NativeNodeId id) {
     _controls.remove(id);
+    _mountWaiters.remove(id);
     _observedProperties.remove(id);
     markNativeStructureChanged();
   }
@@ -495,6 +579,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   }
 
   @override
+  void unmount() {
+    _mountWaiters.clear();
+    _contentRootMounted = false;
+    _committedNativeTree = null;
+    super.unmount();
+  }
+
+  @override
   void markNativeGeometryChanged([LayoutElement? source]) {
     if (_full) return;
 
@@ -527,8 +619,17 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   /// Resolves a stable descriptor against the latest callback configuration.
   void dispatchEvent(NativeEventDescriptor descriptor, [Object? payload]) {
-    final callback =
-        _controls[descriptor.nodeId]?.callbacks[descriptor.eventType];
+    final control = _controls[descriptor.nodeId];
+    if (control == null) return;
+    // Native lifecycle events still reach covered controls so they can release
+    // focus and editing state. Only user action callbacks require live route
+    // ownership at delivery time.
+    if ((descriptor.eventType == 'onPressed' ||
+            descriptor.eventType == 'onTap') &&
+        !NavigationActivity.acceptsNativeAction(control)) {
+      return;
+    }
+    final callback = control.callbacks[descriptor.eventType];
     if (callback == null) return;
     if (callback is void Function([Object?])) {
       callback(payload);
@@ -623,7 +724,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     final result = <NativeNodeId>[];
     void visit(Element e) {
       if (e is NativeHostElement && e.isNativeContainer) {
-        result.add(e.nativeId);
+        if (!e.isPresentationRoot) result.add(e.nativeId);
         return;
       }
       e.visitChildren(visit);
@@ -656,18 +757,29 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   NativeNode _node(NativeHostElement element) {
     final parent = _findNearestNativeAncestor(element);
-    final parentId = parent?.nativeId ?? nativeId;
-    final parentLayout = parent?.layoutNode ?? layoutNode;
+    final parentId = element.isPresentationRoot
+        ? null
+        : parent?.nativeId ?? nativeId;
     final children = _immediateNativeChildren(element);
     return NativeNode(
       id: element.nativeId,
       viewType: element.viewType,
       parentId: parentId,
-      frame: _frame(element.layoutNode, parentLayout),
+      frame: _elementFrame(element),
       properties: element.properties,
       eventTypes: element.callbacks.keys.toSet(),
       children: children.isEmpty ? null : children,
     );
+  }
+
+  Rect _elementFrame(NativeHostElement element) {
+    if (element.isPresentationRoot) {
+      _requireResolvedGeometry(element.layoutNode);
+      final size = element.layoutNode.size;
+      return Rect.fromLTWH(0, 0, size.width, size.height);
+    }
+    final parent = _findNearestNativeAncestor(element);
+    return _frame(element.layoutNode, parent?.layoutNode ?? layoutNode);
   }
 
   NativeNode _rootNode({List<NativeNodeId>? children}) {
@@ -687,6 +799,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
     return NativeTreeSnapshot(
       rootId: nativeId,
+      presentationRootIds: {
+        for (final element in _controls.values)
+          if (element.isPresentationRoot) element.nativeId,
+      },
       nodes: {
         nativeId: _rootNode(children: _immediateNativeChildren(this)),
         for (final element in _controls.values)
@@ -731,9 +847,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
               'Incremental native materialization referenced detached node $id.',
             );
           }
-          final parent = _findNearestNativeAncestor(element);
-          final parentLayout = parent?.layoutNode ?? layoutNode;
-          frame = _frame(element.layoutNode, parentLayout);
+          frame = _elementFrame(element);
         }
 
         if (frame != existing.frame) {

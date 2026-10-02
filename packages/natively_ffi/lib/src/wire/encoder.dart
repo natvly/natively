@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'navigation_wire.dart';
 import 'protocol.dart';
 
 /// Encodes canonical platform-neutral [MutationBatch]es into the contiguous,
@@ -48,6 +49,9 @@ class BinaryMutationBatchEncoder {
 
   void _encodeMutation(BytesBuilder builder, NativeMutation mutation) {
     switch (mutation) {
+      case NavigationMutation(:final command):
+        builder.addByte(NativeOpcode.navigation.code);
+        builder.add(NativeNavigationCodec.encodeCommand(command));
       case CreateNodeMutation(:final id, :final viewType):
         final typeBytes = utf8.encode(viewType.value);
         if (typeBytes.length > 0xFFFF) {

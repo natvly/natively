@@ -9,6 +9,7 @@ export 'package:natively_geometry/natively_geometry.dart'
     show EdgeInsets, Offset, Rect, Size;
 
 export 'src/change_set.dart' show NativeChangeSet, NativeChangeSetBuilder;
+export 'src/environment.dart' show NativeEnvironmentSnapshot;
 export 'src/event.dart' show NativeEventDescriptor;
 export 'src/id.dart' show NativeNodeId, NativeNodeIdAllocator;
 export 'src/mutation.dart'
@@ -21,12 +22,14 @@ export 'src/mutation.dart'
         MutationBatch,
         MutationConsumer,
         NativeMutation,
+        NavigationMutation,
         RegisterEventMutation,
         RemoveChildMutation,
         ScrollToMutation,
         SetFrameMutation,
         SetPropertyMutation,
         UnregisterEventMutation;
+export 'src/navigation.dart';
 export 'src/node.dart' show NativeNode, NativeViewType;
 export 'src/property.dart'
     show

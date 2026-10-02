@@ -51,7 +51,472 @@ private func textInputEventDispatcher(
   }
 }
 
+/// Test-only lifecycle observer; all content still comes from the running Dart app.
+private final class SheetPreparationProbe: UIViewController {
+  var prepare: (() -> Void)?
+  var inspectFrame: (() -> Void)?
+  var updateMetrics: (() -> Void)?
+  var events: [String] = []
+  var displayLink: CADisplayLink?
+  var prepared = false
+  var observedFrame = false
+
+  func record(_ event: String) {
+    events.append(event)
+    let coordinator = transitionCoordinator
+    print("NAVIGATION_BOUNDARY \(event) bounds=\(view.bounds) safe=\(view.safeAreaInsets) window=\(String(describing: view.window?.bounds)) container=\(String(describing: presentationController?.containerView?.bounds)) animated=\(String(describing: coordinator?.isAnimated)) interactive=\(String(describing: coordinator?.isInteractive)) progress=\(String(describing: coordinator?.percentComplete)) commits=\(phase4CommitCount)")
+  }
+
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    record("willAppear")
+    displayLink = CADisplayLink(target: self, selector: #selector(frame))
+    displayLink?.add(to: .main, forMode: .common)
+  }
+
+  override func viewIsAppearing(_ animated: Bool) {
+    super.viewIsAppearing(animated)
+    record("isAppearing-enter")
+    prepare?()
+    prepared = true
+    record("isAppearing-return")
+  }
+
+  override func viewWillLayoutSubviews() {
+    super.viewWillLayoutSubviews()
+    record("willLayout")
+  }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    record("didLayout")
+    if prepared { updateMetrics?() }
+  }
+
+  override func viewSafeAreaInsetsDidChange() {
+    super.viewSafeAreaInsetsDidChange()
+    if prepared { updateMetrics?() }
+  }
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    record("didAppear")
+  }
+
+  @objc private func frame() {
+    guard prepared, !observedFrame, view.layer.presentation() != nil else { return }
+    observedFrame = true
+    record("first-display-link-with-presentation-layer")
+    inspectFrame?()
+    displayLink?.invalidate()
+    displayLink = nil
+  }
+}
+
 final class RunnerTests: XCTestCase {
+  private weak var observedNavigation: UINavigationController?
+  private var interactiveOutcomes: [Bool] = []
+
+  func testSceneHasOneVisibleNativelyRootAndOneRuntimeOwner() throws {
+    let appDelegate = try XCTUnwrap(UIApplication.shared.delegate as? AppDelegate)
+    XCTAssertNotNil(appDelegate.engine, "The application delegate owns the single Dart engine")
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+      .filter { $0.activationState != .unattached }
+    XCTAssertFalse(scenes.isEmpty)
+    for scene in scenes {
+      let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+      let window = try XCTUnwrap(sceneDelegate.window)
+      let visible = scene.windows.filter { !$0.isHidden && $0.alpha > 0 }
+      XCTAssertEqual(visible.count, 1, "Each connected scene must have one visible window")
+      XCTAssertTrue(visible.first === window)
+      XCTAssertTrue(scene.windows.first(where: \.isKeyWindow) === window)
+      let root = try XCTUnwrap(window.rootViewController as? NativelyViewController)
+      XCTAssertTrue(NativelyIosHost.shared.rootView === root.view)
+      XCTAssertTrue(NativelyIosHost.shared.presentationController === root)
+    }
+  }
+  @objc private func observeInteractivePop(_ recognizer: UIGestureRecognizer) {
+    print("NATIVELY_GESTURE state=\(recognizer.state.rawValue)")
+    guard recognizer.state == .began else { return }
+    DispatchQueue.main.async { [weak self] in
+      guard let self, let coordinator = self.observedNavigation?.transitionCoordinator,
+            coordinator.isInteractive else { return }
+      coordinator.animate(alongsideTransition: nil) { context in
+        self.interactiveOutcomes.append(context.isCancelled)
+        print("NATIVELY_INTERACTIVE_OUTCOME cancelled=\(context.isCancelled)")
+      }
+    }
+  }
+
+  func testNativeOverlayApplicationRuntime() {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+    waitUntil("Initial route committed") {
+      button("Push details")?.window != nil &&
+        navigation(host.rootView?.window?.rootViewController)?.viewControllers.count == 1
+    }
+    guard let home = button("Push details"),
+          let nav = navigation(host.rootView?.window?.rootViewController) else {
+      return XCTFail("Run with navigation_modal_main.dart or navigation_sheet_main.dart")
+    }
+    let original = nav.viewControllers.first
+    home.sendActions(for: .touchUpInside)
+    waitUntil("Native overlay presents prepared content") {
+      button("Pop details")?.window != nil &&
+        nav.topViewController?.presentedViewController != nil
+    }
+    guard let detail = button("Pop details"),
+          let overlay = nav.topViewController?.presentedViewController else {
+      return XCTFail("Missing native overlay")
+    }
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    XCTAssertTrue(nav.viewControllers.first === original)
+    XCTAssertTrue(detail.isDescendant(of: overlay.view))
+    detail.sendActions(for: .touchUpInside)
+    waitUntil("Native overlay dismisses and releases content") {
+      nav.topViewController?.presentedViewController == nil &&
+        button("Push again (done)") === home &&
+        !host.registry.values.contains { $0 === detail }
+    }
+    XCTAssertTrue(nav.viewControllers.first === original)
+    XCTAssertNil(detail.window)
+  }
+
+  // Opt-in manual-input acceptance: real simulator/device swipes drive UIKit.
+  func testPublicNativeSwipeCommitAndCancellation() throws {
+    guard ProcessInfo.processInfo.environment["NATIVELY_MANUAL_SWIPE_TEST"] == "1" else {
+      throw XCTSkip("Requires real swipe input during the acceptance run")
+    }
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ message: String, timeout: TimeInterval = 30, _ condition: @escaping () -> Bool) {
+      XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)], timeout: timeout), .completed, message)
+    }
+    waitUntil("Initial public route") { button("Push details")?.window != nil }
+    let home = try XCTUnwrap(button("Push details"))
+    let nav = try XCTUnwrap(navigation(home.window?.rootViewController))
+    home.sendActions(for: .touchUpInside)
+    waitUntil("Public detail committed") {
+      button("Pop details")?.window != nil && nav.transitionCoordinator == nil &&
+        (nav.view.gestureRecognizers?.contains { $0.name == "NativelyNoChromeEdgePop" && $0.isEnabled } == true ||
+         nav.interactivePopGestureRecognizer?.isEnabled == true)
+    }
+    let detail = try XCTUnwrap(button("Pop details"))
+    let controllers = nav.viewControllers
+    let fallbackGesture = nav.view.gestureRecognizers?.first { $0.name == "NativelyNoChromeEdgePop" }
+    let gesture = try XCTUnwrap(fallbackGesture ?? nav.interactivePopGestureRecognizer)
+    interactiveOutcomes = []; observedNavigation = nav
+    var gestures = [gesture]
+    if fallbackGesture == nil, #available(iOS 26.0, *), let contentGesture = nav.interactiveContentPopGestureRecognizer {
+      gestures.append(contentGesture)
+    }
+    gestures.forEach { $0.addTarget(self, action: #selector(observeInteractivePop(_:))) }
+    defer {
+      gestures.forEach { $0.removeTarget(self, action: #selector(observeInteractivePop(_:))) }
+      observedNavigation = nil
+    }
+    print("NATIVELY_SWIPE_READY cancel first, then commit nav=\(nav.view.frame) gesture=\(String(describing: gesture.view?.frame)) window=\(String(describing: home.window?.bounds)) enabled=\(gesture.isEnabled) admitted=\(String(describing: gesture.delegate?.gestureRecognizerShouldBegin?(gesture)))")
+    waitUntil("A genuine UIKit cancellation", timeout: 180) { self.interactiveOutcomes.count == 1 }
+    guard interactiveOutcomes == [true] else {
+      return XCTFail("No verified native cancellation; do not proceed to commit assertions")
+    }
+    XCTAssertEqual(nav.viewControllers.count, 2)
+    XCTAssertTrue(nav.viewControllers.last === controllers.last)
+    XCTAssertTrue(button("Pop details") === detail)
+    XCTAssertTrue(button("Push details") === home)
+    XCTAssertNotNil(detail.window)
+    waitUntil("Cancellation acknowledged") { gesture.isEnabled && nav.transitionCoordinator == nil }
+    print("NATIVELY_SWIPE_CANCEL_VERIFIED now commit")
+    waitUntil("A genuine UIKit commit", timeout: 180) { self.interactiveOutcomes.count == 2 }
+    XCTAssertEqual(interactiveOutcomes, [true, false])
+    waitUntil("Native result adopted and detail released") {
+      nav.viewControllers.count == 1 && button("Push details") === home &&
+        !host.registry.values.contains { $0 === detail }
+    }
+    XCTAssertTrue(nav.viewControllers.first === controllers.first)
+    XCTAssertNil(detail.window)
+  }
+
+
+  func testSuffixRemovalApplicationRuntime() {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first { $0.title(for: .normal) == title }
+    }
+    func waitUntil(_ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
+    }
+    waitUntil { button("Push details")?.window != nil }
+    guard let home = button("Push details") else { return XCTFail("Missing home") }
+    home.sendActions(for: .touchUpInside)
+    waitUntil { button("Push third")?.window != nil }
+    guard let detail = button("Push third") else { return XCTFail("Missing detail") }
+    detail.sendActions(for: .touchUpInside)
+    waitUntil { button("Return home")?.window != nil }
+    guard let third = button("Return home") else { return XCTFail("Missing third route") }
+    third.sendActions(for: .touchUpInside)
+    waitUntil {
+      button("Push details") === home && home.window != nil &&
+        !host.registry.values.contains { $0 === detail || $0 === third }
+    }
+    XCTAssertNil(detail.window)
+    XCTAssertNil(third.window)
+  }
+
+  func testPublicNavigationApplicationRuntime() {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      for child in controller.children {
+        if let value = navigation(child) { return value }
+      }
+      return nil
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+    waitUntil("Public initial route becomes visible") {
+      guard let home = button("Push details"), home.window != nil,
+            let nav = navigation(host.rootView?.window?.rootViewController) else { return false }
+      return nav.viewControllers.count == 1 && nav.transitionCoordinator == nil
+    }
+    guard let home = button("Push details"),
+          let nav = navigation(host.rootView?.window?.rootViewController) else {
+      return XCTFail("Run with lib/navigation_public_main.dart")
+    }
+    XCTAssertGreaterThan(home.bounds.width, 0)
+    XCTAssertGreaterThan(home.bounds.height, 0)
+    let initialController = nav.viewControllers.first
+    if let window = home.window {
+      let point = home.convert(CGPoint(x: home.bounds.midX, y: home.bounds.midY), to: window)
+      XCTAssertTrue(window.hitTest(point, with: nil) === home,
+                    "Public route button must receive actual touches: \(String(describing: window.hitTest(point, with: nil)))")
+    }
+    home.sendActions(for: .touchUpInside)
+    waitUntil("Public push presents a second native page") {
+      button("Pop details")?.window != nil && nav.viewControllers.count == 2 &&
+        nav.transitionCoordinator == nil
+    }
+    guard let detail = button("Pop details") else { return XCTFail("Missing detail") }
+    let fallbackGesture = nav.view.gestureRecognizers?.first { $0.name == "NativelyNoChromeEdgePop" }
+    if let fallbackGesture {
+      XCTAssertTrue(fallbackGesture.isEnabled, "Committed public page must admit native edge-back")
+      XCTAssertEqual(nav.interactivePopGestureRecognizer?.isEnabled, false)
+    } else {
+      XCTAssertEqual(nav.interactivePopGestureRecognizer?.isEnabled, true)
+    }
+    if #available(iOS 26.0, *) {
+      XCTAssertEqual(nav.interactiveContentPopGestureRecognizer?.isEnabled, fallbackGesture == nil)
+    }
+    if fallbackGesture == nil, let gesture = nav.interactivePopGestureRecognizer {
+      XCTAssertEqual(gesture.delegate?.gestureRecognizerShouldBegin?(gesture), true)
+    }
+    XCTAssertTrue(host.registry.values.contains { $0 === home })
+    XCTAssertTrue(nav.viewControllers.first === initialController)
+    detail.sendActions(for: .touchUpInside)
+    waitUntil("Typed result delivered and detail released") {
+      button("Push again (done)") === home && nav.viewControllers.count == 1 &&
+        nav.transitionCoordinator == nil &&
+        !host.registry.values.contains { $0 === detail }
+    }
+    XCTAssertTrue(nav.viewControllers.first === initialController)
+    XCTAssertNotNil(home.window)
+    XCTAssertNil(detail.window)
+
+    // Exercise native-origin settlement through the same public push future.
+    // UIKit owns this transition; this is not evidence of gesture cancellation.
+    home.sendActions(for: .touchUpInside)
+    waitUntil("Second public push completes") {
+      button("Pop details")?.window != nil && nav.viewControllers.count == 2 &&
+        nav.transitionCoordinator == nil
+    }
+    guard let nativeDetail = button("Pop details") else { return XCTFail("Missing second detail") }
+    XCTAssertNotNil(nav.popViewController(animated: true))
+    waitUntil("Native pop returns null and releases exactly the detail") {
+      button("Push details") === home && nav.viewControllers.count == 1 &&
+        nav.transitionCoordinator == nil &&
+        !host.registry.values.contains { $0 === nativeDetail }
+    }
+    XCTAssertTrue(nav.viewControllers.first === initialController)
+    XCTAssertNotNil(home.window)
+  }
+
+  @MainActor
+  func testNavigationSheetSynchronousDartPreparation() {
+    guard #available(iOS 16.0, *) else {
+      return XCTFail("This rotation capability probe requires iOS 16 or later")
+    }
+    expectation(for: NSPredicate { _, _ in phase4CommitCount >= 1 }, evaluatedWith: nil)
+    waitForExpectations(timeout: 30)
+    let host = NativelyIosHost.shared
+    guard let originalRoot = host.rootView,
+          let root = host.registry[0],
+          let label = host.registry[1] as? UILabel,
+          let button = host.registry[2] as? UIButton,
+          let dispatcher = host.eventDispatcher,
+          let presenter = originalRoot.window?.rootViewController else {
+      return XCTFail("Requires the actual running Counter Dart session")
+    }
+    let destination = SheetPreparationProbe()
+    destination.modalPresentationStyle = .pageSheet
+    destination.sheetPresentationController?.detents = [.medium(), .large()]
+    destination.sheetPresentationController?.selectedDetentIdentifier = .large
+    destination.loadViewIfNeeded()
+    let unattachedBounds = destination.view.bounds
+    let initialCommits = phase4CommitCount
+    func flushPending() {
+      "__natively_runtime_frame__".withCString { dispatcher(0, $0, nil, 0) }
+    }
+    func checkContent() {
+      XCTAssertTrue(root.superview === destination.view)
+      XCTAssertEqual(root.bounds.size, destination.view.bounds.size)
+      XCTAssertEqual(label.text, "Count: 0")
+      XCTAssertEqual(button.frame.size, CGSize(width: 200, height: 50))
+      // Independent geometry derived from the Counter fixture's declared layout.
+      let expectedTop = (destination.view.bounds.height - (55 + label.frame.height + 10 + 50)) / 2 + 55
+      XCTAssertEqual(label.frame.minY, expectedTop, accuracy: 1)
+      XCTAssertEqual(button.frame.midX, destination.view.bounds.midX, accuracy: 1)
+      XCTAssertTrue(host.registry[1] === label)
+      XCTAssertTrue(host.registry[2] === button)
+    }
+    destination.prepare = {
+      XCTAssertNotNil(destination.presentationController?.containerView)
+      XCTAssertNotNil(destination.view.window)
+      XCTAssertNotEqual(destination.view.bounds.height, unattachedBounds.height)
+      // This test lends the single existing application viewport to the sheet.
+      // It does not implement route scoping or create a second app/session.
+      host.rootView = destination.view
+      destination.record("metrics-dispatch-returned")
+      XCTAssertEqual(phase4CommitCount, initialCommits,
+                     "Environment ingress must not commit inside event dispatch")
+      flushPending()
+      destination.record("ordinary-flush-returned")
+      XCTAssertGreaterThan(phase4CommitCount, initialCommits)
+      checkContent()
+    }
+    destination.inspectFrame = { checkContent() }
+    destination.updateMetrics = {
+      host.updateEnvironment()
+      flushPending()
+      checkContent()
+    }
+    let settled = expectation(description: "Genuine UIKit sheet settled")
+    presenter.present(destination, animated: true) { settled.fulfill() }
+    wait(for: [settled], timeout: 10)
+    XCTAssertTrue(destination.prepared)
+    XCTAssertTrue(destination.observedFrame)
+    checkContent()
+    let initialHeight = destination.view.bounds.height
+    let beforeDetent = phase4CommitCount
+    destination.sheetPresentationController?.animateChanges {
+      destination.sheetPresentationController?.selectedDetentIdentifier = .medium
+    }
+    expectation(for: NSPredicate { _, _ in
+      destination.view.bounds.height < initialHeight &&
+      root.bounds.size == destination.view.bounds.size && phase4CommitCount > beforeDetent
+    }, evaluatedWith: nil)
+    waitForExpectations(timeout: 10)
+    destination.record("detent-metrics-relayout-verified")
+    let beforeInset = phase4CommitCount
+    destination.additionalSafeAreaInsets.top = 12
+    destination.view.layoutIfNeeded()
+    XCTAssertEqual(host.lastEnvironmentSnapshot?.paddingTop, 12)
+    // Counter does not consume safe-area padding, so this environment update
+    // must not manufacture native mutations when its desired geometry is unchanged.
+    XCTAssertEqual(phase4CommitCount, beforeInset)
+    checkContent()
+    destination.record("inset-metrics-no-native-diff-verified")
+    let scene = destination.view.window!.windowScene!
+    let beforeRotation = phase4CommitCount
+    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { error in
+      XCTFail("Public scene rotation request failed: \(error)")
+    }
+    expectation(for: NSPredicate { _, _ in
+      scene.interfaceOrientation.isLandscape &&
+      root.bounds.size == destination.view.bounds.size && phase4CommitCount > beforeRotation
+    }, evaluatedWith: nil)
+    waitForExpectations(timeout: 10)
+    checkContent()
+    destination.record("rotation-metrics-relayout-verified")
+    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { error in
+      XCTFail("Public scene portrait restore failed: \(error)")
+    }
+    expectation(for: NSPredicate { _, _ in
+      scene.interfaceOrientation == .portrait && root.bounds.size == destination.view.bounds.size
+    }, evaluatedWith: nil)
+    waitForExpectations(timeout: 10)
+    print("NAVIGATION_BOUNDARY order=\(destination.events.joined(separator: " -> "))")
+    destination.displayLink?.invalidate()
+    destination.prepare = nil
+    destination.inspectFrame = nil
+    destination.updateMetrics = nil
+    let dismissed = expectation(description: "Sheet dismissed")
+    presenter.dismiss(animated: false) { dismissed.fulfill() }
+    wait(for: [dismissed], timeout: 5)
+    host.rootView = originalRoot
+    flushPending()
+  }
+
+  @MainActor
+  func testNavigationSheetPreparationCapability() {
+    // Capability evidence for ADR-0023, not an implementation of navigation.
+    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first!
+    let window = UIWindow(windowScene: scene)
+    let presenter = UIViewController()
+    window.rootViewController = presenter
+    window.makeKeyAndVisible()
+    presenter.loadViewIfNeeded()
+    window.layoutIfNeeded()
+    let destination = UIViewController()
+    destination.modalPresentationStyle = .pageSheet
+    destination.loadViewIfNeeded()
+    let sheet = destination.sheetPresentationController!
+    destination.view.layoutIfNeeded()
+    print("NAVIGATION_PREPARE before-present container=\(String(describing: sheet.containerView)) destination=\(destination.view.bounds)")
+    XCTAssertNil(sheet.containerView,
+      "Re-evaluate the capability audit if UIKit exposes a real container before present.")
+    XCTAssertNil(destination.view.window)
+    let presented = expectation(description: "Native sheet presentation settled")
+    presenter.present(destination, animated: true) { presented.fulfill() }
+    print("NAVIGATION_PREPARE after-present-call container=\(String(describing: sheet.containerView?.bounds)) destination=\(destination.view.bounds)")
+    wait(for: [presented], timeout: 5)
+    XCTAssertNotNil(sheet.containerView)
+    XCTAssertNotNil(destination.view.window)
+    print("NAVIGATION_PREPARE settled container=\(String(describing: sheet.containerView?.bounds)) destination=\(destination.view.bounds)")
+    let dismissed = expectation(description: "Probe sheet dismissed")
+    presenter.dismiss(animated: false) { dismissed.fulfill() }
+    wait(for: [dismissed], timeout: 5)
+    window.isHidden = true
+  }
+
   @MainActor
   func testTextOnlyCorrectionRetainsObservedNativeRanges() {
     let host = NativelyIosHost()
@@ -1534,6 +1999,8 @@ final class RunnerTests: XCTestCase {
     var payload = Data()
     for cmd in commands {
       switch cmd {
+      case .navigation:
+        fatalError("This legacy fixture encoder does not encode navigation; runtime tests use Dart wire encoding")
       case .createNode(let id, let viewType):
         payload.append(0x01)
         var idLE = id.littleEndian

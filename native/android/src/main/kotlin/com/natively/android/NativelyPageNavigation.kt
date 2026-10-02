@@ -1,0 +1,405 @@
+package com.natively.android
+
+import androidx.activity.BackEventCompat
+import androidx.activity.OnBackPressedCallback
+import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.transition.Slide
+import android.view.Gravity
+
+/** Fragment-backed page and full-screen modal projection. Command admission remains the host's job. */
+internal class NativelyPageNavigation(
+    private val host: NativelyAndroidHost,
+    private val containerId: Int,
+    private val epoch: Long,
+    private val navigator: Long,
+) {
+    private val activity = host.context as? FragmentActivity
+        ?: error("Page navigation requires the host's FragmentActivity")
+    private val manager get() = activity.supportFragmentManager
+    private val fragments = linkedMapOf<Long, NativelyRouteFragment>()
+    private val sheets = mutableMapOf<Long, NativelySheetFragment>()
+    private val backStackEntries = mutableSetOf<String>()
+    private var committed = emptyList<NativelyNavigationPresentation>()
+    private var revision = 0L
+    private var active: NativelyNavigationTransaction? = null
+    /** Reserved through acknowledgement even if an exiting native view has
+     * already detached. The host must reject ordinary deletion/reparenting of
+     * these roots; descendants still use its ordinary mutation rules.
+     */
+    val ownedRoots: Set<Long>
+        get() {
+            val transaction = active
+            return (if (transaction == null) committed else transaction.before + transaction.desired)
+                .map { it.root }.toSet()
+        }
+
+    fun releasableRoots(command: NativelyNavigationCommand): Set<Long>? {
+        if (!acceptsControl(command) || command.action != 4) return null
+        if (completedAcknowledgements.containsKey(command.identity)) return emptySet()
+        val transaction = active ?: return null
+        val exits = transaction.acknowledge(command)?.toSet() ?: return null
+        return (transaction.before + transaction.desired).filter { it.presentation in exits }
+            .map { it.root }.toSet() - committed.map { it.root }.toSet()
+    }
+
+    fun rootForPresentation(presentation: Long): Long? =
+        active?.desired?.firstOrNull { it.presentation == presentation }?.root
+    private val completedAcknowledgements = mutableMapOf<NativelyNavigationIdentity, NativelyNavigationCommand>()
+    private val acceptedPreparations = mutableMapOf<Long, NativelyNavigationCommand>()
+    private var nextNativeTransaction = 2L
+    private var nativeCancellation = false
+    private var closed = false
+    private var faulted = false
+    private val activityObserver = object : DefaultLifecycleObserver {
+        override fun onDestroy(owner: LifecycleOwner) {
+            close()
+        }
+    }
+    private var backGuard: OnBackPressedCallback? = null
+    private var guardedInteraction = false
+    private var guardAwaitingAcknowledgement = false
+
+    private fun installBackGuard() {
+        check(backGuard == null)
+        guardAwaitingAcknowledgement = true
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                guardedInteraction = true
+            }
+            override fun handleOnBackPressed() = finishGuardedInteraction()
+            override fun handleOnBackCancelled() = finishGuardedInteraction()
+        }
+        backGuard = callback
+        activity.onBackPressedDispatcher.addCallback(callback)
+    }
+
+    private fun finishGuardedInteraction() {
+        guardedInteraction = false
+        if (!guardAwaitingAcknowledgement) removeBackGuard()
+    }
+
+    private fun removeBackGuard() {
+        val callback = backGuard ?: return
+        // Removal can synchronously cancel. Clear ownership before calling out.
+        backGuard = null
+        guardAwaitingAcknowledgement = false
+        guardedInteraction = false
+        callback.isEnabled = false
+        callback.remove()
+    }
+
+    /** Session teardown also runs while the Activity survives a host reset. */
+    fun close() {
+        if (closed && fragments.isEmpty()) return
+        val destroying = manager.isDestroyed || activity.lifecycle.currentState == Lifecycle.State.DESTROYED
+        check(destroying || !manager.isStateSaved) { "Navigation reset requires an active FragmentManager" }
+        closed = true
+        removeBackGuard()
+        manager.removeOnBackStackChangedListener(backObserver)
+        fragments.values.forEach { it.closeSession() }
+        if (!destroying) {
+            // Drain accepted additions before removing their native projection.
+            // Closed sessions cannot publish metrics or settle during this work.
+            manager.executePendingTransactions()
+        }
+        // A sheet's route belongs to its child FragmentManager. Dismiss the
+        // wrapper after pending additions attach it, before removing pages.
+        sheets.values.forEach { it.closeSession() }
+        if (!destroying) {
+            // FragmentManager may assign a new transaction ID when it restores
+            // an interrupted predictive pop. Our entry name survives restoration.
+            val entries = (0 until manager.backStackEntryCount).map { manager.getBackStackEntryAt(it) }
+            val firstOwned = entries.indexOfFirst { it.name in backStackEntries }
+            if (firstOwned >= 0) {
+                check(entries.drop(firstOwned).all { it.name in backStackEntries }) {
+                    "Navigation reset cannot remove another owner's back stack"
+                }
+                manager.popBackStackImmediate(entries[firstOwned].id, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+            }
+            val remaining = fragments.values.filter { it.isAdded && it.parentFragment == null }
+            if (remaining.isNotEmpty()) {
+                manager.beginTransaction().setReorderingAllowed(true).apply {
+                    remaining.forEach { remove(it) }
+                }.commitNow()
+            }
+        }
+        fragments.clear()
+        sheets.clear()
+        backStackEntries.clear()
+        active = null
+        committed = emptyList()
+        acceptedPreparations.clear()
+        completedAcknowledgements.clear()
+        if (host.pageNavigators[navigator] === this) host.pageNavigators.remove(navigator)
+        activity.lifecycle.removeObserver(activityObserver)
+    }
+
+    private val backObserver = object : FragmentManager.OnBackStackChangedListener {
+        override fun onBackStackChangeStarted(fragment: Fragment, pop: Boolean) {
+            if (closed || faulted || !pop || fragment !in fragments.values) return
+            active?.let {
+                if (it.phase != 1) {
+                    faulted = true
+                    removeBackGuard()
+                    emit(NativelyNavigationEvents.fault(it.identity, NativelyWireError.NAVIGATION_FAILED.code))
+                }
+                return
+            }
+            if (committed.size < 2) return
+            check(nextNativeTransaction > 0 && nextNativeTransaction <= Long.MAX_VALUE - 2)
+            val identity = NativelyNavigationIdentity(epoch, navigator, nextNativeTransaction, revision)
+            nextNativeTransaction += 2
+            val transaction = NativelyNavigationTransaction(identity, committed, committed.dropLast(1))
+            active = transaction
+            val outgoing = committed.last()
+            emit(NativelyNavigationEvents.start(identity, outgoing.lifetime, outgoing.presentation))
+            check(transaction.requestBegin(identity))
+            emit(requireNotNull(transaction.begin(identity)))
+        }
+
+        override fun onBackStackChangeCancelled() {
+            val transaction = active ?: return
+            if (transaction.identity.transaction % 2L != 0L || transaction.phase != 1) return
+            nativeCancellation = true
+            if (backGuard == null) installBackGuard()
+            // Cancellation notification precedes restoration. Observe once after
+            // this callback unwinds, and again on native lifecycle completion.
+            fragments[transaction.before.last().presentation]?.view?.post { observeSettlement() }
+        }
+
+        override fun onBackStackChangeCommitted(fragment: Fragment, pop: Boolean) {
+            val transaction = active ?: return
+            if (closed || faulted || !pop || fragment !in fragments.values ||
+                transaction.identity.transaction % 2L != 0L || transaction.phase != 1) return
+            // Input has committed; FragmentManager may still be settling visuals.
+            // Consume only subsequent interactions, without touching that motion.
+            if (backGuard == null) installBackGuard()
+        }
+
+        override fun onBackStackChanged() = observeSettlement()
+    }
+
+    init {
+        check(activity.lifecycle.currentState != Lifecycle.State.DESTROYED)
+        check(containerId != android.view.View.NO_ID &&
+            activity.findViewById<android.view.View>(containerId) is android.view.ViewGroup) {
+            "Page navigation container must belong to the host activity"
+        }
+        check(!host.pageNavigators.containsKey(navigator))
+        host.pageNavigators[navigator] = this
+        manager.addOnBackStackChangedListener(backObserver)
+        activity.lifecycle.addObserver(activityObserver)
+    }
+
+    /** Pure admission against the host's batch shadow registry and ownership.
+     * Null denotes an already accepted identical preparation, not new work.
+     */
+    fun projectPreparation(
+        command: NativelyNavigationCommand,
+        rootAvailable: (Long) -> Boolean,
+        rootUnowned: (Long) -> Boolean,
+    ): List<NativelyNavigationPresentation>? {
+        check(!closed && !faulted)
+        check(command.identity.epoch == epoch && command.identity.navigator == navigator)
+        require(command.action == 1 && command.identity.transaction > 0 && command.identity.transaction % 2L == 1L)
+        acceptedPreparations[command.identity.transaction]?.let {
+            require(it == command) { "Navigation transaction identity cannot be reused" }
+            return null
+        }
+        check(active == null && !manager.isStateSaved)
+        val desired = command.project(committed, revision, rootAvailable)
+        val push = desired.size == committed.size + 1 && desired.dropLast(1) == committed
+        val pop = desired.isNotEmpty() && desired.size < committed.size &&
+            desired == committed.take(desired.size)
+        require((push || pop) && desired.dropLast(1).all { it.kind == 0 } &&
+            desired.last().kind in 0..2 && (!push || committed.isEmpty() || committed.last().kind == 0))
+        if (push) require(rootUnowned(desired.last().root)) { "Incoming route root already has an owner" }
+        return desired
+    }
+
+    /** Installs a validated page/full-screen modal push or retained-prefix removal. */
+    fun prepare(command: NativelyNavigationCommand) {
+        val desired = projectPreparation(command, { host.registry.containsKey(it) },
+            { host.registry[it]?.parent == null }) ?: return
+        val push = desired.size == committed.size + 1
+        val transaction = NativelyNavigationTransaction(command.identity, committed, desired)
+        if (push) {
+            val route = desired.last()
+            check(host.registry.getValue(route.root).parent == null)
+            val fragment = NativelyRouteFragment().apply {
+                bind(this@NativelyPageNavigation.host, transaction, route)
+                val slideEdge = if (route.kind == 1) Gravity.BOTTOM else Gravity.END
+                enterTransition = Slide(slideEdge)
+                returnTransition = Slide(slideEdge)
+                onPresentationChanged = ::observeSettlement
+            }
+            active = transaction
+            fragments[route.presentation] = fragment
+            if (route.kind == 2) {
+                val sheet = NativelySheetFragment().apply {
+                    bind(fragment)
+                    interactionStarted = ::onSheetInteractionStarted
+                    interactionCancelled = ::onSheetInteractionCancelled
+                    terminalHidden = ::observeSettlement
+                }
+                sheets[route.presentation] = sheet
+                manager.beginTransaction().setReorderingAllowed(true)
+                    .add(sheet, "natively:$epoch:$navigator:${route.presentation}").commit()
+            } else {
+                val operation = manager.beginTransaction().setReorderingAllowed(true)
+                committed.lastOrNull()?.let { previous ->
+                    val retained = fragments.getValue(previous.presentation)
+                    operation.hide(retained).setMaxLifecycle(retained, Lifecycle.State.STARTED)
+                }
+                operation.add(containerId, fragment, "natively:$epoch:$navigator:${route.presentation}")
+                val entryName = "natively:$epoch:$navigator:${route.presentation}"
+                if (committed.isNotEmpty()) operation.addToBackStack(entryName)
+                operation.commit()
+                if (committed.isNotEmpty()) backStackEntries.add(entryName)
+            }
+        } else {
+            active = transaction
+        }
+        acceptedPreparations[command.identity.transaction] = command.copy(edits = command.edits.toList())
+    }
+
+    /** Read-only admission. The host supplies only readiness already validated
+     * earlier in the same batch; root ownership is validated by its shadow tree.
+     */
+    fun acceptsControl(command: NativelyNavigationCommand, readyInBatch: Set<Long> = emptySet()): Boolean {
+        if (closed || command.identity.epoch != epoch || command.identity.navigator != navigator) return false
+        if (command.action == 5) return true
+        if (faulted) return false
+        if (command.action == 4) {
+            completedAcknowledgements[command.identity]?.let { return it == command }
+            val exits = active?.acknowledge(command) ?: return false
+            return exits.all { fragments[it]?.view == null }
+        }
+        val transaction = active ?: return false
+        if (command.identity != transaction.identity) return false
+        return when (command.action) {
+            2 -> fragments[command.presentation]?.acceptsContentReady(command.identity, command.generation) == true
+            3 -> transaction.acceptsBegin(command.identity) && transaction.desired
+                .filter { next -> transaction.before.none { it.presentation == next.presentation } }
+                .all { fragments[it.presentation]?.acceptsBegin(command.identity, it.presentation in readyInBatch) == true }
+            else -> false
+        }
+    }
+
+    fun contentReady(command: NativelyNavigationCommand): Boolean {
+        if (closed || faulted) return false
+        val transaction = active ?: return false
+        if (command.action != 2 || command.identity != transaction.identity) return false
+        return fragments[command.presentation]?.contentReady(command.identity, command.generation) == true
+    }
+
+    fun begin(command: NativelyNavigationCommand): Boolean {
+        if (closed || faulted) return false
+        val transaction = active ?: return false
+        if (command.action != 3 || command.identity != transaction.identity) return false
+        val incoming = transaction.desired.filter { next -> transaction.before.none { it.presentation == next.presentation } }
+        if (incoming.any { !fragments.getValue(it.presentation).canBegin(command.identity) }) return false
+        if (!transaction.requestBegin(command.identity)) return false
+        if (incoming.isNotEmpty()) {
+            return incoming.all { fragments.getValue(it.presentation).begin(command.identity) }
+        }
+        val began = transaction.begin(command.identity) ?: return false
+        emit(began)
+        val firstExit = transaction.before[transaction.desired.size]
+        if (firstExit.kind == 2) {
+            sheets.getValue(firstExit.presentation).requestHidden()
+        } else {
+            manager.popBackStack("natively:$epoch:$navigator:${firstExit.presentation}",
+                FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        }
+        return true
+    }
+
+    private fun onSheetInteractionStarted() {
+        if (closed || faulted) return
+        if (active != null || committed.size < 2 || committed.last().kind != 2) return
+        check(nextNativeTransaction > 0 && nextNativeTransaction <= Long.MAX_VALUE - 2)
+        val identity = NativelyNavigationIdentity(epoch, navigator, nextNativeTransaction, revision)
+        nextNativeTransaction += 2
+        val transaction = NativelyNavigationTransaction(identity, committed, committed.dropLast(1))
+        active = transaction
+        val outgoing = committed.last()
+        emit(NativelyNavigationEvents.start(identity, outgoing.lifetime, outgoing.presentation))
+        check(transaction.requestBegin(identity))
+        emit(requireNotNull(transaction.begin(identity)))
+    }
+
+    private fun onSheetInteractionCancelled() {
+        val transaction = active ?: return
+        if (transaction.identity.transaction % 2L != 0L || transaction.phase != 1 ||
+            transaction.before.lastOrNull()?.kind != 2) return
+        nativeCancellation = true
+        observeSettlement()
+    }
+
+    private fun observeSettlement() {
+        if (faulted) return
+        val transaction = active ?: return
+        if (transaction.phase != 1) return
+        val actual = fragments.values.mapNotNull { it.observedPresentation }
+        val expected = if (nativeCancellation) transaction.before else transaction.desired
+        if (actual != expected) return
+        val top = fragments[actual.last().presentation] ?: return
+        if (!top.isResumed) return
+        val event = transaction.settle(if (nativeCancellation) 1 else 0, actual)
+        committed = actual.toList()
+        revision = transaction.identity.revision + if (nativeCancellation) 0 else 1
+        // The terminal callback installed the guard before settlement publication.
+        // Native commit and restored cancellation both await acknowledgement.
+        if (transaction.identity.transaction % 2L == 0L &&
+            transaction.before.last().kind != 2) check(backGuard != null)
+        emit(event)
+    }
+
+    fun acknowledge(command: NativelyNavigationCommand): Boolean {
+        if (closed || faulted) return false
+        completedAcknowledgements[command.identity]?.let { return it == command }
+        val transaction = active ?: return false
+        val exits = transaction.acknowledge(command) ?: return false
+        // Exit destruction is a native fact, never forced by a Dart ack.
+        if (exits.any { fragments[it]?.view != null }) return false
+        exits.forEach {
+            sheets.remove(it)?.closeSession()
+            fragments.remove(it)?.onPresentationChanged = null
+        }
+        val event = transaction.released(command, exits) ?: return false
+        completedAcknowledgements[command.identity] = command
+        active = null
+        nativeCancellation = false
+        guardAwaitingAcknowledgement = false
+        if (!guardedInteraction) removeBackGuard()
+        emit(event)
+        return true
+    }
+
+    fun query(command: NativelyNavigationCommand): Boolean {
+        if (closed) return false
+        if (command.action != 5 || command.identity.epoch != epoch || command.identity.navigator != navigator) return false
+        if (faulted) {
+            emit(NativelyNavigationEvents.fault(command.identity, NativelyWireError.NAVIGATION_FAILED.code))
+            return true
+        }
+        val phase = when {
+            active?.identity == command.identity -> requireNotNull(active).phase
+            completedAcknowledgements.containsKey(command.identity) -> 3
+            else -> 4
+        }
+        emit(NativelyNavigationEvents.status(command.identity, phase))
+        return true
+    }
+
+    private fun emit(bytes: ByteArray) {
+        if (closed) return
+        host.eventDispatcher?.invoke(navigator, "navigation", bytes)
+    }
+}

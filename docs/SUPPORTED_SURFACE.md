@@ -566,3 +566,27 @@ Flutter pointer/gesture/editor-internal scroll knobs other than admitted `scroll
 smart-dash/smart-quote switches, handwriting/personalized-learning/inline-
 prediction switches, and custom obscuring characters. The exhaustive pinned
 baseline classification is in `docs/API_FIDELITY.md`.
+
+## Native navigation — initial imperative subset
+
+| Feature | Status | Scope / remaining proof |
+|---|---|---|
+| Navigator / NavigatorState | experimental | Explicit `onGenerateInitialRoutes`; `initialRoute` passed only to that factory; nearest/root `of`/`maybeOf`; static/instance typed `push`, `pop`, `canPop`. Staged entries are excluded from committed queries. Rapid identical pending pushes share one result future, and repeated pops of the same departing top route are ignored. |
+| Route / RouteSettings | experimental | Settings metadata, navigator association, committed `didChangeNext`/`didPopNext` lifecycle hooks, typed `popped`, committed `isActive`/`isCurrent`/`isFirst`/`hasActiveRouteBelow`. Results settle once; native release precedes retirement and owner-invoked `dispose()` (overrides must call super). General scope teardown/reset cleanup is still pending. |
+| NativePageRoute<T> | experimental | Natively-specific `builder` and optional `settings`; retained page content with native UIKit/FragmentManager transitions. No MaterialPageRoute/Flutter overlay promise. |
+| Public navigation beyond this subset | planned | Full lifecycle/focus, scope retirement, declarative pages, replace/remove, modal/sheet production integration, Router/guards/deep links and remaining Phase 14 acceptance. |
+
+The complete baseline parameter/property classifications and intentional deviations
+are in [the Phase 14 API audit](tasks/phase_14_api_audit.md). Omitted parameters
+are unavailable at compile time, never silently accepted. Arbitrary mounted
+Navigator replacement/removal, full nested native stack coordination and focus
+handoff are not admitted by this subset. Nearest/root *scope lookup* is tested;
+that is not a claim of complete nested presentation support.
+
+Evidence: two pinned Flutter 3.47.2 behavior-oracle tests, corresponding real-engine
+Dart bootstrap tests, existing native adapter suites, and Android API 35 / iOS 26 simulator runtime
+first-route/push/pop using only public application APIs. Both verify a typed
+result, retained home content and released detail content, followed by a second
+push and native-origin back returning null. iOS uses UIKit programmatic pop for
+that case; this is not interactive swipe-cancellation evidence. This does not complete Phase 14 or
+the full public Navigator milestone.

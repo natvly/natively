@@ -5,6 +5,7 @@
 import 'package:natively_geometry/natively_geometry.dart';
 
 import 'id.dart';
+import 'navigation.dart';
 import 'node.dart';
 import 'property.dart';
 
@@ -329,6 +330,17 @@ final class EnsureVisibleMutation extends NativeMutation {
       'EnsureVisibleMutation($id, descendantRect: $descendantRect, '
       'scrollPadding: $scrollPadding, viewportInsets: $viewportInsets, '
       'animated: $animated, duration: $duration, curveId: $curveId)';
+}
+
+/// Navigation uses the canonical mutation stream; acceptance is not settlement.
+final class NavigationMutation extends NativeMutation {
+  const NavigationMutation(this.command);
+  final NativeNavigationCommand command;
+  @override
+  bool operator ==(Object other) =>
+      other is NavigationMutation && command == other.command;
+  @override
+  int get hashCode => command.hashCode;
 }
 
 /// An immutable, ordered batch of canonical platform-neutral mutations.

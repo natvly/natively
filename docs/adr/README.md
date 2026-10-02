@@ -57,3 +57,6 @@ If a decision needs to change:
 - ADR-0017: Native-Backed Scrolling with Dart-Owned Structural Layout (accepted 2026-09-19)
 - ADR-0018: Lazy Viewport Virtualisation, Bounded Child Materialisation, and Cache Ranges (proposed; developer verification pending)
 - ADR-0022: Reconcile against observed native editing state (accepted 2026-09-25)
+
+- ADR-0023: Native navigation and routing (accepted 2026-09-26)
+- ADR-0024: iOS no-chrome interactive page pop (accepted 2026-10-01)

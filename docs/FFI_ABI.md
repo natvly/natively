@@ -66,9 +66,9 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The current mutation protocol version is `3`. The Dart runtime must reject incompatible host versions with a clear error. Native text measurement has its own independently versioned ABI and is currently at measurement ABI v2; both native hosts continue to accept legacy v1 plain-text requests.
+The current mutation protocol version is `4`. The Dart runtime must reject incompatible host versions with a clear error. Native text measurement has its own independently versioned ABI and is currently at measurement ABI v2; both native hosts continue to accept legacy v1 plain-text requests.
 
-## Canonical Binary Wire Protocol (ABI v3)
+## Canonical Binary Wire Protocol (ABI v4)
 
 The production transport uses a contiguous, binary, deterministic, length-bounded, Little-Endian wire format.
 
@@ -80,7 +80,7 @@ The production transport uses a contiguous, binary, deterministic, length-bounde
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                       Magic: 'NATV' (0x5654414E)              |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                       ABI Version: 3                          |
+|                       ABI Version: 4                          |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                       Mutation Count                          |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -89,7 +89,7 @@ The production transport uses a contiguous, binary, deterministic, length-bounde
 ```
 
 - **Magic**: 4 bytes ASCII `'N', 'A', 'T', 'V'` (`0x5654414E` in Little-Endian `uint32`).
-- **ABI Version**: `uint32_t` (currently `3`).
+- **ABI Version**: `uint32_t` (currently `4`).
 - **Mutation Count**: `uint32_t` specifying the exact number of mutation records in the batch.
 - **Payload Byte Length**: `uint32_t` specifying the total length in bytes of all mutation records following the header. The total buffer size must equal `16 + Payload Byte Length`. Any mismatch is rejected.
 
@@ -356,7 +356,7 @@ Wire strings use a 16-bit byte count (maximum 65,535 UTF-8 bytes), not a charact
 
 The C callback runs synchronously on the Dart isolate's platform thread. `FfiEventBridge` uses `NativeCallable.isolateLocal`; arbitrary background-thread entry is unsupported. The event-name pointer and optional payload are borrowed only until callback return. Dart copies the payload before returning. Neither native nor Dart may retain temporary pointer storage. Engine-level deferral of commit-generated events retains only Dart-owned descriptor/payload values, never the borrowed native pointers.
 
-Native retains the dispatcher function pointer until `register_event_dispatcher(NULL)` or reset. `FfiEventBridge.close()` unregisters first, then closes the callable, and is idempotent. The Flutter Zero restart listener closes the bridge before discarding the Dart tree/engine and resetting the host. Host reset removes native views, hierarchy state, event targets/recognizers, the mounted-content relationship and the dispatcher pointer. The externally owned platform root view remains available for the next bootstrap.
+Native retains the dispatcher function pointer until `register_event_dispatcher(NULL)` or reset. `FfiEventBridge.close()` unregisters first, then closes the callable, and is idempotent. The Flutter Zero restart listener closes the bridge, resets the host and verifies a fresh native epoch before discarding the Dart tree/engine. Host reset removes native views, hierarchy state, event targets/recognizers, the mounted-content relationship and the dispatcher pointer. The externally owned platform root view remains available for the next bootstrap.
 
 ## Explicit content mounting and ordinary zero identity
 
@@ -380,3 +380,140 @@ registration, layout or mutation. iOS no longer uses the example-only
 ABI v3 mutation encoding. Legacy hosts without the capability handshake are not
 compatible with the new composition root and must be rebuilt with its matching
 source distribution. Phase report exports are optional acceptance instrumentation.
+
+## Phase 14 navigation extension (ABI v4)
+
+ADR-0023 authorizes this extension. ABI v4 retains the NATV framing and existing
+records unchanged. All three decoders negotiate version 4; version 3 is rejected.
+Version negotiation does not imply that a native presentation adapter is installed.
+Until it is installed, a valid navigation command fails whole-batch validation with
+`NAVIGATION_UNAVAILABLE (-21)` before any view or presentation side effect.
+`INVALID_NAVIGATION (-20)` denotes malformed navigation data or invalid transaction
+state; `NAVIGATION_FAILED (-22)` denotes an asynchronous native presentation failure.
+
+Existing abstractions inspected: MutationBatch, binary encoder/decoder, native
+shadow validators, NativeEventDescriptor, environment codec and the Phase 14
+transaction identity. Navigation records extend these owners; they do not add a
+transport, renderer or native logical router. Platform-neutral navigation records
+belong to native_model; their byte representation belongs to ffi/native decoders.
+
+### Command framing and identity
+
+ABI 4 session bootstrap provides `uint64_t natively_ios_navigation_epoch(void)`
+and `uint64_t natively_android_navigation_epoch(void)`. These platform-thread
+queries return the current host's positive signed-63-bit session epoch, or zero
+when unavailable. They do not allocate or reset anything. Each host creation and
+reset takes the next process-local native epoch; exhaustion returns zero rather
+than wrapping. Reset makes the epoch unavailable before cleanup and publishes a
+fresh positive value only after cleanup completes. Android JNI reset failures
+clear the Java exception and keep the epoch query unavailable until a reset
+succeeds. Bootstrap and teardown query after reset and reject unavailable or
+non-advancing identity before mounting or disposing Dart content.
+Hot reload does not reset or query a replacement identity. The epoch is carried
+to widget navigation through the existing application root, without an FFI
+dependency in widgets. These symbols are required by the unreleased Phase 14
+ABI 4 contract; a missing symbol fails binding resolution.
+
+Opcode `0x0C` is NAVIGATION: `action:u8`, `bodyLength:u32`, then exactly bodyLength
+bytes. Every body starts with four LE u64 fields in order: epoch, navigator node
+ID, transaction ID, base committed revision. IDs are positive signed-63-bit values;
+revision is nonnegative signed-63-bit. Dart transaction IDs are odd, native-origin
+IDs are even, monotonic within their respective origin and Navigator/session.
+Only prepare requires odd parity; other commands may acknowledge native operations.
+Integers are never transported through floating-point numbers. Lists use u16 counts
+(maximum 65535); decoders validate remaining bytes before allocation/iteration.
+
+A presentation descriptor is `lifetime:u64, presentation:u64, rootNode:u64,
+presenterPresentation:u64, kind:u8`. The first three are positive; presenter may
+be zero for pages only. Kinds: page=0, modal=1, sheet=2. Overlays require a nonzero
+presenter other than themselves. Logical keys and Dart result values never cross
+this boundary. Root nodes come from the existing node registry.
+
+| Action | Body after identity |
+| --- | --- |
+| 1 prepare | editCount:u16 followed by edits below (nonempty) |
+| 2 contentReady | presentation:u64, metricsGeneration:u64 (both positive) |
+| 3 begin | no additional bytes |
+| 4 acknowledgeSettlement | outcome:u8 (commit=0, cancel=1, rollback=2), actualRevision:u64 |
+| 5 queryStatus | no additional bytes |
+
+Edits are deterministic deltas, not full-stack replay:
+
+- remove (tag 0): index:u32, lifetime:u64, presentation:u64;
+- insert (tag 1): index:u32, descriptor;
+- replacePresentation (tag 2): index:u32, oldPresentation:u64, descriptor.
+
+Removals run first in strictly descending current indices; insertions and
+presentation replacements follow in strictly ascending resulting indices. No
+index repeats in either group. A replacement retains lifetime/root and changes
+presentation; logical replacement removes then inserts a fresh lifetime. Each
+incoming descriptor/presentation is unique. Native shadow validation applies the
+deltas against the expected revision and checks exact old identities, legal
+base-pages-plus-terminal-overlay topology, presenter and root ownership, node
+existence, and the single active transaction slot. A retained root cannot be
+reparented by ordinary child mutations across its presentation-owner boundary.
+
+Acknowledgement revision equals base+1 for commit, base for cancel/rollback;
+overflow is invalid. Acceptance is idempotent for an exact repeated transaction
+command; conflicting reuse is invalid. Completed identities cannot start new work.
+Full-batch validation precedes native preparation; accepted async failures report
+rollback proof or fault, never masquerade as atomic transport rejection.
+
+The first admitted page prepare lazily activates the platform adapter for the
+Navigator node in the existing registry. Its empty ordinary container must already
+be mounted under the application's explicit native presentation owner; the
+application root/container commit therefore precedes navigation preparation.
+Incoming detached route roots may be created earlier in the prepare batch.
+Activation checks the current native session epoch and initial revision, projects
+the first page against shadow registry state, and performs no native allocation or
+callback registration until the entire batch validates. Repeated accepted prepare
+uses the same adapter. The Navigator container and its ancestry cannot be deleted
+or detached by ordinary mutations while registered, and ordinary child insertions
+cannot target the platform-owned Navigator container. Reset removes registration.
+This does not introduce another root, renderer, registration opcode or logical
+native routing authority. Broader reconciliation and Navigator scope retirement
+remain required Phase 14 work.
+
+### Native event framing
+
+Event type `navigation` uses the existing dispatcher, with node_id equal to the
+Navigator node ID. Payload: version:u16 (=1), tag:u8, bodyLength:u32, body bytes.
+The body starts with the same 32-byte identity. Unknown versions/tags, bad lengths,
+trailing bytes, invalid enums/IDs/geometry and duplicate proof identities fail
+closed. Copy borrowed bytes before returning from native ingress.
+
+| Tag | Body after identity |
+| --- | --- |
+| 1 interactionStart | lifetime:u64, presentation:u64; transaction must be even |
+| 2 metrics | presentation:u64, generation:u64, exactly one existing 176-byte NATE v2 packet |
+| 3 began | empty |
+| 4 settled | outcome:u8, actualRevision:u64, error:i32, count:u16, ordered presentation descriptors |
+| 5 released | count:u16, retired presentation IDs:u64 (unique) |
+| 6 fault | error:i32 (negative), no inferred projection |
+| 7 status | phase:u8: preparing=0, begun=1, settled=2, released=3, unknown=4 |
+
+Metrics reuse `NativeEnvironmentCodec` and its existing NATE v2 packet exactly,
+including direction/orientation, gesture insets and text scale. Route width and
+height must additionally be strictly positive. Generations increase per
+presentation. The existing `NativeEnvironmentSnapshot` value moves to native_model
+and remains re-exported by ffi; this permits platform-neutral event records without
+a widgets-to-ffi dependency or duplicate environment representation.
+
+A container keeps its original preparation identity on later metrics events,
+including after that transaction has settled/released and during another native
+interaction. Dart correlates those events to the still-owned presentation and
+its preparation origin, not to the current active transaction. Only a strictly
+newer generation updates its route-local environment (including direction).
+Before begin this invalidates preparation readiness. After begin it schedules
+ordinary relayout without another contentReady/begin command. A presentation's
+metrics ownership ends at its proven native release; the preparation transaction
+finishing does not by itself retire retained presentations.
+
+Settled error is zero for commit/cancel and negative for verified rollback. The
+ordered descriptors prove the actual projection (including owners and roots),
+not just its revision. Commit must match staged projection; cancel/rollback must
+match the captured committed projection. Released IDs must match the exact retired
+set after Dart acknowledgement. Fault carries no guessed successful projection.
+A status query reports the phase and replays cached settlement/release evidence
+when available; it is explicit recovery, not polling or permission to resend begin.
+Progress stays native and has no command/event in this protocol.

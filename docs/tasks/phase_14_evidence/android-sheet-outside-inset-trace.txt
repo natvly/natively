@@ -1,0 +1,4 @@
+09-26 03:49:55.810  9121  9121 I NAVIGATION_RUNTIME: route bottom=3432 window bottom=2856 bars=72 overlap=648 reported=72.0
+09-26 03:55:45.321  9313  9313 I NAVIGATION_RUNTIME: route bottom=2784 window bottom=2856 bars=72 overlap=0 reported=72.0
+09-26 03:56:45.879  9502  9502 I NAVIGATION_PROBE: outside-tap coordinated=true dismissals=0 backInvocations=0
+09-26 03:56:48.939  9502  9502 I NAVIGATION_PROBE: outside-tap coordinated=false dismissals=1 backInvocations=0

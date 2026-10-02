@@ -6,6 +6,7 @@ class NativelyViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = .systemBackground
+    precondition(NativelyIosHost.shared.setPresentationController(self) == .ok)
     NativelyIosHost.shared.rootView = view
   }
 
@@ -44,12 +45,9 @@ func natively_phase4_report(_ commits: Int64, _ materialized: Int64) {
   var engine: FlutterEngine?
   override func application(_ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    let win = UIWindow(frame: UIScreen.main.bounds)
-    let vc = NativelyViewController()
-    win.rootViewController = vc
-    self.window = win
-    win.makeKeyAndVisible()
-    vc.loadViewIfNeeded()
+    if ProcessInfo.processInfo.arguments.contains("-NativelyAcceptanceRTL") {
+      UIView.appearance().semanticContentAttribute = .forceRightToLeft
+    }
     engine = FlutterEngine(name: "natively_engine", project: nil)
     GeneratedPluginRegistrant.register(with: engine!)
     engine?.run(withEntrypoint: nil)

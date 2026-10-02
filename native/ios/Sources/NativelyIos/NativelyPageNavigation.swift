@@ -1,0 +1,858 @@
+#if canImport(UIKit)
+import UIKit
+import Darwin
+
+/// UIKit owns controller transitions and lifecycle. The no-chrome edge-pop
+/// fallback supplies only native interaction input and its interactive visual.
+/// Logical routing and committed state remain in Dart.
+final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UIAdaptivePresentationControllerDelegate, UIGestureRecognizerDelegate {
+    private let host: NativelyIosHost
+    private let epoch: UInt64
+    private let navigator: UInt64
+    private weak var container: UIView?
+    let controller = UINavigationController()
+    private var routes: [UInt64: NativelyRouteViewController] = [:]
+    private var committed: [NativelyNavigationPresentation] = []
+    private var revision: UInt64 = 0
+    private var active: NativelyNavigationTransaction?
+    private var accepted: [UInt64: NativelyNavigationCommand] = [:]
+    private var completed: [UInt64: NativelyNavigationCommand] = [:]
+    private var nextNativeTransaction: UInt64 = 2
+    private var preparationRollback = false
+    private var restoringPreparation = false
+    private var initialPageShownBeforeBegin: UInt64?
+    private var faulted = false
+    private var closed = false
+    // Each entry corresponds to a tested no-chrome configuration. Do not infer
+    // device-wide or version-wide capability from recognizer presence.
+    private let usesNoChromeEdgeFallback: Bool = {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        #if targetEnvironment(simulator)
+        let model = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+        return version.majorVersion == 26 && version.minorVersion == 0 &&
+            (model == "iPhone18,1" || model == "iPhone18,2")
+        #else
+        guard version.majorVersion == 26, version.minorVersion == 6,
+              version.patchVersion == 1 else { return false }
+        var length: size_t = 0
+        guard sysctlbyname("hw.machine", nil, &length, nil, 0) == 0,
+              length > 0 else { return false }
+        var machine = [CChar](repeating: 0, count: length)
+        guard sysctlbyname("hw.machine", &machine, &length, nil, 0) == 0 else {
+            return false
+        }
+        return String(cString: machine) == "iPhone15,3"
+        #endif
+    }()
+    private(set) var edgePopGestureRecognizer: UIPanGestureRecognizer?
+    private var edgeInteraction: UIPercentDrivenInteractiveTransition?
+    private var edgeAnimator: NativelyInteractivePagePopAnimator?
+    private weak var edgeFrom: NativelyRouteViewController?
+    private weak var edgeTo: NativelyRouteViewController?
+    private var edgeWidth: CGFloat = 0
+    private var edgeDirection: CGFloat = 1
+    private var edgeInputEnded = false
+    private var edgeTraceLink: CADisplayLink?
+    private var edgeTraceTicks = 0
+    private var edgeTraceProgress: CGFloat = 0
+    private var gestureTraceEnabled: Bool {
+        ProcessInfo.processInfo.arguments.contains("-NativelyGestureTrace")
+    }
+
+    private func gestureTrace(_ message: String) {
+        guard gestureTraceEnabled else { return }
+        NSLog("NAV_GESTURE \(ProcessInfo.processInfo.systemUptime) \(message)")
+    }
+
+    @objc private func sampleEdgeTrace() {
+        guard gestureTraceEnabled, let from = edgeFrom else { return }
+        edgeTraceTicks += 1
+        guard edgeTraceTicks % 6 == 0 else { return }
+        let visualX = from.view.layer.presentation()?.frame.minX ?? .nan
+        let coordinator = controller.transitionCoordinator
+        gestureTrace("sample inputEnded=\(edgeInputEnded) progress=\(edgeTraceProgress) visualX=\(visualX) width=\(edgeWidth) coordinatorInteractive=\(coordinator?.isInteractive.description ?? "nil") coordinatorPercent=\(coordinator?.percentComplete.description ?? "nil")")
+    }
+
+    init(host: NativelyIosHost, container: UIView,
+         epoch: UInt64, navigator: UInt64) throws {
+        guard Thread.isMainThread else { throw NativelyWireError.threadViolation }
+        guard let parent = host.presentationController, let parentView = parent.viewIfLoaded,
+              container === parentView || container.isDescendant(of: parentView) else {
+            throw NativelyWireError.navigationUnavailable
+        }
+        guard host.pageNavigators[navigator] == nil else { throw NativelyWireError.invalidNavigation }
+        self.host = host; self.epoch = epoch; self.navigator = navigator
+        self.container = container
+        super.init()
+        host.pageNavigators[navigator] = self
+        controller.delegate = self
+        controller.setNavigationBarHidden(true, animated: false)
+        parent.addChild(controller)
+        controller.view.frame = container.bounds
+        controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(controller.view)
+        controller.didMove(toParent: parent)
+        setInteractiveBackEnabled(false)
+        if usesNoChromeEdgeFallback {
+            // The public screen-edge pan does not recognize a simulator edge
+            // drag in the isolated UIKit control, although it receives the
+            // touch. Admit this pan from the leading edge or eligible blank
+            // content without taking touches from native controls and scrolls.
+            let gesture = UIPanGestureRecognizer(target: self, action: #selector(handleEdgePop(_:)))
+            gesture.name = "NativelyNoChromeEdgePop"
+            gesture.delegate = self
+            gesture.isEnabled = false
+            controller.view.addGestureRecognizer(gesture)
+            edgePopGestureRecognizer = gesture
+        }
+    }
+
+    var ownedRoots: Set<UInt64> {
+        Set((active.map { $0.before + $0.desired } ?? committed).map(\.root))
+    }
+
+    private func setInteractiveBackEnabled(_ enabled: Bool) {
+        edgePopGestureRecognizer?.isEnabled = enabled && usesNoChromeEdgeFallback
+        controller.interactivePopGestureRecognizer?.isEnabled = enabled && !usesNoChromeEdgeFallback
+        if #available(iOS 26.0, *) {
+            controller.interactiveContentPopGestureRecognizer?.isEnabled = enabled && !usesNoChromeEdgeFallback
+        }
+    }
+
+    private func eligiblePagePop() -> (NativelyRouteViewController, NativelyRouteViewController)? {
+        guard !closed, !faulted, active == nil,
+              committed.count > 1, committed.last?.kind == 0,
+              controller.transitionCoordinator == nil, controller.presentedViewController == nil,
+              controller.topViewController?.presentedViewController == nil,
+              controller.view.window != nil,
+              controller.viewControllers.count == committed.count,
+              let from = controller.topViewController as? NativelyRouteViewController,
+              let to = controller.viewControllers.dropLast().last as? NativelyRouteViewController,
+              from.presentation == committed.last,
+              to.presentation == committed[committed.count - 2],
+              routes[from.presentation.presentation] === from,
+              routes[to.presentation.presentation] === to else { return nil }
+        return (from, to)
+    }
+
+    private func eligibleEdgePop() -> (NativelyRouteViewController, NativelyRouteViewController)? {
+        guard usesNoChromeEdgeFallback else { return nil }
+        return eligiblePagePop()
+    }
+
+    private func accessibilityPageBack(from route: NativelyRouteViewController) -> Bool {
+        guard let (from, _) = eligiblePagePop(), from === route else { return false }
+        // VoiceOver Escape is a discrete Back action. UIKit performs its
+        // standard non-interactive pop, observed by the existing terminal path.
+        guard controller.popViewController(animated: true) === from else {
+            fault()
+            return false
+        }
+        return true
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === edgePopGestureRecognizer,
+              let (from, _) = eligibleEdgePop(),
+              let gesture = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+        let width = controller.view.bounds.width
+        guard width > 0 else { return false }
+        let rtl = from.view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let translation = gesture.translation(in: controller.view)
+        let forward = translation.x * (rtl ? -1 : 1)
+        return forward > abs(translation.y)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard gestureRecognizer === edgePopGestureRecognizer,
+              let (from, _) = eligibleEdgePop() else { return false }
+        let width = controller.view.bounds.width
+        guard width > 0 else { return false }
+        let x = touch.location(in: controller.view).x
+        let edgeWidth = min(32, width / 10)
+        let isLeadingEdge = from.view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            ? x >= width - edgeWidth : x <= edgeWidth
+        // A vertical scroll view fills routes such as FormScreen. Its pan must
+        // not suppress an eligible horizontal back gesture; directional intent
+        // is checked in gestureRecognizerShouldBegin. Horizontal scrolling owns
+        // content-area pans, while an edge-originated back retains priority.
+        var touchedView: UIView? = touch.view
+        var belongsToRoute = false
+        while let view = touchedView {
+            if view === from.view { belongsToRoute = true; break }
+            if view is UIControl || view is UITextView { return false }
+            if let scroll = view as? UIScrollView {
+                let scrollsHorizontally: Bool
+                if let nativelyScroll = scroll as? NativelyScrollView {
+                    scrollsHorizontally = nativelyScroll.scrollDirection == 1
+                } else {
+                    scrollsHorizontally = scroll.alwaysBounceHorizontal ||
+                        scroll.contentSize.width > scroll.bounds.width + 1
+                }
+                if !isLeadingEdge && scroll.isScrollEnabled && scrollsHorizontally {
+                    return false
+                }
+            } else if !(view.gestureRecognizers ?? []).isEmpty {
+                return false
+            }
+            touchedView = view.superview
+        }
+        guard belongsToRoute else { return false }
+        // The same interaction handles eligible content and edge touches.
+        return isLeadingEdge || (x > edgeWidth && x < width - edgeWidth)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === edgePopGestureRecognizer,
+              let scroll = otherGestureRecognizer.view as? UIScrollView,
+              otherGestureRecognizer === scroll.panGestureRecognizer,
+              let from = edgeFrom ?? (eligibleEdgePop()?.0),
+              scroll.isDescendant(of: from.view) else { return false }
+        // Once the back pan has received this touch, the scroll pan waits for
+        // its horizontal-intent decision. Vertical drags fail the back pan and
+        // remain native UIScrollView interactions.
+        return true
+    }
+
+    @objc private func handleEdgePop(_ gesture: UIPanGestureRecognizer) {
+        switch gesture.state {
+        case .began:
+            guard edgeInteraction == nil, let (from, to) = eligibleEdgePop() else { return }
+            let width = controller.view.bounds.width
+            guard width > 0 else { return }
+            edgeFrom = from; edgeTo = to; edgeWidth = width
+            edgeDirection = from.view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -1 : 1
+            edgeInputEnded = false
+            edgeInteraction = UIPercentDrivenInteractiveTransition()
+            edgeTraceProgress = 0
+            edgeTraceTicks = 0
+            if gestureTraceEnabled {
+                edgeTraceLink = CADisplayLink(target: self, selector: #selector(sampleEdgeTrace))
+                edgeTraceLink?.add(to: .main, forMode: .common)
+            }
+            gestureTrace("began translation=\(gesture.translation(in: controller.view).x)")
+            edgeAnimator = NativelyInteractivePagePopAnimator(direction: edgeDirection,
+                reduceMotion: UIAccessibility.isReduceMotionEnabled,
+                pageBackground: host.registry[from.presentation.root]?.backgroundColor ??
+                    from.view.backgroundColor ?? .systemBackground)
+            guard controller.popViewController(animated: true) === from else {
+                edgeInteraction = nil; edgeAnimator = nil; edgeFrom = nil; edgeTo = nil
+                fault(); return
+            }
+        case .changed:
+            guard let interaction = edgeInteraction, !edgeInputEnded else { return }
+            let rawProgress = gesture.translation(in: controller.view).x * edgeDirection / edgeWidth
+            let progress = edgeProgress(gesture)
+            edgeTraceProgress = progress
+            gestureTrace("changed translation=\(gesture.translation(in: controller.view).x) velocity=\(gesture.velocity(in: controller.view).x) progress=\(progress) coordinatorInteractive=\(controller.transitionCoordinator?.isInteractive.description ?? "nil")")
+            interaction.update(progress)
+            edgeAnimator?.updateOverswipe(rawProgress: rawProgress, width: edgeWidth)
+        case .ended, .cancelled, .failed:
+            guard let interaction = edgeInteraction, !edgeInputEnded else { return }
+            edgeInputEnded = true
+            let progress = edgeProgress(gesture)
+            let velocity = gesture.velocity(in: controller.view).x * edgeDirection
+            // A half-width drag commits; a deliberate fast leading-to-trailing
+            // flick can commit earlier. Reverse motion always cancels.
+            let finishes = gesture.state == .ended && velocity >= 0 &&
+                (progress >= 0.5 || (progress >= 0.1 && velocity >= 700))
+            gestureTrace("terminal state=\(gesture.state.rawValue) translation=\(gesture.translation(in: controller.view).x) velocity=\(velocity) progress=\(progress) action=\(finishes ? "finish" : "cancel")")
+            if finishes {
+                interaction.finish()
+            } else {
+                if let edgeAnimator {
+                    edgeAnimator.settleOverswipe { interaction.cancel() }
+                } else {
+                    interaction.cancel()
+                }
+            }
+        default: break
+        }
+    }
+
+    private func edgeProgress(_ gesture: UIPanGestureRecognizer) -> CGFloat {
+        guard edgeWidth > 0 else { return 0 }
+        return min(1, max(0, gesture.translation(in: controller.view).x * edgeDirection / edgeWidth))
+    }
+
+    private func clearEdgeInteraction() {
+        gestureTrace("clear interaction inputEnded=\(edgeInputEnded)")
+        edgeTraceLink?.invalidate()
+        edgeTraceLink = nil
+        edgeInteraction = nil; edgeAnimator = nil; edgeFrom = nil; edgeTo = nil
+        edgeWidth = 0; edgeInputEnded = false
+    }
+
+    func navigationController(_ navigationController: UINavigationController,
+                              animationControllerFor operation: UINavigationController.Operation,
+                              from fromVC: UIViewController, to toVC: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+        guard usesNoChromeEdgeFallback, operation == .pop,
+              edgeInteraction != nil,
+              fromVC === edgeFrom, toVC === edgeTo else { return nil }
+        return edgeAnimator
+    }
+
+    func navigationController(_ navigationController: UINavigationController,
+                              interactionControllerFor animationController: UIViewControllerAnimatedTransitioning) -> UIViewControllerInteractiveTransitioning? {
+        guard animationController === edgeAnimator else { return nil }
+        return edgeInteraction
+    }
+
+    func projectPreparation(_ command: NativelyNavigationCommand,
+                            rootAvailable: (UInt64) -> Bool, rootUnowned: (UInt64) -> Bool) throws -> [NativelyNavigationPresentation]? {
+        guard !closed, !faulted, command.action == 1,
+              command.identity.epoch == epoch, command.identity.navigator == navigator,
+              command.identity.transaction % 2 == 1 else { throw NativelyWireError.invalidNavigation }
+        if let previous = accepted[command.identity.transaction] {
+            guard previous == command else { throw NativelyWireError.invalidNavigation }
+            return nil
+        }
+        guard active == nil, controller.transitionCoordinator == nil else { throw NativelyWireError.invalidNavigation }
+        let desired = try command.project(committed: committed, revision: revision, rootAvailable: rootAvailable)
+        let push = desired.count == committed.count + 1 && Array(desired.dropLast()) == committed
+        let pop = !desired.isEmpty && desired.count < committed.count &&
+            desired == Array(committed.prefix(desired.count))
+        guard (push || pop), desired.dropLast().allSatisfy({ $0.kind == 0 }),
+              (desired.last?.kind ?? 3) <= 2,
+              !push || committed.isEmpty || committed.last?.kind == 0,
+              !push || rootUnowned(desired.last!.root) else { throw NativelyWireError.invalidNavigation }
+        return desired
+    }
+
+    func prepare(_ command: NativelyNavigationCommand) throws {
+        guard let desired = try projectPreparation(command, rootAvailable: { host.registry[$0] != nil },
+                                                    rootUnowned: { host.registry[$0]?.superview == nil }) else { return }
+        let tx = NativelyNavigationTransaction(identity: command.identity, before: committed, desired: desired)
+        active = tx
+        accepted[command.identity.transaction] = command
+        if desired.count > committed.count {
+            let route = NativelyRouteViewController(host: host, transaction: tx, presentation: desired.last!)
+            if route.presentation.kind == 0 {
+                route.onAccessibilityEscape = { [weak self, weak route] in
+                    guard let self, let route else { return false }
+                    return self.accessibilityPageBack(from: route)
+                }
+            }
+            route.emit = { [weak self, weak route] data in
+                guard let self else { return }
+                self.emit(data)
+                if self.initialPageShownBeforeBegin == tx.identity.transaction,
+                   tx.phase == 1, let route {
+                    self.initialPageShownBeforeBegin = nil
+                    self.settlePageShow(route)
+                }
+            }
+            route.failed = { [weak self] in self?.rollbackPreparation() }
+            route.disappeared = { [weak self] in self?.observePreparationRollback() }
+            routes[route.presentation.presentation] = route
+            if route.presentation.kind == 1 { route.modalPresentationStyle = .fullScreen }
+            if route.presentation.kind == 2 {
+                route.modalPresentationStyle = .pageSheet
+                route.sheetPresentationController?.detents = [.medium(), .large()]
+            }
+            // viewIsAppearing supplies actual UIKit geometry, then consumes the
+            // ordinary pending framework work before the first visible frame.
+            // Preparation is admitted during a mutation commit. Enter UIKit on
+            // the next main turn so its synchronous layout handshake cannot
+            // reenter that commit or flush an already-active Dart pipeline.
+            DispatchQueue.main.async { [weak self, weak route] in
+                guard let self, let route, !self.closed, !self.faulted,
+                      self.active === tx else { return }
+                if self.controller.view.superview == nil {
+                    guard let container = self.container else { self.fault(); return }
+                    self.controller.view.frame = container.bounds
+                    container.addSubview(self.controller.view)
+                }
+                if route.presentation.kind == 0 {
+                    self.controller.pushViewController(route, animated: !self.committed.isEmpty)
+                } else {
+                    guard let presenter = self.controller.topViewController,
+                          presenter.presentedViewController == nil else { self.fault(); return }
+                    presenter.present(route, animated: true) { [weak self] in
+                        route.presentationController?.delegate = self
+                        self?.settleOverlay(tx, outcome: 0)
+                    }
+                }
+            }
+        }
+    }
+
+    func acceptsControl(_ command: NativelyNavigationCommand, readyInBatch: Set<UInt64> = []) -> Bool {
+        guard !closed, command.identity.epoch == epoch, command.identity.navigator == navigator else { return false }
+        if command.action == 5 { return true }
+        guard !faulted else { return false }
+        if command.action == 4 {
+            if let previous = completed[command.identity.transaction] { return previous == command }
+            guard let exits = active?.acknowledge(command) else { return false }
+            return exits.allSatisfy { routes[$0]?.parent == nil && routes[$0]?.viewIfLoaded?.window == nil }
+        }
+        guard let tx = active, tx.identity == command.identity else { return false }
+        switch command.action {
+        case 2: return routes[command.presentation]?.acceptsReady(command.identity, generation: command.generation) == true
+        case 3:
+            return tx.acceptsBegin(command.identity) && tx.desired.filter { next in !tx.before.contains { $0.presentation == next.presentation } }
+                .allSatisfy { routes[$0.presentation]?.canBegin(readyInBatch: readyInBatch.contains($0.presentation)) == true }
+        default: return false
+        }
+    }
+
+    func rootForPresentation(_ presentation: UInt64) -> UInt64? {
+        active?.desired.first { $0.presentation == presentation }?.root
+    }
+
+    func releasableRoots(_ command: NativelyNavigationCommand) -> Set<UInt64>? {
+        guard acceptsControl(command), command.action == 4 else { return nil }
+        if completed[command.identity.transaction] != nil { return [] }
+        guard let tx = active, let exits = tx.acknowledge(command) else { return nil }
+        return Set((tx.before + tx.desired).filter { exits.contains($0.presentation) }.map(\.root)).subtracting(committed.map(\.root))
+    }
+
+    func control(_ command: NativelyNavigationCommand) throws -> Bool {
+        guard acceptsControl(command) else { return false }
+        if command.action == 5 {
+            if faulted { emit(try NativelyNavigationEvents.fault(command.identity, error: NativelyWireError.navigationFailed.rawValue)) }
+            else { emit(try NativelyNavigationEvents.status(command.identity, phase:
+                active?.identity == command.identity ? active!.phase : completed[command.identity.transaction]?.identity == command.identity ? 3 : 4)) }
+            return true
+        }
+        if command.action == 4, completed[command.identity.transaction] != nil { return true }
+        guard let tx = active else { return false }
+        switch command.action {
+        case 2: return routes[command.presentation]?.contentReady(command.identity, generation: command.generation) == true
+        case 3:
+            guard tx.requestBegin(command.identity) else { return false }
+            if tx.desired.count < tx.before.count {
+                if let event = try tx.begin(command.identity) { emit(event) }
+                if tx.before.last?.kind == 0 {
+                    guard let destination = routes[tx.desired.last!.presentation] else { return false }
+                    controller.popToViewController(destination, animated: true)
+                } else {
+                    guard let departing = routes[tx.before.last!.presentation] else { return false }
+                    departing.dismiss(animated: true) { [weak self] in
+                        self?.settleOverlay(tx, outcome: 0)
+                    }
+                }
+            }
+            return true
+        case 4:
+            guard let exits = tx.acknowledge(command), let event = try tx.released(command, actualReleased: exits) else { return false }
+            exits.forEach { routes.removeValue(forKey: $0)?.close() }
+            completed[command.identity.transaction] = command
+            active = nil
+            preparationRollback = false
+            setInteractiveBackEnabled(committed.count > 1 && committed.last?.kind == 0)
+            emit(event)
+            return true
+        default: return false
+        }
+    }
+
+    func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
+        guard !closed, !faulted, active == nil, committed.count > 1,
+              committed.last?.kind == 0 else { return }
+        let actual = navigationController.viewControllers.compactMap { ($0 as? NativelyRouteViewController)?.presentation }
+        guard actual == Array(committed.dropLast()), nextNativeTransaction <= UInt64(Int64.max) - 2 else { fault(); return }
+        let id = NativelyNavigationIdentity(epoch: epoch, navigator: navigator, transaction: nextNativeTransaction, revision: revision)
+        nextNativeTransaction += 2
+        let tx = NativelyNavigationTransaction(identity: id, before: committed, desired: actual)
+        active = tx
+        do {
+            emit(try NativelyNavigationEvents.start(id, lifetime: committed.last!.lifetime, presentation: committed.last!.presentation))
+            guard tx.requestBegin(id), let event = try tx.begin(id) else { fault(); return }
+            emit(event)
+        } catch { fault() }
+    }
+
+    func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
+        if preparationRollback { observePreparationRollback(); return }
+        if let tx = active, tx.phase == 0, tx.before.isEmpty,
+           tx.desired.last?.kind == 0,
+           (viewController as? NativelyRouteViewController)?.presentation == tx.desired.last {
+            // UIKit may finish the initial nonanimated push before
+            // viewIsAppearing completes the route metrics/content handshake.
+            initialPageShownBeforeBegin = tx.identity.transaction
+            return
+        }
+        settlePageShow(viewController)
+    }
+
+    private func settlePageShow(_ viewController: UIViewController) {
+        guard !closed, !faulted, let tx = active, tx.phase == 1,
+              (tx.before.isEmpty || tx.before.last?.kind == 0),
+              tx.desired.last?.kind == 0 else { return }
+        let actual = controller.viewControllers.compactMap { ($0 as? NativelyRouteViewController)?.presentation }
+        let outcome: UInt8 = actual == tx.desired ? 0 : 1
+        gestureTrace("didShow outcome=\(outcome) inputEnded=\(edgeInputEnded) coordinatorInteractive=\(controller.transitionCoordinator?.isInteractive.description ?? "nil")")
+        do {
+            let event = try tx.settle(outcome: outcome, actual: actual)
+            committed = actual
+            revision = tx.identity.revision + (outcome == 0 ? 1 : 0)
+            // UIKit's accepted transition has ended; admit no next native swipe
+            // until its identity-bearing acknowledgement releases the slot.
+            clearEdgeInteraction()
+            setInteractiveBackEnabled(false)
+            emit(event)
+        } catch { fault() }
+    }
+
+    func presentationControllerWillDismiss(_ presentationController: UIPresentationController) {
+        guard !closed, !faulted, active == nil, committed.count > 1,
+              let outgoing = committed.last, outgoing.kind != 0,
+              presentationController.presentedViewController === routes[outgoing.presentation],
+              nextNativeTransaction <= UInt64(Int64.max) - 2 else { return }
+        let id = NativelyNavigationIdentity(epoch: epoch, navigator: navigator,
+                                            transaction: nextNativeTransaction, revision: revision)
+        nextNativeTransaction += 2
+        let tx = NativelyNavigationTransaction(identity: id, before: committed,
+                                               desired: Array(committed.dropLast()))
+        active = tx
+        do {
+            emit(try NativelyNavigationEvents.start(id, lifetime: outgoing.lifetime, presentation: outgoing.presentation))
+            guard tx.requestBegin(id), let event = try tx.begin(id) else { fault(); return }
+            emit(event)
+        } catch { fault(); return }
+        presentationController.presentedViewController.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] context in
+            if context.isCancelled { self?.settleOverlay(tx, outcome: 1) }
+        }
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        guard let tx = active, tx.identity.transaction % 2 == 0,
+              tx.before.last?.presentation == (presentationController.presentedViewController as? NativelyRouteViewController)?.presentation.presentation else { return }
+        settleOverlay(tx, outcome: 0)
+    }
+
+    private func settleOverlay(_ tx: NativelyNavigationTransaction, outcome: UInt8) {
+        guard !closed, !faulted, active === tx, tx.phase == 1,
+              let overlay = (outcome == 0 ? tx.desired : tx.before).last else { return }
+        let actual = outcome == 0 ? tx.desired : tx.before
+        let presented = controller.topViewController?.presentedViewController
+        let overlayIsVisible = presented === routes[overlay.presentation]
+        guard overlay.kind == 0 ? presented == nil : overlayIsVisible else { fault(); return }
+        do {
+            let event = try tx.settle(outcome: outcome, actual: actual)
+            committed = actual
+            revision = tx.identity.revision + (outcome == 0 ? 1 : 0)
+            setInteractiveBackEnabled(false)
+            emit(event)
+        } catch { fault() }
+    }
+
+    private func rollbackPreparation() {
+        guard !closed, !faulted, let tx = active, tx.phase == 0,
+              tx.identity.transaction % 2 == 1 else { fault(); return }
+        guard !preparationRollback else { return }
+        let previous = tx.before.compactMap { routes[$0.presentation] }
+        guard previous.count == tx.before.count else { fault(); return }
+        preparationRollback = true
+        if tx.desired.last?.kind != 0,
+           let incoming = routes[tx.desired.last!.presentation] {
+            incoming.dismiss(animated: false) { [weak self] in
+                self?.observePreparationRollback()
+            }
+            return
+        }
+        // No accepted native gesture is in flight: this is an incoming Dart
+        // preparation that failed before begin. UIKit restores its own stack.
+        restoringPreparation = true
+        controller.setViewControllers(previous, animated: false)
+        restoringPreparation = false
+        // An empty UINavigationController may retain its last visible view even
+        // after its stack becomes empty. The host owns this outer container;
+        // detach it when restoring the pre-initial empty presentation.
+        if previous.isEmpty { controller.view.removeFromSuperview() }
+        observePreparationRollback()
+        DispatchQueue.main.async { [weak self] in self?.observePreparationRollback() }
+    }
+
+    private func observePreparationRollback() {
+        guard preparationRollback, !restoringPreparation, !closed, !faulted, let tx = active, tx.phase == 0 else { return }
+        var actual = controller.viewControllers.compactMap { ($0 as? NativelyRouteViewController)?.presentation }
+        if let presented = controller.topViewController?.presentedViewController as? NativelyRouteViewController {
+            actual.append(presented.presentation)
+        }
+        guard actual == tx.before else { fault(); return }
+        let retained = Set(tx.before.map(\.presentation))
+        let exits = tx.desired.filter { !retained.contains($0.presentation) }
+        guard exits.allSatisfy({ routes[$0.presentation]?.parent == nil && routes[$0.presentation]?.viewIfLoaded?.window == nil }) else { return }
+        do {
+            let event = try tx.settle(outcome: 2, actual: actual, error: NativelyWireError.navigationFailed.rawValue)
+            setInteractiveBackEnabled(false)
+            emit(event)
+        } catch { fault() }
+    }
+
+    private func fault() {
+        guard !closed, !faulted else { return }
+        faulted = true
+        setInteractiveBackEnabled(false)
+        if edgeInteraction != nil && !edgeInputEnded { edgeInteraction?.cancel() }
+        if let id = active?.identity, let event = try? NativelyNavigationEvents.fault(id, error: NativelyWireError.navigationFailed.rawValue) { emit(event) }
+    }
+
+    private func emit(_ data: Data) {
+        guard !closed else { return }
+        "navigation".withCString { name in data.withUnsafeBytes { bytes in
+            host.eventDispatcher?(navigator, name, bytes.bindMemory(to: UInt8.self).baseAddress, UInt64(bytes.count))
+        } }
+    }
+
+    func close() {
+        guard !closed else { return }
+        closed = true
+        initialPageShownBeforeBegin = nil
+        edgePopGestureRecognizer?.isEnabled = false
+        if let gesture = edgePopGestureRecognizer { controller.view.removeGestureRecognizer(gesture) }
+        edgePopGestureRecognizer = nil
+        if edgeInteraction != nil && !edgeInputEnded { edgeInteraction?.cancel() }
+        clearEdgeInteraction()
+        controller.delegate = nil
+        controller.topViewController?.presentedViewController?.dismiss(animated: false)
+        routes.values.forEach { $0.close() }
+        controller.willMove(toParent: nil)
+        controller.view.removeFromSuperview()
+        controller.removeFromParent()
+        routes.removeAll(); active = nil
+        host.pageNavigators.removeValue(forKey: navigator)
+    }
+}
+
+/// The visual definition is native and exists only for the interactive-pop fallback.
+/// UIKit still supplies the transition context, timing execution and lifecycle.
+private final class NativelyInteractivePagePopAnimator: NSObject, UIViewControllerAnimatedTransitioning {
+    private let direction: CGFloat
+    private let reduceMotion: Bool
+    private let pageBackground: UIColor
+    private weak var outgoingView: UIView?
+    private weak var shadowView: UIView?
+    private weak var overswipeBacking: UIView?
+    private var outgoingCenter: CGPoint = .zero
+    private var shadowCenter: CGPoint = .zero
+    private var overswipeOffset: CGFloat = 0
+
+    init(direction: CGFloat, reduceMotion: Bool, pageBackground: UIColor) {
+        self.direction = direction
+        self.reduceMotion = reduceMotion
+        self.pageBackground = pageBackground
+    }
+
+    func updateOverswipe(rawProgress: CGFloat, width: CGFloat) {
+        guard let outgoingView, let shadowView, let overswipeBacking else { return }
+        let reversedDistance = max(0, -rawProgress * width)
+        // Let a held reverse drag travel farther while retaining resistance.
+        // The earlier narrow limit visibly stopped well short of UIKit's
+        // observed reverse stretch in the Settings recording.
+        let limit = width * 0.5
+        let weightedDistance = reversedDistance * 0.55
+        let offset = reversedDistance > 0
+            ? limit * weightedDistance / (weightedDistance + limit) : 0
+        overswipeOffset = offset
+        outgoingView.center = CGPoint(x: outgoingCenter.x - direction * offset, y: outgoingCenter.y)
+        shadowView.center = CGPoint(x: shadowCenter.x - direction * offset, y: shadowCenter.y)
+        // The reversed page edge is exposed against the outgoing route's own
+        // background, which can be white. Strengthen only that exposed edge;
+        // normal back motion retains the lighter leading-edge treatment.
+        let reverseExtent = min(1, offset / 24)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        shadowView.layer.shadowOpacity = Float(0.04 + 0.08 * reverseExtent)
+        shadowView.layer.shadowOffset = CGSize(width: direction * 8 * reverseExtent, height: 0)
+        CATransaction.commit()
+        // Continue the outgoing route's surface into the exposed trailing area.
+        // The previous route has no content in this reverse direction.
+        overswipeBacking.isHidden = offset == 0
+    }
+
+    func settleOverswipe(completion: @escaping () -> Void) {
+        guard overswipeOffset > 0, let outgoingView, let shadowView,
+              let overswipeBacking else { completion(); return }
+        UIView.animate(withDuration: 0.18, delay: 0,
+                       options: [.curveEaseOut, .allowUserInteraction]) {
+            outgoingView.center = self.outgoingCenter
+            shadowView.center = self.shadowCenter
+            shadowView.layer.shadowOpacity = 0.04
+            shadowView.layer.shadowOffset = .zero
+        } completion: { _ in
+            self.overswipeOffset = 0
+            overswipeBacking.isHidden = true
+            completion()
+        }
+    }
+
+    func transitionDuration(using transitionContext: UIViewControllerContextTransitioning?) -> TimeInterval { 0.35 }
+
+    func animateTransition(using context: UIViewControllerContextTransitioning) {
+        guard let from = context.view(forKey: .from), let to = context.view(forKey: .to),
+              let destination = context.viewController(forKey: .to) else {
+            context.completeTransition(false); return
+        }
+        let container = context.containerView
+        let fromTransform = from.transform
+        let toTransform = to.transform
+        let fromAlpha = from.alpha
+        let toAlpha = to.alpha
+        let fromCornerRadius = from.layer.cornerRadius
+        let fromCornerCurve = from.layer.cornerCurve
+        let fromMasksToBounds = from.layer.masksToBounds
+        to.frame = context.finalFrame(for: destination)
+        container.insertSubview(to, belowSubview: from)
+        let backing = UIView(frame: container.bounds)
+        backing.backgroundColor = pageBackground
+        backing.isUserInteractionEnabled = false
+        backing.isAccessibilityElement = false
+        backing.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        backing.isHidden = true
+        container.insertSubview(backing, belowSubview: from)
+        outgoingView = from
+        outgoingCenter = from.center
+        overswipeBacking = backing
+        // Keep the clipped page corners and its shadow on separate sibling
+        // layers. A shadow on `from` would be clipped by masksToBounds.
+        let shadow = UIView(frame: from.frame)
+        shadow.isUserInteractionEnabled = false
+        shadow.isAccessibilityElement = false
+        shadow.layer.backgroundColor = UIColor.white.cgColor
+        let pageCornerRadius: CGFloat = 66
+        shadow.layer.cornerRadius = pageCornerRadius
+        shadow.layer.cornerCurve = .continuous
+        shadow.layer.shadowColor = UIColor.black.cgColor
+        shadow.layer.shadowOpacity = 0.04
+        shadow.layer.shadowRadius = 18
+        shadow.layer.shadowOffset = .zero
+        container.insertSubview(shadow, belowSubview: from)
+        shadowView = shadow
+        shadowCenter = shadow.center
+        let width = container.bounds.width
+        from.layer.cornerRadius = pageCornerRadius
+        from.layer.cornerCurve = .continuous
+        from.layer.masksToBounds = true
+        let shade = UIView(frame: to.bounds)
+        shade.isUserInteractionEnabled = false
+        shade.isAccessibilityElement = false
+        shade.backgroundColor = UIColor.black.withAlphaComponent(0.10)
+        shade.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        to.addSubview(shade)
+        if reduceMotion {
+            to.alpha = 0.65
+        } else {
+            to.transform = toTransform.translatedBy(x: -direction * width * 0.25, y: 0)
+        }
+        // UIKit's percent-driven controller scrubs this animator. A nonlinear
+        // timing curve makes the page position diverge from finger progress.
+        UIView.animate(withDuration: transitionDuration(using: context), delay: 0,
+                       options: [.curveLinear, .allowUserInteraction]) {
+            from.transform = fromTransform.translatedBy(x: self.direction * width, y: 0)
+            shadow.transform = from.transform
+            to.transform = toTransform
+            to.alpha = toAlpha
+            shade.alpha = 0
+        } completion: { _ in
+            let completed = !context.transitionWasCancelled
+            // Let UIKit settle/remove the interactive context before restoring
+            // route-owned view state. Resetting a completed outgoing view while
+            // it is still visible produces a terminal flash or late fade.
+            context.completeTransition(completed)
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            from.transform = fromTransform
+            shadow.removeFromSuperview()
+            backing.removeFromSuperview()
+            from.alpha = fromAlpha
+            from.layer.cornerRadius = fromCornerRadius
+            from.layer.cornerCurve = fromCornerCurve
+            from.layer.masksToBounds = fromMasksToBounds
+            to.transform = toTransform
+            to.alpha = toAlpha
+            shade.removeFromSuperview()
+            CATransaction.commit()
+        }
+    }
+}
+
+private final class NativelyRouteViewController: UIViewController {
+    let presentation: NativelyNavigationPresentation
+    private let host: NativelyIosHost
+    private let transaction: NativelyNavigationTransaction
+    private var measured: NativelyEnvironmentSnapshot?
+    private var generation: UInt64 = 0
+    private var readyGeneration: UInt64 = 0
+    private var closed = false
+    var emit: ((Data) -> Void)?
+    var failed: (() -> Void)?
+    var disappeared: (() -> Void)?
+    var onAccessibilityEscape: (() -> Bool)?
+
+    init(host: NativelyIosHost, transaction: NativelyNavigationTransaction, presentation: NativelyNavigationPresentation) {
+        self.host = host; self.transaction = transaction; self.presentation = presentation
+        super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) { fatalError("Route restoration requires a fresh Dart projection") }
+
+    override func accessibilityPerformEscape() -> Bool {
+        onAccessibilityEscape?() ?? super.accessibilityPerformEscape()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        guard !closed else { return }
+        publishMetrics()
+        guard transaction.phase == 0 else { return }
+        "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
+        view.layoutIfNeeded()
+        guard readyGeneration == generation, generation > 0 else { failed?(); return }
+        transaction.contentLaidOut(presentation.presentation, generation: generation)
+        do {
+            guard let event = try transaction.begin(transaction.identity) else { failed?(); return }
+            emit?(event)
+        } catch { failed?() }
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        disappeared?()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if transaction.phase > 0 { publishMetrics() }
+    }
+
+    private func publishMetrics() {
+        guard !closed, view.bounds.width > 0, view.bounds.height > 0 else { return }
+        let next = host.sampleEnvironment(in: view)
+        guard next != measured else { return }
+        measured = next; generation += 1; readyGeneration = 0
+        do {
+            if transaction.phase == 0 { try transaction.measured(presentation.presentation, generation: generation) }
+            emit?(try NativelyNavigationEvents.metrics(transaction.identity, presentation: presentation.presentation,
+                generation: generation, environment: next))
+        } catch { failed?() }
+    }
+
+    func acceptsReady(_ id: NativelyNavigationIdentity, generation: UInt64) -> Bool {
+        !closed && id == transaction.identity && transaction.phase == 0 && generation > 0 &&
+            generation == self.generation && measured == host.sampleEnvironment(in: view)
+    }
+    func canBegin(readyInBatch: Bool) -> Bool {
+        acceptsReady(transaction.identity, generation: generation) && (readyInBatch || readyGeneration == generation)
+    }
+    func contentReady(_ id: NativelyNavigationIdentity, generation: UInt64) -> Bool {
+        guard acceptsReady(id, generation: generation), let content = host.registry[presentation.root],
+              content.superview == nil || content.superview === view,
+              transaction.contentReady(id, presentation: presentation.presentation, generation: generation) else { return false }
+        if content.superview == nil { view.addSubview(content) }
+        readyGeneration = generation
+        return true
+    }
+    func close() {
+        guard !closed else { return }
+        closed = true
+        if let content = host.registry[presentation.root], content.superview === viewIfLoaded {
+            content.removeFromSuperview()
+        }
+        emit = nil; failed = nil; disappeared = nil
+        onAccessibilityEscape = nil
+    }
+}
+#endif

@@ -47,6 +47,7 @@ export 'src/media_query.dart';
 export 'src/multi_child_layout_widget.dart';
 export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
+export 'src/native_environment.dart' show snapshotToMediaQueryData;
 export 'src/orientation.dart';
 export 'src/padding.dart';
 export 'src/parent_data_widget.dart';
@@ -68,3 +69,5 @@ export 'src/text_input_configuration.dart';
 export 'src/text_input_formatter.dart';
 export 'src/text_style.dart';
 export 'src/transform.dart';
+
+export 'src/navigation/navigator.dart';

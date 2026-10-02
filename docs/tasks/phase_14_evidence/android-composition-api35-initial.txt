@@ -1,0 +1,72 @@
+
+com.natively.probe.CompositionTest:
+Error in compositionPredictiveAndIme(com.natively.probe.CompositionTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.natively.probe.CompositionTest.compositionPredictiveAndIme(CompositionTest.java:77)
+
+Error in compositionOutsideAndInside(com.natively.probe.CompositionTest):
+java.lang.AssertionError: expected:<0> but was:<8>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at com.natively.probe.CompositionTest.compositionOutsideAndInside(CompositionTest.java:51)
+.
+Error in compositionDrag(com.natively.probe.CompositionTest):
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at com.natively.probe.CompositionTest.settled(CompositionTest.java:26)
+	at com.natively.probe.CompositionTest.compositionDrag(CompositionTest.java:70)
+
+Error in compositionRotationOrdinaryBack(com.natively.probe.CompositionTest):
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at com.natively.probe.CompositionTest.settled(CompositionTest.java:26)
+	at com.natively.probe.CompositionTest.compositionRotationOrdinaryBack(CompositionTest.java:91)
+
+
+Time: 21.974
+There were 4 failures:
+1) compositionPredictiveAndIme(com.natively.probe.CompositionTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.natively.probe.CompositionTest.compositionPredictiveAndIme(CompositionTest.java:77)
+2) compositionOutsideAndInside(com.natively.probe.CompositionTest)
+java.lang.AssertionError: expected:<0> but was:<8>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at com.natively.probe.CompositionTest.compositionOutsideAndInside(CompositionTest.java:51)
+3) compositionDrag(com.natively.probe.CompositionTest)
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at com.natively.probe.CompositionTest.settled(CompositionTest.java:26)
+	at com.natively.probe.CompositionTest.compositionDrag(CompositionTest.java:70)
+4) compositionRotationOrdinaryBack(com.natively.probe.CompositionTest)
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at com.natively.probe.CompositionTest.settled(CompositionTest.java:26)
+	at com.natively.probe.CompositionTest.compositionRotationOrdinaryBack(CompositionTest.java:91)
+
+FAILURES!!!
+Tests run: 5,  Failures: 4
+
+

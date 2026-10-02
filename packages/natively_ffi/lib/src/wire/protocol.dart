@@ -1,11 +1,11 @@
-// Canonical wire protocol definitions for Natively ABI v3.
+// Canonical wire protocol definitions for Natively ABI v4.
 //
 // Defines the binary representation of MutationBatch, opcodes, value tags,
 // and typed host error codes exchanged across the C FFI boundary.
 //
 // Invariants:
 // - Little-Endian byte order for all multi-byte integers and floating-point values.
-// - 16-byte fixed header: Magic ('NATV'), Version (3), MutationCount, PayloadLength.
+// - 16-byte fixed header: Magic ('NATV'), Version (4), MutationCount, PayloadLength.
 // - enum.index is never part of the ABI. Every wire-facing enum has an explicit,
 //   permanent numeric code.
 
@@ -42,7 +42,8 @@ enum NativeOpcode {
   scrollTo(0x0A, 'SCROLL_TO'),
 
   /// Reveals a descendant using the native host's actual physical scroll state.
-  ensureVisible(0x0B, 'ENSURE_VISIBLE');
+  ensureVisible(0x0B, 'ENSURE_VISIBLE'),
+  navigation(0x0C, 'NAVIGATION');
 
   const NativeOpcode(this.code, this.wireName);
 
@@ -185,7 +186,10 @@ enum NativeHostErrorCode {
   errorActiveEvents(-18, 'Cannot delete node with active event registrations'),
 
   /// Mutation commit or mounting attempted before the native host container is ready.
-  errorHostNotReady(-19, 'Native host is not ready to receive mutations');
+  errorHostNotReady(-19, 'Native host is not ready to receive mutations'),
+  errorInvalidNavigation(-20, 'Invalid navigation state or payload'),
+  errorNavigationUnavailable(-21, 'Native navigation adapter is not installed'),
+  errorNavigationFailed(-22, 'Native navigation failed');
 
   const NativeHostErrorCode(this.code, this.description);
 
@@ -208,7 +212,7 @@ enum NativeHostErrorCode {
 const int nativelyWireMagic = 0x5654414E;
 
 /// Current supported wire protocol ABI version.
-const int nativelyWireAbiVersion = 3;
+const int nativelyWireAbiVersion = 4;
 
 /// Fixed length of the binary wire header in bytes.
 const int nativelyWireHeaderLength = 16;

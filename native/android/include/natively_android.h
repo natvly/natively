@@ -117,6 +117,9 @@ int32_t natively_android_mount_content_root(uint64_t node_id);
  */
 void natively_android_reset(void);
 
+/** Current native session epoch; zero when unavailable or off the platform thread. */
+uint64_t natively_android_navigation_epoch(void);
+
 /**
  * Test & inspection API: returns the native View pointer/handle registered for node_id, or NULL.
  */

@@ -102,6 +102,9 @@ class StackElement extends MultiChildLayoutElement
   bool get isNativeContainer => (widget as Stack).clipBehavior != Clip.none;
 
   @override
+  bool get isPresentationRoot => false;
+
+  @override
   void mount(Element? parent, Object? newSlot) {
     super.mount(parent, newSlot);
     Element? ancestor = parent;

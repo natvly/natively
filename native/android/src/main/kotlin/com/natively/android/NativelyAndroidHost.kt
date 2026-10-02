@@ -493,7 +493,16 @@ class NativelyAndroidHost(
     var lastAutofillContextAction: String? = null
         private set
     val context: Context? get() = contextProvider()
+    var navigationEpoch: Long = allocateEpoch()
+        private set
     companion object {
+        private var lastEpoch = 0L
+        @Synchronized
+        private fun allocateEpoch(): Long {
+            if (lastEpoch == Long.MAX_VALUE) return 0L
+            lastEpoch += 1
+            return lastEpoch
+        }
         @JvmStatic
         var shared: NativelyAndroidHost = NativelyAndroidHost({ null })
     }
@@ -502,6 +511,7 @@ class NativelyAndroidHost(
      * Active platform view registry mapping logical NativeNodeId to live Android Views.
      */
     val registry = LinkedHashMap<Long, View>()
+    internal val pageNavigators = mutableMapOf<Long, NativelyPageNavigation>()
 
     /** Platform allocations performed by the most recent committed batch. */
     var lastMutationBatchCreatedViewCount: Int = 0
@@ -637,8 +647,11 @@ class NativelyAndroidHost(
         updateEnvironment()
     }
 
-    fun sampleEnvironment(): NativelyEnvironmentSnapshot {
-        val view = rootView
+    fun sampleEnvironment(): NativelyEnvironmentSnapshot = sampleEnvironment(rootView)
+
+    // Presentation containers share the window-edge intersection mapping without
+    // replacing the application root or updating its environment cache.
+    internal fun sampleEnvironment(view: View?): NativelyEnvironmentSnapshot {
         val d = density.toDouble().coerceAtLeast(1.0)
         val w = if (view != null && view.width > 0) view.width.toDouble() / d else 0.0
         val h = if (view != null && view.height > 0) view.height.toDouble() / d else 0.0
@@ -750,6 +763,46 @@ class NativelyAndroidHost(
             }
         }
 
+        // WindowInsets describe window-edge regions, not padding already consumed by
+        // an enclosing native container. Intersect each region with this viewport.
+        if (view != null && insets != null) {
+            val window = view.rootView
+            val origin = IntArray(2)
+            val windowOrigin = IntArray(2)
+            view.getLocationInWindow(origin)
+            window.getLocationInWindow(windowOrigin)
+            val left = (origin[0] - windowOrigin[0]).toDouble() / d
+            val top = (origin[1] - windowOrigin[1]).toDouble() / d
+            val right = left + w
+            val bottom = top + h
+            val windowWidth = window.width.toDouble() / d
+            val windowHeight = window.height.toDouble() / d
+            fun overlap(start: Double, end: Double, edgeStart: Double, edgeEnd: Double): Double =
+                maxOf(0.0, minOf(end, edgeEnd) - maxOf(start, edgeStart))
+            val intersectsX = overlap(left, right, 0.0, windowWidth) > 0.0
+            val intersectsY = overlap(top, bottom, 0.0, windowHeight) > 0.0
+            fun localLeft(size: Double) = if (intersectsY) overlap(left, right, 0.0, minOf(size, windowWidth)) else 0.0
+            fun localTop(size: Double) = if (intersectsX) overlap(top, bottom, 0.0, minOf(size, windowHeight)) else 0.0
+            fun localRight(size: Double) = if (intersectsY) overlap(left, right, maxOf(0.0, windowWidth - size), windowWidth) else 0.0
+            fun localBottom(size: Double) = if (intersectsX) overlap(top, bottom, maxOf(0.0, windowHeight - size), windowHeight) else 0.0
+            vpLeft = localLeft(vpLeft)
+            vpTop = localTop(vpTop)
+            vpRight = localRight(vpRight)
+            vpBottom = localBottom(vpBottom)
+            viLeft = localLeft(viLeft)
+            viTop = localTop(viTop)
+            viRight = localRight(viRight)
+            viBottom = localBottom(viBottom)
+            sgLeft = localLeft(sgLeft)
+            sgTop = localTop(sgTop)
+            sgRight = localRight(sgRight)
+            sgBottom = localBottom(sgBottom)
+            pLeft = maxOf(0.0, vpLeft - viLeft)
+            pTop = maxOf(0.0, vpTop - viTop)
+            pRight = maxOf(0.0, vpRight - viRight)
+            pBottom = maxOf(0.0, vpBottom - viBottom)
+        }
+
         val orientation = if (w > h) 1 else 0
         val textDir = if (view?.layoutDirection == View.LAYOUT_DIRECTION_RTL) 0 else 1
         val configuredTextScale = contextProvider()?.resources?.configuration?.fontScale?.toDouble() ?: 1.0
@@ -855,6 +908,11 @@ class NativelyAndroidHost(
         if (nodeParents[nodeId] != null) {
             return NativelyWireError.INVALID_PARENT
         }
+        // Presentation ownership is not a logical node-parent edge. A staged
+        // or detached exit root remains reserved until navigation releases it.
+        if (pageNavigators.values.any { nodeId in it.ownedRoots }) {
+            return NativelyWireError.INVALID_PARENT
+        }
 
         val previous = mountedContentRoot
         if (previous != null && previous != nodeId) {
@@ -914,12 +972,73 @@ class NativelyAndroidHost(
             shadowChildren[id] = ArrayList(list)
         }
         val shadowEvents = HashSet(registeredEvents)
+        val navigationRoots = pageNavigators.values.flatMap { it.ownedRoots }.toMutableSet()
+        val navigationContainers = mutableSetOf<Long>()
+        val navigatorIds = (pageNavigators.keys + commands.filterIsInstance<NativelyCommand.Navigation>()
+            .map { it.command.identity.navigator }).toSet()
+        navigatorIds.forEach { navigator ->
+            var node: Long? = navigator.takeIf { it in registry }
+            while (node != null && navigationContainers.add(node)) node = nodeParents[node]
+        }
+        val navigationReady = mutableMapOf<Long, MutableSet<Long>>()
+        val navigationTransitions = mutableSetOf<Long>()
 
         // ---------------------------------------------------------------------
         // Phase A: Validate complete batch against shadow state
         // ---------------------------------------------------------------------
         for (cmd in commands) {
             when (cmd) {
+                is NativelyCommand.Navigation -> {
+                    val command = cmd.command
+                    val owner = pageNavigators[command.identity.navigator]
+                    val navigator = command.identity.navigator
+                    try {
+                        if (command.action in listOf(1, 3, 4) && !navigationTransitions.add(navigator))
+                            return NativelyWireError.INVALID_NAVIGATION
+                        if (command.action == 1) {
+                            if (owner == null) {
+                                val activity = context as? androidx.fragment.app.FragmentActivity
+                                    ?: return NativelyWireError.NAVIGATION_UNAVAILABLE
+                                val container = registry[navigator] as? NativelyViewGroup
+                                    ?: return NativelyWireError.NAVIGATION_UNAVAILABLE
+                                if (!container.isAttachedToWindow || activity.isDestroyed ||
+                                    activity.supportFragmentManager.isStateSaved ||
+                                    container.rootView !== activity.window.decorView.rootView)
+                                    return NativelyWireError.NAVIGATION_UNAVAILABLE
+                                if (command.identity.epoch != navigationEpoch || navigationEpoch == 0L ||
+                                    command.identity.transaction % 2L != 1L ||
+                                    shadowChildren[navigator]?.isNotEmpty() == true || container.childCount != 0)
+                                    return NativelyWireError.INVALID_NAVIGATION
+                                val desired = command.project(emptyList(), 0, { it in shadowNodes })
+                                if (desired.size != 1 || desired.single().kind != 0 ||
+                                    desired.single().root in navigationContainers ||
+                                    desired.single().root in navigationRoots ||
+                                    shadowParents[desired.single().root] != null ||
+                                    registry[desired.single().root]?.parent != null)
+                                    return NativelyWireError.INVALID_NAVIGATION
+                                navigationRoots.add(desired.single().root)
+                            } else owner.projectPreparation(command, { it in shadowNodes },
+                                { it !in navigationRoots && shadowParents[it] == null && registry[it]?.parent == null })
+                                ?.forEach { navigationRoots.add(it.root) }
+                        } else {
+                            if (owner == null) return NativelyWireError.NAVIGATION_UNAVAILABLE
+                            if (!owner.acceptsControl(command, navigationReady[navigator] ?: emptySet()))
+                                return NativelyWireError.INVALID_NAVIGATION
+                            if (command.action == 2) {
+                                val root = owner.rootForPresentation(command.presentation) ?: return NativelyWireError.INVALID_NAVIGATION
+                                if (root !in shadowNodes || shadowParents[root] != null) return NativelyWireError.INVALID_PARENT
+                                navigationReady.getOrPut(navigator) { mutableSetOf() }.add(command.presentation)
+                            }
+                            if (command.action == 4) navigationRoots.removeAll(owner.releasableRoots(command) ?: emptySet())
+                        }
+                    } catch (error: NativelyWireException) {
+                        return error.error
+                    } catch (error: IllegalArgumentException) {
+                        return NativelyWireError.INVALID_NAVIGATION
+                    } catch (error: IllegalStateException) {
+                        return NativelyWireError.INVALID_NAVIGATION
+                    }
+                }
                 is NativelyCommand.CreateNode -> {
                     val type = cmd.type
                     if (!isSupportedViewType(type)) {
@@ -934,6 +1053,7 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.DeleteNode -> {
+                    if (cmd.id in navigationRoots || cmd.id in navigationContainers) return NativelyWireError.INVALID_PARENT
                     if (!shadowNodes.contains(cmd.id)) {
                         return NativelyWireError.UNKNOWN_NODE_ID
                     }
@@ -952,6 +1072,8 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.InsertChild -> {
+                    if (cmd.parentId in navigatorIds) return NativelyWireError.INVALID_PARENT
+                    if (cmd.childId in navigationRoots) return NativelyWireError.INVALID_PARENT
                     if (cmd.parentId == cmd.childId) {
                         return NativelyWireError.SELF_PARENTING
                     }
@@ -984,6 +1106,8 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.RemoveChild -> {
+                    if (cmd.childId in navigationContainers) return NativelyWireError.INVALID_PARENT
+                    if (cmd.childId in navigationRoots) return NativelyWireError.INVALID_PARENT
                     if (!shadowNodes.contains(cmd.parentId) || !shadowNodes.contains(cmd.childId)) {
                         return NativelyWireError.UNKNOWN_NODE_ID
                     }
@@ -998,6 +1122,7 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.MoveChild -> {
+                    if (cmd.childId in navigationRoots) return NativelyWireError.INVALID_PARENT
                     if (cmd.parentId == cmd.childId) {
                         return NativelyWireError.SELF_PARENTING
                     }
@@ -1127,6 +1252,23 @@ class NativelyAndroidHost(
 
         for (cmd in commands) {
             when (cmd) {
+                is NativelyCommand.Navigation -> {
+                    val command = cmd.command
+                    val owner = pageNavigators[command.identity.navigator] ?: run {
+                        val container = registry.getValue(command.identity.navigator) as NativelyViewGroup
+                        if (container.id == View.NO_ID) container.id = View.generateViewId()
+                        NativelyPageNavigation(this, container.id, navigationEpoch, command.identity.navigator)
+                    }
+                    val accepted = when (command.action) {
+                        1 -> { owner.prepare(command); true }
+                        2 -> owner.contentReady(command)
+                        3 -> owner.begin(command)
+                        4 -> owner.acknowledge(command)
+                        5 -> owner.query(command)
+                        else -> false
+                    }
+                    if (!accepted) return NativelyWireError.NAVIGATION_FAILED
+                }
                 is NativelyCommand.CreateNode -> {
                     val recycleKey = recyclingKeyForType(cmd.type)
                     val recycled = recycleKey?.let { recyclePool[it]?.pollLast() }
@@ -1364,6 +1506,7 @@ class NativelyAndroidHost(
         type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || isScrollType(type)
 
     private fun isValidEventForType(type: String?, eventType: String): Boolean {
+        if (eventType == "navigation" && type == "UIView") return true
         if (eventType == "onTap") return true
         if (eventType == "onPressed" && type != null && isButtonType(type)) return true
         if (eventType == "scroll" && type != null && isScrollType(type)) return true
@@ -3211,6 +3354,8 @@ class NativelyAndroidHost(
      * Resets all host state (views, hierarchy, events, dispatcher).
      */
     fun reset() {
+        navigationEpoch = 0L
+        pageNavigators.values.toList().forEach { it.close() }
         if (runtimeFrameScheduled && mainThreadChecker()) {
             Choreographer.getInstance().removeFrameCallback(runtimeFrameCallback)
         }
@@ -3239,5 +3384,6 @@ class NativelyAndroidHost(
         currentWindowInsets = null
         imeActuallyVisible = false
         lastAutofillContextAction = null
+        navigationEpoch = allocateEpoch()
     }
 }

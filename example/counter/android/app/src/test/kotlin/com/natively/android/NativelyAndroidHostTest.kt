@@ -52,6 +52,24 @@ class NativelyAndroidHostTest {
     private lateinit var rootContainer: NativelyViewGroup
 
     @Test
+    fun unavailableNavigationRejectsWholeBatchBeforeCreatingNodes() {
+        val creation = buildBatch(listOf(NativelyCommand.CreateNode(987L, "UIView")))
+        val ordinary = ByteArray(creation.remaining() - 16)
+        creation.position(16)
+        creation.get(ordinary)
+        val navigation = ByteBuffer.allocate(38).order(ByteOrder.LITTLE_ENDIAN)
+            .put(0x0c).put(3).putInt(32)
+            .putLong(1).putLong(2).putLong(3).putLong(0).array()
+        val batch = ByteBuffer.allocate(16 + ordinary.size + navigation.size)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(0x5654414E).putInt(4).putInt(2)
+            .putInt(ordinary.size + navigation.size).put(ordinary).put(navigation)
+        batch.flip()
+        assertEquals(NativelyWireError.NAVIGATION_UNAVAILABLE, host.applyMutations(batch))
+        assertNull(host.registry[987L])
+    }
+
+    @Test
     fun formatterCorrectionPreservesEditableAndInputConnection() {
         host.applyMutations(buildBatch(listOf(
             NativelyCommand.CreateNode(960L, "UITextField"),
@@ -635,6 +653,7 @@ class NativelyAndroidHostTest {
         val payload = ByteBuffer.allocate(8192).order(ByteOrder.LITTLE_ENDIAN)
         for (cmd in commands) {
             when (cmd) {
+                is NativelyCommand.Navigation -> error("Use literal navigation ABI fixtures")
                 is NativelyCommand.CreateNode -> {
                     payload.put(0x01)
                     payload.putLong(cmd.id)
@@ -1207,6 +1226,26 @@ class NativelyAndroidHostTest {
         assertEquals(8.0, buf.getDouble(152), 0.001)
         assertEquals(16.0, buf.getDouble(160), 0.001)
         assertEquals(1.2, buf.getDouble(168), 0.001)
+    }
+
+    @Test
+    fun testPresentationMetricsDoNotReplaceApplicationRoot() {
+        host.reset()
+        host.density = 2.0f
+        rootContainer.layout(0, 0, 800, 1600)
+        host.rootView = rootContainer
+        val cached = host.lastEnvironmentSnapshot
+        val sheet = android.view.View(rootContainer.context)
+        rootContainer.addView(sheet)
+        sheet.layout(0, 1000, 800, 1600)
+
+        val metrics = host.sampleEnvironment(sheet)
+        assertEquals(400.0, metrics.logicalWidth, 0.001)
+        assertEquals(300.0, metrics.logicalHeight, 0.001)
+        assertEquals(1, metrics.orientation)
+        org.junit.Assert.assertSame(rootContainer, host.rootView)
+        assertEquals(cached, host.lastEnvironmentSnapshot)
+        assertEquals(800.0, host.sampleEnvironment().logicalHeight, 0.001)
     }
 
     @Test

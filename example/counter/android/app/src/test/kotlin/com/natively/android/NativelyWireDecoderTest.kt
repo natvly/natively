@@ -12,6 +12,85 @@ class NativelyWireDecoderTest {
 
     private val decoder = NativelyWireDecoder()
 
+    @Test
+    fun projectionReplacementRetainsRootAndRequiresMatchingRevision() {
+        val page = NativelyNavigationPresentation(1, 1, 10, 0, 0)
+        val detail = NativelyNavigationPresentation(2, 2, 20, 0, 0)
+        val sheet = NativelyNavigationPresentation(2, 3, 20, 1, 2)
+        val committed = listOf(page, detail)
+        val command = NativelyNavigationCommand(1, NativelyNavigationIdentity(1, 5, 3, 2),
+            listOf(NativelyNavigationEdit(2, 1, oldPresentation = 2, incoming = sheet)))
+        assertEquals(listOf(page, sheet), command.project(committed, 2) { it == 10L || it == 20L })
+        assertEquals(listOf(page, detail), committed)
+        for (invalid in listOf(command.copy(identity = command.identity.copy(revision = 1)),
+            command.copy(edits = listOf(command.edits.single().copy(incoming = sheet.copy(root = 99)))),
+            command.copy(edits = listOf(command.edits.single().copy(incoming = sheet.copy(presenter = 99)))))) {
+            try {
+                invalid.project(committed, 2) { true }
+                fail("Accepted invalid ownership/revision")
+            } catch (error: NativelyWireException) {
+                assertEquals(NativelyWireError.INVALID_NAVIGATION, error.error)
+            }
+        }
+        try {
+            command.project(committed, 2) { false }
+            fail("Accepted missing materialized root")
+        } catch (error: NativelyWireException) {
+            assertEquals(NativelyWireError.INVALID_NAVIGATION, error.error)
+        }
+    }
+
+    @Test
+    fun navigationEventUsesCanonicalFrame() {
+        val expected = """
+            01 00 03 20 00 00 00
+            01 00 00 00 00 00 00 00
+            02 00 00 00 00 00 00 00
+            03 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00
+        """.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
+        org.junit.Assert.assertArrayEquals(expected,
+            NativelyNavigationEvents.began(NativelyNavigationIdentity(1, 2, 3, 0)))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun cancellationCannotAdvanceRevision() {
+        NativelyNavigationEvents.settled(NativelyNavigationIdentity(1, 2, 4, 1),
+            1, 2, 0, listOf(NativelyNavigationPresentation(1, 1, 10, 0, 0)))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun releaseCannotRepeatPresentationIdentity() {
+        NativelyNavigationEvents.released(NativelyNavigationIdentity(1, 2, 3, 0), listOf(5, 5))
+    }
+
+    @Test
+    fun navigationBeginUsesCanonicalIdentityAndRejectsEveryTruncation() {
+        // Literal ABI-v4 fixture, independent of the production encoder.
+        val bytes = """
+            4e 41 54 56 04 00 00 00 01 00 00 00 26 00 00 00
+            0c 03 20 00 00 00
+            01 00 00 00 00 00 00 00
+            02 00 00 00 00 00 00 00
+            03 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00
+        """.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
+        val command = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.Navigation
+        assertEquals(3, command.command.action)
+        assertEquals(1L, command.command.identity.epoch)
+        assertEquals(2L, command.command.identity.navigator)
+        assertEquals(3L, command.command.identity.transaction)
+        assertEquals(0L, command.command.identity.revision)
+        for (length in 0 until bytes.size) {
+            try {
+                decoder.decode(ByteBuffer.wrap(bytes.copyOf(length)))
+                fail("Accepted truncated navigation fixture at $length")
+            } catch (_: NativelyWireException) {
+                // Every prefix is invalid, regardless of the framing layer detecting it.
+            }
+        }
+    }
+
     private fun header(mutationCount: Int, payloadLength: Int): ByteBuffer {
         val buf = ByteBuffer.allocate(16 + payloadLength).order(ByteOrder.LITTLE_ENDIAN)
         buf.putInt(0x5654414E) // 'NATV'

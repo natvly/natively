@@ -23,13 +23,69 @@ void main() {
       session.start();
       session.requestFlush();
       expect(session.close, throwsStateError);
-      expect(events, ['unregister', 'dispose', 'reset']);
+      expect(events, ['unregister', 'reset', 'dispose']);
       adapter.queue.removeAt(0)();
       session.close();
-      expect(events, ['unregister', 'dispose', 'reset']);
+      expect(events, ['unregister', 'reset', 'dispose']);
       expect(engine.committedSnapshot.isEmpty, isTrue);
     },
   );
+
+  test(
+    'native reset failure retains Dart resources and allows cleanup retry',
+    () {
+      final adapter = _Runtime();
+      final events = <String>[];
+      var failReset = true;
+      var flushes = 0;
+      late RuntimeSession session;
+      session = RuntimeSession(
+        adapter: adapter,
+        engine: NativelyEngine(),
+        reassembleTree: () => events.add('reassemble'),
+        closeEvents: () => events.add('unregister'),
+        resetHost: () {
+          events.add('reset');
+          session.close(); // Cleanup must not reenter itself.
+          if (failReset) throw StateError('native ownership not released');
+        },
+        disposeTree: () => events.add('dispose'),
+        afterFlush: () => flushes++,
+      );
+      session.start();
+      session.requestFlush();
+      expect(session.close, throwsStateError);
+      expect(events, ['unregister', 'reset']);
+      adapter.queue.removeAt(0)();
+      adapter.reassemble();
+      session.requestFlush();
+      expect(flushes, 0);
+      expect(adapter.queue, isEmpty);
+      failReset = false;
+      session.close();
+      session.close();
+      expect(events, ['unregister', 'reset', 'reset', 'dispose']);
+    },
+  );
+
+  test('Dart disposal failure still resets engine after native release', () {
+    final events = <String>[];
+    final session = RuntimeSession(
+      adapter: _Runtime(),
+      engine: NativelyEngine(),
+      reassembleTree: () {},
+      closeEvents: () => events.add('unregister'),
+      resetHost: () => events.add('reset'),
+      disposeTree: () {
+        events.add('dispose');
+        throw StateError('dispose failed');
+      },
+    );
+    expect(session.close, throwsStateError);
+    session.close();
+    expect(events, ['unregister', 'reset', 'dispose']);
+    expect(session.engine.committedSnapshot.isEmpty, isTrue);
+  });
 
   test(
     'flushes coalesce, reassemble preserves session, restart cancels queued work',
@@ -63,8 +119,8 @@ void main() {
         'reassemble',
         'flush',
         'unregister',
-        'dispose',
         'reset',
+        'dispose',
       ]);
     },
   );

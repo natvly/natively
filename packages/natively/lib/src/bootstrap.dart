@@ -10,6 +10,7 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/natively_widgets.dart' as native_environment;
 
 import 'ffi_measurement_service.dart';
 import 'hot_restart_stub.dart' if (dart.library.ui) 'hot_restart_real.dart';
@@ -129,38 +130,9 @@ class _NativelyRootScope extends StatelessWidget {
   }
 }
 
-/// Converts a NATE v2 [NativeEnvironmentSnapshot] into [MediaQueryData].
-MediaQueryData snapshotToMediaQueryData(NativeEnvironmentSnapshot snapshot) {
-  return MediaQueryData(
-    size: Size(snapshot.logicalWidth, snapshot.logicalHeight),
-    devicePixelRatio: snapshot.devicePixelRatio,
-    textScaleFactor: snapshot.textScaleFactor,
-    padding: EdgeInsets.fromLTRB(
-      snapshot.paddingLeft,
-      snapshot.paddingTop,
-      snapshot.paddingRight,
-      snapshot.paddingBottom,
-    ),
-    viewPadding: EdgeInsets.fromLTRB(
-      snapshot.viewPaddingLeft,
-      snapshot.viewPaddingTop,
-      snapshot.viewPaddingRight,
-      snapshot.viewPaddingBottom,
-    ),
-    viewInsets: EdgeInsets.fromLTRB(
-      snapshot.viewInsetsLeft,
-      snapshot.viewInsetsTop,
-      snapshot.viewInsetsRight,
-      snapshot.viewInsetsBottom,
-    ),
-    systemGestureInsets: EdgeInsets.fromLTRB(
-      snapshot.systemGestureInsetsLeft,
-      snapshot.systemGestureInsetsTop,
-      snapshot.systemGestureInsetsRight,
-      snapshot.systemGestureInsetsBottom,
-    ),
-  );
-}
+/// Converts native application metrics using the shared widget-side mapping.
+MediaQueryData snapshotToMediaQueryData(NativeEnvironmentSnapshot snapshot) =>
+    native_environment.snapshotToMediaQueryData(snapshot);
 
 /// Encapsulates an active application runtime session.
 class NativelySession {
@@ -213,6 +185,7 @@ class NativelySession {
     rootElement.update(
       NativeControlRoot(
         measurementService: measurementService,
+        navigationSessionEpoch: rootElement.navigationSessionEpoch,
         textScaleFactor: _currentMediaQueryData.textScaleFactor,
         child: _NativelyRootScope(
           mediaQueryData: _currentMediaQueryData,
@@ -263,6 +236,7 @@ class NativelySession {
     rootElement.update(
       NativeControlRoot(
         measurementService: measurementService,
+        navigationSessionEpoch: rootElement.navigationSessionEpoch,
         textScaleFactor: _currentMediaQueryData.textScaleFactor,
         child: _NativelyRootScope(
           mediaQueryData: _currentMediaQueryData,
@@ -285,12 +259,11 @@ class NativelySession {
 
   /// Closes the session and resets native host and engine state.
   void close() {
-    if (_isClosed) return;
     _isClosed = true;
-    if (identical(_activeSession, this)) _activeSession = null;
     measurementCache?.clear();
     Clipboard.reset();
     runtimeSession.close();
+    if (identical(_activeSession, this)) _activeSession = null;
   }
 }
 
@@ -325,6 +298,9 @@ void _runApp(Widget app) {
     _activeSession!.updateRoot(app);
     return;
   }
+
+  // Finish a failed teardown before allowing another application to mount.
+  _activeSession?.close();
 
   // 2. Resolve bindings: use test override if supplied, else platform bindings.
   if (_testBindingsOverride == null && !Platform.isIOS && !Platform.isAndroid) {
@@ -361,7 +337,20 @@ void _runApp(Widget app) {
   }
 
   // 5. Reset host state before initial mount.
-  bindings.reset();
+  var lastNativeEpoch = bindings.navigationEpoch();
+  void resetHost() {
+    bindings.reset();
+    final nextEpoch = bindings.navigationEpoch();
+    if (nextEpoch <= 0 || nextEpoch <= lastNativeEpoch) {
+      throw StateError(
+        'Native reset did not publish a fresh navigation epoch.',
+      );
+    }
+    lastNativeEpoch = nextEpoch;
+  }
+
+  resetHost();
+  final navigationEpoch = lastNativeEpoch;
 
   // 5b. Query initial environment snapshot synchronously from native host.
   final NativeEnvironmentSnapshot? initialEnv =
@@ -449,6 +438,7 @@ void _runApp(Widget app) {
   );
   final root = NativeControlRoot(
     child: rootWidget,
+    navigationSessionEpoch: navigationEpoch,
     measurementService: measurementService,
     textScaleFactor: initialMediaQuery.textScaleFactor,
   ).createElement();
@@ -478,7 +468,7 @@ void _runApp(Widget app) {
           additionalMutations: root.stagePendingMutations(),
           onCommitSuccess: () {
             observations.acknowledge();
-            root.acknowledgePendingMutations();
+            root.acknowledgePendingMutations(snapshot: snapshot);
           },
           onCommitFailure: root.rollbackPendingMutations,
         );
@@ -517,10 +507,28 @@ void _runApp(Widget app) {
           return;
         }
 
-        engine.registerEventCallback(
-          descriptor,
-          (payload) => root.dispatchEvent(descriptor, payload),
-        );
+        engine.registerEventCallback(descriptor, (payload) {
+          if (descriptor.eventType == 'navigation') {
+            // Decode inside the engine event guard, after any active commit.
+            // A malformed proof must reach the owning Navigator as a failure,
+            // never masquerade as a successful or absent terminal event.
+            Object navigationPayload;
+            try {
+              if (payload is! Uint8List) {
+                throw const FormatException('Missing navigation payload');
+              }
+              navigationPayload = NativeNavigationCodec.decodeEvent(
+                payload,
+                expectedNavigatorId: descriptor.nodeId.value,
+              );
+            } on FormatException catch (error) {
+              navigationPayload = error;
+            }
+            root.dispatchEvent(descriptor, navigationPayload);
+            return;
+          }
+          root.dispatchEvent(descriptor, payload);
+        });
         engine.dispatchEvent(descriptor, payload);
 
         // NativeCallable.isolateLocal enters Dart synchronously from the
@@ -566,6 +574,10 @@ void _runApp(Widget app) {
         teardown(root);
       },
       closeEvents: () {
+        // The runtime restart hook enters here without NativelySession.close.
+        // A failed host reset must still prevent updates to the stopped app.
+        final active = _activeSession;
+        if (active?.runtimeSession == runtimeSession) active!._isClosed = true;
         // Lifecycle hooks and the FFI event bridge are independently owned
         // teardown resources. Always attempt both so a lifecycle cleanup
         // failure cannot leave a callable native event dispatcher installed.
@@ -588,7 +600,7 @@ void _runApp(Widget app) {
           );
         }
       },
-      resetHost: bindings.reset,
+      resetHost: resetHost,
       afterFlush: afterFlush,
     );
 
@@ -625,6 +637,7 @@ void _runApp(Widget app) {
       );
     }
 
+    root.didMountNativeContentRoot();
     afterFlush();
     _activeSession = session;
   } catch (_) {
@@ -633,6 +646,7 @@ void _runApp(Widget app) {
         pendingRuntime.close();
       } else {
         pendingBridge?.close();
+        resetHost();
         if (mounted) {
           void dispose(Element element) {
             element.deactivate();
@@ -643,7 +657,6 @@ void _runApp(Widget app) {
           dispose(root);
         }
         engine.reset();
-        bindings.reset();
       }
     } finally {
       if (clipboardServiceInstalled) {

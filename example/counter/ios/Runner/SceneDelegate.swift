@@ -16,5 +16,6 @@ class SceneDelegate: FlutterSceneDelegate {
     win.rootViewController = vc
     self.window = win
     win.makeKeyAndVisible()
+    vc.loadViewIfNeeded()
   }
 }

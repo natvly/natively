@@ -1,0 +1,837 @@
+import 'dart:async';
+
+import 'package:natively_foundation/natively_foundation.dart';
+
+import 'package:natively_native_model/natively_native_model.dart';
+
+import '../media_query.dart';
+import '../native_environment.dart';
+
+export 'package:natively_native_model/natively_native_model.dart'
+    show
+        NavigationTransactionIdentity,
+        NavigationPresentation,
+        NavigationOutcome;
+
+/// Internal configuration. Public route APIs are admitted separately.
+class NavigationRouteSpec<T> {
+  const NavigationRouteSpec({
+    required this.key,
+    required this.compatibility,
+    required this.presentation,
+  });
+  final Key key;
+  final Type compatibility;
+  final NavigationPresentation presentation;
+  Type get resultType => T;
+  bool accepts(Object? value) => value == null || value is T;
+  _Result<T> _createResult() => _Result<T>();
+}
+
+class NavigationFailure implements Exception {
+  const NavigationFailure(this.message);
+  final String message;
+  @override
+  String toString() => 'NavigationFailure: $message';
+}
+
+class _Result<T> {
+  final completer = Completer<T?>();
+  void complete(Object? value) {
+    if (!completer.isCompleted) completer.complete(value as T?);
+  }
+
+  void fail(NavigationFailure error) {
+    if (!completer.isCompleted) completer.completeError(error);
+  }
+}
+
+class NavigationEntry {
+  NavigationEntry._(
+    this.spec,
+    this.lifetimeId,
+    this.presentationId,
+    this._result,
+  );
+  final NavigationRouteSpec<Object?> spec;
+  final int lifetimeId;
+  final int presentationId;
+  final _Result<Object?> _result;
+}
+
+class NavigationOperation<T> {
+  NavigationOperation._(this.committed, this.result);
+  final Future<void> committed;
+  final Future<T?> result;
+}
+
+class _Operation {
+  _Operation(
+    this.build, {
+    this.result,
+    this.routerGeneration,
+    this.popValue,
+    this.isPop = false,
+  });
+  final List<NavigationEntry> Function() build;
+  final _Result<Object?>? result;
+  final int? routerGeneration;
+  final Object? popValue;
+  final bool isPop;
+  late final int operationId;
+  late final int sourceRevision;
+  final done = Completer<void>();
+  void fail(NavigationFailure error) {
+    if (!done.isCompleted) done.completeError(error);
+    result?.fail(error);
+  }
+}
+
+class NavigationTransaction {
+  NavigationTransaction._(
+    this.identity,
+    this.before,
+    List<NavigationEntry> desired,
+    this._operation, {
+    this.native = false,
+  }) : desired = List.unmodifiable(desired);
+  final NavigationTransactionIdentity identity;
+  final List<NavigationEntry> before;
+  final List<NavigationEntry> desired;
+  final bool native;
+  bool get isPop => native || (_operation?.isPop ?? false);
+  int? get operationId => _operation?.operationId;
+  int get sourceRevision => _operation?.sourceRevision ?? identity.baseRevision;
+  final _Operation? _operation;
+  bool _accepted = false;
+  bool _began = false;
+  NavigationOutcome? _outcome;
+  bool get needsPreparation => !native && !_accepted && _outcome == null;
+  bool get isPreparing => !native && _accepted && !_began && _outcome == null;
+  NavigationOutcome? get outcome => _outcome;
+  final _metrics =
+      <int, ({int generation, MediaQueryData environment, bool ready})>{};
+  Iterable<int> get incomingPresentationIds => desired
+      .where(
+        (entry) =>
+            !before.any((old) => old.presentationId == entry.presentationId),
+      )
+      .map((entry) => entry.presentationId);
+  bool get isContentReady =>
+      incomingPresentationIds.every(isPresentationContentReady);
+  bool isPresentationContentReady(int presentationId) =>
+      _metrics[presentationId]?.ready ?? false;
+  MediaQueryData? measuredEnvironment(int presentationId) =>
+      _metrics[presentationId]?.environment;
+  int? measuredGeneration(int presentationId) =>
+      _metrics[presentationId]?.generation;
+
+  /// Projects only changed ownership into the ordinary mutation batch. Root IDs
+  /// are supplied by materialization; this method never allocates native nodes.
+  NativeNavigationCommand preparationCommand(
+    int Function(NavigationEntry entry) rootNodeId,
+  ) {
+    if (native) {
+      throw const NavigationFailure('Native interaction cannot replay prepare');
+    }
+    final retainedLifetimes = desired.map((entry) => entry.lifetimeId).toSet();
+    final oldByLifetime = {for (final entry in before) entry.lifetimeId: entry};
+    final edits = <NativeNavigationEdit>[];
+    for (var index = before.length - 1; index >= 0; index--) {
+      final old = before[index];
+      if (!retainedLifetimes.contains(old.lifetimeId)) {
+        edits.add(
+          NativeNavigationEdit.remove(
+            index: index,
+            lifetimeId: old.lifetimeId,
+            presentationId: old.presentationId,
+          ),
+        );
+      }
+    }
+    for (var index = 0; index < desired.length; index++) {
+      final entry = desired[index];
+      final old = oldByLifetime[entry.lifetimeId];
+      if (old?.presentationId == entry.presentationId) continue;
+      final root = rootNodeId(entry);
+      if (root <= 0) {
+        throw const NavigationFailure('Route root has not been materialized');
+      }
+      final presentation = NativeNavigationPresentation(
+        lifetimeId: entry.lifetimeId,
+        presentationId: entry.presentationId,
+        rootNodeId: root,
+        presenterId: entry.spec.presentation == NavigationPresentation.page
+            ? 0
+            : desired[index - 1].presentationId,
+        kind: entry.spec.presentation,
+      );
+      edits.add(
+        old == null
+            ? NativeNavigationEdit.insert(
+                index: index,
+                presentation: presentation,
+              )
+            : NativeNavigationEdit.replacePresentation(
+                index: index,
+                presentationId: old.presentationId,
+                presentation: presentation,
+              ),
+      );
+    }
+    return NativeNavigationCommand.prepare(identity, edits);
+  }
+
+  List<int> get releasePresentationIds {
+    if (_outcome == null) return const [];
+    final retiring = _outcome == NavigationOutcome.committed ? before : desired;
+    final retained = _outcome == NavigationOutcome.committed ? desired : before;
+    final ids = retained.map((e) => e.presentationId).toSet();
+    return List.unmodifiable(
+      retiring
+          .where((e) => !ids.contains(e.presentationId))
+          .map((e) => e.presentationId),
+    );
+  }
+}
+
+/// Logical transaction authority only. Preparation and release are supplied by
+/// the existing mutation/runtime pipeline; transport acceptance is not adoption.
+class NavigationTransactions {
+  NavigationTransactions({
+    required this.epoch,
+    required this.navigatorId,
+    required this.prepare,
+    required this.acknowledge,
+    required this.dispose,
+    required this.diagnostic,
+  });
+  final int epoch;
+  final int navigatorId;
+  final void Function(NavigationTransaction) prepare;
+  final void Function(NavigationTransaction) acknowledge;
+  final void Function(NavigationEntry) dispose;
+  final void Function(String) diagnostic;
+  List<NavigationEntry> _committed = const [];
+  List<NavigationEntry> get committed => _committed;
+  int _revision = 0;
+  int get revision => _revision;
+  NavigationTransaction? _active;
+  NavigationTransaction? get active => _active;
+  bool _isFaulted = false;
+  bool get isFaulted => _isFaulted;
+  bool get canPop => committed.length > 1;
+  int _lifetime = 0,
+      _presentation = 0,
+      _transaction = -1,
+      _routerGeneration = 0;
+  int _lastNativeTransaction = 0;
+  int _nextOperation = 0;
+  final _queue = <_Operation>[];
+  final _finished = <NavigationTransactionIdentity>{};
+  // Native containers retain their preparation identity when reporting later
+  // layout/IME changes. Their lifetime extends past that transaction's release.
+  final _presentationOrigins = <int, NavigationTransactionIdentity>{};
+  final _environments =
+      <
+        int,
+        ({int generation, MediaQueryData environment, TextDirection? direction})
+      >{};
+  bool _scheduled = false;
+
+  MediaQueryData? measuredEnvironment(int presentationId) =>
+      _environments[presentationId]?.environment;
+  int? measuredGeneration(int presentationId) =>
+      _environments[presentationId]?.generation;
+  TextDirection? measuredTextDirection(int presentationId) =>
+      _environments[presentationId]?.direction;
+
+  int newRouterIntent() => ++_routerGeneration;
+
+  NavigationOperation<T> push<T>(NavigationRouteSpec<T> spec) =>
+      _insert(spec, null);
+  NavigationOperation<T> replace<T>(
+    int lifetime,
+    NavigationRouteSpec<T> spec,
+  ) => _insert(spec, lifetime);
+  NavigationOperation<T> _insert<T>(NavigationRouteSpec<T> spec, int? target) {
+    ++_routerGeneration;
+    final result = spec._createResult();
+    final op = _Operation(() {
+      final specs = committed.map((e) => e.spec).toList();
+      final index = target == null
+          ? specs.length
+          : committed.indexWhere((e) => e.lifetimeId == target);
+      if (index < 0) {
+        throw const NavigationFailure(
+          'Replacement target is no longer committed',
+        );
+      }
+      if (target == null) {
+        specs.add(spec);
+      } else {
+        specs[index] = spec;
+      }
+      _validate(specs);
+      final entry = NavigationEntry._(
+        spec,
+        ++_lifetime,
+        ++_presentation,
+        result,
+      );
+      final entries = committed.toList();
+      if (target == null) {
+        entries.add(entry);
+      } else {
+        entries[index] = entry;
+      }
+      return _presenters(entries);
+    }, result: result);
+    _enqueue(op);
+    return NavigationOperation._(op.done.future, result.completer.future);
+  }
+
+  Future<void> pop([Object? result]) {
+    ++_routerGeneration;
+    final target = committed.isEmpty ? null : committed.last.lifetimeId;
+    final op = _Operation(
+      () {
+        if (!canPop || committed.last.lifetimeId != target) {
+          throw const NavigationFailure(
+            'Pop target is no longer the committed top route',
+          );
+        }
+        if (!committed.last.spec.accepts(result)) {
+          throw const NavigationFailure('Pop result has an incompatible type');
+        }
+        return committed.sublist(0, committed.length - 1);
+      },
+      popValue: result,
+      isPop: true,
+    );
+    _enqueue(op);
+    return op.done.future;
+  }
+
+  Future<void> remove(int lifetime) {
+    ++_routerGeneration;
+    final op = _Operation(() {
+      if (!committed.any((e) => e.lifetimeId == lifetime)) {
+        throw const NavigationFailure('Removal target is no longer committed');
+      }
+      final entries = committed.where((e) => e.lifetimeId != lifetime).toList();
+      _validate(entries.map((e) => e.spec).toList());
+      return _presenters(entries);
+    });
+    _enqueue(op);
+    return op.done.future;
+  }
+
+  Future<void> reconcile(
+    List<NavigationRouteSpec<Object?>> configuration, {
+    int? routerGeneration,
+  }) {
+    if (routerGeneration == null) ++_routerGeneration;
+    final specs = List<NavigationRouteSpec<Object?>>.of(configuration);
+    final op = _Operation(() {
+      _validate(specs);
+      var prefix = true;
+      final entries = <NavigationEntry>[];
+      for (var i = 0; i < specs.length; i++) {
+        final spec = specs[i];
+        final old = i < committed.length ? committed[i] : null;
+        prefix =
+            prefix &&
+            old != null &&
+            old.spec.key == spec.key &&
+            old.spec.compatibility == spec.compatibility &&
+            old.spec.resultType == spec.resultType;
+        if (prefix) {
+          entries.add(
+            NavigationEntry._(
+              spec,
+              old.lifetimeId,
+              old.spec.presentation == spec.presentation
+                  ? old.presentationId
+                  : ++_presentation,
+              old._result,
+            ),
+          );
+        } else {
+          final result = spec._createResult();
+          // Declarative routes have no caller awaiting a result Future.
+          result.completer.future.then<void>(
+            (_) {},
+            onError: (Object error) {},
+          );
+          entries.add(
+            NavigationEntry._(spec, ++_lifetime, ++_presentation, result),
+          );
+        }
+      }
+      return _presenters(entries);
+    }, routerGeneration: routerGeneration);
+    _enqueue(op);
+    return op.done.future;
+  }
+
+  List<NavigationEntry> _presenters(List<NavigationEntry> entries) {
+    if (entries.last.spec.presentation == NavigationPresentation.page) {
+      return entries;
+    }
+    final overlay = entries.last;
+    final oldIndex = committed.indexWhere(
+      (e) => e.lifetimeId == overlay.lifetimeId,
+    );
+    if (oldIndex > 0 &&
+        committed[oldIndex].presentationId == overlay.presentationId &&
+        committed[oldIndex - 1].presentationId !=
+            entries[entries.length - 2].presentationId) {
+      entries[entries.length - 1] = NavigationEntry._(
+        overlay.spec,
+        overlay.lifetimeId,
+        ++_presentation,
+        overlay._result,
+      );
+    }
+    return entries;
+  }
+
+  void _validate(List<NavigationRouteSpec<Object?>> specs) {
+    if (specs.isEmpty ||
+        specs.first.presentation != NavigationPresentation.page) {
+      throw const NavigationFailure('Navigation requires a base page');
+    }
+    final keys = <Key>{};
+    for (var i = 0; i < specs.length; i++) {
+      if (!keys.add(specs[i].key)) {
+        throw const NavigationFailure('Duplicate route key');
+      }
+      if (i != specs.length - 1 &&
+          specs[i].presentation != NavigationPresentation.page) {
+        throw const NavigationFailure('Only one terminal overlay is permitted');
+      }
+    }
+  }
+
+  void _enqueue(_Operation op) {
+    op.operationId = ++_nextOperation;
+    op.sourceRevision = revision;
+    _queue.add(op);
+    _schedule();
+  }
+
+  void _schedule() {
+    if (_scheduled) return;
+    _scheduled = true;
+    scheduleMicrotask(() {
+      _scheduled = false;
+      if (isFaulted) {
+        final pending = _queue.toList();
+        _queue.clear();
+        for (final op in pending) {
+          op.fail(const NavigationFailure('Navigator is faulted'));
+        }
+        return;
+      }
+      if (_active != null || _queue.isEmpty) return;
+      final op = _queue.removeAt(0);
+      try {
+        if (op.routerGeneration != null &&
+            op.routerGeneration != _routerGeneration) {
+          throw const NavigationFailure('Router intent was superseded');
+        }
+        final desired = op.build();
+        final unchanged =
+            desired.length == committed.length &&
+            Iterable<int>.generate(desired.length).every(
+              (i) => desired[i].presentationId == committed[i].presentationId,
+            );
+        if (unchanged) {
+          op.done.complete();
+          _schedule();
+          return;
+        }
+        _transaction += 2;
+        final tx = NavigationTransaction._(
+          NavigationTransactionIdentity(
+            epoch,
+            navigatorId,
+            _transaction,
+            revision,
+          ),
+          committed,
+          desired,
+          op,
+        );
+        _active = tx;
+        // A throwing adapter cannot prove that native side effects did not occur.
+        try {
+          prepare(tx);
+        } catch (error) {
+          fault('Preparation adapter failed: $error');
+        }
+      } on NavigationFailure catch (error) {
+        op.fail(error);
+        _schedule();
+      }
+    });
+  }
+
+  NavigationTransaction? _event(NavigationTransactionIdentity id) {
+    if (id.epoch != epoch ||
+        id.navigatorId != navigatorId ||
+        _finished.contains(id) ||
+        isFaulted) {
+      return null;
+    }
+    if (_active?.identity == id) return _active;
+    diagnostic('Unknown navigation transaction ${id.transactionId}');
+    return null;
+  }
+
+  /// Receives decoded observations from the existing deferred event bridge.
+  /// A true result means fresh route metrics require ordinary scheduled layout;
+  /// it does not acknowledge content or begin a transition.
+  bool handleNativeEvent(
+    NativeNavigationEvent event,
+    int Function(NavigationEntry entry) rootNodeId,
+  ) {
+    if (event.kind == NativeNavigationEventKind.interactionStart) {
+      startNative(event.identity, event.lifetimeId, event.presentationId);
+      return false;
+    }
+    // Metrics are presentation-lifetime observations. A retained container's
+    // preparation transaction can be finished while its measured bounds change.
+    if (event.kind == NativeNavigationEventKind.metrics) {
+      return measured(
+        event.identity,
+        event.presentationId,
+        event.generation,
+        snapshotToMediaQueryData(event.metrics!),
+        textDirection: event.metrics!.textDirection == 0
+            ? TextDirection.rtl
+            : TextDirection.ltr,
+      );
+    }
+    // Faults and status replies must be correlated too: a previous session must
+    // never fault or otherwise mutate the current Navigator.
+    if (_event(event.identity) == null) return false;
+    switch (event.kind) {
+      case NativeNavigationEventKind.metrics:
+        break;
+      case NativeNavigationEventKind.began:
+        began(event.identity);
+      case NativeNavigationEventKind.settled:
+        settleNative(event, rootNodeId);
+      case NativeNavigationEventKind.released:
+        released(event.identity, event.released);
+      case NativeNavigationEventKind.fault:
+        fault('Native navigation fault ${event.error}');
+      case NativeNavigationEventKind.status:
+        // Status alone carries no terminal projection or native release proof.
+        // It cannot promote state, replay commands, or release retained content.
+        diagnostic('Native navigation status: ${event.phase!.name}');
+      case NativeNavigationEventKind.interactionStart:
+        break;
+    }
+    return false;
+  }
+
+  void accepted(NavigationTransactionIdentity id) {
+    final tx = _event(id);
+    if (tx == null || !tx.needsPreparation) return;
+    tx._accepted = true;
+    for (final presentation in tx.incomingPresentationIds) {
+      _presentationOrigins[presentation] = id;
+    }
+  }
+
+  /// Called from the deferred native metrics event, never a guessed viewport.
+  bool measured(
+    NavigationTransactionIdentity id,
+    int presentationId,
+    int generation,
+    MediaQueryData environment, {
+    TextDirection? textDirection,
+  }) {
+    if (isFaulted || id.epoch != epoch || id.navigatorId != navigatorId) {
+      return false;
+    }
+    if (_presentationOrigins[presentationId] != id) {
+      diagnostic('Metrics reference an unprepared or retired presentation');
+      return false;
+    }
+    final previous = _environments[presentationId];
+    if (generation <= 0 ||
+        (previous != null && generation <= previous.generation)) {
+      return false;
+    }
+    final values = [
+      environment.size.width,
+      environment.size.height,
+      environment.devicePixelRatio,
+      environment.textScaleFactor,
+    ];
+    final insets = [
+      environment.padding,
+      environment.viewPadding,
+      environment.viewInsets,
+      environment.systemGestureInsets,
+    ];
+    if (values.any((value) => !value.isFinite || value <= 0) ||
+        insets.any(
+          (inset) => [
+            inset.left,
+            inset.top,
+            inset.right,
+            inset.bottom,
+          ].any((value) => !value.isFinite || value < 0),
+        )) {
+      fault('Invalid measured route environment');
+      return false;
+    }
+    _environments[presentationId] = (
+      generation: generation,
+      environment: environment,
+      direction: textDirection ?? previous?.direction,
+    );
+    final tx = _active;
+    if (tx != null && tx.identity == id && tx.isPreparing) {
+      tx._metrics[presentationId] = (
+        generation: generation,
+        environment: environment,
+        ready: false,
+      );
+    }
+    return true;
+  }
+
+  /// Call only after the ordinary attachment mutation batch has succeeded.
+  /// A stale batch cannot release a newly measured presentation's first frame.
+  bool contentCommitted(
+    NavigationTransactionIdentity id,
+    int presentationId,
+    int generation,
+  ) {
+    final tx = _event(id);
+    if (tx == null || tx._outcome != null || tx._began) return false;
+    final metrics = tx._metrics[presentationId];
+    if (metrics == null || metrics.generation != generation) return false;
+    tx._metrics[presentationId] = (
+      generation: generation,
+      environment: metrics.environment,
+      ready: true,
+    );
+    return true;
+  }
+
+  void began(NavigationTransactionIdentity id) {
+    final tx = _event(id);
+    if (tx == null) return;
+    if (!tx._accepted || !tx.isContentReady) {
+      fault('Transition began before acceptance or measured content readiness');
+      return;
+    }
+    tx._began = true;
+  }
+
+  bool startNative(
+    NavigationTransactionIdentity id,
+    int lifetime,
+    int presentation,
+  ) {
+    if (id.epoch != epoch || id.navigatorId != navigatorId) return false;
+    if (isFaulted ||
+        _active != null ||
+        !canPop ||
+        id.baseRevision != revision ||
+        id.transactionId.isOdd ||
+        id.transactionId <= _lastNativeTransaction ||
+        committed.last.lifetimeId != lifetime ||
+        committed.last.presentationId != presentation) {
+      diagnostic('Rejected stale or conflicting native interaction');
+      return false;
+    }
+    _lastNativeTransaction = id.transactionId;
+    _active =
+        NavigationTransaction._(
+            id,
+            committed,
+            committed.sublist(0, committed.length - 1),
+            null,
+            native: true,
+          )
+          .._accepted = true
+          .._began = true;
+    return true;
+  }
+
+  void rejected(NavigationTransactionIdentity id, String reason) {
+    final tx = _event(id);
+    if (tx == null) return;
+    if (tx._accepted || tx._began) {
+      fault('Accepted transaction reported transport rejection');
+      return;
+    }
+    tx._outcome = NavigationOutcome.rolledBack;
+    _fail(tx, NavigationFailure(reason));
+    // Rejection proves that the host acquired no presentation references.
+    _release(tx);
+  }
+
+  /// Production ingress checks the complete native ownership proof against
+  /// materialized roots before the logical settlement path can adopt it.
+  void settleNative(
+    NativeNavigationEvent event,
+    int Function(NavigationEntry entry) rootNodeId,
+  ) {
+    final tx = _event(event.identity);
+    if (tx == null || tx._outcome != null) return;
+    if (event.kind != NativeNavigationEventKind.settled ||
+        event.outcome == null ||
+        (event.outcome == NavigationOutcome.rolledBack
+            ? event.error >= 0
+            : event.error != 0)) {
+      fault('Invalid native settlement event');
+      return;
+    }
+    final expected = event.outcome == NavigationOutcome.committed
+        ? tx.desired
+        : tx.before;
+    if (event.projection.length != expected.length) {
+      fault('Native settlement ownership count differs from staged state');
+      return;
+    }
+    for (var index = 0; index < expected.length; index++) {
+      final entry = expected[index];
+      final actual = event.projection[index];
+      final root = rootNodeId(entry);
+      final presenter = entry.spec.presentation == NavigationPresentation.page
+          ? 0
+          : expected[index - 1].presentationId;
+      if (root <= 0 ||
+          actual.rootNodeId != root ||
+          actual.lifetimeId != entry.lifetimeId ||
+          actual.presentationId != entry.presentationId ||
+          actual.kind != entry.spec.presentation ||
+          actual.presenterId != presenter) {
+        fault('Native settlement ownership differs from materialized state');
+        return;
+      }
+    }
+    settle(
+      event.identity,
+      event.outcome!,
+      actualRevision: event.actualRevision,
+      actualPresentations: event.projection
+          .map((p) => p.presentationId)
+          .toList(),
+    );
+  }
+
+  void settle(
+    NavigationTransactionIdentity id,
+    NavigationOutcome outcome, {
+    required int actualRevision,
+    required List<int> actualPresentations,
+  }) {
+    final tx = _event(id);
+    if (tx == null || tx._outcome != null) return;
+    final projection = outcome == NavigationOutcome.committed
+        ? tx.desired
+        : tx.before;
+    final matchesProjection =
+        actualPresentations.length == projection.length &&
+        Iterable<int>.generate(projection.length).every(
+          (index) =>
+              actualPresentations[index] == projection[index].presentationId,
+        );
+    final expected =
+        id.baseRevision + (outcome == NavigationOutcome.committed ? 1 : 0);
+    if (!matchesProjection ||
+        !tx._accepted ||
+        (!tx._began && outcome != NavigationOutcome.rolledBack) ||
+        actualRevision != expected ||
+        revision != id.baseRevision) {
+      fault('Invalid terminal navigation projection, revision or phase');
+      return;
+    }
+    tx._outcome = outcome;
+    if (outcome == NavigationOutcome.committed) {
+      _committed = tx.desired;
+      _revision = actualRevision;
+      final retained = committed.map((e) => e.lifetimeId).toSet();
+      for (final entry in tx.before) {
+        if (!retained.contains(entry.lifetimeId)) {
+          entry._result.complete(tx._operation?.popValue);
+        }
+      }
+      tx._operation?.done.complete();
+    } else if (!tx.native) {
+      _fail(tx, NavigationFailure('Navigation ${outcome.name}'));
+    }
+    try {
+      acknowledge(tx);
+    } catch (error) {
+      fault('Settlement acknowledgement failed: $error');
+    }
+  }
+
+  void _fail(NavigationTransaction tx, NavigationFailure error) {
+    tx._operation?.fail(error);
+    final retained = tx.before.map((e) => e.lifetimeId).toSet();
+    for (final entry in tx.desired) {
+      if (!retained.contains(entry.lifetimeId)) entry._result.fail(error);
+    }
+  }
+
+  void released(NavigationTransactionIdentity id, List<int> presentations) {
+    final tx = _event(id);
+    if (tx == null) return;
+    final expected = tx.releasePresentationIds;
+    if (tx._outcome == null ||
+        presentations.length != expected.length ||
+        presentations.toSet().length != presentations.length ||
+        !presentations.toSet().containsAll(expected)) {
+      fault('Native release does not match retired presentations');
+      return;
+    }
+    _release(tx);
+  }
+
+  void _release(NavigationTransaction tx) {
+    final retiring = tx._outcome == NavigationOutcome.committed
+        ? tx.before
+        : tx.desired;
+    final retained = committed.map((e) => e.lifetimeId).toSet();
+    _finished.add(tx.identity);
+    for (final presentation in tx.releasePresentationIds) {
+      _presentationOrigins.remove(presentation);
+      _environments.remove(presentation);
+    }
+    for (final entry in retiring) {
+      if (!retained.contains(entry.lifetimeId)) {
+        try {
+          dispose(entry);
+        } catch (error) {
+          fault('Route disposal failed after native release: $error');
+          return;
+        }
+      }
+    }
+    _active = null;
+    _schedule();
+  }
+
+  void fault(String reason) {
+    if (isFaulted) return;
+    _isFaulted = true;
+    diagnostic(reason);
+    final tx = _active;
+    if (tx != null && tx._outcome != NavigationOutcome.committed) {
+      _fail(tx, NavigationFailure(reason));
+    }
+    _schedule();
+  }
+}

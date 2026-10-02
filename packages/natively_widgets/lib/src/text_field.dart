@@ -18,6 +18,7 @@ import 'focus_node.dart';
 import 'input_decoration.dart';
 import 'media_query.dart';
 import 'native_control.dart';
+import 'navigation/activity.dart';
 import 'scroll_visibility.dart';
 import 'text_editing_controller.dart';
 import 'text_input_configuration.dart';
@@ -927,8 +928,11 @@ class _TextFieldElement extends NativeControlElement
   @override
   String get autofillId => nativeId.value.toString();
 
+  bool _routeActive = true;
+  bool _autofocusAttempted = false;
+
   @override
-  bool get autofillEnabled => textField.autofillHints != null;
+  bool get autofillEnabled => _routeActive && textField.autofillHints != null;
 
   /// Whether the control is currently focused.
   bool get isFocused => _localFocused;
@@ -936,6 +940,7 @@ class _TextFieldElement extends NativeControlElement
   @override
   bool get isEligibleForFocusTraversal =>
       mounted &&
+      _routeActive &&
       (textField.enabled ?? true) &&
       textField.canRequestFocus &&
       effectiveFocusNode.canRequestFocus;
@@ -947,6 +952,9 @@ class _TextFieldElement extends NativeControlElement
     final properties = Map<String, NativeValue>.of(
       textField.computeProperties(this),
     );
+    if (!_routeActive) {
+      properties['autofillEnabled'] = const NativeBoolValue(false);
+    }
     final node = layoutNode;
     if (textField.maxLines != 1 && node is IntrinsicLeafLayoutNode) {
       final halfSurplus = node.minimumHeightSurplus / 2;
@@ -964,6 +972,10 @@ class _TextFieldElement extends NativeControlElement
     // revealed again when the software keyboard changes viewInsets. Do not
     // restart the reveal for unrelated parent rebuilds while focus/insets are
     // unchanged.
+    final wasActive = _routeActive;
+    _routeActive = NavigationActivity.of(this);
+    if (wasActive != _routeActive) root.markPropertyChanged(nativeId);
+    if (!_routeActive && _localFocused) resignNativeFocus();
     final previousViewInsets = _viewInsets;
     _viewInsets = MediaQuery.maybeOf(this)?.viewInsets ?? EdgeInsets.zero;
     final nextAutofillGroup = AutofillGroup.maybeOf(this);
@@ -978,6 +990,13 @@ class _TextFieldElement extends NativeControlElement
     }
     super.performRebuild();
     _syncLayoutGeometry();
+    if (_routeActive && !_autofocusAttempted && textField.autofocus) {
+      _autofocusAttempted = true;
+      if (isEligibleForFocusTraversal &&
+          root.claimFocus(this, autofocus: true)) {
+        requestNativeFocus();
+      }
+    }
     if (_localFocused && _viewInsets != previousViewInsets) {
       _scheduleEnsureVisible();
     }
@@ -989,13 +1008,17 @@ class _TextFieldElement extends NativeControlElement
     effectiveController.addListener(_handleControllerChange);
     effectiveFocusNode.addListener(_handleFocusNodeChange);
     effectiveFocusNode.attachClient(this);
+    if (!textField.autofocus) _autofocusAttempted = true;
 
     if (editor.restoreFocusOnMount) {
       requestNativeFocus();
-    } else if (textField.autofocus &&
+    } else if (_routeActive &&
+        !_autofocusAttempted &&
+        textField.autofocus &&
         textField.canRequestFocus &&
         effectiveFocusNode.canRequestFocus &&
         root.claimFocus(this, autofocus: true)) {
+      _autofocusAttempted = true;
       requestNativeFocus();
     }
   }
@@ -1166,7 +1189,8 @@ class _TextFieldElement extends NativeControlElement
 
   @override
   void requestNativeFocus({bool restoreSelection = false}) {
-    if (!(textField.enabled ?? true) ||
+    if (!_routeActive ||
+        !(textField.enabled ?? true) ||
         !textField.canRequestFocus ||
         !effectiveFocusNode.canRequestFocus) {
       return;
@@ -1352,6 +1376,20 @@ class _TextFieldElement extends NativeControlElement
       throw const FormatException('focusChange payload must be 0 or 1');
     }
     final hasFocus = value == 1;
+    if (hasFocus && !_routeActive) {
+      // Enforce committed route eligibility without granting the stale native
+      // observation the application's logical focus slot. Ordinary active-route
+      // observations still follow the native-authoritative path below.
+      root.queueMutation(
+        SetPropertyMutation(
+          id: nativeId,
+          name: 'isFocused',
+          value: const NativeBoolValue(false),
+        ),
+        isCurrent: () => mounted && !_routeActive,
+      );
+      return;
+    }
 
     if (hasFocus) {
       root.claimFocus(this);

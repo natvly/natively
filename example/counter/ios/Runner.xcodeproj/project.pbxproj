@@ -21,6 +21,8 @@
 		F40000000000000000000002 /* NativelyTextStyleResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000012 /* NativelyTextStyleResolver.swift */; };
 		F40000000000000000000003 /* NativelyMeasurementHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000013 /* NativelyMeasurementHost.swift */; };
 		F50000000000000000000000 /* NativelyAssets in Resources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000010 /* NativelyAssets */; };
+		F40000000000000000000004 /* NativelyNavigationTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000014 /* NativelyNavigationTransaction.swift */; };
+		F40000000000000000000005 /* NativelyPageNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000015 /* NativelyPageNavigation.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +71,8 @@
 		F40000000000000000000012 /* NativelyTextStyleResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyTextStyleResolver.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000013 /* NativelyMeasurementHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyMeasurementHost.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift; sourceTree = SOURCE_ROOT; };
 		F50000000000000000000010 /* NativelyAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NativelyAssets; sourceTree = "<group>"; };
+		F40000000000000000000014 /* NativelyNavigationTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyNavigationTransaction.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift; sourceTree = SOURCE_ROOT; };
+		F40000000000000000000015 /* NativelyPageNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyPageNavigation.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyPageNavigation.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +137,8 @@
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
+				F40000000000000000000014 /* NativelyNavigationTransaction.swift */,
+				F40000000000000000000015 /* NativelyPageNavigation.swift */,
 				F40000000000000000000011 /* NativelyWire.swift */,
 				F40000000000000000000010 /* NativelyIosHost.swift */,
 				F40000000000000000000012 /* NativelyTextStyleResolver.swift */,
@@ -298,6 +304,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				F40000000000000000000004 /* NativelyNavigationTransaction.swift in Sources */,
+				F40000000000000000000005 /* NativelyPageNavigation.swift in Sources */,
 				F40000000000000000000001 /* NativelyWire.swift in Sources */,
 				F40000000000000000000000 /* NativelyIosHost.swift in Sources */,
 				F40000000000000000000002 /* NativelyTextStyleResolver.swift in Sources */,

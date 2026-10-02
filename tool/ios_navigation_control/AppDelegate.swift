@@ -1,0 +1,131 @@
+import UIKit
+
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
+    var window: UIWindow?
+    private var mode = "visible"
+    private var customEdge: UIScreenEdgePanGestureRecognizer?
+    @objc private func customPanChanged(_ recognizer: UIPanGestureRecognizer) {
+        NSLog("CONTROL_PAN state=%ld x=%f", recognizer.state.rawValue, Double(recognizer.translation(in: recognizer.view).x))
+    }
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        NSLog("CONTROL_SHOULD_BEGIN class=%@", NSStringFromClass(type(of: gestureRecognizer)))
+        return true
+    }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        NSLog("CONTROL_RECEIVE class=%@ x=%f", NSStringFromClass(type(of: gestureRecognizer)), Double(touch.location(in: gestureRecognizer.view).x))
+        return true
+    }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        NSLog("CONTROL_SIMULTANEOUS %@ %@", NSStringFromClass(type(of: gestureRecognizer)), NSStringFromClass(type(of: otherGestureRecognizer)))
+        return true
+    }
+    @objc private func customEdgeChanged(_ recognizer: UIScreenEdgePanGestureRecognizer) {
+        NSLog("CONTROL_CUSTOM_EDGE state=%ld x=%f", recognizer.state.rawValue, Double(recognizer.translation(in: recognizer.view).x))
+    }
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        let root = UIViewController()
+        root.title = "root"
+        root.view.backgroundColor = .white
+        let rootButton = UIButton(type: .system)
+        rootButton.setTitle("UIKit Control Root", for: .normal)
+        rootButton.frame = CGRect(x: 80, y: 350, width: 260, height: 80)
+        root.view.addSubview(rootButton)
+        let detail = UIViewController()
+        detail.title = "detail"
+        detail.view.backgroundColor = .white
+        let detailButton = UIButton(type: .system)
+        detailButton.setTitle("UIKit Control Detail", for: .normal)
+        detailButton.frame = CGRect(x: 80, y: 350, width: 260, height: 80)
+        detail.view.addSubview(detailButton)
+        let nav = UINavigationController(rootViewController: root)
+        nav.delegate = self
+        let hidden = ProcessInfo.processInfo.arguments.contains("-hidden")
+        let chromeless = ProcessInfo.processInfo.arguments.contains("-chromeless")
+        let extended = ProcessInfo.processInfo.arguments.contains("-extended")
+        mode = hidden ? "hidden" : extended ? "extended" : chromeless ? "chromeless" : "visible"
+        if chromeless || extended {
+            root.title = nil
+            detail.title = nil
+            root.navigationItem.hidesBackButton = true
+            detail.navigationItem.hidesBackButton = true
+            let appearance = UINavigationBarAppearance()
+            appearance.configureWithTransparentBackground()
+            nav.navigationBar.standardAppearance = appearance
+            nav.navigationBar.scrollEdgeAppearance = appearance
+            nav.navigationBar.compactAppearance = appearance
+            nav.navigationBar.compactScrollEdgeAppearance = appearance
+            nav.navigationBar.isTranslucent = true
+        }
+        if extended {
+            root.edgesForExtendedLayout = .all
+            detail.edgesForExtendedLayout = .all
+            root.extendedLayoutIncludesOpaqueBars = true
+            detail.extendedLayoutIncludesOpaqueBars = true
+        }
+        nav.setNavigationBarHidden(hidden, animated: false)
+        if ProcessInfo.processInfo.arguments.contains("-custom") {
+            nav.setNavigationBarHidden(true, animated: false)
+            let edge = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(customEdgeChanged(_:)))
+            edge.edges = .left
+            edge.delegate = self
+            let pan = UIPanGestureRecognizer(target: self, action: #selector(customPanChanged(_:)))
+            pan.delegate = self
+            nav.view.addGestureRecognizer(pan)
+            nav.view.addGestureRecognizer(edge)
+            NSLog("CONTROL_CUSTOM_INSTALLED enabled=%@ edges=%lu", String(edge.isEnabled), UInt(edge.edges.rawValue))
+            customEdge = edge
+            nav.interactivePopGestureRecognizer?.isEnabled = false
+            nav.interactiveContentPopGestureRecognizer?.isEnabled = false
+        }
+        rootButton.addAction(UIAction { [weak self, weak nav] _ in
+            guard let nav else { return }
+            if ProcessInfo.processInfo.arguments.contains("-ControlNavigationBench") {
+                NSLog("CONTROL_BENCH_CALLBACK_US %lld", Int64(Date().timeIntervalSince1970 * 1_000_000))
+            }
+            nav.pushViewController(detail, animated: true)
+            self?.report("afterPush", nav)
+        }, for: .touchUpInside)
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = nav
+        self.window = window
+        window.makeKeyAndVisible()
+        NSLog("CONTROL mode=%@ hidden=%@ count=%d bar=%@ edge=%@ content=%@", mode, String(hidden), nav.viewControllers.count,
+              String(nav.isNavigationBarHidden), String(describing: nav.interactivePopGestureRecognizer?.isEnabled),
+              String(describing: nav.interactiveContentPopGestureRecognizer?.isEnabled))
+        return true
+    }
+
+    private func report(_ phase: String, _ nav: UINavigationController) {
+        let edge = nav.interactivePopGestureRecognizer
+        let content = nav.interactiveContentPopGestureRecognizer
+        NSLog("CONTROL_STATE mode=%@ phase=%@ hidden=%@ barHidden=%@ count=%d topDetail=%@ interactive=%@ edgeExists=%@ edgeEnabled=%@ edgeAttached=%@ edgeDelegate=%@ edgeState=%d contentExists=%@ contentEnabled=%@ contentAttached=%@ contentDelegate=%@ contentState=%d",
+              mode, phase, String(nav.isNavigationBarHidden), String(nav.navigationBar.isHidden), nav.viewControllers.count,
+              String(nav.topViewController === nav.viewControllers.last && nav.viewControllers.count == 2), String(describing: nav.transitionCoordinator?.isInteractive),
+              String(edge != nil), String(describing: edge?.isEnabled), String(edge?.view === nav.view), String(edge?.delegate != nil), edge?.state.rawValue ?? -1,
+              String(content != nil), String(describing: content?.isEnabled), String(content?.view === nav.view), String(content?.delegate != nil), content?.state.rawValue ?? -1)
+        if let top = nav.topViewController, let window = window {
+            nav.view.layoutIfNeeded()
+            top.view.layoutIfNeeded()
+            let button = top.view.subviews.compactMap { $0 as? UIButton }.first
+            let contentFrame = button.map { top.view.convert($0.frame, to: window) } ?? .null
+            NSLog("CONTROL_GEOMETRY mode=%@ phase=%@ navBounds=%@ barFrame=%@ topFrame=%@ topBounds=%@ safeArea=%@ additionalSafeArea=%@ contentFrame=%@",
+                  mode, phase, String(describing: nav.view.bounds), String(describing: nav.navigationBar.frame),
+                  String(describing: top.view.frame), String(describing: top.view.bounds),
+                  String(describing: top.view.safeAreaInsets), String(describing: top.additionalSafeAreaInsets),
+                  String(describing: contentFrame))
+        }
+    }
+
+    func navigationController(_ navigationController: UINavigationController,
+                              willShow viewController: UIViewController, animated: Bool) {
+        report("willShow", navigationController)
+    }
+
+    func navigationController(_ navigationController: UINavigationController,
+                              didShow viewController: UIViewController, animated: Bool) {
+        report("didShow", navigationController)
+    }
+}

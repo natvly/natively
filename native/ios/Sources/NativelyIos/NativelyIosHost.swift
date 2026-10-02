@@ -2319,6 +2319,19 @@ public struct EventKey: Hashable {
 /// - Clean event teardown: Events must be unregistered before their owning node is deleted.
 /// - Retained identity: Retained controls preserve their underlying UIKit object instance across updates.
 public final class NativelyIosHost {
+    #if canImport(UIKit)
+    var pageNavigators: [UInt64: NativelyPageNavigation] = [:]
+    #endif
+    private static let epochLock = NSLock()
+    private static var lastEpoch: UInt64 = 0
+    private static func allocateEpoch() -> UInt64 {
+        epochLock.lock()
+        defer { epochLock.unlock() }
+        guard lastEpoch < UInt64(Int64.max) else { return 0 }
+        lastEpoch += 1
+        return lastEpoch
+    }
+    public private(set) var navigationEpoch = NativelyIosHost.allocateEpoch()
     public static let shared = NativelyIosHost()
 
     private let runtimeFrameScheduler = NativelyRuntimeFrameScheduler()
@@ -2349,6 +2362,18 @@ public final class NativelyIosHost {
 
     private var recyclableViewDefaults: [ObjectIdentifier: RecyclableViewDefaults] = [:]
 
+    /// Supplied by the application host, never discovered through the responder chain.
+    public private(set) weak var presentationController: UIViewController?
+
+    public func setPresentationController(_ controller: UIViewController?) -> NativelyWireError {
+        guard Thread.isMainThread else { return .threadViolation }
+        guard pageNavigators.isEmpty || presentationController === controller else {
+            return .invalidNavigation
+        }
+        presentationController = controller
+        return .ok
+    }
+
     /// Externally owned platform container root view, held weakly.
     public weak var rootView: UIView? {
         didSet {
@@ -2378,6 +2403,13 @@ public final class NativelyIosHost {
                 textDirection: 1
             )
         }
+        return sampleEnvironment(in: rootView)
+    }
+
+    /// Samples a measured presentation container without changing the application
+    /// root or its deduplication cache. Keyboard geometry is converted into this
+    /// container's coordinates, including for a sheet smaller than the window.
+    func sampleEnvironment(in rootView: UIView) -> NativelyEnvironmentSnapshot {
         let bounds = rootView.bounds
         let width = Double(bounds.width)
         let height = Double(bounds.height)
@@ -3956,6 +3988,13 @@ public final class NativelyIosHost {
         guard nodeParents[nodeId] == nil else {
             return .invalidParent
         }
+        #if canImport(UIKit)
+        // Presentation ownership is not a logical node-parent edge. A staged
+        // or detached exit root remains reserved until navigation releases it.
+        guard !pageNavigators.values.contains(where: { $0.ownedRoots.contains(nodeId) }) else {
+            return .invalidParent
+        }
+        #endif
 
         if let previous = mountedContentRoot, previous != nodeId {
             registry[previous]?.removeFromSuperview()
@@ -4002,12 +4041,65 @@ public final class NativelyIosHost {
         var parents = nodeParents
         var children = childrenMap
         var shadowEvents = registeredEvents
+        #if canImport(UIKit)
+        var navigationRoots = Set(pageNavigators.values.flatMap { $0.ownedRoots })
+        var navigationContainers = Set<UInt64>()
+        let navigatorIds = Set(pageNavigators.keys).union(commands.compactMap { command -> UInt64? in
+            if case .navigation(let value) = command { return value.identity.navigator }
+            return nil
+        })
+        for navigator in navigatorIds where registry[navigator] != nil {
+            var node: UInt64? = navigator
+            while let current = node, navigationContainers.insert(current).inserted { node = nodeParents[current] }
+        }
+        var navigationReady: [UInt64: Set<UInt64>] = [:]
+        var navigationTransitions = Set<UInt64>()
+        #endif
 
         // ---------------------------------------------------------------------
         // Phase A: Validate complete semantic batch against shadow state.
         // ---------------------------------------------------------------------
         for command in commands {
             switch command {
+            case .navigation(let command):
+                #if canImport(UIKit)
+                let owner = pageNavigators[command.identity.navigator]
+                do {
+                    if [1, 3, 4].contains(command.action), !navigationTransitions.insert(command.identity.navigator).inserted { return .invalidNavigation }
+                    if command.action == 1 {
+                        if owner == nil {
+                            let navigator = command.identity.navigator
+                            guard let parent = presentationController, let parentView = parent.viewIfLoaded,
+                                  let container = registry[navigator], type(of: container) == UIView.self,
+                                  container.window != nil,
+                                  container === parentView || container.isDescendant(of: parentView) else { return .navigationUnavailable }
+                            guard command.identity.epoch == navigationEpoch, navigationEpoch != 0,
+                                  command.identity.transaction % 2 == 1,
+                                  (children[navigator] ?? []).isEmpty, container.subviews.isEmpty else { return .invalidNavigation }
+                            let desired = try command.project(committed: [], revision: 0, rootAvailable: { nodes.contains($0) })
+                            guard desired.count == 1, desired[0].kind == 0,
+                                  !navigationContainers.contains(desired[0].root),
+                                  !navigationRoots.contains(desired[0].root), parents[desired[0].root] == nil,
+                                  registry[desired[0].root]?.superview == nil else { return .invalidNavigation }
+                            navigationRoots.insert(desired[0].root)
+                        } else if let desired = try owner!.projectPreparation(command, rootAvailable: { nodes.contains($0) },
+                            rootUnowned: { !navigationRoots.contains($0) && parents[$0] == nil && registry[$0]?.superview == nil }) {
+                            navigationRoots.formUnion(desired.map(\.root))
+                        }
+                    } else {
+                        guard let owner else { return .navigationUnavailable }
+                        guard owner.acceptsControl(command, readyInBatch: navigationReady[command.identity.navigator] ?? []) else { return .invalidNavigation }
+                        if command.action == 2 {
+                            guard let root = owner.rootForPresentation(command.presentation), nodes.contains(root), parents[root] == nil else { return .invalidParent }
+                            navigationReady[command.identity.navigator, default: []].insert(command.presentation)
+                        }
+                        if command.action == 4 { navigationRoots.subtract(owner.releasableRoots(command) ?? []) }
+                    }
+                } catch let error as NativelyWireError { return error }
+                  catch { return .invalidNavigation }
+                #else
+                return .navigationUnavailable
+                #endif
             case .createNode(let id, let type):
                 guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
@@ -4020,6 +4112,9 @@ public final class NativelyIosHost {
                 children[id] = []
 
             case .deleteNode(let id):
+                #if canImport(UIKit)
+                guard !navigationRoots.contains(id), !navigationContainers.contains(id) else { return .invalidParent }
+                #endif
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
@@ -4038,6 +4133,9 @@ public final class NativelyIosHost {
                 children.removeValue(forKey: id)
 
             case .insertChild(let parentId, let childId, let index):
+                #if canImport(UIKit)
+                guard !navigationRoots.contains(childId), !navigatorIds.contains(parentId) else { return .invalidParent }
+                #endif
                 guard parentId != childId else {
                     return .selfParenting
                 }
@@ -4057,6 +4155,9 @@ public final class NativelyIosHost {
                 parents[childId] = parentId
 
             case .removeChild(let parentId, let childId):
+                #if canImport(UIKit)
+                guard !navigationContainers.contains(childId) else { return .invalidParent }
+                #endif
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
@@ -4107,7 +4208,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -4120,7 +4221,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -4180,6 +4281,22 @@ public final class NativelyIosHost {
 
         for command in commands {
             switch command {
+            case .navigation(let command):
+                #if canImport(UIKit)
+                do {
+                    let owner: NativelyPageNavigation
+                    if let existing = pageNavigators[command.identity.navigator] { owner = existing }
+                    else {
+                        guard let container = registry[command.identity.navigator] else { return .navigationFailed }
+                        owner = try NativelyPageNavigation(host: self, container: container,
+                            epoch: navigationEpoch, navigator: command.identity.navigator)
+                    }
+                    if command.action == 1 { try owner.prepare(command) }
+                    else if try !owner.control(command) { return .navigationFailed }
+                } catch { return .navigationFailed }
+                #else
+                return .navigationUnavailable
+                #endif
             case .createNode(let id, let type):
                 let view: UIView
                 if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type),
@@ -5903,7 +6020,7 @@ public final class NativelyIosHost {
             return
         }
 
-        if ["edit", "submit", "focusChange"].contains(eventType) {
+        if ["navigation", "edit", "submit", "focusChange"].contains(eventType) {
             return
         }
 
@@ -5944,7 +6061,7 @@ public final class NativelyIosHost {
             return
         }
 
-        if ["edit", "submit", "focusChange"].contains(eventType) {
+        if ["navigation", "edit", "submit", "focusChange"].contains(eventType) {
             return
         }
 
@@ -6124,6 +6241,10 @@ public final class NativelyIosHost {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        navigationEpoch = 0
+        #if canImport(UIKit)
+        Array(pageNavigators.values).forEach { $0.close() }
+        #endif
         runtimeFrameScheduler.cancel()
         // Snapshot keys before iterating to avoid mutating registeredEvents while iterating.
         for key in Array(registeredEvents) {
@@ -6152,6 +6273,7 @@ public final class NativelyIosHost {
         #else
         s_inMemoryPasteboard = nil
         #endif
+        navigationEpoch = Self.allocateEpoch()
     }
 }
 
@@ -6192,6 +6314,12 @@ public func natively_ios_set_root_view(_ rootViewPtr: UnsafeMutableRawPointer?) 
 @_cdecl("natively_ios_mount_content_root")
 public func natively_ios_mount_content_root(_ nodeId: UInt64) -> Int32 {
     NativelyIosHost.shared.mountContentRoot(nodeId).rawValue
+}
+
+@_cdecl("natively_ios_navigation_epoch")
+public func natively_ios_navigation_epoch() -> UInt64 {
+    guard Thread.isMainThread else { return 0 }
+    return NativelyIosHost.shared.navigationEpoch
 }
 
 @_cdecl("natively_ios_reset")

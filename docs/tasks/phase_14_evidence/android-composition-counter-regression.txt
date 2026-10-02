@@ -1,0 +1,8 @@
+
+com.natively.android.NavigationRuntimeProbeTest:......
+
+Time: 35.915
+
+OK (8 tests)
+
+

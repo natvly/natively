@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'navigation_wire.dart';
 import 'protocol.dart';
 
 /// Safe bounds-checked binary wire decoder for [MutationBatch].
@@ -76,6 +77,18 @@ class BinaryMutationBatchDecoder {
       }
 
       switch (opcode) {
+        case NativeOpcode.navigation:
+          _requireRemaining(bytes, offset, 5);
+          final length = byteData.getUint32(offset + 1, Endian.little);
+          _requireRemaining(bytes, offset + 5, length);
+          mutations.add(
+            NavigationMutation(
+              NativeNavigationCodec.decodeCommand(
+                Uint8List.sublistView(bytes, offset, offset + 5 + length),
+              ),
+            ),
+          );
+          offset += 5 + length;
         case NativeOpcode.createNode:
           _requireRemaining(bytes, offset, 8 + 2);
           final id = byteData.getUint64(offset, Endian.little);

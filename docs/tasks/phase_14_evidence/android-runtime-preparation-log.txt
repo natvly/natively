@@ -1,0 +1,22 @@
+--------- beginning of main
+09-26 03:12:54.981  7315  7315 I NAVIGATION_RUNTIME: measured 1280x2856 pass=1
+09-26 03:12:54.988  7315  7315 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:12:54.989  7315  7315 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2856
+09-26 03:12:55.028  7315  7315 I NAVIGATION_RUNTIME: measured 1280x2784 pass=2
+09-26 03:12:55.029  7315  7315 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:12:55.051  7315  7315 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2784
+09-26 03:12:55.073  7315  7315 I NAVIGATION_RUNTIME: measured 1280x2784 pass=3
+09-26 03:12:55.074  7315  7315 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:12:55.074  7315  7315 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2784
+09-26 03:12:55.074  7315  7315 I NAVIGATION_RUNTIME: first content draw prepared=true
+09-26 03:12:55.311  7315  7315 I NAVIGATION_RUNTIME: first content draw prepared=true
+09-26 03:12:55.595  7315  7315 I NAVIGATION_RUNTIME: first content draw prepared=true
+09-26 03:12:58.263  7315  7315 I NAVIGATION_RUNTIME: measured 1280x2856 pass=1
+09-26 03:12:58.267  7315  7315 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:12:58.267  7315  7315 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2856
+09-26 03:12:58.290  7315  7315 I NAVIGATION_RUNTIME: measured 1280x2856 pass=2
+09-26 03:12:58.290  7315  7315 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:12:58.290  7315  7315 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2856
+09-26 03:12:58.291  7315  7315 I NAVIGATION_RUNTIME: first content draw prepared=true
+09-26 03:12:58.340  7315  7315 I NAVIGATION_RUNTIME: first content draw prepared=true
+09-26 03:12:58.909  7315  7315 I NAVIGATION_RUNTIME: first content draw prepared=true

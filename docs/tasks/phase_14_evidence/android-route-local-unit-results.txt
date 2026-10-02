@@ -1,0 +1,2 @@
+{'name': 'com.natively.android.NativelyAndroidHostTest', 'tests': '64', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-09-26T07:33:39.550Z', 'hostname': 'Bins-MacBook-Pro.local', 'time': '8.775'}
+{'name': 'com.natively.android.NativelyDensityTest', 'tests': '4', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-09-26T07:33:48.330Z', 'hostname': 'Bins-MacBook-Pro.local', 'time': '0.004'}

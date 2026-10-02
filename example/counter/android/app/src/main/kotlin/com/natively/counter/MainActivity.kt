@@ -1,6 +1,6 @@
 package com.natively.counter
 
-import android.app.Activity
+import androidx.fragment.app.FragmentActivity
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
@@ -17,7 +17,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 
-class MainActivity : Activity() {
+class MainActivity : FragmentActivity() {
     companion object {
         const val TAG = "NativelyMainActivity"
         init {

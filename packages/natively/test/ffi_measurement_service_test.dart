@@ -29,6 +29,10 @@ class _NoopBindings implements NativelyFfiBindings {
   void Function() get reset => () {};
 
   @override
+  int Function() get navigationEpoch =>
+      () => 1;
+
+  @override
   Pointer<Void> Function(int nodeId) get getView =>
       (_) => nullptr;
 

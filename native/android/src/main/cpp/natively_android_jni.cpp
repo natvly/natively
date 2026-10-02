@@ -18,6 +18,8 @@ static jclass s_bridge_class = nullptr;
 static jmethodID s_apply_mutations_mid = nullptr;
 static jmethodID s_mount_content_root_mid = nullptr;
 static jmethodID s_reset_mid = nullptr;
+static jmethodID s_navigation_epoch_mid = nullptr;
+static bool s_reset_failed = false;
 static jmethodID s_view_count_mid = nullptr;
 static jmethodID s_trigger_event_mid = nullptr;
 static jmethodID s_is_host_ready_mid = nullptr;
@@ -66,6 +68,8 @@ static void ensure_bridge_class(JNIEnv* env) {
                 s_bridge_class, "measureText", "(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)J");
             s_mount_content_root_mid = env->GetStaticMethodID(
                 s_bridge_class, "mountContentRoot", "(J)I");
+            s_navigation_epoch_mid = env->GetStaticMethodID(
+                s_bridge_class, "navigationEpoch", "()J");
             s_reset_mid = env->GetStaticMethodID(
                 s_bridge_class, "reset", "()V");
             s_view_count_mid = env->GetStaticMethodID(
@@ -152,7 +156,7 @@ Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
 
 __attribute__((visibility("default")))
 uint32_t natively_android_abi_version(void) {
-    return 3;
+    return 4;
 }
 
 __attribute__((visibility("default")))
@@ -275,14 +279,38 @@ int32_t natively_android_mount_content_root(uint64_t node_id) {
 }
 
 __attribute__((visibility("default")))
+uint64_t natively_android_navigation_epoch(void) {
+    if (s_reset_failed) return 0;
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (env == nullptr) return 0;
+    ensure_bridge_class(env);
+    jlong epoch = 0;
+    if (!env->ExceptionCheck() && s_bridge_class != nullptr && s_navigation_epoch_mid != nullptr) {
+        epoch = env->CallStaticLongMethod(s_bridge_class, s_navigation_epoch_mid);
+    }
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+        epoch = 0;
+    }
+    release_jni_env(attached);
+    return epoch > 0 ? static_cast<uint64_t>(epoch) : 0;
+}
+
+__attribute__((visibility("default")))
 void natively_android_reset(void) {
+    s_reset_failed = true;
     bool attached = false;
     JNIEnv* env = get_jni_env(&attached);
     if (env != nullptr) {
         ensure_bridge_class(env);
-        if (s_bridge_class != nullptr && s_reset_mid != nullptr) {
+        if (!env->ExceptionCheck() && s_bridge_class != nullptr && s_reset_mid != nullptr) {
             env->CallStaticVoidMethod(s_bridge_class, s_reset_mid);
+            s_reset_failed = env->ExceptionCheck();
         }
+        // Reset has a void ABI. The epoch query reports unavailable until a
+        // later reset succeeds; never leave a pending Java exception in Dart.
+        if (env->ExceptionCheck()) env->ExceptionClear();
     }
     release_jni_env(attached);
     s_event_dispatcher = nullptr;

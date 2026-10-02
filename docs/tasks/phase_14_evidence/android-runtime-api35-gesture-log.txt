@@ -1,0 +1,138 @@
+--------- beginning of main
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME: measured 1280x2856 pass=1 insets=WindowInsets{
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     statusBars=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     systemGestures=Insets{left=90, top=72, right=90, bottom=96} max=Insets{left=90, top=72, right=90, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)]
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     mandatorySystemGestures=Insets{left=0, top=72, right=0, bottom=96} max=Insets{left=0, top=72, right=0, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)]
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     tappableElement=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     displayCutout=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     windowDecor=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=0, center=Point(0, 0)}, RoundedCorner{position=TopRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomLeft, radius=0, center=Point(0, 0)}]}
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 72) rotation=0}
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     displayShape=DisplayShape{ spec=2047849127 displayWidth=1280 displayHeight=2856 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     forceConsumingTypes=
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     suppressScrimTypes=navigationBars
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     compatIgnoreVisibility=true
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     systemWindowInsetsConsumed=false
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     stableInsetsConsumed=false
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     displayCutoutConsumed=false
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     frameWidth=1280
+09-26 03:21:38.472  4393  4393 I NAVIGATION_RUNTIME:     frameHeight=2856}
+09-26 03:21:38.487  4393  4393 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:21:38.487  4393  4393 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2856
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME: measured 1280x2784 pass=2 insets=WindowInsets{
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     statusBars=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     systemGestures=Insets{left=90, top=72, right=90, bottom=96} max=Insets{left=90, top=72, right=90, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)]
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     mandatorySystemGestures=Insets{left=0, top=72, right=0, bottom=96} max=Insets{left=0, top=72, right=0, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)]
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     tappableElement=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     displayCutout=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     windowDecor=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=0, center=Point(0, 0)}, RoundedCorner{position=TopRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomLeft, radius=0, center=Point(0, 0)}]}
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 72) rotation=0}
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     displayShape=DisplayShape{ spec=2047849127 displayWidth=1280 displayHeight=2856 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     forceConsumingTypes=
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     suppressScrimTypes=navigationBars
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     compatIgnoreVisibility=true
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     systemWindowInsetsConsumed=false
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     stableInsetsConsumed=false
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     displayCutoutConsumed=false
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     frameWidth=1280
+09-26 03:21:38.545  4393  4393 I NAVIGATION_RUNTIME:     frameHeight=2856}
+09-26 03:21:38.546  4393  4393 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:21:38.563  4393  4393 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2784
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME: measured 1280x2784 pass=3 insets=WindowInsets{
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     statusBars=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     systemGestures=Insets{left=90, top=72, right=90, bottom=96} max=Insets{left=90, top=72, right=90, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)]
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     mandatorySystemGestures=Insets{left=0, top=72, right=0, bottom=96} max=Insets{left=0, top=72, right=0, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)]
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     tappableElement=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     displayCutout=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     windowDecor=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=0, center=Point(0, 0)}, RoundedCorner{position=TopRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomLeft, radius=0, center=Point(0, 0)}]}
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 72) rotation=0}
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     displayShape=DisplayShape{ spec=2047849127 displayWidth=1280 displayHeight=2856 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     forceConsumingTypes=
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     suppressScrimTypes=navigationBars
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     compatIgnoreVisibility=true
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     systemWindowInsetsConsumed=false
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     stableInsetsConsumed=false
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     displayCutoutConsumed=false
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     frameWidth=1280
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME:     frameHeight=2856}
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2784
+09-26 03:21:38.574  4393  4393 I NAVIGATION_RUNTIME: first content draw prepared=true
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME: measured 1280x2856 pass=1 insets=WindowInsets{
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     statusBars=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     systemGestures=Insets{left=90, top=72, right=90, bottom=96} max=Insets{left=90, top=72, right=90, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)]
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     mandatorySystemGestures=Insets{left=0, top=72, right=0, bottom=96} max=Insets{left=0, top=72, right=0, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)]
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     tappableElement=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     displayCutout=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     windowDecor=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=0, center=Point(0, 0)}, RoundedCorner{position=TopRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomLeft, radius=0, center=Point(0, 0)}]}
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 72) rotation=0}
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     displayShape=DisplayShape{ spec=2047849127 displayWidth=1280 displayHeight=2856 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     forceConsumingTypes=
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     suppressScrimTypes=navigationBars
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     compatIgnoreVisibility=false
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     systemWindowInsetsConsumed=false
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     stableInsetsConsumed=false
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     displayCutoutConsumed=false
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     frameWidth=1280
+09-26 03:21:40.691  4393  4393 I NAVIGATION_RUNTIME:     frameHeight=2856}
+09-26 03:21:40.694  4393  4393 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2856
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME: measured 1280x2856 pass=2 insets=WindowInsets{
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     statusBars=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     systemGestures=Insets{left=90, top=72, right=90, bottom=96} max=Insets{left=90, top=72, right=90, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856)]
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     mandatorySystemGestures=Insets{left=0, top=72, right=0, bottom=96} max=Insets{left=0, top=72, right=0, bottom=96} vis=true boundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)] maxBoundingRects=[Rect(0, 0 - 1280, 72), Rect(0, 2760 - 1280, 2856)]
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     tappableElement=Insets{left=0, top=72, right=0, bottom=0} max=Insets{left=0, top=72, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 72)] maxBoundingRects=[Rect(0, 0 - 1280, 72)]
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     displayCutout=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     windowDecor=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=0, center=Point(0, 0)}, RoundedCorner{position=TopRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomLeft, radius=0, center=Point(0, 0)}]}
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 72) rotation=0}
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     displayShape=DisplayShape{ spec=2047849127 displayWidth=1280 displayHeight=2856 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     forceConsumingTypes=
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     suppressScrimTypes=navigationBars
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     compatIgnoreVisibility=false
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     systemWindowInsetsConsumed=false
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     stableInsetsConsumed=false
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     displayCutoutConsumed=false
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     frameWidth=1280
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME:     frameHeight=2856}
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME: metrics dispatch returned
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME: ordinary Dart commit verified root=1280x2856
+09-26 03:21:40.695  4393  4393 I NAVIGATION_RUNTIME: first content draw prepared=true

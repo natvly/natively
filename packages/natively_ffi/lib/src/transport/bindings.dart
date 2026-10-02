@@ -47,6 +47,11 @@ typedef _MountContentRootC = Int32 Function(Uint64 nodeId);
 typedef NativeMountContentRootFn = int Function(int nodeId);
 
 /// Native C function signature for resetting all host state.
+typedef _NavigationEpochC = Uint64 Function();
+
+/// Native process identity for the current application session; zero is unavailable.
+typedef NativeNavigationEpochFn = int Function();
+
 typedef _ResetC = Void Function();
 
 /// Dart signature for resetting all host state.
@@ -167,6 +172,10 @@ class NativelyFfiBindings {
             '${prefix}_mount_content_root',
           ),
       reset = library.lookupFunction<_ResetC, NativeResetFn>('${prefix}_reset'),
+      navigationEpoch = library
+          .lookupFunction<_NavigationEpochC, NativeNavigationEpochFn>(
+            '${prefix}_navigation_epoch',
+          ),
       getView = library.lookupFunction<_GetViewC, NativeGetViewFn>(
         '${prefix}_get_view',
       ),
@@ -276,6 +285,7 @@ class NativelyFfiBindings {
 
   /// Resets all host state (registry, recognizers, dispatcher).
   final NativeResetFn reset;
+  final NativeNavigationEpochFn navigationEpoch;
 
   /// Test inspection: retrieves a native view pointer for [nodeId].
   final NativeGetViewFn getView;

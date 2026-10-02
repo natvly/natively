@@ -1,0 +1,7 @@
+Flutter tag: 3.47.2
+Commit: d3b14c876900e553bc736ca19295fc09e3853e8e
+Source repository: https://github.com/flutter/flutter
+Read from local Git tag; no implementation source copied into Natively.
+navigator.dart SHA-256: 80c0bead88a92c921691955922cc5f7d9bd3fa2bdc336d254110c63d1b54dea2
+router.dart SHA-256: 8e7d6b76086b5cffed3354f7282d1bdd1e24d3d3ab95f908b5fda904afa76b88
+Local executable: Flutter 3.44.8 / Dart 3.12.2 (not the Phase 14 oracle).

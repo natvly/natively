@@ -32,6 +32,7 @@ export 'src/wire/measurement_encoder.dart'
         NativeMeasurementSpan,
         NativelyMeasurementEncoder;
 export 'src/wire/measurement_protocol.dart' show NativelyMeasurementProtocol;
+export 'src/wire/navigation_wire.dart' show NativeNavigationCodec;
 export 'src/wire/protocol.dart'
     show
         NativeHostErrorCode,

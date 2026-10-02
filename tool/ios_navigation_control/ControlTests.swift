@@ -1,0 +1,557 @@
+import XCTest
+import UIKit
+
+final class ControlTests: XCTestCase {
+    func testNativelyGesturePriorityWithRealNestedScrolling() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let open = app.buttons["Open gesture priority"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20), app.debugDescription)
+        open.tap()
+        let edgeButton = app.buttons["Edge action"]
+        let contentButton = app.buttons["Content action"]
+        XCTAssertTrue(edgeButton.waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(contentButton.exists)
+
+        // Neither button navigates; a pan beginning on it must remain its own input.
+        let edgeStart = edgeButton.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.5))
+        edgeStart.press(forDuration: 0.1,
+                        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.17)))
+        XCTAssertTrue(edgeButton.exists, "Leading-edge control pan must not pop")
+        let contentStart = contentButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        contentStart.press(forDuration: 0.1,
+                           thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.23)))
+        XCTAssertTrue(contentButton.exists, "Content control pan must not pop")
+        contentButton.tap()
+        XCTAssertFalse(app.staticTexts["Control taps 0"].exists,
+                       "The control must remain actionable after competing pans")
+
+        let horizontal = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Horizontal offset '")).firstMatch
+        XCTAssertTrue(horizontal.waitForExistence(timeout: 5))
+        let horizontalItem = app.staticTexts["Horizontal item 0"]
+        XCTAssertTrue(horizontalItem.waitForExistence(timeout: 5), app.debugDescription)
+        let horizontalStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.41))
+        let horizontalEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.41))
+        horizontalStart.press(forDuration: 0.1, thenDragTo: horizontalEnd)
+        XCTAssertGreaterThan(Double(horizontal.label.split(separator: " ").last ?? "0") ?? 0, 0,
+                             "Horizontal scroll inside vertical list must retain its pan")
+        XCTAssertTrue(edgeButton.exists)
+
+        let verticalStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.76))
+        let verticalEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.42))
+        verticalStart.press(forDuration: 0.1, thenDragTo: verticalEnd)
+        let vertical = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Vertical offset '")).firstMatch
+        XCTAssertTrue(vertical.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(Double(vertical.label.split(separator: " ").last ?? "0") ?? 0, 0,
+                             "The vertical list must actually scroll")
+        XCTAssertTrue(edgeButton.exists)
+
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.70))
+        edge.press(forDuration: 0.1,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.19, dy: 0.70)),
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(edgeButton.exists, "Edge cancel over vertical scroll retains route")
+        edge.press(forDuration: 0.1,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.87, dy: 0.70)))
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "Edge commit over vertical scroll returns home")
+        XCTAssertTrue(edgeButton.waitForNonExistence(timeout: 10))
+    }
+
+    func testNativelyPriorityPageEditorSelectionAndContentBack() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let open = app.buttons["Open gesture priority"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20), app.debugDescription)
+        open.tap()
+        let edgeButton = app.buttons["Edge action"]
+        XCTAssertTrue(edgeButton.waitForExistence(timeout: 20), app.debugDescription)
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
+        field.tap()
+        field.typeText(" ABC")
+        XCTAssertEqual(field.value as? String, "Selection stays here ABC")
+        let fieldStart = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        fieldStart.press(forDuration: 0.1,
+                         thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.23)))
+        XCTAssertTrue(edgeButton.exists, "The editable control retains its pan")
+        XCTAssertEqual(field.value as? String, "Selection stays here ABC")
+
+        let selectable = app.textViews.containing(NSPredicate(format: "value CONTAINS 'Select this native'")).firstMatch
+        XCTAssertTrue(selectable.waitForExistence(timeout: 5), app.debugDescription)
+        selectable.press(forDuration: 1.0)
+        XCTAssertTrue(edgeButton.exists, "Native read-only text selection must not pop")
+        selectable.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.29)))
+        XCTAssertTrue(edgeButton.exists, "Selectable text pan must not start back")
+
+        let contentStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.70))
+        contentStart.press(forDuration: 0.1,
+                           thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.48, dy: 0.70)),
+                           withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(edgeButton.exists, "Content cancellation retains the route")
+        XCTAssertEqual(field.value as? String, "Selection stays here ABC")
+        contentStart.press(forDuration: 0.1,
+                           thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.70)))
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "Content commit returns home once")
+        XCTAssertTrue(edgeButton.waitForNonExistence(timeout: 10))
+    }
+
+    func testNativelyRotationDuringActiveInteractiveBack() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let open = app.buttons["Open gesture priority"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20), app.debugDescription)
+        open.tap()
+        let detail = app.buttons["Edge action"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let rotated = expectation(description: "Rotated while the back pan is held")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            rotated.fulfill()
+        }
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.70))
+        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.40, dy: 0.70))
+        start.press(forDuration: 0.1, thenDragTo: mid,
+                    withVelocity: .slow, thenHoldForDuration: 3)
+        wait(for: [rotated], timeout: 5)
+        XCTAssertTrue(detail.waitForExistence(timeout: 10),
+                      "The subthreshold interaction must cancel after rotation")
+        XCTAssertFalse(open.exists, "Rotation must not expose the home route as committed")
+        XCUIDevice.shared.orientation = .portrait
+        let finish = app.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.70))
+        start.press(forDuration: 0.1, thenDragTo: finish)
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "The next gesture still works")
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 10))
+    }
+
+    // Run with the CLI-managed fixture and issue `R` while the drag is held.
+    // The test itself must not relaunch or reset the app, which would bypass
+    // the normal runtime/session reset path under examination.
+    func testNativelyHotRestartDuringActiveInteractiveBack() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let open = app.buttons["Open gesture priority"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20), app.debugDescription)
+        open.tap()
+        let detail = app.buttons["Edge action"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+        print("NATIVELY_RESET_HOLD_READY")
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.70))
+        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.40, dy: 0.70))
+        start.press(forDuration: 0.1, thenDragTo: mid,
+                    withVelocity: .slow, thenHoldForDuration: 10)
+        XCTAssertTrue(open.waitForExistence(timeout: 20),
+                      "Hot restart restores the single initial route")
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 10))
+        open.tap()
+        XCTAssertTrue(detail.waitForExistence(timeout: 20),
+                      "The new session can push after active-interaction reset")
+        let finish = app.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.70))
+        start.press(forDuration: 0.1, thenDragTo: finish)
+        XCTAssertTrue(open.waitForExistence(timeout: 10),
+                      "The new session can settle a native pop")
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 10))
+    }
+
+    func testNativelyReducedMotionInteractiveBack() {
+        XCTAssertTrue(UIAccessibility.isReduceMotionEnabled,
+                      "Enable Reduce Motion in simulator Settings before this check")
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let open = app.buttons["Open gesture priority"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20), app.debugDescription)
+        open.tap()
+        let detail = app.buttons["Edge action"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.70))
+        edge.press(forDuration: 0.1,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.19, dy: 0.70)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(detail.exists, "Reduce Motion cancellation retains detail")
+        XCTAssertFalse(open.exists)
+        let content = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.70))
+        content.press(forDuration: 0.1,
+                      thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.70)))
+        XCTAssertTrue(open.waitForExistence(timeout: 10),
+                      "Reduce Motion completion returns to home")
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 10))
+    }
+
+    func testNativelyPublicFormVerticalDragAndInteractiveBack() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let home = app.buttons["Push details"]
+        let form = app.staticTexts["Form"]
+        if !form.exists {
+            XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+            home.tap()
+        }
+        XCTAssertTrue(form.waitForExistence(timeout: 20), app.debugDescription)
+        let verticalStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.48))
+        let verticalEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        verticalStart.press(forDuration: 0.1, thenDragTo: verticalEnd)
+        XCTAssertTrue(form.exists, "A vertical drag must not pop the form")
+
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.26))
+        let cancel = app.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.26))
+        edge.press(forDuration: 0.1, thenDragTo: cancel,
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(form.exists, "Cancelled edge swipe must retain the scrollable form")
+
+        let commit = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.26))
+        edge.press(forDuration: 0.1, thenDragTo: commit)
+        XCTAssertTrue(home.waitForExistence(timeout: 10),
+                      "Edge swipe through a vertical list must pop exactly once")
+        XCTAssertTrue(form.waitForNonExistence(timeout: 10))
+    }
+
+    func testNativelyPublicPushOnly() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let home = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Push'")).firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+        print("NAV_BENCH_TAP_WALL \(Date().timeIntervalSince1970)")
+        home.tap()
+        XCTAssertTrue(app.buttons["Pop details"].waitForExistence(timeout: 20), app.debugDescription)
+    }
+
+    func testNativelyPublicPopOnly() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let detail = app.buttons["Pop details"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+        detail.tap()
+        XCTAssertTrue(app.buttons["Push again (done)"].waitForExistence(timeout: 20), app.debugDescription)
+    }
+
+    func testNativelyPublicRepeatedPushPop() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        for run in 0..<5 {
+            let home = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Push'")).firstMatch
+            XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+            print("NAV_UI_RUN \(run) push")
+            home.tap()
+            let detail = app.buttons["Pop details"]
+            XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+            print("NAV_UI_RUN \(run) pop")
+            detail.tap()
+            XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+            XCTAssertTrue(detail.waitForNonExistence(timeout: 20), app.debugDescription)
+        }
+    }
+
+    func testNativelyPublicRapidRepeatedActions() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let home = app.buttons["Push details"]
+        XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+        home.doubleTap()
+        let detail = app.buttons["Pop details"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+        detail.doubleTap()
+        XCTAssertTrue(app.buttons["Push again (done)"].waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 20), app.debugDescription)
+    }
+
+    func testNativelyPublicPushPopResult() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let home = app.buttons["Push details"]
+        XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+        home.tap()
+        let detail = app.buttons["Pop details"]
+        guard detail.waitForExistence(timeout: 5) else {
+            XCTFail(app.debugDescription)
+            return
+        }
+        detail.tap()
+        XCTAssertTrue(app.buttons["Push again (done)"].waitForExistence(timeout: 20), app.debugDescription)
+    }
+    func testNativelySingleEdgePopDiagnostic() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let home = app.buttons["Push details"]
+        XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+        home.tap()
+        let detail = app.buttons["Pop details"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.55))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: end)
+        XCTAssertTrue(home.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 10), app.debugDescription)
+    }
+
+    func testNativelyNoChromeInteractiveFallback() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let home = app.buttons["Push details"]
+        XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+        home.tap()
+        let detail = app.buttons["Pop details"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+        let cancelStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.55))
+        let cancelEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.20, dy: 0.55))
+        cancelStart.press(forDuration: 0.1, thenDragTo: cancelEnd, withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Cancelled edge swipe must retain detail")
+        let middleStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
+        let middleEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55))
+        middleStart.press(forDuration: 0.1, thenDragTo: middleEnd)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Short content swipe must cancel")
+        let commitStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.55))
+        let commitEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55))
+        commitStart.press(forDuration: 0.1, thenDragTo: commitEnd)
+        XCTAssertTrue(home.waitForExistence(timeout: 10), "Committed edge swipe must return home")
+        XCTAssertFalse(detail.exists)
+        let rootStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.55))
+        let rootEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55))
+        rootStart.press(forDuration: 0.1, thenDragTo: rootEnd)
+        XCTAssertTrue(home.waitForExistence(timeout: 5), "Root edge swipe must not pop")
+    }
+    func testNativelyContentAreaBackKeepsControlsInteractive() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let home = app.buttons["Push details"]
+        XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+        home.tap()
+        let detail = app.buttons["Pop details"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+
+        // Blank route content admits the same native interaction as the edge.
+        let blankStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.70))
+        let shortEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.48, dy: 0.70))
+        blankStart.press(forDuration: 0.1, thenDragTo: shortEnd,
+                         withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Content swipe cancellation retains detail")
+
+        let commitEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.70))
+        blankStart.press(forDuration: 0.1, thenDragTo: commitEnd)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Push'")).firstMatch
+            .waitForExistence(timeout: 10), "Content swipe commits once")
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 10))
+    }
+    func testNativelyRTL() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["-NativelyAcceptanceRTL"]
+        app.launch()
+        let home = app.buttons["Push details"]
+        XCTAssertTrue(home.waitForExistence(timeout: 20), app.debugDescription)
+        home.tap()
+        let detail = app.buttons["Pop details"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.55))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: end)
+        XCTAssertTrue(home.waitForExistence(timeout: 10), "RTL leading-edge swipe must pop")
+        XCTAssertFalse(detail.exists)
+    }
+    func testNativelyEditorCancellationAndResult() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let open = app.buttons["Open probe detail"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20), app.debugDescription)
+        open.tap()
+        let detail = app.buttons["Pop detail"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 25), app.debugDescription)
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
+        field.tap()
+        field.typeText(" ABC")
+        XCTAssertEqual(field.value as? String, "Retained detail ABC")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "Editor must own a visible keyboard before the swipe")
+        let cancelStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.30))
+        let cancelEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.20, dy: 0.30))
+        cancelStart.press(forDuration: 0.1, thenDragTo: cancelEnd, withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "Retained detail ABC")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "Cancelled swipe must retain editing ownership")
+        let commitEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.30))
+        cancelStart.press(forDuration: 0.1, thenDragTo: commitEnd)
+        XCTAssertTrue(app.buttons["Probe home returned 1"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(detail.exists)
+    }
+    func testNativelyContentSwipeRespectsEditorAndButton() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let open = app.buttons["Open probe detail"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20), app.debugDescription)
+        open.tap()
+        let detail = app.buttons["Pop detail"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20), app.debugDescription)
+
+        // The action on this button focuses the editor but never pops a route.
+        let focusButton = app.buttons["Focus detail editor"]
+        XCTAssertTrue(focusButton.waitForExistence(timeout: 5))
+        let buttonStart = focusButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let buttonEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.3))
+        buttonStart.press(forDuration: 0.1, thenDragTo: buttonEnd)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "A control pan must not start back")
+
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(" ABC")
+        XCTAssertEqual(field.value as? String, "Retained detail ABC")
+        let fieldStart = field.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        fieldStart.press(forDuration: 0.1, thenDragTo: buttonEnd)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Editor pan must not start back")
+        XCTAssertEqual(field.value as? String, "Retained detail ABC")
+
+        let blankStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.45))
+        let shortEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.48, dy: 0.45))
+        blankStart.press(forDuration: 0.1, thenDragTo: shortEnd,
+                         withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Content cancel retains route")
+        XCTAssertEqual(field.value as? String, "Retained detail ABC")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "Content cancel retains keyboard")
+    }
+    func testNativelyMidHold() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let home = app.buttons["Push details"]
+        XCTAssertTrue(home.waitForExistence(timeout: 20))
+        home.tap()
+        let detail = app.buttons["Pop details"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.55))
+        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: mid, withVelocity: .slow, thenHoldForDuration: 5)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+    }
+    func testNativelyAcceptanceMidHold() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let open = app.buttons["Open probe detail"]
+        XCTAssertTrue(open.waitForExistence(timeout: 20))
+        open.tap()
+        let detail = app.buttons["Pop detail"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.55))
+        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: mid, withVelocity: .slow, thenHoldForDuration: 5)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+    }
+    func testNativelyOverlayBlocksPageEdgePop() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let home = app.buttons["Push details"]
+        XCTAssertTrue(home.waitForExistence(timeout: 20))
+        home.tap()
+        let detail = app.buttons["Pop details"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 20))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.55))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: end)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Overlay owns its interaction")
+        detail.tap()
+        XCTAssertTrue(app.buttons["Push again (done)"].waitForExistence(timeout: 10),
+                      "Overlay dismisses through its own route and returns its result")
+    }
+    func testVisibleMidHold() {
+        let app = XCUIApplication()
+        app.launch()
+        let home = app.buttons["UIKit Control Root"]
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        home.tap()
+        let detail = app.buttons["UIKit Control Detail"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 10))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.55))
+        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: mid, withVelocity: .slow, thenHoldForDuration: 5)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+    }
+    func testCustomEdge() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-custom"]
+        app.launch()
+        let root = app.buttons["UIKit Control Root"]
+        XCTAssertTrue(root.waitForExistence(timeout: 10))
+        root.tap()
+        XCTAssertTrue(app.buttons["UIKit Control Detail"].waitForExistence(timeout: 10))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.55))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: end)
+    }
+    func testVisibleBar() { check(hidden: false, expectedPop: true) }
+    func testVisibleBarPushBench() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ControlNavigationBench"]
+        app.launch()
+        let home = app.buttons["UIKit Control Root"]
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        home.tap()
+        XCTAssertTrue(app.buttons["UIKit Control Detail"].waitForExistence(timeout: 10))
+    }
+    func testHiddenBar() { check(hidden: true, expectedPop: false) }
+    func testVisibleContentSwipe() { checkContentSwipe(hidden: false, expectedPop: true) }
+    func testHiddenContentSwipe() { checkContentSwipe(hidden: true, expectedPop: false) }
+    func testHiddenGeometryBaseline() { checkCandidate(mode: "-hidden", swipe: false) }
+    func testChromelessBar() { checkCandidate(mode: "-chromeless", swipe: true) }
+    func testExtendedBar() { checkCandidate(mode: "-extended", swipe: true) }
+
+    private func checkCandidate(mode: String, swipe: Bool) {
+        let app = XCUIApplication()
+        app.launchArguments = [mode]
+        app.launch()
+        let root = app.buttons["UIKit Control Root"]
+        XCTAssertTrue(root.waitForExistence(timeout: 10))
+        root.tap()
+        let detail = app.buttons["UIKit Control Detail"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 10))
+        sleep(1)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Control \(mode) detail before swipe"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if swipe {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.55))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55))
+            start.press(forDuration: 0.1, thenDragTo: end)
+            let popped = root.waitForExistence(timeout: 4) && !detail.exists
+            print("CANDIDATE_RESULT mode=\(mode) popped=\(popped)")
+            XCTAssertTrue(popped)
+        }
+    }
+
+    private func check(hidden: Bool, expectedPop: Bool) {
+        let app = XCUIApplication()
+        app.launchArguments = hidden ? ["-hidden"] : []
+        app.launch()
+        let root = app.buttons["UIKit Control Root"]
+        XCTAssertTrue(root.waitForExistence(timeout: 10))
+        XCTAssertTrue(root.isHittable)
+        root.tap()
+        let detail = app.buttons["UIKit Control Detail"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 10))
+        XCTAssertTrue(detail.isHittable)
+        sleep(1)
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.55))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: end)
+        let popped = app.buttons["UIKit Control Root"].waitForExistence(timeout: 4) && !detail.exists
+        print("CONTROL_RESULT hidden=\(hidden) popped=\(popped)")
+        XCTAssertEqual(popped, expectedPop)
+    }
+
+    private func checkContentSwipe(hidden: Bool, expectedPop: Bool) {
+        let app = XCUIApplication()
+        app.launchArguments = hidden ? ["-hidden"] : []
+        app.launch()
+        let root = app.buttons["UIKit Control Root"]
+        XCTAssertTrue(root.waitForExistence(timeout: 10))
+        root.tap()
+        let detail = app.buttons["UIKit Control Detail"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 10))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.55))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.55))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 0.2)
+        let popped = root.waitForExistence(timeout: 4) && !detail.exists
+        print("CONTROL_CONTENT_RESULT hidden=\(hidden) popped=\(popped)")
+        XCTAssertEqual(popped, expectedPop)
+    }
+}

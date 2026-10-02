@@ -160,6 +160,8 @@ void main() {
         for (final source in [
           'NativelyTextStyleResolver.swift',
           'NativelyMeasurementHost.swift',
+          'NativelyNavigationTransaction.swift',
+          'NativelyPageNavigation.swift',
         ]) {
           expect(xcodeProject, contains('$source in Sources'));
           expect(

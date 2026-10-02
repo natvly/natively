@@ -43,7 +43,11 @@ open class NativelyViewGroup @JvmOverloads constructor(
         var y: Int = 0,
         width: Int = 0,
         height: Int = 0
-    ) : ViewGroup.LayoutParams(width, height)
+    ) : ViewGroup.LayoutParams(width, height) {
+        // Only native Fragment viewports opt in. Registry node frames remain
+        // authoritative for every Dart-materialized child.
+        internal var fillsPresentationBounds = false
+    }
 
     override fun generateDefaultLayoutParams(): ViewGroup.LayoutParams {
         return LayoutParams(0, 0, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -55,7 +59,7 @@ open class NativelyViewGroup @JvmOverloads constructor(
 
     override fun generateLayoutParams(p: ViewGroup.LayoutParams?): ViewGroup.LayoutParams {
         return if (p is LayoutParams) {
-            LayoutParams(p.x, p.y, p.width, p.height)
+            LayoutParams(p.x, p.y, p.width, p.height).also { it.fillsPresentationBounds = p.fillsPresentationBounds }
         } else {
             LayoutParams(0, 0, p?.width ?: 0, p?.height ?: 0)
         }
@@ -70,7 +74,9 @@ open class NativelyViewGroup @JvmOverloads constructor(
             if (child.visibility == GONE) continue
 
             val lp = child.layoutParams as? LayoutParams
-            if (lp != null && lp.width >= 0 && lp.height >= 0) {
+            if (lp?.fillsPresentationBounds == true) {
+                child.measure(widthMeasureSpec, heightMeasureSpec)
+            } else if (lp != null && lp.width >= 0 && lp.height >= 0) {
                 child.measure(
                     MeasureSpec.makeMeasureSpec(lp.width, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY)
@@ -94,9 +100,15 @@ open class NativelyViewGroup @JvmOverloads constructor(
             if (child.visibility == GONE) continue
 
             val lp = child.layoutParams as? LayoutParams
-            if (lp != null) {
+            if (lp?.fillsPresentationBounds == true) {
+                child.layout(0, 0, r - l, b - t)
+            } else if (lp != null) {
                 child.layout(lp.x, lp.y, lp.x + lp.width, lp.y + lp.height)
             }
+        }
+        // A native container can move the viewport without resizing it.
+        if (changed && this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.updateEnvironment()
         }
     }
 
@@ -109,7 +121,9 @@ open class NativelyViewGroup @JvmOverloads constructor(
 
     override fun onApplyWindowInsets(insets: android.view.WindowInsets): android.view.WindowInsets {
         if (this === NativelyAndroidHost.shared.rootView) {
-            NativelyAndroidHost.shared.onWindowInsetsChanged(insets)
+            // The sampler intersects window-coordinate regions with this viewport;
+            // an ancestor may already have consumed the dispatched inset object.
+            NativelyAndroidHost.shared.onWindowInsetsChanged(rootWindowInsets ?: insets)
         }
         return super.onApplyWindowInsets(insets)
     }

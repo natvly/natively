@@ -1073,7 +1073,9 @@ Exit criteria:
 
 ## Phase 14: Navigation
 
-**Status: PLANNED; public APIs below are illustrative proposals.**
+**Status: IN PROGRESS — Phase 14A COMPLETE (2 October 2026); Phase 14B–14E
+remain open. Public APIs below are illustrative proposals where not already
+admitted by the supported-surface record.**
 
 Create and accept a dedicated navigation ADR/spec before implementation. Navigation
 precedes Phase 15 visual design and must work without a Scaffold, app bar or tab bar.
@@ -1082,6 +1084,120 @@ Phase 14 owns navigation state, routing policy, native presentation mechanics, r
 guards, deep links, route results and native back/dismiss interactions. Phase 15 may
 style navigation chrome and advanced presentation appearance, but must not redefine
 the routing or route-lifecycle contract established here.
+
+### Sequential implementation gates
+
+Work through **14A → 14B → 14C → 14D → 14E**. Each gate depends on the
+previous gate's exit condition. The detailed Phase 14 contract and overall exit
+criteria below remain required; assigning a requirement to a gate does not remove
+it from the milestone. Completing one gate does not complete Phase 14 as a whole.
+
+Across the gates, Dart owns committed logical navigation state. UIKit and Android
+own native presentation, transitions, gestures and transient interactive state.
+Native outcomes enter Dart at explicit ownership boundaries. Do not continuously
+replay stale Dart state over an active native interaction or create a second native
+logical router.
+
+Coordination details must follow the accepted ADR and the specific contract being
+verified. Before extending a guard, queue, acknowledgement, epoch or other state
+mechanism, identify the observable requirement, check the relevant native lifecycle
+and public semantics, and use a focused probe only if a material uncertainty remains.
+The Phase 14 architecture audit in `AGENTS.md` applies to existing mechanisms under
+review. A change to an accepted ADR's ownership or protocol requires an approved
+amendment; these gates do not silently reverse ADR-0023.
+
+#### Phase 14A — Navigation ownership and native presentation foundation
+
+**Status: COMPLETE (2 October 2026).** The accepted ownership model, platform
+presentation foundation, and iOS/Android interactive behavior satisfy this
+gate's exit condition. The final iOS no-chrome visual checks passed by
+project-owner acceptance on both claimed iOS 26.0 simulators, including Reduce
+Motion; the exact physical iPhone configuration was accepted earlier. See
+[Phase 14A acceptance](tasks/phase_14a_ios_interactive_fallback_acceptance.md)
+and [ADR-0024](adr/0024-ios-no-chrome-interactive-page-pop.md). This status does
+not complete the broader Phase 14 contract or begin Phase 14B.
+
+Establish the authoritative Dart navigation state and the Navigator/native
+ownership boundary. Define route, page, lifetime and presentation identity well
+enough to correlate native outcomes without giving the native host a competing
+logical stack. Prove ordinary programmatic page push/pop, native page, modal and
+sheet presentation, and native-initiated dismissal identity/correlation.
+
+Integrate iOS native navigation and verify interactive back begin, cancellation
+and completion. Integrate Android system back and verify predictive start,
+progress, cancellation and completion on the admitted platform range. Native
+presentation owns its transition visuals and temporary gesture state. Prevent
+duplicate Dart/native feedback loops and prove that Dart does not continuously
+replay a committed stack over an active native interaction.
+
+**Exit condition:** The native ownership model and platform behaviour are
+understood and verified well enough that page presentation and interactive
+back/dismissal operate without unexplained compensating guards, replay loops or
+duplicated authority. Investigate any such workaround before entering 14B.
+
+#### Phase 14B — Navigator semantics and lifecycle
+
+Build an independent Navigator contract on the 14A foundation: nearest-scope
+`Navigator.of(context)` lookup; imperative push, pop, logical replace, remove and
+`canPop`; typed results completed exactly once; stable route/page identity; route
+lifecycle; and native dismissal reconciliation. Add declarative stack
+reconciliation and preserve shared-prefix elements and native controllers where
+semantics allow. Keep logical route replacement distinct from a presentation
+replacement that preserves the route lifetime and pending result.
+
+Integrate focus, text input, selection, composing and autofill cleanup with route
+coverage, reveal and disposal. Verify that interactive cancellation preserves
+valid active editing state, and that compatible hot reload retains Navigator state
+and native identity.
+
+**Exit condition:** Navigator works as an independent framework primitive,
+including lifecycle and editing hand-off, without built-in Router assumptions.
+
+#### Phase 14C — Router and location resolution
+
+Layer the built-in Router above Navigator through the public driver contract.
+Establish `NativelyApp.router`, static and nested relative paths, path and query
+parameters, named routes, a canonical route/location model, path generation and
+deterministic unmatched-location handling. Define location-based push, logical
+replace and declarative go semantics, including their effects on the desired
+route hierarchy. Keep nested route matching distinct from independent nested
+Navigator stacks. Advanced shell and stateful-tab navigation remains deferred
+except for any minimal scope explicitly required by the detailed Phase 14 contract.
+
+**Exit condition:** The built-in Router produces deterministic Navigator
+configurations; Navigator does not depend on built-in Router internals.
+
+#### Phase 14D — Routing policy, redirects, guards and races
+
+Add generic guards, redirects, redirect-loop detection and deterministic policy
+resolution. Support authentication and onboarding as use cases of the generic
+policy contract, including asynchronous decisions and preservation of the
+intended destination through a redirect. Prevent stale asynchronous navigation
+from overwriting newer state. Justify any policy generation/transaction identity
+by the concrete race it solves and the accepted ADR; do not add a separate,
+sprawling policy framework.
+
+**Exit condition:** Redirects and guards are deterministic and composable, and
+stale asynchronous work cannot overwrite a newer navigation decision.
+
+#### Phase 14E — Deep links, extensibility, integration and completion
+
+Integrate cold-start and warm deep links, initial location resolution and
+reconciliation of a deep-linked desired hierarchy with the current Navigator.
+Preserve ingress identity across existing bootstrap and host entry points. Prove
+the third-party Router boundary and application-specific Router extensibility
+through public Navigator hooks.
+
+Finish iOS and Android native verification, focus/text-input regressions, hot
+reload, performance and mutation-minimality checks, documentation and supported
+surface updates, and the full Phase 14 definition of done. Phase 15 navigation
+chrome and advanced presentation styling remain out of scope.
+
+**Exit condition:** All required Phase 14 behaviour is implemented and verified,
+with no unresolved ownership or native-interaction contract. Only then may Phase
+14 be marked complete.
+
+### Detailed Phase 14 contract and overall acceptance
 
 ### Ownership and extension contract
 

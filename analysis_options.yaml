@@ -25,6 +25,13 @@ analyzer:
     # package configuration and therefore cannot resolve its imports.
     - tool/flutter_text_field_oracle/oracle_test.dart
     - tool/flutter_text_field_oracle/formatter_oracle_test.dart
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
     
   language:
     # Disallow implicit downcasts and implicit dynamic behaviour.

@@ -1,0 +1,294 @@
+# Phase 14 initial Flutter API audit
+
+Date: 2026-09-26. At the initial inventory, no public navigation API was admitted.
+The completion audit below records the subsequently verified experimental subset.
+This initial inventory is retained; repeat it against implementation and conformance evidence
+before admitting any public surface or closing Phase 14.
+
+Flutter API verified: declarations in `widgets/navigator.dart` and
+`widgets/router.dart` at Flutter **3.47.2**, Git commit
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. The tag is available in the local
+Flutter repository. Source digests are in
+[flutter-source-provenance.txt](phase_14_evidence/flutter-source-provenance.txt).
+The initial executable on PATH was Flutter 3.44.8 / Dart 3.12.2. The completion
+audit uses the separately installed pinned Flutter 3.47.2 oracle. Repository baseline:
+Flutter 3.47.2 / Dart 3.13.2.
+
+## Reading these classifications
+
+**Not admitted (pending proof)** means there is no implemented, verified native
+mapping yet. Required Phase 14 behavior with that label remains required work;
+the label is not permission to omit it. **Deferred** identifies a concrete later
+subsystem with a known implementation path. Nothing is marked admitted now on the
+basis of the proposed implementation alone. Names below are upstream symbols,
+not declarations added to Natively.
+
+## Navigator constructor and properties
+
+The default constructor's complete parameter inventory and corresponding fields:
+
+| Parameter/property | Initial classification and mapping decision |
+| --- | --- |
+| key | Not admitted pending navigation widget proof; existing keyed Element identity is the intended owner |
+| pages | Not admitted pending proof of native page lifetime/reconciliation and settlement |
+| onPopPage | Not admitted; synchronous application-owned pop confirmation conflicts with native settlement as the commit boundary |
+| onDidRemovePage | Not admitted pending proof; notify after committed removal, never on interactive start |
+| initialRoute | Not admitted pending proof; initial location belongs to the public router driver, not a second Navigator name matcher |
+| onGenerateInitialRoutes | Not admitted; implicit Flutter initial-prefix generation differs from the accepted explicit matched-ancestor hierarchy |
+| onGenerateRoute | Not admitted; no approved mapping of this alternate route-factory policy to the driver contract |
+| onUnknownRoute | Not admitted pending routing error-policy proof; no silent fallback page |
+| transitionDelegate | Not admitted; native presentation owns transitions, not Flutter overlay transition records |
+| reportsRouteUpdateToEngine | Not admitted; Flutter engine route reporting is not Natively's native ingress/committed-location protocol |
+| clipBehavior | Not admitted pending cross-platform presentation-container clipping proof; it must not clip platform-owned transitions/overlays |
+| observers | Not admitted pending deterministic lifecycle proof; do not assert upstream timing equivalence |
+| requestFocus | Not admitted pending Phase 13 handoff proof; upstream default is true, which cannot justify early incoming focus |
+| restorationScopeId | Deferred to route restoration; serialize the logical configuration and rebuild native projections in a fresh session |
+| routeTraversalEdgeBehavior | Deferred to route focus-traversal policy; extend existing FocusClient traversal with route boundaries |
+| routeDirectionalTraversalEdgeBehavior | Deferred to directional route focus traversal; native directional focus eligibility plus explicit route boundary policy |
+| defaultRouteName (static property) | Not admitted as implicit root insertion; '/' may be an explicitly configured path |
+
+`of` and `maybeOf` take a BuildContext and `rootNavigator = false`; their intended
+mapping is inherited nearest/root scope. Missing-scope behavior needs independent
+tests before admission. `createState` uses existing framework State ownership.
+
+## Navigator and NavigatorState operations
+
+Static Navigator helpers and their NavigatorState counterparts must be audited as
+separate signatures where the static form also takes BuildContext. The pinned
+source exposes the following operation inventory:
+
+| Operations | Initial classification |
+| --- | --- |
+| push, pop, canPop, replace, removeRoute | Not admitted pending typed results, target-lifetime and native settlement tests; mandatory Phase 14 |
+| pushNamed | Not admitted pending proof; Flutter accepts routeName and arguments, whereas Natively path/name parameter policy must be an explicit deviation |
+| pushReplacement, pushReplacementNamed | Not admitted pending proof; upstream result arguments for the outgoing route differ from ADR-0023's null replacement-result contract |
+| maybePop | Not admitted pending native eligibility/policy proof; an async request cannot veto a native interaction after commit |
+| popAndPushNamed, pushNamedAndRemoveUntil, pushAndRemoveUntil | Deferred to compound Navigator operations after foundational transaction acceptance; implement through one validated staged configuration |
+| replaceRouteBelow, removeRouteBelow | Deferred to addressed stack-edit convenience operations; use explicit lifetime targeting in the same transaction model |
+| popUntil, popUntilWithResult | Deferred to predicate-based stack operations; evaluate against committed entries and submit one staged delta |
+| defaultGenerateInitialRoutes | Not admitted; Flutter implicit prefix expansion is not the accepted Router matching contract |
+| restorablePush, restorablePushNamed, restorablePushReplacement, restorablePushReplacementNamed | Deferred to logical route restoration, not native controller serialization |
+| restorablePopAndPushNamed, restorablePushNamedAndRemoveUntil, restorablePushAndRemoveUntil | Deferred to compound operations plus route restoration |
+| restorableReplace, restorableReplaceRouteBelow | Deferred to addressed stack operations plus route restoration |
+
+NavigatorState-specific public properties/hooks:
+
+| Property/hook | Initial classification |
+| --- | --- |
+| focusNode | Not admitted pending route input-ownership proof; no second focus system |
+| overlay | Not admitted; Flutter OverlayState has no native presentation mapping |
+| restorationId, restoreState, didToggleBucket | Deferred to logical route restoration; Flutter RestorationBucket compatibility is not implied |
+| userGestureInProgress, userGestureInProgressNotifier | Not admitted pending identity-bearing native interaction observation tests |
+| didStartUserGesture, didStopUserGesture | Not admitted as app-invoked authority; native transactions originate interaction state |
+| finalizeRoute | Not admitted as app-invoked cleanup; native release acknowledgement gates disposal |
+| initState, didChangeDependencies, didUpdateWidget, deactivate, activate, dispose, build | Existing State lifecycle is reused; navigation-specific behavior remains not admitted pending tests |
+
+ADR-0023 path/go/name extensions are Natively-specific. They must not be presented
+as Flutter Navigator signatures. The lower-level public operation acknowledgement
+and error channel must distinguish operation failure from a retained route's result.
+
+## RouteSettings, Page and Route
+
+`RouteSettings` has one const constructor with `name` and `arguments`, matching
+public properties, and diagnostic `toString`. Metadata can remain platform-neutral;
+it is not admitted as a navigation API until its owner and tests exist.
+
+`Page<T>` extends RouteSettings. Complete constructor/property inventory:
+
+| Parameter/property/method | Initial classification |
+| --- | --- |
+| key, name, arguments | Not admitted pending logical-key compatibility and metadata tests |
+| restorationId | Deferred to logical route restoration |
+| canPop | Not admitted pending pre-gesture native eligibility proof; upstream defaults true |
+| onPopInvoked | Not admitted pending deterministic committed/denied/cancelled observation; do not equate all three outcomes |
+| canUpdate | Not admitted pending key/type retention tests; presentation kind is deliberately excluded from logical compatibility |
+| createRoute | Not admitted pending the Page/route-lifetime binding implementation |
+| toString | Diagnostic only; no behavioral compatibility claim |
+
+`Route<T>` has constructor parameters `settings` and `requestFocus`. Both are not
+admitted pending lifetime/focus proof. The complete relevant declared public
+property/hook inventory is:
+
+| Property/hook | Initial classification |
+| --- | --- |
+| settings, navigator | Not admitted pending lifetime binding and latest-configuration tests |
+| requestFocus | Not admitted pending native editing/settlement integration |
+| restorationScopeId | Deferred to logical route restoration |
+| overlayEntries | Not admitted; requires Flutter rendering/Overlay ownership |
+| install, didPush, didAdd, didReplace | Not admitted as Flutter-compatible hooks; native staged/committed timing differs and didPush uses Flutter TickerFuture |
+| willPop | Not admitted; async veto after native interaction starts is not the approved eligibility model |
+| popDisposition, willHandlePopInternally | Not admitted pending proof; native eligibility and a single authoritative stack must not be bypassed |
+| onPopInvoked, onPopInvokedWithResult | Not admitted pending exact lifecycle/error contract |
+| currentResult, popped | Not admitted pending typed result verification; no implicit non-null native-dismiss fallback is approved |
+| didPop, didComplete | Not admitted as external result-settlement authority; Navigator settles once on a verified transaction |
+| didPopNext, didChangeNext | Admitted experimentally after committed adoption: insertion/next change and pop reveal; cancellation and duplicate settlement deliver neither. |
+| didChangePrevious | Not admitted pending addressed removal/replacement public coverage |
+| changedInternalState, changedExternalState | Not admitted as Flutter overlay invalidation hooks |
+| dispose | Admitted experimentally for native-released route retirement; owner calls once after release, overrides call super to clear navigator. General scope teardown/reset remains pending. |
+| isCurrent, isFirst, hasActiveRouteBelow, isActive | Not admitted pending definitions against committed state, excluding staged incoming entries |
+
+The roadmap's illustrative `Route(path: ..., builder: ...)` is not Flutter's Route
+constructor. Use a separately named route-definition configuration if retaining a
+Flutter-like Route lifetime API; do not silently conflate those responsibilities.
+The concrete naming/signature decision remains open before public implementation.
+
+## Router naming and third-party boundary
+
+The pinned Flutter `Router<T>` is a StatefulWidget. Its default constructor takes
+`key`, `routeInformationProvider`, `routeInformationParser`, `routerDelegate`,
+`backButtonDispatcher` and `restorationScopeId`. Its `withConfig` factory takes
+`key`, `config` and `restorationScopeId`. Provider/parser/delegate/dispatcher and
+restoration scope are public properties. All of these are **not admitted as the
+built-in Natively Router contract**: the accepted Natively Router is path policy,
+not a claim to implement Flutter's widget or back dispatcher. Restoration itself
+is deferred to the logical restoration subsystem described above.
+
+Flutter RouterConfig has provider, parser, delegate and back dispatcher constructor
+parameters/properties. It is not admitted as a compatibility type merely to name
+Natively's independent third-party driver interface. NativelyApp.router is a
+Natively composition API and must accept that independent public interface.
+
+## Open prerequisites
+
+Complete exact intended signatures before code. Audit any additional Flutter-like
+class introduced, including observers or concrete Page/Route subclasses, rather
+than inheriting this file's classifications by name. No parameter may be silently
+ignored. Native capability proof, independent semantic tests and the completion
+audit must replace pending classifications with evidence-backed admission.
+
+## Public imperative slice — pre-implementation audit (2026-09-26)
+
+Rechecked the pinned local SDK declarations of Navigator, NavigatorState, Route,
+RouteSettings and Navigator initial-route callback. This slice owns public scope
+and route/result adaptation in natively_widgets, preserving the proven internal
+mounted host and transactions. No public commit acknowledgement is required.
+
+Exact intended surface:
+- Navigator({key, String? initialRoute, required onGenerateInitialRoutes}). The
+  callback has baseline signature List<Route<dynamic>> Function(NavigatorState,
+  String). It explicitly returns the initial routes; omitted initialRoute passes
+  '/'. There is no automatic prefix expansion, name matcher or unknown fallback.
+- Navigator.of/maybeOf(context, {rootNavigator = false}); static push<T extends
+  Object?>(context, Route<T>), pop<T extends Object?>(context, [T? result]),
+  canPop(context); corresponding NavigatorState instance methods.
+- Route<T>({RouteSettings? settings}): settings, navigator, popped, isCurrent,
+  isFirst, isActive, hasActiveRouteBelow. Native release owns final retirement.
+- RouteSettings({String? name, Object? arguments}): metadata properties.
+- NativePageRoute<T>({required WidgetBuilder builder, RouteSettings? settings}):
+  deliberately Natively-specific, native page presentation, retained content.
+  It does not claim MaterialPageRoute/PageRoute/ModalRoute compatibility or
+  expose Flutter animation/overlay ownership. Compatibility tokens and keys are
+  assigned internally. A Route instance represents one lifetime and cannot be
+  pushed twice.
+
+Pre-implementation decisions for the complete inventories above:
+- Navigator key, initialRoute (explicit factory argument only),
+  onGenerateInitialRoutes (explicit factory only), defaultRouteName, createState,
+  of/maybeOf and push/pop/canPop: admit only after scoped tests and runtime proof.
+  This supersedes the initial classification of onGenerateInitialRoutes: the
+  callback supplies an explicit hierarchy, so admitting it does not admit
+  Flutter's defaultGenerateInitialRoutes prefix-generation policy.
+- Navigator pages/onDidRemovePage, observers, requestFocus and gesture status:
+  not admitted pending their required Phase 14 reconciliation/lifecycle/editing
+  proof. All remaining constructor parameters, operations and State properties
+  retain their individually recorded classifications in the tables above.
+- Route settings/navigator/popped/isCurrent/isFirst/isActive/hasActiveRouteBelow:
+  admit only after scope/result and committed-state tests. Constructor requestFocus
+  and all other properties/hooks retain the classifications above. Route building
+  belongs to the Natively-specific concrete NativePageRoute. No custom Flutter
+  overlay Route subclass is accepted as if it had a native mapping.
+- RouteSettings name/arguments: admit after metadata tests. toString remains
+  diagnostic with no exact Flutter formatting claim.
+- NativePageRoute: builder and settings are the complete constructor surface;
+  inherited admitted properties use Route lifetime semantics. No additional
+  baseline class is implied by its name.
+
+Intentional deviations: required explicit initial-route factory, native transition
+visuals/timing, committed-only route queries, async native pop settlement, missing
+scope StateError, and omitted unsupported/deferred baseline parameters (compile-
+time rejection rather than silent defaults). Result futures retain typed nullability;
+pop failures report through the existing asynchronous Dart error channel. This is
+an experimental partial interface, not completion of the public Navigator milestone.
+
+Existing abstractions inspected: mounted host, transaction/result/commit objects,
+InheritedWidget and Form scope, NativeControlRoot mount/event pipeline, existing
+public exports. New public types are needed to express routes and scope without
+exposing transaction identities, compatibility tokens or mounting callbacks.
+
+### Public imperative slice — completion audit
+
+The complete inventories above were rechecked after implementation. The exact
+pre-implementation surface is now **admitted experimentally**, with the following
+scope and evidence. No other row changes classification; pending required Phase
+14 work remains required rather than being silently excluded from the milestone.
+
+| Surface | Classification and evidence |
+| --- | --- |
+| Navigator key, initialRoute, onGenerateInitialRoutes, defaultRouteName, createState | Admitted now, experimental: ordinary StatefulWidget identity and explicit initial factory; bootstrap tests check default '/' and explicit '/entry'. Factory is required; no implicit hierarchy. |
+| Navigator.of/maybeOf with rootNavigator; static/instance push/pop/canPop | Admitted now, experimental: independent pinned Flutter oracle plus real-engine bootstrap tests for nearest/root/missing scope, Navigator's own context, typed results, type rejection before commands and committed-only canPop. |
+| NavigatorState standard State lifecycle hooks | Existing State contract only. Changing initial factory after mount does not reset the stack. Arbitrary mounted Navigator-scope retirement remains not admitted pending native release integration. |
+| Route settings/navigator/popped/isCurrent/isFirst/isActive/hasActiveRouteBelow | Admitted now, experimental: bootstrap tests verify metadata, incoming exclusion, covered route state, result once at settlement and navigator retained until release. One instance is one lifetime; reuse is rejected. |
+| RouteSettings name/arguments | Admitted now, experimental: immutable metadata; pinned oracle and Natively tests. No exact diagnostic toString compatibility claim. |
+| NativePageRoute builder/settings | Admitted now, experimental: existing measured mounted root and native page adapters. Application developers supply only a builder and optional metadata. Android and iOS public-only runApp/push/pop instrumentation passes; native adapter evidence is retained. |
+
+The public wrapper consumes operation acknowledgements internally. Push returns
+only Future<T?>; insertion errors reach that future. Pop is void as in the baseline;
+a wrong result type throws synchronously before queueing, and later operation
+failure uses the ordinary uncaught asynchronous error channel. No separate public
+commit future or compatibility token is exposed.
+
+Rapid repeated input has a narrow experimental admission rule: while a push from
+one committed source is pending, another push with the same route type, result
+type, name, and arguments shares the admitted route's result future. A repeated
+pop of the same committed top route is ignored while its departure is pending.
+This coalescing is an intentional deviation from independent Flutter calls;
+the public API cannot infer whether two identical calls came from one accidental
+double tap or from two intentional actions. Distinct route metadata remains
+independently queued and is revalidated against the committed revision.
+
+The runnable `example/counter/lib/navigation_public_main.dart` imports only
+`package:natively/natively.dart`. The previous internal runtime fixture is retained
+as internal acceptance evidence, not relabelled as public API or removed.
+
+Flutter API verified: yes, Navigator/State, Route/Settings complete relevant
+inventory and two public-behavior oracle tests on Flutter 3.47.2 / Dart 3.13.2.
+Intentional deviations: the pre-implementation list above; native presentation
+visuals and settlement timing, required explicit initial factory, partial member
+surface, no application-owned lifecycle/overlay/focus hooks. The broader public
+Navigator milestone and Phase 14 are not complete.
+
+### Route disposal hook pre-implementation audit — 26 September 2026
+
+The complete Route inventory above remains authoritative. This slice checks
+Flutter 3.47.2 widgets Route.dispose(): owner-invoked, no arguments, void return;
+subclasses call super, which clears navigator association. Existing transaction
+release owns retirement and already rejects duplicate release events. Extend
+Route and the mounted owner's existing release callback; no new lifecycle owner.
+Admit only after tests prove no cleanup at pop settlement, cleanup once at native
+release, and association cleared by super. General scope teardown, reset and the
+remaining lifecycle hooks retain their existing pending classifications.
+
+Post-implementation audit: the complete inventory is unchanged except dispose.
+Public bootstrap evidence verifies zero calls at settlement, one after release,
+duplicate release ignored, and owner association available before super/cleared
+after super. The pinned Flutter oracle verifies the shared owner-hook ordering,
+single cleanup and cleared association after completed pop. Native release is
+Natively's timing boundary; Flutter overlay disposal is not implemented.
+
+### Committed adjacency hooks pre-implementation audit — 26 September 2026
+
+Checked pinned Flutter Route.didChangeNext(Route<dynamic>?),
+didChangePrevious(Route<dynamic>?) and didPopNext(Route<dynamic>): all void,
+owner-invoked hooks. Next is announced on insertion and subsequent adjacency
+changes; pop reveal uses didPopNext instead. Previous is not announced immediately
+after push. The complete Route inventory above still applies. Natively will
+notify only after verified committed adoption, never staging or cancellation;
+this timing difference is intentional under ADR-0023. Existing mounted deferred
+event ingress and transaction before/desired identity own delivery. No observer
+service or second route state model is needed.
+
+Post-implementation: didChangeNext and didPopNext pass public runtime tests and
+pinned Flutter oracle checks for the shared insertion/coverage/reveal sequence.
+Natively delivers after native settlement; Flutter transition timing is not claimed.
+Cancellation, rollback and duplicate terminal events do not repeat notifications.
+didChangePrevious remains unexposed until its public mutation paths are tested.

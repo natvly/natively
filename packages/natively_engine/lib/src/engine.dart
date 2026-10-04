@@ -87,6 +87,21 @@ class NativelyEngine {
   /// Last successfully committed native logical snapshot.
   NativeTreeSnapshot get committedSnapshot => _committedSnapshot;
 
+  /// Accepts a publication baseline only after the matching native event has
+  /// passed through the engine's commit-event guard.
+  bool promotePublishedSnapshot(
+    NativeTreeSnapshot expected,
+    NativeTreeSnapshot published,
+  ) {
+    if ((_state != EngineState.idle &&
+            _state != EngineState.dispatchingEvent) ||
+        !identical(_committedSnapshot, expected)) {
+      return false;
+    }
+    _committedSnapshot = published;
+    return true;
+  }
+
   final Map<NativeEventDescriptor, void Function(Object? payload)>
   _eventCallbacks = {};
 
@@ -278,16 +293,25 @@ class NativelyEngine {
         metrics: metrics,
       );
 
-      final combinedMutations = matResult.additionalMutations.isEmpty
-          ? batch.mutations
-          : [...batch.mutations, ...matResult.additionalMutations];
-      final finalBatch = combinedMutations.isEmpty
-          ? MutationBatch.empty
-          : (matResult.additionalMutations.isEmpty
-                ? batch
-                : MutationBatch(combinedMutations));
+      final hasSupplementalMutations =
+          matResult.preCommitMutations.isNotEmpty ||
+          matResult.additionalMutations.isNotEmpty;
+      final ordinaryBatch = hasSupplementalMutations
+          ? MutationBatch([
+              ...matResult.preCommitMutations,
+              ...batch.mutations,
+              ...matResult.additionalMutations,
+            ])
+          : batch;
+      final finalBatch =
+          matResult.buildCommitBatch?.call(ordinaryBatch) ?? ordinaryBatch;
 
       if (finalBatch.isEmpty) {
+        if (!matResult.promoteSnapshotOnCommit) {
+          throw StateError(
+            'A staged native commit must contain a publication mutation.',
+          );
+        }
         // No host mutation is required, so advancing the logical committed
         // snapshot is safe and preserves structural sharing for the next pass.
         _committedSnapshot = nextSnapshot;
@@ -309,8 +333,10 @@ class NativelyEngine {
           );
         }
         activeConsumer.consume(finalBatch);
-        // Step 6: Advance committed snapshot ONLY on successful atomic commit.
-        _committedSnapshot = nextSnapshot;
+        // Step 6: Staging commits do not replace the published baseline.
+        if (matResult.promoteSnapshotOnCommit) {
+          _committedSnapshot = nextSnapshot;
+        }
         _hasPendingFailedCommit = false;
         _hasEstablishedNativeState = true;
         matResult.onCommitSuccess?.call();

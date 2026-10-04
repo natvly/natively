@@ -156,7 +156,12 @@ Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
 
 __attribute__((visibility("default")))
 uint32_t natively_android_abi_version(void) {
-    return 4;
+    return 5;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_supports_scoped_retirement(void) {
+    return 1;
 }
 
 __attribute__((visibility("default")))

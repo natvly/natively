@@ -11,6 +11,7 @@ const _actions = {
   NativeNavigationAction.begin: 3,
   NativeNavigationAction.acknowledgeSettlement: 4,
   NativeNavigationAction.queryStatus: 5,
+  NativeNavigationAction.retireNavigator: 6,
 };
 const _edits = {
   NativeNavigationEditKind.remove: 0,
@@ -35,6 +36,7 @@ const _events = {
   NativeNavigationEventKind.released: 5,
   NativeNavigationEventKind.fault: 6,
   NativeNavigationEventKind.status: 7,
+  NativeNavigationEventKind.navigatorReleased: 8,
 };
 const _phases = {
   NativeNavigationPhase.preparing: 0,
@@ -42,6 +44,7 @@ const _phases = {
   NativeNavigationPhase.settled: 2,
   NativeNavigationPhase.released: 3,
   NativeNavigationPhase.unknown: 4,
+  NativeNavigationPhase.retiring: 5,
 };
 
 Never _invalid(String message) => throw NativelyWireFormatException(message);
@@ -84,6 +87,7 @@ abstract final class NativeNavigationCodec {
         w.number(command.generation, 8);
       case NativeNavigationAction.begin:
       case NativeNavigationAction.queryStatus:
+      case NativeNavigationAction.retireNavigator:
         break;
       case NativeNavigationAction.acknowledgeSettlement:
         w.number(_outcomes[command.outcome]!, 1);
@@ -148,6 +152,8 @@ abstract final class NativeNavigationCodec {
         );
       case NativeNavigationAction.queryStatus:
         command = NativeNavigationCommand.query(id);
+      case NativeNavigationAction.retireNavigator:
+        command = NativeNavigationCommand.retireNavigator(id);
     }
     r.end();
     _validateCommand(command);
@@ -176,6 +182,7 @@ abstract final class NativeNavigationCodec {
           w.presentation(entry);
         }
       case NativeNavigationEventKind.released:
+      case NativeNavigationEventKind.navigatorReleased:
         w.number(event.released.length, 2);
         for (final id in event.released) {
           w.number(id, 8);
@@ -238,12 +245,13 @@ abstract final class NativeNavigationCodec {
           List.generate(count, (_) => r.presentation()),
         );
       case NativeNavigationEventKind.released:
+      case NativeNavigationEventKind.navigatorReleased:
         final count = r.number(2);
         r.require(count * 8);
-        event = NativeNavigationEvent.released(
-          id,
-          List.generate(count, (_) => r.number(8)),
-        );
+        final released = List.generate(count, (_) => r.number(8));
+        event = kind == NativeNavigationEventKind.released
+            ? NativeNavigationEvent.released(id, released)
+            : NativeNavigationEvent.navigatorReleased(id, released);
       case NativeNavigationEventKind.fault:
         event = NativeNavigationEvent.fault(id, r.error());
       case NativeNavigationEventKind.status:
@@ -357,6 +365,11 @@ void _validateCommand(NativeNavigationCommand command) {
     case NativeNavigationAction.begin:
     case NativeNavigationAction.queryStatus:
       break;
+    case NativeNavigationAction.retireNavigator:
+      _check(
+        command.identity.transactionId.isOdd,
+        'Retirement requires a Dart-origin request identity',
+      );
   }
 }
 
@@ -415,11 +428,19 @@ void _validateEvent(NativeNavigationEvent event) {
         'Empty committed projection',
       );
     case NativeNavigationEventKind.released:
+    case NativeNavigationEventKind.navigatorReleased:
       _check(
         event.released.length <= 65535 &&
             event.released.toSet().length == event.released.length,
         'Invalid release set',
       );
+      if (event.kind == NativeNavigationEventKind.navigatorReleased) {
+        _check(
+          event.identity.transactionId.isOdd &&
+              _strictlyAscending(event.released),
+          'Invalid Navigator release evidence',
+        );
+      }
       for (final id in event.released) {
         _positive(id);
       }
@@ -429,6 +450,13 @@ void _validateEvent(NativeNavigationEvent event) {
     case NativeNavigationEventKind.status:
       break;
   }
+}
+
+bool _strictlyAscending(List<int> values) {
+  for (var i = 1; i < values.length; i++) {
+    if (values[i] <= values[i - 1]) return false;
+  }
+  return true;
 }
 
 class _Writer {

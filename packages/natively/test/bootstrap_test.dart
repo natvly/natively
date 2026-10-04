@@ -5,7 +5,10 @@ import 'dart:typed_data';
 import 'package:natively/natively.dart';
 import 'package:natively/src/bootstrap.dart' show DefaultRuntimeAdapter;
 import 'package:natively/testing.dart';
+import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_ffi/natively_ffi.dart';
+import 'package:natively_framework/natively_framework.dart'
+    show StatefulElement;
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/src/native_control.dart';
@@ -59,12 +62,15 @@ class _FakeAdapter implements RuntimeAdapter {
   @override
   final bool runsOnPlatformThread;
   final List<void Function()> scheduled = [];
+  void Function()? onSchedule;
+  void Function()? onRunScheduled;
   void Function()? reassembleHook;
   void Function()? restartHook;
 
   @override
   void schedule(void Function() callback) {
     if (failSchedule) throw StateError("injected scheduling failure");
+    onSchedule?.call();
     scheduled.add(callback);
   }
 
@@ -81,6 +87,7 @@ class _FakeAdapter implements RuntimeAdapter {
   void drain() {
     while (scheduled.isNotEmpty) {
       final cb = scheduled.removeAt(0);
+      onRunScheduled?.call();
       cb();
     }
   }
@@ -120,10 +127,12 @@ class _MockBindings implements NativelyFfiBindings {
   bool failMount = false;
   bool failReset = false;
   void Function()? onReset;
+  void Function()? onApply;
   bool dispatcherRegistered = false;
 
   final int abiVer;
   final int hostReady;
+  bool scopedRetirementSupported = true;
 
   int resetCount = 0;
   int epoch = 40;
@@ -137,6 +146,10 @@ class _MockBindings implements NativelyFfiBindings {
   @override
   int Function() get abiVersion =>
       () => abiVer;
+
+  @override
+  int Function()? get supportsScopedRetirement =>
+      scopedRetirementSupported ? () => 1 : null;
 
   @override
   int Function()? get isHostReady =>
@@ -165,6 +178,7 @@ class _MockBindings implements NativelyFfiBindings {
   int Function(Pointer<Uint8> bytes, int length) get applyMutations =>
       (bytes, length) {
         if (failCommit) throw StateError("injected commit failure");
+        onApply?.call();
         applyCount++;
         batches.add(
           const BinaryMutationBatchDecoder().decode(
@@ -364,6 +378,204 @@ class _ButtonProbe extends StatelessWidget {
   }
 }
 
+class _ReplacementOrderRoot extends StatefulWidget {
+  const _ReplacementOrderRoot(this.trace);
+
+  final List<String> trace;
+
+  @override
+  StatefulElement createElement() => _ReplacementOrderElement(this);
+
+  @override
+  State<_ReplacementOrderRoot> createState() => _ReplacementOrderState();
+}
+
+class _ReplacementOrderElement extends StatefulElement {
+  _ReplacementOrderElement(super.widget);
+
+  List<String> get trace => (widget as _ReplacementOrderRoot).trace;
+
+  @override
+  void markNeedsBuild() {
+    trace.add('markNeedsBuild');
+    super.markNeedsBuild();
+  }
+
+  @override
+  void performRebuild() {
+    trace.add('performRebuild');
+    super.performRebuild();
+  }
+
+  @override
+  Element? updateChild(Element? child, Widget? newWidget, Object? newSlot) {
+    if (child?.widget is _ReplacementOld && newWidget is _ReplacementNew) {
+      trace.add('updateChild incompatible replacement');
+    }
+    return super.updateChild(child, newWidget, newSlot);
+  }
+}
+
+class _ReplacementOrderState extends State<_ReplacementOrderRoot> {
+  bool retired = false;
+
+  void retire() {
+    widget.trace.add('setState begins');
+    setState(() {
+      retired = true;
+      widget.trace.add('State mutated');
+    });
+    widget.trace.add('setState returns');
+  }
+
+  @override
+  Widget build(BuildContext context) => retired
+      ? _ReplacementNew(widget.trace)
+      : _ReplacementOld(widget.trace, retire);
+}
+
+class _ReplacementOld extends NativeControl {
+  const _ReplacementOld(this.trace, this.onPressed);
+
+  final List<String> trace;
+  final void Function() onPressed;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  Map<String, Function> get callbacks => {'onPressed': onPressed};
+
+  @override
+  NativeControlElement createElement() => _ReplacementOldElement(this);
+}
+
+class _ReplacementOldElement extends NativeControlElement {
+  _ReplacementOldElement(super.widget);
+
+  @override
+  void deactivate() {
+    (widget as _ReplacementOld).trace.add('old deactivated');
+    super.deactivate();
+  }
+}
+
+class _ReplacementNew extends NativeControl {
+  const _ReplacementNew(this.trace);
+
+  final List<String> trace;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  NativeControlElement createElement() => _ReplacementNewElement(this);
+}
+
+class _ReplacementNewElement extends NativeControlElement {
+  _ReplacementNewElement(super.widget);
+
+  @override
+  void mount(Element? parent, Object? slot) {
+    (widget as _ReplacementNew).trace.add('new mounted');
+    super.mount(parent, slot);
+  }
+}
+
+class _PublicationSiblingRoot extends StatefulWidget {
+  const _PublicationSiblingRoot(this.onReady);
+
+  final void Function(_PublicationSiblingState) onReady;
+
+  @override
+  State<_PublicationSiblingRoot> createState() => _PublicationSiblingState();
+}
+
+class _PublicationSiblingState extends State<_PublicationSiblingRoot> {
+  bool removeFirst = false;
+  bool removeSecond = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onReady(this);
+  }
+
+  void removeBoth() => setState(() {
+    removeFirst = true;
+    removeSecond = true;
+  });
+
+  @override
+  Widget build(BuildContext context) => _PublicationGroup(
+    child: Row(
+      textDirection: TextDirection.ltr,
+      children: [
+        SizedBox(
+          width: 196,
+          height: 852,
+          child: _PublicationGroup(
+            child: removeFirst ? null : const _PublicationLeaf(),
+          ),
+        ),
+        SizedBox(
+          width: 197,
+          height: 852,
+          child: _PublicationGroup(
+            child: removeSecond ? null : const _PublicationLeaf(),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _PublicationGroup extends NativeControl {
+  const _PublicationGroup({required super.child});
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+}
+
+class _PublicationLeaf extends NativeControl {
+  const _PublicationLeaf();
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+}
+
+Uint8List _publicationEvent(
+  NativePublicationIdentity identity,
+  int revision,
+  int tag,
+  int phase,
+) {
+  final data = ByteData(60);
+  data.setUint16(0, 1, Endian.little);
+  data.setUint8(2, tag);
+  data.setUint32(3, 53, Endian.little);
+  data.setUint64(7, identity.sessionEpoch, Endian.little);
+  data.setUint64(15, identity.boundaryNodeId.value, Endian.little);
+  data.setUint64(23, identity.publicationId, Endian.little);
+  data.setUint64(31, identity.expectedPublishedGeneration, Endian.little);
+  data.setUint64(39, identity.candidateRootId.value, Endian.little);
+  data.setUint64(47, revision, Endian.little);
+  data.setUint8(55, phase);
+  return data.buffer.asUint8List();
+}
+
 var _dynamicTitle = 'First';
 
 class _ReloadableWidget extends StatefulWidget {
@@ -400,6 +612,171 @@ class _FailingState extends State<_FailingWidget> {
 }
 
 void main() {
+  for (final reverse in [false, true]) {
+    test(
+      'bootstrap promotes two pending no-slot publications: reverse=$reverse',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        late _PublicationSiblingState state;
+        runApp(_PublicationSiblingRoot((ready) => state = ready));
+        final session = activeSessionForTesting!;
+        adapter.drain();
+        final original = session.engine.committedSnapshot;
+        state.removeBoth();
+        adapter.drain();
+
+        final opens = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationOpenMutation>()
+            .toList();
+        final stages = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationStageMutation>()
+            .toList();
+        expect(opens, hasLength(2));
+        expect(stages, hasLength(2));
+        expect(
+          opens.map((open) => open.identity.boundaryNodeId).toSet(),
+          hasLength(2),
+        );
+        expect(session.engine.committedSnapshot, same(original));
+
+        for (final stage in stages) {
+          bindings.dispatchNativeEvent(
+            stage.identity.boundaryNodeId.value,
+            'publication',
+            _publicationEvent(stage.identity, stage.stageRevision, 1, 2),
+          );
+        }
+        adapter.drain();
+        final publishes = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationPublishMutation>()
+            .toList();
+        expect(publishes, hasLength(2));
+        final ordered = reverse ? publishes.reversed.toList() : publishes;
+
+        for (final (index, publish) in ordered.indexed) {
+          bindings.dispatchNativeEvent(
+            publish.identity.boundaryNodeId.value,
+            'publication',
+            _publicationEvent(publish.identity, publish.stageRevision, 2, 4),
+          );
+          final current = session.engine.committedSnapshot;
+          expect(
+            current[opens
+                .singleWhere((open) => open.identity == publish.identity)
+                .oldRootId],
+            isNull,
+          );
+          if (index == 0) {
+            final other = ordered.last.identity;
+            expect(
+              current[opens
+                  .singleWhere((open) => open.identity == other)
+                  .oldRootId],
+              isNotNull,
+            );
+            bindings.dispatchNativeEvent(
+              publish.identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(publish.identity, publish.stageRevision, 5, 4),
+            );
+            bindings.dispatchNativeEvent(
+              publish.identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(publish.identity, publish.stageRevision, 2, 4),
+            );
+            expect(session.engine.committedSnapshot, same(current));
+          }
+        }
+        final finalSnapshot = session.engine.committedSnapshot;
+        for (final open in opens) {
+          expect(finalSnapshot[open.oldRootId], isNull);
+        }
+      },
+    );
+  }
+
+  test('native callback defers incompatible replacement to one flush', () {
+    final trace = <String>[];
+    final bindings = _MockBindings()
+      ..onApply = () => trace.add('native commit');
+    final adapter = _FakeAdapter();
+    adapter.onSchedule = () => trace.add('requestFlush scheduled');
+    adapter.onRunScheduled = () => trace.add('scheduled callback begins');
+    setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+    runApp(_ReplacementOrderRoot(trace));
+    final session = activeSessionForTesting!;
+    final originalMaterializer =
+        session.engine.materializer! as IncrementalNativeTreeMaterializer;
+    session.engine.materializer = DelegateNativeTreeMaterializer(
+      originalMaterializer.materialise,
+      hasPendingNativeChanges: () =>
+          session.rootElement.hasPendingNativeChanges,
+      materialiseIncrementalCallback: (root, previous) {
+        trace.add('materialization');
+        return originalMaterializer.materialiseIncremental(
+          rootElement: root,
+          previous: previous,
+        );
+      },
+    );
+
+    NativeControlElement? old;
+    void find(Element element) {
+      if (element is NativeControlElement &&
+          element.widget is _ReplacementOld) {
+        old = element;
+      }
+      element.visitChildren(find);
+    }
+
+    find(session.rootElement);
+    final oldNodeId = old!.nativeId.value;
+    adapter.drain();
+    trace.clear();
+
+    trace.add('native callback begins');
+    bindings.dispatchNativeEvent(oldNodeId, 'onPressed', null);
+    trace.add('native callback unwound');
+    expect(trace, [
+      'native callback begins',
+      'setState begins',
+      'State mutated',
+      'markNeedsBuild',
+      'requestFlush scheduled',
+      'setState returns',
+      'native callback unwound',
+    ]);
+    expect(old!.mounted, isTrue);
+    expect(old!.parent, isNotNull);
+
+    adapter.drain();
+    expect(trace, [
+      'native callback begins',
+      'setState begins',
+      'State mutated',
+      'markNeedsBuild',
+      'requestFlush scheduled',
+      'setState returns',
+      'native callback unwound',
+      'scheduled callback begins',
+      'performRebuild',
+      'updateChild incompatible replacement',
+      'old deactivated',
+      'requestFlush scheduled',
+      'new mounted',
+      'materialization',
+      'native commit',
+      'scheduled callback begins',
+    ]);
+    expect(old!.mounted, isFalse);
+  });
+
   test(
     'navigation ingress decodes copied payload and rejects mismatched targets',
     () {
@@ -722,363 +1099,355 @@ void main() {
       expect(inner, isNot(same(outer)));
     });
 
-    test(
-      'public Navigator scope, committed queries and typed results',
-      () async {
-        final bindings = _MockBindings();
-        final adapter = _FakeAdapter();
-        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
-        late NavigatorState navigator;
-        late BuildContext homeContext;
-        final homeFocus = FocusNode();
-        var staleHomePresses = 0;
-        final home = _DisposalRoute<void>(
-          settings: const RouteSettings(name: 'home', arguments: 17),
-          builder: (context) {
-            homeContext = context;
-            return Column(
-              children: [
-                SizedBox(
-                  width: 200,
-                  height: 50,
-                  child: TextField(focusNode: homeFocus),
-                ),
-                SizedBox(
-                  width: 200,
-                  height: 50,
-                  child: Button(
-                    title: 'Home action',
-                    onPressed: () => staleHomePresses++,
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-        runApp(
-          Navigator(
-            onGenerateInitialRoutes: (state, name) {
-              navigator = state;
-              expect(name, '/');
-              expect(Navigator.of(state.context), same(state));
-              return [home];
-            },
-          ),
-        );
-        Future<void> pump() async {
-          await Future<void>.delayed(Duration.zero);
-          adapter.drain();
-        }
-
-        List<NativeNavigationCommand> commands() => bindings.batches
-            .expand((batch) => batch.mutations)
-            .whereType<NavigationMutation>()
-            .map((mutation) => mutation.command)
-            .toList();
-        void event(NativeNavigationEvent value) {
-          bindings.dispatchNativeEvent(
-            value.identity.navigatorId,
-            'navigation',
-            NativeNavigationCodec.encodeEvent(value),
-          );
-          adapter.drain();
-        }
-
-        Future<NativeNavigationPresentation> measurePush() async {
-          await pump();
-          final prepare = commands().lastWhere(
-            (c) => c.action == NativeNavigationAction.prepare,
-          );
-          final incoming = prepare.edits.single.incoming!;
-          event(
-            NativeNavigationEvent.metrics(
-              prepare.identity,
-              incoming.presentationId,
-              1,
-              const NativeEnvironmentSnapshot(
-                logicalWidth: 300,
-                logicalHeight: 600,
-                devicePixelRatio: 2,
-                paddingLeft: 0,
-                paddingTop: 0,
-                paddingRight: 0,
-                paddingBottom: 0,
-                viewPaddingLeft: 0,
-                viewPaddingTop: 0,
-                viewPaddingRight: 0,
-                viewPaddingBottom: 0,
-                viewInsetsLeft: 0,
-                viewInsetsTop: 0,
-                viewInsetsRight: 0,
-                viewInsetsBottom: 0,
-                orientation: 0,
-                textDirection: 1,
+    test('public Navigator scope, committed queries and typed results', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      late NavigatorState navigator;
+      late BuildContext homeContext;
+      final homeFocus = FocusNode();
+      var staleHomePresses = 0;
+      final home = _DisposalRoute<void>(
+        settings: const RouteSettings(name: 'home', arguments: 17),
+        builder: (context) {
+          homeContext = context;
+          return Column(
+            children: [
+              SizedBox(
+                width: 200,
+                height: 50,
+                child: TextField(focusNode: homeFocus),
               ),
-            ),
+              SizedBox(
+                width: 200,
+                height: 50,
+                child: Button(
+                  title: 'Home action',
+                  onPressed: () => staleHomePresses++,
+                ),
+              ),
+            ],
           );
-          return incoming;
-        }
+        },
+      );
+      runApp(
+        Navigator(
+          onGenerateInitialRoutes: (state, name) {
+            navigator = state;
+            expect(name, '/');
+            expect(Navigator.of(state.context), same(state));
+            return [home];
+          },
+        ),
+      );
+      Future<void> pump() async {
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+      }
 
-        void settle(List<NativeNavigationPresentation> actual) {
-          final begin = commands().lastWhere(
-            (c) => c.action == NativeNavigationAction.begin,
-          );
-          event(NativeNavigationEvent.began(begin.identity));
-          final settlement = NativeNavigationEvent.settled(
-            begin.identity,
-            NavigationOutcome.committed,
-            begin.identity.baseRevision + 1,
-            0,
-            actual,
-          );
-          event(settlement);
-          event(settlement); // Duplicate ingress cannot duplicate lifecycle.
-        }
+      List<NativeNavigationCommand> commands() => bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .map((mutation) => mutation.command)
+          .toList();
+      void event(NativeNavigationEvent value) {
+        bindings.dispatchNativeEvent(
+          value.identity.navigatorId,
+          'navigation',
+          NativeNavigationCodec.encodeEvent(value),
+        );
+        adapter.drain();
+      }
 
-        void release(List<int> exits) {
-          final ack = commands().lastWhere(
-            (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
-          );
-          event(NativeNavigationEvent.released(ack.identity, exits));
-        }
-
-        expect(home.isActive, isFalse);
-        expect(navigator.canPop(), isFalse);
-        final first = await measurePush();
-        expect(Navigator.of(homeContext), same(navigator));
-        expect(Navigator.of(homeContext, rootNavigator: true), same(navigator));
-        expect(home.isActive, isFalse);
-        settle([first]);
-        release([]);
+      Future<NativeNavigationPresentation> measurePush() async {
         await pump();
-        expect(home.isCurrent, isTrue);
-        expect(home.isFirst, isTrue);
-        expect(home.settings.arguments, 17);
-        final homeButtonNode = bindings.batches
-            .expand((batch) => batch.mutations)
-            .whereType<CreateNodeMutation>()
-            .firstWhere((mutation) => mutation.viewType.value == 'UIButton')
-            .id
-            .value;
-        homeFocus.requestFocus();
-        expect(homeFocus.hasFocus, isTrue);
-        final detail = _DisposalRoute<String>(builder: (_) => const SizedBox());
-        final result = Navigator.push<String>(homeContext, detail);
-        expect(result, same(detail.popped));
-        final repeatedDetail = _DisposalRoute<String>(
-          builder: (_) => const SizedBox(),
-        );
-        expect(
-          Navigator.push<String>(homeContext, repeatedDetail),
-          same(result),
-        );
-        expect(repeatedDetail.isActive, isFalse);
-        var resultCount = 0;
-        final resultObserved = result.then((_) => resultCount++);
-        final second = await measurePush();
-        bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
-        expect(
-          staleHomePresses,
-          0,
-          reason:
-              'A source route with a push in progress cannot accept another action',
-        );
-        expect(home.nextChanges, [null]);
-        expect(detail.nextChanges, isEmpty);
-        expect(homeFocus.hasFocus, isTrue);
-        expect(navigator.canPop(), isFalse);
-        expect(detail.isActive, isFalse);
-        expect(home.isCurrent, isTrue);
-        settle([first, second]);
-        bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
-        expect(
-          staleHomePresses,
-          0,
-          reason: 'A settled route cannot deliver a queued stale native action',
-        );
-        release([]);
-        await pump();
-        expect(Navigator.canPop(homeContext), isTrue);
-        expect(detail.isCurrent, isTrue);
-        expect(detail.hasActiveRouteBelow, isTrue);
-        expect(home.nextChanges, [null, detail]);
-        expect(homeFocus.hasFocus, isFalse);
-        homeFocus.requestFocus();
-        expect(homeFocus.hasFocus, isFalse);
-        expect(detail.nextChanges, [null]);
-        expect(home.isCurrent, isFalse);
-        final pushed = commands()
-            .lastWhere(
-              (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
-            )
-            .identity;
-        final cancelled = NavigationTransactionIdentity(
-          pushed.epoch,
-          pushed.navigatorId,
-          2,
-          pushed.baseRevision + 1,
-        );
-        event(
-          NativeNavigationEvent.start(
-            cancelled,
-            second.lifetimeId,
-            second.presentationId,
-          ),
-        );
-        expect(detail.isCurrent, isTrue);
-        event(
-          NativeNavigationEvent.settled(
-            cancelled,
-            NavigationOutcome.cancelled,
-            cancelled.baseRevision,
-            0,
-            [first, second],
-          ),
-        );
-        release([]);
-        await pump();
-        expect(detail.disposalCount, 0);
-        expect(detail.navigator, same(navigator));
-        expect(detail.isCurrent, isTrue);
-        expect(resultCount, 0);
-        expect(home.poppedNext, isEmpty);
-        expect(home.nextChanges, [null, detail]);
-        expect(() => navigator.push(detail), throwsStateError);
-        final before = commands().length;
-        expect(() => navigator.pop<int>(42), throwsArgumentError);
-        await pump();
-        expect(commands().length, before);
-        Navigator.pop<String>(homeContext, 'done');
-        await pump();
-        expect(detail.isCurrent, isTrue);
-        settle([first]);
-        await pump();
-        expect(await result, 'done');
-        expect(home.poppedNext, [detail]);
-        expect(home.nextChanges, [null, detail]);
-        await resultObserved;
-        expect(detail.isActive, isFalse);
-        expect(
-          detail.navigator,
-          same(navigator),
-        ); // Native release still pending.
-        expect(detail.disposalCount, 0);
-        release([second.presentationId]);
-        await pump();
-        expect(detail.disposalCount, 1);
-        expect(detail.ownerAtDisposal, same(navigator));
-        release([second.presentationId]);
-        await pump();
-        expect(detail.disposalCount, 1);
-        expect(detail.navigator, isNull);
-        expect(home.isCurrent, isTrue);
-        expect(resultCount, 1);
-        expect(navigator.canPop(), isFalse);
-
-        final failed = _DisposalRoute<String>(builder: (_) => const SizedBox());
-        final failedResult = navigator.push(failed);
-        final failureObserved = expectLater(
-          failedResult,
-          throwsA(isA<NavigationFailure>()),
-        );
-        final staged = await measurePush();
-        final failedBegin = commands().lastWhere(
-          (c) => c.action == NativeNavigationAction.begin,
-        );
-        event(NativeNavigationEvent.began(failedBegin.identity));
-        event(
-          NativeNavigationEvent.settled(
-            failedBegin.identity,
-            NavigationOutcome.rolledBack,
-            failedBegin.identity.baseRevision,
-            -1,
-            [first],
-          ),
-        );
-        await pump();
-        await failureObserved;
-        expect(failed.disposalCount, 0);
-        expect(failed.navigator, same(navigator));
-        expect(home.isCurrent, isTrue);
-        release([staged.presentationId]);
-        await pump();
-        expect(failed.disposalCount, 1);
-        expect(failed.ownerAtDisposal, same(navigator));
-        expect(failed.navigator, isNull);
-        bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
-        expect(
-          staleHomePresses,
-          1,
-          reason: 'The retained route accepts actions after rollback releases',
-        );
-        release([staged.presentationId]);
-        await pump();
-        expect(failed.disposalCount, 1);
-
-        final exiting = _DisposalRoute<String>(
-          builder: (_) => const SizedBox(),
-        );
-        final exitingResult = navigator.push(exiting);
-        final exitingPresentation = await measurePush();
-        settle([first, exitingPresentation]);
-        release([]);
-        await pump();
-        final reentrant = _DisposalRoute<String>(
-          builder: (_) => const SizedBox(),
-        );
-        late Future<String?> reentrantResult;
-        var revealCount = 0;
-        home.onReveal = () {
-          revealCount++;
-          expect(home.isCurrent, isTrue);
-          expect(exiting.isActive, isFalse);
-          expect(exiting.disposalCount, 0);
-          reentrantResult = navigator.push(reentrant);
-        };
-        navigator.pop('revealed');
-        await pump();
-        final preparesBeforeReveal = commands()
-            .where((c) => c.action == NativeNavigationAction.prepare)
-            .length;
-        settle([first]);
-        await pump();
-        expect(await exitingResult, 'revealed');
-        expect(revealCount, 1);
-        expect(reentrant.isActive, isFalse);
-        expect(home.isCurrent, isTrue);
-        expect(
-          commands()
-              .where((c) => c.action == NativeNavigationAction.prepare)
-              .length,
-          preparesBeforeReveal,
-        );
-        release([exitingPresentation.presentationId]);
-        final reentrantPresentation = await measurePush();
-        expect(exiting.disposalCount, 1);
-        final reentrantPrepare = commands().lastWhere(
+        final prepare = commands().lastWhere(
           (c) => c.action == NativeNavigationAction.prepare,
         );
-        final lastAck = commands().lastWhere(
+        final incoming = prepare.edits.single.incoming!;
+        event(
+          NativeNavigationEvent.metrics(
+            prepare.identity,
+            incoming.presentationId,
+            1,
+            const NativeEnvironmentSnapshot(
+              logicalWidth: 300,
+              logicalHeight: 600,
+              devicePixelRatio: 2,
+              paddingLeft: 0,
+              paddingTop: 0,
+              paddingRight: 0,
+              paddingBottom: 0,
+              viewPaddingLeft: 0,
+              viewPaddingTop: 0,
+              viewPaddingRight: 0,
+              viewPaddingBottom: 0,
+              viewInsetsLeft: 0,
+              viewInsetsTop: 0,
+              viewInsetsRight: 0,
+              viewInsetsBottom: 0,
+              orientation: 0,
+              textDirection: 1,
+            ),
+          ),
+        );
+        return incoming;
+      }
+
+      void settle(List<NativeNavigationPresentation> actual) {
+        final begin = commands().lastWhere(
+          (c) => c.action == NativeNavigationAction.begin,
+        );
+        event(NativeNavigationEvent.began(begin.identity));
+        final settlement = NativeNavigationEvent.settled(
+          begin.identity,
+          NavigationOutcome.committed,
+          begin.identity.baseRevision + 1,
+          0,
+          actual,
+        );
+        event(settlement);
+        event(settlement); // Duplicate ingress cannot duplicate lifecycle.
+      }
+
+      void release(List<int> exits) {
+        final ack = commands().lastWhere(
           (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
         );
-        expect(
-          reentrantPrepare.identity.baseRevision,
-          lastAck.identity.baseRevision + 1,
-        );
-        settle([first, reentrantPresentation]);
-        release([]);
-        await pump();
-        expect(reentrant.isCurrent, isTrue);
-        home.onReveal = null;
-        navigator.pop('finished');
-        await pump();
-        settle([first]);
-        release([reentrantPresentation.presentationId]);
-        await pump();
-        expect(await reentrantResult, 'finished');
-        expect(reentrant.disposalCount, 1);
-      },
-    );
+        event(NativeNavigationEvent.released(ack.identity, exits));
+      }
+
+      expect(home.isActive, isFalse);
+      expect(navigator.canPop(), isFalse);
+      final first = await measurePush();
+      expect(Navigator.of(homeContext), same(navigator));
+      expect(Navigator.of(homeContext, rootNavigator: true), same(navigator));
+      expect(home.isActive, isFalse);
+      settle([first]);
+      release([]);
+      await pump();
+      expect(home.isCurrent, isTrue);
+      expect(home.isFirst, isTrue);
+      expect(home.settings.arguments, 17);
+      final homeButtonNode = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<CreateNodeMutation>()
+          .firstWhere((mutation) => mutation.viewType.value == 'UIButton')
+          .id
+          .value;
+      homeFocus.requestFocus();
+      expect(homeFocus.hasFocus, isTrue);
+      final detail = _DisposalRoute<String>(builder: (_) => const SizedBox());
+      final result = Navigator.push<String>(homeContext, detail);
+      expect(result, same(detail.popped));
+      final repeatedDetail = _DisposalRoute<String>(
+        builder: (_) => const SizedBox(),
+      );
+      expect(Navigator.push<String>(homeContext, repeatedDetail), same(result));
+      expect(repeatedDetail.isActive, isFalse);
+      var resultCount = 0;
+      final resultObserved = result.then((_) => resultCount++);
+      final second = await measurePush();
+      bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
+      expect(
+        staleHomePresses,
+        0,
+        reason:
+            'A source route with a push in progress cannot accept another action',
+      );
+      expect(home.nextChanges, [null]);
+      expect(detail.nextChanges, isEmpty);
+      expect(homeFocus.hasFocus, isTrue);
+      expect(navigator.canPop(), isFalse);
+      expect(detail.isActive, isFalse);
+      expect(home.isCurrent, isTrue);
+      settle([first, second]);
+      bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
+      expect(
+        staleHomePresses,
+        0,
+        reason: 'A settled route cannot deliver a queued stale native action',
+      );
+      release([]);
+      await pump();
+      expect(Navigator.canPop(homeContext), isTrue);
+      expect(detail.isCurrent, isTrue);
+      expect(detail.hasActiveRouteBelow, isTrue);
+      expect(home.nextChanges, [null, detail]);
+      expect(homeFocus.hasFocus, isFalse);
+      homeFocus.requestFocus();
+      expect(homeFocus.hasFocus, isFalse);
+      expect(detail.nextChanges, [null]);
+      expect(home.isCurrent, isFalse);
+      final pushed = commands()
+          .lastWhere(
+            (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
+          )
+          .identity;
+      final cancelled = NavigationTransactionIdentity(
+        pushed.epoch,
+        pushed.navigatorId,
+        2,
+        pushed.baseRevision + 1,
+      );
+      event(
+        NativeNavigationEvent.start(
+          cancelled,
+          second.lifetimeId,
+          second.presentationId,
+        ),
+      );
+      expect(detail.isCurrent, isTrue);
+      event(
+        NativeNavigationEvent.settled(
+          cancelled,
+          NavigationOutcome.cancelled,
+          cancelled.baseRevision,
+          0,
+          [first, second],
+        ),
+      );
+      release([]);
+      await pump();
+      expect(detail.disposalCount, 0);
+      expect(detail.navigator, same(navigator));
+      expect(detail.isCurrent, isTrue);
+      expect(resultCount, 0);
+      expect(home.poppedNext, isEmpty);
+      expect(home.nextChanges, [null, detail]);
+      expect(() => navigator.push(detail), throwsStateError);
+      final before = commands().length;
+      expect(() => navigator.pop<int>(42), throwsArgumentError);
+      await pump();
+      expect(commands().length, before);
+      Navigator.pop<String>(homeContext, 'done');
+      await pump();
+      expect(detail.isCurrent, isTrue);
+      settle([first]);
+      await pump();
+      expect(await result, 'done');
+      expect(home.poppedNext, [detail]);
+      expect(home.nextChanges, [null, detail]);
+      await resultObserved;
+      expect(detail.isActive, isFalse);
+      expect(
+        detail.navigator,
+        same(navigator),
+      ); // Native release still pending.
+      expect(detail.disposalCount, 0);
+      release([second.presentationId]);
+      await pump();
+      expect(detail.disposalCount, 1);
+      expect(detail.ownerAtDisposal, same(navigator));
+      release([second.presentationId]);
+      await pump();
+      expect(detail.disposalCount, 1);
+      expect(detail.navigator, isNull);
+      expect(home.isCurrent, isTrue);
+      expect(resultCount, 1);
+      expect(navigator.canPop(), isFalse);
+
+      final failed = _DisposalRoute<String>(builder: (_) => const SizedBox());
+      final failedResult = navigator.push(failed);
+      final failureObserved = expectLater(
+        failedResult,
+        throwsA(isA<NavigationFailure>()),
+      );
+      final staged = await measurePush();
+      final failedBegin = commands().lastWhere(
+        (c) => c.action == NativeNavigationAction.begin,
+      );
+      event(NativeNavigationEvent.began(failedBegin.identity));
+      event(
+        NativeNavigationEvent.settled(
+          failedBegin.identity,
+          NavigationOutcome.rolledBack,
+          failedBegin.identity.baseRevision,
+          -1,
+          [first],
+        ),
+      );
+      await pump();
+      await failureObserved;
+      expect(failed.disposalCount, 0);
+      expect(failed.navigator, same(navigator));
+      expect(home.isCurrent, isTrue);
+      release([staged.presentationId]);
+      await pump();
+      expect(failed.disposalCount, 1);
+      expect(failed.ownerAtDisposal, same(navigator));
+      expect(failed.navigator, isNull);
+      bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
+      expect(
+        staleHomePresses,
+        1,
+        reason: 'The retained route accepts actions after rollback releases',
+      );
+      release([staged.presentationId]);
+      await pump();
+      expect(failed.disposalCount, 1);
+
+      final exiting = _DisposalRoute<String>(builder: (_) => const SizedBox());
+      final exitingResult = navigator.push(exiting);
+      final exitingPresentation = await measurePush();
+      settle([first, exitingPresentation]);
+      release([]);
+      await pump();
+      final reentrant = _DisposalRoute<String>(
+        builder: (_) => const SizedBox(),
+      );
+      late Future<String?> reentrantResult;
+      var revealCount = 0;
+      home.onReveal = () {
+        revealCount++;
+        expect(home.isCurrent, isTrue);
+        expect(exiting.isActive, isFalse);
+        expect(exiting.disposalCount, 0);
+        reentrantResult = navigator.push(reentrant);
+      };
+      navigator.pop('revealed');
+      await pump();
+      final preparesBeforeReveal = commands()
+          .where((c) => c.action == NativeNavigationAction.prepare)
+          .length;
+      settle([first]);
+      await pump();
+      expect(await exitingResult, 'revealed');
+      expect(revealCount, 1);
+      expect(reentrant.isActive, isFalse);
+      expect(home.isCurrent, isTrue);
+      expect(
+        commands()
+            .where((c) => c.action == NativeNavigationAction.prepare)
+            .length,
+        preparesBeforeReveal,
+      );
+      release([exitingPresentation.presentationId]);
+      final reentrantPresentation = await measurePush();
+      expect(exiting.disposalCount, 1);
+      final reentrantPrepare = commands().lastWhere(
+        (c) => c.action == NativeNavigationAction.prepare,
+      );
+      final lastAck = commands().lastWhere(
+        (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
+      );
+      expect(
+        reentrantPrepare.identity.baseRevision,
+        lastAck.identity.baseRevision + 1,
+      );
+      settle([first, reentrantPresentation]);
+      release([]);
+      await pump();
+      expect(reentrant.isCurrent, isTrue);
+      home.onReveal = null;
+      navigator.pop('finished');
+      await pump();
+      settle([first]);
+      release([reentrantPresentation.presentationId]);
+      await pump();
+      expect(await reentrantResult, 'finished');
+      expect(reentrant.disposalCount, 1);
+    });
 
     test(
       'mounted navigation first route and push/pop use application runtime',
@@ -1346,6 +1715,135 @@ void main() {
       expect(identical(activeSessionForTesting!.rootElement, oldRoot), isFalse);
     });
 
+    test('hot restart supersedes a pending scoped Navigator release', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      final oldRoute = _DisposalRoute<void>(builder: (_) => const SizedBox());
+      runApp(Navigator(onGenerateInitialRoutes: (_, _) => [oldRoute]));
+
+      Future<void> pump() async {
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+      }
+
+      List<NativeNavigationCommand> commands() => bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .map((mutation) => mutation.command)
+          .toList();
+
+      void deliver(NativeNavigationEvent event) {
+        bindings.dispatchNativeEvent(
+          event.identity.navigatorId,
+          'navigation',
+          NativeNavigationCodec.encodeEvent(event),
+        );
+        adapter.drain();
+      }
+
+      await pump();
+      final prepare = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      final incoming = prepare.edits.single.incoming!;
+      deliver(
+        NativeNavigationEvent.metrics(
+          prepare.identity,
+          incoming.presentationId,
+          1,
+          bindings.testEnvironment!,
+        ),
+      );
+      final begin = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.begin,
+      );
+      deliver(NativeNavigationEvent.began(begin.identity));
+      deliver(
+        NativeNavigationEvent.settled(
+          begin.identity,
+          NavigationOutcome.committed,
+          1,
+          0,
+          [incoming],
+        ),
+      );
+      deliver(NativeNavigationEvent.released(begin.identity, const []));
+      await pump();
+      expect(oldRoute.isActive, isTrue);
+
+      final oldSession = activeSessionForTesting!;
+      runApp(const SizedBox());
+      await pump();
+      final retirement = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.retireNavigator,
+      );
+      expect(oldRoute.isActive, isFalse);
+      expect(oldRoute.disposalCount, 0);
+      expect(
+        oldSession.engine.committedSnapshot[NativeNodeId(
+          retirement.identity.navigatorId,
+        )],
+        isNotNull,
+      );
+
+      adapter.restartHook!();
+      expect(bindings.dispatcherRegistered, isFalse);
+      expect(oldSession.rootElement.mounted, isFalse);
+      expect(oldRoute.disposalCount, 1);
+
+      final newRoute = _DisposalRoute<void>(builder: (_) => const SizedBox());
+      runApp(Navigator(onGenerateInitialRoutes: (_, _) => [newRoute]));
+      await pump();
+      final newSession = activeSessionForTesting!;
+      final newPrepare = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      expect(newSession, isNot(same(oldSession)));
+      expect(newPrepare.identity.epoch, isNot(retirement.identity.epoch));
+      deliver(
+        NativeNavigationEvent.navigatorReleased(retirement.identity, const []),
+      );
+      expect(newSession.rootElement.mounted, isTrue);
+      expect(oldRoute.disposalCount, 1);
+      expect(newRoute.disposalCount, 0);
+      expect(
+        commands().where(
+          (command) =>
+              command.action == NativeNavigationAction.retireNavigator &&
+              command.identity.epoch == newPrepare.identity.epoch,
+        ),
+        isEmpty,
+      );
+
+      final newIncoming = newPrepare.edits.single.incoming!;
+      deliver(
+        NativeNavigationEvent.metrics(
+          newPrepare.identity,
+          newIncoming.presentationId,
+          1,
+          bindings.testEnvironment!,
+        ),
+      );
+      final newBegin = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.begin,
+      );
+      deliver(NativeNavigationEvent.began(newBegin.identity));
+      deliver(
+        NativeNavigationEvent.settled(
+          newBegin.identity,
+          NavigationOutcome.committed,
+          1,
+          0,
+          [newIncoming],
+        ),
+      );
+      deliver(NativeNavigationEvent.released(newBegin.identity, const []));
+      await pump();
+      expect(newRoute.isActive, isTrue);
+      expect(newRoute.disposalCount, 0);
+    });
+
     test('hot reload (reassemble) triggers framework rebuild and flush', () {
       final mockBindings = _MockBindings();
       final fakeAdapter = _FakeAdapter();
@@ -1441,6 +1939,30 @@ void main() {
         ),
       );
     });
+
+    test(
+      'rejects an older ABI v4 host without retirement capability before reset',
+      () {
+        final mockBindings = _MockBindings()..scopedRetirementSupported = false;
+        setBootstrapTestOverrides(
+          bindings: mockBindings,
+          adapter: _FakeAdapter(),
+        );
+
+        expect(
+          () => runApp(const _TestWidget(title: 'Fail')),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('lacks scoped Navigator retirement support'),
+            ),
+          ),
+        );
+        expect(mockBindings.resetCount, 0);
+        expect(mockBindings.applyCount, 0);
+      },
+    );
 
     test('rejects unready host with clear StateError', () {
       final mockBindings = _MockBindings(hostReady: 0);

@@ -5,6 +5,44 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
     var window: UIWindow?
     private var mode = "visible"
     private var customEdge: UIScreenEdgePanGestureRecognizer?
+    private var capturedReference = false
+
+    private func contentPopGesture(in navigationController: UINavigationController) -> UIGestureRecognizer? {
+        if #available(iOS 26.0, *) {
+            return navigationController.interactiveContentPopGestureRecognizer
+        }
+        return nil
+    }
+
+    private func beginInteractiveReferenceCapture(in navigationController: UINavigationController) {
+        Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self, weak navigationController] timer in
+            guard let self, let navigationController, let window = self.window else {
+                timer.invalidate()
+                return
+            }
+            guard !self.capturedReference,
+                  let transition = navigationController.transitionCoordinator,
+                  transition.isInteractive,
+                  transition.percentComplete >= 0.25 else { return }
+
+            let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+            }
+            let documents = FileManager.default.urls(for: .documentDirectory,
+                                                     in: .userDomainMask)[0]
+            let imageURL = documents.appendingPathComponent("uikit18-held-pop.png")
+            let metadataURL = documents.appendingPathComponent("uikit18-held-pop.txt")
+            do {
+                try image.pngData()?.write(to: imageURL)
+                try "progress=\(transition.percentComplete)\n".write(
+                    to: metadataURL, atomically: true, encoding: .utf8)
+                self.capturedReference = true
+                timer.invalidate()
+            } catch {
+                NSLog("CONTROL_VISUAL_CAPTURE_FAILED %@", String(describing: error))
+            }
+        }
+    }
     @objc private func customPanChanged(_ recognizer: UIPanGestureRecognizer) {
         NSLog("CONTROL_PAN state=%ld x=%f", recognizer.state.rawValue, Double(recognizer.translation(in: recognizer.view).x))
     }
@@ -26,6 +64,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        let captureReference = ProcessInfo.processInfo.arguments.contains("-capture-interactive-reference")
+        if captureReference { application.isIdleTimerDisabled = true }
         let root = UIViewController()
         root.title = "root"
         root.view.backgroundColor = .white
@@ -78,7 +118,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
             NSLog("CONTROL_CUSTOM_INSTALLED enabled=%@ edges=%lu", String(edge.isEnabled), UInt(edge.edges.rawValue))
             customEdge = edge
             nav.interactivePopGestureRecognizer?.isEnabled = false
-            nav.interactiveContentPopGestureRecognizer?.isEnabled = false
+            contentPopGesture(in: nav)?.isEnabled = false
         }
         rootButton.addAction(UIAction { [weak self, weak nav] _ in
             guard let nav else { return }
@@ -92,15 +132,19 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
         window.rootViewController = nav
         self.window = window
         window.makeKeyAndVisible()
+        if captureReference {
+            nav.pushViewController(detail, animated: false)
+            beginInteractiveReferenceCapture(in: nav)
+        }
         NSLog("CONTROL mode=%@ hidden=%@ count=%d bar=%@ edge=%@ content=%@", mode, String(hidden), nav.viewControllers.count,
               String(nav.isNavigationBarHidden), String(describing: nav.interactivePopGestureRecognizer?.isEnabled),
-              String(describing: nav.interactiveContentPopGestureRecognizer?.isEnabled))
+              String(describing: contentPopGesture(in: nav)?.isEnabled))
         return true
     }
 
     private func report(_ phase: String, _ nav: UINavigationController) {
         let edge = nav.interactivePopGestureRecognizer
-        let content = nav.interactiveContentPopGestureRecognizer
+        let content = contentPopGesture(in: nav)
         NSLog("CONTROL_STATE mode=%@ phase=%@ hidden=%@ barHidden=%@ count=%d topDetail=%@ interactive=%@ edgeExists=%@ edgeEnabled=%@ edgeAttached=%@ edgeDelegate=%@ edgeState=%d contentExists=%@ contentEnabled=%@ contentAttached=%@ contentDelegate=%@ contentState=%d",
               mode, phase, String(nav.isNavigationBarHidden), String(nav.navigationBar.isHidden), nav.viewControllers.count,
               String(nav.topViewController === nav.viewControllers.last && nav.viewControllers.count == 2), String(describing: nav.transitionCoordinator?.isInteractive),

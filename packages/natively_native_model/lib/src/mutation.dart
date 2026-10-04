@@ -8,6 +8,7 @@ import 'id.dart';
 import 'navigation.dart';
 import 'node.dart';
 import 'property.dart';
+import 'publication.dart';
 
 /// Sealed base class for all canonical platform-neutral native mutations.
 ///
@@ -15,6 +16,117 @@ import 'property.dart';
 /// visual/control state from a previous committed state to the next desired state.
 sealed class NativeMutation {
   const NativeMutation();
+}
+
+/// Opens a visual hold on the currently published old projection.
+///
+/// This canonical mutation does not advance the published snapshot.
+final class PublicationOpenMutation extends NativeMutation {
+  const PublicationOpenMutation({
+    required this.identity,
+    required this.oldRootId,
+    required this.scopeKind,
+  });
+
+  final NativePublicationIdentity identity;
+  final NativeNodeId oldRootId;
+
+  /// 0: retained native ancestor; 1: externally owned application root.
+  final int scopeKind;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PublicationOpenMutation &&
+      other.identity == identity &&
+      other.oldRootId == oldRootId &&
+      other.scopeKind == scopeKind;
+
+  @override
+  int get hashCode => Object.hash(identity, oldRootId, scopeKind);
+}
+
+/// One route presentation whose staged native content must be drawable.
+final class PublicationRequiredPresentation {
+  const PublicationRequiredPresentation({
+    required this.navigatorNodeId,
+    required this.presentationId,
+    required this.contentRootId,
+    required this.metricsGeneration,
+  });
+
+  final NativeNodeId navigatorNodeId;
+  final int presentationId;
+  final NativeNodeId contentRootId;
+  final int metricsGeneration;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PublicationRequiredPresentation &&
+      other.navigatorNodeId == navigatorNodeId &&
+      other.presentationId == presentationId &&
+      other.contentRootId == contentRootId &&
+      other.metricsGeneration == metricsGeneration;
+
+  @override
+  int get hashCode => Object.hash(
+    navigatorNodeId,
+    presentationId,
+    contentRootId,
+    metricsGeneration,
+  );
+}
+
+/// Applies canonical mutations to an unpublished candidate revision.
+///
+/// A successful stage leaves the engine's published snapshot unchanged.
+final class PublicationStageMutation extends NativeMutation {
+  const PublicationStageMutation({
+    required this.identity,
+    required this.stageRevision,
+    required this.requiredPresentations,
+    required this.mutations,
+  });
+
+  final NativePublicationIdentity identity;
+  final int stageRevision;
+  final List<PublicationRequiredPresentation> requiredPresentations;
+  final List<NativeMutation> mutations;
+}
+
+/// Publishes the exact drawable stage using the ordinary canonical final diff.
+///
+/// The host adopts matching staged nodes; this record alone does not advance
+/// the engine's published snapshot until matching PUBLISHED evidence arrives.
+final class PublicationPublishMutation extends NativeMutation {
+  const PublicationPublishMutation({
+    required this.identity,
+    required this.stageRevision,
+    required this.mutations,
+  });
+
+  final NativePublicationIdentity identity;
+  final int stageRevision;
+  final List<NativeMutation> mutations;
+}
+
+/// Revokes one unpublished candidate without restoring its old Dart subtree.
+final class PublicationAbortMutation extends NativeMutation {
+  const PublicationAbortMutation({
+    required this.identity,
+    required this.reason,
+  });
+
+  final NativePublicationIdentity identity;
+
+  /// 0: failure; 1: superseded; 2: slot removed.
+  final int reason;
+}
+
+/// Requests exact native evidence for one publication identity.
+final class PublicationQueryStatusMutation extends NativeMutation {
+  const PublicationQueryStatusMutation({required this.identity});
+
+  final NativePublicationIdentity identity;
 }
 
 /// Creates a new native platform control with the specified [id] and [viewType].

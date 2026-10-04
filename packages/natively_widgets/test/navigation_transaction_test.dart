@@ -21,17 +21,26 @@ void main() {
   late List<NavigationTransaction> preparations;
   late List<NavigationTransaction> acknowledgements;
   late List<int> disposed;
+  late List<NavigationTransactionIdentity> retirementRequests;
+  late List<NavigationTransactionIdentity> retirementQueries;
+  late int retiredCount;
   late List<String> diagnostics;
   setUp(() {
     preparations = [];
     acknowledgements = [];
     disposed = [];
+    retirementRequests = [];
+    retirementQueries = [];
+    retiredCount = 0;
     diagnostics = [];
     nav = NavigationTransactions(
       epoch: 7,
       navigatorId: 11,
       prepare: preparations.add,
       acknowledge: acknowledgements.add,
+      retireNavigator: retirementRequests.add,
+      queryRetirementStatus: retirementQueries.add,
+      retired: () => retiredCount++,
       dispose: (entry) => disposed.add(entry.lifetimeId),
       diagnostic: diagnostics.add,
     );
@@ -75,6 +84,179 @@ void main() {
     commit();
     await operation.committed;
   }
+
+  test(
+    'retirement rejects queued work and waits for accepted release',
+    () async {
+      await seed();
+      final pushed = nav.push(route<int>('detail'));
+      await pump();
+      acceptAndBegin();
+      final queued = nav.push(route<int>('never prepared'));
+      final queuedError = expectLater(
+        queued.committed,
+        throwsA(isA<NavigationFailure>()),
+      );
+      final queuedResultError = expectLater(
+        queued.result,
+        throwsA(isA<NavigationFailure>()),
+      );
+      nav.beginRetirement();
+      await queuedError;
+      await queuedResultError;
+      expect(retirementRequests, isEmpty);
+      commit(release: false);
+      await pushed.committed;
+      expect(retirementRequests, isEmpty);
+      nav.released(nav.active!.identity, nav.active!.releasePresentationIds);
+      expect(retirementRequests, hasLength(1));
+      expect(retirementRequests.single.baseRevision, nav.revision);
+      expect(retirementRequests.single.transactionId.isOdd, isTrue);
+      expect(disposed, isEmpty);
+      nav.handleNativeEvent(
+        NativeNavigationEvent.navigatorReleased(
+          retirementRequests.single,
+          nav.committed.map((entry) => entry.presentationId),
+        ),
+        (_) => 0,
+      );
+      expect(await pushed.result, isNull);
+      expect(disposed, [1, 2]);
+      expect(retiredCount, 1);
+      expect(nav.committed, isEmpty);
+    },
+  );
+
+  test('ancestor retirement waits for descendant release proof', () async {
+    await seed();
+    nav.beginRetirement(waitForDescendants: true);
+    expect(nav.isRetiring, isTrue);
+    expect(retirementRequests, isEmpty);
+
+    nav.descendantsReleased();
+    expect(retirementRequests, hasLength(1));
+    nav.descendantsReleased();
+    expect(retirementRequests, hasLength(1));
+  });
+
+  test(
+    'lost retirement completion is recovered by explicit status replay',
+    () async {
+      await seed();
+      nav.beginRetirement();
+      final id = retirementRequests.single;
+      nav.recoverRetirement();
+      expect(retirementQueries, [id]);
+      nav.handleNativeEvent(
+        NativeNavigationEvent.status(id, NativeNavigationPhase.retiring),
+        (_) => 0,
+      );
+      expect(nav.isFaulted, isFalse);
+      expect(disposed, isEmpty);
+      nav.recoverRetirement();
+      expect(retirementQueries, [id, id]);
+      nav.handleNativeEvent(
+        NativeNavigationEvent.navigatorReleased(id, [1]),
+        (_) => 0,
+      );
+      expect(disposed, [1]);
+      nav.recoverRetirement();
+      expect(retirementQueries, [id, id]);
+      nav.handleNativeEvent(
+        NativeNavigationEvent.navigatorReleased(id, [1]),
+        (_) => 0,
+      );
+      expect(disposed, [1]);
+    },
+  );
+
+  test('wrong release set faults results but retains route content', () async {
+    final home = nav.push(route<Object?>('home'));
+    await pump();
+    acceptAndBegin();
+    commit();
+    await home.committed;
+    final homeError = expectLater(
+      home.result,
+      throwsA(isA<NavigationFailure>()),
+    );
+    final pushed = nav.push(route<int>('detail'));
+    await pump();
+    acceptAndBegin();
+    commit();
+    await pushed.committed;
+    final resultError = expectLater(
+      pushed.result,
+      throwsA(isA<NavigationFailure>()),
+    );
+    nav.beginRetirement();
+    nav.handleNativeEvent(
+      NativeNavigationEvent.navigatorReleased(retirementRequests.single, [
+        nav.committed.first.presentationId,
+      ]),
+      (_) => 0,
+    );
+    await resultError;
+    await homeError;
+    expect(nav.isFaulted, isTrue);
+    expect(disposed, isEmpty);
+    expect(retiredCount, 0);
+  });
+
+  test('old retirement proof cannot retire a replacement Navigator lifetime', () async {
+    await seed();
+    nav.beginRetirement();
+    final oldRequest = retirementRequests.single;
+    final replacementDisposed = <int>[];
+    final replacementRequests = <NavigationTransactionIdentity>[];
+    final replacement = NavigationTransactions(
+      epoch: 7,
+      navigatorId: 12,
+      prepare: (_) {},
+      acknowledge: (_) {},
+      retireNavigator: replacementRequests.add,
+      dispose: (entry) => replacementDisposed.add(entry.lifetimeId),
+      diagnostic: (_) {},
+    );
+    final newPush = replacement.push(route<Object?>('home'));
+    await pump();
+    final newTransaction = replacement.active!;
+    replacement.accepted(newTransaction.identity);
+    final presentation = newTransaction.incomingPresentationIds.single;
+    replacement.measured(
+      newTransaction.identity,
+      presentation,
+      1,
+      const MediaQueryData(size: Size(320, 480)),
+    );
+    replacement.contentCommitted(newTransaction.identity, presentation, 1);
+    replacement.began(newTransaction.identity);
+    replacement.settle(
+      newTransaction.identity,
+      NavigationOutcome.committed,
+      actualRevision: 1,
+      actualPresentations: [presentation],
+    );
+    replacement.released(newTransaction.identity, const []);
+    await newPush.committed;
+
+    final oldProof = NativeNavigationEvent.navigatorReleased(oldRequest, [1]);
+    replacement.handleNativeEvent(oldProof, (_) => 0);
+    nav.handleNativeEvent(
+      NativeNavigationEvent.navigatorReleased(
+        NavigationTransactionIdentity(7, 11, oldRequest.transactionId + 2, 1),
+        [1],
+      ),
+      (_) => 0,
+    );
+    nav.handleNativeEvent(oldProof, (_) => 0);
+    replacement.handleNativeEvent(oldProof, (_) => 0);
+
+    expect(disposed, [1]);
+    expect(replacementDisposed, isEmpty);
+    expect(replacement.committed, hasLength(1));
+    expect(replacementRequests, isEmpty);
+  });
 
   test(
     'preparation delta inserts only the new sheet with its base presenter',

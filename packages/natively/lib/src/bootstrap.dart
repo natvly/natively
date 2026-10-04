@@ -8,6 +8,17 @@ import 'package:natively_ffi/natively_ffi.dart';
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart'
+    show
+        NativeChangeSet,
+        NativeMutation,
+        NativeNavigationEvent,
+        NativeNode,
+        NativeNodeId,
+        NativePublicationIdentity,
+        MutationBatch,
+        PublicationStageMutation,
+        PublicationPublishMutation;
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/natively_widgets.dart' as native_environment;
@@ -329,6 +340,13 @@ void _runApp(Widget app) {
     );
   }
 
+  if (bindings.supportsScopedRetirement?.call() != 1) {
+    throw StateError(
+      'Native host ABI v4 lacks scoped Navigator retirement support. '
+      'Rebuild the native host with its matching Natively source distribution.',
+    );
+  }
+
   // 4. Verify host readiness if host supports readiness reporting.
   if (bindings.isHostReady?.call() != 1) {
     throw StateError(
@@ -445,6 +463,16 @@ void _runApp(Widget app) {
   engine.rootElement = root;
   FfiEventBridge? pendingBridge;
   RuntimeSession? pendingRuntime;
+  final pendingPublished =
+      <
+        NativePublicationIdentity,
+        ({
+          int revision,
+          NativeNode boundary,
+          Map<NativeNodeId, NativeNode> candidateNodes,
+          Set<NativeNodeId> candidatePresentationRoots,
+        })
+      >{};
   var mounted = false;
   NativelySession? sessionRef;
   try {
@@ -459,13 +487,137 @@ void _runApp(Widget app) {
       hasPendingNativeChanges: () => root.hasPendingNativeChanges,
       materialiseIncrementalCallback: (_, previous) {
         final observations = root.captureNativeObservations(previous);
-        final snapshot = root.materialiseIncremental(previous);
+        final desired = root.materialiseIncremental(previous);
+        final publication = root.resolvePublicationBoundaries(
+          previous,
+          desired,
+        );
+        final open = publication?.opens.firstOrNull;
+        if (open != null) {
+          return NativeMaterializationResult(
+            snapshot: previous,
+            observedDiffBase: previous,
+            preCommitMutations: [open],
+            promoteSnapshotOnCommit: false,
+            onCommitSuccess: () => root.confirmPublicationOpen(open),
+          );
+        }
+
+        for (final request
+            in publication?.candidates ??
+                const <
+                  ({
+                    NativePublicationIdentity identity,
+                    Set<NativeNodeId> candidateIds,
+                  })
+                >[]) {
+          final identity = request.identity;
+          if (root.isPublicationCandidateTerminalFor(identity) ||
+              root.isPublicationPublishPendingFor(identity)) {
+            continue;
+          }
+          final candidate = root.publicationCandidateSnapshot(
+            desired,
+            request.candidateIds,
+            identity: identity,
+          );
+          final staged = root.stagedPublicationSnapshotFor(identity);
+          final stageDiff = const NativeDiffer().diff(
+            previous: staged,
+            next: candidate,
+          );
+          final stageMutations = staged.isEmpty
+              ? const <NativeMutation>[]
+              : root.stagePublicationMutations(
+                  request.candidateIds,
+                  deferContentReady: stageDiff.isNotEmpty,
+                );
+          final requirements = root.currentPublicationRequirements(
+            identity: identity,
+          );
+          final priorRequirements = root.publicationRequirementsFor(identity);
+          final requirementsChanged =
+              requirements.length != priorRequirements.length ||
+              List.generate(
+                requirements.length,
+                (index) => requirements[index] == priorRequirements[index],
+              ).any((equal) => !equal);
+
+          if (!root.hasPublicationStageFor(identity) ||
+              stageDiff.isNotEmpty ||
+              stageMutations.isNotEmpty ||
+              requirementsChanged) {
+            final stage = PublicationStageMutation(
+              identity: identity,
+              stageRevision: root.nextPublicationStageRevisionFor(identity),
+              requiredPresentations: requirements,
+              mutations: [...stageDiff.mutations, ...stageMutations],
+            );
+            return NativeMaterializationResult(
+              snapshot: previous,
+              observedDiffBase: previous,
+              preCommitMutations: [stage],
+              promoteSnapshotOnCommit: false,
+              onCommitSuccess: () {
+                root.confirmPublicationStage(stage, candidate);
+                root.acknowledgePendingMutations();
+              },
+              onCommitFailure: root.rollbackPendingMutations,
+            );
+          }
+
+          if (root.isPublicationCandidateDrawableFor(identity)) {
+            final revision = root.nextPublicationStageRevisionFor(identity) - 1;
+            final target = root.publicationScopedSnapshot(
+              identity,
+              previous,
+              desired,
+            );
+            return NativeMaterializationResult(
+              snapshot: target,
+              observedDiffBase: previous,
+              changeSet: NativeChangeSet.full,
+              promoteSnapshotOnCommit: false,
+              buildCommitBatch: (canonical) {
+                return MutationBatch([
+                  PublicationPublishMutation(
+                    identity: identity,
+                    stageRevision: revision,
+                    mutations: canonical.mutations,
+                  ),
+                ]);
+              },
+              onCommitSuccess: () {
+                root.confirmPublicationPublishSubmitted(identity, revision);
+                pendingPublished[identity] = (
+                  revision: revision,
+                  boundary: target[identity.boundaryNodeId]!,
+                  candidateNodes: {
+                    for (final id in request.candidateIds) id: target[id]!,
+                  },
+                  candidatePresentationRoots: target.presentationRootIds
+                      .intersection(request.candidateIds),
+                );
+              },
+              onCommitFailure: () {
+                root.rejectPublicationPublishSubmission(identity, revision);
+                pendingPublished.remove(identity);
+              },
+            );
+          }
+        }
+
+        final snapshot = publication?.published ?? desired;
         return NativeMaterializationResult(
           snapshot: snapshot,
           observedDiffBase: observations.snapshot,
-          changeSet: root.changeSet,
+          changeSet: publication == null
+              ? root.changeSet
+              : NativeChangeSet.full,
           materializedNodeCount: root.materializedNodeCount,
-          additionalMutations: root.stagePendingMutations(),
+          additionalMutations: root.stagePendingMutations(
+            excludedNodeIds: publication?.excludedIds ?? const {},
+          ),
           onCommitSuccess: () {
             observations.acknowledge();
             root.acknowledgePendingMutations(snapshot: snapshot);
@@ -507,6 +659,71 @@ void _runApp(Widget app) {
           return;
         }
 
+        if (descriptor.eventType == 'publication') {
+          engine.registerEventCallback(descriptor, (eventPayload) {
+            if (eventPayload is! Uint8List) return;
+
+            try {
+              final event = NativePublicationCodec.decodeEvent(
+                eventPayload,
+                expectedBoundaryId: descriptor.nodeId.value,
+              );
+              if (event.identity.sessionEpoch != navigationEpoch) return;
+              if (event.tag == 1) {
+                root.observePublicationDrawable(
+                  event.identity,
+                  event.stageRevision,
+                );
+                return;
+              }
+              if (event.tag == 5) {
+                root.observePublicationStatus(event.identity, event.phase);
+                return;
+              }
+              if (event.tag == 3 || event.tag == 4) {
+                if (root.observePublicationTerminal(
+                  event.identity,
+                  event.stageRevision,
+                  event.phase,
+                )) {
+                  pendingPublished.remove(event.identity);
+                }
+                return;
+              }
+
+              if (event.tag != 2) return;
+              final pending = pendingPublished[event.identity];
+              if (pending == null ||
+                  pending.revision != event.stageRevision ||
+                  !root.matchesPublicationPublished(
+                    event.identity,
+                    event.stageRevision,
+                  )) {
+                return;
+              }
+              final baseline = engine.committedSnapshot;
+              final promoted = root.publicationScopedSnapshotFromProjection(
+                event.identity,
+                baseline,
+                targetBoundary: pending.boundary,
+                candidateNodes: pending.candidateNodes,
+                candidatePresentationRoots: pending.candidatePresentationRoots,
+              );
+              if (!engine.promotePublishedSnapshot(baseline, promoted)) return;
+              root.confirmPublicationPublished(
+                event.identity,
+                event.stageRevision,
+                promoted,
+              );
+              pendingPublished.remove(event.identity);
+            } on FormatException {
+              // Stale or malformed evidence cannot promote Dart state.
+            }
+          });
+          engine.dispatchEvent(descriptor, payload);
+          return;
+        }
+
         engine.registerEventCallback(descriptor, (payload) {
           if (descriptor.eventType == 'navigation') {
             // Decode inside the engine event guard, after any active commit.
@@ -521,6 +738,9 @@ void _runApp(Widget app) {
                 payload,
                 expectedNavigatorId: descriptor.nodeId.value,
               );
+              if (navigationPayload is NativeNavigationEvent) {
+                root.observeStagedRouteMetrics(navigationPayload);
+              }
             } on FormatException catch (error) {
               navigationPayload = error;
             }

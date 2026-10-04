@@ -176,6 +176,12 @@ class NativelyFfiBindings {
           .lookupFunction<_NavigationEpochC, NativeNavigationEpochFn>(
             '${prefix}_navigation_epoch',
           ),
+      supportsScopedRetirement =
+          library.providesSymbol('${prefix}_supports_scoped_retirement')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_supports_scoped_retirement',
+            )
+          : null,
       getView = library.lookupFunction<_GetViewC, NativeGetViewFn>(
         '${prefix}_get_view',
       ),
@@ -286,6 +292,9 @@ class NativelyFfiBindings {
   /// Resets all host state (registry, recognizers, dispatcher).
   final NativeResetFn reset;
   final NativeNavigationEpochFn navigationEpoch;
+
+  /// Optional on older ABI v4 hosts; required by Dart scoped retirement.
+  final NativeAbiVersionFn? supportsScopedRetirement;
 
   /// Test inspection: retrieves a native view pointer for [nodeId].
   final NativeGetViewFn getView;

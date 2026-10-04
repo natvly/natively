@@ -35,6 +35,7 @@ internal class NativelySheetFragment : DialogFragment() {
     private var ordinaryBack: OnBackPressedCallback? = null
     private var sessionClosed = false
     private var hideCompleted = false
+    val isTerminalHidden: Boolean get() = hideCompleted
 
     fun bind(route: NativelyRouteFragment) {
         check(!isAdded && !this::route.isInitialized)
@@ -43,7 +44,8 @@ internal class NativelySheetFragment : DialogFragment() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        check(this::route.isInitialized) { "Sheet requires session binding before creation" }
+        // A restored dialog has no Dart route binding or navigation authority.
+        if (!this::route.isInitialized) sessionClosed = true
         // The dialog must not install a second automatic back dismissal owner.
         isCancelable = false
         setStyle(STYLE_NO_TITLE, com.google.android.material.R.style.Theme_MaterialComponents_DayNight_NoActionBar)
@@ -103,7 +105,7 @@ internal class NativelySheetFragment : DialogFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        check(this::route.isInitialized)
+        if (sessionClosed) return
         val sheet = (view as ViewGroup).getChildAt(1) as FrameLayout
         childFragmentManager.beginTransaction().setReorderingAllowed(true)
             .add(sheet.id, route).commitNow()
@@ -116,6 +118,7 @@ internal class NativelySheetFragment : DialogFragment() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         window.setLayout(-1, -1)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        if (sessionClosed) return
         if (Build.VERSION.SDK_INT >= 34) {
             val callback = object : OnBackAnimationCallback {
                 override fun onBackStarted(backEvent: BackEvent) {
@@ -169,12 +172,12 @@ internal class NativelySheetFragment : DialogFragment() {
         if (!sessionClosed && hideCompleted) terminalHidden?.invoke()
     }
 
-    fun closeSession() {
+    fun closeSession(dismissNative: Boolean = true) {
         sessionClosed = true
         interactionStarted = null
         interactionCancelled = null
         terminalHidden = null
         route.closeSession()
-        if (isAdded) dismissNow()
+        if (dismissNative && isAdded) dismissNow()
     }
 }

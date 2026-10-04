@@ -28,6 +28,14 @@ public enum NativelyWireError: Int32, Error {
     case invalidNavigation = -20
     case navigationUnavailable = -21
     case navigationFailed = -22
+    case invalidPublication = -23
+    case publicationStaleEpoch = -24
+    case publicationScopeMismatch = -25
+    case publicationBaselineMismatch = -26
+    case publicationGeometryMismatch = -27
+    case publicationPlatformUnavailable = -28
+    case publicationStageFailed = -29
+    case publicationNotDrawable = -30
 }
 
 // MARK: - Value Types
@@ -102,6 +110,128 @@ public enum NativelyCommand: Equatable {
     )
 }
 
+/// The shared ABI-v5 publication identity. The iOS host continues to report
+/// ABI v4 until the full current publication subset has passed its gates.
+public struct NativelyPublicationIdentity: Equatable {
+    public let sessionEpoch: UInt64
+    public let boundaryNodeId: UInt64
+    public let publicationId: UInt64
+    public let expectedPublishedGeneration: UInt64
+    public let candidateRootId: UInt64
+
+    public init(sessionEpoch: UInt64, boundaryNodeId: UInt64, publicationId: UInt64,
+                expectedPublishedGeneration: UInt64, candidateRootId: UInt64) {
+        self.sessionEpoch = sessionEpoch
+        self.boundaryNodeId = boundaryNodeId
+        self.publicationId = publicationId
+        self.expectedPublishedGeneration = expectedPublishedGeneration
+        self.candidateRootId = candidateRootId
+    }
+}
+
+public struct NativelyPublicationOpen: Equatable {
+    public let identity: NativelyPublicationIdentity
+    public let oldRootId: UInt64
+    public let scopeKind: UInt8
+
+    public init(identity: NativelyPublicationIdentity, oldRootId: UInt64, scopeKind: UInt8) {
+        self.identity = identity
+        self.oldRootId = oldRootId
+        self.scopeKind = scopeKind
+    }
+}
+
+public struct NativelyPublicationRequirement: Equatable {
+    public let navigatorNodeId: UInt64
+    public let presentationId: UInt64
+    public let contentRootId: UInt64
+    public let metricsGeneration: UInt64
+}
+
+public struct NativelyPublicationStage: Equatable {
+    public let identity: NativelyPublicationIdentity
+    public let revision: UInt64
+    public let requirements: [NativelyPublicationRequirement]
+    public let mutations: [NativelyCommand]
+}
+
+public struct NativelyPublicationPublish: Equatable {
+    public let identity: NativelyPublicationIdentity
+    public let stageRevision: UInt64
+    public let mutationBytes: Data
+    public let mutations: [NativelyCommand]
+
+    public init(identity: NativelyPublicationIdentity, stageRevision: UInt64,
+                mutationBytes: Data, mutations: [NativelyCommand]) {
+        self.identity = identity
+        self.stageRevision = stageRevision
+        self.mutationBytes = mutationBytes
+        self.mutations = mutations
+    }
+}
+
+public struct NativelyPublicationAbort: Equatable {
+    public let identity: NativelyPublicationIdentity
+    public let reason: UInt8
+
+    public init(identity: NativelyPublicationIdentity, reason: UInt8) {
+        self.identity = identity
+        self.reason = reason
+    }
+}
+
+/// The shared ADR-0027 advisory event shape. Emission does not publish the
+/// candidate or advance a Navigator transaction.
+enum NativelyPublicationEvents {
+    static func drawable(_ identity: NativelyPublicationIdentity, revision: UInt64) -> Data {
+        event(identity, revision: revision, tag: 1, phase: 2)
+    }
+
+    static func published(_ identity: NativelyPublicationIdentity, revision: UInt64) -> Data {
+        event(identity, revision: revision, tag: 2, phase: 4)
+    }
+
+    static func aborted(_ identity: NativelyPublicationIdentity, revision: UInt64,
+                        superseded: Bool) -> Data {
+        event(identity, revision: revision, tag: 3, phase: superseded ? 6 : 5)
+    }
+
+    static func fault(_ identity: NativelyPublicationIdentity, revision: UInt64,
+                      error: Int32) -> Data {
+        precondition(error < 0)
+        return event(identity, revision: revision, tag: 4, phase: 7, error: error)
+    }
+
+    static func status(_ identity: NativelyPublicationIdentity, revision: UInt64,
+                       phase: UInt8) -> Data {
+        event(identity, revision: revision, tag: 5, phase: phase)
+    }
+
+    private static func event(_ identity: NativelyPublicationIdentity,
+                              revision: UInt64, tag: UInt8, phase: UInt8,
+                              error: Int32 = 0) -> Data {
+        var data = Data()
+
+        func append<T: FixedWidthInteger>(_ value: T) {
+            var littleEndian = value.littleEndian
+            withUnsafeBytes(of: &littleEndian) { data.append(contentsOf: $0) }
+        }
+
+        append(UInt16(1))
+        append(tag)
+        append(UInt32(53))
+        append(identity.sessionEpoch)
+        append(identity.boundaryNodeId)
+        append(identity.publicationId)
+        append(identity.expectedPublishedGeneration)
+        append(identity.candidateRootId)
+        append(revision)
+        append(phase)
+        append(error)
+        return data
+    }
+}
+
 // MARK: - Wire Decoder
 
 /// Decodes contiguous Little-Endian binary MutationBatch wire buffers into commands.
@@ -114,6 +244,181 @@ public final class NativelyWireDecoder {
     public static let headerLength = 16
 
     public init() {}
+
+    /// Internal ABI-v5 recovery bodies. External packets remain ABI v4.
+    public func decodePublicationAbortBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationAbort {
+        guard body.count == 41 else { throw NativelyWireError.invalidLength }
+        var offset = 0
+        let identity = try readPublicationIdentity(body, offset: &offset)
+        let reason = body[offset]
+        guard reason <= 2 else { throw NativelyWireError.invalidPublication }
+        return NativelyPublicationAbort(identity: identity, reason: reason)
+    }
+
+    public func decodePublicationQueryStatusBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationIdentity {
+        guard body.count == 40 else { throw NativelyWireError.invalidLength }
+        var offset = 0
+        return try readPublicationIdentity(body, offset: &offset)
+    }
+
+    private func readPublicationIdentity(_ body: UnsafeRawBufferPointer,
+                                         offset: inout Int) throws -> NativelyPublicationIdentity {
+        let identity = NativelyPublicationIdentity(
+            sessionEpoch: try readUInt64LE(body, at: &offset),
+            boundaryNodeId: try readUInt64LE(body, at: &offset),
+            publicationId: try readUInt64LE(body, at: &offset),
+            expectedPublishedGeneration: try readUInt64LE(body, at: &offset),
+            candidateRootId: try readUInt64LE(body, at: &offset)
+        )
+        let maximum = UInt64(Int64.max)
+        guard identity.sessionEpoch > 0, identity.publicationId > 0,
+              [identity.sessionEpoch, identity.boundaryNodeId,
+               identity.publicationId, identity.expectedPublishedGeneration,
+               identity.candidateRootId].allSatisfy({ $0 <= maximum }) else {
+            throw NativelyWireError.invalidPublication
+        }
+        return identity
+    }
+
+    /// Parses the OPEN body independently for the ABI-v5 fixture proof. This
+    /// does not admit a v5 packet through the production ABI-v4 entry point.
+    public func decodePublicationOpenBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationOpen {
+        guard body.count == 49 else { throw NativelyWireError.invalidLength }
+
+        var offset = 0
+        let epoch = try readUInt64LE(body, at: &offset)
+        let boundary = try readUInt64LE(body, at: &offset)
+        let publication = try readUInt64LE(body, at: &offset)
+        let generation = try readUInt64LE(body, at: &offset)
+        let candidate = try readUInt64LE(body, at: &offset)
+        let old = try readUInt64LE(body, at: &offset)
+        let scope = body[offset]
+
+        let maximum = UInt64(Int64.max)
+        guard epoch > 0, epoch <= maximum,
+              boundary <= maximum,
+              publication > 0, publication <= maximum,
+              generation <= maximum,
+              candidate <= maximum,
+              old <= maximum,
+              scope <= 1,
+              (scope == 0 && boundary > 0) || (scope == 1 && boundary == 0),
+              (old != 0 || candidate != 0), old != candidate else {
+            throw NativelyWireError.invalidPublication
+        }
+
+        return NativelyPublicationOpen(
+            identity: NativelyPublicationIdentity(
+                sessionEpoch: epoch,
+                boundaryNodeId: boundary,
+                publicationId: publication,
+                expectedPublishedGeneration: generation,
+                candidateRootId: candidate
+            ),
+            oldRootId: old,
+            scopeKind: scope
+        )
+    }
+
+    /// Parses the exact v5 STAGE body while production bootstrap remains v4.
+    /// Nested records use the existing ordinary/navigation decoder unchanged.
+    public func decodePublicationStageBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationStage {
+        guard body.count >= 58 else { throw NativelyWireError.invalidLength }
+
+        var offset = 0
+        let identity = NativelyPublicationIdentity(
+            sessionEpoch: try readUInt64LE(body, at: &offset),
+            boundaryNodeId: try readUInt64LE(body, at: &offset),
+            publicationId: try readUInt64LE(body, at: &offset),
+            expectedPublishedGeneration: try readUInt64LE(body, at: &offset),
+            candidateRootId: try readUInt64LE(body, at: &offset)
+        )
+        let revision = try readUInt64LE(body, at: &offset)
+        let count = Int(try readUInt16LE(body, at: &offset))
+        guard count <= (body.count - offset - 8) / 32 else { throw NativelyWireError.invalidLength }
+
+        var requirements: [NativelyPublicationRequirement] = []
+        requirements.reserveCapacity(count)
+        var prior: (UInt64, UInt64) = (0, 0)
+        for _ in 0..<count {
+            let entry = NativelyPublicationRequirement(
+                navigatorNodeId: try readUInt64LE(body, at: &offset),
+                presentationId: try readUInt64LE(body, at: &offset),
+                contentRootId: try readUInt64LE(body, at: &offset),
+                metricsGeneration: try readUInt64LE(body, at: &offset)
+            )
+            guard entry.navigatorNodeId > 0, entry.presentationId > 0,
+                  entry.contentRootId > 0, entry.metricsGeneration > 0,
+                  entry.navigatorNodeId > prior.0 ||
+                    (entry.navigatorNodeId == prior.0 && entry.presentationId > prior.1) else {
+                throw NativelyWireError.invalidPublication
+            }
+            prior = (entry.navigatorNodeId, entry.presentationId)
+            requirements.append(entry)
+        }
+
+        let mutationCount = try readUInt32LE(body, at: &offset)
+        let mutationLength = Int(try readUInt32LE(body, at: &offset))
+        guard mutationLength == body.count - offset,
+              identity.sessionEpoch > 0, identity.publicationId > 0,
+              identity.boundaryNodeId > 0,
+              revision > 0,
+              [identity.sessionEpoch, identity.boundaryNodeId, identity.publicationId,
+               identity.expectedPublishedGeneration, identity.candidateRootId, revision]
+                .allSatisfy({ $0 <= UInt64(Int64.max) }) else {
+            throw NativelyWireError.invalidPublication
+        }
+
+        var packet = Data()
+        for value in [Self.magic, Self.abiVersion, mutationCount, UInt32(mutationLength)] {
+            var littleEndian = value.littleEndian
+            withUnsafeBytes(of: &littleEndian) { packet.append(contentsOf: $0) }
+        }
+        packet.append(contentsOf: body[offset..<body.count])
+        let mutations = try packet.withUnsafeBytes { try decode(buffer: $0) }
+
+        return NativelyPublicationStage(identity: identity, revision: revision,
+                                        requirements: requirements, mutations: mutations)
+    }
+
+    /// Parses the exact v5 PUBLISH body for the internal Gate-D proof. The
+    /// ordinary entry point continues to reject top-level v5 packets.
+    public func decodePublicationPublishBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationPublish {
+        guard body.count >= 56 else { throw NativelyWireError.invalidLength }
+
+        var offset = 0
+        let identity = NativelyPublicationIdentity(
+            sessionEpoch: try readUInt64LE(body, at: &offset),
+            boundaryNodeId: try readUInt64LE(body, at: &offset),
+            publicationId: try readUInt64LE(body, at: &offset),
+            expectedPublishedGeneration: try readUInt64LE(body, at: &offset),
+            candidateRootId: try readUInt64LE(body, at: &offset)
+        )
+        let revision = try readUInt64LE(body, at: &offset)
+        let mutationCount = try readUInt32LE(body, at: &offset)
+        let mutationLength = Int(try readUInt32LE(body, at: &offset))
+        guard mutationLength == body.count - offset,
+              identity.sessionEpoch > 0, identity.boundaryNodeId > 0,
+              identity.publicationId > 0,
+              revision > 0,
+              [identity.sessionEpoch, identity.boundaryNodeId, identity.publicationId,
+               identity.expectedPublishedGeneration, identity.candidateRootId, revision]
+                .allSatisfy({ $0 <= UInt64(Int64.max) }) else {
+            throw NativelyWireError.invalidPublication
+        }
+
+        let mutationBytes = Data(body[offset..<body.count])
+        var packet = Data()
+        for value in [Self.magic, Self.abiVersion, mutationCount, UInt32(mutationLength)] {
+            var littleEndian = value.littleEndian
+            withUnsafeBytes(of: &littleEndian) { packet.append(contentsOf: $0) }
+        }
+        packet.append(mutationBytes)
+        let mutations = try packet.withUnsafeBytes { try decode(buffer: $0) }
+
+        return NativelyPublicationPublish(identity: identity, stageRevision: revision,
+                                           mutationBytes: mutationBytes, mutations: mutations)
+    }
 
     /// Decodes a binary mutation buffer into a sequence of validated commands.
     ///
@@ -523,7 +828,7 @@ public enum NativelyNavigationEvents {
         return try frame(id, 1, data)
     }
     public static func status(_ id: NativelyNavigationIdentity, phase: UInt8) throws -> Data {
-        try check(phase <= 4)
+        try check(phase <= 5)
         return try frame(id, 7, Data([phase]))
     }
     public static func fault(_ id: NativelyNavigationIdentity, error: Int32) throws -> Data {
@@ -537,6 +842,13 @@ public enum NativelyNavigationEvents {
         var data = Data(); put(UInt16(presentations.count), into: &data)
         for value in presentations { put(value, into: &data) }
         return try frame(id, 5, data)
+    }
+    public static func navigatorReleased(_ id: NativelyNavigationIdentity, presentations: [UInt64]) throws -> Data {
+        try check(presentations.count <= 65535 && Set(presentations).count == presentations.count)
+        try check(presentations.allSatisfy { $0 > 0 && $0 <= UInt64(Int64.max) } && presentations == presentations.sorted())
+        var data = Data(); put(UInt16(presentations.count), into: &data)
+        for value in presentations { put(value, into: &data) }
+        return try frame(id, 8, data)
     }
     public static func settled(_ id: NativelyNavigationIdentity, outcome: UInt8, revision: UInt64,
                                error: Int32, projection: [NativelyNavigationPresentation]) throws -> Data {
@@ -661,7 +973,7 @@ private func decodeNavigation(action: UInt8, body: UnsafeRawBufferPointer) throw
         try valid(p.kind <= 2 && (p.kind == 0 ? p.presenter == 0 : p.presenter > 0 && p.presenter != p.presentation))
         return p
     }
-    try valid((1...5).contains(action))
+    try valid((1...6).contains(action))
     let identity = NativelyNavigationIdentity(epoch: try id(), navigator: try id(), transaction: try id(), revision: try id(true))
     var result = NativelyNavigationCommand(action: action, identity: identity)
     switch action {
@@ -695,6 +1007,8 @@ private func decodeNavigation(action: UInt8, body: UnsafeRawBufferPointer) throw
         result.actualRevision = try id(true)
         try valid(result.outcome != 0 || identity.revision < UInt64(Int64.max))
         try valid(result.actualRevision == identity.revision + (result.outcome == 0 ? 1 : 0))
+    case 6:
+        try valid(identity.transaction % 2 == 1)
     default: break
     }
     try valid(offset == body.count)

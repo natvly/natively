@@ -66,7 +66,42 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The current mutation protocol version is `4`. The Dart runtime must reject incompatible host versions with a clear error. Native text measurement has its own independently versioned ABI and is currently at measurement ABI v2; both native hosts continue to accept legacy v1 plain-text requests.
+The common Android/iOS mutation protocol baseline is ABI `4`. The current
+Phase 14B ADR-0027 development slice uses ABI `5` in Dart and Android. It
+implements `PUBLICATION OPEN`, `STAGE`, candidate-scoped `DRAWABLE`, `PUBLISH`,
+and exact `PUBLISHED` evidence. `STAGE` carries the accepted identity, increasing
+stage revision, required-presentation manifest, and canonical nested mutation
+records. `DRAWABLE` reports current-stage native readiness without publishing
+the candidate or advancing the Dart published snapshot/generation. `PUBLISH`
+revalidates identity and readiness, then applies canonical replacement mutations
+on the Android UI thread. Dart promotes its published snapshot/generation only
+after matching `PUBLISHED` evidence.
+
+The current worktree also has Android `ABORT`, `QUERY_STATUS`, `STATUS`,
+`ABORTED`, and `FAULT` handling with terminal evidence replay. Dart publication
+admission is scoped per coherent native boundary: independent sibling requests
+can stage and publish in either order, while each exact `PUBLISHED` promotes only
+its boundary into the one canonical published snapshot. A request with
+`candidateRootId=0` removes an old child without staging a fake candidate;
+`oldRootId=0` inserts a candidate without a fake old view. The Android v5 host
+and the iOS internal production handler accept these zero-root paths. The iOS
+external decoder still rejects v5 packets and advertises ABI `4`; matched
+application-facing Gate E remains open. The complete accepted contract is in
+ADR-0027. The Dart runtime must reject incompatible host versions with a clear
+error. Native text measurement has its own independently versioned ABI and is currently at
+measurement ABI v2; both native hosts continue to accept legacy v1 plain-text
+requests.
+
+Scoped Navigator retirement is an additive ABI v4 navigation capability, not
+an alteration to existing records. New Dart requires
+`uint32_t natively_<platform>_supports_scoped_retirement(void) == 1` during
+bootstrap, after the ABI version check and before host reset or mutation. A
+missing symbol or other value rejects an older v4 host with a clear error.
+Within ABI v4, older Dart can use a newer v4 host because existing tags retain
+their encoding and
+the host emits `navigatorReleased` only in response to the new action. An older
+v4 decoder rejects an unknown action/event deterministically, but that late
+rejection alone is not a sufficient bootstrap compatibility check.
 
 ## Canonical Binary Wire Protocol (ABI v4)
 
@@ -436,6 +471,20 @@ this boundary. Root nodes come from the existing node registry.
 | 3 begin | no additional bytes |
 | 4 acknowledgeSettlement | outcome:u8 (commit=0, cancel=1, rollback=2), actualRevision:u64 |
 | 5 queryStatus | no additional bytes |
+| 6 retireNavigator | no additional bytes |
+
+`retireNavigator` is a scope-lifetime request, not a route transaction. Its
+identity uses a fresh, monotonically increasing **odd** Dart-origin transaction
+ID, the exact current `(epoch, navigatorNodeId)`, and the current committed
+revision. It does not contain route edits, create a staged route projection, or
+advance that revision. A host accepts one retirement identity for a Navigator
+lifetime. An exact duplicate is idempotent; another identity or a different
+revision is invalid. Once accepted, new route operations for that owner are
+invalid. An already accepted route transaction reaches its normal terminal
+`released` boundary before retirement drains the remaining scope. The host
+retains the retirement identity and terminal evidence after deregistering the
+container, until session reset, so duplicate requests and `queryStatus` can
+recover a lost terminal event.
 
 Edits are deterministic deltas, not full-stack replay:
 
@@ -491,6 +540,29 @@ closed. Copy borrowed bytes before returning from native ingress.
 | 5 released | count:u16, retired presentation IDs:u64 (unique) |
 | 6 fault | error:i32 (negative), no inferred projection |
 | 7 status | phase:u8: preparing=0, begun=1, settled=2, released=3, unknown=4 |
+| 8 navigatorReleased | count:u16, released presentation IDs:u64 (unique) |
+
+For a retirement identity, `status` additionally admits phase `retiring=5`.
+The existing `released=3` denotes terminal retirement only when followed by
+cached `navigatorReleased` evidence for that exact identity. A status reply by
+itself never proves release. A retirement fault uses the existing tag 6, a
+negative error and the retirement identity. An explicit `queryStatus` for a
+completed retirement replays the cached tag 8 or fault after the status reply;
+there is no periodic polling.
+
+`navigatorReleased` carries the exact identity from action 6 and the sorted
+ascending set of presentation IDs still owned when that request was accepted,
+excluding any presentations subsequently proven released by an already-accepted
+route transaction before retirement began draining. A zero count is valid for
+an empty scope. The event is emitted only after all owned page, modal and sheet
+presentations and the Navigator container have reached native terminal release,
+the adapter is deregistered, no accepted native transaction/back interaction
+remains, and no native reference to an owned content root remains. Dart compares
+the set with its retirement lease before removing the retained content branch,
+settling committed route results or disposing routes. This does not replace the
+transaction-scoped tag 5 `released` proof. Duplicate tag 8 delivery is ignored
+after exact first validation. A wrong epoch, owner, request identity, revision,
+or release set is never accepted as proof.
 
 Metrics reuse `NativeEnvironmentCodec` and its existing NATE v2 packet exactly,
 including direction/orientation, gesture insets and text scale. Route width and

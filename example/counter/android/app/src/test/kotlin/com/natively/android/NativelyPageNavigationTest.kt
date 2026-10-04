@@ -2,6 +2,8 @@ package com.natively.android
 
 import android.view.View
 import android.widget.FrameLayout
+import android.view.Gravity
+import androidx.transition.Slide
 import androidx.fragment.app.FragmentActivity
 import org.junit.Assert.*
 import org.junit.Test
@@ -18,6 +20,20 @@ import java.nio.ByteOrder
 @RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
 class NativelyPageNavigationTest {
+    class RestoringActivity : FragmentActivity() {
+        override fun onCreate(state: android.os.Bundle?) {
+            super.onCreate(state)
+            setContentView(FrameLayout(this).apply {
+                addView(FrameLayout(context).apply { id = 1001 })
+                addView(FrameLayout(context).apply { id = 1002 })
+            })
+        }
+    }
+
+    private fun routeManager(activity: FragmentActivity) =
+        activity.supportFragmentManager.fragments.filterIsInstance<NativelyNavigatorOwnerFragment>()
+            .single().childFragmentManager
+
     @Test fun firstPrepareActivatesOnlyAfterWholeBatchValidation() {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
         val activity = controller.get()
@@ -75,7 +91,46 @@ class NativelyPageNavigationTest {
         assertEquals(NativelyAndroidHost.shared.navigationEpoch, NativelyAndroidBridge.navigationEpoch())
     }
 
-    @Test fun failedResetDoesNotPublishUsableEpoch() {
+    @Test fun restoredOwnersRemainInertUntilNewSessionRemovesThem() {
+        val firstController = Robolectric.buildActivity(RestoringActivity::class.java).setup().visible()
+        val firstActivity = firstController.get()
+        val oldHost = NativelyAndroidHost({ firstActivity })
+        val oldEpoch = oldHost.navigationEpoch
+        val first = NativelyPageNavigation(oldHost, 1001, oldEpoch, 9)
+        NativelyPageNavigation(oldHost, 1002, oldEpoch, 11)
+        firstActivity.supportFragmentManager.beginTransaction()
+            .setPrimaryNavigationFragment(first.ownerFragment).commitNow()
+
+        val state = android.os.Bundle()
+        firstController.pause().saveInstanceState(state).stop().destroy()
+        val secondController = Robolectric.buildActivity(RestoringActivity::class.java)
+            .create(state).start().resume().visible()
+        val secondActivity = secondController.get()
+        val restored = secondActivity.supportFragmentManager.fragments
+            .filterIsInstance<NativelyNavigatorOwnerFragment>()
+        assertEquals(2, restored.size)
+        assertEquals(setOf(oldEpoch to 9L, oldEpoch to 11L),
+            restored.mapNotNull { it.savedSessionIdentity }.toSet())
+        assertTrue(restored.all { it.routeContainerId != View.NO_ID })
+
+        val freshHost = NativelyAndroidHost({ secondActivity })
+        assertTrue(freshHost.navigationEpoch > oldEpoch)
+        assertTrue(freshHost.pageNavigators.isEmpty())
+        freshHost.removeStaleNavigationOwners()
+        assertTrue(secondActivity.supportFragmentManager.fragments.isEmpty())
+        assertNull(secondActivity.supportFragmentManager.primaryNavigationFragment)
+        NativelyPageNavigation(freshHost, 1001, freshHost.navigationEpoch, 9)
+        NativelyPageNavigation(freshHost, 1002, freshHost.navigationEpoch, 11)
+        assertEquals(2, secondActivity.supportFragmentManager.fragments.size)
+        assertEquals(setOf(freshHost.navigationEpoch to 9L, freshHost.navigationEpoch to 11L),
+            secondActivity.supportFragmentManager.fragments
+                .filterIsInstance<NativelyNavigatorOwnerFragment>()
+                .mapNotNull { it.savedSessionIdentity }.toSet())
+        freshHost.reset()
+        secondController.pause().stop().destroy()
+    }
+
+    @Test fun savedStateResetInvalidatesOldSessionAndPublishesFreshEpoch() {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
         val activity = controller.get()
         val container = FrameLayout(activity).apply { id = View.generateViewId() }
@@ -85,17 +140,45 @@ class NativelyPageNavigationTest {
         val adapter = NativelyPageNavigation(host, container.id, previousEpoch, 9)
         val content = View(activity)
         host.registry[10] = content
+        val events = mutableListOf<ByteArray>()
+        host.eventDispatcher = { _, type, payload ->
+            if (type == "navigation") events.add(requireNotNull(payload))
+        }
         controller.pause().saveInstanceState(android.os.Bundle()).stop()
         assertTrue(activity.supportFragmentManager.isStateSaved)
-        assertThrows(IllegalStateException::class.java) { host.reset() }
-        assertEquals(0L, host.navigationEpoch)
-        assertSame(content, host.registry[10])
-        assertSame(adapter, host.pageNavigators[9])
-        controller.restart().start().resume().visible()
         host.reset()
         assertTrue(host.navigationEpoch > previousEpoch)
         assertTrue(host.registry.isEmpty())
         assertTrue(host.pageNavigators.isEmpty())
+        assertNull(host.eventDispatcher)
+        assertEquals(0, events.size)
+        assertTrue(activity.supportFragmentManager.fragments.contains(adapter.ownerFragment))
+        controller.restart().start().resume().visible()
+        assertFalse(activity.supportFragmentManager.fragments.contains(adapter.ownerFragment))
+        assertEquals(0, events.size)
+        val replacement = NativelyPageNavigation(host, container.id, host.navigationEpoch, 9)
+        assertNotSame(adapter.ownerFragment, replacement.ownerFragment)
+        assertEquals(host.navigationEpoch to 9L,
+            (replacement.ownerFragment as NativelyNavigatorOwnerFragment).savedSessionIdentity)
+        assertEquals(1, activity.supportFragmentManager.fragments.size)
+        host.reset()
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun detachedOldOwnerDoesNotBlockSessionTeardown() {
+        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
+        val activity = controller.get()
+        val container = FrameLayout(activity).apply { id = View.generateViewId() }
+        activity.setContentView(container)
+        val host = NativelyAndroidHost({ activity })
+        val adapter = NativelyPageNavigation(host, container.id, host.navigationEpoch, 9)
+        activity.supportFragmentManager.beginTransaction()
+            .remove(adapter.ownerFragment).commitNow()
+        val oldEpoch = host.navigationEpoch
+        host.reset()
+        assertTrue(host.navigationEpoch > oldEpoch)
+        assertTrue(host.pageNavigators.isEmpty())
+        assertTrue(activity.supportFragmentManager.fragments.isEmpty())
         controller.pause().stop().destroy()
     }
 
@@ -169,7 +252,7 @@ class NativelyPageNavigationTest {
             assertEquals(listOf(route), adapter.projectPreparation(command, { it == 10L }, { true }))
         }
         assertTrue(host.registry.isEmpty())
-        assertTrue(activity.supportFragmentManager.fragments.isEmpty())
+        assertTrue(routeManager(activity).fragments.isEmpty())
         assertThrows(IllegalArgumentException::class.java) {
             adapter.projectPreparation(command, { true }, { false })
         }
@@ -188,11 +271,11 @@ class NativelyPageNavigationTest {
             flip()
         }
         assertEquals(NativelyWireError.UNKNOWN_NODE_ID, host.applyMutations(invalidBatch))
-        assertTrue(activity.supportFragmentManager.fragments.isEmpty())
+        assertTrue(routeManager(activity).fragments.isEmpty())
         assertTrue(adapter.ownedRoots.isEmpty())
         assertEquals(NativelyWireError.OK, host.applyMutations(validBatch))
-        activity.supportFragmentManager.executePendingTransactions()
-        assertNotNull(activity.supportFragmentManager.findFragmentByTag("natively:1:9:1"))
+        routeManager(activity).executePendingTransactions()
+        assertNotNull(routeManager(activity).findFragmentByTag("natively:1:9:1"))
         controller.pause().stop().destroy()
     }
 
@@ -212,7 +295,103 @@ class NativelyPageNavigationTest {
     fun fullScreenModalUsesFragmentBackStackAndSettlesOnce() = exercisePages(true, detailKind = 1)
 
     @Test
+    fun firstPageHasNoPushTransitionButLaterPageDoes() =
+        exercisePages(false, verifyInitialAndForwardPresentation = true)
+
+    @Test
+    fun modalRetainsAttachedPresenterUntilDismissal() =
+        exercisePages(false, detailKind = 1, verifyModalPresenter = true)
+
+    @Test
+    fun modalOverDetailRevealsTheSameDetailThenReturnsToRoot() =
+        exercisePages(false, modalAfterDetail = true)
+
+    @Test
     fun fullScreenModalPredictiveCancellationRetainsContent() = exercisePages(true, true, detailKind = 1)
+
+    @Test fun scopedPageRetirementReleasesOwnerAfterStack() = exercisePages(false, retireAfterPush = true)
+
+    @Test fun scopedModalRetirementReleasesOwnerAfterStack() =
+        exercisePages(false, detailKind = 1, retireAfterPush = true)
+
+    @Test fun scopedSheetRetirementWaitsForMaterialHiddenState() =
+        exercisePages(false, detailKind = 2, retireAfterPush = true)
+
+    @Test fun scopedRetirementWaitsUntilFragmentManagerStateIsWritable() =
+        exercisePages(false, retireAfterPush = true, retireWhileStateSaved = true)
+
+    @Test fun hostDestructionSupersedesPendingScopedRetirement() =
+        exercisePages(false, retireAfterPush = true, retireWhileStateSaved = true,
+            destroyWhileRetiring = true)
+
+    @Test fun retiringOneNativeOwnerLeavesSiblingAbleToCommitAPage() {
+        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
+        val activity = controller.get()
+        val root = FrameLayout(activity)
+        val firstContainer = FrameLayout(activity).apply { id = View.generateViewId() }
+        val siblingContainer = FrameLayout(activity).apply { id = View.generateViewId() }
+        root.addView(firstContainer, FrameLayout.LayoutParams(-1, -1))
+        root.addView(siblingContainer, FrameLayout.LayoutParams(-1, -1))
+        activity.setContentView(root)
+        val host = NativelyAndroidHost({ activity })
+        host.rootView = NativelyViewGroup(activity)
+        val first = NativelyPageNavigation(host, firstContainer.id, 1, 9)
+        val sibling = NativelyPageNavigation(host, siblingContainer.id, 1, 11)
+        val events = mutableListOf<Pair<Long, Int>>()
+        var generation: Long? = null
+        val pageID = NativelyNavigationIdentity(1, 11, 1, 0)
+        host.eventDispatcher = { node, type, payload ->
+            if (type == "navigation") {
+                val bytes = ByteBuffer.wrap(requireNotNull(payload)).order(ByteOrder.LITTLE_ENDIAN)
+                val tag = bytes.get(2).toInt()
+                events.add(node to tag)
+                if (node == 11L && tag == 2) generation = bytes.getLong(47)
+            } else if (type == "__natively_runtime_frame__") {
+                generation?.let { measured ->
+                    generation = null
+                    assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                        NativelyNavigationCommand(2, pageID, presentation = 1, generation = measured),
+                        NativelyNavigationCommand(3, pageID))))
+                }
+            }
+        }
+        val siblingEditor = android.widget.EditText(activity).apply {
+            isFocusableInTouchMode = true
+            layoutParams = NativelyViewGroup.LayoutParams(0, 0, 240, 60)
+            setText("retained sibling editor")
+        }
+        host.registry[110] = siblingEditor
+        val page = NativelyNavigationPresentation(1, 1, 110, 0, 0)
+        assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+            NativelyNavigationCommand(1, pageID,
+                edits = listOf(NativelyNavigationEdit(1, 0, incoming = page))))))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(1, events.count { it == (11L to 4) })
+        assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+            NativelyNavigationCommand(4, pageID, outcome = 0, actualRevision = 1))))
+        assertEquals(setOf(110L), sibling.ownedRoots)
+        assertNotNull(sibling.ownerFragment.childFragmentManager.findFragmentByTag("natively:1:11:1"))
+        root.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY))
+        root.layout(0, 0, 1080, 1920)
+        assertTrue(siblingEditor.isAttachedToWindow)
+        siblingEditor.requestFocusFromTouch()
+        assertTrue(siblingEditor.hasFocus())
+        val siblingParent = siblingEditor.parent
+
+        val retirement = NativelyNavigationCommand(6, NativelyNavigationIdentity(1, 9, 1, 0))
+        assertTrue(first.retire(retirement))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(1, events.count { it == (9L to 8) })
+        assertNull(host.pageNavigators[9])
+        assertSame(sibling, host.pageNavigators[11])
+        assertTrue(sibling.ownerFragment.isAdded)
+        assertSame(siblingParent, siblingEditor.parent)
+        assertTrue("Sibling editor focus must survive other owner retirement", siblingEditor.hasFocus())
+        assertEquals("Sibling work must not replay A's proof", 1, events.count { it == (9L to 8) })
+        host.reset()
+        controller.pause().stop().destroy()
+    }
 
     @Test
     fun materialSheetProgrammaticPopUsesNativeHiddenSettlement() = exercisePages(false, detailKind = 2)
@@ -263,7 +442,13 @@ class NativelyPageNavigationTest {
     private fun exercisePages(systemBack: Boolean, cancelFirst: Boolean = false, predictiveCommit: Boolean = false,
                               overlapBeforeAck: Boolean = false, guardTerminal: Int = -1,
                               overlapDuringTransition: Boolean = false, resetStage: Int = 0,
-                              suffixRemoval: Boolean = false, detailKind: Int = 0) {
+                              suffixRemoval: Boolean = false, detailKind: Int = 0,
+                              retireAfterPush: Boolean = false,
+                              retireWhileStateSaved: Boolean = false,
+                              destroyWhileRetiring: Boolean = false,
+                              verifyInitialAndForwardPresentation: Boolean = false,
+                              verifyModalPresenter: Boolean = false,
+                              modalAfterDetail: Boolean = false) {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
         val activity = controller.get()
         val container = FrameLayout(activity).apply { id = View.generateViewId() }
@@ -292,9 +477,11 @@ class NativelyPageNavigationTest {
             fresh.prepare(NativelyNavigationCommand(1, NativelyNavigationIdentity(2, 9, 1, 0),
                 edits = listOf(NativelyNavigationEdit(1, 0,
                     incoming = NativelyNavigationPresentation(1, 1, 10, 0, 0)))))
-            activity.supportFragmentManager.executePendingTransactions()
+            routeManager(activity).executePendingTransactions()
             assertEquals(1, activity.supportFragmentManager.fragments.size)
-            assertNotNull(activity.supportFragmentManager.findFragmentByTag("natively:2:9:1"))
+            val freshInitial = routeManager(activity).findFragmentByTag("natively:2:9:1")
+            assertNotNull(freshInitial)
+            if (verifyInitialAndForwardPresentation) assertNull(freshInitial?.enterTransition)
             assertFalse(adapter.query(NativelyNavigationCommand(5, NativelyNavigationIdentity(1, 9, 1, 0))))
             host.reset()
             controller.pause().stop().destroy()
@@ -360,6 +547,13 @@ class NativelyPageNavigationTest {
         assertEquals(1, events.count { it == 5 })
         val homeContent = host.registry.getValue(10)
         val homeParent = homeContent.parent
+        val presenter = routeManager(activity).findFragmentByTag("natively:1:9:1")
+            as NativelyRouteFragment
+        val presenterView = requireNotNull(presenter.view)
+        if (verifyInitialAndForwardPresentation) {
+            assertNull(presenter.enterTransition)
+            assertNull(presenter.returnTransition)
+        }
 
         events.clear()
         identity = NativelyNavigationIdentity(1, 9, 3, 1)
@@ -384,8 +578,28 @@ class NativelyPageNavigationTest {
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
         assertEquals("Push events: $events", 1, events.count { it == 4 })
+        if (verifyInitialAndForwardPresentation) {
+            val pushed = routeManager(activity).findFragmentByTag("natively:1:9:2")
+                as NativelyRouteFragment
+            assertEquals(Gravity.END, (pushed.enterTransition as Slide).slideEdge)
+            assertEquals(Gravity.END, (pushed.returnTransition as Slide).slideEdge)
+        }
+        if (verifyModalPresenter) {
+            val modal = routeManager(activity).findFragmentByTag("natively:1:9:2")
+                as NativelyRouteFragment
+            assertSame(presenter, routeManager(activity).findFragmentByTag("natively:1:9:1"))
+            assertSame(presenterView, presenter.view)
+            assertNotNull(presenterView.parent)
+            assertEquals(View.VISIBLE, presenterView.visibility)
+            assertFalse(presenter.isHidden)
+            assertSame(homeParent, homeContent.parent)
+            assertTrue(modal.isResumed)
+            assertTrue(requireNotNull(modal.view).isClickable)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
+                presenterView.importantForAccessibility)
+        }
         if (detailKind == 2) {
-            val wrapper = activity.supportFragmentManager.findFragmentByTag("natively:1:9:2")
+            val wrapper = routeManager(activity).findFragmentByTag("natively:1:9:2")
             assertTrue(wrapper is NativelySheetFragment)
             val sheetView = requireNotNull(wrapper?.view as? android.view.ViewGroup).getChildAt(1)
             assertTrue(com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheetView).isHideable)
@@ -396,6 +610,96 @@ class NativelyPageNavigationTest {
         assertRootMountRejected(10) // Covered routes retain their native owner.
         assertRootMountRejected(20)
 
+        if (modalAfterDetail) {
+            val detailFragment = routeManager(activity).findFragmentByTag("natively:1:9:2")
+                as NativelyRouteFragment
+            val detailView = requireNotNull(detailFragment.view)
+            val detailParent = editor.parent
+            events.clear()
+            identity = NativelyNavigationIdentity(1, 9, 5, 2)
+            incomingPresentation = 3
+            beginAccepted = false
+            host.registry[30] = View(activity)
+            prepare(NativelyNavigationCommand(1, identity, edits = listOf(
+                NativelyNavigationEdit(1, 2, incoming =
+                    NativelyNavigationPresentation(3, 3, 30, 2, 1)))))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            assertEquals(1, events.count { it == 4 })
+            assertSame(detailFragment, routeManager(activity).findFragmentByTag("natively:1:9:2"))
+            assertSame(detailView, detailFragment.view)
+            assertSame(detailParent, editor.parent)
+            assertFalse(detailFragment.isHidden)
+            assertEquals(View.VISIBLE, detailView.visibility)
+            val modal = routeManager(activity).findFragmentByTag("natively:1:9:3")
+                as NativelyRouteFragment
+            assertTrue(modal.isResumed)
+            assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 3)))
+
+            events.clear()
+            identity = NativelyNavigationIdentity(1, 9, 7, 3)
+            prepare(NativelyNavigationCommand(1, identity, edits = listOf(
+                NativelyNavigationEdit(0, 2, lifetime = 3, oldPresentation = 3))))
+            assertTrue(begin(NativelyNavigationCommand(3, identity)))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            assertEquals(1, events.count { it == 4 })
+            assertSame(detailFragment, routeManager(activity).findFragmentByTag("natively:1:9:2"))
+            assertSame(detailView, detailFragment.view)
+            assertSame(detailParent, editor.parent)
+            assertTrue(detailFragment.isResumed)
+            assertNull(routeManager(activity).findFragmentByTag("natively:1:9:3"))
+            assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 4)))
+
+            events.clear()
+            identity = NativelyNavigationIdentity(1, 9, 9, 4)
+            prepare(NativelyNavigationCommand(1, identity, edits = listOf(
+                NativelyNavigationEdit(0, 1, lifetime = 2, oldPresentation = 2))))
+            assertTrue(begin(NativelyNavigationCommand(3, identity)))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            assertEquals(1, events.count { it == 4 })
+            assertSame(presenter, routeManager(activity).findFragmentByTag("natively:1:9:1"))
+            assertSame(presenterView, presenter.view)
+            assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 5)))
+            host.reset()
+            controller.pause().stop().destroy()
+            return
+        }
+
+        if (retireAfterPush) {
+            events.clear()
+            val retirement = NativelyNavigationCommand(6, NativelyNavigationIdentity(1, 9, 5, 2))
+            if (retireWhileStateSaved) {
+                controller.pause().saveInstanceState(android.os.Bundle()).stop()
+                assertTrue(activity.supportFragmentManager.isStateSaved)
+                assertTrue(routeManager(activity).isStateSaved)
+            }
+            assertTrue(adapter.retire(retirement))
+            if (retireWhileStateSaved) {
+                assertEquals(0, events.count { it == 8 })
+                assertSame(adapter, host.pageNavigators[9])
+                if (destroyWhileRetiring) {
+                    controller.destroy()
+                    assertTrue(host.pageNavigators.isEmpty())
+                    assertEquals(0, events.count { it == 8 })
+                    assertFalse(adapter.retire(retirement))
+                    return
+                }
+                controller.restart().start().resume().visible()
+            }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            assertEquals(1, events.count { it == 8 })
+            assertTrue(host.pageNavigators.isEmpty())
+            assertTrue(activity.supportFragmentManager.fragments.isEmpty())
+            assertNull(homeContent.parent)
+            assertNull(editor.parent)
+            val beforeReplay = events.size
+            assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(retirement)))
+            assertEquals(beforeReplay + 1, events.size)
+            assertEquals(8, events.last())
+            assertFalse(adapter.retire(retirement.copy(identity = retirement.identity.copy(transaction = 7))))
+            controller.pause().stop().destroy()
+            return
+        }
+
         if (suffixRemoval) {
             identity = NativelyNavigationIdentity(1, 9, 5, 2)
             incomingPresentation = 3
@@ -405,18 +709,18 @@ class NativelyPageNavigationTest {
                 incoming = NativelyNavigationPresentation(3, 3, 30, 0, 0)))))
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 3)))
-            val homeFragment = activity.supportFragmentManager.findFragmentByTag("natively:1:9:1")
+            val homeFragment = routeManager(activity).findFragmentByTag("natively:1:9:1")
             events.clear()
             identity = NativelyNavigationIdentity(1, 9, 7, 3)
             prepare(NativelyNavigationCommand(1, identity, edits = listOf(
                 NativelyNavigationEdit(0, 2, lifetime = 3, oldPresentation = 3),
                 NativelyNavigationEdit(0, 1, lifetime = 2, oldPresentation = 2))))
-            assertEquals(2, activity.supportFragmentManager.backStackEntryCount)
+            assertEquals(2, routeManager(activity).backStackEntryCount)
             assertTrue(begin(NativelyNavigationCommand(3, identity)))
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             assertEquals(1, events.count { it == 4 })
-            assertEquals(0, activity.supportFragmentManager.backStackEntryCount)
-            assertSame(homeFragment, activity.supportFragmentManager.fragments.single())
+            assertEquals(0, routeManager(activity).backStackEntryCount)
+            assertSame(homeFragment, routeManager(activity).fragments.single())
             assertSame(homeParent, homeContent.parent)
             assertEquals(setOf(10L, 20L, 30L), adapter.ownedRoots)
             val ack = NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 4)
@@ -457,19 +761,19 @@ class NativelyPageNavigationTest {
                 edits = listOf(NativelyNavigationEdit(1, 2, incoming = third))))
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 3)))
-            assertEquals(2, activity.supportFragmentManager.backStackEntryCount)
+            assertEquals(2, routeManager(activity).backStackEntryCount)
             events.clear()
             val dispatcher = activity.onBackPressedDispatcher
             dispatcher.onBackPressed()
             // Let FragmentManager accept the first pop, without advancing its
             // native transition to settlement/guard installation.
-            activity.supportFragmentManager.executePendingTransactions()
-            assertEquals(1, activity.supportFragmentManager.backStackEntryCount)
+            routeManager(activity).executePendingTransactions()
+            assertEquals(1, routeManager(activity).backStackEntryCount)
             assertEquals(0, events.count { it == 4 })
             dispatcher.onBackPressed()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             assertEquals("Second input during accepted transition must not remove another page", 1,
-                activity.supportFragmentManager.backStackEntryCount)
+                routeManager(activity).backStackEntryCount)
             assertEquals(1, events.count { it == 4 })
             controller.pause().stop().destroy()
             return
@@ -477,10 +781,11 @@ class NativelyPageNavigationTest {
 
         if (cancelFirst) {
             assertTrue(editor.requestFocus())
+            assertTrue("Focus lost before gesture: ${activity.currentFocus}", editor.hasFocus())
             events.clear()
             val detailContent = host.registry.getValue(20)
             val detailParent = detailContent.parent
-            val detailFragment = activity.supportFragmentManager.findFragmentByTag("natively:1:9:2")
+            val detailFragment = routeManager(activity).findFragmentByTag("natively:1:9:2")
             val dispatcher = activity.onBackPressedDispatcher
             dispatcher.dispatchOnBackStarted(androidx.activity.BackEventCompat(0f, 100f, 0f, 0))
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
@@ -489,7 +794,7 @@ class NativelyPageNavigationTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             assertEquals("Cancel events: $events", 1, events.count { it == 4 })
             assertSame(detailParent, detailContent.parent)
-            assertSame(detailFragment, activity.supportFragmentManager.findFragmentByTag("natively:1:9:2"))
+            assertSame(detailFragment, routeManager(activity).findFragmentByTag("natively:1:9:2"))
             assertEquals("retained editor", editor.text.toString())
             assertEquals(3, editor.selectionStart)
             assertEquals(8, editor.selectionEnd)
@@ -499,9 +804,9 @@ class NativelyPageNavigationTest {
                 dispatcher.onBackPressed()
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
                 assertTrue(events.isEmpty())
-                assertEquals(1, activity.supportFragmentManager.backStackEntryCount)
+                assertEquals(1, routeManager(activity).backStackEntryCount)
                 assertSame(detailParent, detailContent.parent)
-                assertSame(detailFragment, activity.supportFragmentManager.findFragmentByTag("natively:1:9:2"))
+                assertSame(detailFragment, routeManager(activity).findFragmentByTag("natively:1:9:2"))
                 assertEquals("retained editor", editor.text.toString())
                 assertEquals(3, editor.selectionStart)
                 assertEquals(8, editor.selectionEnd)
@@ -524,7 +829,7 @@ class NativelyPageNavigationTest {
         identity = NativelyNavigationIdentity(1, 9, if (cancelFirst) 4 else if (systemBack) 2 else 5, 2)
         if (systemBack) {
             if (detailKind == 2) {
-                val wrapper = activity.supportFragmentManager.findFragmentByTag("natively:1:9:2")
+                val wrapper = routeManager(activity).findFragmentByTag("natively:1:9:2")
                     as NativelySheetFragment
                 (requireNotNull(wrapper.view) as android.view.ViewGroup).getChildAt(0).performClick()
             } else if (predictiveCommit) {
@@ -544,8 +849,17 @@ class NativelyPageNavigationTest {
         assertEquals(if (systemBack) 1 else 0, events.count { it == 1 })
         assertEquals(1, events.count { it == 3 })
         assertEquals("Pop events: $events", 1, events.count { it == 4 })
-        if (detailKind == 2) assertNull(activity.supportFragmentManager.findFragmentByTag("natively:1:9:2"))
+        if (detailKind == 2) assertNull(routeManager(activity).findFragmentByTag("natively:1:9:2"))
         assertSame(homeParent, homeContent.parent)
+        if (verifyModalPresenter) {
+            assertSame(presenter, routeManager(activity).findFragmentByTag("natively:1:9:1"))
+            assertSame(presenterView, presenter.view)
+            assertEquals(View.VISIBLE, presenterView.visibility)
+            assertFalse(presenter.isHidden)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO,
+                presenterView.importantForAccessibility)
+            assertNull(routeManager(activity).findFragmentByTag("natively:1:9:2"))
+        }
         assertNull(host.registry.getValue(20).parent)
         assertEquals(setOf(10L, 20L), adapter.ownedRoots)
         if (guardTerminal >= 0) {
@@ -554,7 +868,7 @@ class NativelyPageNavigationTest {
             val before = events.toList()
             repeat(3) { dispatcher.onBackPressed() }
             assertEquals(before, events)
-            assertEquals(0, activity.supportFragmentManager.backStackEntryCount)
+            assertEquals(0, routeManager(activity).backStackEntryCount)
             if (guardTerminal == 3) {
                 dispatcher.dispatchOnBackStarted(androidx.activity.BackEventCompat(0f, 100f, 0f, 0))
                 host.reset()
@@ -605,14 +919,14 @@ class NativelyPageNavigationTest {
                     prepare(NativelyNavigationCommand(1, identity,
                         edits = listOf(NativelyNavigationEdit(1, 1, incoming = next))))
                     shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-                    assertEquals(1, activity.supportFragmentManager.backStackEntryCount)
+                    assertEquals(1, routeManager(activity).backStackEntryCount)
                     dispatcher.onBackPressed()
                     shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-                    assertEquals(1, activity.supportFragmentManager.backStackEntryCount)
+                    assertEquals(1, routeManager(activity).backStackEntryCount)
                     assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 4)))
                     dispatcher.onBackPressed()
                     shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-                    assertEquals(0, activity.supportFragmentManager.backStackEntryCount)
+                    assertEquals(0, routeManager(activity).backStackEntryCount)
                     controller.pause().stop().destroy()
                     return
                 }
@@ -684,8 +998,8 @@ class NativelyPageNavigationTest {
         val command = NativelyNavigationCommand(1, identity,
             edits = listOf(NativelyNavigationEdit(1, 0, incoming = route)))
         adapter.prepare(command)
-        activity.supportFragmentManager.executePendingTransactions()
-        assertTrue(activity.supportFragmentManager.findFragmentByTag("natively:1:9:1") is NativelyRouteFragment)
+        routeManager(activity).executePendingTransactions()
+        assertTrue(routeManager(activity).findFragmentByTag("natively:1:9:1") is NativelyRouteFragment)
         adapter.prepare(command)
         assertThrows(IllegalStateException::class.java) {
             adapter.prepare(command.copy(identity = identity.copy(transaction = 3)))

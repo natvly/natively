@@ -30,6 +30,7 @@ abstract class Route<T> {
   );
   bool _used = false;
   NavigationEntry? get _entry {
+    if (_navigator?._navigation?.isRetiring ?? false) return null;
     for (final entry
         in _navigator?._navigation?.committed ?? const <NavigationEntry>[]) {
       if (entry.spec.key == _spec.key) return entry;
@@ -93,7 +94,10 @@ class Navigator extends StatefulWidget {
     final own = context is StatefulElement && context.state is NavigatorState
         ? context.state as NavigatorState
         : null;
-    return rootNavigator ? (own?._root ?? scope?.root) : (own ?? scope?.state);
+    final found = rootNavigator
+        ? (own?._root ?? scope?.root)
+        : (own ?? scope?.state);
+    return found?._navigation?.isRetiring == true ? null : found;
   }
 
   static NavigatorState of(
@@ -122,6 +126,8 @@ class Navigator extends StatefulWidget {
 
 class NavigatorState extends State<Navigator> {
   NavigationTransactions? _navigation;
+  Future<bool> Function(List<Future<bool>>)? _retireMountedHost;
+  Future<bool>? _retirementCompletion;
 
   final _routes = <Key, Route<dynamic>>{};
 
@@ -168,7 +174,7 @@ class NavigatorState extends State<Navigator> {
   }
 
   void _validate(Route<dynamic> route) {
-    if (!mounted || _navigation == null) {
+    if (!mounted || _navigation == null || _navigation!.isRetiring) {
       throw StateError('Navigator is not mounted.');
     }
 
@@ -249,12 +255,13 @@ class NavigatorState extends State<Navigator> {
     return route.popped;
   }
 
-  bool canPop() => _navigation?.canPop ?? false;
+  bool canPop() =>
+      !(_navigation?.isRetiring ?? true) && (_navigation?.canPop ?? false);
 
   void pop<T extends Object?>([T? result]) {
     final navigation = _navigation;
 
-    if (!mounted || navigation == null) {
+    if (!mounted || navigation == null || navigation.isRetiring) {
       throw StateError('Navigator is not mounted.');
     }
 
@@ -339,16 +346,51 @@ class NavigatorState extends State<Navigator> {
   }
 
   @override
+  void deactivate() {
+    _retireRemovedTree();
+    super.deactivate();
+  }
+
+  Future<bool> _retireRemovedTree() {
+    final existing = _retirementCompletion;
+    if (existing != null) return existing;
+    final descendants = <NavigatorState>[];
+    void find(Element element) {
+      element.visitChildren((child) {
+        if (child is StatefulElement && child.state is NavigatorState) {
+          descendants.add(child.state as NavigatorState);
+        } else {
+          find(child);
+        }
+      });
+    }
+
+    find(context as Element);
+    final releaseProofs = [
+      for (final descendant in descendants) descendant._retireRemovedTree(),
+    ];
+    return _retirementCompletion =
+        _retireMountedHost?.call(releaseProofs) ?? Future.value(false);
+  }
+
+  @override
   Widget build(BuildContext context) => _NavigatorScope(
     state: this,
     root: _root ?? this,
     child: NavigationMountedHost(
+      onRetirementReady: (retire) => _retireMountedHost = retire,
       onMounted: _mounted,
       onCommitted: _committed,
 
       onReleased: (entry) {
         final route = _routes.remove(entry.spec.key);
         route?.dispose();
+      },
+      onSessionReset: () {
+        for (final route in _routes.values.toList()) {
+          route.dispose();
+        }
+        _routes.clear();
       },
 
       diagnostic: (message) => Zone.current.handleUncaughtError(

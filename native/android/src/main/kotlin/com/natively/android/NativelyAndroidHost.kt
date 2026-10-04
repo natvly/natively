@@ -35,6 +35,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.ViewTreeObserver
 import android.view.autofill.AutofillManager
 import android.view.autofill.AutofillValue
 import android.widget.Button
@@ -167,7 +168,9 @@ class NativelyEditText(context: Context) : EditText(context), TextWatcher {
 
     init {
         addTextChangedListener(this)
-        setOnFocusChangeListener { _, focused -> nodeId?.let { host?.dispatchFocusChange(it, focused) } }
+        setOnFocusChangeListener { _, focused ->
+            nodeId?.let { host?.dispatchFocusChange(it, focused) }
+        }
         setOnEditorActionListener { _, _, _ ->
             // Multiline newline belongs to the native editor and must remain an
             // ordinary edit instead of becoming a submit event.
@@ -511,7 +514,859 @@ class NativelyAndroidHost(
      * Active platform view registry mapping logical NativeNodeId to live Android Views.
      */
     val registry = LinkedHashMap<Long, View>()
+
+    private data class PublicationHold(
+        val open: NativelyCommand.PublicationOpen,
+        val boundary: NativelyViewGroup,
+        val oldView: View?,
+        val previousAccessibility: Int?,
+        val previousFocusable: Boolean?,
+        val previousDescendantFocusability: Int?
+    )
+
+    private val publicationHolds = HashMap<Long, PublicationHold>()
+    private val lastPublicationIds = HashMap<Long, Long>()
+    private val publishedGenerations = HashMap<Long, Long>()
+
+    private data class PublicationStageState(
+        val command: NativelyCommand.PublicationStage,
+        val appliedMutations: List<NativelyCommand>,
+        val compartment: NativelyViewGroup?,
+        val candidate: View?,
+        val expectedFrame: NativelyDensity.DeviceRect?,
+        var drawable: Boolean = false,
+        var observer: ViewTreeObserver? = null,
+        var listener: ViewTreeObserver.OnPreDrawListener? = null
+    )
+
+    private val publicationStages = HashMap<Long, PublicationStageState>()
+    private val stagedPublicationRequests = HashMap<Triple<Long, Long, Long>, NativelyCommand.PublicationStage>()
+    private val stagedNodeOwners = HashMap<Long, Long>()
+    private val publishedRequests = HashMap<Pair<Long, Long>, NativelyCommand.PublicationPublish>()
+
+    private data class PublicationTerminal(
+        val open: NativelyCommand.PublicationOpen,
+        val revision: Long,
+        val phase: Int,
+        val error: Int = 0,
+        val abort: NativelyCommand.PublicationAbort? = null
+    )
+
+    private val publicationTerminals = HashMap<Pair<Long, Long>, PublicationTerminal>()
+    private val publicationDependencies = HashMap<Pair<Long, Long>, Pair<Long, Long>>()
+    private val pendingPublicationReleases = HashSet<Long>()
+
+    private fun matchesPublicationIdentity(
+        open: NativelyCommand.PublicationOpen,
+        epoch: Long,
+        boundary: Long,
+        publication: Long,
+        generation: Long,
+        candidate: Long
+    ): Boolean = open.sessionEpoch == epoch && open.boundaryNodeId == boundary &&
+        open.publicationId == publication && open.expectedPublishedGeneration == generation &&
+        open.candidateRootId == candidate
+
+    private fun publicationEvent(
+        open: NativelyCommand.PublicationOpen,
+        tag: Int,
+        revision: Long,
+        phase: Int,
+        error: Int = 0
+    ): ByteArray = ByteBuffer.allocate(60).order(ByteOrder.LITTLE_ENDIAN).apply {
+        putShort(1)
+        put(tag.toByte())
+        putInt(53)
+        putLong(open.sessionEpoch)
+        putLong(open.boundaryNodeId)
+        putLong(open.publicationId)
+        putLong(open.expectedPublishedGeneration)
+        putLong(open.candidateRootId)
+        putLong(revision)
+        put(phase.toByte())
+        putInt(error)
+    }.array()
+
+    private fun emitPublicationEvent(
+        open: NativelyCommand.PublicationOpen,
+        tag: Int,
+        revision: Long,
+        phase: Int,
+        error: Int = 0
+    ) {
+        eventDispatcher?.invoke(open.boundaryNodeId, "publication",
+            publicationEvent(open, tag, revision, phase, error))
+    }
+
+    internal fun isStagedPublicationNode(nodeId: Long): Boolean =
+        stagedNodeOwners.containsKey(nodeId)
+
+    private fun isInOldPublication(nodeId: Long, oldRootId: Long): Boolean {
+        var current: Long? = nodeId
+        while (current != null) {
+            if (current == oldRootId) return true
+            current = nodeParents[current]
+        }
+        return false
+    }
+
+    private fun isPublicationBlocked(nodeId: Long): Boolean =
+        publicationHolds.values.any { isInOldPublication(nodeId, it.open.oldRootId) }
+
+    private fun validatePublicationOpen(open: NativelyCommand.PublicationOpen): NativelyWireError {
+        if (open.sessionEpoch != navigationEpoch || navigationEpoch == 0L) {
+            return NativelyWireError.PUBLICATION_STALE_EPOCH
+        }
+
+        publicationTerminals[open.boundaryNodeId to open.publicationId]?.let { terminal ->
+            return if (terminal.open == open) NativelyWireError.OK
+                else NativelyWireError.INVALID_PUBLICATION
+        }
+
+        val existing = publicationHolds[open.boundaryNodeId]
+        if (existing != null) {
+            if (existing.open == open) return NativelyWireError.OK
+            val oldKey = existing.open.boundaryNodeId to existing.open.publicationId
+            if (publicationTerminals[oldKey]?.phase !in listOf(5, 6, 7) ||
+                open.oldRootId != existing.open.oldRootId ||
+                open.scopeKind != existing.open.scopeKind) {
+                return NativelyWireError.INVALID_PUBLICATION
+            }
+            if (open.boundaryNodeId in pendingPublicationReleases) {
+                return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+            }
+        }
+        if (open.publicationId <= (lastPublicationIds[open.boundaryNodeId] ?: 0L)) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        if (open.expectedPublishedGeneration != (publishedGenerations[open.boundaryNodeId] ?: 0L)) {
+            return NativelyWireError.PUBLICATION_BASELINE_MISMATCH
+        }
+
+        val boundary = if (open.scopeKind == 1) rootView else registry[open.boundaryNodeId]
+        if (boundary !is NativelyViewGroup ||
+            (open.scopeKind == 0 && open.boundaryNodeId == 0L) ||
+            (open.scopeKind == 1 && open.boundaryNodeId != 0L)) {
+            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
+        val oldView = if (open.oldRootId == 0L) null else registry[open.oldRootId]
+            ?: return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        if ((open.oldRootId == 0L && open.candidateRootId == 0L) ||
+            (open.candidateRootId != 0L && registry.containsKey(open.candidateRootId)) ||
+            (oldView != null && oldView.parent !== boundary) ||
+            (oldView != null && open.scopeKind == 0 &&
+                nodeParents[open.oldRootId] != open.boundaryNodeId) ||
+            (open.scopeKind == 1 && mountedContentRoot !=
+                (if (oldView == null) null else open.oldRootId))) {
+            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
+        val publishedOrder = if (open.scopeKind == 1) listOfNotNull(oldView?.let { open.oldRootId })
+            else childrenMap[open.boundaryNodeId] ?: return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        if (oldView != null && boundary.indexOfChild(oldView) != publishedOrder.indexOf(open.oldRootId)) {
+            return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
+        }
+        if (oldView?.hasFocus() == true && existing == null) {
+            return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+        }
+        return NativelyWireError.OK
+    }
+
+    private fun applyPublicationOpen(open: NativelyCommand.PublicationOpen) {
+        if (publicationTerminals[open.boundaryNodeId to open.publicationId]?.open == open) return
+        val previous = publicationHolds[open.boundaryNodeId]
+        if (previous != null) {
+            if (previous.open == open) return
+            publicationHolds[open.boundaryNodeId] = previous.copy(open = open)
+            lastPublicationIds[open.boundaryNodeId] = open.publicationId
+            val ancestorBoundary = stagedNodeOwners[open.boundaryNodeId]
+            val ancestor = ancestorBoundary?.let { publicationHolds[it]?.open }
+            if (ancestor != null) {
+                publicationDependencies[open.boundaryNodeId to open.publicationId] =
+                    ancestor.boundaryNodeId to ancestor.publicationId
+            }
+            return
+        }
+        val boundary = (if (open.scopeKind == 1) rootView else registry.getValue(open.boundaryNodeId))
+            as NativelyViewGroup
+        val oldView = if (open.oldRootId == 0L) null else registry.getValue(open.oldRootId)
+        val previousDescendantFocusability = (oldView as? ViewGroup)?.descendantFocusability
+
+        publicationHolds[open.boundaryNodeId] = PublicationHold(
+            open, boundary, oldView, oldView?.importantForAccessibility,
+            oldView?.isFocusable, previousDescendantFocusability
+        )
+        lastPublicationIds[open.boundaryNodeId] = open.publicationId
+        val ancestorBoundary = stagedNodeOwners[open.boundaryNodeId]
+        if (ancestorBoundary != null) {
+            val ancestor = publicationHolds[ancestorBoundary]?.open
+            if (ancestor != null) {
+                publicationDependencies[open.boundaryNodeId to open.publicationId] =
+                    ancestor.boundaryNodeId to ancestor.publicationId
+            }
+        }
+        if (oldView != null) {
+            boundary.blockPublishedChildInput(oldView)
+            oldView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            oldView.isFocusable = false
+        }
+        if (oldView is ViewGroup) oldView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        refreshPrimaryNavigationOwner()
+    }
+
+    private fun applyPublicationStage(stage: NativelyCommand.PublicationStage): NativelyWireError {
+        if (stage.sessionEpoch != navigationEpoch || navigationEpoch == 0L) {
+            return NativelyWireError.PUBLICATION_STALE_EPOCH
+        }
+        stagedPublicationRequests[Triple(stage.boundaryNodeId, stage.publicationId,
+            stage.stageRevision)]?.let { prior ->
+            return if (prior.sessionEpoch == stage.sessionEpoch &&
+                prior.expectedPublishedGeneration == stage.expectedPublishedGeneration &&
+                prior.candidateRootId == stage.candidateRootId &&
+                prior.required == stage.required &&
+                prior.mutationBytes.contentEquals(stage.mutationBytes)) NativelyWireError.OK
+                else NativelyWireError.INVALID_PUBLICATION
+        }
+        if (publicationTerminals.containsKey(stage.boundaryNodeId to stage.publicationId)) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        val hold = publicationHolds[stage.boundaryNodeId]
+            ?: return NativelyWireError.INVALID_PUBLICATION
+        val open = hold.open
+        if (stage.publicationId != open.publicationId ||
+            stage.candidateRootId != open.candidateRootId ||
+            stage.expectedPublishedGeneration != open.expectedPublishedGeneration) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        if (stage.expectedPublishedGeneration != (publishedGenerations[stage.boundaryNodeId] ?: 0L)) {
+            return NativelyWireError.PUBLICATION_BASELINE_MISMATCH
+        }
+
+        val prior = publicationStages[stage.boundaryNodeId]
+        if (prior != null && stage.stageRevision == prior.command.stageRevision) {
+            return if (stage.required == prior.command.required &&
+                stage.mutationBytes.contentEquals(prior.command.mutationBytes))
+                NativelyWireError.OK else NativelyWireError.INVALID_PUBLICATION
+        }
+        if (stage.stageRevision != (prior?.command?.stageRevision ?: 0L) + 1L) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        val activity = context as? androidx.fragment.app.FragmentActivity
+            ?: return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+        if (activity.isDestroyed || activity.supportFragmentManager.isStateSaved ||
+            !hold.boundary.isAttachedToWindow) {
+            return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+        }
+
+        if (stage.candidateRootId == 0L) {
+            if (stage.mutations.isNotEmpty() ||
+                stage.required.isNotEmpty() || hold.open.oldRootId == 0L) {
+                return NativelyWireError.INVALID_PUBLICATION
+            }
+            val state = PublicationStageState(stage, emptyList(), null, null, null)
+            publicationStages[stage.boundaryNodeId] = state
+            stagedPublicationRequests[Triple(stage.boundaryNodeId, stage.publicationId,
+                stage.stageRevision)] = stage
+            provePublicationDrawable(stage.boundaryNodeId, stage.stageRevision)
+            return NativelyWireError.OK
+        }
+
+        val newIds = stage.mutations.filterIsInstance<NativelyCommand.CreateNode>().map { it.id }.toSet()
+        if (prior == null && stage.candidateRootId !in newIds) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        if (prior != null && stage.candidateRootId in newIds) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        if (stage.mutations.any {
+                it is NativelyCommand.InsertChild && it.childId == stage.candidateRootId
+            } || nodeParents[stage.candidateRootId] != null) {
+            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
+        if (prior != null && (registry[stage.candidateRootId] !== prior.candidate ||
+                prior.candidate?.parent !== prior.compartment ||
+                prior.compartment?.parent !== hold.boundary)) {
+            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
+        fun staged(id: Long) = id in newIds || stagedNodeOwners[id] == stage.boundaryNodeId
+        if (stage.mutations.any {
+                it is NativelyCommand.Navigation && it.command.action == 2
+            } && stage.mutations.size != 1) {
+            // contentReady remeasures its route. A preceding staged mutation in
+            // this batch could change that measurement after shadow admission.
+            return NativelyWireError.PUBLICATION_STAGE_FAILED
+        }
+        for (mutation in stage.mutations) {
+            val ids = when (mutation) {
+                is NativelyCommand.CreateNode -> listOf(mutation.id)
+                is NativelyCommand.DeleteNode -> listOf(mutation.id)
+                is NativelyCommand.InsertChild -> listOf(mutation.parentId, mutation.childId)
+                is NativelyCommand.MoveChild -> listOf(mutation.parentId, mutation.childId)
+                is NativelyCommand.RemoveChild -> listOf(mutation.parentId, mutation.childId)
+                is NativelyCommand.SetFrame -> listOf(mutation.id)
+                is NativelyCommand.SetProperty -> listOf(mutation.id)
+                is NativelyCommand.RegisterEvent -> listOf(mutation.id)
+                is NativelyCommand.UnregisterEvent -> listOf(mutation.id)
+                is NativelyCommand.Navigation -> {
+                    if (mutation.command.action !in 1..2) return NativelyWireError.INVALID_PUBLICATION
+                    listOf(mutation.command.identity.navigator)
+                }
+                is NativelyCommand.PublicationOpen, is NativelyCommand.PublicationStage,
+                is NativelyCommand.PublicationPublish, is NativelyCommand.PublicationAbort,
+                is NativelyCommand.PublicationQueryStatus,
+                is NativelyCommand.ScrollTo, is NativelyCommand.EnsureVisible ->
+                    return NativelyWireError.INVALID_PUBLICATION
+            }
+            if (ids.any { !staged(it) } ||
+                mutation is NativelyCommand.DeleteNode && mutation.id == stage.candidateRootId ||
+                mutation is NativelyCommand.SetProperty && mutation.name == "isFocused" &&
+                    mutation.value == NativelyValue.BoolValue(true)) {
+                return NativelyWireError.INVALID_PUBLICATION
+            }
+        }
+
+        val frameMutation = stage.mutations.filterIsInstance<NativelyCommand.SetFrame>()
+            .lastOrNull { it.id == stage.candidateRootId }
+        if (frameMutation != null && (!frameMutation.x.isFinite() ||
+                !frameMutation.y.isFinite() || !frameMutation.width.isFinite() ||
+                !frameMutation.height.isFinite() || frameMutation.width < 0.0 ||
+                frameMutation.height < 0.0)) {
+            return NativelyWireError.INVALID_GEOMETRY
+        }
+        val expectedFrame = if (frameMutation != null) {
+            NativelyDensity.toDeviceRect(frameMutation.x, frameMutation.y,
+                frameMutation.width, frameMutation.height, density)
+        } else prior?.expectedFrame ?: return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
+        if (expectedFrame.width <= 0 || expectedFrame.height <= 0 ||
+            expectedFrame.x < 0 || expectedFrame.y < 0 ||
+            expectedFrame.x + expectedFrame.width > hold.boundary.width ||
+            expectedFrame.y + expectedFrame.height > hold.boundary.height) {
+            return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
+        }
+        if (prior == null && stage.mutations.none {
+                it is NativelyCommand.CreateNode &&
+                    it.id == stage.candidateRootId && it.type == "UIView"
+            }) {
+            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
+
+        val result = applyDecodedMutations(stage.mutations, stage.boundaryNodeId)
+        if (result != NativelyWireError.OK) return result
+        newIds.forEach { stagedNodeOwners[it] = stage.boundaryNodeId }
+        stage.mutations.filterIsInstance<NativelyCommand.DeleteNode>()
+            .forEach { stagedNodeOwners.remove(it.id) }
+
+        val candidate = registry.getValue(stage.candidateRootId)
+        val compartment = prior?.compartment ?: NativelyViewGroup(activity).apply {
+            visibility = View.INVISIBLE
+            isClickable = false
+            isFocusable = false
+            descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        }
+        if (prior == null) {
+            val oldIndex = hold.oldView?.let(hold.boundary::indexOfChild)
+            hold.boundary.addView(compartment,
+                if (oldIndex == null) hold.boundary.childCount else oldIndex + 1)
+        }
+        hold.boundary.setChildFrame(compartment, 0, 0, hold.boundary.width, hold.boundary.height)
+        if (candidate.parent == null) compartment.addView(candidate)
+        compartment.setChildFrame(candidate, expectedFrame.x, expectedFrame.y,
+            expectedFrame.width, expectedFrame.height)
+
+        prior?.listener?.let { listener -> prior.observer?.takeIf { it.isAlive }
+            ?.removeOnPreDrawListener(listener) }
+        val current = PublicationStageState(stage,
+            (prior?.appliedMutations ?: emptyList()) + stage.mutations,
+            compartment, candidate, expectedFrame)
+        publicationStages[stage.boundaryNodeId] = current
+        stagedPublicationRequests[Triple(stage.boundaryNodeId, stage.publicationId,
+            stage.stageRevision)] = stage
+        val listener = ViewTreeObserver.OnPreDrawListener {
+            provePublicationDrawable(stage.boundaryNodeId, stage.stageRevision)
+            true
+        }
+        val observer = candidate.viewTreeObserver
+        observer.addOnPreDrawListener(listener)
+        current.observer = observer
+        current.listener = listener
+        candidate.requestLayout()
+        refreshPrimaryNavigationOwner()
+        return NativelyWireError.OK
+    }
+
+    private fun provePublicationDrawable(boundaryId: Long, revision: Long) {
+        val state = publicationStages[boundaryId] ?: return
+        if (publicationTerminals.containsKey(boundaryId to state.command.publicationId)) return
+        val hold = publicationHolds[boundaryId] ?: return
+        if (state.command.candidateRootId != 0L &&
+            (registry[state.command.candidateRootId] !== state.candidate ||
+                state.candidate?.parent !== state.compartment ||
+                state.compartment?.parent !== hold.boundary)) {
+            terminatePublication(hold.open, phase = 7,
+                error = NativelyWireError.PUBLICATION_STAGE_FAILED.code)
+            return
+        }
+        if (state.command.stageRevision != revision || state.drawable) return
+        if (!isPublicationDrawable(boundaryId, state)) return
+
+        state.drawable = true
+        state.listener?.let { listener -> state.observer?.takeIf { it.isAlive }
+            ?.removeOnPreDrawListener(listener) }
+        state.listener = null
+        val body = ByteBuffer.allocate(60).order(ByteOrder.LITTLE_ENDIAN)
+        body.putShort(1) // event version
+        body.put(1) // DRAWABLE tag
+        body.putInt(53)
+        body.putLong(state.command.sessionEpoch)
+        body.putLong(boundaryId)
+        body.putLong(state.command.publicationId)
+        body.putLong(state.command.expectedPublishedGeneration)
+        body.putLong(state.command.candidateRootId)
+        body.putLong(revision)
+        body.put(2) // DRAWABLE phase
+        body.putInt(0)
+        eventDispatcher?.invoke(boundaryId, "publication", body.array())
+    }
+
+    private fun isPublicationDrawable(boundaryId: Long, state: PublicationStageState): Boolean {
+        val hold = publicationHolds[boundaryId] ?: return false
+        val activity = context as? androidx.fragment.app.FragmentActivity ?: return false
+        if (state.command.candidateRootId == 0L) {
+            val old = hold.oldView ?: return false
+            return !activity.isDestroyed && !activity.supportFragmentManager.isStateSaved &&
+                hold.boundary.isAttachedToWindow && old.parent === hold.boundary &&
+                old.isAttachedToWindow && state.command.mutations.isEmpty() &&
+                state.command.required.isEmpty() && state.compartment == null &&
+                state.candidate == null
+        }
+        val candidate = state.candidate ?: return false
+        val compartment = state.compartment ?: return false
+        val frame = state.expectedFrame ?: return false
+        if (activity.isDestroyed || activity.supportFragmentManager.isStateSaved ||
+            candidate.parent !== compartment ||
+            compartment.parent !== hold.boundary ||
+            !candidate.isAttachedToWindow || !compartment.isAttachedToWindow ||
+            compartment.visibility != View.INVISIBLE ||
+            compartment.descendantFocusability != ViewGroup.FOCUS_BLOCK_DESCENDANTS ||
+            compartment.importantForAccessibility != View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS ||
+            candidate.hasFocus() || candidate.isLayoutRequested ||
+            candidate.left != frame.x || candidate.top != frame.y ||
+            candidate.width != frame.width || candidate.height != frame.height ||
+            frame.width <= 0 || frame.height <= 0) return false
+        val stagedNavigators = pageNavigators.keys.filter { stagedNodeOwners[it] == boundaryId }
+        // A staged Navigator may exist before its route metrics and content
+        // manifest arrive. Its container alone is not drawable route evidence.
+        if (stagedNavigators.any { navigatorId ->
+            state.command.required.none { it.navigatorNodeId == navigatorId }
+        }) return false
+        if (state.command.required.any { required ->
+            stagedNodeOwners[required.navigatorNodeId] != boundaryId ||
+                stagedNodeOwners[required.contentRootId] != boundaryId ||
+                pageNavigators[required.navigatorNodeId]?.isStagedDrawable(required) != true
+        }) return false
+        return true
+    }
+
+    private fun applyPublicationPublish(publish: NativelyCommand.PublicationPublish): NativelyWireError {
+        if (publish.sessionEpoch != navigationEpoch || navigationEpoch == 0L) {
+            return NativelyWireError.PUBLICATION_STALE_EPOCH
+        }
+        val requestKey = publish.boundaryNodeId to publish.publicationId
+        if (publicationTerminals[requestKey]?.phase in listOf(5, 6, 7)) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        publishedRequests[requestKey]?.let { completed ->
+            return if (completed.sessionEpoch == publish.sessionEpoch &&
+                completed.expectedPublishedGeneration == publish.expectedPublishedGeneration &&
+                completed.candidateRootId == publish.candidateRootId &&
+                completed.stageRevision == publish.stageRevision &&
+                completed.mutationBytes.contentEquals(publish.mutationBytes)) {
+                emitPublicationPublished(publish)
+                NativelyWireError.OK
+            } else NativelyWireError.INVALID_PUBLICATION
+        }
+
+        val hold = publicationHolds[publish.boundaryNodeId]
+            ?: return NativelyWireError.INVALID_PUBLICATION
+        publicationDependencies[requestKey]?.let { ancestorKey ->
+            if (publishedRequests[ancestorKey] == null) {
+                return NativelyWireError.PUBLICATION_NOT_DRAWABLE
+            }
+        }
+        val stage = publicationStages[publish.boundaryNodeId]
+            ?: return NativelyWireError.INVALID_PUBLICATION
+        if (publish.publicationId != hold.open.publicationId ||
+            publish.candidateRootId != hold.open.candidateRootId ||
+            publish.expectedPublishedGeneration != hold.open.expectedPublishedGeneration ||
+            publish.stageRevision != stage.command.stageRevision) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        if (publish.expectedPublishedGeneration !=
+            (publishedGenerations[publish.boundaryNodeId] ?: 0L)) {
+            return NativelyWireError.PUBLICATION_BASELINE_MISMATCH
+        }
+        val activity = context as? androidx.fragment.app.FragmentActivity
+            ?: return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+        if (activity.isDestroyed || activity.supportFragmentManager.isStateSaved) {
+            return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+        }
+        if (!stage.drawable || !isPublicationDrawable(publish.boundaryNodeId, stage)) {
+            return NativelyWireError.PUBLICATION_NOT_DRAWABLE
+        }
+
+        val boundary = hold.boundary
+        val oldId = hold.open.oldRootId
+        val oldIndex = hold.oldView?.let(boundary::indexOfChild) ?: -1
+        val publishedOrder = childrenMap[publish.boundaryNodeId]
+            ?: return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        if ((oldId != 0L && (oldIndex < 0 || publishedOrder.indexOf(oldId) != oldIndex ||
+                registry[oldId] !== hold.oldView || pageNavigators.containsKey(oldId))) ||
+            (publish.candidateRootId != 0L &&
+                (registry[publish.candidateRootId] !== stage.candidate ||
+                    nodeParents[publish.candidateRootId] != null))) {
+            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
+
+        val stagedIds = stagedNodeOwners.filterValues { it == publish.boundaryNodeId }.keys
+        if ((publish.candidateRootId == 0L && stagedIds.isNotEmpty()) ||
+            (publish.candidateRootId != 0L && publish.candidateRootId !in stagedIds)) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        val stageCreates = stage.appliedMutations.filterIsInstance<NativelyCommand.CreateNode>()
+            .associateBy { it.id }
+        val stageFrames = stage.appliedMutations.filterIsInstance<NativelyCommand.SetFrame>()
+            .associateBy { it.id }
+        val stageProperties = stage.appliedMutations.filterIsInstance<NativelyCommand.SetProperty>()
+            .associateBy { it.id to it.name }
+        val stageNavigation = stage.appliedMutations.filterIsInstance<NativelyCommand.Navigation>()
+            .map { it.command }.toSet()
+        val expectedEvents = registeredEvents.filter { it.nodeId in stagedIds }.toSet()
+        val finalCreates = mutableSetOf<Long>()
+        val finalEvents = mutableSetOf<EventKey>()
+        val finalInternalEdges = mutableSetOf<Long>()
+        var rootInsertCount = 0
+        var oldRemoveCount = 0
+        val normalized = ArrayList<NativelyCommand>()
+
+        for (mutation in publish.mutations) {
+            when (mutation) {
+                is NativelyCommand.CreateNode -> {
+                    if (mutation.id !in stagedIds || stageCreates[mutation.id] != mutation ||
+                        !finalCreates.add(mutation.id)) return NativelyWireError.INVALID_PUBLICATION
+                }
+                is NativelyCommand.SetFrame -> {
+                    if (mutation.id in stagedIds) {
+                        if (stageFrames[mutation.id] != mutation) return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
+                    } else normalized.add(mutation)
+                }
+                is NativelyCommand.SetProperty -> {
+                    if (mutation.id in stagedIds) {
+                        if (stageProperties[mutation.id to mutation.name] != mutation) {
+                            return NativelyWireError.INVALID_PUBLICATION
+                        }
+                    } else normalized.add(mutation)
+                }
+                is NativelyCommand.RegisterEvent -> {
+                    if (mutation.id in stagedIds) {
+                        val key = EventKey(mutation.id, mutation.eventType)
+                        if (key !in expectedEvents || !finalEvents.add(key)) {
+                            return NativelyWireError.INVALID_PUBLICATION
+                        }
+                    } else normalized.add(mutation)
+                }
+                is NativelyCommand.InsertChild -> {
+                    if (mutation.childId == publish.candidateRootId) {
+                        if (mutation.parentId != publish.boundaryNodeId ||
+                            (oldId != 0L && mutation.index != oldIndex) ||
+                            ++rootInsertCount != 1) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                        normalized.add(mutation)
+                    } else if (mutation.childId in stagedIds) {
+                        if (mutation.parentId !in stagedIds ||
+                            nodeParents[mutation.childId] != mutation.parentId ||
+                            childrenMap[mutation.parentId]?.indexOf(mutation.childId) != mutation.index ||
+                            !finalInternalEdges.add(mutation.childId)) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                    } else return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                }
+                is NativelyCommand.Navigation -> {
+                    if (mutation.command.identity.navigator !in stagedIds ||
+                        mutation.command !in stageNavigation) return NativelyWireError.INVALID_PUBLICATION
+                }
+                is NativelyCommand.RemoveChild -> {
+                    if (mutation.childId == oldId) {
+                        if (mutation.parentId != publish.boundaryNodeId || ++oldRemoveCount != 1) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                    } else if (!isInOldPublication(mutation.childId, oldId)) {
+                        return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                    }
+                    normalized.add(mutation)
+                }
+                is NativelyCommand.DeleteNode -> {
+                    if (!isInOldPublication(mutation.id, oldId)) {
+                        return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                    }
+                    normalized.add(mutation)
+                }
+                else -> return NativelyWireError.INVALID_PUBLICATION
+            }
+        }
+        val expectedInternalEdges = stagedIds.filterTo(mutableSetOf()) {
+            nodeParents[it] in stagedIds
+        }
+        if (finalCreates != stagedIds || finalEvents != expectedEvents ||
+            finalInternalEdges != expectedInternalEdges ||
+            rootInsertCount != (if (publish.candidateRootId == 0L) 0 else 1) ||
+            oldRemoveCount != (if (oldId == 0L) 0 else 1) ||
+            (oldId != 0L && publish.mutations.filterIsInstance<NativelyCommand.DeleteNode>()
+                .none { it.id == oldId })) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        val validation = applyDecodedMutations(normalized,
+            publishingBoundary = publish.boundaryNodeId, validateOnly = true)
+        if (validation != NativelyWireError.OK) return validation
+
+        // All semantic checks above run on the same UI thread as this commit.
+        // No display traversal can see the old removed before the candidate is
+        // inserted into its canonical slot and made actionable.
+        val result = applyDecodedMutations(normalized, publishingBoundary = publish.boundaryNodeId)
+        check(result == NativelyWireError.OK) { "Validated PUBLISH changed during the UI-thread handoff" }
+        stage.listener?.let { listener -> stage.observer?.takeIf { it.isAlive }
+            ?.removeOnPreDrawListener(listener) }
+        stage.compartment?.let(boundary::removeView)
+        stagedIds.forEach { stagedNodeOwners.remove(it) }
+        publicationStages.remove(publish.boundaryNodeId)
+        publicationHolds.remove(publish.boundaryNodeId)
+        boundary.clearPublishedChildInput()
+        publishedGenerations[publish.boundaryNodeId] = publish.publicationId
+        publishedRequests[requestKey] = publish
+        publicationTerminals[requestKey] = PublicationTerminal(hold.open, publish.stageRevision, 4)
+        publicationDependencies.remove(requestKey)
+        refreshPrimaryNavigationOwner()
+        emitPublicationPublished(publish)
+        return NativelyWireError.OK
+    }
+
+    private fun emitPublicationPublished(publish: NativelyCommand.PublicationPublish) {
+        val open = publicationTerminals[publish.boundaryNodeId to publish.publicationId]?.open
+            ?: return
+        emitPublicationEvent(open, 2, publish.stageRevision, 4)
+    }
+
+    private fun releasePublicationStage(boundaryId: Long) {
+        val stage = publicationStages.remove(boundaryId) ?: return
+        stage.listener?.let { listener -> stage.observer?.takeIf { it.isAlive }
+            ?.removeOnPreDrawListener(listener) }
+
+        val ids = stagedNodeOwners.filterValues { it == boundaryId }.keys.toSet()
+        ids.forEach { id -> pageNavigators[id]?.close() }
+        val ordered = ids.sortedByDescending { id ->
+            var depth = 0
+            var parent = nodeParents[id]
+            while (parent != null && parent in ids) {
+                depth++
+                parent = nodeParents[parent]
+            }
+            depth
+        }
+        ordered.forEach { id ->
+            registeredEvents.filter { it.nodeId == id }.toList()
+                .forEach { unregisterEvent(it.nodeId, it.eventType) }
+            cleanupNodeResources(id)
+            val view = registry.remove(id)
+            (view?.parent as? ViewGroup)?.removeView(view)
+            nodeParents.remove(id)?.let { parent -> childrenMap[parent]?.remove(id) }
+            childrenMap.remove(id)
+            textStyles.remove(id)
+            stagedNodeOwners.remove(id)
+            deferredInitialNavigation.remove(id)
+        }
+        stage.compartment?.let { compartment ->
+            (compartment.parent as? ViewGroup)?.removeView(compartment)
+        }
+        pendingPublicationReleases.remove(boundaryId)
+        refreshPrimaryNavigationOwner()
+    }
+
+    private fun requestPublicationStageRelease(boundaryId: Long) {
+        if (publicationStages[boundaryId] == null) return
+        val activity = context as? androidx.fragment.app.FragmentActivity
+        if (activity == null || activity.isDestroyed || activity.supportFragmentManager.isStateSaved) {
+            pendingPublicationReleases.add(boundaryId)
+            return
+        }
+        releasePublicationStage(boundaryId)
+    }
+
+    private fun terminatePublication(
+        open: NativelyCommand.PublicationOpen,
+        phase: Int,
+        error: Int = 0,
+        abort: NativelyCommand.PublicationAbort? = null,
+        emit: Boolean = true
+    ) {
+        val key = open.boundaryNodeId to open.publicationId
+        val revision = publicationStages[open.boundaryNodeId]?.command?.stageRevision ?: 0L
+        publicationTerminals[key] = PublicationTerminal(open, revision, phase, error, abort)
+        publicationDependencies.filterValues { it == key }.keys.toList().forEach { dependent ->
+            val child = publicationHolds[dependent.first]?.open
+            if (child != null && child.publicationId == dependent.second) {
+                terminatePublication(child, phase = 6,
+                    abort = NativelyCommand.PublicationAbort(child.sessionEpoch, child.boundaryNodeId,
+                        child.publicationId, child.expectedPublishedGeneration, child.candidateRootId, 1))
+            }
+        }
+        requestPublicationStageRelease(open.boundaryNodeId)
+        if (emit) emitPublicationEvent(open, if (phase == 7) 4 else 3, revision, phase, error)
+    }
+
+    private fun applyPublicationAbort(abort: NativelyCommand.PublicationAbort): NativelyWireError {
+        if (abort.sessionEpoch != navigationEpoch || navigationEpoch == 0L) {
+            return NativelyWireError.PUBLICATION_STALE_EPOCH
+        }
+        val key = abort.boundaryNodeId to abort.publicationId
+        publicationTerminals[key]?.let { terminal ->
+            if (!matchesPublicationIdentity(terminal.open, abort.sessionEpoch, abort.boundaryNodeId,
+                    abort.publicationId, abort.expectedPublishedGeneration, abort.candidateRootId) ||
+                terminal.abort != abort) return NativelyWireError.INVALID_PUBLICATION
+            emitPublicationEvent(terminal.open, 3, terminal.revision, terminal.phase)
+            return NativelyWireError.OK
+        }
+        val open = publicationHolds[abort.boundaryNodeId]?.open
+            ?: return NativelyWireError.INVALID_PUBLICATION
+        if (!matchesPublicationIdentity(open, abort.sessionEpoch, abort.boundaryNodeId,
+                abort.publicationId, abort.expectedPublishedGeneration, abort.candidateRootId)) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
+        terminatePublication(open, if (abort.reason == 1) 6 else 5, abort = abort)
+        return NativelyWireError.OK
+    }
+
+    private fun applyPublicationQuery(query: NativelyCommand.PublicationQueryStatus): NativelyWireError {
+        if (query.sessionEpoch != navigationEpoch || navigationEpoch == 0L) {
+            return NativelyWireError.PUBLICATION_STALE_EPOCH
+        }
+        val key = query.boundaryNodeId to query.publicationId
+        val active = publicationHolds[query.boundaryNodeId]?.open
+            ?.takeIf { it.publicationId == query.publicationId }
+        if (publicationTerminals[key] == null && active != null &&
+            matchesPublicationIdentity(active, query.sessionEpoch, query.boundaryNodeId,
+                query.publicationId, query.expectedPublishedGeneration, query.candidateRootId)) {
+            val stage = publicationStages[query.boundaryNodeId]
+            val hold = publicationHolds[query.boundaryNodeId]
+            if (stage != null && hold != null && active.candidateRootId != 0L &&
+                (registry[active.candidateRootId] !== stage.candidate ||
+                    stage.candidate?.parent !== stage.compartment ||
+                    stage.compartment?.parent !== hold.boundary)) {
+                terminatePublication(active, phase = 7,
+                    error = NativelyWireError.PUBLICATION_STAGE_FAILED.code, emit = false)
+            }
+        }
+        val terminal = publicationTerminals[key]
+        val open = terminal?.open ?: active
+        if (open == null || !matchesPublicationIdentity(open, query.sessionEpoch,
+                query.boundaryNodeId, query.publicationId,
+                query.expectedPublishedGeneration, query.candidateRootId)) {
+            val unknown = NativelyCommand.PublicationOpen(query.sessionEpoch,
+                query.boundaryNodeId, query.publicationId,
+                query.expectedPublishedGeneration, query.candidateRootId, 0L, 0)
+            emitPublicationEvent(unknown, 5, 0, 8)
+            return NativelyWireError.OK
+        }
+        if (terminal != null) {
+            emitPublicationEvent(open, 5, terminal.revision, terminal.phase, 0)
+            emitPublicationEvent(open, when (terminal.phase) { 4 -> 2; 7 -> 4; else -> 3 },
+                terminal.revision, terminal.phase, terminal.error)
+            return NativelyWireError.OK
+        }
+        val stage = publicationStages[query.boundaryNodeId]
+        val phase = when {
+            stage?.drawable == true -> 2
+            stage != null -> 1
+            else -> 0
+        }
+        emitPublicationEvent(open, 5, stage?.command?.stageRevision ?: 0L, phase)
+        if (phase == 2) emitPublicationEvent(open, 1, stage!!.command.stageRevision, 2)
+        return NativelyWireError.OK
+    }
+
     internal val pageNavigators = mutableMapOf<Long, NativelyPageNavigation>()
+    private val retiredNavigators = mutableMapOf<Long, Pair<NativelyNavigationCommand, List<Long>>>()
+    private val deferredInitialNavigation = linkedMapOf<Long, NativelyNavigationCommand>()
+
+    /** The initial route may materialize during a background hot restart.
+     * Install its Fragment projection only after Android makes state writable.
+     */
+    fun resumeDeferredNavigation() {
+        val activity = context as? androidx.fragment.app.FragmentActivity ?: return
+        if (activity.supportFragmentManager.isStateSaved || activity.isDestroyed) return
+        pendingPublicationReleases.toList().forEach(::releasePublicationStage)
+        removeStaleNavigationOwners()
+        val pending = deferredInitialNavigation.values.toList()
+        deferredInitialNavigation.clear()
+        pending.forEach { command ->
+            val identity = command.identity
+            if (identity.epoch != navigationEpoch || pageNavigators.containsKey(identity.navigator)) return@forEach
+            val container = registry[identity.navigator] as? NativelyViewGroup
+            if (container == null || !container.isAttachedToWindow) {
+                eventDispatcher?.invoke(identity.navigator, "navigation",
+                    NativelyNavigationEvents.fault(identity, NativelyWireError.NAVIGATION_UNAVAILABLE.code))
+                return@forEach
+            }
+            if (container.id == View.NO_ID) container.id = View.generateViewId()
+            NativelyPageNavigation(this, container.id, navigationEpoch, identity.navigator)
+                .prepare(command)
+        }
+    }
+
+    /** Android restores Fragment instances before a replacement Dart session.
+     * Only adapters registered by this host can grant an owner authority.
+     */
+    fun removeStaleNavigationOwners() {
+        val activity = context as? androidx.fragment.app.FragmentActivity ?: return
+        val manager = activity.supportFragmentManager
+        if (manager.isStateSaved || manager.isDestroyed) return
+        val live = pageNavigators.values.map { it.ownerFragment }.toSet()
+        val stale = manager.fragments.filterIsInstance<NativelyNavigatorOwnerFragment>()
+            .filter { it !in live }
+        if (stale.isEmpty()) return
+        manager.beginTransaction().setReorderingAllowed(true).apply {
+            if (manager.primaryNavigationFragment in stale) setPrimaryNavigationFragment(null)
+            stale.forEach { remove(it) }
+        }.commitNow()
+    }
+
+    internal fun rememberNavigatorRetirement(command: NativelyNavigationCommand, released: List<Long>) {
+        retiredNavigators[command.identity.navigator] = command to released
+    }
+
+    /** Delegate system back only when committed presentation ownership yields
+     * one unambiguous deepest FragmentManager Navigator. Sibling order/focus is not policy.
+     */
+    internal fun refreshPrimaryNavigationOwner() {
+        val activity = context as? androidx.fragment.app.FragmentActivity ?: return
+        val manager = activity.supportFragmentManager
+        if (manager.isStateSaved || manager.isDestroyed) return
+        val candidates = pageNavigators.values.filter {
+            it.committedFragmentBackRoot != null && !isPublicationBlocked(it.navigatorNodeId) &&
+                !isStagedPublicationNode(it.navigatorNodeId)
+        }
+        val selected = candidates.singleOrNull() ?: candidates.singleOrNull { candidate ->
+            candidates.filter { it !== candidate }.all { other ->
+                val root = other.committedFragmentBackRoot ?: return@all false
+                var node: Long? = candidate.navigatorNodeId
+                while (node != null && node != root) node = nodeParents[node]
+                node == root
+            }
+        }
+        val target = selected?.ownerFragment
+        if (manager.primaryNavigationFragment === target) return
+        manager.beginTransaction().setReorderingAllowed(true)
+            .setPrimaryNavigationFragment(target).commitNow()
+    }
 
     /** Platform allocations performed by the most recent committed batch. */
     var lastMutationBatchCreatedViewCount: Int = 0
@@ -950,6 +1805,82 @@ class NativelyAndroidHost(
             return NativelyWireError.TRUNCATED_BUFFER
         }
 
+        val stages = commands.filterIsInstance<NativelyCommand.PublicationStage>()
+        if (stages.isNotEmpty()) {
+            if (commands.size != 1) return NativelyWireError.INVALID_PUBLICATION
+            return applyPublicationStage(stages.single())
+        }
+        val publishes = commands.filterIsInstance<NativelyCommand.PublicationPublish>()
+        if (publishes.isNotEmpty()) {
+            if (commands.size != 1) return NativelyWireError.INVALID_PUBLICATION
+            return applyPublicationPublish(publishes.single())
+        }
+        val aborts = commands.filterIsInstance<NativelyCommand.PublicationAbort>()
+        if (aborts.isNotEmpty()) {
+            if (commands.size != 1) return NativelyWireError.INVALID_PUBLICATION
+            return applyPublicationAbort(aborts.single())
+        }
+        val queries = commands.filterIsInstance<NativelyCommand.PublicationQueryStatus>()
+        if (queries.isNotEmpty()) {
+            if (commands.size != 1) return NativelyWireError.INVALID_PUBLICATION
+            return applyPublicationQuery(queries.single())
+        }
+        return applyDecodedMutations(commands)
+    }
+
+    private fun applyDecodedMutations(
+        commands: List<NativelyCommand>,
+        stagingBoundary: Long? = null,
+        publishingBoundary: Long? = null,
+        validateOnly: Boolean = false
+    ): NativelyWireError {
+
+        val opening = commands.filterIsInstance<NativelyCommand.PublicationOpen>()
+        if (opening.size > 1) return NativelyWireError.INVALID_PUBLICATION
+        opening.singleOrNull()?.let { open ->
+            val error = validatePublicationOpen(open)
+            if (error != NativelyWireError.OK) return error
+        }
+        val heldRoots = publicationHolds.values.map { it.open.oldRootId } + opening.map { it.oldRootId }
+        val heldBoundaries = publicationHolds.keys + opening.map { it.boundaryNodeId }
+        fun blocked(id: Long) = publicationHolds.values.any { hold ->
+            hold.open.boundaryNodeId != publishingBoundary &&
+                isInOldPublication(id, hold.open.oldRootId)
+        } || opening.any { isInOldPublication(id, it.oldRootId) }
+        for (command in commands) {
+            val affected = when (command) {
+                is NativelyCommand.PublicationOpen, is NativelyCommand.PublicationStage,
+                is NativelyCommand.PublicationPublish, is NativelyCommand.PublicationAbort,
+                is NativelyCommand.PublicationQueryStatus,
+                is NativelyCommand.CreateNode -> emptyList()
+                is NativelyCommand.Navigation -> listOf(command.command.identity.navigator)
+                is NativelyCommand.DeleteNode -> listOf(command.id)
+                is NativelyCommand.InsertChild -> listOf(command.parentId, command.childId)
+                is NativelyCommand.MoveChild -> listOf(command.parentId, command.childId)
+                is NativelyCommand.RemoveChild -> listOf(command.parentId, command.childId)
+                is NativelyCommand.SetFrame -> listOf(command.id)
+                is NativelyCommand.SetProperty -> listOf(command.id)
+                is NativelyCommand.RegisterEvent -> listOf(command.id)
+                is NativelyCommand.UnregisterEvent -> listOf(command.id)
+                is NativelyCommand.ScrollTo -> listOf(command.id)
+                is NativelyCommand.EnsureVisible -> listOf(command.id)
+            }
+            if (affected.any(::blocked)) return NativelyWireError.INVALID_PUBLICATION
+            if (stagingBoundary == null && publishingBoundary == null &&
+                affected.any { stagedNodeOwners.containsKey(it) }) {
+                return NativelyWireError.INVALID_PUBLICATION
+            }
+            if (command is NativelyCommand.CreateNode &&
+                stagingBoundary == null &&
+                (publicationHolds.values.any { it.open.candidateRootId == command.id } ||
+                    opening.any { it.candidateRootId == command.id })) {
+                return NativelyWireError.INVALID_PUBLICATION
+            }
+            if (command is NativelyCommand.SetFrame && command.id in heldBoundaries) {
+                return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
+            }
+        }
+
         // Shadow state for Phase A validation
         val shadowNodes = HashSet(registry.keys)
         val shadowTypes = HashMap<Long, String>()
@@ -988,12 +1919,17 @@ class NativelyAndroidHost(
         // ---------------------------------------------------------------------
         for (cmd in commands) {
             when (cmd) {
+                is NativelyCommand.PublicationOpen -> Unit
+                is NativelyCommand.PublicationStage -> return NativelyWireError.INVALID_PUBLICATION
+                is NativelyCommand.PublicationPublish -> return NativelyWireError.INVALID_PUBLICATION
+                is NativelyCommand.PublicationAbort -> return NativelyWireError.INVALID_PUBLICATION
+                is NativelyCommand.PublicationQueryStatus -> return NativelyWireError.INVALID_PUBLICATION
                 is NativelyCommand.Navigation -> {
                     val command = cmd.command
                     val owner = pageNavigators[command.identity.navigator]
                     val navigator = command.identity.navigator
                     try {
-                        if (command.action in listOf(1, 3, 4) && !navigationTransitions.add(navigator))
+                        if (command.action in listOf(1, 3, 4, 6) && !navigationTransitions.add(navigator))
                             return NativelyWireError.INVALID_NAVIGATION
                         if (command.action == 1) {
                             if (owner == null) {
@@ -1002,7 +1938,7 @@ class NativelyAndroidHost(
                                 val container = registry[navigator] as? NativelyViewGroup
                                     ?: return NativelyWireError.NAVIGATION_UNAVAILABLE
                                 if (!container.isAttachedToWindow || activity.isDestroyed ||
-                                    activity.supportFragmentManager.isStateSaved ||
+                                    deferredInitialNavigation.containsKey(navigator) ||
                                     container.rootView !== activity.window.decorView.rootView)
                                     return NativelyWireError.NAVIGATION_UNAVAILABLE
                                 if (command.identity.epoch != navigationEpoch || navigationEpoch == 0L ||
@@ -1021,7 +1957,14 @@ class NativelyAndroidHost(
                                 { it !in navigationRoots && shadowParents[it] == null && registry[it]?.parent == null })
                                 ?.forEach { navigationRoots.add(it.root) }
                         } else {
-                            if (owner == null) return NativelyWireError.NAVIGATION_UNAVAILABLE
+                            if (owner == null) {
+                                val prior = retiredNavigators[navigator]
+                                if (prior == null || (command.action == 6 && prior.first != command) ||
+                                    (command.action != 6 && command.action != 5) ||
+                                    command.identity != prior.first.identity)
+                                    return NativelyWireError.NAVIGATION_UNAVAILABLE
+                                continue
+                            }
                             if (!owner.acceptsControl(command, navigationReady[navigator] ?: emptySet()))
                                 return NativelyWireError.INVALID_NAVIGATION
                             if (command.action == 2) {
@@ -1239,6 +2182,8 @@ class NativelyAndroidHost(
             }
         }
 
+        if (validateOnly) return NativelyWireError.OK
+
         // ---------------------------------------------------------------------
         // Phase B: Apply mutations to live Android Views (committed)
         // ---------------------------------------------------------------------
@@ -1252,19 +2197,37 @@ class NativelyAndroidHost(
 
         for (cmd in commands) {
             when (cmd) {
+                is NativelyCommand.PublicationOpen -> applyPublicationOpen(cmd)
+                is NativelyCommand.PublicationStage -> return NativelyWireError.INVALID_PUBLICATION
+                is NativelyCommand.PublicationPublish -> return NativelyWireError.INVALID_PUBLICATION
+                is NativelyCommand.PublicationAbort -> return NativelyWireError.INVALID_PUBLICATION
+                is NativelyCommand.PublicationQueryStatus -> return NativelyWireError.INVALID_PUBLICATION
                 is NativelyCommand.Navigation -> {
                     val command = cmd.command
+                    val retired = retiredNavigators[command.identity.navigator]
+                    if (retired != null && pageNavigators[command.identity.navigator] == null) {
+                        eventDispatcher?.invoke(command.identity.navigator, "navigation",
+                            NativelyNavigationEvents.navigatorReleased(retired.first.identity, retired.second))
+                        continue
+                    }
+                    if (command.action == 1 && pageNavigators[command.identity.navigator] == null &&
+                        (context as? androidx.fragment.app.FragmentActivity)
+                            ?.supportFragmentManager?.isStateSaved == true) {
+                        deferredInitialNavigation[command.identity.navigator] = command
+                        continue
+                    }
                     val owner = pageNavigators[command.identity.navigator] ?: run {
                         val container = registry.getValue(command.identity.navigator) as NativelyViewGroup
                         if (container.id == View.NO_ID) container.id = View.generateViewId()
                         NativelyPageNavigation(this, container.id, navigationEpoch, command.identity.navigator)
                     }
                     val accepted = when (command.action) {
-                        1 -> { owner.prepare(command); true }
+                        1 -> { owner.prepare(command, stagedForPublication = stagingBoundary != null); true }
                         2 -> owner.contentReady(command)
                         3 -> owner.begin(command)
                         4 -> owner.acknowledge(command)
                         5 -> owner.query(command)
+                        6 -> owner.retire(command)
                         else -> false
                     }
                     if (!accepted) return NativelyWireError.NAVIGATION_FAILED
@@ -1682,8 +2645,12 @@ class NativelyAndroidHost(
             }
 
             "opacity" -> when (value) {
-                is NativelyValue.DoubleValue -> view.alpha = value.value.toFloat()
-                is NativelyValue.NullValue -> view.alpha = 1.0f
+                is NativelyValue.DoubleValue -> {
+                    view.alpha = value.value.toFloat()
+                }
+                is NativelyValue.NullValue -> {
+                    view.alpha = 1.0f
+                }
                 else -> {}
             }
 
@@ -3332,6 +4299,7 @@ class NativelyAndroidHost(
     }
 
     fun dispatch(nodeId: Long, eventType: String, payload: ByteArray? = null) {
+        if (isPublicationBlocked(nodeId) || isStagedPublicationNode(nodeId)) return
         val key = EventKey(nodeId, eventType)
         if (registeredEvents.contains(key)) {
             eventDispatcher?.invoke(nodeId, eventType, payload)
@@ -3355,7 +4323,36 @@ class NativelyAndroidHost(
      */
     fun reset() {
         navigationEpoch = 0L
+        publicationStages.values.forEach { stage ->
+            stage.listener?.let { listener -> stage.observer?.takeIf { it.isAlive }
+                ?.removeOnPreDrawListener(listener) }
+            stage.compartment?.let { compartment ->
+                (compartment.parent as? ViewGroup)?.removeView(compartment)
+            }
+        }
+        publicationStages.clear()
+        stagedPublicationRequests.clear()
+        stagedNodeOwners.clear()
+        publicationHolds.values.forEach { hold ->
+            hold.boundary.clearPublishedChildInput()
+            hold.oldView?.let { old ->
+                hold.previousAccessibility?.let { old.importantForAccessibility = it }
+                hold.previousFocusable?.let { old.isFocusable = it }
+                if (old is ViewGroup && hold.previousDescendantFocusability != null) {
+                    old.descendantFocusability = hold.previousDescendantFocusability
+                }
+            }
+        }
+        publicationHolds.clear()
+        lastPublicationIds.clear()
+        publishedGenerations.clear()
+        publishedRequests.clear()
+        publicationTerminals.clear()
+        publicationDependencies.clear()
+        pendingPublicationReleases.clear()
+        deferredInitialNavigation.clear()
         pageNavigators.values.toList().forEach { it.close() }
+        retiredNavigators.clear()
         if (runtimeFrameScheduled && mainThreadChecker()) {
             Choreographer.getInstance().removeFrameCallback(runtimeFrameCallback)
         }

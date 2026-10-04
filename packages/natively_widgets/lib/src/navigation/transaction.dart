@@ -203,6 +203,9 @@ class NavigationTransactions {
     required this.navigatorId,
     required this.prepare,
     required this.acknowledge,
+    this.retireNavigator,
+    this.queryRetirementStatus,
+    this.retired,
     required this.dispose,
     required this.diagnostic,
   });
@@ -210,6 +213,9 @@ class NavigationTransactions {
   final int navigatorId;
   final void Function(NavigationTransaction) prepare;
   final void Function(NavigationTransaction) acknowledge;
+  final void Function(NavigationTransactionIdentity)? retireNavigator;
+  final void Function(NavigationTransactionIdentity)? queryRetirementStatus;
+  final void Function()? retired;
   final void Function(NavigationEntry) dispose;
   final void Function(String) diagnostic;
   List<NavigationEntry> _committed = const [];
@@ -220,6 +226,14 @@ class NavigationTransactions {
   NavigationTransaction? get active => _active;
   bool _isFaulted = false;
   bool get isFaulted => _isFaulted;
+  bool _retiring = false;
+  bool get isRetiring => _retiring;
+  bool _retirementDependenciesReleased = true;
+  NavigationTransactionIdentity? _retirementRequest;
+  NavigationTransactionIdentity? get retirementRequest => _retirementRequest;
+  List<int>? _retirementPresentations;
+  bool _retirementFinished = false;
+  bool _retirementWithoutNativeOwner = false;
   bool get canPop => committed.length > 1;
   int _lifetime = 0,
       _presentation = 0,
@@ -417,8 +431,130 @@ class NavigationTransactions {
   void _enqueue(_Operation op) {
     op.operationId = ++_nextOperation;
     op.sourceRevision = revision;
+    if (_retiring) {
+      op.fail(const NavigationFailure('Navigator is retiring'));
+      return;
+    }
     _queue.add(op);
     _schedule();
+  }
+
+  /// Begins the lifetime-only release protocol when this Navigator leaves the
+  /// committed Element tree. Accepted native route work keeps its own terminal
+  /// and release path; retirement is sent only after that path is complete.
+  void beginRetirement({
+    bool waitForDescendants = false,
+    bool withoutNativeOwner = false,
+  }) {
+    if (_retiring) return;
+    if (withoutNativeOwner &&
+        (committed.isNotEmpty || _active?._accepted == true)) {
+      throw StateError('A native-owned Navigator cannot retire locally.');
+    }
+    _retiring = true;
+    _retirementWithoutNativeOwner = withoutNativeOwner;
+    _retirementDependenciesReleased = !waitForDescendants;
+    final pending = _queue.toList();
+    _queue.clear();
+    for (final op in pending) {
+      op.fail(const NavigationFailure('Navigator is retiring'));
+    }
+    final active = _active;
+    if (active != null && !active._accepted) {
+      active._outcome = NavigationOutcome.rolledBack;
+      _fail(active, const NavigationFailure('Navigator is retiring'));
+      _release(active);
+    }
+    _requestRetirementIfReady();
+  }
+
+  /// Descendant scopes prove their release before an ancestor may retire its
+  /// native owner. This does not create a route transaction or revision.
+  void descendantsReleased() {
+    if (!_retiring || _retirementDependenciesReleased) return;
+    _retirementDependenciesReleased = true;
+    _requestRetirementIfReady();
+  }
+
+  /// Requests one explicit native status/evidence replay for a retirement whose
+  /// terminal event was not delivered. This is a recovery request, not polling.
+  void recoverRetirement() {
+    final identity = _retirementRequest;
+    if (identity == null || _retirementFinished || _isFaulted) return;
+    try {
+      queryRetirementStatus?.call(identity);
+    } catch (error) {
+      fault('Navigator retirement status recovery failed: $error');
+    }
+  }
+
+  void _requestRetirementIfReady() {
+    if (!_retiring ||
+        !_retirementDependenciesReleased ||
+        _isFaulted ||
+        _active != null ||
+        _retirementRequest != null) {
+      return;
+    }
+    if (_retirementWithoutNativeOwner) {
+      _retirementFinished = true;
+      retired?.call();
+      return;
+    }
+    final send = retireNavigator;
+    if (send == null) {
+      fault('Navigator retirement adapter is unavailable');
+      return;
+    }
+    _transaction += 2;
+    final id = NavigationTransactionIdentity(
+      epoch,
+      navigatorId,
+      _transaction,
+      revision,
+    );
+    _retirementRequest = id;
+    _retirementPresentations = [
+      for (final entry in committed) entry.presentationId,
+    ];
+    try {
+      send(id);
+    } catch (error) {
+      fault('Navigator retirement adapter failed: $error');
+    }
+  }
+
+  void _navigatorReleased(NativeNavigationEvent event) {
+    if (!_retiring ||
+        _retirementFinished ||
+        event.identity != _retirementRequest ||
+        _isFaulted) {
+      return;
+    }
+    final expected = _retirementPresentations?.toSet() ?? const <int>{};
+    final actual = event.released.toSet();
+    if (_active != null ||
+        event.released.length != actual.length ||
+        actual.length != expected.length ||
+        !actual.containsAll(expected)) {
+      fault('Native Navigator release does not match owned presentations');
+      return;
+    }
+    _retirementFinished = true;
+    for (final entry in committed) {
+      entry._result.complete(null);
+    }
+    try {
+      retired?.call();
+      for (final entry in committed) {
+        dispose(entry);
+      }
+      _committed = const [];
+      _presentationOrigins.clear();
+      _environments.clear();
+    } catch (error) {
+      fault('Navigator retirement disposal failed: $error');
+    }
   }
 
   void _schedule() {
@@ -426,11 +562,15 @@ class NavigationTransactions {
     _scheduled = true;
     scheduleMicrotask(() {
       _scheduled = false;
-      if (isFaulted) {
+      if (isFaulted || _retiring) {
         final pending = _queue.toList();
         _queue.clear();
         for (final op in pending) {
-          op.fail(const NavigationFailure('Navigator is faulted'));
+          op.fail(
+            NavigationFailure(
+              isFaulted ? 'Navigator is faulted' : 'Navigator is retiring',
+            ),
+          );
         }
         return;
       }
@@ -497,6 +637,22 @@ class NavigationTransactions {
     NativeNavigationEvent event,
     int Function(NavigationEntry entry) rootNodeId,
   ) {
+    if (event.kind == NativeNavigationEventKind.navigatorReleased) {
+      _navigatorReleased(event);
+      return false;
+    }
+    if (_retiring && event.identity == _retirementRequest) {
+      if (event.kind == NativeNavigationEventKind.fault) {
+        fault('Native Navigator retirement fault ${event.error}');
+      } else if (event.kind == NativeNavigationEventKind.status) {
+        if (event.phase != NativeNavigationPhase.retiring) {
+          fault(
+            'Native Navigator lost retirement request: ${event.phase!.name}',
+          );
+        }
+      }
+      return false;
+    }
     if (event.kind == NativeNavigationEventKind.interactionStart) {
       startNative(event.identity, event.lifetimeId, event.presentationId);
       return false;
@@ -526,6 +682,8 @@ class NavigationTransactions {
         settleNative(event, rootNodeId);
       case NativeNavigationEventKind.released:
         released(event.identity, event.released);
+      case NativeNavigationEventKind.navigatorReleased:
+        break;
       case NativeNavigationEventKind.fault:
         fault('Native navigation fault ${event.error}');
       case NativeNavigationEventKind.status:
@@ -643,6 +801,7 @@ class NavigationTransactions {
   ) {
     if (id.epoch != epoch || id.navigatorId != navigatorId) return false;
     if (isFaulted ||
+        _retiring ||
         _active != null ||
         !canPop ||
         id.baseRevision != revision ||
@@ -821,7 +980,11 @@ class NavigationTransactions {
       }
     }
     _active = null;
-    _schedule();
+    if (_retiring) {
+      _requestRetirementIfReady();
+    } else {
+      _schedule();
+    }
   }
 
   void fault(String reason) {
@@ -831,6 +994,11 @@ class NavigationTransactions {
     final tx = _active;
     if (tx != null && tx._outcome != NavigationOutcome.committed) {
       _fail(tx, NavigationFailure(reason));
+    }
+    if (_retiring) {
+      for (final entry in committed) {
+        entry._result.fail(NavigationFailure(reason));
+      }
     }
     _schedule();
   }

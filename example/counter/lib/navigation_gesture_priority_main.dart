@@ -93,7 +93,7 @@ class _PriorityPageState extends State<_PriorityPage> {
           Text('Control taps $taps'),
           SizedBox(
             width: 300,
-            height: 56,
+            height: 35,
             child: TextField(controller: editor),
           ),
           const SizedBox(

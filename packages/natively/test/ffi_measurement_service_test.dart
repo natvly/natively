@@ -7,6 +7,10 @@ import 'package:test/test.dart';
 
 class _NoopBindings implements NativelyFfiBindings {
   @override
+  int Function()? get supportsScopedRetirement =>
+      () => 1;
+
+  @override
   int Function() get abiVersion =>
       () => 1;
 

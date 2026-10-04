@@ -26,6 +26,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private var engine: FlutterEngine? = null
+    private var navigationHost: NativelyAndroidHost? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,7 +35,11 @@ class MainActivity : FragmentActivity() {
         configureEdgeToEdge()
 
         val host = NativelyAndroidHost({ this })
+        navigationHost = host
         NativelyAndroidHost.shared = host
+        // FragmentManager restores old native containment before Dart boots.
+        // No restored instance belongs to this newly allocated session epoch.
+        host.removeStaleNavigationOwners()
 
         val rootLayout = NativelyViewGroup(this).apply {
             setBackgroundColor(Color.WHITE)
@@ -173,6 +178,12 @@ class MainActivity : FragmentActivity() {
         FlutterEngineCache.getInstance().remove(Application.ENGINE_ID)
         engine?.destroy()
         engine = null
+        navigationHost = null
         super.onDestroy()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        navigationHost?.resumeDeferredNavigation()
     }
 }

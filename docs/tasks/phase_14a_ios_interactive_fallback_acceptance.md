@@ -10,9 +10,10 @@ traceability; they are not current blockers. Phase 14 as a whole remains open.
 Tested on 1–2 October 2026 with Xcode's iOS 26.0 iPhone 17 Pro and Pro Max
 simulators (`iPhone18,1`, `A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B`, and
 `iPhone18,2`, `BE4D4887-638A-4E77-953C-390C16B6131A`) and on the owner's
-iPhone 14 Pro Max (`iPhone15,3`) running iOS 26.6.1. The fallback selector is
-restricted to these exact model/OS configurations. No device-wide or
-iOS-26-wide capability inference is made.
+iPhone 14 Pro Max (`iPhone15,3`) running iOS 26.6.1. At the Phase 14A closure,
+the fallback selector was restricted to these exact model/OS configurations.
+That historical selector was superseded by the 3 October 2026 compatibility
+correction recorded below; it is not the current support policy.
 
 Dart owns the committed stack, route identities and typed route result.
 `NativelyPageNavigation` owns selective edge/content admission, native progress, the
@@ -41,6 +42,149 @@ not begin under the test touch, so the production fallback uses a regular pan
 that accepts forward motion from the leading edge or eligible route content.
 Touches on controls, editors, scroll views, and descendants with their own
 recognizers are excluded from content admission.
+
+## 3 October iOS 27 compatibility regression and correction
+
+The owner's same iPhone 14 Pro Max (`iPhone15,3`) was updated from iOS 26.6.1
+to iOS 27.0.1. Before the correction, the public `navigation_public_main.dart`
+example, launched through `natively run` in profile mode, pushed the real
+scrollable FormScreen, but an edge or eligible content-area swipe above the
+visible keyboard left FormScreen in place. A short edge swipe also left it in
+place, so it alone did not establish admission. The diagnostic XCUITest logged
+`edge_commit form=true home=false` and `content_commit form=true home=false`
+(`/tmp/natively-ios27-form-diagnostic-top2.log`). The same source on the iOS
+26.0 iPhone 17 Pro simulator admitted an edge Back in the public example.
+
+The failure point was fallback installation: the old selector admitted only
+exact iOS 26/model pairs, so this iOS 27 device had no `NativelyNoChromeEdgePop`
+recognizer. The old code left UIKit's built-in recognizers enabled, but neither
+full swipe produced a pop in the hidden-bar production configuration. The route
+was pushed and FormScreen remained responsive. The XCUITest observed the
+unchanged visible route, not UIKit's private touch or recognizer state; the
+missing fallback installation is directly established by the old selector and
+the device's OS version. The iOS 26 simulator's
+whitelisted model/OS pair installed the existing native fallback and used its
+ordinary UIKit interactive transition. The old exact-list selector was an
+implementation restriction inferred from empirical iOS 26 evidence, not a
+documented UIKit contract or an intentional public support boundary.
+
+The public UIKit contract provides navigation-controller transitions and
+delegate hooks for animation and interaction controllers; it does not promise
+that a hidden-bar controller's built-in interactive recognizer admits this
+no-chrome route setup. Hiding the bar for full route geometry and excluding
+controls/horizontal scroll from content Back are Natively policies. The
+no-chrome built-in failure, isolated screen-edge recognizer failure, visual
+fallback quality and previous exact configuration list were empirical iOS 26
+observations. The physical iOS 27 result supplies new evidence for the same
+hidden-bar failure without turning a version number into the feature gate.
+
+Production now selects the already-approved native fallback from the actual
+no-chrome navigation-controller state (`isNavigationBarHidden`). Route count,
+terminal transaction state, presentation precedence, eligible touch origin,
+control/scroll competition, actual `view.bounds.width` and layout direction
+continue to determine whether an individual gesture can begin. No OS-version,
+model, fixed-width or per-device threshold branch was added. UIKit retains
+controller containment, transition lifecycle and final stack state; the native
+fallback retains interactive input and visuals. Programmatic transitions still
+use UIKit's standard animator. No Dart gesture-progress event or new logical
+stack was added. ADR-0024's accepted ownership remains unchanged. This is a
+runtime eligibility rule, not a claim that every untested future OS has passed
+visual or interaction acceptance.
+
+| Configuration / production-path check | Result | Evidence |
+| --- | --- | --- |
+| iPhone 14 Pro Max, iOS 27.0.1, FormScreen with keyboard visible | PASS | `natively run -t lib/navigation_public_main.dart --profile` plus `testNativelyFormScreenBackWithKeyboardOpen`: one XCUITest, zero failures (`/tmp/natively-ios27-form-editor-fixed.log`). An above-keyboard edge cancellation retained FormScreen, the same editor text and keyboard; a full edge swipe returned Home; a new push followed by an eligible content-area swipe returned Home. |
+| iPhone 14 Pro Max, iOS 27.0.1, FormScreen vertical scroll versus Back | PASS | Same public example and `testNativelyPublicFormVerticalDragAndInteractiveBack`: one XCUITest, zero failures (`/tmp/natively-ios27-form-scroll-final.log`). A vertical drag retained FormScreen, a short edge swipe cancelled, and a full edge swipe returned Home. |
+| iPhone 14 Pro Max, iOS 27.0.1, competing controls, nested horizontal/vertical scrolling, editing and native selection | PASS | `natively run -t lib/navigation_gesture_priority_main.dart --profile` plus `testNativelyGesturePriorityWithRealNestedScrolling` and `testNativelyPriorityPageEditorSelectionAndContentBack`: two XCUITests, zero failures (`/tmp/natively-ios27-priority-final.log`). The tests measured both scroll offsets, preserved control taps and editor value, rejected Back from controls/selection, then cancelled and committed eligible Back. |
+| iPhone 17 Pro simulator, iOS 26.0, FormScreen with keyboard visible | PASS | The same new public-example XCUITest passed: one test, zero failures (`/tmp/natively-ios26-form-editor-fixed.log`). |
+| Native transaction/adapter regression | PASS | `tool/test_ios_navigation.sh`: 19 tests, zero failures (`/tmp/natively-ios27-fallback-native-suite.log`), including the new no-chrome fallback installation assertion, programmatic animator selection and terminal settlement. |
+
+The FormScreen test checks one Home restoration per completed gesture and
+route removal, but the example does not expose its awaited route result. The
+existing native transaction/result tests establish settlement behavior; the
+new XCUITest does not independently count a typed Dart result. The unchanged
+gesture geometry, RTL direction, Reduce Motion response and rotation handling
+retain their previously recorded iOS 26 evidence below. The iOS 27 physical
+checks above establish functional admission and input priority, not fresh
+project-owner visual acceptance, RTL, Reduce Motion or active-retirement
+overlap on that OS.
+
+## 3 October iOS 18 visual-generation correction
+
+The owner observed that interactive Back worked on an iPhone XS running iOS
+18.7.9, but Natively's outgoing page had the rounded iOS 26-style edge. A
+disposable UIKit `UINavigationController` reference with a visible bar was run
+on that same phone. Its public built-in interactive pop was manually admitted
+from the left edge. A timer captured the actual held transition at 26.7%
+progress: [iOS 18 UIKit held-pop reference](phase_14a_evidence/uikit-ios18-physical-held-pop.png).
+Across the captured page height, the outgoing edge is straight at the same
+horizontal position; no continuous rounded corner or discernible shadow band
+appears. The revealed white page is lightly dimmed. This visible-bar control is
+the closest UIKit-owned transition reference; its chrome and route geometry
+are not a no-chrome acceptance claim. An earlier XCUITest drag did not admit
+that control gesture, whereas the owner's actual swipe did. That was an input
+automation limitation, not evidence that UIKit Back was unavailable.
+
+The production fallback previously applied a 66-point continuous corner, a
+0.04-opacity page shadow, up to 0.12 opacity on reverse overswipe, and a 0.10
+destination shade on every iOS release. It now resolves appearance once when
+the existing interactive-only animator is created: iOS 26 and later retain
+the accepted rounded/shadow treatment; earlier supported iOS uses a square
+page edge, no page-edge shadow, and a 0.08 destination shade. Reverse motion,
+page backing, gesture progress and terminal cleanup remain in the existing
+animator. The iOS 18 shade choice matches the approximately 240/255 revealed
+white surface in the held UIKit capture at that progress; it is not a claim
+of pixel identity. No device-model branch or public option was added.
+
+| Evidence / configuration | Result | Scope |
+| --- | --- | --- |
+| Physical iPhone XS, iOS 18.7.9 native reference | PASS for observed held edge | UIKit captured a straight edge and lightly dimmed backing at 26.7% progress. Shadow and reverse behavior outside that frame were not independently captured. |
+| Physical iPhone XS, iOS 18.7.9 Natively production path, before the admission correction below | PASS for interaction | `natively run -d 00008020-000B453134C2002E -t lib/navigation_public_main.dart --profile`; `testNativelyPublicFormVerticalDragAndInteractiveBack` and `testNativelyFormScreenBackWithKeyboardOpen` each passed, zero failures (`/tmp/natively-ios18-form-visual-regression.log`, `/tmp/natively-ios18-form-editor-regression-rerun.log`). This covered vertical scroll priority, edge cancel/commit, retained keyboard/editor state, and the then-enabled content-area commit. The content-area pass exposed a platform-language mismatch rather than an accepted iOS 18 behavior. It does not independently establish owner visual acceptance of the corrected Natively frame. |
+| iPhone 17 Pro simulator, iOS 26.0 Natively production path | PASS | The modern animator parameter values were retained. The existing owner visual acceptance above remains applicable; a fresh `natively run` FormScreen vertical-scroll/edge-cancel/commit XCUITest passed, one test, zero failures (`/tmp/natively-ios26-visual-policy-regression.log`). |
+| Physical iPhone 14 Pro Max, iOS 27.0.1 Natively production path | PASS for interaction | The modern animator path and runtime-state fallback selector remained active. The same public example passed keyboard-open edge cancel/commit, eligible content-area commit, and vertical scroll priority: two XCUITests, zero failures (`/tmp/natively-ios27-visual-policy-regression.log`). No fresh native held-frame comparison or owner visual acceptance on iOS 27 is claimed. |
+| Native navigation regression | PASS | `tool/test_ios_navigation.sh` on the existing iOS 26 simulator: 19 tests, zero failures, including programmatic animator selection and settlement. |
+
+The visual version check is confined to fallback animator appearance. Gesture
+availability still follows the hidden-navigation-bar/runtime configuration,
+route state and eligible touch origin; an unknown future iOS release is not
+excluded from Back by an OS allowlist. The current rounded treatment is the
+provisional appearance for iOS 26 and later until new visual evidence warrants
+a change. UIKit still owns controller containment and transition lifecycle,
+and programmatic pushes/pops still use its standard non-interactive animator.
+No Dart gesture-progress messages or navigation authority were added. ADR-0024
+remains accepted; this visual correction does not close ADR-0025.
+
+### Older-iOS admission and reverse-motion correction
+
+The owner then observed two remaining mismatches on the iOS 18 phone: Natively
+still began Back from the middle of the page and let a held gesture move the
+page backward past its starting position. The earlier visual correction had
+changed the edge and shadow but left both behavior paths active. Apple's public
+`interactivePopGestureRecognizer` is the leading-edge recognizer; the distinct
+`interactiveContentPopGestureRecognizer` is available starting in iOS 26. The
+existing fallback now admits a content-area touch only when that public UIKit
+capability is present. Edge admission remains based on the actual hidden-bar
+navigation state and eligible route, without an OS/device allowlist. The
+interactive animator skips reverse overswipe displacement on the older visual
+path; the previously accepted newer path retains its resisted reverse motion.
+This changes neither UIKit containment nor terminal route settlement.
+
+This is a platform-capability mapping of ADR-0024's conditional content-area
+admission, not a claim that all iOS releases before 26 have been visually
+compared. The owner's observation identifies the mismatch; the captured iOS 18
+UIKit frame establishes its straight outgoing edge, but does not independently
+capture native middle-origin rejection or held reverse motion.
+
+| Corrected production-path regression | Result | Evidence |
+| --- | --- | --- |
+| Physical iPhone XS, iOS 18.7.9, public FormScreen with keyboard open | PASS | After `natively run -d 00008020-000B453134C2002E -t lib/navigation_public_main.dart --profile`, `testNativelyFormScreenBackWithKeyboardOpen` passed on the physical device: one XCUITest, zero failures (`/tmp/natively-ios18-edge-only-regression-rerun.log`). An edge cancellation retained FormScreen, editor text and keyboard; a full edge swipe returned Home; a fresh middle-origin swipe left FormScreen in place; another edge swipe returned Home. The app and test runner used the acceptance keep-awake setup for this run. |
+| iPhone 17 Pro simulator, iOS 26.0, same public FormScreen test | PASS | One XCUITest, zero failures (`/tmp/natively-ios26-content-gesture-regression.log`). Eligible content-area Back still returns Home. |
+| Native iOS navigation suite | PASS | `tool/test_ios_navigation.sh`: 19 tests, zero failures (`/tmp/natively-ios18-gesture-policy-native-suite.log`). |
+
+The older-iOS animator's reverse displacement is disabled by its explicit
+`usesModernPageTreatment` branch. The physical XCUITest establishes admission
+and terminal behavior; it does not measure a held reverse frame. No new visual
+acceptance claim is made for that motion.
 
 ## Passing evidence
 

@@ -1,11 +1,11 @@
-// Canonical wire protocol definitions for Natively ABI v4.
+// Canonical wire protocol definitions for Natively ABI v5.
 //
 // Defines the binary representation of MutationBatch, opcodes, value tags,
 // and typed host error codes exchanged across the C FFI boundary.
 //
 // Invariants:
 // - Little-Endian byte order for all multi-byte integers and floating-point values.
-// - 16-byte fixed header: Magic ('NATV'), Version (4), MutationCount, PayloadLength.
+// - 16-byte fixed header: Magic ('NATV'), Version (5), MutationCount, PayloadLength.
 // - enum.index is never part of the ABI. Every wire-facing enum has an explicit,
 //   permanent numeric code.
 
@@ -43,7 +43,10 @@ enum NativeOpcode {
 
   /// Reveals a descendant using the native host's actual physical scroll state.
   ensureVisible(0x0B, 'ENSURE_VISIBLE'),
-  navigation(0x0C, 'NAVIGATION');
+  navigation(0x0C, 'NAVIGATION'),
+
+  /// Scope-local publication control, initially OPEN only.
+  publication(0x0D, 'PUBLICATION');
 
   const NativeOpcode(this.code, this.wireName);
 
@@ -189,7 +192,15 @@ enum NativeHostErrorCode {
   errorHostNotReady(-19, 'Native host is not ready to receive mutations'),
   errorInvalidNavigation(-20, 'Invalid navigation state or payload'),
   errorNavigationUnavailable(-21, 'Native navigation adapter is not installed'),
-  errorNavigationFailed(-22, 'Native navigation failed');
+  errorNavigationFailed(-22, 'Native navigation failed'),
+  errorInvalidPublication(-23, 'Invalid publication identity or state'),
+  errorPublicationStaleEpoch(-24, 'Publication session epoch is stale'),
+  errorPublicationScopeMismatch(-25, 'Publication boundary or scope mismatch'),
+  errorPublicationBaselineMismatch(-26, 'Publication generation mismatch'),
+  errorPublicationGeometryMismatch(-27, 'Publication geometry mismatch'),
+  errorPublicationPlatformUnavailable(-28, 'Publication platform unavailable'),
+  errorPublicationStageFailed(-29, 'Publication staging failed'),
+  errorPublicationNotDrawable(-30, 'Publication candidate is not drawable');
 
   const NativeHostErrorCode(this.code, this.description);
 
@@ -212,7 +223,7 @@ enum NativeHostErrorCode {
 const int nativelyWireMagic = 0x5654414E;
 
 /// Current supported wire protocol ABI version.
-const int nativelyWireAbiVersion = 4;
+const int nativelyWireAbiVersion = 5;
 
 /// Fixed length of the binary wire header in bytes.
 const int nativelyWireHeaderLength = 16;

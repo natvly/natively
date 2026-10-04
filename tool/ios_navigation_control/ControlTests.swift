@@ -2,6 +2,257 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
+    override func tearDown() {
+        UIApplication.shared.isIdleTimerDisabled = false
+        super.tearDown()
+    }
+
+    func testGateDProductionButtonPublication() {
+        let app = launchGateD(mode: "button")
+
+        let old = app.buttons["gate-d-old-button"]
+        XCTAssertTrue(old.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(old.isHittable)
+        old.press(forDuration: 5)
+
+        let status = app.staticTexts["gate-d-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10), app.debugDescription)
+        let outcome = status.label
+        print("GATE_D_BUTTON_UI_STATUS \(outcome)")
+        XCTAssertTrue(outcome.contains("PUBLISH_OK") ||
+                      outcome.contains("NAV_SETTLED acknowledged=true"), outcome)
+        XCTAssertTrue(outcome.contains("candidateRetained=true"), outcome)
+        XCTAssertTrue(outcome.contains("order=PUBLISH-start,UIKit-cancel,PUBLISHED,PUBLISH-return") ||
+                      outcome.contains("order=PUBLISH-start,UIKit-end,PUBLISHED,PUBLISH-return"), outcome)
+        XCTAssertTrue(outcome.contains("old=0"), outcome)
+        XCTAssertTrue(app.buttons["gate-d-candidate-button"].exists, app.debugDescription)
+        XCTAssertFalse(old.exists)
+        XCTAssertFalse(app.otherElements["gate-d-pan-target"].exists)
+        XCTAssertFalse(app.scrollViews["gate-d-scroll"].exists)
+        let candidate = app.buttons["gate-d-candidate-button"]
+        let sibling = app.buttons["gate-d-b-button"]
+        XCTAssertTrue(candidate.isHittable)
+        XCTAssertTrue(sibling.isHittable)
+        candidate.tap()
+        sibling.tap()
+        let actionOutcome = status.label
+        print("GATE_D_BUTTON_ACTION_STATUS \(actionOutcome)")
+        XCTAssertTrue(actionOutcome.contains("old=0"), actionOutcome)
+        XCTAssertTrue(actionOutcome.contains("B=1"), actionOutcome)
+        XCTAssertTrue(actionOutcome.contains("candidate=1"), actionOutcome)
+    }
+
+    func testGateDProductionViewLocalPanPublication() {
+        let app = launchGateD(mode: "recognizer")
+        let pan = app.otherElements["gate-d-pan-target"]
+        XCTAssertTrue(pan.waitForExistence(timeout: 15), app.debugDescription)
+
+        let start = pan.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        let end = pan.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 5)
+
+        assertGateDPublished(app, mode: "recognizer")
+    }
+
+    func testGateDProductionActiveScrollPublication() {
+        let app = launchGateD(mode: "drag")
+        let scroll = app.scrollViews["gate-d-scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 15), app.debugDescription)
+
+        let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 5)
+
+        assertGateDPublished(app, mode: "drag")
+    }
+
+    func testGateDProductionDeceleratingScrollPublication() {
+        let app = launchGateD(mode: "deceleration")
+        let scroll = app.scrollViews["gate-d-scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 15), app.debugDescription)
+
+        let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .fast, thenHoldForDuration: 0)
+
+        assertGateDPublished(app, mode: "deceleration")
+    }
+
+    func testGateDProductionInteractiveBackPublicationCancel() {
+        assertBackPublicationRejected(commit: false)
+    }
+
+    func testGateDProductionInteractiveBackPublicationCommit() {
+        assertBackPublicationRejected(commit: true)
+    }
+
+    private func assertBackPublicationRejected(commit: Bool) {
+        let app = launchGateD(mode: "back")
+        let status = app.staticTexts["gate-d-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 15), app.debugDescription)
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "BACK_READY pages=2"),
+            object: status
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed, status.label)
+
+        let screen = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let start = screen.withOffset(CGVector(dx: 12, dy: 450))
+        let end = screen.withOffset(CGVector(dx: commit ? 260 : 75, dy: 450))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 5)
+
+        let terminal = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "BACK_TERMINAL"),
+            object: status
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [terminal], timeout: 10), .completed, status.label)
+        let outcome = status.label
+        print("GATE_D_BACK_UI_STATUS \(outcome)")
+        XCTAssertTrue(outcome.contains("backRejected=true"), outcome)
+        XCTAssertTrue(outcome.contains("backInteractive=true"), outcome)
+        XCTAssertTrue(outcome.contains("backOwnerRetained=true"), outcome)
+        XCTAssertTrue(outcome.contains("published=false"), outcome)
+        XCTAssertTrue(outcome.contains("backSettlements=1"), outcome)
+        XCTAssertTrue(outcome.contains(commit ? "backOutcome=committed" : "backOutcome=cancelled"), outcome)
+        XCTAssertTrue(outcome.contains(commit ? "backPages=1" : "backPages=2"), outcome)
+    }
+
+    private func launchGateD(mode: String) -> XCUIApplication {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = [
+            "--natively-gate-d-publication",
+            "--gate-d-mode=\(mode)",
+            "--natively-acceptance-keep-awake",
+        ]
+        app.launch()
+        return app
+    }
+
+    private func assertGateDPublished(_ app: XCUIApplication, mode: String) {
+        let status = app.staticTexts["gate-d-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10), app.debugDescription)
+        let outcome = status.label
+        print("GATE_D_\(mode.uppercased())_UI_STATUS \(outcome)")
+        XCTAssertTrue(outcome.contains("published=true"), outcome)
+        XCTAssertTrue(outcome.contains("old=0"), outcome)
+        XCTAssertTrue(app.buttons["gate-d-candidate-button"].exists, app.debugDescription)
+        XCTAssertFalse(app.buttons["gate-d-old-button"].exists)
+        XCTAssertTrue(app.buttons["gate-d-b-button"].isHittable)
+    }
+
+    func testNativelyPhysicalHeldScopedRetirementCancelAndCommit() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake", "-NativelyGestureTrace"]
+        app.launch()
+
+        let pushA = app.buttons["Push A detail"]
+        let schedule = app.buttons["Remove A in 16 seconds"]
+        let retired = app.buttons["Recreate A"]
+        let result = app.staticTexts["A result: null; B result: pending"]
+        XCTAssertTrue(pushA.waitForExistence(timeout: 30), app.debugDescription)
+
+        func retireDuringHeldSwipe(commit: Bool) {
+            pushA.tap()
+            XCTAssertTrue(app.buttons["Pop A detail"].waitForExistence(timeout: 10))
+            XCTAssertTrue(schedule.waitForExistence(timeout: 5))
+            schedule.tap()
+            XCTAssertTrue(app.buttons["A retirement scheduled"].waitForExistence(timeout: 5))
+
+            // The mounted fixture removes the Navigator after sixteen seconds.
+            // Keep the actual UIKit back interaction held across that removal.
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.31))
+            let end = app.coordinate(withNormalizedOffset:
+                CGVector(dx: commit ? 0.86 : 0.19, dy: 0.31))
+            start.press(forDuration: 0.1, thenDragTo: end,
+                        withVelocity: .slow, thenHoldForDuration: 20)
+            XCTAssertTrue(retired.waitForExistence(timeout: 15),
+                          "The retired A scope must release after the held UIKit interaction")
+            print("NATIVELY_RETIRE_UI_AFTER_\(commit ? "COMMIT" : "CANCEL"): " +
+                  app.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | "))
+            XCTAssertTrue(result.waitForExistence(timeout: 15),
+                          "The committed detail result must settle once after native release")
+            let expectedDisposals = commit ? 2 : 1
+            XCTAssertTrue(app.staticTexts[
+                "A disposed: root=\(expectedDisposals) detail=\(expectedDisposals); during lease=0"
+            ].waitForExistence(timeout: 15),
+                "Each mounted A route must dispose once after, never during, the held native interaction")
+            XCTAssertTrue(app.buttons["Push B detail"].exists,
+                          "The sibling Navigator must remain usable")
+            print("NATIVELY_PHYSICAL_RETIREMENT_\(commit ? "COMMIT" : "CANCEL")_PASS")
+        }
+
+        retireDuringHeldSwipe(commit: false)
+        retired.tap()
+        XCTAssertTrue(pushA.waitForExistence(timeout: 10))
+        retireDuringHeldSwipe(commit: true)
+
+        let pushB = app.buttons["Push B detail"]
+        pushB.tap()
+        let popB = app.buttons["Pop B detail"]
+        XCTAssertTrue(popB.waitForExistence(timeout: 10))
+        popB.tap()
+        XCTAssertTrue(app.staticTexts["A result: null; B result: done"].waitForExistence(timeout: 10))
+    }
+
+    func testNativelyFormScreenBackWithKeyboardOpen() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake"]
+        app.launch()
+        let home = app.buttons["Push details"]
+        let form = app.buttons["Submit"]
+        if !form.exists {
+            XCTAssertTrue(home.waitForExistence(timeout: 30), app.debugDescription)
+            home.tap()
+        }
+        XCTAssertTrue(form.waitForExistence(timeout: 30), app.debugDescription)
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.exists, "This regression exercises Back without dismissing the keyboard")
+        XCTAssertGreaterThan(keyboard.frame.minY, app.frame.height * 0.18,
+                             "The back gestures must start in the page, above the keyboard")
+        let editor = app.textFields.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        editor.typeText("qa27")
+        XCTAssertTrue((editor.value as? String)?.contains("qa27") == true)
+
+        let edgeStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.18))
+        edgeStart.press(forDuration: 0.1,
+                        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.18)),
+                        withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(form.waitForExistence(timeout: 5), "Cancelled edge swipe retains FormScreen")
+        XCTAssertFalse(home.exists)
+        XCTAssertTrue(keyboard.exists, "Cancelled Back must retain the native editor and keyboard")
+        XCTAssertTrue((editor.value as? String)?.contains("qa27") == true)
+        edgeStart.press(forDuration: 0.1,
+                        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.18)))
+        XCTAssertTrue(home.waitForExistence(timeout: 10), "Completed edge swipe returns Home")
+        XCTAssertTrue(form.waitForNonExistence(timeout: 10))
+
+        home.tap()
+        XCTAssertTrue(form.waitForExistence(timeout: 10))
+        let contentStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.18))
+        contentStart.press(forDuration: 0.1,
+                           thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.18)))
+        if #available(iOS 26.0, *) {
+            XCTAssertTrue(home.waitForExistence(timeout: 10), "Completed content swipe returns Home")
+            XCTAssertTrue(form.waitForNonExistence(timeout: 10))
+        } else {
+            XCTAssertTrue(form.waitForExistence(timeout: 5), "Older iOS keeps Back at the edge")
+            XCTAssertFalse(home.exists)
+            edgeStart.press(forDuration: 0.1,
+                            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.18)))
+            XCTAssertTrue(home.waitForExistence(timeout: 10), "Leading-edge Back still returns Home")
+        }
+    }
+
     func testNativelyGesturePriorityWithRealNestedScrolling() {
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
         app.activate()

@@ -66,9 +66,9 @@ class NativelyWireDecoderTest {
 
     @Test
     fun navigationBeginUsesCanonicalIdentityAndRejectsEveryTruncation() {
-        // Literal ABI-v4 fixture, independent of the production encoder.
+        // Literal ABI-v5 fixture, independent of the production encoder.
         val bytes = """
-            4e 41 54 56 04 00 00 00 01 00 00 00 26 00 00 00
+            4e 41 54 56 05 00 00 00 01 00 00 00 26 00 00 00
             0c 03 20 00 00 00
             01 00 00 00 00 00 00 00
             02 00 00 00 00 00 00 00
@@ -89,6 +89,164 @@ class NativelyWireDecoderTest {
                 // Every prefix is invalid, regardless of the framing layer detecting it.
             }
         }
+    }
+
+    @Test
+    fun publicationOpenMatchesLiteralDartFixtureAndRejectsTruncation() {
+        // Same literal bytes as packages/natively_ffi/test/fixtures/publication_open_v5.hex.
+        val bytes = """
+            4e 41 54 56 05 00 00 00 01 00 00 00 37 00 00 00
+            0d 01 31 00 00 00
+            01 00 00 00 00 00 00 00
+            02 00 00 00 00 00 00 00
+            03 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00
+            04 00 00 00 00 00 00 00
+            05 00 00 00 00 00 00 00
+            00
+        """.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
+        val open = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.PublicationOpen
+        assertEquals(1L, open.sessionEpoch)
+        assertEquals(2L, open.boundaryNodeId)
+        assertEquals(3L, open.publicationId)
+        assertEquals(0L, open.expectedPublishedGeneration)
+        assertEquals(4L, open.candidateRootId)
+        assertEquals(5L, open.oldRootId)
+        assertEquals(0, open.scopeKind)
+        for (length in 0 until bytes.size) {
+            try {
+                decoder.decode(ByteBuffer.wrap(bytes.copyOf(length)))
+                fail("Accepted truncated publication OPEN at $length")
+            } catch (_: NativelyWireException) {
+                // Framing or publication decoding must reject every prefix.
+            }
+        }
+    }
+
+    @Test
+    fun publicationStageMatchesLiteralDartFixtureAndRejectsMalformedBodies() {
+        val hex = javaClass.getResourceAsStream("/publication_stage_v5.hex")!!
+            .bufferedReader().use { it.readText() }
+        val bytes = hex.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
+        val stage = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.PublicationStage
+        assertEquals(1L, stage.sessionEpoch)
+        assertEquals(2L, stage.boundaryNodeId)
+        assertEquals(3L, stage.publicationId)
+        assertEquals(4L, stage.candidateRootId)
+        assertEquals(1L, stage.stageRevision)
+        assertEquals(1, stage.required.size)
+        assertEquals(4L, stage.required.single().navigatorNodeId)
+        assertEquals(7L, stage.required.single().presentationId)
+        assertEquals(8L, stage.required.single().contentRootId)
+        assertEquals(1L, stage.required.single().metricsGeneration)
+        assertEquals(2, stage.mutations.size)
+        assertTrue(stage.mutations.first() is NativelyCommand.CreateNode)
+        assertTrue(stage.mutations.last() is NativelyCommand.SetFrame)
+
+        for (length in 0 until bytes.size) {
+            try {
+                decoder.decode(ByteBuffer.wrap(bytes.copyOf(length)))
+                fail("Accepted truncated publication STAGE at $length")
+            } catch (_: NativelyWireException) {
+                // All incomplete prefixes must fail at framing or record validation.
+            }
+        }
+        fun reject(offset: Int, value: Byte) {
+            val malformed = bytes.copyOf().also { it[offset] = value }
+            try {
+                decoder.decode(ByteBuffer.wrap(malformed))
+                fail("Accepted malformed STAGE at byte $offset")
+            } catch (_: NativelyWireException) {}
+        }
+        reject(17, 3) // Unsupported action.
+        reject(70, 2) // Manifest count exceeds body.
+        reject(104, 0) // Mutation count differs from nested record stream.
+        reject(108, 0) // Nested byte length differs from body.
+        reject(72, 0) // Required navigator ID must be positive.
+    }
+
+    @Test
+    fun publicationPublishMatchesLiteralDartFixtureAndRejectsMalformedBodies() {
+        val hex = javaClass.getResourceAsStream("/publication_publish_v5.hex")!!
+            .bufferedReader().use { it.readText() }
+        val bytes = hex.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
+        val publish = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.PublicationPublish
+        assertEquals(1L, publish.sessionEpoch)
+        assertEquals(2L, publish.boundaryNodeId)
+        assertEquals(3L, publish.publicationId)
+        assertEquals(0L, publish.expectedPublishedGeneration)
+        assertEquals(4L, publish.candidateRootId)
+        assertEquals(1L, publish.stageRevision)
+        assertEquals(4, publish.mutations.size)
+        assertTrue(publish.mutations[0] is NativelyCommand.RemoveChild)
+        assertTrue(publish.mutations[1] is NativelyCommand.DeleteNode)
+        assertTrue(publish.mutations[2] is NativelyCommand.CreateNode)
+        assertTrue(publish.mutations[3] is NativelyCommand.InsertChild)
+
+        for (length in 0 until bytes.size) {
+            try {
+                decoder.decode(ByteBuffer.wrap(bytes.copyOf(length)))
+                fail("Accepted truncated publication PUBLISH at $length")
+            } catch (_: NativelyWireException) {
+                // Framing or record validation must reject every incomplete prefix.
+            }
+        }
+        fun reject(offset: Int, value: Byte) {
+            val malformed = bytes.copyOf().also { it[offset] = value }
+            try {
+                decoder.decode(ByteBuffer.wrap(malformed))
+                fail("Accepted malformed PUBLISH at byte $offset")
+            } catch (_: NativelyWireException) {}
+        }
+        reject(17, 2) // Wrong action and body shape.
+        reject(18, 0) // Wrong record length.
+        reject(70, 5) // Mutation count does not match nested records.
+        reject(74, 0) // Nested byte count does not match body.
+        reject(22, 0) // Epoch must be positive.
+    }
+
+    @Test
+    fun publicationRecoveryActionsMatchSharedFixturesAndRejectMalformedBodies() {
+        fun fixture(name: String): ByteArray = javaClass.getResourceAsStream("/$name.hex")!!
+            .bufferedReader().use { it.readText() }
+            .trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
+
+        val abortBytes = fixture("publication_abort_v5")
+        val abort = decoder.decode(ByteBuffer.wrap(abortBytes)).single() as NativelyCommand.PublicationAbort
+        assertEquals(1L, abort.sessionEpoch)
+        assertEquals(2L, abort.boundaryNodeId)
+        assertEquals(3L, abort.publicationId)
+        assertEquals(0L, abort.expectedPublishedGeneration)
+        assertEquals(4L, abort.candidateRootId)
+        assertEquals(1, abort.reason)
+
+        val queryBytes = fixture("publication_query_status_v5")
+        val query = decoder.decode(ByteBuffer.wrap(queryBytes)).single() as NativelyCommand.PublicationQueryStatus
+        assertEquals(1L, query.sessionEpoch)
+        assertEquals(2L, query.boundaryNodeId)
+        assertEquals(3L, query.publicationId)
+        assertEquals(0L, query.expectedPublishedGeneration)
+        assertEquals(4L, query.candidateRootId)
+
+        for (bytes in listOf(abortBytes, queryBytes)) {
+            for (length in 0 until bytes.size) {
+                try {
+                    decoder.decode(ByteBuffer.wrap(bytes.copyOf(length)))
+                    fail("Accepted truncated publication recovery action at $length")
+                } catch (_: NativelyWireException) {
+                    // The framing layer or exact body length must reject every prefix.
+                }
+            }
+            try {
+                decoder.decode(ByteBuffer.wrap(bytes + 0.toByte()))
+                fail("Accepted trailing publication recovery bytes")
+            } catch (_: NativelyWireException) {}
+        }
+        val invalidReason = abortBytes.copyOf().also { it[it.lastIndex] = 3 }
+        try {
+            decoder.decode(ByteBuffer.wrap(invalidReason))
+            fail("Accepted invalid ABORT reason")
+        } catch (_: NativelyWireException) {}
     }
 
     private fun header(mutationCount: Int, payloadLength: Int): ByteBuffer {

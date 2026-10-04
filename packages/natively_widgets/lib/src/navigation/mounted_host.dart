@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -17,14 +19,19 @@ class NavigationMountedHost extends StatefulWidget {
     required this.onMounted,
     required this.content,
     required this.diagnostic,
+    this.onRetirementReady,
     this.onReleased,
+    this.onSessionReset,
     this.onCommitted,
   });
 
   final void Function(NavigationTransactions) onMounted;
   final Widget Function(NavigationEntry) content;
   final void Function(String) diagnostic;
+  final void Function(Future<bool> Function(List<Future<bool>>))?
+  onRetirementReady;
   final void Function(NavigationEntry)? onReleased;
+  final void Function()? onSessionReset;
   final void Function(NavigationTransaction)? onCommitted;
 
   @override
@@ -38,6 +45,9 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
   void Function()? _cancelMount;
   final _roots = <int, int>{};
   final _content = <int, Widget>{};
+  Element? _retainedBranch;
+  Completer<bool>? _retirementCompletion;
+  Timer? _retirementRecovery;
 
   void _attached(_NavigationContainerElement container) {
     _container = container;
@@ -67,10 +77,116 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
         }
         _binding!.acknowledge();
       },
+      retireNavigator: (identity) {
+        container.root.queueMutation(
+          NavigationMutation(NativeNavigationCommand.retireNavigator(identity)),
+          isCurrent: () =>
+              _navigation?.retirementRequest == identity &&
+              !_navigation!.isFaulted,
+        );
+        // One explicit recovery query if terminal delivery is lost. A live
+        // native retirement answers with its phase; a finished one replays the
+        // cached release proof. This timer never drives the native lifecycle.
+        _retirementRecovery?.cancel();
+        _retirementRecovery = Timer(const Duration(seconds: 10), () {
+          _navigation?.recoverRetirement();
+        });
+      },
+      queryRetirementStatus: (identity) {
+        container.root.queueMutation(
+          NavigationMutation(NativeNavigationCommand.query(identity)),
+          isCurrent: () =>
+              _navigation?.retirementRequest == identity &&
+              !_navigation!.isFaulted,
+        );
+      },
+      retired: () {
+        _binding?.cancelPublicationWait();
+        _retirementRecovery?.cancel();
+        _retirementRecovery = null;
+        final branch = _retainedBranch;
+        if (branch != null) {
+          container.root.releaseNativeBranch(branch);
+          _retainedBranch = null;
+        }
+        final completion = _retirementCompletion;
+        if (completion != null && !completion.isCompleted) {
+          completion.complete(true);
+        }
+      },
       dispose: (entry) => widget.onReleased?.call(entry),
-      diagnostic: (message) => widget.diagnostic(message),
+      diagnostic: (message) {
+        if (_navigation?.isFaulted == true) {
+          _retirementRecovery?.cancel();
+          _retirementRecovery = null;
+        }
+        final completion = _retirementCompletion;
+        if (_navigation?.isFaulted == true &&
+            completion != null &&
+            !completion.isCompleted) {
+          completion.complete(false);
+        }
+        widget.diagnostic(message);
+      },
     );
+    widget.onRetirementReady?.call(_beginRetirement);
     widget.onMounted(navigation);
+  }
+
+  Future<bool> _beginRetirement(List<Future<bool>> descendants) {
+    final navigation = _navigation;
+    final container = _container;
+    if (navigation == null ||
+        container == null ||
+        container.root.isTearingDown) {
+      return Future.value(false);
+    }
+    if (navigation.isRetiring) {
+      return _retirementCompletion?.future ?? Future.value(false);
+    }
+    final completion = _retirementCompletion = Completer<bool>();
+    if (!container.root.hasCommittedNativeNode(container.nativeId)) {
+      navigation.beginRetirement(
+        waitForDescendants: descendants.isNotEmpty,
+        withoutNativeOwner: true,
+      );
+      if (descendants.isNotEmpty) {
+        Future.wait(descendants).then(
+          (released) {
+            if (released.every((value) => value)) {
+              navigation.descendantsReleased();
+            } else {
+              navigation.fault(
+                'Descendant Navigator retirement was not proven',
+              );
+            }
+          },
+          onError: (Object error, StackTrace stack) {
+            navigation.fault('Descendant Navigator retirement failed: $error');
+          },
+        );
+      }
+      return completion.future;
+    }
+    final branch = context as Element;
+    container.root.retainNativeBranch(branch);
+    _retainedBranch = branch;
+    navigation.beginRetirement(waitForDescendants: descendants.isNotEmpty);
+    if (descendants.isNotEmpty) {
+      Future.wait(descendants).then(
+        (released) {
+          if (released.every((value) => value)) {
+            navigation.descendantsReleased();
+          } else {
+            navigation.fault('Descendant Navigator retirement was not proven');
+          }
+        },
+        onError: (Object error, StackTrace stack) {
+          navigation.fault('Descendant Navigator retirement failed: $error');
+        },
+      );
+    }
+    return completion.future;
   }
 
   int _rootId(NavigationEntry entry) => _roots[entry.presentationId] ?? 0;
@@ -148,12 +264,14 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                   ? null
                   : NavigationActivity(
                       active:
+                          !navigation.isRetiring &&
                           navigation.committed.isNotEmpty &&
                           navigation.committed.last.lifetimeId ==
                               entry.lifetimeId,
                       nativeActionEligible: () {
                         final current = _navigation;
                         if (current == null ||
+                            current.isRetiring ||
                             current.committed.isEmpty ||
                             current.committed.last.presentationId !=
                                 entry.presentationId) {
@@ -178,6 +296,13 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
 
   @override
   void dispose() {
+    // The whole host was already reset before root teardown. Scoped release
+    // proof will not arrive for any native branch still leased at this point.
+    if (_container?.root.isTearingDown == true) {
+      widget.onSessionReset?.call();
+    }
+    _retirementRecovery?.cancel();
+    _binding?.cancelPublicationWait();
     _cancelMount?.call();
     _container = null;
     _content.clear();

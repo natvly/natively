@@ -9,6 +9,85 @@ private func receiveNavigation(_ node: UInt64, _ name: UnsafePointer<CChar>?, _ 
 }
 
 final class NavigationPageTests: XCTestCase {
+    func testScopedRetirementReleasesCommittedPageBeforeProof() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent; window.makeKeyAndVisible()
+        parent.loadViewIfNeeded(); host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+        let id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let route = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+            root: 10, presenter: 0, kind: 0)
+        var tags: [UInt8] = []
+        var generation: UInt64?
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                tags.append(bytes[2])
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                }
+            } else if name == "__natively_runtime_frame__", let measured = generation {
+                generation = nil
+                XCTAssertEqual(self.apply(self.batch([
+                    self.command(NativelyNavigationCommand(action: 2, identity: id,
+                        presentation: 1, generation: measured)),
+                    self.command(NativelyNavigationCommand(action: 3, identity: id))
+                ]), host), .ok)
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(NativelyNavigationCommand(action: 1,
+            identity: id, edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: route)]))]), host), .ok)
+        wait { tags.contains(4) || tags.contains(6) }
+        XCTAssertFalse(tags.contains(6))
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+            identity: id, outcome: 0, actualRevision: 1))]), host), .ok)
+        XCTAssertEqual(owner.ownedRoots, [10])
+        XCTAssertNotNil(host.registry[10]?.superview)
+
+        tags.removeAll()
+        let retireID = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 3, revision: 1)
+        let retire = command(NativelyNavigationCommand(action: 6, identity: retireID))
+        XCTAssertEqual(apply(batch([retire]), host), .ok)
+        XCTAssertEqual(tags.filter { $0 == 8 }.count, 1)
+        XCTAssertNil(host.pageNavigators[9])
+        XCTAssertNil(owner.controller.parent)
+        XCTAssertNil(host.registry[10]?.superview)
+        XCTAssertEqual(apply(batch([retire]), host), .ok)
+        XCTAssertEqual(tags.filter { $0 == 8 }.count, 2)
+    }
+
+    func testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent; window.makeKeyAndVisible()
+        parent.loadViewIfNeeded(); host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let first = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        let sibling = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 11)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+        var releases: [Data] = []
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" && bytes.count > 2 && bytes[2] == 8 { releases.append(bytes) }
+        }
+        let id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let retire = command(NativelyNavigationCommand(action: 6, identity: id))
+        XCTAssertEqual(apply(batch([retire]), host), .ok)
+        XCTAssertNil(host.pageNavigators[9])
+        XCTAssertTrue(host.pageNavigators[11] === sibling)
+        XCTAssertNil(first.controller.parent)
+        XCTAssertTrue(sibling.controller.parent === parent)
+        XCTAssertEqual(releases.count, 1)
+        XCTAssertEqual(apply(batch([retire]), host), .ok)
+        XCTAssertEqual(releases.count, 2)
+        XCTAssertEqual(releases[0], releases[1])
+    }
+
     func testVoiceOverEscapeUsesNativePageSettlement() throws {
         let host = NativelyIosHost()
         let parent = UIViewController()
@@ -158,6 +237,19 @@ final class NavigationPageTests: XCTestCase {
         }
         XCTAssertTrue(injectedEarlyDidShow)
         XCTAssertEqual(owner.controller.viewControllers.count, 2)
+        // UIKit may re-show a contained controller after a sibling is removed
+        // without changing this Navigator's stack. That callback must not
+        // consume a native Back slot or fault the next Dart pop.
+        owner.navigationController(owner.controller,
+            willShow: try XCTUnwrap(owner.controller.topViewController), animated: false)
+        let pop = NativelyNavigationCommand(action: 1,
+            identity: NativelyNavigationIdentity(epoch: 1, navigator: 9,
+                transaction: 5, revision: 2),
+            edits: [NativelyNavigationEdit(kind: 0, index: 1,
+                lifetime: 2, oldPresentation: 2)])
+        XCTAssertNotNil(try owner.projectPreparation(pop,
+            rootAvailable: { host.registry[$0] != nil },
+            rootUnowned: { host.registry[$0]?.superview == nil }))
     }
 
     func testSuffixRemovalRetainsDestinationAndSettlesOnce() throws {
@@ -408,23 +500,22 @@ final class NavigationPageTests: XCTestCase {
             top.view.setNeedsLayout(); top.view.layoutIfNeeded()
         }
         let popGesture = try XCTUnwrap(owner.controller.interactivePopGestureRecognizer)
-        if let edgeGesture = owner.edgePopGestureRecognizer {
-            XCTAssertTrue(edgeGesture.isEnabled)
-            XCTAssertFalse(popGesture.isEnabled, "The fallback has one gesture owner")
-            XCTAssertEqual(edgeGesture.name, "NativelyNoChromeEdgePop")
-            XCTAssertFalse(owner.gestureRecognizerShouldBegin(edgeGesture),
-                "A pan with no horizontal back intent must not begin")
-            XCTAssertNil(owner.navigationController(owner.controller, animationControllerFor: .push,
-                from: owner.controller.viewControllers[0], to: owner.controller.viewControllers[1]))
-            XCTAssertNil(owner.navigationController(owner.controller, animationControllerFor: .pop,
-                from: owner.controller.viewControllers[1], to: owner.controller.viewControllers[0]),
-                "Programmatic pop keeps UIKit's standard animator")
-        } else {
-            XCTAssertTrue(popGesture.isEnabled)
-        }
+        XCTAssertTrue(owner.controller.isNavigationBarHidden)
+        let edgeGesture = try XCTUnwrap(owner.edgePopGestureRecognizer,
+            "A no-chrome page must admit native Back without an OS or model allowlist")
+        XCTAssertTrue(edgeGesture.isEnabled)
+        XCTAssertFalse(popGesture.isEnabled, "The fallback has one gesture owner")
+        XCTAssertEqual(edgeGesture.name, "NativelyNoChromeEdgePop")
+        XCTAssertFalse(owner.gestureRecognizerShouldBegin(edgeGesture),
+            "A pan with no horizontal back intent must not begin")
+        XCTAssertNil(owner.navigationController(owner.controller, animationControllerFor: .push,
+            from: owner.controller.viewControllers[0], to: owner.controller.viewControllers[1]))
+        XCTAssertNil(owner.navigationController(owner.controller, animationControllerFor: .pop,
+            from: owner.controller.viewControllers[1], to: owner.controller.viewControllers[0]),
+            "Programmatic pop keeps UIKit's standard animator")
         if #available(iOS 26.0, *) {
             let contentPop = try XCTUnwrap(owner.controller.interactiveContentPopGestureRecognizer)
-            XCTAssertEqual(contentPop.isEnabled, owner.edgePopGestureRecognizer == nil)
+            XCTAssertFalse(contentPop.isEnabled)
         }
         // A failed incoming push must restore the identical committed stack.
         let previousTop = owner.controller.topViewController

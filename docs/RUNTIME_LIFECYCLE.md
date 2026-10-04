@@ -253,6 +253,12 @@ Required semantics:
 - relayout only when needed
 - commit resulting canonical mutations
 
+A compatible mounted Navigator remains the same Element and native owner across
+reassembly. Reload does not trigger scoped retirement. Actual removal of a
+Navigator from the committed Element tree does: the Navigator becomes logically
+absent immediately while its native-owned route branch remains leased until the
+ADR-0025 `navigatorReleased` proof permits disposal.
+
 ## Hot restart
 
 Hot restart is a complete Dart application reset coordinated with the native host.
@@ -269,6 +275,11 @@ Required reset includes:
 
 Then `main()` boots a fresh application.
 
+Restart invalidates old navigation epochs and any pending scoped-retirement
+request. It resets the whole host before Dart disposes its tree; it does not
+send individual `retireNavigator` commands for every mounted scope. Late
+completion from an old epoch has no authority over the new session.
+
 ## Shutdown
 
 Shutdown must:
@@ -278,6 +289,10 @@ Shutdown must:
 - clear native registry
 - release owned native resources
 - terminate runtime-owned Natively state cleanly
+
+Whole-session shutdown uses the same host teardown boundary. Individual
+Navigator release events are required for ordinary subtree removal while the
+application remains running, not for destruction of the entire session.
 
 ## Required tests
 

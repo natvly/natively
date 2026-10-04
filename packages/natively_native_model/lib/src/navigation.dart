@@ -45,6 +45,7 @@ enum NativeNavigationAction {
   begin,
   acknowledgeSettlement,
   queryStatus,
+  retireNavigator,
 }
 
 enum NativeNavigationEditKind { remove, insert, replacePresentation }
@@ -57,9 +58,10 @@ enum NativeNavigationEventKind {
   released,
   fault,
   status,
+  navigatorReleased,
 }
 
-enum NativeNavigationPhase { preparing, begun, settled, released, unknown }
+enum NativeNavigationPhase { preparing, begun, settled, released, unknown, retiring }
 
 /// Registry ownership proof, independent of widget configuration and route keys.
 final class NativeNavigationPresentation extends _NavigationValue {
@@ -163,6 +165,12 @@ final class NativeNavigationCommand extends _NavigationValue {
   factory NativeNavigationCommand.query(
     NavigationTransactionIdentity identity,
   ) => NativeNavigationCommand._(identity, NativeNavigationAction.queryStatus);
+  factory NativeNavigationCommand.retireNavigator(
+    NavigationTransactionIdentity identity,
+  ) => NativeNavigationCommand._(
+    identity,
+    NativeNavigationAction.retireNavigator,
+  );
   final NavigationTransactionIdentity identity;
   final NativeNavigationAction action;
   final List<NativeNavigationEdit> edits;
@@ -242,6 +250,14 @@ final class NativeNavigationEvent extends _NavigationValue {
   ) => NativeNavigationEvent._(
     id,
     NativeNavigationEventKind.released,
+    released: presentations,
+  );
+  factory NativeNavigationEvent.navigatorReleased(
+    NavigationTransactionIdentity id,
+    Iterable<int> presentations,
+  ) => NativeNavigationEvent._(
+    id,
+    NativeNavigationEventKind.navigatorReleased,
     released: presentations,
   );
   factory NativeNavigationEvent.fault(

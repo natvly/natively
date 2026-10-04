@@ -292,3 +292,25 @@ pinned Flutter oracle checks for the shared insertion/coverage/reveal sequence.
 Natively delivers after native settlement; Flutter transition timing is not claimed.
 Cancellation, rollback and duplicate terminal events do not repeat notifications.
 didChangePrevious remains unexposed until its public mutation paths are tested.
+
+### ADR-0025 scoped retirement audit — 2 October 2026
+
+Rechecked the complete pinned Flutter 3.47.2 `Navigator`, `NavigatorState`,
+`Route`, and `RouteSettings` inventory above against the current scoped-retirement
+changes. Removing a mounted Navigator subtree is framework Element lifecycle;
+the accepted retirement request and native release event are internal protocol,
+not public operations. The current public declarations add no `retire`,
+`releaseNative`, `disposeNative`, or equivalent Navigator helper.
+
+| Affected surface | Classification for this gate | Reason |
+| --- | --- | --- |
+| `Navigator`/`NavigatorState` constructor, properties and operations already listed above | ADMITTED only for the existing experimental subset | ADR-0025 adds no constructor parameter or callable public operation; the earlier deferred and not-admitted inventory remains unchanged. |
+| `Route.dispose()` | ADMITTED for verified native-released route disposal; scoped-subtree completion remains OPEN | The owner still invokes the existing hook after native release. Full subtree disposal-once and interactive retirement evidence are not yet complete, so this audit does not expand the public promise. |
+| Navigator subtree removal | Internal lifecycle, not a new Flutter API admission | Element unmount starts the native lease. Application code removes the widget from its parent; it does not call a new public retirement method. |
+| Declarative pages, Router, replace/remove helpers, observers and gesture hooks | DEFERRED or NOT ADMITTED as classified above | Scoped retirement supplies native cleanup only; it does not establish their public semantics or introduce another stack authority. |
+
+Flutter API verified: pinned Flutter 3.47.2 / Dart 3.13.2 inventory already
+recorded above; no new upstream member is claimed. Intentional deviations:
+native release gates disposal and Natively does not expose Flutter overlay
+transition ownership. The ADR-0025 acceptance gate remains open independently
+of this source audit.

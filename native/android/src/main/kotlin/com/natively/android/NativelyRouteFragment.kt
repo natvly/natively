@@ -24,6 +24,7 @@ internal class NativelyRouteFragment : Fragment() {
     private var readyGeneration = 0L
     private var released = false
     private var beginRequested = false
+    private var stagedInitialPage = false
     private var observer: ViewTreeObserver? = null
     private var sessionClosed = false
     private val beforeDraw = ViewTreeObserver.OnPreDrawListener {
@@ -40,28 +41,47 @@ internal class NativelyRouteFragment : Fragment() {
         if (container?.isLayoutRequested == false && readyGeneration == generation && generation > 0) {
             transaction.contentLaidOut(presentation.presentation, generation)
         }
+        // Staged route preparation must never veto the shared window or start
+        // a visible navigation transition. Publication drawability has its own
+        // candidate-scoped observer in the host.
+        if (host.isStagedPublicationNode(identity.navigator)) return@OnPreDrawListener true
         transaction.begin(identity)?.let {
             host.eventDispatcher?.invoke(identity.navigator, "navigation", it)
         }
         releaseWhenLaidOut()
-        released && container?.isLayoutRequested == false
+        // A staged initial page was already proven drawable before PUBLISH.
+        // Its publication compartment, rather than this window-wide listener,
+        // owned visibility until the handoff. Do not freeze later traversals
+        // while its ordinary navigation settlement catches up.
+        stagedInitialPage || (released && container?.isLayoutRequested == false)
     }
 
     fun bind(host: NativelyAndroidHost, transaction: NativelyNavigationTransaction,
-             presentation: NativelyNavigationPresentation) {
+             presentation: NativelyNavigationPresentation, stagedInitialPage: Boolean = false) {
         check(!this::host.isInitialized && !isAdded)
         this.host = host
         check(presentation in transaction.desired)
         this.transaction = transaction
         this.presentation = presentation
+        this.stagedInitialPage = stagedInitialPage
     }
 
     override fun onCreateView(inflater: LayoutInflater, parent: ViewGroup?, state: Bundle?): View {
-        // A restored Fragment cannot silently acquire a fresh Dart route lifetime.
-        check(this::host.isInitialized) { "Route Fragment requires session binding before creation" }
-        postponeEnterTransition()
+        // FragmentManager may restore a route before the new Dart session exists.
+        // A restored instance has no binding and must remain an inert placeholder.
+        if (!this::host.isInitialized) {
+            sessionClosed = true
+            return NativelyViewGroup(inflater.context).also { container = it }
+        }
+        // The first page has no entry animation. Its publication compartment
+        // already hides it until the coherent handoff; postponement would leave
+        // the prepared Fragment transparent when the compartment is removed.
+        if (!stagedInitialPage) postponeEnterTransition()
         return NativelyViewGroup(inflater.context).also { viewport ->
             container = viewport
+            // The modal fills the presentation bounds and consumes touches
+            // outside its content instead of passing them to the presenter.
+            if (presentation.kind == 1) viewport.isClickable = true
             // Native presentation geometry fills the Navigator's measured bounds;
             // registry content inside this viewport retains Dart-owned frames.
             if (parent is NativelyViewGroup) {
@@ -70,6 +90,14 @@ internal class NativelyRouteFragment : Fragment() {
                 }
             }
         }
+    }
+
+    fun setCoveredByModal(covered: Boolean) {
+        val viewport = container ?: return
+        viewport.descendantFocusability = if (covered) ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            else ViewGroup.FOCUS_BEFORE_DESCENDANTS
+        viewport.importantForAccessibility = if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
@@ -116,6 +144,20 @@ internal class NativelyRouteFragment : Fragment() {
         if (!transaction.contentReady(id, presentation.presentation, generation)) return false
         readyGeneration = generation
         return true
+    }
+
+    internal fun isStagedDrawable(contentRoot: Long, metricsGeneration: Long): Boolean {
+        val viewport = container ?: return false
+        val content = host.registry[contentRoot] ?: return false
+        return !sessionClosed && host.isStagedPublicationNode(identity.navigator) &&
+            presentation.root == contentRoot && generation == metricsGeneration &&
+            readyGeneration == metricsGeneration && metricsGeneration > 0 &&
+            measured != null && host.sampleEnvironment(viewport) == measured &&
+            viewport.isAttachedToWindow && viewport.width > 0 && viewport.height > 0 &&
+            viewport.visibility == View.VISIBLE && viewport.alpha == 1f &&
+            !viewport.isLayoutRequested && content.parent === viewport &&
+            content.isAttachedToWindow && content.width > 0 && content.height > 0 &&
+            !content.isLayoutRequested && !content.hasFocus()
     }
 
     fun canBegin(id: NativelyNavigationIdentity): Boolean {

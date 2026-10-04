@@ -16,6 +16,7 @@ class NavigationTransactionCommit {
   bool _beginAccepted = false;
   final _contentQueued = <(int, int)>{};
   Map<int, int>? _beginMetrics;
+  void Function()? _cancelPublicationWait;
 
   bool get _current =>
       !navigation.isFaulted && identical(navigation.active, transaction);
@@ -81,6 +82,21 @@ class NavigationTransactionCommit {
     if (!_current || !transaction.isPreparing || _beginAccepted) {
       return;
     }
+    // An unpublished Navigator may prepare its Fragment and route content,
+    // but BEGIN would start the ordinary visible page transition.
+    final navigatorNode = NativeNodeId(navigation.navigatorId);
+    if (root.isStagedNativeNode(navigatorNode)) {
+      _cancelPublicationWait ??= root.whenStagedNativeNodePublished(
+        navigatorNode,
+        () {
+          _cancelPublicationWait = null;
+          _beginIfReady();
+        },
+      );
+      return;
+    }
+    _cancelPublicationWait?.call();
+    _cancelPublicationWait = null;
     // Hosts validate content-ready and begin together against shadow state, then
     // consume them after ordinary node mutations in the same atomic batch. UIKit
     // needs both within its single synchronous viewIsAppearing frame flush.
@@ -138,5 +154,10 @@ class NavigationTransactionCommit {
           navigation.revision == revision,
     );
     // Only the correlated native released event permits resource disposal.
+  }
+
+  void cancelPublicationWait() {
+    _cancelPublicationWait?.call();
+    _cancelPublicationWait = null;
   }
 }

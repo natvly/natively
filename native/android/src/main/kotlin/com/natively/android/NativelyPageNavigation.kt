@@ -10,6 +10,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.transition.Slide
 import android.view.Gravity
+import android.view.View
 
 /** Fragment-backed page and full-screen modal projection. Command admission remains the host's job. */
 internal class NativelyPageNavigation(
@@ -20,7 +21,15 @@ internal class NativelyPageNavigation(
 ) {
     private val activity = host.context as? FragmentActivity
         ?: error("Page navigation requires the host's FragmentActivity")
-    private val manager get() = activity.supportFragmentManager
+    private val owner = NativelyNavigatorOwnerFragment.create(epoch, navigator)
+    private val manager get() = owner.childFragmentManager
+    private val routeContainerId get() = owner.routeContainerId
+    internal val ownerFragment: Fragment get() = owner
+    internal val committedFragmentBackRoot: Long?
+        get() = committed.lastOrNull()?.takeIf { it.kind != 2 && committed.size > 1 }?.root
+    internal val isIdle: Boolean get() = !closed && active == null
+    internal val committedRouteCount: Int get() = committed.size
+    internal val navigatorNodeId: Long get() = navigator
     private val fragments = linkedMapOf<Long, NativelyRouteFragment>()
     private val sheets = mutableMapOf<Long, NativelySheetFragment>()
     private val backStackEntries = mutableSetOf<String>()
@@ -49,15 +58,40 @@ internal class NativelyPageNavigation(
 
     fun rootForPresentation(presentation: Long): Long? =
         active?.desired?.firstOrNull { it.presentation == presentation }?.root
+
+    internal fun isStagedDrawable(
+        required: NativelyCommand.PublicationRequiredPresentation
+    ): Boolean {
+        if (closed || faulted || required.navigatorNodeId != navigator ||
+            !host.isStagedPublicationNode(navigator)) return false
+        val route = active?.desired?.singleOrNull { it.presentation == required.presentationId }
+            ?: return false
+        if (route.root != required.contentRootId) return false
+        return fragments[required.presentationId]?.isStagedDrawable(
+            required.contentRootId, required.metricsGeneration
+        ) == true
+    }
+
     private val completedAcknowledgements = mutableMapOf<NativelyNavigationIdentity, NativelyNavigationCommand>()
     private val acceptedPreparations = mutableMapOf<Long, NativelyNavigationCommand>()
     private var nextNativeTransaction = 2L
     private var nativeCancellation = false
+    private var modalInteractiveFocus: View? = null
     private var closed = false
     private var faulted = false
+    private var retirement: NativelyNavigationCommand? = null
+    private var retirementHidingSheet = false
+    private var pendingNativeTeardown = false
     private val activityObserver = object : DefaultLifecycleObserver {
+        override fun onResume(owner: LifecycleOwner) {
+            if (closed) {
+                finishNativeTeardown()
+                return
+            }
+            drainRetirement()
+        }
         override fun onDestroy(owner: LifecycleOwner) {
-            close()
+            if (closed) finishNativeTeardown() else close()
         }
     }
     private var backGuard: OnBackPressedCallback? = null
@@ -95,13 +129,38 @@ internal class NativelyPageNavigation(
 
     /** Session teardown also runs while the Activity survives a host reset. */
     fun close() {
-        if (closed && fragments.isEmpty()) return
-        val destroying = manager.isDestroyed || activity.lifecycle.currentState == Lifecycle.State.DESTROYED
-        check(destroying || !manager.isStateSaved) { "Navigation reset requires an active FragmentManager" }
+        if (closed) return
+        val ownerAttached = owner.isAdded
+        val destroying = !ownerAttached || manager.isDestroyed || activity.isFinishing || activity.isChangingConfigurations ||
+            activity.lifecycle.currentState == Lifecycle.State.DESTROYED
         closed = true
+        modalInteractiveFocus = null
         removeBackGuard()
-        manager.removeOnBackStackChangedListener(backObserver)
+        if (ownerAttached) manager.removeOnBackStackChangedListener(backObserver)
         fragments.values.forEach { it.closeSession() }
+        sheets.values.forEach { it.closeSession(dismissNative = false) }
+        active = null
+        committed = emptyList()
+        acceptedPreparations.clear()
+        completedAcknowledgements.clear()
+        retirement = null
+        if (host.pageNavigators[navigator] === this) host.pageNavigators.remove(navigator)
+        pendingNativeTeardown = true
+        if (destroying || (!manager.isStateSaved && !activity.supportFragmentManager.isStateSaved)) {
+            finishNativeTeardown()
+        }
+    }
+
+    /** A dead session cannot transact against saved FragmentManager state. */
+    private fun finishNativeTeardown() {
+        if (!pendingNativeTeardown) return
+        // Android may restore a saved owner as a different Fragment instance.
+        // The prior session's detached owner has no child manager to transact.
+        val ownerAttached = owner.isAdded
+        val destroying = !ownerAttached || manager.isDestroyed || activity.isFinishing || activity.isChangingConfigurations ||
+            activity.lifecycle.currentState == Lifecycle.State.DESTROYED
+        if (!destroying && (manager.isStateSaved || activity.supportFragmentManager.isStateSaved)) return
+        pendingNativeTeardown = false
         if (!destroying) {
             // Drain accepted additions before removing their native projection.
             // Closed sessions cannot publish metrics or settle during this work.
@@ -109,7 +168,7 @@ internal class NativelyPageNavigation(
         }
         // A sheet's route belongs to its child FragmentManager. Dismiss the
         // wrapper after pending additions attach it, before removing pages.
-        sheets.values.forEach { it.closeSession() }
+        sheets.values.forEach { it.closeSession(dismissNative = !destroying) }
         if (!destroying) {
             // FragmentManager may assign a new transaction ID when it restores
             // an interrupted predictive pop. Our entry name survives restoration.
@@ -121,7 +180,7 @@ internal class NativelyPageNavigation(
                 }
                 manager.popBackStackImmediate(entries[firstOwned].id, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             }
-            val remaining = fragments.values.filter { it.isAdded && it.parentFragment == null }
+            val remaining = fragments.values.filter { it.isAdded && it.parentFragment === owner }
             if (remaining.isNotEmpty()) {
                 manager.beginTransaction().setReorderingAllowed(true).apply {
                     remaining.forEach { remove(it) }
@@ -131,11 +190,11 @@ internal class NativelyPageNavigation(
         fragments.clear()
         sheets.clear()
         backStackEntries.clear()
-        active = null
-        committed = emptyList()
-        acceptedPreparations.clear()
-        completedAcknowledgements.clear()
-        if (host.pageNavigators[navigator] === this) host.pageNavigators.remove(navigator)
+        if (!destroying && owner.isAdded) {
+            activity.supportFragmentManager.beginTransaction().setReorderingAllowed(true)
+                .remove(owner).commitNow()
+        }
+        if (!destroying) host.refreshPrimaryNavigationOwner()
         activity.lifecycle.removeObserver(activityObserver)
     }
 
@@ -157,6 +216,9 @@ internal class NativelyPageNavigation(
             val transaction = NativelyNavigationTransaction(identity, committed, committed.dropLast(1))
             active = transaction
             val outgoing = committed.last()
+            if (outgoing.kind == 1) {
+                modalInteractiveFocus = fragments[outgoing.presentation]?.view?.findFocus()
+            }
             emit(NativelyNavigationEvents.start(identity, outgoing.lifetime, outgoing.presentation))
             check(transaction.requestBegin(identity))
             emit(requireNotNull(transaction.begin(identity)))
@@ -191,6 +253,11 @@ internal class NativelyPageNavigation(
             "Page navigation container must belong to the host activity"
         }
         check(!host.pageNavigators.containsKey(navigator))
+        check(!activity.supportFragmentManager.isStateSaved)
+        activity.supportFragmentManager.beginTransaction().setReorderingAllowed(true)
+            .add(containerId, owner, "natively:owner:$epoch:$navigator")
+            .commitNow()
+        check(routeContainerId != android.view.View.NO_ID)
         host.pageNavigators[navigator] = this
         manager.addOnBackStackChangedListener(backObserver)
         activity.lifecycle.addObserver(activityObserver)
@@ -223,7 +290,7 @@ internal class NativelyPageNavigation(
     }
 
     /** Installs a validated page/full-screen modal push or retained-prefix removal. */
-    fun prepare(command: NativelyNavigationCommand) {
+    fun prepare(command: NativelyNavigationCommand, stagedForPublication: Boolean = false) {
         val desired = projectPreparation(command, { host.registry.containsKey(it) },
             { host.registry[it]?.parent == null }) ?: return
         val push = desired.size == committed.size + 1
@@ -232,10 +299,15 @@ internal class NativelyPageNavigation(
             val route = desired.last()
             check(host.registry.getValue(route.root).parent == null)
             val fragment = NativelyRouteFragment().apply {
-                bind(this@NativelyPageNavigation.host, transaction, route)
-                val slideEdge = if (route.kind == 1) Gravity.BOTTOM else Gravity.END
-                enterTransition = Slide(slideEdge)
-                returnTransition = Slide(slideEdge)
+                bind(this@NativelyPageNavigation.host, transaction, route,
+                    stagedInitialPage = stagedForPublication && committed.isEmpty() && route.kind == 0)
+                // The first page establishes this Navigator's presentation;
+                // only a later push is a forward navigation transition.
+                if (committed.isNotEmpty()) {
+                    val slideEdge = if (route.kind == 1) Gravity.BOTTOM else Gravity.END
+                    enterTransition = Slide(slideEdge)
+                    returnTransition = Slide(slideEdge)
+                }
                 onPresentationChanged = ::observeSettlement
             }
             active = transaction
@@ -254,9 +326,14 @@ internal class NativelyPageNavigation(
                 val operation = manager.beginTransaction().setReorderingAllowed(true)
                 committed.lastOrNull()?.let { previous ->
                     val retained = fragments.getValue(previous.presentation)
-                    operation.hide(retained).setMaxLifecycle(retained, Lifecycle.State.STARTED)
+                    // A full-screen modal covers its presenter during entry and
+                    // reveals that same view during exit. A page push replaces
+                    // the visible page instead.
+                    if (route.kind == 1) retained.setCoveredByModal(true)
+                    else operation.hide(retained)
+                    operation.setMaxLifecycle(retained, Lifecycle.State.STARTED)
                 }
-                operation.add(containerId, fragment, "natively:$epoch:$navigator:${route.presentation}")
+                operation.add(routeContainerId, fragment, "natively:$epoch:$navigator:${route.presentation}")
                 val entryName = "natively:$epoch:$navigator:${route.presentation}"
                 if (committed.isNotEmpty()) operation.addToBackStack(entryName)
                 operation.commit()
@@ -274,6 +351,13 @@ internal class NativelyPageNavigation(
     fun acceptsControl(command: NativelyNavigationCommand, readyInBatch: Set<Long> = emptySet()): Boolean {
         if (closed || command.identity.epoch != epoch || command.identity.navigator != navigator) return false
         if (command.action == 5) return true
+        if (command.action == 6) {
+            retirement?.let { return it == command }
+            return !faulted && active == null && command.identity.transaction > 0 &&
+                command.identity.transaction % 2L == 1L && command.identity.revision == revision &&
+                command.identity.transaction !in acceptedPreparations
+        }
+        if (retirement != null) return false
         if (faulted) return false
         if (command.action == 4) {
             completedAcknowledgements[command.identity]?.let { return it == command }
@@ -350,7 +434,10 @@ internal class NativelyPageNavigation(
         val expected = if (nativeCancellation) transaction.before else transaction.desired
         if (actual != expected) return
         val top = fragments[actual.last().presentation] ?: return
+        if (actual.last().kind != 1) top.setCoveredByModal(false)
         if (!top.isResumed) return
+        if (nativeCancellation) modalInteractiveFocus?.takeIf { it.isAttachedToWindow }?.requestFocus()
+        modalInteractiveFocus = null
         val event = transaction.settle(if (nativeCancellation) 1 else 0, actual)
         committed = actual.toList()
         revision = transaction.identity.revision + if (nativeCancellation) 0 else 1
@@ -378,6 +465,7 @@ internal class NativelyPageNavigation(
         nativeCancellation = false
         guardAwaitingAcknowledgement = false
         if (!guardedInteraction) removeBackGuard()
+        host.refreshPrimaryNavigationOwner()
         emit(event)
         return true
     }
@@ -390,12 +478,48 @@ internal class NativelyPageNavigation(
             return true
         }
         val phase = when {
+            retirement?.identity == command.identity -> 5
             active?.identity == command.identity -> requireNotNull(active).phase
             completedAcknowledgements.containsKey(command.identity) -> 3
             else -> 4
         }
         emit(NativelyNavigationEvents.status(command.identity, phase))
         return true
+    }
+
+    /** Scope-local retirement starts only after the route transaction slot is released. */
+    fun retire(command: NativelyNavigationCommand): Boolean {
+        if (!acceptsControl(command) || command.action != 6) return false
+        if (retirement == null) retirement = command
+        drainRetirement()
+        return true
+    }
+
+    private fun drainRetirement() {
+        val command = retirement ?: return
+        if (closed || faulted || active != null || manager.isDestroyed ||
+            manager.isStateSaved || activity.supportFragmentManager.isStateSaved) return
+        val sheet = committed.lastOrNull()?.takeIf { it.kind == 2 }
+            ?.let { sheets[it.presentation] }
+        if (sheet != null && sheet.isAdded && !sheet.isTerminalHidden) {
+            if (retirementHidingSheet) return
+            retirementHidingSheet = true
+            // Material alone moves the sheet to HIDDEN. Its terminal callback
+            // resumes this same scope release without making a route pop.
+            sheet.interactionStarted = null
+            sheet.interactionCancelled = null
+            sheet.terminalHidden = {
+                retirementHidingSheet = false
+                activity.window.decorView.post { drainRetirement() }
+            }
+            sheet.requestHidden()
+            return
+        }
+        val released = committed.map { it.presentation }.sorted()
+        close()
+        host.rememberNavigatorRetirement(command, released)
+        host.eventDispatcher?.invoke(navigator, "navigation",
+            NativelyNavigationEvents.navigatorReleased(command.identity, released))
     }
 
     private fun emit(bytes: ByteArray) {

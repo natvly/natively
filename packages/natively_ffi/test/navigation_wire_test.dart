@@ -99,4 +99,47 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test('retireNavigator has only the existing identity body', () {
+    final bytes = hex('''
+      06 20 00 00 00
+      01 00 00 00 00 00 00 00
+      02 00 00 00 00 00 00 00
+      03 00 00 00 00 00 00 00
+      00 00 00 00 00 00 00 00
+    ''');
+    final command = NativeNavigationCommand.retireNavigator(identity);
+    expect(NativeNavigationCodec.encodeCommand(command), bytes);
+    expect(NativeNavigationCodec.decodeCommand(bytes), command);
+    expect(
+      () => NativeNavigationCodec.encodeCommand(
+        NativeNavigationCommand.retireNavigator(
+          const NavigationTransactionIdentity(1, 2, 4, 0),
+        ),
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('navigatorReleased carries independently specified sorted evidence', () {
+    final bytes = hex('''
+      01 00 08 32 00 00 00
+      01 00 00 00 00 00 00 00
+      02 00 00 00 00 00 00 00
+      03 00 00 00 00 00 00 00
+      00 00 00 00 00 00 00 00
+      02 00
+      07 00 00 00 00 00 00 00
+      09 00 00 00 00 00 00 00
+    ''');
+    final event = NativeNavigationEvent.navigatorReleased(identity, [7, 9]);
+    expect(NativeNavigationCodec.encodeEvent(event), bytes);
+    expect(NativeNavigationCodec.decodeEvent(bytes), event);
+    expect(
+      () => NativeNavigationCodec.encodeEvent(
+        NativeNavigationEvent.navigatorReleased(identity, [9, 7]),
+      ),
+      throwsFormatException,
+    );
+  });
 }

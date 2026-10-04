@@ -22,6 +22,12 @@ export 'src/mutation.dart'
         MutationBatch,
         MutationConsumer,
         NativeMutation,
+        PublicationOpenMutation,
+        PublicationRequiredPresentation,
+        PublicationStageMutation,
+        PublicationPublishMutation,
+        PublicationAbortMutation,
+        PublicationQueryStatusMutation,
         NavigationMutation,
         RegisterEventMutation,
         RemoveChildMutation,
@@ -46,4 +52,5 @@ export 'src/property.dart'
         NativeStringValue,
         NativeTextRun,
         NativeValue;
+export 'src/publication.dart' show NativePublicationIdentity;
 export 'src/tree.dart' show NativeTreeSnapshot;

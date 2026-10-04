@@ -45,6 +45,9 @@ func natively_phase4_report(_ commits: Int64, _ materialized: Int64) {
   var engine: FlutterEngine?
   override func application(_ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    if ProcessInfo.processInfo.arguments.contains("--natively-gate-d-publication") {
+      return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
     if ProcessInfo.processInfo.arguments.contains("-NativelyAcceptanceRTL") {
       UIView.appearance().semanticContentAttribute = .forceRightToLeft
     }

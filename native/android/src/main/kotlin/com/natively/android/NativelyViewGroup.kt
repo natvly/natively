@@ -2,6 +2,7 @@ package com.natively.android
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 
@@ -21,6 +22,38 @@ open class NativelyViewGroup @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : ViewGroup(context, attrs, defStyleAttr) {
+
+    private var publicationBlockedChild: View? = null
+    private var consumingBlockedTouch = false
+
+    /** Rejects new touch streams in one held old branch without disturbing a
+     * stream already dispatched to a platform owner before publication OPEN. */
+    fun blockPublishedChildInput(child: View) {
+        require(child.parent === this)
+        publicationBlockedChild = child
+    }
+
+    fun clearPublishedChildInput() {
+        publicationBlockedChild = null
+        consumingBlockedTouch = false
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            val child = publicationBlockedChild
+            consumingBlockedTouch = child != null &&
+                event.x >= child.left && event.x < child.right &&
+                event.y >= child.top && event.y < child.bottom
+        }
+        if (consumingBlockedTouch) {
+            if (event.actionMasked == MotionEvent.ACTION_UP ||
+                event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                consumingBlockedTouch = false
+            }
+            return true
+        }
+        return super.dispatchTouchEvent(event)
+    }
 
     init {
         // Flutter-style proxy/layout wrappers do not clip overflowing children

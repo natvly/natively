@@ -15,6 +15,18 @@ abstract class ComponentElement extends Element {
   /// The current child element of this component.
   Element? get child => _child;
 
+  /// Removes a child from logical traversal without deactivating it. The
+  /// native root must immediately adopt and later release the returned branch.
+  /// This is reserved for platform-owned presentation retirement.
+  Element detachChildForNativeLease(Element child) {
+    if (!identical(_child, child)) {
+      throw StateError('Native lease child is not owned by this component.');
+    }
+    _child = null;
+    child.detachForNativeLease(this);
+    return child;
+  }
+
   @override
   void mount(Element? parent, Object? newSlot) {
     super.mount(parent, newSlot);

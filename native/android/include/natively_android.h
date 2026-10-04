@@ -36,6 +36,9 @@ typedef void (*NativelyEventDispatcher)(
  */
 uint32_t natively_android_abi_version(void);
 
+/** Returns 1 when the ABI v4 host supports scoped Navigator retirement. */
+uint32_t natively_android_supports_scoped_retirement(void);
+
 /**
  * Atomically parses and applies a binary MutationBatch buffer to the Android native host.
  *

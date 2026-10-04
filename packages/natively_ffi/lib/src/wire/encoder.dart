@@ -49,6 +49,189 @@ class BinaryMutationBatchEncoder {
 
   void _encodeMutation(BytesBuilder builder, NativeMutation mutation) {
     switch (mutation) {
+      case PublicationOpenMutation(
+        :final identity,
+        :final oldRootId,
+        :final scopeKind,
+      ):
+        const maxId = 0x7FFFFFFFFFFFFFFF;
+        final ids = [
+          identity.sessionEpoch,
+          identity.boundaryNodeId.value,
+          identity.publicationId,
+          identity.expectedPublishedGeneration,
+          identity.candidateRootId.value,
+          oldRootId.value,
+        ];
+        if (ids.any((id) => id < 0 || id > maxId) ||
+            identity.sessionEpoch == 0 ||
+            identity.publicationId == 0 ||
+            (scopeKind != 0 && scopeKind != 1) ||
+            (scopeKind == 0 && identity.boundaryNodeId.value == 0) ||
+            (scopeKind == 1 && identity.boundaryNodeId.value != 0) ||
+            identity.candidateRootId == oldRootId) {
+          throw ArgumentError('Invalid PUBLICATION OPEN identity or scope.');
+        }
+        final data = ByteData(1 + 1 + 4 + 49);
+        data.setUint8(0, NativeOpcode.publication.code);
+        data.setUint8(1, 1);
+        data.setUint32(2, 49, Endian.little);
+        for (var index = 0; index < 6; index++) {
+          data.setUint64(6 + index * 8, ids[index], Endian.little);
+        }
+        data.setUint8(54, scopeKind);
+        builder.add(data.buffer.asUint8List());
+      case PublicationStageMutation(
+        :final identity,
+        :final stageRevision,
+        :final requiredPresentations,
+        :final mutations,
+      ):
+        const maxId = 0x7FFFFFFFFFFFFFFF;
+        final ids = [
+          identity.sessionEpoch,
+          identity.boundaryNodeId.value,
+          identity.publicationId,
+          identity.expectedPublishedGeneration,
+          identity.candidateRootId.value,
+          stageRevision,
+        ];
+        if (ids.any((id) => id < 0 || id > maxId) ||
+            identity.sessionEpoch == 0 ||
+            identity.boundaryNodeId.value == 0 ||
+            identity.publicationId == 0 ||
+            stageRevision == 0 ||
+            requiredPresentations.length > 0xFFFF ||
+            mutations.any(
+              (mutation) =>
+                  mutation is PublicationOpenMutation ||
+                  mutation is PublicationStageMutation ||
+                  mutation is PublicationPublishMutation ||
+                  mutation is PublicationAbortMutation ||
+                  mutation is PublicationQueryStatusMutation,
+            )) {
+          throw ArgumentError('Invalid PUBLICATION STAGE identity or records.');
+        }
+
+        var priorNavigator = 0;
+        var priorPresentation = 0;
+        for (final entry in requiredPresentations) {
+          final navigator = entry.navigatorNodeId.value;
+          final presentation = entry.presentationId;
+          if (navigator <= 0 ||
+              navigator > maxId ||
+              presentation <= 0 ||
+              presentation > maxId ||
+              entry.contentRootId.value <= 0 ||
+              entry.contentRootId.value > maxId ||
+              entry.metricsGeneration <= 0 ||
+              entry.metricsGeneration > maxId ||
+              navigator < priorNavigator ||
+              (navigator == priorNavigator &&
+                  presentation <= priorPresentation)) {
+            throw ArgumentError('Invalid PUBLICATION STAGE required manifest.');
+          }
+          priorNavigator = navigator;
+          priorPresentation = presentation;
+        }
+
+        final nested = BytesBuilder(copy: false);
+        for (final mutation in mutations) {
+          _encodeMutation(nested, mutation);
+        }
+        final nestedBytes = nested.takeBytes();
+        final bodyLength =
+            58 + 32 * requiredPresentations.length + nestedBytes.length;
+        if (mutations.length > 0xFFFFFFFF || bodyLength > 0xFFFFFFFF) {
+          throw ArgumentError('PUBLICATION STAGE exceeds wire length.');
+        }
+        final data = ByteData(6 + 58 + 32 * requiredPresentations.length);
+        data.setUint8(0, NativeOpcode.publication.code);
+        data.setUint8(1, 2);
+        data.setUint32(2, bodyLength, Endian.little);
+        for (var index = 0; index < 6; index++) {
+          data.setUint64(6 + index * 8, ids[index], Endian.little);
+        }
+        data.setUint16(54, requiredPresentations.length, Endian.little);
+        var offset = 56;
+        for (final entry in requiredPresentations) {
+          for (final id in [
+            entry.navigatorNodeId.value,
+            entry.presentationId,
+            entry.contentRootId.value,
+            entry.metricsGeneration,
+          ]) {
+            data.setUint64(offset, id, Endian.little);
+            offset += 8;
+          }
+        }
+        data.setUint32(offset, mutations.length, Endian.little);
+        data.setUint32(offset + 4, nestedBytes.length, Endian.little);
+        builder.add(data.buffer.asUint8List());
+        builder.add(nestedBytes);
+      case PublicationPublishMutation(
+        :final identity,
+        :final stageRevision,
+        :final mutations,
+      ):
+        const maxId = 0x7FFFFFFFFFFFFFFF;
+        final ids = [
+          identity.sessionEpoch,
+          identity.boundaryNodeId.value,
+          identity.publicationId,
+          identity.expectedPublishedGeneration,
+          identity.candidateRootId.value,
+          stageRevision,
+        ];
+        if (ids.any((id) => id < 0 || id > maxId) ||
+            identity.sessionEpoch == 0 ||
+            identity.boundaryNodeId.value == 0 ||
+            identity.publicationId == 0 ||
+            stageRevision == 0 ||
+            mutations.any(
+              (mutation) =>
+                  mutation is PublicationOpenMutation ||
+                  mutation is PublicationStageMutation ||
+                  mutation is PublicationPublishMutation ||
+                  mutation is PublicationAbortMutation ||
+                  mutation is PublicationQueryStatusMutation,
+            )) {
+          throw ArgumentError(
+            'Invalid PUBLICATION PUBLISH identity or records.',
+          );
+        }
+        final nested = BytesBuilder(copy: false);
+        for (final mutation in mutations) {
+          _encodeMutation(nested, mutation);
+        }
+        final nestedBytes = nested.takeBytes();
+        final bodyLength = 56 + nestedBytes.length;
+        if (mutations.length > 0xFFFFFFFF || bodyLength > 0xFFFFFFFF) {
+          throw ArgumentError('PUBLICATION PUBLISH exceeds wire length.');
+        }
+        final data = ByteData(6 + 56);
+        data.setUint8(0, NativeOpcode.publication.code);
+        data.setUint8(1, 3);
+        data.setUint32(2, bodyLength, Endian.little);
+        for (var index = 0; index < 6; index++) {
+          data.setUint64(6 + index * 8, ids[index], Endian.little);
+        }
+        data.setUint32(54, mutations.length, Endian.little);
+        data.setUint32(58, nestedBytes.length, Endian.little);
+        builder.add(data.buffer.asUint8List());
+        builder.add(nestedBytes);
+      case PublicationAbortMutation(:final identity, :final reason):
+        if (reason < 0 || reason > 2) {
+          throw ArgumentError.value(reason, 'reason', 'Invalid ABORT reason.');
+        }
+        _encodePublicationIdentity(
+          builder,
+          identity,
+          action: 4,
+          reason: reason,
+        );
+      case PublicationQueryStatusMutation(:final identity):
+        _encodePublicationIdentity(builder, identity, action: 5);
       case NavigationMutation(:final command):
         builder.addByte(NativeOpcode.navigation.code);
         builder.add(NativeNavigationCodec.encodeCommand(command));
@@ -241,6 +424,37 @@ class BinaryMutationBatchEncoder {
         }
         builder.add(data.buffer.asUint8List());
     }
+  }
+
+  void _encodePublicationIdentity(
+    BytesBuilder builder,
+    NativePublicationIdentity identity, {
+    required int action,
+    int? reason,
+  }) {
+    const maxId = 0x7FFFFFFFFFFFFFFF;
+    final ids = [
+      identity.sessionEpoch,
+      identity.boundaryNodeId.value,
+      identity.publicationId,
+      identity.expectedPublishedGeneration,
+      identity.candidateRootId.value,
+    ];
+    if (ids.any((id) => id < 0 || id > maxId) ||
+        identity.sessionEpoch == 0 ||
+        identity.publicationId == 0) {
+      throw ArgumentError('Invalid PUBLICATION identity.');
+    }
+    final length = 40 + (reason == null ? 0 : 1);
+    final data = ByteData(6 + length);
+    data.setUint8(0, NativeOpcode.publication.code);
+    data.setUint8(1, action);
+    data.setUint32(2, length, Endian.little);
+    for (var index = 0; index < ids.length; index++) {
+      data.setUint64(6 + index * 8, ids[index], Endian.little);
+    }
+    if (reason != null) data.setUint8(46, reason);
+    builder.add(data.buffer.asUint8List());
   }
 
   void _encodePropertyValue(BytesBuilder builder, NativeValue value) {

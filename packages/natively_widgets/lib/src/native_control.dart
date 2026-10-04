@@ -5,6 +5,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'focus_node.dart';
 import 'layout_element.dart';
 import 'navigation/activity.dart';
+import 'navigation/navigator.dart';
 
 typedef _QueuedMutation = ({
   NativeMutation mutation,
@@ -12,6 +13,32 @@ typedef _QueuedMutation = ({
   void Function()? onSuccess,
   void Function()? onFailure,
 });
+
+class _PublicationAdmission {
+  _PublicationAdmission({
+    required this.boundaryId,
+    required this.oldRootId,
+    required this.candidateRootId,
+    required this.candidateBranch,
+  });
+
+  final NativeNodeId boundaryId;
+  final NativeNodeId oldRootId;
+  final NativeNodeId candidateRootId;
+  final Element? candidateBranch;
+  _PublicationAdmission? unpublishedAncestor;
+  PublicationOpenMutation? open;
+  NativeTreeSnapshot? stagedSnapshot;
+  int stageRevision = 0;
+  final Map<(int, int), NativeNavigationPresentation> incoming = {};
+  final Map<(int, int), int> metricsGenerations = {};
+  List<PublicationRequiredPresentation> required = const [];
+  int? drawableRevision;
+  int? publishingRevision;
+  int? terminalPhase;
+  bool supersessionPending = false;
+  bool statusQueryPending = false;
+}
 
 /// Internal native-leaf and container contract. Identity belongs to the mounted element.
 abstract class NativeControl extends Widget {
@@ -277,6 +304,12 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final List<_QueuedMutation> _pendingMutations = [];
   final List<_QueuedMutation> _stagedMutations = [];
   final Map<NativeNodeId, Map<String, NativeValue>> _observedProperties = {};
+  final Map<NativeNodeId, _PublicationAdmission> _pendingPublications = {};
+  final Map<NativeNodeId, _PublicationAdmission> _openPublications = {};
+  final Map<NativeNodeId, _PublicationAdmission> _successorPublications = {};
+  final Map<NativeNodeId, int> _lastPublicationIds = {};
+  final Map<NativeNodeId, int> _publishedGenerations = {};
+  final Map<NativeNodeId, Set<void Function()>> _publicationWaiters = {};
   bool _full = true;
   NativeTreeSnapshot? _lastBase;
   NativeTreeSnapshot? _lastDesired;
@@ -304,7 +337,1092 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       _properties.isNotEmpty ||
       _events.isNotEmpty ||
       _pendingMutations.isNotEmpty ||
-      _stagedMutations.isNotEmpty;
+      _stagedMutations.isNotEmpty ||
+      _pendingPublications.isNotEmpty ||
+      _openPublications.values.any(
+        (admission) =>
+            admission.stagedSnapshot == null ||
+            (admission.drawableRevision != null &&
+                admission.publishingRevision == null),
+      );
+
+  @override
+  void Function(Element? replacement)? prepareIncompatibleChildReplacement(
+    Element? oldChild,
+    Widget? newWidget,
+  ) {
+    if (navigationSessionEpoch == null ||
+        _committedNativeTree == null ||
+        (newWidget != null && newWidget is! Navigator)) {
+      return null;
+    }
+    // Removing a Navigator presentation is owned by its route-retirement
+    // protocol. Its route root is not an ordinary child of this native slot.
+    if (newWidget == null &&
+        oldChild is NativeHostElement &&
+        oldChild.isPresentationRoot) {
+      return null;
+    }
+
+    final oldRoots = oldChild == null
+        ? const <NativeNodeId>[]
+        : _immediateNativeRoots(oldChild);
+    if (oldRoots.length > 1) {
+      return null;
+    }
+    final oldRootId = oldRoots.isEmpty
+        ? const NativeNodeId(0)
+        : oldRoots.single;
+    if (oldRootId.value == 0 && newWidget == null) return null;
+    final oldNode = _committedNativeTree?[oldRootId];
+    if (oldRootId.value != 0 && oldNode != null && oldNode.parentId == null) {
+      return null;
+    }
+    // The application root is not a local publication boundary. Navigator
+    // retirement owns removal of a presentation attached directly to it.
+    if (newWidget == null && oldNode?.parentId?.value == 0) {
+      return null;
+    }
+    final superseded = _openPublications.values.where(
+      (admission) => admission.candidateRootId == oldRootId,
+    );
+    final supersededAdmission = superseded.isEmpty ? null : superseded.single;
+
+    // A change inside an unpublished candidate is absorbed by its owner. It
+    // must not acquire independent publication authority before that owner.
+    if (oldRootId.value != 0 &&
+        oldNode == null &&
+        supersededAdmission == null) {
+      return null;
+    }
+
+    return (replacement) {
+      final newRoots = replacement == null
+          ? const <NativeNodeId>[]
+          : _immediateNativeRoots(replacement);
+      if (newRoots.length != (replacement == null ? 0 : 1)) {
+        throw StateError(
+          'Publication admission requires one native candidate root or no slot.',
+        );
+      }
+      final candidateRootId = newRoots.isEmpty
+          ? const NativeNodeId(0)
+          : newRoots.single;
+      final boundaryId =
+          supersededAdmission?.boundaryId ??
+          oldNode?.parentId ??
+          (candidateRootId.value == 0
+              ? null
+              : _findNearestNativeAncestor(
+                      _controls[candidateRootId]!,
+                    )?.nativeId ??
+                    nativeId);
+      // Presentation roots attach to the application owner rather than a
+      // stable local native slot. Route retirement/reconciliation owns them.
+      if (boundaryId?.value == 0) return;
+      if (boundaryId == null || boundaryId.value == 0) {
+        throw StateError('Publication has no stable native boundary.');
+      }
+
+      final active = _openPublications[boundaryId];
+      final supersedesCandidate =
+          active != null && identical(active, supersededAdmission);
+      final admission = _PublicationAdmission(
+        boundaryId: boundaryId,
+        oldRootId: supersedesCandidate ? active.oldRootId : oldRootId,
+        candidateRootId: candidateRootId,
+        candidateBranch: replacement,
+      );
+
+      if (supersedesCandidate) {
+        if (active.supersessionPending ||
+            _successorPublications.containsKey(boundaryId)) {
+          throw StateError('Publication successor is already pending.');
+        }
+        if (active.terminalPhase != null) {
+          _openPublications.remove(boundaryId);
+          _pendingPublications[boundaryId] = admission;
+        } else {
+          _successorPublications[boundaryId] = admission;
+          active.supersessionPending = true;
+          _invalidateUnpublishedDescendants(active);
+          if (active.publishingRevision == null) {
+            queueMutation(
+              PublicationAbortMutation(
+                identity: active.open!.identity,
+                reason: 1,
+              ),
+              isCurrent: () =>
+                  identical(_openPublications[boundaryId], active) &&
+                  active.terminalPhase == null,
+            );
+          } else {
+            requestPublicationStatus(active.open!.identity);
+          }
+        }
+      } else {
+        if (_pendingPublications.containsKey(boundaryId) || active != null) {
+          throw StateError('Publication boundary already has an admission.');
+        }
+        final published = _committedNativeTree;
+        if (published != null) {
+          for (final other in <_PublicationAdmission>{
+            ..._pendingPublications.values,
+            ..._openPublications.values,
+          }) {
+            final unpublishedAncestor = _candidateNativeIds(
+              other.candidateBranch,
+            ).contains(boundaryId);
+            final unpublishedDescendant = _candidateNativeIds(
+              replacement,
+            ).contains(other.boundaryId);
+            if (unpublishedAncestor || unpublishedDescendant) continue;
+            if (_isInsidePublishedRoot(
+                  published,
+                  boundaryId,
+                  other.oldRootId,
+                ) ||
+                _isInsidePublishedRoot(
+                  published,
+                  other.boundaryId,
+                  oldRootId,
+                )) {
+              throw StateError(
+                'Publication boundaries overlap in the published native tree.',
+              );
+            }
+          }
+        }
+        _pendingPublications[boundaryId] = admission;
+      }
+      _refreshUnpublishedAncestry();
+      markNativeStructureChanged();
+    };
+  }
+
+  void _refreshUnpublishedAncestry() {
+    final admissions = <_PublicationAdmission>{
+      ..._pendingPublications.values,
+      ..._openPublications.values,
+      ..._successorPublications.values,
+    };
+    for (final child in admissions) {
+      if (child.unpublishedAncestor != null) continue;
+      for (final ancestor in admissions) {
+        if (identical(child, ancestor)) continue;
+        if (_candidateNativeIds(
+          ancestor.candidateBranch,
+        ).contains(child.boundaryId)) {
+          child.unpublishedAncestor = ancestor;
+          break;
+        }
+      }
+    }
+  }
+
+  void _invalidateUnpublishedDescendants(_PublicationAdmission ancestor) {
+    final descendants = <_PublicationAdmission>{ancestor};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (final admission in <_PublicationAdmission>{
+        ..._pendingPublications.values,
+        ..._openPublications.values,
+        ..._successorPublications.values,
+      }) {
+        if (!descendants.contains(admission.unpublishedAncestor) ||
+            !descendants.add(admission)) {
+          continue;
+        }
+        changed = true;
+        _pendingPublications.remove(admission.boundaryId);
+        _openPublications.remove(admission.boundaryId);
+        _successorPublications.remove(admission.boundaryId);
+        for (final id in _candidateNativeIds(admission.candidateBranch)) {
+          _publicationWaiters.remove(id);
+        }
+      }
+    }
+  }
+
+  List<NativeNodeId> _immediateNativeRoots(Element branch) {
+    final roots = <NativeNodeId>[];
+    void visit(Element element) {
+      if (element is NativeHostElement && !element.isPresentationRoot) {
+        roots.add(element.nativeId);
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    visit(branch);
+    return roots;
+  }
+
+  Set<NativeNodeId> _candidateNativeIds(Element? branch) {
+    if (branch == null) return const {};
+    final ids = <NativeNodeId>{};
+    void visit(Element element) {
+      if (element is NativeHostElement) ids.add(element.nativeId);
+      element.visitChildren(visit);
+    }
+
+    visit(branch);
+    return ids;
+  }
+
+  bool _isInsidePublishedRoot(
+    NativeTreeSnapshot published,
+    NativeNodeId boundaryId,
+    NativeNodeId rootId,
+  ) {
+    if (rootId.value == 0) return false;
+    var current = boundaryId;
+    while (true) {
+      if (current == rootId) return true;
+      final node = published[current];
+      if (node == null || node.parentId == null) return false;
+      current = node.parentId!;
+    }
+  }
+
+  /// Computes the OPEN identity and held projection for one boundary. Kept as
+  /// a convenience for focused single-boundary tests.
+  ({
+    PublicationOpenMutation? open,
+    NativeTreeSnapshot published,
+    Set<NativeNodeId> candidateIds,
+    Set<NativeNodeId> excludedIds,
+  })?
+  resolvePublicationOpen(
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot desired,
+  ) {
+    final boundaries = {
+      ..._pendingPublications.keys,
+      ..._openPublications.keys,
+    };
+    if (boundaries.isEmpty) return null;
+    if (boundaries.length != 1) {
+      throw StateError('Use scoped publication resolution for siblings.');
+    }
+    final boundaryId = boundaries.single;
+    final resolved = _resolvePublicationBoundary(
+      _pendingPublications[boundaryId] ?? _openPublications[boundaryId]!,
+      previous,
+      desired,
+    );
+    return resolved.open == null
+        ? resolved
+        : (
+            open: resolved.open,
+            published: previous,
+            candidateIds: resolved.candidateIds,
+            excludedIds: resolved.excludedIds,
+          );
+  }
+
+  /// Produces one held canonical projection while preserving independent
+  /// sibling admissions. The host still receives each exact OPEN separately.
+  ({
+    List<PublicationOpenMutation> opens,
+    NativeTreeSnapshot published,
+    Set<NativeNodeId> excludedIds,
+    List<({NativePublicationIdentity identity, Set<NativeNodeId> candidateIds})>
+    candidates,
+  })?
+  resolvePublicationBoundaries(
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot desired,
+  ) {
+    final boundaries = {
+      ..._pendingPublications.keys,
+      ..._openPublications.keys,
+    };
+    if (boundaries.isEmpty) return null;
+
+    final opens = <PublicationOpenMutation>[];
+    final excluded = <NativeNodeId>{};
+    final candidates =
+        <
+          ({NativePublicationIdentity identity, Set<NativeNodeId> candidateIds})
+        >[];
+    var projection = desired;
+
+    final admissions = [
+      for (final boundaryId in boundaries)
+        _pendingPublications[boundaryId] ?? _openPublications[boundaryId]!,
+    ];
+    for (final admission in admissions) {
+      if (admission.unpublishedAncestor != null) continue;
+      for (final other in admissions) {
+        if (identical(admission, other) || other.unpublishedAncestor != null) {
+          continue;
+        }
+        if (_isInsidePublishedRoot(
+          previous,
+          admission.boundaryId,
+          other.oldRootId,
+        )) {
+          throw StateError(
+            'Publication boundaries overlap in the published native tree.',
+          );
+        }
+      }
+    }
+
+    for (final boundaryId in boundaries) {
+      final admission =
+          _pendingPublications[boundaryId] ?? _openPublications[boundaryId]!;
+      // The ancestor owns staged ancestry until it becomes published.
+      if (admission.unpublishedAncestor != null) continue;
+      if (admission.oldRootId.value == 0 &&
+          admission.open == null &&
+          previous[boundaryId]?.frame != desired[boundaryId]?.frame) {
+        // An insertion that changes its own parent geometry has no stable
+        // local publication slot. It follows the ordinary initial mount path.
+        _pendingPublications.remove(boundaryId);
+        continue;
+      }
+      final resolved = _resolvePublicationBoundary(
+        admission,
+        previous,
+        projection,
+      );
+      if (resolved.open != null) opens.add(resolved.open!);
+      projection = resolved.published;
+      excluded.addAll(resolved.excludedIds);
+      final identity = admission.open?.identity;
+      if (identity != null && _openPublications[boundaryId] == admission) {
+        candidates.add((
+          identity: identity,
+          candidateIds: resolved.candidateIds,
+        ));
+      }
+    }
+
+    return (
+      opens: opens,
+      published: opens.isEmpty ? projection : previous,
+      excludedIds: excluded,
+      candidates: candidates,
+    );
+  }
+
+  ({
+    PublicationOpenMutation? open,
+    NativeTreeSnapshot published,
+    Set<NativeNodeId> candidateIds,
+    Set<NativeNodeId> excludedIds,
+  })
+  _resolvePublicationBoundary(
+    _PublicationAdmission admission,
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot desired,
+  ) {
+    final successor = _successorPublications[admission.boundaryId];
+    if (successor != null && admission.supersessionPending) {
+      final candidateIds = _candidateNativeIds(successor.candidateBranch);
+      final candidate = successor.candidateRootId.value == 0
+          ? null
+          : desired[successor.candidateRootId];
+      final old = admission.oldRootId.value == 0
+          ? null
+          : previous[admission.oldRootId];
+      if ((successor.candidateRootId.value != 0 && candidate == null) ||
+          (admission.oldRootId.value != 0 && old == null) ||
+          (candidate != null && candidate.parentId != admission.boundaryId) ||
+          (candidate != null && !candidateIds.contains(candidate.id))) {
+        throw StateError('Publication successor changed the held boundary.');
+      }
+      final heldIds = <NativeNodeId>{};
+      void collectHeld(NativeNodeId id) {
+        if (!heldIds.add(id)) return;
+        for (final child in previous[id]?.children ?? const <NativeNodeId>[]) {
+          collectHeld(child);
+        }
+      }
+
+      if (old != null) collectHeld(old.id);
+
+      return (
+        open: null,
+        published: previous,
+        candidateIds: candidateIds,
+        excludedIds: {
+          ...candidateIds,
+          ..._candidateNativeIds(admission.candidateBranch),
+          ...heldIds,
+        },
+      );
+    }
+
+    final oldRoot = admission.oldRootId.value == 0
+        ? null
+        : previous[admission.oldRootId];
+    final candidateRoot = admission.candidateRootId.value == 0
+        ? null
+        : desired[admission.candidateRootId];
+    final boundaryId = admission.boundaryId;
+    if ((admission.oldRootId.value != 0 && oldRoot == null) ||
+        (admission.candidateRootId.value != 0 && candidateRoot == null) ||
+        boundaryId.value == 0 ||
+        (oldRoot != null && oldRoot.parentId != boundaryId) ||
+        (candidateRoot != null && candidateRoot.parentId != boundaryId)) {
+      throw StateError(
+        'Publication has no stable scoped native boundary '
+        '(boundary=$boundaryId old=${oldRoot?.parentId} '
+        'candidate=${candidateRoot?.parentId} '
+        'oldPresent=${oldRoot != null} candidatePresent=${candidateRoot != null}).',
+      );
+    }
+    final oldBoundary = previous[boundaryId];
+    final candidateBoundary = desired[boundaryId];
+    if (oldBoundary == null ||
+        candidateBoundary == null ||
+        oldBoundary.copyWith(children: candidateBoundary.children) !=
+            candidateBoundary) {
+      throw StateError(
+        'Publication boundary geometry or properties changed before OPEN.',
+      );
+    }
+    final oldIndex = oldRoot == null
+        ? -1
+        : oldBoundary.children.indexOf(oldRoot.id);
+    final candidateIndex = candidateRoot == null
+        ? -1
+        : candidateBoundary.children.indexOf(candidateRoot.id);
+    final replacedChildren = <NativeNodeId>[
+      for (final id in candidateBoundary.children)
+        if (id != admission.candidateRootId) id,
+    ];
+    if (oldRoot != null && oldIndex >= 0) {
+      replacedChildren.insert(oldIndex, oldRoot.id);
+    }
+    if ((oldRoot != null && oldIndex < 0) ||
+        (candidateRoot != null && candidateIndex < 0) ||
+        (oldRoot != null &&
+            candidateRoot != null &&
+            oldIndex != candidateIndex) ||
+        !_sameNativeIds(oldBoundary.children, replacedChildren)) {
+      throw StateError(
+        'Publication replacement changed published sibling order.',
+      );
+    }
+    for (final siblingId in oldBoundary.children) {
+      if (siblingId == oldRoot?.id) continue;
+      final oldSibling = previous[siblingId];
+      final nextSibling = desired[siblingId];
+      if (oldSibling == null ||
+          nextSibling == null ||
+          oldSibling.parentId != nextSibling.parentId ||
+          oldSibling.viewType != nextSibling.viewType ||
+          (oldSibling.frame != nextSibling.frame &&
+              _sameMap(oldSibling.properties, nextSibling.properties))) {
+        throw StateError(
+          'Publication changed sibling structure or coupled geometry '
+          'outside its coherent boundary.',
+        );
+      }
+    }
+    final candidateIds = _candidateNativeIds(admission.candidateBranch);
+    if (candidateRoot != null && !candidateIds.contains(candidateRoot.id)) {
+      throw StateError('Candidate native root was lost before OPEN.');
+    }
+    final oldIds = <NativeNodeId>{};
+    void collectOld(NativeNodeId id) {
+      if (!oldIds.add(id)) return;
+      for (final child in previous[id]!.children) {
+        collectOld(child);
+      }
+    }
+
+    if (oldRoot != null) collectOld(oldRoot.id);
+    if (oldIds.any(desired.contains) || candidateIds.any(previous.contains)) {
+      throw StateError('Old and candidate publication lifetimes overlap.');
+    }
+
+    final published = NativeTreeSnapshot(
+      rootId: previous.rootId,
+      presentationRootIds: {
+        ...desired.presentationRootIds.difference(candidateIds),
+        ...previous.presentationRootIds.intersection(oldIds),
+      },
+      nodes: {
+        for (final entry in desired.nodes.entries)
+          if (!candidateIds.contains(entry.key))
+            entry.key: entry.key == boundaryId
+                ? entry.value.copyWith(children: replacedChildren)
+                : entry.value,
+        for (final id in oldIds) id: previous[id]!,
+      },
+    );
+
+    if (_pendingPublications[boundaryId] == admission) {
+      final epoch = navigationSessionEpoch!;
+      final open = admission.open ??= PublicationOpenMutation(
+        identity: NativePublicationIdentity(
+          sessionEpoch: epoch,
+          boundaryNodeId: boundaryId,
+          publicationId: (_lastPublicationIds[boundaryId] ?? 0) + 1,
+          expectedPublishedGeneration: _publishedGenerations[boundaryId] ?? 0,
+          candidateRootId: admission.candidateRootId,
+        ),
+        oldRootId: admission.oldRootId,
+        scopeKind: 0,
+      );
+      return (
+        open: open,
+        published: published,
+        candidateIds: candidateIds,
+        excludedIds: {...candidateIds, ...oldIds},
+      );
+    }
+
+    return (
+      open: null,
+      published: published,
+      candidateIds: candidateIds,
+      excludedIds: {...candidateIds, ...oldIds},
+    );
+  }
+
+  void confirmPublicationOpen(PublicationOpenMutation open) {
+    final boundaryId = open.identity.boundaryNodeId;
+    final pending = _pendingPublications[boundaryId];
+    if (pending == null ||
+        pending.open != open ||
+        pending.unpublishedAncestor != null) {
+      throw StateError(
+        'Publication OPEN acknowledgement mismatched admission.',
+      );
+    }
+    _lastPublicationIds[open.identity.boundaryNodeId] =
+        open.identity.publicationId;
+    _openPublications[boundaryId] = pending;
+    _pendingPublications.remove(boundaryId);
+    markNativeStructureChanged();
+    _scheduleWork();
+  }
+
+  /// Splices only the accepted boundary into the one canonical published tree.
+  /// [target] supplies the candidate nodes; all nodes outside this boundary
+  /// come from [current], including siblings published while this request waited.
+  NativeTreeSnapshot publicationScopedSnapshot(
+    NativePublicationIdentity identity,
+    NativeTreeSnapshot current,
+    NativeTreeSnapshot target,
+  ) => publicationScopedSnapshotFromProjection(
+    identity,
+    current,
+    targetBoundary: target[identity.boundaryNodeId]!,
+    candidateNodes: {
+      for (final id in _candidateNativeIds(
+        _admissionFor(identity)?.candidateBranch,
+      ))
+        id: target[id]!,
+    },
+    candidatePresentationRoots: target.presentationRootIds,
+  );
+
+  /// Promotes only the accepted local projection after exact PUBLISHED proof.
+  /// The pending proof does not retain an application-wide desired snapshot.
+  NativeTreeSnapshot publicationScopedSnapshotFromProjection(
+    NativePublicationIdentity identity,
+    NativeTreeSnapshot current, {
+    required NativeNode targetBoundary,
+    required Map<NativeNodeId, NativeNode> candidateNodes,
+    required Set<NativeNodeId> candidatePresentationRoots,
+  }) {
+    final admission = _admissionFor(identity);
+    if (admission == null) {
+      throw StateError('Publication projection requires an active request.');
+    }
+
+    final boundaryId = admission.boundaryId;
+    final currentBoundary = current[boundaryId];
+    if (currentBoundary == null ||
+        targetBoundary.id != boundaryId ||
+        currentBoundary.frame != targetBoundary.frame) {
+      throw StateError('Publication boundary changed during staging.');
+    }
+
+    final oldRootId = admission.oldRootId;
+    final candidateRootId = admission.candidateRootId;
+    final oldRoot = oldRootId.value == 0 ? null : current[oldRootId];
+    final candidateRoot = candidateRootId.value == 0
+        ? null
+        : candidateNodes[candidateRootId];
+    if ((oldRootId.value != 0 && oldRoot?.parentId != boundaryId) ||
+        (candidateRootId.value != 0 && candidateRoot?.parentId != boundaryId)) {
+      throw StateError('Publication root left its admitted boundary.');
+    }
+
+    final candidateIds = _candidateNativeIds(admission.candidateBranch);
+    if (candidateRoot == null && candidateIds.isNotEmpty) {
+      throw StateError('No-slot publication contains candidate nodes.');
+    }
+    if (candidateIds.length != candidateNodes.length ||
+        candidateIds.any(
+          (id) => candidateNodes[id] == null || current[id] != null,
+        )) {
+      throw StateError(
+        'Candidate publication identities overlap published nodes.',
+      );
+    }
+
+    final currentChildren = currentBoundary.children;
+    final oldIndex = oldRoot == null ? -1 : currentChildren.indexOf(oldRoot.id);
+    final desiredIndex = candidateRoot == null
+        ? -1
+        : targetBoundary.children.indexOf(candidateRoot.id);
+    if ((oldRoot != null && oldIndex < 0) ||
+        (candidateRoot != null && desiredIndex < 0)) {
+      throw StateError('Publication slot moved outside its boundary.');
+    }
+
+    final children = [...currentChildren];
+    if (oldIndex >= 0) children.removeAt(oldIndex);
+    if (candidateRoot != null) {
+      final insertionIndex = oldIndex >= 0 ? oldIndex : desiredIndex;
+      if (insertionIndex > children.length) {
+        throw StateError('Insertion changed published sibling ordering.');
+      }
+      children.insert(insertionIndex, candidateRoot.id);
+    }
+
+    final oldIds = <NativeNodeId>{};
+    void collectOld(NativeNodeId id) {
+      if (!oldIds.add(id)) return;
+      for (final child in current[id]?.children ?? const <NativeNodeId>[]) {
+        collectOld(child);
+      }
+    }
+
+    if (oldRoot != null) collectOld(oldRoot.id);
+
+    return current.update(
+      removeNodeIds: oldIds,
+      upsertNodes: [
+        currentBoundary.copyWith(children: children),
+        for (final id in candidateIds) candidateNodes[id]!,
+      ],
+      presentationRootIds: {
+        ...current.presentationRootIds.difference(oldIds),
+        ...candidatePresentationRoots.intersection(candidateIds),
+      },
+    );
+  }
+
+  _PublicationAdmission? _admissionFor(NativePublicationIdentity identity) {
+    final admission = _openPublications[identity.boundaryNodeId];
+    return admission?.open?.identity == identity ? admission : null;
+  }
+
+  _PublicationAdmission? get _singleOpenPublication =>
+      _openPublications.length == 1 ? _openPublications.values.single : null;
+
+  _PublicationAdmission? _admissionForNode(NativeNodeId id) {
+    for (final admission in _openPublications.values) {
+      if (admission.stagedSnapshot?.contains(id) ?? false) return admission;
+    }
+    return null;
+  }
+
+  /// The candidate is a second, unpublished diff base inside the OPEN slot.
+  /// It never replaces the engine's committed application snapshot.
+  NativeTreeSnapshot publicationCandidateSnapshot(
+    NativeTreeSnapshot desired,
+    Set<NativeNodeId> candidateIds, {
+    NativePublicationIdentity? identity,
+  }) {
+    final admission = identity == null
+        ? _singleOpenPublication
+        : _admissionFor(identity);
+    if (admission == null) {
+      throw StateError('Candidate staging requires an acknowledged OPEN.');
+    }
+    if (admission.candidateRootId.value == 0) {
+      if (candidateIds.isNotEmpty) {
+        throw StateError('No-slot publication has candidate nodes.');
+      }
+      return const NativeTreeSnapshot.empty();
+    }
+    final root = desired[admission.candidateRootId];
+    if (root == null || !candidateIds.contains(root.id)) {
+      throw StateError('Staged candidate root is missing.');
+    }
+
+    return NativeTreeSnapshot(
+      rootId: root.id,
+      presentationRootIds: desired.presentationRootIds.intersection(
+        candidateIds,
+      ),
+      nodes: {
+        for (final id in candidateIds)
+          id: id == root.id
+              ? desired[id]!.copyWith(clearParent: true)
+              : desired[id]!,
+      },
+    );
+  }
+
+  NativeTreeSnapshot get stagedPublicationSnapshot =>
+      _singleOpenPublication?.stagedSnapshot ??
+      const NativeTreeSnapshot.empty();
+
+  NativeTreeSnapshot stagedPublicationSnapshotFor(
+    NativePublicationIdentity identity,
+  ) =>
+      _admissionFor(identity)?.stagedSnapshot ??
+      const NativeTreeSnapshot.empty();
+
+  bool hasPublicationStageFor(NativePublicationIdentity identity) =>
+      _admissionFor(identity)?.stagedSnapshot != null;
+
+  NativePublicationIdentity? get openPublicationIdentity =>
+      _singleOpenPublication?.open?.identity;
+
+  int get nextPublicationStageRevision =>
+      (_singleOpenPublication?.stageRevision ?? 0) + 1;
+
+  int nextPublicationStageRevisionFor(NativePublicationIdentity identity) =>
+      (_admissionFor(identity)?.stageRevision ?? 0) + 1;
+
+  List<PublicationRequiredPresentation> get publicationRequirements =>
+      _singleOpenPublication?.required ?? const [];
+
+  List<PublicationRequiredPresentation> publicationRequirementsFor(
+    NativePublicationIdentity identity,
+  ) => _admissionFor(identity)?.required ?? const [];
+
+  bool get hasStagedNavigator {
+    return _openPublications.values.any(
+      (admission) => admission.stagedSnapshot != null,
+    );
+  }
+
+  bool isStagedNativeNode(NativeNodeId id) => _admissionForNode(id) != null;
+
+  /// Records an accepted candidate revision only after the host consumed it.
+  void confirmPublicationStage(
+    PublicationStageMutation stage,
+    NativeTreeSnapshot snapshot,
+  ) {
+    final admission = _admissionFor(stage.identity);
+    if (admission == null ||
+        admission.terminalPhase != null ||
+        admission.open?.identity != stage.identity ||
+        stage.stageRevision != admission.stageRevision + 1) {
+      throw StateError('Publication STAGE acknowledgement mismatched OPEN.');
+    }
+    admission.stagedSnapshot = snapshot;
+    admission.stageRevision = stage.stageRevision;
+    admission.required = List.unmodifiable(stage.requiredPresentations);
+    admission.drawableRevision = null;
+    admission.publishingRevision = null;
+
+    for (final mutation in stage.mutations.whereType<NavigationMutation>()) {
+      final command = mutation.command;
+      if (command.action == NativeNavigationAction.prepare) {
+        for (final edit in command.edits) {
+          final incoming = edit.incoming;
+          if (incoming != null) {
+            admission.incoming[(
+                  command.identity.navigatorId,
+                  incoming.presentationId,
+                )] =
+                incoming;
+          }
+        }
+      }
+    }
+    _notifyNativeMounts();
+    _scheduleWork();
+  }
+
+  /// Route metrics remain a native observation; they do not publish A.
+  void observeStagedRouteMetrics(NativeNavigationEvent event) {
+    final admission = _admissionForNode(
+      NativeNodeId(event.identity.navigatorId),
+    );
+    if (admission == null ||
+        event.kind != NativeNavigationEventKind.metrics ||
+        !isStagedNativeNode(NativeNodeId(event.identity.navigatorId)) ||
+        !admission.incoming.containsKey((
+          event.identity.navigatorId,
+          event.presentationId,
+        ))) {
+      return;
+    }
+    admission.metricsGenerations[(
+          event.identity.navigatorId,
+          event.presentationId,
+        )] =
+        event.generation;
+    markNativeStructureChanged();
+    _scheduleWork();
+  }
+
+  List<PublicationRequiredPresentation> currentPublicationRequirements({
+    NativePublicationIdentity? identity,
+  }) {
+    final admission = identity == null
+        ? _singleOpenPublication
+        : _admissionFor(identity);
+    if (admission == null) return const [];
+    final requirements = <PublicationRequiredPresentation>[];
+    for (final entry in admission.incoming.entries) {
+      final incoming = entry.value;
+      final generation = admission.metricsGenerations[entry.key];
+      // A partial manifest must never authorize a candidate whose other
+      // staged presentation is still waiting for native metrics.
+      if (generation == null || generation <= 0) return const [];
+      requirements.add(
+        PublicationRequiredPresentation(
+          navigatorNodeId: NativeNodeId(entry.key.$1),
+          presentationId: incoming.presentationId,
+          contentRootId: NativeNodeId(incoming.rootNodeId),
+          metricsGeneration: generation,
+        ),
+      );
+    }
+    requirements.sort((a, b) {
+      final owner = a.navigatorNodeId.value.compareTo(b.navigatorNodeId.value);
+      return owner != 0 ? owner : a.presentationId.compareTo(b.presentationId);
+    });
+    return requirements;
+  }
+
+  void observePublicationDrawable(
+    NativePublicationIdentity identity,
+    int revision,
+  ) {
+    final admission = _admissionFor(identity);
+    if (admission?.open?.identity == identity &&
+        admission?.terminalPhase == null &&
+        admission!.stageRevision == revision &&
+        (admission.required.isNotEmpty || admission.incoming.isEmpty)) {
+      admission.drawableRevision = revision;
+      _scheduleWork();
+    }
+  }
+
+  bool get isPublicationCandidateDrawable {
+    final admission = _singleOpenPublication;
+    return admission != null &&
+        admission.drawableRevision == admission.stageRevision;
+  }
+
+  bool isPublicationCandidateDrawableFor(NativePublicationIdentity identity) {
+    final admission = _admissionFor(identity);
+    return admission != null &&
+        admission.drawableRevision == admission.stageRevision;
+  }
+
+  bool get isPublicationPublishPending =>
+      _singleOpenPublication?.publishingRevision != null;
+
+  bool isPublicationPublishPendingFor(NativePublicationIdentity identity) =>
+      _admissionFor(identity)?.publishingRevision != null;
+
+  /// An aborted or faulted candidate has no publication authority. The old
+  /// native projection remains held until a successor or reset resolves it.
+  bool get hasPublicationRecoveryObligation => _openPublications.values.any(
+    (admission) => admission.terminalPhase != null,
+  );
+
+  bool get isPublicationCandidateTerminal =>
+      _singleOpenPublication?.terminalPhase != null ||
+      (_singleOpenPublication?.supersessionPending ?? false);
+
+  bool isPublicationCandidateTerminalFor(NativePublicationIdentity identity) {
+    final admission = _admissionFor(identity);
+    return admission?.terminalPhase != null ||
+        (admission?.supersessionPending ?? false);
+  }
+
+  /// A one-shot explicit recovery query; callers invoke this only when an
+  /// expected native outcome is missing or transport continuity was lost.
+  void requestPublicationStatus([
+    NativePublicationIdentity? requestedIdentity,
+  ]) {
+    final admission = requestedIdentity == null
+        ? _singleOpenPublication
+        : _admissionFor(requestedIdentity);
+    final identity = admission?.open?.identity;
+    if (identity == null || admission!.statusQueryPending) return;
+
+    admission.statusQueryPending = true;
+    queueMutation(
+      PublicationQueryStatusMutation(identity: identity),
+      isCurrent: () =>
+          identical(_openPublications[identity.boundaryNodeId], admission),
+      onFailure: () => admission.statusQueryPending = false,
+    );
+  }
+
+  void observePublicationStatus(NativePublicationIdentity identity, int phase) {
+    final admission = _admissionFor(identity);
+    if (admission?.open?.identity != identity) return;
+    admission!.statusQueryPending = false;
+    // STATUS is evidence only. The exact terminal event owns promotion or
+    // recovery; a status phase alone changes neither tree nor route state.
+  }
+
+  bool observePublicationTerminal(
+    NativePublicationIdentity identity,
+    int revision,
+    int phase,
+  ) {
+    final admission = _admissionFor(identity);
+    if (admission?.open?.identity != identity ||
+        admission!.terminalPhase != null ||
+        revision != admission.stageRevision ||
+        (phase != 5 && phase != 6 && phase != 7)) {
+      return false;
+    }
+
+    admission.terminalPhase = phase;
+    _invalidateUnpublishedDescendants(admission);
+    admission.drawableRevision = null;
+    admission.publishingRevision = null;
+    admission.statusQueryPending = false;
+    for (final id in admission.stagedSnapshot?.nodes.keys ?? <NativeNodeId>[]) {
+      _publicationWaiters.remove(id);
+    }
+    markNativeStructureChanged();
+    final boundaryId = identity.boundaryNodeId;
+    if (admission.supersessionPending &&
+        _successorPublications[boundaryId] != null) {
+      final successor = _successorPublications.remove(boundaryId)!;
+      _openPublications.remove(boundaryId);
+      _pendingPublications[boundaryId] = _PublicationAdmission(
+        boundaryId: boundaryId,
+        oldRootId: admission.oldRootId,
+        candidateRootId: successor.candidateRootId,
+        candidateBranch: successor.candidateBranch,
+      );
+    }
+    _scheduleWork();
+    return true;
+  }
+
+  void confirmPublicationPublishSubmitted(
+    NativePublicationIdentity identity,
+    int revision,
+  ) {
+    final admission = _admissionFor(identity);
+    if (admission?.open?.identity != identity ||
+        admission?.terminalPhase != null ||
+        admission?.drawableRevision != revision ||
+        admission?.stageRevision != revision) {
+      throw StateError('Publication PUBLISH submission mismatched DRAWABLE.');
+    }
+    admission!.publishingRevision = revision;
+    // Another independent boundary may already be drawable. Continue its
+    // publication after this commit without waiting for an unrelated event.
+    _scheduleWork();
+  }
+
+  void rejectPublicationPublishSubmission(
+    NativePublicationIdentity identity,
+    int revision,
+  ) {
+    final admission = _admissionFor(identity);
+    if (admission?.open?.identity == identity &&
+        admission?.publishingRevision == revision) {
+      admission!.publishingRevision = null;
+      final successor = _successorPublications[identity.boundaryNodeId];
+      if (admission.supersessionPending && successor != null) {
+        _successorPublications[identity.boundaryNodeId] = _PublicationAdmission(
+          boundaryId: identity.boundaryNodeId,
+          oldRootId: admission.oldRootId,
+          candidateRootId: successor.candidateRootId,
+          candidateBranch: successor.candidateBranch,
+        );
+        queueMutation(
+          PublicationAbortMutation(identity: identity, reason: 1),
+          isCurrent: () =>
+              identical(
+                _openPublications[identity.boundaryNodeId],
+                admission,
+              ) &&
+              admission.terminalPhase == null,
+        );
+      }
+    }
+  }
+
+  bool confirmPublicationPublished(
+    NativePublicationIdentity identity,
+    int revision,
+    NativeTreeSnapshot snapshot,
+  ) {
+    if (!matchesPublicationPublished(identity, revision)) return false;
+    final admission = _admissionFor(identity)!;
+    final publishedNodes = admission.stagedSnapshot;
+    for (final dependent in <_PublicationAdmission>{
+      ..._pendingPublications.values,
+      ..._openPublications.values,
+    }) {
+      if (!identical(dependent.unpublishedAncestor, admission)) continue;
+      dependent.unpublishedAncestor = null;
+      if (dependent.candidateRootId.value != 0 &&
+          snapshot.contains(dependent.candidateRootId)) {
+        // The ancestor's canonical handoff already published this native
+        // branch; opening it again would give the same node two lifetimes.
+        _pendingPublications.remove(dependent.boundaryId);
+      }
+    }
+    _publishedGenerations[identity.boundaryNodeId] = identity.publicationId;
+    _openPublications.remove(identity.boundaryNodeId);
+    final successor = _successorPublications.remove(identity.boundaryNodeId);
+    if (successor != null) {
+      _pendingPublications[identity.boundaryNodeId] = successor;
+    }
+    acknowledgePendingMutations(snapshot: snapshot);
+    markNativeStructureChanged();
+    for (final id in _publicationWaiters.keys.toList()) {
+      if (publishedNodes?.contains(id) != true) continue;
+      final callbacks = _publicationWaiters.remove(id)?.toList() ?? const [];
+      for (final callback in callbacks) {
+        callback();
+      }
+    }
+    _scheduleWork();
+    return true;
+  }
+
+  /// Reconsiders a staged Navigator's ordinary transition only after the
+  /// exact native PUBLISHED proof has removed its publication hold.
+  void Function() whenStagedNativeNodePublished(
+    NativeNodeId id,
+    void Function() published,
+  ) {
+    if (!isStagedNativeNode(id)) {
+      throw StateError('Publication wait requires a staged native node.');
+    }
+    _publicationWaiters.putIfAbsent(id, () => {}).add(published);
+    return () {
+      _publicationWaiters[id]?.remove(published);
+      if (_publicationWaiters[id]?.isEmpty ?? false) {
+        _publicationWaiters.remove(id);
+      }
+    };
+  }
+
+  bool matchesPublicationPublished(
+    NativePublicationIdentity identity,
+    int revision,
+  ) {
+    final admission = _admissionFor(identity);
+    return admission?.open?.identity == identity &&
+        admission?.terminalPhase == null &&
+        admission?.stageRevision == revision &&
+        admission?.publishingRevision == revision &&
+        admission?.drawableRevision == revision;
+  }
 
   /// Records authoritative properties and adopts the matching controller value
   /// before notifying the native-work scheduler. The engine event guard also
@@ -366,11 +1484,20 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   }
 
   NativeTreeSnapshot? _committedNativeTree;
+  final Map<Element, NativeTreeSnapshot> _nativeLeases = {};
+  bool _tearingDown = false;
+  bool get isTearingDown => _tearingDown;
+
+  /// Whether this node belongs to a successfully committed native batch.
+  /// A never-committed Navigator has no native owner to retire.
+  bool hasCommittedNativeNode(NativeNodeId id) =>
+      _committedNativeTree?[id] != null;
   bool _contentRootMounted = false;
   final _mountWaiters = <NativeNodeId, Set<void Function()>>{};
 
-  /// Waits for a committed ordinary node attached through the application root.
-  /// Detached presentation roots require their own native preparation handshake.
+  /// Waits for a committed node beneath the application root or a committed
+  /// presentation root. The presentation root itself still requires its own
+  /// native preparation handshake.
   /// The returned function cancels this one-shot registration.
   void Function() whenNativeNodeMounted(
     NativeNodeId id,
@@ -408,10 +1535,26 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     if (!_contentRootMounted || !mounted) return false;
     if (id != nativeId && !_controls.containsKey(id)) return false;
     final tree = _committedNativeTree;
-    if (tree == null || tree[id] == null) return false;
+    if (tree == null) return false;
+    final staged = _admissionForNode(id)?.stagedSnapshot;
+    if (staged != null && staged[id] != null) {
+      NativeNodeId? current = id;
+      while (current != null) {
+        if (current == staged.rootId) return true;
+        if (current != id && staged.presentationRootIds.contains(current)) {
+          return true;
+        }
+        current = staged[current]?.parentId;
+      }
+      return false;
+    }
+    if (tree[id] == null) return false;
     NativeNodeId? current = id;
     while (current != null) {
       if (current == nativeId) return true;
+      if (current != id && tree.presentationRootIds.contains(current)) {
+        return true;
+      }
       current = tree[current]?.parentId;
     }
     return false;
@@ -452,17 +1595,71 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   }
 
   /// Stages pending commands after ordinary materialization has completed.
-  List<NativeMutation> stagePendingMutations() {
+  List<NativeMutation> stagePendingMutations({
+    Set<NativeNodeId> excludedNodeIds = const {},
+  }) {
     if (_stagedMutations.isEmpty && _pendingMutations.isNotEmpty) {
       // Finish validation before mutating either queue. If a predicate throws,
       // commands and callbacks remain available for diagnosis/retry.
-      final eligible = _pendingMutations
-          .where((entry) => entry.isCurrent?.call() ?? true)
-          .toList();
+      final eligible = <_QueuedMutation>[];
+      final withheld = <_QueuedMutation>[];
+      for (final entry in _pendingMutations) {
+        if (!(entry.isCurrent?.call() ?? true)) continue;
+        final target = _mutationTarget(entry.mutation);
+        if (excludedNodeIds.isNotEmpty &&
+            (target == null || excludedNodeIds.contains(target))) {
+          withheld.add(entry);
+        } else {
+          eligible.add(entry);
+        }
+      }
       _stagedMutations.addAll(eligible);
-      _pendingMutations.clear();
+      _pendingMutations
+        ..clear()
+        ..addAll(withheld);
     }
     return List.unmodifiable(_stagedMutations.map((entry) => entry.mutation));
+  }
+
+  /// Selects candidate navigation preparation without taking B's pending work.
+  List<NativeMutation> stagePublicationMutations(
+    Set<NativeNodeId> candidateIds, {
+    bool deferContentReady = false,
+  }) {
+    if (_stagedMutations.isNotEmpty) {
+      throw StateError('A native batch is already staged.');
+    }
+    final eligible = <_QueuedMutation>[];
+    final remaining = <_QueuedMutation>[];
+    for (final entry in _pendingMutations) {
+      if (!(entry.isCurrent?.call() ?? true)) continue;
+      final target = _mutationTarget(entry.mutation);
+      if (target != null && candidateIds.contains(target)) {
+        eligible.add(entry);
+      } else {
+        remaining.add(entry);
+      }
+    }
+    bool isContentReady(_QueuedMutation entry) =>
+        entry.mutation is NavigationMutation &&
+        (entry.mutation as NavigationMutation).command.action ==
+            NativeNavigationAction.contentReady;
+
+    final hasOtherMutation = eligible.any((entry) => !isContentReady(entry));
+    final candidate = <_QueuedMutation>[];
+    for (final entry in eligible) {
+      if (isContentReady(entry) &&
+          (deferContentReady || hasOtherMutation || candidate.isNotEmpty)) {
+        remaining.add(entry);
+      } else {
+        candidate.add(entry);
+      }
+    }
+    _pendingMutations
+      ..clear()
+      ..addAll(remaining);
+    _stagedMutations.addAll(candidate);
+    return List.unmodifiable(candidate.map((entry) => entry.mutation));
   }
 
   /// Acknowledges this captured batch before callbacks can enqueue more work.
@@ -489,6 +1686,18 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   /// Takes and stages any queued out-of-band native mutations.
   List<NativeMutation> takePendingMutations() => stagePendingMutations();
+
+  NativeNodeId? _mutationTarget(NativeMutation mutation) => switch (mutation) {
+    NavigationMutation(:final command) => NativeNodeId(
+      command.identity.navigatorId,
+    ),
+    PublicationQueryStatusMutation(:final identity) => identity.boundaryNodeId,
+    PublicationAbortMutation(:final identity) => identity.boundaryNodeId,
+    ScrollToMutation(:final id) => id,
+    EnsureVisibleMutation(:final id) => id,
+    SetPropertyMutation(:final id) => id,
+    _ => null,
+  };
 
   /// Marks event registrations for [id] as dirty.
   void markEventsChanged(NativeNodeId id) {
@@ -579,11 +1788,49 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   }
 
   @override
+  void deactivate() {
+    _tearingDown = true;
+    super.deactivate();
+  }
+
+  @override
   void unmount() {
+    for (final branch in _nativeLeases.keys.toList()) {
+      deactivateChild(branch);
+    }
+    _nativeLeases.clear();
     _mountWaiters.clear();
+    _publicationWaiters.clear();
     _contentRootMounted = false;
     _committedNativeTree = null;
     super.unmount();
+  }
+
+  /// Retains one native-owned branch after its logical Navigator ancestry has
+  /// been removed. The ordinary snapshot/differ keeps its existing native IDs
+  /// until the matching adapter proves that it released the entire scope.
+  void retainNativeBranch(Element branch) {
+    final parent = branch.parent;
+    if (parent is! ComponentElement) {
+      throw StateError('Native retirement requires a component-owned branch.');
+    }
+    final snapshot = _lastDesired ?? _committedNativeTree;
+    if (snapshot == null) {
+      throw StateError('Native retirement requires a materialized snapshot.');
+    }
+    parent.detachChildForNativeLease(branch);
+    branch.attachToNativeLease(this);
+    _nativeLeases[branch] = snapshot;
+    markNativeStructureChanged();
+    _scheduleWork();
+  }
+
+  /// Drops the lease only after the scoped native terminal release proof.
+  void releaseNativeBranch(Element branch) {
+    if (_nativeLeases.remove(branch) == null) return;
+    deactivateChild(branch);
+    markNativeStructureChanged();
+    _scheduleWork();
   }
 
   @override
@@ -792,21 +2039,118 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
   }
 
+  Set<NativeNodeId> _leasedNativeIds() {
+    final ids = <NativeNodeId>{};
+    for (final branch in _nativeLeases.keys) {
+      void collect(Element element) {
+        if (element is NativeHostElement && element.isNativeContainer) {
+          ids.add(element.nativeId);
+        }
+        element.visitChildren(collect);
+      }
+
+      collect(branch);
+    }
+    return ids;
+  }
+
   /// Full materialisation remains available as an independent diff oracle.
   NativeTreeSnapshot materialise(Element rootElement) {
     if (!identical(rootElement, this)) {
       throw StateError('Wrong materialisation root.');
     }
+    final leasedIds = _leasedNativeIds();
+    final live = <NativeNodeId, NativeNode>{
+      nativeId: _rootNode(children: _immediateNativeChildren(this)),
+      for (final element in _controls.values)
+        if (!leasedIds.contains(element.nativeId))
+          element.nativeId: _node(element),
+    };
+    final restoredParents = <NativeNodeId>{};
+    for (final snapshot in _nativeLeases.values) {
+      for (final id in leasedIds) {
+        final old = snapshot[id];
+        if (old == null || live.containsKey(id) || !_controls.containsKey(id)) {
+          continue;
+        }
+        live[id] = old;
+        if (old.parentId != null) restoredParents.add(old.parentId!);
+        var parentId = old.parentId;
+        while (parentId != null && parentId != nativeId) {
+          if (live.containsKey(parentId)) break;
+          final ancestor = snapshot[parentId];
+          if (ancestor == null) {
+            throw StateError('Retained native node has no snapshot ancestor.');
+          }
+          live[parentId] = ancestor;
+          if (ancestor.parentId != null) {
+            restoredParents.add(ancestor.parentId!);
+          }
+          parentId = ancestor.parentId;
+        }
+      }
+    }
+    // Keep the live Element order, then restore leased children at their old
+    // positions. Iterating the node registry would move unaffected siblings
+    // when a retiring branch is appended to the retained snapshot.
+    final children = <NativeNodeId, List<NativeNodeId>>{
+      for (final entry in live.entries)
+        entry.key: [
+          for (final id in entry.value.children)
+            if (live[id]?.parentId == entry.key) id,
+        ],
+    };
+    for (final snapshot in _nativeLeases.values) {
+      for (final parentId in restoredParents) {
+        if (!live.containsKey(parentId)) continue;
+        final previous = snapshot[parentId]?.children;
+        if (previous == null) continue;
+        final ordered = children[parentId]!;
+        for (var index = 0; index < previous.length; index++) {
+          final id = previous[index];
+          if (live[id]?.parentId != parentId || ordered.contains(id)) {
+            continue;
+          }
+          final successor = previous
+              .skip(index + 1)
+              .where(ordered.contains)
+              .firstOrNull;
+          if (successor != null) {
+            ordered.insert(ordered.indexOf(successor), id);
+            continue;
+          }
+          final predecessor = previous
+              .take(index)
+              .toList()
+              .reversed
+              .where(ordered.contains)
+              .firstOrNull;
+          if (predecessor != null) {
+            ordered.insert(ordered.indexOf(predecessor) + 1, id);
+          } else {
+            ordered.add(id);
+          }
+        }
+      }
+    }
+    for (final node in live.values) {
+      final parentId = node.parentId;
+      if (parentId != null && live.containsKey(parentId)) {
+        final ordered = children[parentId]!;
+        if (!ordered.contains(node.id)) ordered.add(node.id);
+      }
+    }
     return NativeTreeSnapshot(
       rootId: nativeId,
       presentationRootIds: {
-        for (final element in _controls.values)
-          if (element.isPresentationRoot) element.nativeId,
+        for (final entry in live.entries)
+          if (entry.key != nativeId && entry.value.parentId == null) entry.key,
       },
       nodes: {
-        nativeId: _rootNode(children: _immediateNativeChildren(this)),
-        for (final element in _controls.values)
-          element.nativeId: _node(element),
+        for (final entry in live.entries)
+          entry.key: entry.value.copyWith(
+            children: children[entry.key] ?? const [],
+          ),
       },
     );
   }
@@ -828,8 +2172,12 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       // Resolve the candidate frames against the committed snapshot before
       // publishing NativeChangeSet metadata so incremental diffing only inspects
       // nodes whose frame actually changed.
+      final leasedIds = _leasedNativeIds();
       final changedFrames = <NativeNodeId, Rect>{};
       for (final id in _frames) {
+        // A leased branch is a frozen native snapshot until exact terminal
+        // release; its layout nodes no longer belong to the live content tree.
+        if (leasedIds.contains(id)) continue;
         final existing = previous[id];
         if (existing == null) {
           throw StateError(
@@ -856,7 +2204,13 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       }
 
       final frameChangedNodeIds = changedFrames.keys.toSet();
-      final ids = {...frameChangedNodeIds, ..._properties, ..._events};
+      final propertyChangedNodeIds = _properties.difference(leasedIds);
+      final eventChangedNodeIds = _events.difference(leasedIds);
+      final ids = {
+        ...frameChangedNodeIds,
+        ...propertyChangedNodeIds,
+        ...eventChangedNodeIds,
+      };
 
       next = previous.update(
         upsertNodes: ids.map((id) {
@@ -880,8 +2234,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
           return existing.copyWith(
             frame: changedFrames[id],
-            properties: _properties.contains(id) ? element.properties : null,
-            eventTypes: _events.contains(id)
+            properties: propertyChangedNodeIds.contains(id)
+                ? element.properties
+                : null,
+            eventTypes: eventChangedNodeIds.contains(id)
                 ? element.callbacks.keys.toSet()
                 : null,
           );
@@ -889,8 +2245,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       );
       _lastChanges = NativeChangeSet(
         frameChangedNodeIds: frameChangedNodeIds,
-        propertyChangedNodeIds: _properties,
-        eventChangedNodeIds: _events,
+        propertyChangedNodeIds: propertyChangedNodeIds,
+        eventChangedNodeIds: eventChangedNodeIds,
       );
       materializedNodeCount = ids.length;
     }
@@ -908,3 +2264,9 @@ bool _sameMap(Map<String, NativeValue> a, Map<String, NativeValue> b) =>
     a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
 bool _sameSet(Set<String> a, Set<String> b) =>
     a.length == b.length && a.containsAll(b);
+bool _sameNativeIds(List<NativeNodeId> a, List<NativeNodeId> b) =>
+    a.length == b.length &&
+    List.generate(
+      a.length,
+      (index) => a[index] == b[index],
+    ).every((same) => same);

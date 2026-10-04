@@ -605,3 +605,43 @@ the higher-authority document wins.
 
 Do not implement exploratory research ideas merely because they appear
 in a research report or historical context document.
+
+## Human-readable source formatting
+
+Code must be formatted for human scanning, not merely formatter validity.
+
+Use vertical whitespace to separate semantically distinct groups within classes and
+functions.
+
+For Dart classes, prefer grouping such as:
+
+- constructor(s)
+- immutable/public fields
+- private backing state
+- computed/public getters
+- related state/query helpers
+- lifecycle or mutation methods
+- larger behavioral methods
+
+Leave one blank line between semantic groups.
+
+Do not place long runs of unrelated fields, getters, state variables, and methods
+directly adjacent merely because `dart format` permits it.
+
+Within large methods, use blank lines to separate logical stages of the algorithm,
+for example:
+
+1. establish inputs/state
+2. compute retained/removed entries
+3. build mutations
+4. validate
+5. return/commit
+
+Avoid excessive blank lines: whitespace must communicate structure.
+
+`dart format` is the mechanical baseline, not the full readability standard.
+After formatting, review source visually and preserve meaningful single blank lines
+between semantic sections.
+
+When editing existing code, match or improve its surrounding visual organization
+rather than compressing declarations together.

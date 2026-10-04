@@ -60,3 +60,7 @@ If a decision needs to change:
 
 - ADR-0023: Native navigation and routing (accepted 2026-09-26)
 - ADR-0024: iOS no-chrome interactive page pop (accepted 2026-10-01)
+- ADR-0025: Scoped Navigator retirement (accepted 2026-10-02)
+- ADR-0026: [Coherent Native Replacement Publication](0026-coherent-native-replacement-publication.md) (accepted by project-owner approval 2026-10-03; Android recreated-A coherent-handoff slice proven, broader rollout open)
+- ADR-0027: [Native Staging and Publication ABI for Coherent Replacement](0027-native-staging-and-publication-abi.md) (accepted by project-owner approval 2026-10-03; Android OPEN/STAGE/DRAWABLE/PUBLISH/PUBLISHED slice proven; iOS OPEN/STAGE/DRAWABLE passed, PUBLISH stopped; interaction-terminal rule narrowed by ADR-0028)
+- ADR-0028: [Platform-Native Terminal Outcomes During Coherent Publication](0028-platform-native-terminal-outcomes-during-publication.md) (accepted by explicit project-owner approval 2026-10-04; narrows only ADR-0027's ordinary structural-publication interaction-terminal rule)

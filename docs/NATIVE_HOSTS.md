@@ -71,7 +71,8 @@ while independent sibling boundaries progress separately. Matched
 Dart-v5/iOS-v5 Gate E acceptance passed on the exercised iOS 26.0 Simulator,
 including real application publication, lost-PUBLISHED recovery and
 application-facing accessibility. The normal matched A/B navigation flow also
-passed on the connected iPhone 14 Pro Max. Phase 14B remains in progress.
+passed on the connected iPhone 14 Pro Max. Phase 14B completed with
+project-owner approval on 2026-10-05; Phase 14C has not started.
 
 ### Component Mapping (Phase 5 Vertical Slice)
 

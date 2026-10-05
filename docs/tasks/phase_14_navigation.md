@@ -1,5 +1,10 @@
 # Phase 14 navigation implementation and acceptance plan
 
+Gate status (2026-10-05): Phase 14A **COMPLETE**; Phase 14B **COMPLETE** with
+project-owner approval on 2026-10-05; Phase 14C, 14D and 14E **NOT STARTED**.
+Phase 14 overall remains **IN PROGRESS**. The permanent core navigation smoke
+gate below remains required for later Phase 14 native-navigation changes.
+
 Status: Architecture amended by explicit approval on 2026-09-26: Android modals
 use full-screen AndroidX Fragment; iOS uses `viewIsAppearing` preparation.
 The fourteen-check native composition gate is cleared by the project owner.
@@ -119,7 +124,7 @@ production code changes. After an Android shared-navigation change, rerun page
 continuity, ordinary and predictive Back, sheet presenter/dismissal/predictive
 Back, modal presenter and the affected nested path. Preserve the structural
 pre-draw and presenter-identity assertions; visual recordings only supplement
-them. The current results and open Phase 14B evidence are tracked in
+them. The accepted Phase 14B results and historical open evidence are tracked in
 [scoped retirement acceptance](phase_14b_scoped_retirement_acceptance.md).
 
 ## Current evidence and limitations

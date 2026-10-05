@@ -1,8 +1,8 @@
 # Phase 14B — ADR-0025 scoped Navigator retirement acceptance
 
-**Status: TECHNICAL GATES PASS; READY FOR PROJECT-OWNER SIGN-OFF (5 October 2026).**
-This is the ADR-0025 gate and Phase 14B technical exit audit. Do not begin
-Phase 14C before the project owner accepts Phase 14B completion.
+**Status: COMPLETE. Project-owner sign-off granted: 2026-10-05.**
+The technical gates passed on the accepted worktree. This is the ADR-0025 gate
+and Phase 14B technical exit audit. Phase 14C has not started.
 The current Android page-forward blank-traversal and sheet black-backdrop
 correctness findings are **PASS** at the production mounted and example-app
 levels recorded in the final section below. The wider Android page-motion
@@ -1488,3 +1488,19 @@ The affected core smoke row is restored to **PASS** for the named iOS Debug
 configuration. Earlier Phase 14B architectural and temporal results remain
 valid. Phase 14B technical gates are again **PASS**, awaiting project-owner
 sign-off; Phase 14B is not self-approved as complete. Phase 14C was not started.
+
+## 5 October: project-owner Phase 14B completion sign-off
+
+The project owner explicitly approved Phase 14B — Navigator semantics and
+lifecycle — as **COMPLETE** on 2026-10-05, accepting the technical exit audit
+and the later iOS Simulator Debug cold-start settlement correction above. This
+sign-off supersedes the earlier awaiting-approval status without changing its
+technical history. The permanent [Phase 14 core navigation smoke gate](phase_14_navigation.md#phase-14-core-navigation-smoke-gate)
+remains mandatory for later native-navigation changes. The iOS cold-start
+ordering regression remains in that gate and in the native test.
+
+`ANDROID-PAGE-FORWARD-TRANSITION` remains **OPEN** and is not a Phase 14B
+completion blocker. The accepted iOS fast sheet bottom-gap correction and
+platform-native slow expansion height-jump finding remain as recorded above.
+Phase 14 overall remains **IN PROGRESS**; Phase 14C, 14D and 14E have not
+started.

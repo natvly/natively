@@ -1074,9 +1074,9 @@ Exit criteria:
 ## Phase 14: Navigation
 
 **Status: IN PROGRESS — Phase 14A COMPLETE (2 October 2026); Phase 14B
-technical gates PASS (5 October 2026), awaiting project-owner sign-off;
-Phase 14C–14E remain open. Public APIs below are illustrative proposals where
-not already admitted by the supported-surface record.**
+COMPLETE with project-owner approval (5 October 2026); Phase 14C–14E NOT
+STARTED. Public APIs below are illustrative proposals where not already
+admitted by the supported-surface record.**
 
 Create and accept a dedicated navigation ADR/spec before implementation. Navigation
 precedes Phase 15 visual design and must work without a Scaffold, app bar or tab bar.
@@ -1138,8 +1138,9 @@ duplicated authority. Investigate any such workaround before entering 14B.
 
 #### Phase 14B — Navigator semantics and lifecycle
 
-**Status: technical acceptance gates PASS (5 October 2026); ready for
-project-owner sign-off.** The [Phase 14B scoped-retirement acceptance record](tasks/phase_14b_scoped_retirement_acceptance.md)
+**Status: COMPLETE (5 October 2026).** Technical acceptance passed and
+project-owner sign-off was granted on 2026-10-05. The
+[Phase 14B scoped-retirement acceptance record](tasks/phase_14b_scoped_retirement_acceptance.md)
 contains the final native temporal-overlap proofs, the corrected iOS Simulator
 Debug cold-start initial-route settlement regression, and the exit audit.
 Phase 14C has not started.
@@ -1168,6 +1169,8 @@ including lifecycle and editing hand-off, without built-in Router assumptions.
 
 #### Phase 14C — Router and location resolution
 
+**Status: NOT STARTED.**
+
 Layer the built-in Router above Navigator through the public driver contract.
 Establish `NativelyApp.router`, static and nested relative paths, path and query
 parameters, named routes, a canonical route/location model, path generation and
@@ -1182,6 +1185,8 @@ configurations; Navigator does not depend on built-in Router internals.
 
 #### Phase 14D — Routing policy, redirects, guards and races
 
+**Status: NOT STARTED.**
+
 Add generic guards, redirects, redirect-loop detection and deterministic policy
 resolution. Support authentication and onboarding as use cases of the generic
 policy contract, including asynchronous decisions and preservation of the
@@ -1194,6 +1199,8 @@ sprawling policy framework.
 stale asynchronous work cannot overwrite a newer navigation decision.
 
 #### Phase 14E — Deep links, extensibility, integration and completion
+
+**Status: NOT STARTED.**
 
 Integrate cold-start and warm deep links, initial location resolution and
 reconciliation of a deep-linked desired hierarchy with the current Navigator.

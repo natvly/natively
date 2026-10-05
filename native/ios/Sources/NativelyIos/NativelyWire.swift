@@ -88,6 +88,11 @@ public enum NativelyValue: Equatable {
 /// Canonical mutation commands parsed from the Little-Endian binary wire stream.
 public enum NativelyCommand: Equatable {
     case navigation(NativelyNavigationCommand)
+    case publicationOpen(NativelyPublicationOpen)
+    case publicationStage(NativelyPublicationStage)
+    case publicationPublish(NativelyPublicationPublish)
+    case publicationAbort(NativelyPublicationAbort)
+    case publicationQueryStatus(NativelyPublicationIdentity)
     case createNode(id: UInt64, viewType: String)
     case deleteNode(id: UInt64)
     case insertChild(parentId: UInt64, childId: UInt64, index: Int)
@@ -110,8 +115,19 @@ public enum NativelyCommand: Equatable {
     )
 }
 
-/// The shared ABI-v5 publication identity. The iOS host continues to report
-/// ABI v4 until the full current publication subset has passed its gates.
+private extension NativelyCommand {
+    var isPublication: Bool {
+        switch self {
+        case .publicationOpen, .publicationStage, .publicationPublish,
+             .publicationAbort, .publicationQueryStatus:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
+/// The shared ABI-v5 publication identity.
 public struct NativelyPublicationIdentity: Equatable {
     public let sessionEpoch: UInt64
     public let boundaryNodeId: UInt64
@@ -240,12 +256,12 @@ enum NativelyPublicationEvents {
 /// UTF-8 validation, and geometry finiteness checks.
 public final class NativelyWireDecoder {
     public static let magic: UInt32 = 0x5654414E // 'NATV'
-    public static let abiVersion: UInt32 = 4
+    public static let abiVersion: UInt32 = 5
     public static let headerLength = 16
 
     public init() {}
 
-    /// Internal ABI-v5 recovery bodies. External packets remain ABI v4.
+    /// Decodes the ABI-v5 recovery bodies used by external publication records.
     public func decodePublicationAbortBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationAbort {
         guard body.count == 41 else { throw NativelyWireError.invalidLength }
         var offset = 0
@@ -280,8 +296,7 @@ public final class NativelyWireDecoder {
         return identity
     }
 
-    /// Parses the OPEN body independently for the ABI-v5 fixture proof. This
-    /// does not admit a v5 packet through the production ABI-v4 entry point.
+    /// Parses the OPEN body used by the external publication record.
     public func decodePublicationOpenBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationOpen {
         guard body.count == 49 else { throw NativelyWireError.invalidLength }
 
@@ -320,8 +335,7 @@ public final class NativelyWireDecoder {
         )
     }
 
-    /// Parses the exact v5 STAGE body while production bootstrap remains v4.
-    /// Nested records use the existing ordinary/navigation decoder unchanged.
+    /// Parses the exact v5 STAGE body using the ordinary/navigation decoder.
     public func decodePublicationStageBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationStage {
         guard body.count >= 58 else { throw NativelyWireError.invalidLength }
 
@@ -376,13 +390,15 @@ public final class NativelyWireDecoder {
         }
         packet.append(contentsOf: body[offset..<body.count])
         let mutations = try packet.withUnsafeBytes { try decode(buffer: $0) }
+        guard !mutations.contains(where: { $0.isPublication }) else {
+            throw NativelyWireError.invalidPublication
+        }
 
         return NativelyPublicationStage(identity: identity, revision: revision,
                                         requirements: requirements, mutations: mutations)
     }
 
-    /// Parses the exact v5 PUBLISH body for the internal Gate-D proof. The
-    /// ordinary entry point continues to reject top-level v5 packets.
+    /// Parses the exact v5 PUBLISH body using the ordinary/navigation decoder.
     public func decodePublicationPublishBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationPublish {
         guard body.count >= 56 else { throw NativelyWireError.invalidLength }
 
@@ -415,6 +431,9 @@ public final class NativelyWireDecoder {
         }
         packet.append(mutationBytes)
         let mutations = try packet.withUnsafeBytes { try decode(buffer: $0) }
+        guard !mutations.contains(where: { $0.isPublication }) else {
+            throw NativelyWireError.invalidPublication
+        }
 
         return NativelyPublicationPublish(identity: identity, stageRevision: revision,
                                            mutationBytes: mutationBytes, mutations: mutations)
@@ -609,6 +628,23 @@ public final class NativelyWireDecoder {
                 guard length <= buffer.count - offset else { throw NativelyWireError.truncatedBuffer }
                 let body = UnsafeRawBufferPointer(rebasing: buffer[offset..<(offset + length)])
                 commands.append(.navigation(try decodeNavigation(action: action, body: body)))
+                offset += length
+            case 0x0D: // PUBLICATION
+                guard offset < buffer.count else { throw NativelyWireError.truncatedBuffer }
+                let action = buffer[offset]
+                offset += 1
+                let length = Int(try readUInt32LE(buffer, at: &offset))
+                guard length <= buffer.count - offset else { throw NativelyWireError.truncatedBuffer }
+                let body = UnsafeRawBufferPointer(rebasing: buffer[offset..<(offset + length)])
+
+                switch action {
+                case 1: commands.append(.publicationOpen(try decodePublicationOpenBody(body)))
+                case 2: commands.append(.publicationStage(try decodePublicationStageBody(body)))
+                case 3: commands.append(.publicationPublish(try decodePublicationPublishBody(body)))
+                case 4: commands.append(.publicationAbort(try decodePublicationAbortBody(body)))
+                case 5: commands.append(.publicationQueryStatus(try decodePublicationQueryStatusBody(body)))
+                default: throw NativelyWireError.invalidPublication
+                }
                 offset += length
             default:
                 throw NativelyWireError.unknownOpcode

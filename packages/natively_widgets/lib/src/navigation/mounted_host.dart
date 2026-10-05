@@ -169,7 +169,11 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
       return completion.future;
     }
     final branch = context as Element;
-    container.root.retainNativeBranch(branch);
+    container.root.retainNativeBranch(
+      branch,
+      navigatorId: container.nativeId,
+      hasUnreleasedTransaction: () => navigation.active != null,
+    );
     _retainedBranch = branch;
     navigation.beginRetirement(waitForDescendants: descendants.isNotEmpty);
     if (descendants.isNotEmpty) {
@@ -280,6 +284,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                         final transaction = current.active;
                         return transaction == null ||
                             transaction.native ||
+                            transaction.before.isEmpty ||
                             transaction.before.last.lifetimeId !=
                                 entry.lifetimeId;
                       },

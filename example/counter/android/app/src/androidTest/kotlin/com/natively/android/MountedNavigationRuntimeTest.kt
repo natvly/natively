@@ -117,6 +117,100 @@ class MountedNavigationRuntimeTest {
         assertTrue(message, completed)
     }
 
+    @Test fun retiringFocusedEditorReleasesExactNativeOwnership() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedRetiringEditorCleanup") == "true")
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+        val host = NativelyAndroidHost.shared
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title }
+        fun editor(owner: String) = host.registry.values.filterIsInstance<NativelyEditText>()
+            .firstOrNull { it.text.toString().startsWith("$owner retained") }
+        val releases = mutableListOf<Long>()
+        var priorDispatcher: ((Long, String, ByteArray?) -> Unit)? = null
+        var observer: ((Long, String, ByteArray?) -> Unit)? = null
+        try {
+            awaitCondition("A and B root routes committed") {
+                host.pageNavigators.size == 2 && button("Push A detail")?.isShown == true &&
+                    button("Push B detail")?.isShown == true &&
+                    host.pageNavigators.values.all {
+                        it.isIdle && it.committedRouteCount == 1
+                    }
+            }
+            instrumentation.runOnMainSync { assertTrue(button("Push A detail")!!.performClick()) }
+            awaitCondition("A detail editor committed") { editor("A")?.isShown == true }
+
+            val aEditor = editor("A")!!
+            val aNodeId = aEditor.nodeId!!
+            val aOwner = host.pageNavigators.values.single { navigation ->
+                navigation.ownerFragment.view?.let { root ->
+                    generateSequence(aEditor as View?) { it.parent as? View }.any { it === root }
+                } == true
+            }
+            val bOwner = host.pageNavigators.values.single { it !== aOwner }
+            awaitCondition("A detail transition committed before editor input") {
+                aOwner.isIdle && aOwner.committedRouteCount == 2 &&
+                    aEditor.isShown && aEditor.isAttachedToWindow
+            }
+            instrumentation.runOnMainSync {
+                priorDispatcher = host.eventDispatcher
+                val forwarding = priorDispatcher
+                observer = { node, name, bytes ->
+                    if (name == "navigation" && bytes?.getOrNull(2)?.toInt() == 8)
+                        releases.add(node)
+                    forwarding?.invoke(node, name, bytes)
+                }
+                host.eventDispatcher = observer
+            }
+            val location = IntArray(2)
+            instrumentation.runOnMainSync { aEditor.getLocationOnScreen(location) }
+            android.util.Log.i("MountedNavigationTest",
+                "READY editor-focus x=${location[0] + aEditor.width / 2} " +
+                    "y=${location[1] + aEditor.height / 2}")
+            awaitCondition("A editor receives framework-owned focus") {
+                editor("A")?.hasFocus() == true
+            }
+            assertSame("Focus must retain the mounted native editor", aEditor, editor("A"))
+            instrumentation.runOnMainSync { assertTrue(button("Remove A")!!.performClick()) }
+
+            awaitCondition("A terminal release removes the editor and clears focus") {
+                releases.count { it == aOwner.navigatorNodeId } == 1 &&
+                    host.registry[aNodeId] == null && aEditor.nodeId == null &&
+                    aEditor.host == null && !aEditor.isAttachedToWindow &&
+                    !aEditor.hasFocus() &&
+                    host.registeredEvents.none { it.nodeId == aNodeId } &&
+                    button("Recreate A")?.isShown == true &&
+                    button("Push B detail")?.isShown == true
+            }
+            assertEquals(listOf(aOwner.navigatorNodeId), releases)
+            assertEquals(-1, host.triggerEvent(aNodeId, "onChanged"))
+            assertSame(bOwner, host.pageNavigators.values.single())
+            instrumentation.runOnMainSync { assertTrue(button("Push B detail")!!.performClick()) }
+            awaitCondition("B editor mounts after A terminal release") {
+                editor("B")?.isShown == true && button("Pop B detail")?.isShown == true &&
+                    host.pageNavigators.values.single().isIdle &&
+                    host.pageNavigators.values.single().committedRouteCount == 2
+            }
+            assertTrue(editor("B")!!.isAttachedToWindow)
+            instrumentation.runOnMainSync { assertTrue(button("Pop B detail")!!.performClick()) }
+            awaitCondition("B route remains usable after A editor cleanup") {
+                button("Push B detail")?.isShown == true &&
+                    host.registry.values.filterIsInstance<android.widget.TextView>()
+                        .any { it.text.toString().contains("B result: done") }
+            }
+        } finally {
+            instrumentation.runOnMainSync {
+                if (host.eventDispatcher === observer) host.eventDispatcher = priorDispatcher
+                activity.finish()
+            }
+        }
+    }
+
     @Test fun recreatedNavigatorStagesDrawableWithoutPublishing() {
         org.junit.Assume.assumeTrue(
             InstrumentationRegistry.getArguments().getString("mountedPublicationStage") == "true")
@@ -567,7 +661,9 @@ class MountedNavigationRuntimeTest {
         try {
             awaitCondition("first route is committed") {
                 button("Push details")?.isShown == true &&
-                    NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()?.ownedRoots?.size == 1
+                    NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()?.let {
+                        it.ownedRoots.size == 1 && it.committedRouteCount == 1 && it.isIdle
+                    } == true
             }
             lateinit var home: Button
             instrumentation.runOnMainSync {
@@ -578,10 +674,9 @@ class MountedNavigationRuntimeTest {
                 button("Pop details")?.isShown == true &&
                     scopeFragments(activity).any {
                         if (sheet) it is NativelySheetFragment else it is NativelyRouteFragment && it.tag?.endsWith(":2") == true
-                    } && NativelyAndroidHost.shared.pageNavigators.values.single().ownedRoots.size == 2 &&
-                    (!nativeBack || NativelyAndroidHost.shared.pageNavigators.values.single().let {
-                        it.isIdle && it.committedRouteCount == 2
-                    })
+                    } && NativelyAndroidHost.shared.pageNavigators.values.single().let {
+                        it.ownedRoots.size == 2 && it.isIdle && it.committedRouteCount == 2
+                    }
             }
             if (nativeDrag) {
                 var x = 0f
@@ -652,6 +747,168 @@ class MountedNavigationRuntimeTest {
             }
         } finally {
             instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun sheetPresenterRemainsAttachedBehindDialog() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedSheetPresenter") == "true")
+
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title }
+
+        try {
+            awaitCondition("sheet example home committed") {
+                button("Push details")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.committedRouteCount == 1
+            }
+
+            val navigator = host.pageNavigators.values.single()
+            val presenter = navigator.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelyRouteFragment>().single()
+            val presenterView = presenter.requireView()
+            val presenterParent = presenterView.parent
+            val home = button("Push details")!!
+
+            instrumentation.runOnMainSync { assertTrue(home.performClick()) }
+            awaitCondition("Material sheet committed") {
+                navigator.committedRouteCount == 2 && navigator.isIdle &&
+                    navigator.ownerFragment.childFragmentManager.fragments
+                        .filterIsInstance<NativelySheetFragment>().singleOrNull()?.isAdded == true
+            }
+            android.os.SystemClock.sleep(1000)
+
+            val screen = instrumentation.uiAutomation.takeScreenshot()
+            val backdropPixel = screen.getPixel(screen.width / 2, 300)
+            screen.recycle()
+            assertTrue("Sheet backdrop must show its dimmed white presenter, not black",
+                android.graphics.Color.red(backdropPixel) in 85..120 &&
+                    android.graphics.Color.green(backdropPixel) in 85..120 &&
+                    android.graphics.Color.blue(backdropPixel) in 85..120)
+
+            instrumentation.runOnMainSync {
+                val wrapper = navigator.ownerFragment.childFragmentManager.fragments
+                    .filterIsInstance<NativelySheetFragment>().single()
+                assertSame(presenterView, presenter.requireView())
+                assertSame(presenterParent, presenterView.parent)
+                assertTrue(presenterView.isAttachedToWindow)
+                assertEquals(View.VISIBLE, presenterView.visibility)
+                assertEquals(1f, presenterView.alpha)
+                assertTrue(presenterView.isShown)
+                assertTrue(home.isShown)
+            }
+
+            val wrapper = navigator.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelySheetFragment>().single()
+            instrumentation.runOnMainSync {
+                (wrapper.requireView() as ViewGroup).getChildAt(0).alpha = 0f
+            }
+            android.os.SystemClock.sleep(1000)
+            val noScrim = instrumentation.uiAutomation.takeScreenshot()
+            assertEquals("The actual presenter must show through a transparent scrim",
+                android.graphics.Color.WHITE, noScrim.getPixel(noScrim.width / 2, 300))
+            noScrim.recycle()
+
+            instrumentation.runOnMainSync {
+                (wrapper.requireView() as ViewGroup).getChildAt(0).alpha = 1f
+                assertTrue(button("Pop details")!!.performClick())
+            }
+            awaitCondition("same presenter revealed after sheet dismissal") {
+                navigator.committedRouteCount == 1 && navigator.isIdle &&
+                    presenter.isAdded && presenter.view === presenterView &&
+                    presenterView.isShown && home.isShown &&
+                    navigator.ownerFragment.childFragmentManager.fragments
+                        .none { it is NativelySheetFragment }
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun pageForwardKeepsPresenterDrawable() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedPageFrames") == "true")
+
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title }
+
+        var observer: android.view.ViewTreeObserver.OnPreDrawListener? = null
+        try {
+            awaitCondition("public example home committed") {
+                button("Push details")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.committedRouteCount == 1
+            }
+
+            val navigator = host.pageNavigators.values.single()
+            val presenter = navigator.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelyRouteFragment>().single()
+            val presenterView = presenter.requireView()
+            val home = button("Push details")!!
+            val frames = CopyOnWriteArrayList<Boolean>()
+            val oldPageVisible = CopyOnWriteArrayList<Boolean>()
+
+            instrumentation.runOnMainSync {
+                observer = android.view.ViewTreeObserver.OnPreDrawListener {
+                    val routes = navigator.ownerFragment.childFragmentManager.fragments
+                        .filterIsInstance<NativelyRouteFragment>()
+                    val incoming = routes.firstOrNull { it !== presenter }
+                    val incomingView = incoming?.view
+                    val incomingRect = android.graphics.Rect()
+                    val oldRect = android.graphics.Rect()
+                    val incomingOnScreen = incomingView?.getGlobalVisibleRect(incomingRect) == true
+                    val oldOnScreen = presenterView.getGlobalVisibleRect(oldRect)
+                    if (incomingView != null) {
+                        oldPageVisible.add(oldOnScreen && presenterView.isShown &&
+                            presenterView.alpha == 1f && home.isShown)
+                    }
+                    frames.add(oldOnScreen || incomingOnScreen)
+                    true
+                }
+                activity.window.decorView.viewTreeObserver.addOnPreDrawListener(observer)
+                assertTrue(button("Push details")!!.performClick())
+            }
+
+            awaitCondition("public detail committed") {
+                navigator.committedRouteCount == 2 && navigator.isIdle
+            }
+            instrumentation.runOnMainSync {
+                observer?.let { activity.window.decorView.viewTreeObserver.removeOnPreDrawListener(it) }
+            }
+            assertTrue("No forward traversal frames captured", frames.isNotEmpty())
+            assertTrue("Incoming page was never observed", oldPageVisible.isNotEmpty())
+            assertTrue("Neither native page was visible during forward traversal",
+                frames.all { it })
+            assertTrue("Presenter became unavailable during forward traversal",
+                oldPageVisible.all { it })
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            assertEquals("IME must consume Back before the page", 2,
+                navigator.committedRouteCount)
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            awaitCondition("same presenter restored after page pop") {
+                navigator.committedRouteCount == 1 && navigator.isIdle &&
+                    presenter.view === presenterView && presenterView.isShown && home.isShown
+            }
+        } finally {
+            instrumentation.runOnMainSync {
+                observer?.let { activity.window.decorView.viewTreeObserver.removeOnPreDrawListener(it) }
+                activity.finish()
+            }
         }
     }
 
@@ -772,9 +1029,16 @@ class MountedNavigationRuntimeTest {
     @Test fun scopedRetirementWaitsForMaterialAccessibilityDismissal() =
         sheetDismissalRetirementThroughRuntime(accessibility = true)
 
-    @Test fun scopedRetirementWaitsForMaterialPredictiveCommit() {
+    @Test fun scopedRetirementWaitsForMaterialPredictiveCommit() =
+        materialPredictiveRetirementThroughRuntime(cancel = false)
+
+    @Test fun scopedRetirementWaitsForMaterialPredictiveCancellation() =
+        materialPredictiveRetirementThroughRuntime(cancel = true)
+
+    private fun materialPredictiveRetirementThroughRuntime(cancel: Boolean) {
         org.junit.Assume.assumeTrue(
-            InstrumentationRegistry.getArguments().getString("mountedSheetRetirementPredictive") == "true")
+            InstrumentationRegistry.getArguments().getString(
+                if (cancel) "mountedSheetRetirementPredictiveCancel" else "mountedSheetRetirementPredictive") == "true")
         val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
         instrumentation.targetContext.startActivity(
             Intent(instrumentation.targetContext, MainActivity::class.java)
@@ -790,9 +1054,12 @@ class MountedNavigationRuntimeTest {
         var behavior: com.google.android.material.bottomsheet.BottomSheetBehavior<android.widget.FrameLayout>? = null
         val releases = mutableListOf<Long>()
         var starts = 0
+        var cancellations = 0
         var sawHidden = false
         var attachedAtStart = false
         var releasedAtStart = false
+        var attachedAtCancellation = false
+        var releasedAtCancellation = false
         try {
             awaitCondition("sheet fixture home committed") {
                 button("Open sheet")?.isShown == true && host.pageNavigators.size == 1 &&
@@ -841,20 +1108,37 @@ class MountedNavigationRuntimeTest {
                         assertTrue(button("Remove sheet scope")!!.performClick())
                     }
                 }
+                val forwardCancel = wrapper.interactionCancelled
+                wrapper.interactionCancelled = {
+                    if (++cancellations == 1) {
+                        attachedAtCancellation = wrapper.isAdded &&
+                            navigation.ownedRoots.size == 2 &&
+                            navigation.ownerFragment.childFragmentManager.fragments.any { it === wrapper }
+                        releasedAtCancellation = releases.isNotEmpty()
+                    }
+                    forwardCancel?.invoke()
+                }
             }
-            android.util.Log.i("MountedNavigationTest", "READY sheet-retirement-predictive y=1400")
+            android.util.Log.i("MountedNavigationTest",
+                "READY sheet-retirement-predictive-${if (cancel) "cancel" else "commit"} y=1400")
             awaitCondition("native predictive back starts and removes logical scope") {
                 starts > 0 && button("Recreate sheet scope")?.isShown == true
             }
             assertTrue("Material sheet remains attached at predictive start", attachedAtStart)
             assertFalse("Retirement cannot release at predictive start", releasedAtStart)
             awaitCondition("Material predictive commit reaches HIDDEN then releases") {
-                sawHidden && releases.count { it == navigation.navigatorNodeId } == 1 &&
+                (!cancel || cancellations > 0) && sawHidden &&
+                    releases.count { it == navigation.navigatorNodeId } == 1 &&
                     !navigation.ownerFragment.isAdded && host.pageNavigators.isEmpty() &&
                     host.registry.values.filterIsInstance<android.widget.TextView>()
                         .any { it.text.toString() == "Sheet result: null" }
             }
             assertTrue(starts >= 1)
+            if (cancel) {
+                assertEquals("Material must report one cancellation", 1, cancellations)
+                assertTrue("The same sheet must remain attached at cancellation", attachedAtCancellation)
+                assertFalse("Cancellation cannot release before native terminal cleanup", releasedAtCancellation)
+            }
             assertEquals(listOf(navigation.navigatorNodeId), releases)
             assertSame(applicationRoot, host.rootView)
         } finally {
@@ -1204,10 +1488,18 @@ class MountedNavigationRuntimeTest {
     @Test fun scopedRetirementRecreatesNavigatorBeforeOldRelease() =
         programmaticPageRetirementThroughRuntime(pop = false, recreateBeforeRelease = true)
 
+    @Test fun scopedRetirementDeliversOldRouteMetricsAfterReplacementMounts() =
+        programmaticPageRetirementThroughRuntime(
+            pop = true,
+            recreateBeforeRelease = true,
+            metricsAfterReplacement = true,
+        )
+
     private fun programmaticPageRetirementThroughRuntime(
         pop: Boolean,
         recreateBeforeRelease: Boolean = false,
         geometryDuringLease: Boolean = false,
+        metricsAfterReplacement: Boolean = false,
     ) {
         org.junit.Assume.assumeTrue(
             InstrumentationRegistry.getArguments().getString("mountedRetirementProgrammatic") == "true")
@@ -1223,6 +1515,9 @@ class MountedNavigationRuntimeTest {
         var priorDispatcher: ((Long, String, ByteArray?) -> Unit)? = null
         var observer: ((Long, String, ByteArray?) -> Unit)? = null
         val releases = mutableListOf<Long>()
+        val oldMetricsAfterReplacement = mutableListOf<ByteArray>()
+        var replacementIdForObservation: Long? = null
+        var oldMetricHadThreeOwners = false
         var transitionStarts = 0
         var transitionEnds = 0
         val transitionListener = object : androidx.transition.Transition.TransitionListener {
@@ -1259,6 +1554,14 @@ class MountedNavigationRuntimeTest {
                 val forwarding = priorDispatcher
                 observer = { node, name, bytes ->
                     if (name == "navigation" && bytes?.getOrNull(2)?.toInt() == 8) releases.add(node)
+                    if (name == "navigation" && node == a.navigatorNodeId &&
+                        bytes?.getOrNull(2)?.toInt() == 2 && replacementIdForObservation != null &&
+                        releases.isEmpty()) {
+                        oldMetricsAfterReplacement.add(bytes.copyOf())
+                        oldMetricHadThreeOwners = host.pageNavigators[a.navigatorNodeId] === a &&
+                            host.pageNavigators[replacementIdForObservation] != null &&
+                            host.pageNavigators[b.navigatorNodeId] === b
+                    }
                     forwarding?.invoke(node, name, bytes)
                 }
                 host.eventDispatcher = observer
@@ -1328,6 +1631,34 @@ class MountedNavigationRuntimeTest {
                 }
                 assertTrue("Replacement Navigator needs a new native identity",
                     host.pageNavigators.keys.any { it != a.navigatorNodeId && it != b.navigatorNodeId })
+                replacementIdForObservation = host.pageNavigators.keys.single {
+                    it != a.navigatorNodeId && it != b.navigatorNodeId
+                }
+            }
+            if (metricsAfterReplacement) {
+                assertTrue("Old native owner must still be leased", releases.isEmpty())
+                instrumentation.runOnMainSync {
+                    val oldRoute = manager.fragments.filterIsInstance<NativelyRouteFragment>()
+                        .last { it.view != null }
+                    val oldView = oldRoute.requireView()
+                    oldView.layout(oldView.left, oldView.top, oldView.right, oldView.bottom - 16)
+                    oldView.invalidate()
+                }
+                awaitCondition("old route publishes native metrics after A2 mounts") {
+                    oldMetricsAfterReplacement.isNotEmpty()
+                }
+                assertTrue("Metrics callback must see old A, new A2 and B concurrently",
+                    oldMetricHadThreeOwners)
+                val oldMetrics = ByteBuffer.wrap(oldMetricsAfterReplacement.first())
+                    .order(ByteOrder.LITTLE_ENDIAN)
+                assertEquals("Metrics must retain old A's Navigator identity",
+                    a.navigatorNodeId, oldMetrics.getLong(15))
+                assertTrue("Old metrics must retain a native transaction identity",
+                    oldMetrics.getLong(23) > 0)
+                assertTrue("Old metrics must name its presentation",
+                    oldMetrics.getLong(39) > 0)
+                assertTrue("Old view geometry must advance its metrics generation",
+                    oldMetrics.getLong(47) > 1)
             }
             awaitCondition("A native owner released once") {
                 releases.count { it == a.navigatorNodeId } == 1 &&
@@ -1538,7 +1869,12 @@ class MountedNavigationRuntimeTest {
             motion(android.view.MotionEvent.ACTION_UP, if (cancel) 1f else width * .54f)
         }
         try {
-            awaitCondition("first route committed") { button("Push details")?.isShown == true }
+            awaitCondition("first route committed") {
+                button("Push details")?.isShown == true &&
+                    NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    } == true
+            }
             lateinit var home: Button
             instrumentation.runOnMainSync {
                 home = button("Push details")!!
@@ -1546,6 +1882,9 @@ class MountedNavigationRuntimeTest {
             }
             awaitCondition("native detail committed") {
                 button("Pop details")?.isShown == true &&
+                    NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 2 && it.isIdle
+                    } == true &&
                     scopeFragments(activity).any {
                         if (sheetPresentation) it is NativelySheetFragment
                         else it is NativelyRouteFragment && it.tag?.endsWith(":2") == true

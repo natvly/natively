@@ -203,60 +203,231 @@ void main() {
     expect(retiredCount, 0);
   });
 
-  test('old retirement proof cannot retire a replacement Navigator lifetime', () async {
-    await seed();
-    nav.beginRetirement();
-    final oldRequest = retirementRequests.single;
-    final replacementDisposed = <int>[];
-    final replacementRequests = <NavigationTransactionIdentity>[];
-    final replacement = NavigationTransactions(
-      epoch: 7,
-      navigatorId: 12,
-      prepare: (_) {},
-      acknowledge: (_) {},
-      retireNavigator: replacementRequests.add,
-      dispose: (entry) => replacementDisposed.add(entry.lifetimeId),
-      diagnostic: (_) {},
-    );
-    final newPush = replacement.push(route<Object?>('home'));
-    await pump();
-    final newTransaction = replacement.active!;
-    replacement.accepted(newTransaction.identity);
-    final presentation = newTransaction.incomingPresentationIds.single;
-    replacement.measured(
-      newTransaction.identity,
-      presentation,
-      1,
-      const MediaQueryData(size: Size(320, 480)),
-    );
-    replacement.contentCommitted(newTransaction.identity, presentation, 1);
-    replacement.began(newTransaction.identity);
-    replacement.settle(
-      newTransaction.identity,
-      NavigationOutcome.committed,
-      actualRevision: 1,
-      actualPresentations: [presentation],
-    );
-    replacement.released(newTransaction.identity, const []);
-    await newPush.committed;
+  test(
+    'old retirement proof cannot retire a replacement Navigator lifetime',
+    () async {
+      await seed();
+      nav.beginRetirement();
+      final oldRequest = retirementRequests.single;
+      final replacementDisposed = <int>[];
+      final replacementRequests = <NavigationTransactionIdentity>[];
+      final replacement = NavigationTransactions(
+        epoch: 7,
+        navigatorId: 12,
+        prepare: (_) {},
+        acknowledge: (_) {},
+        retireNavigator: replacementRequests.add,
+        dispose: (entry) => replacementDisposed.add(entry.lifetimeId),
+        diagnostic: (_) {},
+      );
+      final newPush = replacement.push(route<Object?>('home'));
+      await pump();
+      final newTransaction = replacement.active!;
+      replacement.accepted(newTransaction.identity);
+      final presentation = newTransaction.incomingPresentationIds.single;
+      replacement.measured(
+        newTransaction.identity,
+        presentation,
+        1,
+        const MediaQueryData(size: Size(320, 480)),
+      );
+      replacement.contentCommitted(newTransaction.identity, presentation, 1);
+      replacement.began(newTransaction.identity);
+      replacement.settle(
+        newTransaction.identity,
+        NavigationOutcome.committed,
+        actualRevision: 1,
+        actualPresentations: [presentation],
+      );
+      replacement.released(newTransaction.identity, const []);
+      await newPush.committed;
 
-    final oldProof = NativeNavigationEvent.navigatorReleased(oldRequest, [1]);
-    replacement.handleNativeEvent(oldProof, (_) => 0);
-    nav.handleNativeEvent(
-      NativeNavigationEvent.navigatorReleased(
-        NavigationTransactionIdentity(7, 11, oldRequest.transactionId + 2, 1),
-        [1],
-      ),
-      (_) => 0,
-    );
-    nav.handleNativeEvent(oldProof, (_) => 0);
-    replacement.handleNativeEvent(oldProof, (_) => 0);
+      final oldProof = NativeNavigationEvent.navigatorReleased(oldRequest, [1]);
+      replacement.handleNativeEvent(oldProof, (_) => 0);
+      nav.handleNativeEvent(
+        NativeNavigationEvent.navigatorReleased(
+          NavigationTransactionIdentity(7, 11, oldRequest.transactionId + 2, 1),
+          [1],
+        ),
+        (_) => 0,
+      );
+      nav.handleNativeEvent(oldProof, (_) => 0);
+      replacement.handleNativeEvent(oldProof, (_) => 0);
 
-    expect(disposed, [1]);
-    expect(replacementDisposed, isEmpty);
-    expect(replacement.committed, hasLength(1));
-    expect(replacementRequests, isEmpty);
-  });
+      expect(disposed, [1]);
+      expect(replacementDisposed, isEmpty);
+      expect(replacement.committed, hasLength(1));
+      expect(replacementRequests, isEmpty);
+    },
+  );
+
+  test(
+    'late metrics from a retiring Navigator cannot schedule Dart layout',
+    () async {
+      await seed();
+      final oldPresentation = nav.committed.single.presentationId;
+      final oldIdentity = preparations.single.identity;
+      final originalEnvironment = nav.measuredEnvironment(oldPresentation);
+      final originalGeneration = nav.measuredGeneration(oldPresentation);
+
+      nav.beginRetirement();
+      final scheduled = nav.handleNativeEvent(
+        NativeNavigationEvent.metrics(
+          oldIdentity,
+          oldPresentation,
+          originalGeneration! + 1,
+          const NativeEnvironmentSnapshot(
+            logicalWidth: 400,
+            logicalHeight: 500,
+            devicePixelRatio: 1,
+            paddingLeft: 0,
+            paddingTop: 0,
+            paddingRight: 0,
+            paddingBottom: 0,
+            viewPaddingLeft: 0,
+            viewPaddingTop: 0,
+            viewPaddingRight: 0,
+            viewPaddingBottom: 0,
+            viewInsetsLeft: 0,
+            viewInsetsTop: 0,
+            viewInsetsRight: 0,
+            viewInsetsBottom: 0,
+            orientation: 0,
+            textDirection: 1,
+          ),
+        ),
+        (_) => 0,
+      );
+
+      expect(scheduled, isFalse);
+      expect(nav.measuredEnvironment(oldPresentation), originalEnvironment);
+      expect(nav.measuredGeneration(oldPresentation), originalGeneration);
+      expect(retirementRequests, hasLength(1));
+      expect(disposed, isEmpty);
+
+      nav.handleNativeEvent(
+        NativeNavigationEvent.navigatorReleased(retirementRequests.single, [
+          oldPresentation,
+        ]),
+        (_) => 0,
+      );
+      expect(retiredCount, 1);
+      expect(disposed, [1]);
+    },
+  );
+
+  test(
+    'old route events cannot affect replacement or sibling transactions',
+    () async {
+      await seed();
+      final oldIdentity = preparations.single.identity;
+      final oldPresentation = nav.committed.single.presentationId;
+      nav.beginRetirement();
+
+      NavigationTransactions independent(int navigatorId) =>
+          NavigationTransactions(
+            epoch: 7,
+            navigatorId: navigatorId,
+            prepare: (_) {},
+            acknowledge: (_) {},
+            dispose: (_) {},
+            diagnostic: (_) {},
+          );
+      final replacement = independent(12);
+      final sibling = independent(13);
+      final replacementPush = replacement.push(route<void>('replacement'));
+      final siblingPush = sibling.push(route<void>('sibling'));
+      await pump();
+      final replacementActive = replacement.active!;
+      final siblingActive = sibling.active!;
+
+      final oldEvents = <NativeNavigationEvent>[
+        NativeNavigationEvent.metrics(
+          oldIdentity,
+          oldPresentation,
+          2,
+          const NativeEnvironmentSnapshot(
+            logicalWidth: 400,
+            logicalHeight: 500,
+            devicePixelRatio: 1,
+            paddingLeft: 0,
+            paddingTop: 0,
+            paddingRight: 0,
+            paddingBottom: 0,
+            viewPaddingLeft: 0,
+            viewPaddingTop: 0,
+            viewPaddingRight: 0,
+            viewPaddingBottom: 0,
+            viewInsetsLeft: 0,
+            viewInsetsTop: 0,
+            viewInsetsRight: 0,
+            viewInsetsBottom: 0,
+            orientation: 0,
+            textDirection: 1,
+          ),
+        ),
+        NativeNavigationEvent.start(oldIdentity, 1, oldPresentation),
+        NativeNavigationEvent.began(oldIdentity),
+        NativeNavigationEvent.settled(
+          oldIdentity,
+          NavigationOutcome.committed,
+          2,
+          0,
+          const [],
+        ),
+        NativeNavigationEvent.released(oldIdentity, [oldPresentation]),
+        NativeNavigationEvent.fault(oldIdentity, -21),
+        NativeNavigationEvent.status(
+          oldIdentity,
+          NativeNavigationPhase.released,
+        ),
+      ];
+      for (final event in oldEvents) {
+        expect(replacement.handleNativeEvent(event, (_) => 0), isFalse);
+        expect(sibling.handleNativeEvent(event, (_) => 0), isFalse);
+      }
+      expect(replacement.active, same(replacementActive));
+      expect(sibling.active, same(siblingActive));
+      expect(replacement.isFaulted, isFalse);
+      expect(sibling.isFaulted, isFalse);
+
+      for (final current in [replacement, sibling]) {
+        final tx = current.active!;
+        current.accepted(tx.identity);
+        final presentation = tx.incomingPresentationIds.single;
+        current.measured(
+          tx.identity,
+          presentation,
+          1,
+          const MediaQueryData(size: Size(320, 480)),
+        );
+        current.contentCommitted(tx.identity, presentation, 1);
+        current.began(tx.identity);
+        current.settle(
+          tx.identity,
+          NavigationOutcome.committed,
+          actualRevision: 1,
+          actualPresentations: [presentation],
+        );
+        current.released(tx.identity, const []);
+        expect(current.committed, hasLength(1));
+      }
+      await replacementPush.committed;
+      await siblingPush.committed;
+      expect(retirementRequests, hasLength(1));
+      expect(disposed, isEmpty);
+
+      nav.handleNativeEvent(
+        NativeNavigationEvent.navigatorReleased(retirementRequests.single, [
+          oldPresentation,
+        ]),
+        (_) => 0,
+      );
+      expect(disposed, [1]);
+      expect(replacement.committed, hasLength(1));
+      expect(sibling.committed, hasLength(1));
+    },
+  );
 
   test(
     'preparation delta inserts only the new sheet with its base presenter',

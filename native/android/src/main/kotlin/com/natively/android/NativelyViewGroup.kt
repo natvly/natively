@@ -25,6 +25,8 @@ open class NativelyViewGroup @JvmOverloads constructor(
 
     private var publicationBlockedChild: View? = null
     private var consumingBlockedTouch = false
+    private var inputBlocked = false
+    private var consumingOwnTouch = false
 
     /** Rejects new touch streams in one held old branch without disturbing a
      * stream already dispatched to a platform owner before publication OPEN. */
@@ -38,16 +40,24 @@ open class NativelyViewGroup @JvmOverloads constructor(
         consumingBlockedTouch = false
     }
 
+    /** A covered route remains drawable but must not admit a new touch stream.
+     * An already dispatched stream keeps its native owner through its terminal event. */
+    fun setInputBlocked(blocked: Boolean) {
+        inputBlocked = blocked
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            consumingOwnTouch = inputBlocked
             val child = publicationBlockedChild
             consumingBlockedTouch = child != null &&
                 event.x >= child.left && event.x < child.right &&
                 event.y >= child.top && event.y < child.bottom
         }
-        if (consumingBlockedTouch) {
+        if (consumingOwnTouch || consumingBlockedTouch) {
             if (event.actionMasked == MotionEvent.ACTION_UP ||
                 event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                consumingOwnTouch = false
                 consumingBlockedTouch = false
             }
             return true

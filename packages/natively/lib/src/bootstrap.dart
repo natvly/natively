@@ -503,6 +503,19 @@ void _runApp(Widget app) {
           );
         }
 
+        final retiredAcknowledgements = root
+            .stageRetiredNavigationAcknowledgements();
+        if (retiredAcknowledgements.isNotEmpty) {
+          return NativeMaterializationResult(
+            snapshot: previous,
+            observedDiffBase: previous,
+            additionalMutations: retiredAcknowledgements,
+            promoteSnapshotOnCommit: false,
+            onCommitSuccess: root.acknowledgePendingMutations,
+            onCommitFailure: root.rollbackPendingMutations,
+          );
+        }
+
         for (final request
             in publication?.candidates ??
                 const <
@@ -566,7 +579,8 @@ void _runApp(Widget app) {
             );
           }
 
-          if (root.isPublicationCandidateDrawableFor(identity)) {
+          if (root.isPublicationCandidateDrawableFor(identity) &&
+              !root.publicationWaitsForRetainedNavigation(identity)) {
             final revision = root.nextPublicationStageRevisionFor(identity) - 1;
             final target = root.publicationScopedSnapshot(
               identity,

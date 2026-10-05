@@ -66,8 +66,8 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The common Android/iOS mutation protocol baseline is ABI `4`. The current
-Phase 14B ADR-0027 development slice uses ABI `5` in Dart and Android. It
+The current mutation protocol is ABI `5` in Dart, Android, and iOS. Phase 14B
+ADR-0027 publication uses ABI `5`. It
 implements `PUBLICATION OPEN`, `STAGE`, candidate-scoped `DRAWABLE`, `PUBLISH`,
 and exact `PUBLISHED` evidence. `STAGE` carries the accepted identity, increasing
 stage revision, required-presentation manifest, and canonical nested mutation
@@ -83,10 +83,13 @@ admission is scoped per coherent native boundary: independent sibling requests
 can stage and publish in either order, while each exact `PUBLISHED` promotes only
 its boundary into the one canonical published snapshot. A request with
 `candidateRootId=0` removes an old child without staging a fake candidate;
-`oldRootId=0` inserts a candidate without a fake old view. The Android v5 host
-and the iOS internal production handler accept these zero-root paths. The iOS
-external decoder still rejects v5 packets and advertises ABI `4`; matched
-application-facing Gate E remains open. The complete accepted contract is in
+`oldRootId=0` inserts a candidate without a fake old view. Both native hosts
+accept these zero-root paths. The iOS external decoder accepts the five
+PUBLICATION actions and routes them to the production host. Matched
+Dart-v5/iOS-v5 Gate E acceptance passed on the exercised iOS 26.0 Simulator,
+including lost-PUBLISHED QUERY_STATUS recovery and duplicate-terminal control.
+The normal matched A/B navigation flow also passed on the connected iPhone 14
+Pro Max. The complete accepted contract is in
 ADR-0027. The Dart runtime must reject incompatible host versions with a clear
 error. Native text measurement has its own independently versioned ABI and is currently at
 measurement ABI v2; both native hosts continue to accept legacy v1 plain-text
@@ -103,7 +106,7 @@ the host emits `navigatorReleased` only in response to the new action. An older
 v4 decoder rejects an unknown action/event deterministically, but that late
 rejection alone is not a sufficient bootstrap compatibility check.
 
-## Canonical Binary Wire Protocol (ABI v4)
+## Canonical Binary Wire Protocol (ABI v5)
 
 The production transport uses a contiguous, binary, deterministic, length-bounded, Little-Endian wire format.
 
@@ -115,7 +118,7 @@ The production transport uses a contiguous, binary, deterministic, length-bounde
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                       Magic: 'NATV' (0x5654414E)              |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                       ABI Version: 4                          |
+|                       ABI Version: 5                          |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                       Mutation Count                          |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -124,7 +127,7 @@ The production transport uses a contiguous, binary, deterministic, length-bounde
 ```
 
 - **Magic**: 4 bytes ASCII `'N', 'A', 'T', 'V'` (`0x5654414E` in Little-Endian `uint32`).
-- **ABI Version**: `uint32_t` (currently `4`).
+- **ABI Version**: `uint32_t` (currently `5`).
 - **Mutation Count**: `uint32_t` specifying the exact number of mutation records in the batch.
 - **Payload Byte Length**: `uint32_t` specifying the total length in bytes of all mutation records following the header. The total buffer size must equal `16 + Payload Byte Length`. Any mismatch is rejected.
 

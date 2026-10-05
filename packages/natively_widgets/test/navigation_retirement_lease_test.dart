@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_framework/natively_framework.dart';
@@ -42,9 +44,11 @@ class _TrackedPageRoute<T extends Object?> extends NativePageRoute<T> {
 }
 
 class _TrackedEditor extends StatefulWidget {
-  const _TrackedEditor(this.onDispose);
+  const _TrackedEditor(this.onDispose, {this.onSubmitted, this.onChanged});
 
   final void Function() onDispose;
+  final void Function(String)? onSubmitted;
+  final void Function(String)? onChanged;
 
   @override
   State<_TrackedEditor> createState() => _TrackedEditorState();
@@ -66,14 +70,41 @@ class _TrackedEditorState extends State<_TrackedEditor> {
   Widget build(BuildContext context) => SizedBox(
     width: 200,
     height: 50,
-    child: TextField(focusNode: focus, controller: controller),
+    child: TextField(
+      focusNode: focus,
+      controller: controller,
+      onSubmitted: widget.onSubmitted,
+      onChanged: widget.onChanged,
+    ),
   );
+}
+
+Uint8List _editPayload(String value) {
+  final text = utf8.encode(value);
+  final bytes = Uint8List(20 + text.length);
+  final data = ByteData.sublistView(bytes)
+    ..setUint32(0, text.length, Endian.little);
+  bytes.setRange(4, 4 + text.length, text);
+  for (final (index, offset) in [text.length, text.length, -1, -1].indexed) {
+    data.setInt32(4 + text.length + index * 4, offset, Endian.little);
+  }
+  return bytes;
+}
+
+Uint8List _submitPayload(String value) {
+  final text = utf8.encode(value);
+  final bytes = Uint8List(4 + text.length);
+  ByteData.sublistView(bytes).setUint32(0, text.length, Endian.little);
+  bytes.setRange(4, bytes.length, text);
+  return bytes;
 }
 
 void main() {
   test('child Navigator retires before its parent native owner', () async {
     var childActions = 0;
     var editorDisposals = 0;
+    final submitted = <String>[];
+    final changes = <String>[];
     final childRoute = _TrackedPageRoute<String>(
       builder: (_) => Column(
         children: [
@@ -85,7 +116,11 @@ void main() {
               onPressed: () => childActions++,
             ),
           ),
-          _TrackedEditor(() => editorDisposals++),
+          _TrackedEditor(
+            () => editorDisposals++,
+            onSubmitted: submitted.add,
+            onChanged: changes.add,
+          ),
         ],
       ),
     );
@@ -301,6 +336,9 @@ void main() {
     final childButton = engine.committedSnapshot.nodes.values.singleWhere(
       (node) => node.viewType == const NativeViewType('UIButton'),
     );
+    final childEditor = engine.committedSnapshot.nodes.values.singleWhere(
+      (node) => node.viewType == const NativeViewType('UITextField'),
+    );
     _TrackedEditorState? editorState;
     void findEditor(Element element) {
       if (element is StatefulElement && element.state is _TrackedEditorState) {
@@ -319,6 +357,21 @@ void main() {
     );
     root.dispatchEvent(childAction);
     expect(childActions, 1);
+    final editEvent = NativeEventDescriptor(
+      nodeId: childEditor.id,
+      eventType: 'edit',
+    );
+    final submitEvent = NativeEventDescriptor(
+      nodeId: childEditor.id,
+      eventType: 'submit',
+    );
+    final focusEvent = NativeEventDescriptor(
+      nodeId: childEditor.id,
+      eventType: 'focusChange',
+    );
+    root.dispatchEvent(editEvent, _editPayload('before'));
+    expect(editorState!.controller.text, 'before');
+    expect(changes, ['before']);
     root.update(
       const NativeControlRoot(
         navigationSessionEpoch: 7,
@@ -331,6 +384,15 @@ void main() {
     expect(engine.committedSnapshot[childButton.id], isNotNull);
     root.dispatchEvent(childAction);
     expect(childActions, 1);
+    root.dispatchEvent(focusEvent, Uint8List.fromList([0]));
+    expect(editorState!.focus.hasFocus, isFalse);
+    root.dispatchEvent(focusEvent, Uint8List.fromList([1]));
+    root.dispatchEvent(editEvent, _editPayload('stale'));
+    root.dispatchEvent(submitEvent, _submitPayload('stale'));
+    expect(editorState!.focus.hasFocus, isFalse);
+    expect(editorState!.controller.text, 'before');
+    expect(changes, ['before']);
+    expect(submitted, isEmpty);
     expect(childRoute.disposals, 0);
     expect(parentRoute.disposals, 0);
     expect(editorDisposals, 0);
@@ -420,6 +482,51 @@ void main() {
       root.stagePendingMutations().whereType<NavigationMutation>(),
       isEmpty,
     );
+  });
+
+  test('retired Navigator acknowledgement precedes other queued work', () {
+    final initial = NativePageRoute<void>(builder: (_) => const _Leaf());
+    unawaited(initial.popped.then<void>((_) {}, onError: (Object _) {}));
+    final root = NativeControlRoot(
+      navigationSessionEpoch: 7,
+      child: Navigator(onGenerateInitialRoutes: (_, _) => [initial]),
+    ).createElement();
+    root.mount(null, null);
+    addTearDown(() {
+      root.deactivate();
+      root.unmount();
+    });
+    root.layoutNode.attach(LayoutOwner());
+    root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+    final before = root.materialiseIncremental(
+      const NativeTreeSnapshot.empty(),
+    );
+    root.acknowledgePendingMutations(snapshot: before);
+    final navigatorId = before.rootNode!.children.single.value;
+
+    root.update(
+      const NativeControlRoot(
+        navigationSessionEpoch: 7,
+        child: SizedBox(width: 400, height: 800),
+      ),
+    );
+    final identity = NavigationTransactionIdentity(7, navigatorId, 91, 1);
+    final ordinary = NavigationMutation(
+      NativeNavigationCommand.query(identity),
+    );
+    final acknowledgement = NavigationMutation(
+      NativeNavigationCommand.acknowledge(
+        identity,
+        NavigationOutcome.committed,
+        2,
+      ),
+    );
+    root.queueMutation(ordinary);
+    root.queueMutation(acknowledgement);
+
+    expect(root.stageRetiredNavigationAcknowledgements(), [acknowledgement]);
+    root.acknowledgePendingMutations();
+    expect(root.stagePendingMutations(), contains(ordinary));
   });
 
   test(
@@ -687,7 +794,7 @@ void main() {
   test(
     'ordinary detached native content is not retained by geometry invalidation',
     () {
-      final root = NativeControlRoot(child: const _Leaf()).createElement();
+      final root = const NativeControlRoot(child: _Leaf()).createElement();
       root.mount(null, null);
       addTearDown(() {
         root.deactivate();

@@ -217,6 +217,12 @@ final class NavigationPageTests: XCTestCase {
                     self.command(NativelyNavigationCommand(action: 2, identity: id, presentation: presentation, generation: measured)),
                     self.command(NativelyNavigationCommand(action: 3, identity: id))
                 ]), host), .ok)
+                if id.transaction == 1 {
+                    let pendingShow = Mirror(reflecting: owner).children
+                        .first { $0.label == "initialPageShownBeforeBegin" }?.value
+                    XCTAssertEqual(pendingShow as? UInt64, id.transaction,
+                        "An early didShow must remain pending until content layout actually begins the transaction")
+                }
             }
         }
         for index in 0..<2 {

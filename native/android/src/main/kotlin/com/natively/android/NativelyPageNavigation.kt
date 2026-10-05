@@ -76,7 +76,7 @@ internal class NativelyPageNavigation(
     private val acceptedPreparations = mutableMapOf<Long, NativelyNavigationCommand>()
     private var nextNativeTransaction = 2L
     private var nativeCancellation = false
-    private var modalInteractiveFocus: View? = null
+    private var interactiveFocus: View? = null
     private var closed = false
     private var faulted = false
     private var retirement: NativelyNavigationCommand? = null
@@ -134,7 +134,7 @@ internal class NativelyPageNavigation(
         val destroying = !ownerAttached || manager.isDestroyed || activity.isFinishing || activity.isChangingConfigurations ||
             activity.lifecycle.currentState == Lifecycle.State.DESTROYED
         closed = true
-        modalInteractiveFocus = null
+        interactiveFocus = null
         removeBackGuard()
         if (ownerAttached) manager.removeOnBackStackChangedListener(backObserver)
         fragments.values.forEach { it.closeSession() }
@@ -216,9 +216,7 @@ internal class NativelyPageNavigation(
             val transaction = NativelyNavigationTransaction(identity, committed, committed.dropLast(1))
             active = transaction
             val outgoing = committed.last()
-            if (outgoing.kind == 1) {
-                modalInteractiveFocus = fragments[outgoing.presentation]?.view?.findFocus()
-            }
+            interactiveFocus = fragments[outgoing.presentation]?.view?.findFocus()
             emit(NativelyNavigationEvents.start(identity, outgoing.lifetime, outgoing.presentation))
             check(transaction.requestBegin(identity))
             emit(requireNotNull(transaction.begin(identity)))
@@ -326,11 +324,10 @@ internal class NativelyPageNavigation(
                 val operation = manager.beginTransaction().setReorderingAllowed(true)
                 committed.lastOrNull()?.let { previous ->
                     val retained = fragments.getValue(previous.presentation)
-                    // A full-screen modal covers its presenter during entry and
-                    // reveals that same view during exit. A page push replaces
-                    // the visible page instead.
-                    if (route.kind == 1) retained.setCoveredByModal(true)
-                    else operation.hide(retained)
+                    // Keep the actual presenter drawable underneath a sliding
+                    // page or modal. The incoming Fragment covers it as the
+                    // native transition advances.
+                    retained.setCoveredByPresentation(true)
                     operation.setMaxLifecycle(retained, Lifecycle.State.STARTED)
                 }
                 operation.add(routeContainerId, fragment, "natively:$epoch:$navigator:${route.presentation}")
@@ -434,10 +431,10 @@ internal class NativelyPageNavigation(
         val expected = if (nativeCancellation) transaction.before else transaction.desired
         if (actual != expected) return
         val top = fragments[actual.last().presentation] ?: return
-        if (actual.last().kind != 1) top.setCoveredByModal(false)
+        if (actual.last().kind != 1) top.setCoveredByPresentation(false)
         if (!top.isResumed) return
-        if (nativeCancellation) modalInteractiveFocus?.takeIf { it.isAttachedToWindow }?.requestFocus()
-        modalInteractiveFocus = null
+        if (nativeCancellation) interactiveFocus?.takeIf { it.isAttachedToWindow }?.requestFocus()
+        interactiveFocus = null
         val event = transaction.settle(if (nativeCancellation) 1 else 0, actual)
         committed = actual.toList()
         revision = transaction.identity.revision + if (nativeCancellation) 0 else 1

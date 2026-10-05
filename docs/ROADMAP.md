@@ -1073,9 +1073,10 @@ Exit criteria:
 
 ## Phase 14: Navigation
 
-**Status: IN PROGRESS — Phase 14A COMPLETE (2 October 2026); Phase 14B–14E
-remain open. Public APIs below are illustrative proposals where not already
-admitted by the supported-surface record.**
+**Status: IN PROGRESS — Phase 14A COMPLETE (2 October 2026); Phase 14B
+technical gates PASS (5 October 2026), awaiting project-owner sign-off;
+Phase 14C–14E remain open. Public APIs below are illustrative proposals where
+not already admitted by the supported-surface record.**
 
 Create and accept a dedicated navigation ADR/spec before implementation. Navigation
 precedes Phase 15 visual design and must work without a Scaffold, app bar or tab bar.
@@ -1136,6 +1137,18 @@ back/dismissal operate without unexplained compensating guards, replay loops or
 duplicated authority. Investigate any such workaround before entering 14B.
 
 #### Phase 14B — Navigator semantics and lifecycle
+
+**Status: technical acceptance gates PASS (5 October 2026); ready for
+project-owner sign-off.** The [Phase 14B scoped-retirement acceptance record](tasks/phase_14b_scoped_retirement_acceptance.md)
+contains the final native temporal-overlap proofs, the corrected iOS Simulator
+Debug cold-start initial-route settlement regression, and the exit audit.
+Phase 14C has not started.
+
+The [Phase 14 core navigation smoke gate](tasks/phase_14_navigation.md#phase-14-core-navigation-smoke-gate)
+is a permanent prerequisite for accepting native navigation changes in this
+gate and later Phase 14 gates. Ordinary page visibility, Back, sheet presenter
+continuity and modal presenter continuity must pass before advanced lifecycle
+evidence can close a gate.
 
 Build an independent Navigator contract on the 14A foundation: nearest-scope
 `Navigator.of(context)` lookup; imperative push, pop, logical replace, remove and

@@ -716,6 +716,12 @@ class NavigationTransactions {
     if (isFaulted || id.epoch != epoch || id.navigatorId != navigatorId) {
       return false;
     }
+    // An accepted preparation may still need metrics while retirement waits
+    // for its terminal outcome. Once that transaction has settled, the leased
+    // native owner can finish independently of Dart route layout.
+    if (_retiring && (_active?.identity != id || _active?._outcome != null)) {
+      return false;
+    }
     if (_presentationOrigins[presentationId] != id) {
       diagnostic('Metrics reference an unprepared or retired presentation');
       return false;

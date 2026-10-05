@@ -89,6 +89,39 @@ affected framework regressions; repository-required conformance and broader gate
 Record exact commands/results and platform versions. Native mocks alone cannot
 verify UIKit interaction or Android predictive-back behavior.
 
+## Phase 14 core navigation smoke gate
+
+Run this compact production-path gate before accepting a later Phase 14 native
+navigation change. Ordinary application navigation is a prerequisite for the
+advanced lifecycle matrix: a failure in page visibility, Back, sheet presenter
+continuity, or modal presenter continuity makes the gate **RED** even when
+retirement or publication tests pass. Use the existing mounted application
+fixtures and native hosts; a screenshot alone cannot establish continuity.
+
+| Platform and ordinary path | Durable regression | Required observation |
+| --- | --- | --- |
+| Android first route, page push/pop, system Back | `MountedNavigationRuntimeTest.firstRoutePushPop`, `pageForwardKeepsPresenterDrawable` | Real initial root and retained presenter; on each eligible forward pre-draw at least one of outgoing/incoming pages is visible; the outgoing view remains drawable while covered and cannot admit new input; Back returns to the identical Home root. |
+| Android page predictive Back cancel/commit | `MountedNavigationRuntimeTest.pagePredictiveCancellationAndCommitThroughRuntime` | FragmentManager owns start/progress/terminal, cancellation retains the page, commit releases once. |
+| Android Material sheet and presenter | `MountedNavigationRuntimeTest.sheetPresenterRemainsAttachedBehindDialog`, `overlayRoutePushPop` with `sheet=true,nativeDrag=true` | The same presenter/root/parent stays attached, shown and alpha 1 behind the translucent dialog and native scrim; drag reaches Material's terminal dismissal and restores that presenter. |
+| Android Material predictive Back | `MountedNavigationRuntimeTest.sheetPredictiveCancellationAndCommitThroughRuntime` | Material owns the visual interaction; cancel retains the sheet, commit dismisses once. |
+| Android full-screen modal | `MountedNavigationRuntimeTest.overlayRoutePushPop` with `sheet=false`; `scopedRetirementDuringFullScreenModalPush/Pop` for transition overlap | The real page presenter remains and the full-screen Fragment presents/dismisses through its native owner. |
+| Android nested Navigator | `MountedNavigationRuntimeTest.nestedParentRetirementReleasesChildBeforeParentThroughRuntime` | Child remains in its parent owner, independently operates, then releases before parent. |
+| iOS first route, public FormScreen push and native pop | `RunnerTests.testPublicNavigationApplicationRuntime` with `navigation_public_main.dart`; `NavigationPageTests.testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush` for the early UIKit completion order | One visible initial UIKit page must become committed before its first public action; FormScreen is the real second page; native pop restores the same Home controller/button and releases detail. An early initial `didShow` must remain pending until `begin` succeeds after content layout. |
+| iOS interactive Back cancel/commit | `ControlTests.testNativelyPublicFormVerticalDragAndInteractiveBack` against the public `natively run` FormScreen example; `RunnerTests.testPublicNativeSwipeCommitAndCancellation` only with delivered external input | A real native gesture cancels without releasing detail and commits once through the admitted UIKit path. Gesture admission alone, or an opt-in test skipped for lack of input, is not a completed swipe test. |
+| iOS modal and sheet presenter | `RunnerTests.testNativeOverlayApplicationRuntime` with each overlay fixture; `testSheetContentTracksNativeDetentResize` for sheet geometry | The same presenter remains under the presented controller; ordinary dismiss restores it; real sheet content follows UIKit detent geometry. |
+| iOS nested Navigator | `RunnerTests.testNestedNavigatorUsesItsRouteAsUIKitContainmentParent`, `testMountedNestedParentRetiresChildNativeOwnerFirst` | Child controller is contained in its route owner and releases before parent. |
+
+Each opt-in mounted test must run with its matching example entry point and
+instrumentation arguments; a skipped test is not a pass. Record device/OS,
+fixture, executed and failed counts, and any external-input requirement in the
+current acceptance record. Reuse accepted iOS results until directly affected
+production code changes. After an Android shared-navigation change, rerun page
+continuity, ordinary and predictive Back, sheet presenter/dismissal/predictive
+Back, modal presenter and the affected nested path. Preserve the structural
+pre-draw and presenter-identity assertions; visual recordings only supplement
+them. The current results and open Phase 14B evidence are tracked in
+[scoped retirement acceptance](phase_14b_scoped_retirement_acceptance.md).
+
 ## Current evidence and limitations
 
 Architecture approval was explicitly received on 2026-09-26. The initial

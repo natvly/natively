@@ -63,12 +63,15 @@ NativelyAndroidBridge (Kotlin object / JNI bridge)
   └── NativelyViewGroup (Dart-owned geometry layout container)
 ```
 
-Android accepts the ABI-v5 publication records through this decoder. The iOS
-external decoder remains at ABI v4. Its internal production publication handler
-accepts per-boundary and zero-root publication internally, with focused scene
-proof. The shared Dart recovery path retains one canonical published snapshot
-while independent sibling boundaries progress separately. This internal proof
-does not enable matched Dart-v5/iOS-v5 application startup; that is Gate E.
+Both hosts accept ABI-v5 publication records through their normal external
+decoders. The iOS decoder sends all five PUBLICATION actions to its existing
+production handler; its event dispatcher returns the accepted publication
+evidence. The shared Dart recovery path retains one canonical published snapshot
+while independent sibling boundaries progress separately. Matched
+Dart-v5/iOS-v5 Gate E acceptance passed on the exercised iOS 26.0 Simulator,
+including real application publication, lost-PUBLISHED recovery and
+application-facing accessibility. The normal matched A/B navigation flow also
+passed on the connected iPhone 14 Pro Max. Phase 14B remains in progress.
 
 ### Component Mapping (Phase 5 Vertical Slice)
 

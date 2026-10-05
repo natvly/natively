@@ -34,45 +34,43 @@ void runNavigationRuntime({
           developer.log('NAVIGATION_RUNTIME first route committed');
         });
       },
-      content: (entry) => SafeArea(
-        child: Center(
-          child: SizedBox(
-            width: 240,
-            height: 60,
-            child: entry.spec.key == const ValueKey('home')
-                ? _Home(
-                    ready: homeReady,
-                    push: () async {
-                      final operation = navigation.push(route('details'));
-                      detailsReady = operation.committed;
+      content: (entry) => Center(
+        child: SizedBox(
+          width: 240,
+          height: 60,
+          child: entry.spec.key == const ValueKey('home')
+              ? _Home(
+                  ready: homeReady,
+                  push: () async {
+                    final operation = navigation.push(route('details'));
+                    detailsReady = operation.committed;
+                    await operation.committed;
+                    developer.log('NAVIGATION_RUNTIME details committed');
+                    return operation.result;
+                  },
+                )
+              : _Details(
+                  ready: entry.spec.key == const ValueKey('third')
+                      ? thirdReady
+                      : detailsReady,
+                  title: !suffixRemoval
+                      ? 'Pop details'
+                      : entry.spec.key == const ValueKey('third')
+                      ? 'Return home'
+                      : 'Push third',
+                  pop: () async {
+                    if (!suffixRemoval) {
+                      await navigation.pop('done');
+                    } else if (entry.spec.key == const ValueKey('third')) {
+                      await navigation.reconcile([route('home')]);
+                    } else {
+                      final operation = navigation.push(route('third'));
+                      thirdReady = operation.committed;
                       await operation.committed;
-                      developer.log('NAVIGATION_RUNTIME details committed');
-                      return operation.result;
-                    },
-                  )
-                : _Details(
-                    ready: entry.spec.key == const ValueKey('third')
-                        ? thirdReady
-                        : detailsReady,
-                    title: !suffixRemoval
-                        ? 'Pop details'
-                        : entry.spec.key == const ValueKey('third')
-                        ? 'Return home'
-                        : 'Push third',
-                    pop: () async {
-                      if (!suffixRemoval) {
-                        await navigation.pop('done');
-                      } else if (entry.spec.key == const ValueKey('third')) {
-                        await navigation.reconcile([route('home')]);
-                      } else {
-                        final operation = navigation.push(route('third'));
-                        thirdReady = operation.committed;
-                        await operation.committed;
-                        await operation.result;
-                      }
-                    },
-                  ),
-          ),
+                      await operation.result;
+                    }
+                  },
+                ),
         ),
       ),
     ),
@@ -99,17 +97,17 @@ class _HomeState extends State<_Home> {
   }
 
   @override
-  Widget build(BuildContext context) => !ready
-      ? const Text('Preparing route')
-      : Button(
-          title: result == null ? 'Push details' : 'Push again ($result)',
-          onPressed: () async {
-            final value = await widget.push();
-            if (!mounted) return;
-            setState(() => result = value);
-            developer.log('NAVIGATION_RUNTIME pop result=$value');
-          },
-        );
+  Widget build(BuildContext context) {
+    return Button(
+      title: result == null ? 'Push details' : 'Push again ($result)',
+      onPressed: () async {
+        final value = await widget.push();
+        if (!mounted) return;
+        setState(() => result = value);
+        developer.log('NAVIGATION_RUNTIME pop result=$value');
+      },
+    );
+  }
 }
 
 class _Details extends StatefulWidget {
@@ -132,7 +130,7 @@ class _DetailsState extends State<_Details> {
   }
 
   @override
-  Widget build(BuildContext context) => !ready
-      ? const Text('Preparing route')
-      : Button(title: widget.title, onPressed: widget.pop);
+  Widget build(BuildContext context) {
+    return Button(title: widget.title, onPressed: widget.pop);
+  }
 }

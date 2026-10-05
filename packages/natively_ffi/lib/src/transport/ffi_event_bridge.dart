@@ -55,6 +55,10 @@ class FfiEventBridge {
 
   late final NativeCallable<NativeEventCallback> _callable;
   bool _closed = false;
+  int _dispatchCount = 0;
+
+  /// Number of non-diagnostic native events delivered to [onEvent].
+  int get dispatchCount => _dispatchCount;
 
   /// Internal C callback entry point invoked by the native host.
   void _nativeCallback(
@@ -83,6 +87,7 @@ class FfiEventBridge {
       nodeId: NativeNodeId(nodeId),
       eventType: eventType,
     );
+    _dispatchCount++;
     onEvent(descriptor, payload);
   }
 

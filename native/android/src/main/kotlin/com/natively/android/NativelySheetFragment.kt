@@ -48,7 +48,7 @@ internal class NativelySheetFragment : DialogFragment() {
         if (!this::route.isInitialized) sessionClosed = true
         // The dialog must not install a second automatic back dismissal owner.
         isCancelable = false
-        setStyle(STYLE_NO_TITLE, com.google.android.material.R.style.Theme_MaterialComponents_DayNight_NoActionBar)
+        setStyle(STYLE_NO_TITLE, android.R.style.Theme_Translucent_NoTitleBar)
     }
 
     override fun onCreateView(inflater: LayoutInflater, parent: ViewGroup?, state: Bundle?): View {

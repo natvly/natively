@@ -796,7 +796,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       for (final id in candidateBoundary.children)
         if (id != admission.candidateRootId) id,
     ];
-    if (oldRoot != null && oldIndex >= 0) {
+    if (oldRoot != null &&
+        oldIndex >= 0 &&
+        !replacedChildren.contains(oldRoot.id)) {
       replacedChildren.insert(oldIndex, oldRoot.id);
     }
     if ((oldRoot != null && oldIndex < 0) ||
@@ -838,7 +840,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
 
     if (oldRoot != null) collectOld(oldRoot.id);
-    if (oldIds.any(desired.contains) || candidateIds.any(previous.contains)) {
+    // A native retirement lease can keep the frozen old branch materialized
+    // while the new logical Navigator is already mounted. It remains the
+    // published baseline, never part of the candidate lifetime.
+    if (oldIds.any(
+          (id) => desired[id] != null && desired[id] != previous[id],
+        ) ||
+        candidateIds.any(previous.contains) ||
+        oldIds.any(candidateIds.contains)) {
       throw StateError('Old and candidate publication lifetimes overlap.');
     }
 
@@ -1484,7 +1493,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   }
 
   NativeTreeSnapshot? _committedNativeTree;
-  final Map<Element, NativeTreeSnapshot> _nativeLeases = {};
+  final Map<
+    Element,
+    ({
+      NativeTreeSnapshot snapshot,
+      NativeNodeId navigatorId,
+      bool Function() hasUnreleasedTransaction,
+    })
+  >
+  _nativeLeases = {};
   bool _tearingDown = false;
   bool get isTearingDown => _tearingDown;
 
@@ -1619,6 +1636,56 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         ..addAll(withheld);
     }
     return List.unmodifiable(_stagedMutations.map((entry) => entry.mutation));
+  }
+
+  /// Lets a leased Navigator acknowledge a native terminal outcome before a
+  /// replacement publication can remove its still-owned native branch.
+  List<NativeMutation> stageRetiredNavigationAcknowledgements() {
+    if (_stagedMutations.isNotEmpty) {
+      throw StateError('A native batch is already staged.');
+    }
+
+    final leasedNavigators = _nativeLeases.values
+        .map((lease) => lease.navigatorId)
+        .toSet();
+    final eligible = <_QueuedMutation>[];
+    final remaining = <_QueuedMutation>[];
+    for (final entry in _pendingMutations) {
+      if (!(entry.isCurrent?.call() ?? true)) continue;
+
+      final mutation = entry.mutation;
+      if (mutation is NavigationMutation &&
+          mutation.command.action ==
+              NativeNavigationAction.acknowledgeSettlement &&
+          leasedNavigators.contains(
+            NativeNodeId(mutation.command.identity.navigatorId),
+          )) {
+        eligible.add(entry);
+      } else {
+        remaining.add(entry);
+      }
+    }
+
+    _pendingMutations
+      ..clear()
+      ..addAll(remaining);
+    _stagedMutations.addAll(eligible);
+    return List.unmodifiable(eligible.map((entry) => entry.mutation));
+  }
+
+  bool publicationWaitsForRetainedNavigation(
+    NativePublicationIdentity identity,
+  ) {
+    final admission = _admissionFor(identity);
+    if (admission == null) return false;
+
+    for (final lease in _nativeLeases.values) {
+      if (lease.navigatorId == admission.oldRootId &&
+          lease.hasUnreleasedTransaction()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Selects candidate navigation preparation without taking B's pending work.
@@ -1809,7 +1876,11 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Retains one native-owned branch after its logical Navigator ancestry has
   /// been removed. The ordinary snapshot/differ keeps its existing native IDs
   /// until the matching adapter proves that it released the entire scope.
-  void retainNativeBranch(Element branch) {
+  void retainNativeBranch(
+    Element branch, {
+    required NativeNodeId navigatorId,
+    required bool Function() hasUnreleasedTransaction,
+  }) {
     final parent = branch.parent;
     if (parent is! ComponentElement) {
       throw StateError('Native retirement requires a component-owned branch.');
@@ -1820,7 +1891,11 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
     parent.detachChildForNativeLease(branch);
     branch.attachToNativeLease(this);
-    _nativeLeases[branch] = snapshot;
+    _nativeLeases[branch] = (
+      snapshot: snapshot,
+      navigatorId: navigatorId,
+      hasUnreleasedTransaction: hasUnreleasedTransaction,
+    );
     markNativeStructureChanged();
     _scheduleWork();
   }
@@ -2067,7 +2142,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           element.nativeId: _node(element),
     };
     final restoredParents = <NativeNodeId>{};
-    for (final snapshot in _nativeLeases.values) {
+    for (final lease in _nativeLeases.values) {
+      final snapshot = lease.snapshot;
       for (final id in leasedIds) {
         final old = snapshot[id];
         if (old == null || live.containsKey(id) || !_controls.containsKey(id)) {
@@ -2100,7 +2176,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
             if (live[id]?.parentId == entry.key) id,
         ],
     };
-    for (final snapshot in _nativeLeases.values) {
+    for (final lease in _nativeLeases.values) {
+      final snapshot = lease.snapshot;
       for (final parentId in restoredParents) {
         if (!live.containsKey(parentId)) continue;
         final previous = snapshot[parentId]?.children;

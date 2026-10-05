@@ -714,6 +714,33 @@ void main() {
     expect(previous[oldRootId], isNotNull);
     expect(previous[bId], isNotNull);
 
+    // A retirement lease can leave the old native child in the desired tree
+    // immediately after its staged successor. Removing the candidate still
+    // reproduces the exact published sibling order.
+    final retainedDesired = desired.update(
+      upsertNodes: [
+        previous[oldRootId]!,
+        desired[boundaryId]!.copyWith(
+          children: [open.identity.candidateRootId, oldRootId, bId],
+        ),
+      ],
+    );
+    expect(
+      root.resolvePublicationOpen(previous, retainedDesired)!.open!.identity,
+      open.identity,
+    );
+    final reorderedDesired = retainedDesired.update(
+      upsertNodes: [
+        retainedDesired[boundaryId]!.copyWith(
+          children: [open.identity.candidateRootId, bId, oldRootId],
+        ),
+      ],
+    );
+    expect(
+      () => root.resolvePublicationOpen(previous, reorderedDesired),
+      throwsStateError,
+    );
+
     root.confirmPublicationOpen(open);
     final held = root.resolvePublicationOpen(previous, desired)!;
     expect(held.open, isNull);

@@ -2680,7 +2680,10 @@ public final class NativelyIosHost {
     /// Gate A's local UIKit hold. The shield wins only new hit tests; it does
     /// not disable an old view that UIKit has already chosen for a touch.
     @discardableResult
-    public func openPublication(_ command: NativelyPublicationOpen) -> NativelyWireError {
+    public func openPublication(
+        _ command: NativelyPublicationOpen,
+        validateOnly: Bool = false
+    ) -> NativelyWireError {
         #if canImport(UIKit)
         guard Thread.isMainThread else { return .threadViolation }
 
@@ -2741,6 +2744,8 @@ public final class NativelyIosHost {
             old.isHidden || old.alpha < 0.01 {
             return .publicationPlatformUnavailable
         }
+
+        if validateOnly { return .ok }
 
         if let existing = publicationHolds[identity.boundaryNodeId] {
             publicationHolds[identity.boundaryNodeId] = PublicationHold(
@@ -2903,6 +2908,9 @@ public final class NativelyIosHost {
                     return .invalidPublication
                 }
                 ids = [navigation.identity.navigator]
+            case .publicationOpen, .publicationStage, .publicationPublish,
+                 .publicationAbort, .publicationQueryStatus:
+                return .invalidPublication
             case .scrollTo, .ensureVisible:
                 return .invalidPublication
             }
@@ -2939,9 +2947,10 @@ public final class NativelyIosHost {
         }
 
         for requirement in command.requirements {
-            guard staged(requirement.navigatorNodeId), staged(requirement.contentRootId),
+            guard staged(requirement.navigatorNodeId),
+                  staged(requirement.contentRootId),
                   pageNavigators[requirement.navigatorNodeId]?.matchesStagedRequirement(
-                    requirement, host: self
+                    requirement, host: self, requireReadyContent: false
                   ) == true else { return .invalidPublication }
         }
 
@@ -5083,6 +5092,24 @@ public final class NativelyIosHost {
             return .truncatedBuffer
         }
 
+        if commands.count == 1 {
+            switch commands[0] {
+            case .publicationStage(let command): return stagePublication(command)
+            case .publicationPublish(let command): return publishPublication(command)
+            case .publicationAbort(let command): return abortPublication(command)
+            case .publicationQueryStatus(let identity): return queryPublicationStatus(identity)
+            default: break
+            }
+        }
+
+        if commands.contains(where: { command in
+            switch command {
+            case .publicationStage, .publicationPublish, .publicationAbort,
+                 .publicationQueryStatus: return true
+            default: return false
+            }
+        }) { return .invalidPublication }
+
         return applyDecodedMutations(commands)
     }
 
@@ -5092,6 +5119,18 @@ public final class NativelyIosHost {
         publishingBoundary: UInt64? = nil,
         validateOnly: Bool = false
     ) -> NativelyWireError {
+
+        let openings = commands.compactMap { command -> NativelyPublicationOpen? in
+            if case .publicationOpen(let open) = command { return open }
+            return nil
+        }
+
+        guard openings.count <= 1 else { return .invalidPublication }
+        if let open = openings.first {
+            guard case .publicationOpen = commands.first else { return .invalidPublication }
+            let result = openPublication(open, validateOnly: true)
+            guard result == .ok else { return result }
+        }
 
         // Shadow state for Phase A validation.
         var nodes = Set(registry.keys)
@@ -5104,21 +5143,30 @@ public final class NativelyIosHost {
             if view is UIScrollView { return "UIScrollView" }
             return "UIView"
         }
+
         var parents = nodeParents
         var children = childrenMap
         var shadowEvents = registeredEvents
+
         let heldRoots = Set(publicationHolds.values.compactMap {
             $0.command.identity.boundaryNodeId == publishingBoundary || $0.command.oldRootId == 0
                 ? nil : $0.command.oldRootId
-        })
+        }).union(openings.compactMap { $0.oldRootId == 0 ? nil : $0.oldRootId })
+
         let heldCandidates = Set(publicationHolds.values.compactMap {
             $0.command.identity.candidateRootId == 0 ? nil : $0.command.identity.candidateRootId
-        })
+        }).union(openings.compactMap { $0.identity.candidateRootId == 0 ? nil : $0.identity.candidateRootId })
+
         let heldSlots = publicationHolds.values.filter {
             $0.command.identity.boundaryNodeId != publishingBoundary && $0.command.oldRootId != 0
         }.map {
             (boundary: $0.command.identity.boundaryNodeId, old: $0.command.oldRootId,
              index: $0.publishedIndex)
+        } + openings.compactMap { open -> (boundary: UInt64, old: UInt64, index: Int)? in
+            guard open.oldRootId != 0,
+                  let index = childrenMap[open.identity.boundaryNodeId]?.firstIndex(of: open.oldRootId)
+            else { return nil }
+            return (open.identity.boundaryNodeId, open.oldRootId, index)
         }
 
         func isInsideHeldBranch(_ id: UInt64) -> Bool {
@@ -5126,6 +5174,21 @@ public final class NativelyIosHost {
             while let node = current {
                 if heldRoots.contains(node) { return true }
                 current = parents[node]
+            }
+            return false
+        }
+
+        func isInsidePublishingOldBranch(_ id: UInt64) -> Bool {
+            // PUBLISH has already checked that the old native owner has no
+            // active interaction. Its retained object can finish retirement
+            // after the canonical handoff removes this published branch.
+            guard let publishingBoundary,
+                  let oldRoot = publicationHolds[publishingBoundary]?.command.oldRootId,
+                  oldRoot != 0 else { return false }
+            var current: UInt64? = id
+            while let node = current {
+                if node == oldRoot { return true }
+                current = nodeParents[node]
             }
             return false
         }
@@ -5147,6 +5210,7 @@ public final class NativelyIosHost {
                     (nextChildren.indices.contains(slot.index) && nextChildren[slot.index] == slot.old)
             }
         }
+
         #if canImport(UIKit)
         var navigationRoots = Set(pageNavigators.values.flatMap { $0.ownedRoots })
         var navigationContainers = Set<UInt64>()
@@ -5154,10 +5218,12 @@ public final class NativelyIosHost {
             if case .navigation(let value) = command { return value.identity.navigator }
             return nil
         })
+
         for navigator in navigatorIds where registry[navigator] != nil {
             var node: UInt64? = navigator
             while let current = node, navigationContainers.insert(current).inserted { node = nodeParents[current] }
         }
+
         var navigationReady: [UInt64: Set<UInt64>] = [:]
         var navigationTransitions = Set<UInt64>()
         #endif
@@ -5169,6 +5235,9 @@ public final class NativelyIosHost {
             if stagingBoundary == nil {
                 let ids: [UInt64]
                 switch command {
+                case .publicationOpen, .publicationStage, .publicationPublish,
+                     .publicationAbort, .publicationQueryStatus:
+                    ids = []
                 case .navigation(let value): ids = [value.identity.navigator]
                 case .createNode(let id, _), .deleteNode(let id), .setFrame(let id, _, _, _, _),
                      .setProperty(let id, _, _), .registerEvent(let id, _),
@@ -5183,13 +5252,24 @@ public final class NativelyIosHost {
                     isStagedPublicationNode($0) && stagedNodeOwners[$0] != publishingBoundary
                 }) { return .invalidPublication }
             }
+
             switch command {
+            case .publicationOpen:
+                break
+            case .publicationStage, .publicationPublish, .publicationAbort,
+                 .publicationQueryStatus:
+                return .invalidPublication
             case .navigation(let command):
-                guard !isInsideHeldBranch(command.identity.navigator) else {
+                // OPEN removes application authority, not the old native
+                // owner's right to finish an already accepted transition.
+                guard command.action == 4 ||
+                        !isInsideHeldBranch(command.identity.navigator) else {
                     return .invalidPublication
                 }
+
                 #if canImport(UIKit)
                 let owner = pageNavigators[command.identity.navigator]
+
                 do {
                     if [1, 3, 4, 6].contains(command.action), !navigationTransitions.insert(command.identity.navigator).inserted { return .invalidNavigation }
                     if command.action == 1 {
@@ -5219,11 +5299,13 @@ public final class NativelyIosHost {
                                   (command.action == 5 || (command.action == 6 && prior.command == command)) else { return .navigationUnavailable }
                             continue
                         }
+
                         guard owner.acceptsControl(command, readyInBatch: navigationReady[command.identity.navigator] ?? []) else { return .invalidNavigation }
                         if command.action == 2 {
                             guard let root = owner.rootForPresentation(command.presentation), nodes.contains(root), parents[root] == nil else { return .invalidParent }
                             navigationReady[command.identity.navigator, default: []].insert(command.presentation)
                         }
+
                         if command.action == 4 { navigationRoots.subtract(owner.releasableRoots(command) ?? []) }
                     }
                 } catch let error as NativelyWireError { return error }
@@ -5248,7 +5330,8 @@ public final class NativelyIosHost {
             case .deleteNode(let id):
                 guard !containsHeldBranch(id) else { return .invalidPublication }
                 #if canImport(UIKit)
-                guard !navigationRoots.contains(id), !navigationContainers.contains(id) else { return .invalidParent }
+                guard (!navigationRoots.contains(id) && !navigationContainers.contains(id)) ||
+                        isInsidePublishingOldBranch(id) else { return .invalidParent }
                 #endif
                 guard nodes.contains(id) else {
                     return .unknownNodeId
@@ -5298,7 +5381,8 @@ public final class NativelyIosHost {
                     return .invalidPublication
                 }
                 #if canImport(UIKit)
-                guard !navigationContainers.contains(childId) else { return .invalidParent }
+                guard !navigationContainers.contains(childId) ||
+                        isInsidePublishingOldBranch(childId) else { return .invalidParent }
                 #endif
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
@@ -5439,6 +5523,12 @@ public final class NativelyIosHost {
 
         for command in commands {
             switch command {
+            case .publicationOpen(let open):
+                let result = openPublication(open)
+                guard result == .ok else { return result }
+            case .publicationStage, .publicationPublish, .publicationAbort,
+                 .publicationQueryStatus:
+                return .invalidPublication
             case .navigation(let command):
                 #if canImport(UIKit)
                 do {

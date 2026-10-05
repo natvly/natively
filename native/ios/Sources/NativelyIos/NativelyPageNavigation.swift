@@ -120,10 +120,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             controller.view === oldView || controller.view.isDescendant(of: oldView)
         guard affectsOwner else { return false }
 
-        return active != nil || edgeInteraction != nil ||
+        let blocked = active != nil || edgeInteraction != nil ||
             controller.transitionCoordinator != nil ||
             controller.presentedViewController != nil ||
             controller.topViewController?.presentedViewController != nil
+        return blocked
     }
 
     func alignStagedDirection(_ direction: UIUserInterfaceLayoutDirection) {
@@ -333,7 +334,13 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             guard previous == command else { throw NativelyWireError.invalidNavigation }
             return nil
         }
-        guard active == nil, controller.transitionCoordinator == nil else { throw NativelyWireError.invalidNavigation }
+        // A newly contained controller may inherit an unrelated ancestor's
+        // sheet-dismissal coordinator before its first route is prepared.
+        // Only an already published stack can own a conflicting transition.
+        guard active == nil,
+              (committed.isEmpty || controller.transitionCoordinator == nil) else {
+            throw NativelyWireError.invalidNavigation
+        }
         let desired = try command.project(committed: committed, revision: revision, rootAvailable: rootAvailable)
         let push = desired.count == committed.count + 1 && Array(desired.dropLast()) == committed
         let pop = !desired.isEmpty && desired.count < committed.count &&
@@ -438,12 +445,14 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
 
     func matchesStagedRequirement(
         _ requirement: NativelyPublicationRequirement,
-        host: NativelyIosHost
+        host: NativelyIosHost,
+        requireReadyContent: Bool = true
     ) -> Bool {
         guard let route = routes[requirement.presentationId],
               route.presentation.root == requirement.contentRootId,
-              route.currentMetricsGeneration == requirement.metricsGeneration,
-              let content = host.registry[requirement.contentRootId],
+              route.currentMetricsGeneration == requirement.metricsGeneration else { return false }
+        if !requireReadyContent { return true }
+        guard let content = host.registry[requirement.contentRootId],
               content.superview === route.view,
               route.view.window === host.presentationController?.view.window else { return false }
         return true
@@ -495,14 +504,23 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         switch command.action {
         case 2: return routes[command.presentation]?.contentReady(command.identity, generation: command.generation) == true
         case 3:
+            if tx.before.isEmpty,
+               let route = routes[tx.desired.last?.presentation ?? 0],
+               route.presentation.kind == 0,
+               route.appearedDuringPublicationStaging,
+               !route.confirmPublishedContentLayout() {
+                return false
+            }
             guard tx.requestBegin(command.identity) else { return false }
             if tx.before.isEmpty,
                initialPageShownBeforeBegin == tx.identity.transaction,
                let route = routes[tx.desired.last?.presentation ?? 0],
                route.presentation.kind == 0 {
-                initialPageShownBeforeBegin = nil
-                if let event = try tx.begin(command.identity) { emit(event) }
-                settlePageShow(route)
+                if let event = try tx.begin(command.identity) {
+                    initialPageShownBeforeBegin = nil
+                    emit(event)
+                    settlePageShow(route)
+                }
                 return true
             }
             if tx.desired.count < tx.before.count {
@@ -535,6 +553,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         guard retirement == nil || retirement == command else { return false }
         if retirement != nil { return true }
         retirement = command
+        gestureTrace("retire navigator=\(navigator) owners=\(host.pageNavigators.keys.sorted()) active=\(active != nil)")
         let released = committed.map(\.presentation).sorted()
         let finish: () -> Void = { [weak self] in
             guard let self, !self.closed, self.retirement == command,
@@ -564,6 +583,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         nextNativeTransaction += 2
         let tx = NativelyNavigationTransaction(identity: id, before: committed, desired: actual)
         active = tx
+        gestureTrace("acceptedBack navigator=\(navigator) transaction=\(id.transaction) owners=\(host.pageNavigators.keys.sorted())")
         do {
             emit(try NativelyNavigationEvents.start(id, lifetime: committed.last!.lifetime, presentation: committed.last!.presentation))
             guard tx.requestBegin(id), let event = try tx.begin(id) else { fault(); return }
@@ -590,7 +610,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               tx.desired.last?.kind == 0 else { return }
         let actual = controller.viewControllers.compactMap { ($0 as? NativelyRouteViewController)?.presentation }
         let outcome: UInt8 = actual == tx.desired ? 0 : 1
-        gestureTrace("didShow outcome=\(outcome) inputEnded=\(edgeInputEnded) coordinatorInteractive=\(controller.transitionCoordinator?.isInteractive.description ?? "nil")")
+        gestureTrace("didShow navigator=\(navigator) transaction=\(tx.identity.transaction) outcome=\(outcome) inputEnded=\(edgeInputEnded) retiring=\(retirement != nil) owners=\(host.pageNavigators.keys.sorted()) coordinatorInteractive=\(controller.transitionCoordinator?.isInteractive.description ?? "nil")")
         do {
             let event = try tx.settle(outcome: outcome, actual: actual)
             committed = actual
@@ -900,6 +920,7 @@ private final class NativelyRouteViewController: UIViewController {
     private var generation: UInt64 = 0
     var currentMetricsGeneration: UInt64 { generation }
     private var readyGeneration: UInt64 = 0
+    private(set) var appearedDuringPublicationStaging = false
     private var closed = false
     var emit: ((Data) -> Void)?
     var failed: (() -> Void)?
@@ -923,11 +944,15 @@ private final class NativelyRouteViewController: UIViewController {
         guard transaction.phase == 0 else { return }
         "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
         view.layoutIfNeeded()
+        // A staged route needs UIKit containment and real metrics, but it has
+        // no published navigation authority until the later handoff. Its
+        // contentReady may arrive in a subsequent staging revision.
+        if host.isStagedPublicationNode(transaction.identity.navigator) {
+            appearedDuringPublicationStaging = true
+            return
+        }
         guard readyGeneration == generation, generation > 0 else { failed?(); return }
         transaction.contentLaidOut(presentation.presentation, generation: generation)
-        // A staged route needs UIKit containment and real metrics, but it has
-        // no published navigation authority until the later handoff.
-        if host.isStagedPublicationNode(transaction.identity.navigator) { return }
         do {
             guard let event = try transaction.begin(transaction.identity) else { failed?(); return }
             emit?(event)
@@ -941,8 +966,15 @@ private final class NativelyRouteViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        let previousGeneration = generation
         if transaction.phase > 0 || host.isStagedPublicationNode(transaction.identity.navigator) {
             publishMetrics()
+        }
+        if presentation.kind == 2, generation != previousGeneration {
+            // UIKit can resize a live sheet during the current layout pass.
+            // Consume the ordinary Dart relayout triggered by its new metrics
+            // before that pass returns, so the route root covers the viewport.
+            "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
         }
     }
 
@@ -970,6 +1002,23 @@ private final class NativelyRouteViewController: UIViewController {
     func canBegin(readyInBatch: Bool) -> Bool {
         acceptsReady(transaction.identity, generation: generation) && (readyInBatch || readyGeneration == generation)
     }
+
+    func confirmPublishedContentLayout() -> Bool {
+        guard !closed,
+              !host.isStagedPublicationNode(transaction.identity.navigator),
+              readyGeneration == generation,
+              generation > 0,
+              view.window != nil else { return false }
+
+        // A staged route has already passed viewIsAppearing before PUBLISHED.
+        // Confirm its current UIKit layout when its navigation transaction is
+        // admitted, rather than requiring a second appearance callback.
+        view.layoutIfNeeded()
+        guard measured == host.sampleEnvironment(in: view) else { return false }
+        transaction.contentLaidOut(presentation.presentation, generation: generation)
+        return true
+    }
+
     func contentReady(_ id: NativelyNavigationIdentity, generation: UInt64) -> Bool {
         guard acceptsReady(id, generation: generation), let content = host.registry[presentation.root],
               content.superview == nil || content.superview === view,

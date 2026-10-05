@@ -1,15 +1,23 @@
 # Phase 14B — ADR-0025 scoped Navigator retirement acceptance
 
-**Status: IN PROGRESS (3 October 2026).** This is the ADR-0025 gate only;
-Phase 14B as a whole remains open. Do not begin Phase 14C on this evidence.
+**Status: TECHNICAL GATES PASS; READY FOR PROJECT-OWNER SIGN-OFF (5 October 2026).**
+This is the ADR-0025 gate and Phase 14B technical exit audit. Do not begin
+Phase 14C before the project owner accepts Phase 14B completion.
+The current Android page-forward blank-traversal and sheet black-backdrop
+correctness findings are **PASS** at the production mounted and example-app
+levels recorded in the final section below. The wider Android page-motion
+policy remains open but is not a Phase 14B exit blocker. The final stale-event
+matrix below supersedes historical OPEN notes for its three temporal rows.
 
-The implementation extends the existing ABI 4 navigation command/event stream
+The implementation originally extended the ABI 4 navigation command/event stream
 with `retireNavigator` (action 6) and `navigatorReleased` (event 8). Dart removes
 the Navigator from the committed Element tree immediately and retains its
 native-owned route branch until exact terminal release proof. Android now uses
 one owner Fragment and child FragmentManager per Navigator; iOS continues to
 use the existing contained navigation controller. Retirement is a lifecycle
 request, not a route transaction and does not advance the route revision.
+The current matched Dart, iOS and Android hosts use ABI v5; the ABI 4 account
+below is historical implementation evidence for this lifecycle command.
 
 Physical-device acceptance runs launch the example with
 `--natively-acceptance-keep-awake`, which makes the app disable its iOS idle
@@ -32,21 +40,21 @@ are not substitutes for active native interaction evidence.
 | Idle committed modal and sheet retirement | PASS | iOS 26.0 iPhone 17 Pro, debug, scene-backed `RunnerTests.testScopedRetirementDismissesCommittedModalInScene` and `testScopedRetirementDismissesCommittedSheetInScene`, one test each, zero failures; Android Robolectric adapter (prior runs). |
 | iOS retirement during active programmatic page push/pop | PASS | iOS 26.0 iPhone 17 Pro simulator, debug, scene-backed `RunnerTests.testScopedRetirementWaitsForProgrammaticPagePushInScene` and `testScopedRetirementWaitsForProgrammaticPagePopInScene`, each passed. Both observed a non-nil UIKit transition coordinator, rejected retirement while the accepted transaction was active, observed one native settlement, acknowledged it, and then observed one `navigatorReleased` with container and roots detached. The mounted runtime `RunnerTests.testMountedProgrammaticPageRetirementDisposesEachRouteOnce` then passed with `navigation_retirement_main.dart`: `Push A then retire` yielded `A result: null` and exactly one root/detail State disposal; a new A pushed detail, `Pop A then retire` yielded `done` and raised each disposal count to exactly two; B remained mounted. Result bundle: `Test-Runner-2026.10.03_09-23-39-+0100.xcresult` (one passed, zero failed). |
 | iOS retirement during held interactive page cancel/commit | PASS | On 3 October, the existing iOS 26.0 iPhone 17 Pro simulator ran both opt-in `RunnerTests.testScopedRetirementWaitsForInteractivePageCancellationInScene` and `testScopedRetirementWaitsForInteractivePageCommitInScene` with externally delivered Maestro swipes; each targeted run passed. They observed UIKit's interactive coordinator, rejection of retirement while native Back remained active, one cancel or commit outcome, one native settlement, acknowledgement, one `navigatorReleased`, and owner/root detachment. On the physical iPhone 14 Pro Max running iOS 27.0.1, signed `ControlTests.testNativelyPhysicalHeldScopedRetirementCancelAndCommit` passed against mounted `navigation_retirement_main.dart` using the corrected production no-chrome fallback. XCUITest began each edge drag about 1.5 seconds after scheduling retirement and held it for 20 seconds across the fixture's 16-second timer. For both cancellation and completion, it asserted zero mounted A route State disposals while the native branch was leased, exactly one root and detail State disposal after terminal release, A's `null` result, B's continued operation, and a subsequent B push/pop result of `done`. The app's acceptance-only launch flag disabled its idle timer throughout the test. Result bundle: `/tmp/natively-adr25-ios27-held-retire-materializer-fix.xcresult` (one passed, zero failed). A prior disposal-instrumented run exposed an incremental materialization exception on the detached leased branch; the focused red/green `navigation_retirement_lease_test.dart` regression and production fix now freeze that branch's frame/property/event snapshot until release. The earlier physical runs are superseded by this instrumented pass. |
-| iOS retirement during active modal/sheet dismissal | PASS for programmatic UIKit dismissal; OPEN for held interactive sheet dismissal | iOS 26.0 iPhone 17 Pro simulator, debug, scene-backed `RunnerTests.testScopedRetirementWaitsForModalDismissalInScene` and `testScopedRetirementWaitsForSheetDismissalInScene`, each passed. Both observed the live UIKit transition coordinator, rejected retirement while dismissal was active, saw one settlement, acknowledged it, then saw one `navigatorReleased` with owner and roots detached. A held user-driven sheet interaction remains untested. |
+| iOS retirement during active modal/sheet dismissal | PASS for programmatic UIKit dismissal and mounted held sheet cancel/commit, including sibling and disposal assertions | The existing iOS 26.0 iPhone 17 Pro scene-backed modal/sheet tests each passed. On 4 October the same simulator ran `ControlTests.testNativelyHeldSheetDismissalCancellationDuringScopedRetirement` and `...CommitDuringScopedRetirement` against the mounted `navigation_sheet_retirement_main.dart` app; each passed (1 test, 0 failures). A 20-second held drag crossed the fixture’s 16-second scope-removal timer. Temporary opt-in native callback observation showed `presentationControllerWillDismiss` before retirement; cancellation settled with outcome 1 and the sheet still presented, whereas commit called `presentationControllerDidDismiss` and settled with outcome 0. On 5 October, `testNativelyHeldSheetCancellationRetainsSiblingAndDisposesOnce` and `testNativelyHeldSheetCommitRetainsSiblingAndDisposesOnce` each passed separately (one test, zero failures) against `navigation_sheet_retirement_sibling_main.dart`. The independent B host mounted after A's initial route committed. In each held-dismissal case, removal began during UIKit's interaction, neither A route State disposed in the 200 ms lease observation, and terminal completion produced one scoped release, exactly two route-release callbacks, one disposal of each A route State, and `Sheet result: null`. B then pushed and popped detail to `done` without changing A's release count. The earlier callback trace establishes UIKit terminal ordering; the mounted tests establish the exact runtime result, disposal and sibling behavior. |
 | Android retirement during active page push/pop and predictive cancel/commit | PASS | API 36 `emulator-5554`, debug, production nested runtime via `MountedNavigationRuntimeTest#scopedRetirementAfterPredictivePageCancellation` and `#scopedRetirementAfterPredictivePageCommit`, each one executed and passed with an external `adb shell input` gesture. FragmentManager emitted start and progress before child removal, then cancel or commit. Cancellation retained its native detail and uncommitted back stack at the terminal callback; retirement then removed the stack once. Commit settled once. Each path produced one `child:null`, released the child owner, and then parent push/pop yielded `parent:done`. On the mounted sibling fixture, `#scopedRetirementAfterProgrammaticPagePush` and `#scopedRetirementAfterProgrammaticPagePop` each passed (one test, zero failures): a public AndroidX `Slide` transition listener recorded start before A's logical removal and no end at that moment. The native A owner subsequently released exactly once; A settled `null` after push or `done` after pop; B retained its native owner and completed a subsequent push/pop with `done`. See the predictive input method below. |
-| Android retirement during active full-screen modal and Material drag/outside/accessibility/predictive dismissal | PASS | API 36 Pixel 9 Pro emulator, debug, production `MountedNavigationRuntimeTest#scopedRetirementDuringFullScreenModalPush` and `#scopedRetirementDuringFullScreenModalPop` each passed separately (one executed, zero failed, zero skipped) with `lib/navigation_modal_retirement_main.dart`. A listener on the public AndroidX Fragment `Slide` transition triggered unrelated logical scope removal at transition start. In both runs the Element tree removed the Navigator before transition end; its native owner and one `navigatorReleased` followed only after terminal end. Push settled the unresolved result to `null`; pop settled the accepted result to `done`; the application root stayed identical. Material `#scopedRetirementWaitsForMaterialSheetDrag`, `#scopedRetirementWaitsForMaterialOutsideTap`, `#scopedRetirementWaitsForMaterialAccessibilityDismissal` and `#scopedRetirementWaitsForMaterialPredictiveCommit` each passed separately (one executed, zero failed) with `lib/navigation_sheet_retirement_main.dart`. Drag used real external touchscreen input to enter public Material `STATE_DRAGGING`; outside injected real touch input into the native scrim; accessibility invoked public `ACTION_DISMISS`; predictive commit used an external system-back edge gesture and observed interaction start. Each removed the mounted Navigator before `STATE_HIDDEN` and release, then observed `STATE_HIDDEN`, one scoped release, owner detachment and a `null` result. Predictive progress/cancel is separately covered by the existing production sheet test; no transform/pixel inference is used. |
+| Android retirement during active full-screen modal and Material drag/outside/accessibility/predictive dismissal | PASS for the exercised paths | API 36 Pixel 9 Pro emulator, debug, production `MountedNavigationRuntimeTest#scopedRetirementDuringFullScreenModalPush` and `#scopedRetirementDuringFullScreenModalPop` each passed separately (one executed, zero failed, zero skipped) with `lib/navigation_modal_retirement_main.dart`. A listener on the public AndroidX Fragment `Slide` transition triggered unrelated logical scope removal at transition start. In both runs the Element tree removed the Navigator before transition end; its native owner and one `navigatorReleased` followed only after terminal end. Push settled the unresolved result to `null`; pop settled the accepted result to `done`; the application root stayed identical. Material `#scopedRetirementWaitsForMaterialSheetDrag`, `#scopedRetirementWaitsForMaterialOutsideTap`, `#scopedRetirementWaitsForMaterialAccessibilityDismissal`, `#scopedRetirementWaitsForMaterialPredictiveCommit` and `#scopedRetirementWaitsForMaterialPredictiveCancellation` passed separately (one executed, zero failed or skipped each) with `lib/navigation_sheet_retirement_main.dart`. Drag used real external touchscreen input to enter public Material `STATE_DRAGGING`; outside injected real touch input into the native scrim; accessibility invoked public `ACTION_DISMISS`; predictive commit and cancel used external system-back gestures. The fresh 5 October cancellation check observed Material's cancellation callback while the same sheet wrapper and both roots remained attached, with no early release. Retirement then converged on `STATE_HIDDEN`, one release and a `null` result. The commit path was rerun after the shared test refactor and again passed. No transform/pixel inference is used. |
 | `FragmentManager.isStateSaved` legal deferral | PASS | Android Robolectric `NativelyPageNavigationTest` saved-state regression (prior run); no later Android adapter change invalidates this path. |
 | Application-facing sibling removal and result isolation | PASS | Android API 36 emulator, profile, `natively run -d emulator-5554 -t lib/navigation_retirement_main.dart --profile` on 2 October: UI-tree-confirmed A/B detail pushes, Remove A -> `A result: null` with B still on detail, one Pop B -> `B result: done`, Recreate A -> `Push A detail`. iOS 26.0 iPhone 17 Pro, debug, `natively run -d A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B -t lib/navigation_retirement_main.dart` on 2 October: Simulator accessibility tree confirmed A/B detail pushes, Remove A -> `A result: null` with B detail retained, one Pop B -> `B result: done`. |
 | Sibling focus/editing/native-instance isolation | PASS | Android API 36 emulator, profile `natively run` fixture: B detail editor retained text `B retainedXYZ`, `focused=true` and identical bounds before and after timed A retirement. iOS 26.0 iPhone 17 Pro simulator, debug `natively run`: B detail remained focused and editable after A retired, then one Pop B completed `B result: done`. Scene-backed debug `RunnerTests.testMountedSiblingRetirementKeepsNativeEditorAndOwner` passed on the same simulator (one test, zero failures): B's exact UIKit controller and `NativelyTextField` instances, editor native ID, first-responder status, text and application root remained identical through A's single native release; B then popped to `done`. The leased snapshot regression asserts A/B order and no `MoveChild` for B. A focused Robolectric adapter test retains B's native editor instance and focus. |
 | Nested runtime child-only retirement | PASS | Android API 36 emulator, profile, `natively run -d emulator-5554 -t lib/navigation_nested_retirement_main.dart --profile`; iOS 26.0 iPhone 17 Pro simulator, debug, `natively run -d A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B -t lib/navigation_nested_retirement_main.dart`. On each platform, pushing child detail then removing the child settled its result to `null`; the parent then pushed and popped detail, settling `done`. |
 | Parent-subtree retirement with pending child and parent results | PASS | On both mounted runtimes, child and parent details were pending when the parent subtree was removed. Both results settled once to `null` and the visible settlement order was `child:null, parent:null`; recreating the parent succeeded. Android API 36 emulator debug `MountedNavigationRuntimeTest#nestedParentRetirementReleasesChildBeforeParentThroughRuntime` passed (one executed): an observer on the production event dispatcher recorded exactly two `navigatorReleased` events, child Navigator ID then parent Navigator ID, after their owners detached; both new owners mounted on recreation. iOS 26.0 iPhone 17 Pro simulator debug `RunnerTests.testMountedNestedParentRetiresChildNativeOwnerFirst` passed (one executed, zero failures) with `FLUTTER_TARGET` set to `lib/navigation_nested_retirement_main.dart`, exact simulator UDID, and `-parallel-testing-enabled NO`: a forwarding observer on the production runtime event stream recorded exactly child then parent `navigatorReleased`; both controllers detached, and fresh owners mounted under the identical application root. |
-| Recreate before old terminal completion and wrong ID/epoch/duplicate replay | PASS for Android mounted runtime and Dart lease identity; OPEN for iOS mounted overlap and broader stale-event classes | Android API 36 `emulator-5554`, debug, production `MountedNavigationRuntimeTest#scopedRetirementRecreatesNavigatorBeforeOldRelease` passed (one executed, zero failures) with `lib/navigation_retirement_main.dart`. A push transition was active when A disappeared logically; before A's native release, the fixture recreated A at the same tree location. The replacement mounted with a different native Navigator ID, the old A released once, and the replacement then pushed/popped detail to `done`; B retained its owner and navigated to `done`. Dart `navigation_retirement_lease_test.dart` passed five tests: with old A leased and A2 mounted, wrong Navigator ID and old/wrong epoch terminal events left A and A2 intact; exact old release removed only old A; duplicate replay left A2 and B intact. The first mounted test attempt expected an initial root to expose `committedFragmentBackRoot` (it does not); the next popped a visible but not yet committed detail. Both harness waits were corrected before the passing run. |
-| Stale tap/focus/route/overlay/back events cannot regain retired authority | PASS for stale application press in a leased child; OPEN for full event-class matrix | Dart `navigation_retirement_lease_test.dart` now dispatches an actual child-route `onPressed` before logical removal, during its retained native projection, and after release: only the first call runs. The targeted test passed (one test, zero failures) on 3 October. Exact retirement-release identity has pending-replacement wrong Navigator ID, wrong epoch and duplicate replay unit coverage, plus Android mounted old-release isolation. Focus/input and native overlay/back callback overlaps remain open. |
-| Focused editor terminal cleanup and sibling focus preservation | PASS for Dart editor disposal-once, mounted iOS native ownership release, observed Android editor cleanup, and sibling focus; OPEN for Android mounted native ownership instrumentation | Android and iOS sibling focus preservation passed in the profile/debug runtimes as above. In the iOS 26.0 iPhone 17 Pro debug `natively run` fixture, A detail's editor was focused and accepted `FOCUS`; after timed A removal, the A field and keyboard disappeared, the A result became `null`, and a recreated A plus B detail remained usable. The scene-backed `RunnerTests.testMountedFocusedRetiredEditorReleasesNativeOwnership` passed on that simulator: after one terminal `navigatorReleased` and owner detachment, A's exact editor was absent from the host registry, detached from its superview and window, no longer first responder, and had no node ID or host binding; B remained usable. An isolated UIKit control showed that even a plain focused/resigned/removed `UITextField` can remain ARC-retained on this simulator, so raw object deallocation is not used as a native ownership assertion. On Android API 36 emulator, profile `natively run -d emulator-5554 -t lib/navigation_retirement_main.dart --profile`, A detail `EditText` held `A retainedFOCUS` with `focused=true` before timed removal. After removal the A field was absent, A result was `null`, and `dumpsys input_method` reported `mInputShown=false` and `mServedView=null`. The focused Dart lease test requested focus on a real `TextField`, then counted its State disposal: zero during the retained branch, exactly one after child terminal release, still one after duplicate release. |
+| Recreate before old terminal completion and wrong ID/epoch/duplicate replay | PASS for mounted Android and iOS old/new overlap, Dart lease identity and the final native temporal rows | On 4 October the iOS 26.0 iPhone 17 Pro scene-backed `RunnerTests.testMountedRetirementRecreatesAWhileOldOwnerIsHeld` passed (1 test, 0 failures). It observed the old A owner still in a live UIKit push with no release event, created replacement A before old release, and held three distinct native owners (old A, new A, B) concurrently. Old A alone released once; its root/detail State each disposed once and its result became `null`. Replacement A and B kept distinct owners and each pushed/popped detail to `done`. Prior Android API 36 mounted overlap and Dart wrong-ID/epoch/duplicate lease checks remain valid. The final focus/input, sheet terminal and Back terminal proofs are recorded in the 5 October closeout below. |
+| Stale tap/focus/route/overlay/back events cannot regain retired authority | PASS for the recorded native and Dart cases | The 3 October leased-child press test accepts only the pre-retirement press. Dart lease/transaction regressions reject retired focus gain, edit, submit, metrics and route authority while permitting native terminal cleanup. The final 5 October overlap section records real UIKit editor input, sheet terminal and interactive Back terminal after A2 mounted with B live. Each old owner releases once; A2/B retain independent authority. |
+| Focused editor terminal cleanup and sibling focus preservation | PASS for Dart editor disposal-once, mounted iOS and Android native ownership release, and sibling usability | Android and iOS sibling focus preservation passed in the profile/debug runtimes as above. In the iOS 26.0 iPhone 17 Pro debug `natively run` fixture, A detail's editor was focused and accepted `FOCUS`; after timed A removal, the A field and keyboard disappeared, the A result became `null`, and a recreated A plus B detail remained usable. The scene-backed `RunnerTests.testMountedFocusedRetiredEditorReleasesNativeOwnership` passed on that simulator: after one terminal `navigatorReleased` and owner detachment, A's exact editor was absent from the host registry, detached from its superview and window, no longer first responder, and had no node ID or host binding; B remained usable. An isolated UIKit control showed that even a plain focused/resigned/removed `UITextField` can remain ARC-retained on this simulator, so raw object deallocation is not used as a native ownership assertion. On Android API 36 Pixel 9 Pro emulator, `MountedNavigationRuntimeTest#retiringFocusedEditorReleasesExactNativeOwnership` passed on 5 October (one executed, zero failed or skipped). A real tap focused the exact mounted A `NativelyEditText`; after one A `navigatorReleased`, its registry entry and event binding were absent, its node ID and host binding were cleared, it was detached and unfocused, and a stale event was rejected. B retained its exact owner and could push, edit and pop detail to `done`. The earlier profile `natively run` observation also showed A's field removed and IME ownership cleared. The focused Dart lease test counted its State disposal: zero during the retained branch, exactly one after child terminal release, still one after duplicate release. |
 | Hot reload keeps mounted Navigator lifetime and results | PASS | On the iOS 26.0 iPhone 17 Pro debug `natively run` session above, `r` reported `Reloaded 0 libraries` and the Simulator tree retained B root and `A result: null; B result: done`. On Android API 36 emulator, debug `natively run -d emulator-5554 -t lib/navigation_nested_retirement_main.dart`, a child detail was pushed, its button label was edited in the fixture, and `r` reported `Reloaded 1 of 183 libraries`; the visible detail label changed without returning to the root. Restoring the label and reloading retained detail; one Pop yielded `child:done`. The temporary edit was reverted. On 3 October, focused Dart `navigation_retirement_lease_test.dart` (five passed) additionally ran bootstrap's exact Element reassembly walk on two mounted, committed Navigators: both `NavigatorState` instances stayed identical, their native Navigator IDs stayed unchanged, and no `retireNavigator` command was emitted. The runtime run proves reload works through the CLI; the unit assertion isolates State/command identity. |
-| Hot restart, old epoch invalidation, host destruction/reset supremacy | PASS for the Android pending-lease CLI restart and the earlier Dart, Android destruction, and iOS reset controls; remaining stale-event classes stay open in their own row | With B detail mounted, the iOS debug session `R` reported restart success and the Simulator tree showed fresh `Remove A`, `Push A detail`, `Push B detail`, both results pending. On Android API 36 emulator, debug `natively run -d emulator-5554 -t lib/navigation_nested_retirement_main.dart`, `R` reported `Restarted application in 117ms`; after a previously completed `child:done`, the UI showed fresh `Parent: pending; child: pending` and a fresh child root, which could push detail again. On 3 October, `dart test test/bootstrap_test.dart --plain-name 'hot restart supersedes a pending scoped Navigator release'` passed from `packages/natively`: the old logical Navigator was gone but its native branch remained leased, whole-session restart disposed its old route once, an old `navigatorReleased` could not affect a fresh epoch, and the fresh initial route then committed. This exposed and fixed a Dart cleanup gap: root teardown now disposes routes still awaiting scoped release, while ordinary scoped retirement continues to wait for native proof. Android debug Robolectric `NativelyPageNavigationTest.hostDestructionSupersedesPendingScopedRetirement` passed (one test, zero failures): retirement was deferred while both FragmentManagers had saved state, then host destruction cleared the owner without a stray scoped terminal event. iOS 26.0 iPhone 17 Pro scene-backed debug `RunnerTests.testSessionResetSupersedesActiveScopedPageTransitionInScene` passed with the production adapter (one executed, zero failures): a live UIKit pop coordinator existed when `host.reset()` closed and detached the owner and both roots, and no late scoped release was emitted. Command: `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B' -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 -only-testing:RunnerTests/RunnerTests/testSessionResetSupersedesActiveScopedPageTransitionInScene test` from `example/counter`. The historical Android CLI failure and passing rerun are recorded below. |
-| No global reset/replay/root or sibling recreation, and no polling/per-frame traffic | PASS for scoped sibling mutation/identity and Dart idle-flush traffic; OPEN for observed native runtime idle traffic | Android B's focused editor and unchanged bounds survive A retirement. The focused Dart `navigation_retirement_lease_test.dart` compares the entire native tree snapshot before and during A's retained-branch removal: the root and B keep identical native IDs, and `NativeDiffer.diff` emits **no mutations at all**, including no `MoveChild` or full hierarchy replay. Its mutation consumer receives no new batches over 20 explicit idle engine flushes while a child scope is leased or over 20 more after final release. The API 36 mounted nested-parent test retains the identical application `rootView` before retirement, after both native owner releases, and after new parent/child owners mount. iOS scene-backed sibling retirement retains the identical B controller, editor and application root. A timed native-runtime observation for autonomous per-frame traffic remains open; explicit flushes alone do not prove that. |
-| Shared layout/reconciliation regressions | PASS at Dart level and for Android mounted sibling focus; OPEN for full native matrix | On 3 October, full `dart test` passed in `packages/natively_framework` (53 tests), `packages/natively_layout` (281), and `packages/natively_widgets` (433), including ordinary keyed reconciliation, layout and lease ordering. Android API 36 profile runtime confirmed B's focused editor persists through A retirement. Other native materialization scenarios remain open. |
+| Hot restart, old epoch invalidation, host destruction/reset supremacy | PASS for the Android pending-lease CLI restart and the earlier Dart, Android destruction, and iOS reset controls | With B detail mounted, the iOS debug session `R` reported restart success and the Simulator tree showed fresh `Remove A`, `Push A detail`, `Push B detail`, both results pending. On Android API 36 emulator, debug `natively run -d emulator-5554 -t lib/navigation_nested_retirement_main.dart`, `R` reported `Restarted application in 117ms`; after a previously completed `child:done`, the UI showed fresh `Parent: pending; child: pending` and a fresh child root, which could push detail again. On 3 October, `dart test test/bootstrap_test.dart --plain-name 'hot restart supersedes a pending scoped Navigator release'` passed from `packages/natively`: the old logical Navigator was gone but its native branch remained leased, whole-session restart disposed its old route once, an old `navigatorReleased` could not affect a fresh epoch, and the fresh initial route then committed. This exposed and fixed a Dart cleanup gap: root teardown now disposes routes still awaiting scoped release, while ordinary scoped retirement continues to wait for native proof. Android debug Robolectric `NativelyPageNavigationTest.hostDestructionSupersedesPendingScopedRetirement` passed (one test, zero failures): retirement was deferred while both FragmentManagers had saved state, then host destruction cleared the owner without a stray scoped terminal event. iOS 26.0 iPhone 17 Pro scene-backed debug `RunnerTests.testSessionResetSupersedesActiveScopedPageTransitionInScene` passed with the production adapter (one executed, zero failures): a live UIKit pop coordinator existed when `host.reset()` closed and detached the owner and both roots, and no late scoped release was emitted. Command: `xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B' -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 -only-testing:RunnerTests/RunnerTests/testSessionResetSupersedesActiveScopedPageTransitionInScene test` from `example/counter`. The historical Android CLI failure and passing rerun are recorded below. |
+| No global reset/replay/root or sibling recreation, and no polling/per-frame traffic | PASS for scoped sibling mutation/identity and timed iOS normal-runtime idle traffic | Android B's focused editor and unchanged bounds survive A retirement. The focused Dart `navigation_retirement_lease_test.dart` compares the entire native tree snapshot before and during A's retained-branch removal: the root and B keep identical native IDs, and `NativeDiffer.diff` emits **no mutations at all**, including no `MoveChild` or full hierarchy replay. Its mutation consumer receives no new batches over 20 explicit idle engine flushes while a child scope is leased or over 20 more after final release. The API 36 mounted nested-parent test retains the identical application `rootView` before retirement, after both native owner releases, and after new parent/child owners mount. iOS scene-backed sibling retirement retains the identical B controller, editor and application root. On the iOS 26.0 iPhone 17 Pro simulator, `ControlTests.testNativelyTimedIdleRuntimeTraffic` passed against the normal mounted runtime: with A and B mounted, a 6002 ms interval recorded zero FFI commits and zero delivered non-diagnostic native events; after A's exact terminal release, a 6018 ms interval also recorded zero and zero. These intervals observe actual wall-clock runtime traffic without explicit flushes or production polling; they do not count native-only drawing or claim Android/physical-device idle coverage. |
+| Shared layout/reconciliation regressions | PASS for the scoped shared native materialization matrix; the final old-native temporal callbacks also pass below | On 3 October, full `dart test` passed in `packages/natively_framework` (53 tests), `packages/natively_layout` (281), and `packages/natively_widgets` (433), including ordinary keyed reconciliation, layout and lease ordering. The final closeout matrix below reconciles mounted Android and iOS root, sibling, nested, editor, publication and geometry evidence. It does not substitute for a real old-A callback after A2 mounts. |
 | ABI v4 mixed-host compatibility | PASS | The authoritative `docs/FFI_ABI.md` defines action 6/event 8 as an additive same-v4 capability. New Dart requires `natively_<platform>_supports_scoped_retirement() == 1` before host reset/mount. A missing capability fails the focused bootstrap unit test before reset or mutation (41 passed); native decoders reject unknown navigation tags deterministically. Android debug APK `:app:assembleDebug` built and exports the symbol for arm64; iOS debug `xcodebuild ... -destination id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B -parallel-testing-enabled NO build` built and exports it. Matching Android profile and iOS debug `natively run` sessions launched. Older Dart/newer host uses unchanged v4 tags; event 8 is emitted only in response to action 6. An actual older binary/new Dart pairing was not run and is an evidence limit, not an additional accepted-ADR requirement. |
 | No unintended public retirement API | PASS for current source and pinned-baseline audit | `Navigator.retire`, `releaseNative`, and `disposeNative` are absent; removal is framework Element lifecycle. `docs/tasks/phase_14_api_audit.md` now records ADMITTED/DEFERRED/NOT ADMITTED classifications for the affected Flutter 3.47.2 surface without admitting unrelated Navigator operations. Scoped-subtree disposal-once evidence remains open in its own row. |
 | Phase 14A logical/native regressions | PASS for current public FormScreen page push/native pop and corrected iOS 27 gesture admission; OPEN overall | iOS 26.0 iPhone 17 Pro simulator, debug, `xcodebuild -workspace example/counter/ios/Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B' -parallel-testing-enabled NO -only-testing:RunnerTests/RunnerTests/testPublicNavigationApplicationRuntime test`: one scene-backed runtime test passed, zero failures. It pushed the actual FormScreen through the public Navigator, checked the native page stack and gesture admission, performed UIKit-origin pop, observed Home restoration and detail release, then pushed again. The separately selected manual-input swipe test skipped by design without real gesture input. After the no-chrome fallback selector correction, the public `natively run` FormScreen XCUITest passed on both the iOS 26.0 simulator and iOS 27.0.1 physical iPhone; physical iOS 27 FormScreen scroll, nested horizontal/vertical scroll, control and editor/selection priority checks also passed. See `phase_14a_ios_interactive_fallback_acceptance.md` for the exact tests and limits. Historical visual acceptance is unaffected and need not be repeated. |
@@ -254,8 +262,8 @@ recorded below prevented closure at that point. Their fixed reruns follow.
 | Leased branch during geometry invalidation | **PASS.** API 36 Pixel 9 Pro emulator, production mounted adapter, `MountedNavigationRuntimeTest#scopedRetirementSurvivesGeometryChangeDuringPagePush`: A left the Element tree after AndroidX push began and before it ended. The test changed the actual root height by 80 pixels and asserted changed route environment metrics while A was native-owned. No detached-leaf layout exception occurred. A then emitted one `navigatorReleased`, detached its owner, settled `null`; B retained its exact native owner and pushed/popped to `done`. |
 | Ordinary detached content | **PASS.** New `navigation_retirement_lease_test.dart` control `ordinary detached native content is not retained by geometry invalidation` proves an ordinarily removed ID does not gain a lease. The focused file passed **6/6**. Its leased-node test freezes the old native snapshot during incremental materialization, retains root/B IDs and B's snapshot, and emits no unrelated diff mutation. |
 | Pages, recreation and real predictive overlap | **PASS.** API 36 mounted production adapter: programmatic page push/pop retirement, recreation before old release, and page predictive cancel/commit retirement all passed. The two predictive tests used external `adb shell input` gestures and observed child FragmentManager start/progress/terminal callbacks; cancellation left the page/back stack intact at its callback, then retirement drained it. Commit accepted one pop. Each path released once and kept the parent/B navigable. |
-| Full-screen modal and Material ownership | **PASS for exercised paths.** Two mounted modal transition-retirement tests and four Material dismissal-retirement tests (drag, outside, accessibility, predictive commit) passed. Drag and predictive commit used external real touchscreen/system input; outside used the native scrim; accessibility used public `ACTION_DISMISS`. Material release followed `STATE_HIDDEN` in each case. Modal and sheet ordinary Back returned Home in separate real `natively run` sessions. A fresh externally driven Material predictive-cancel rerun remains open; prior production cancellation evidence remains historical. |
-| Saved state, nested order, sibling editing, destruction | **PASS at stated levels.** Current Robolectric `NativelyPageNavigationTest` covers `isStateSaved` retirement deferral and host destruction. The mounted nested-parent test observed child release before parent and new native owners on recreation. In a real `natively run -d emulator-5554 -t lib/navigation_retirement_main.dart` debug session, B kept editor text `B retainedXYZ` and focus through A retirement, then popped to `done`. The native host sibling-editor test retained its exact editor/focus. A mounted check of the retiring editor's exact registry/binding cleanup remains open. |
+| Full-screen modal and Material ownership | **PASS for exercised paths.** Two mounted modal transition-retirement tests and five Material dismissal-retirement paths (drag, outside, accessibility, predictive commit and cancellation) passed. Drag and both predictive paths used external real touchscreen/system input; outside used the native scrim; accessibility used public `ACTION_DISMISS`. Material release followed `STATE_HIDDEN` for the committed dismissal paths. The fresh cancellation run retained the identical sheet wrapper and both owned roots at its native cancellation callback with no early release; subsequent scoped retirement reached `STATE_HIDDEN` and released once. Modal and sheet ordinary Back returned Home in separate real `natively run` sessions. |
+| Saved state, nested order, sibling editing, destruction | **PASS at stated levels.** Current Robolectric `NativelyPageNavigationTest` covers `isStateSaved` retirement deferral and host destruction. The mounted nested-parent test observed child release before parent and new native owners on recreation. In a real `natively run -d emulator-5554 -t lib/navigation_retirement_main.dart` debug session, B kept editor text `B retainedXYZ` and focus through A retirement, then popped to `done`. The native host sibling-editor test retained its exact editor/focus. The mounted retiring-editor test now also verifies exact A registry/binding cleanup after one terminal release and subsequent B push/pop. |
 | Ordinary page navigation and Back | **PASS in gesture mode.** A real debug `natively run -d emulator-5554 -t lib/navigation_runtime_main.dart` session pushed detail, returned Home through `KEYCODE_BACK`, pushed again, then used button Pop and displayed `Push again (done)`. Separate modal and sheet runtime Back checks returned to `Push details`. These do not cover the three-button failure below. |
 | Hot reload | **PASS.** Real Android `natively run` retained B's focused editor/text across CLI `r`, then Pop B returned `done`. A second reload kept A detail mounted; one Pop A returned `done`. The CLI stayed attached. |
 | Hot restart with proven pending lease | **FAIL.** In the real Android CLI retirement fixture, A was removed while the Activity was backgrounded and FragmentManager state saved. Temporary diagnostics showed zero A disposals 200 ms after removal, proving the lease remained pending when CLI `R` ran. Flutter reported `Restarted application in 183ms`, but new Dart boot threw `Bad state: Native reset did not publish a fresh navigation epoch` at `packages/natively/lib/src/bootstrap.dart:352`. Host reset sets epoch 0 before closing owners; `NativelyPageNavigation.close()` rejects a live saved-state manager, so reset does not publish a fresh epoch. The passing Dart pending-lease reset and ordinary idle CLI restart do not supersede this failure. |
@@ -766,7 +774,7 @@ The narrow physical confirmation used the iPhone 14 Pro Max on iOS 27.0.1. A Pro
 
 iOS still advertises **ABI v4**; external publication packets and a matched Dart-v5/iOS-v5 application are **Gate E OPEN**. Gate D's internal native acceptance is not application-facing proof that the pre-publication blank-slot reproduction is fixed. The broader ADR-0025 matrix remains open, **Phase 14B remains IN PROGRESS**, and **Phase 14C has not started**. Android production was untouched: `ANDROID-INITIAL-PRESENTATION` remains **PASS** and `ANDROID-PAGE-FORWARD-TRANSITION` remains **OPEN**.
 
-## ABI-v5 publication recovery protocol — current worktree (4 October 2026)
+## ABI-v5 publication recovery protocol — historical checkpoint (4 October 2026)
 
 **IN PROGRESS; not an ABI-v5 completion or iOS Gate-E claim.** The current Dart
 transport encodes `ABORT` and `QUERY_STATUS` and decodes `ABORTED`, `STATUS`, and
@@ -836,3 +844,647 @@ The scoped ADR-0027 publication gaps are closed on the current worktree.
 resume but was not started, and no application-facing iOS-v5 claim is made.
 `ANDROID-INITIAL-PRESENTATION` remains **PASS**;
 `ANDROID-PAGE-FORWARD-TRANSITION` remains **OPEN**. Phase 14C was not started.
+
+## iOS Gate E matched ABI-v5 runtime — historical partial evidence (4 October 2026)
+
+**IN PROGRESS.** The normal iOS external decoder now accepts the five ABI-v5
+PUBLICATION actions and dispatches them to the existing production publication
+handler. It advertises ABI v5, matching Dart and Android; the ordinary
+`natively run -t lib/navigation_retirement_main.dart` startup connected on the
+existing iOS 26.0 iPhone 17 Pro Simulator without the Gate-D launch fixture.
+The scene-backed external packet test passed OPEN → STAGE → DRAWABLE → PUBLISH →
+PUBLISHED and exact QUERY_STATUS replay through the normal host dispatcher.
+Its focused external-path extension also passed malformed OPEN/STAGE/PUBLISH
+rejection before native effects, a live successor QUERY_STATUS, external ABORT,
+terminal STATUS/ABORTED replay, unknown-identity STATUS, and stale-epoch
+QUERY_STATUS rejection after reset. The targeted scene test completed with
+zero failures on the existing iPhone 17 Pro Simulator.
+The focused zero-root scene test now sends both `candidateRootId == 0` removal
+and `oldRootId == 0` insertion through the external ABI-v5 packet decoder. Each
+reached DRAWABLE and PUBLISHED, and the unrelated sibling remained attached;
+that targeted test also passed on the same Simulator.
+The staged route/content-ready scene test also passed after STAGE validation was
+narrowed to require the prepared route, exact content root, and measured
+generation before content attachment; DRAWABLE still requires ready attached
+content.
+
+The real app exposed a Gate-E integration defect: after Remove A and Recreate A,
+Push A detail was visible but did not navigate. UIKit had delivered the new
+route's `viewIsAppearing` during staging before contentReady, and did not deliver
+it again after PUBLISHED. The initial route therefore lacked the layout proof
+needed for its later navigation BEGIN. The iOS host now retains that staging
+appearance fact and confirms current route-local UIKit layout only after
+PUBLISHED, when BEGIN is admitted. It does not begin or settle the unpublished
+route during STAGE. In the connected normal runtime, Remove A → Recreate A →
+Push A detail opened detail; Pop A detail returned with `A result: done`.
+Push/Pop B detail likewise returned `B result: done`. A second recreation and
+push succeeded in the focused live run. The affected scene tests passed and
+the temporary diagnostics were removed.
+
+For the first real A recreation, the normal `natively run` build was relaunched
+with an observation-only `CADisplayLink` in the ordinary Runner scene (no
+Gate-D launch argument or replacement rendering path). It observed the old
+`A retired` view, then sampled 1,035 eligible display callbacks through the
+handoff before three callbacks with the new `Push A detail` control. Zero
+callbacks found both old and new A absent. The observer did not gate or delay
+publication and was removed from the source after the capture. In the same
+installed Dart-backed app, A detail opened and popped with `A result: done`, B
+detail opened and popped with `B result: done`, and a second Remove A → Recreate
+A → Push A detail succeeded. This is Simulator view-hierarchy/display-callback
+evidence, not a physical-device or pixel-level claim.
+
+The focused Dart boundary test (`publication_open_admission_test.dart`) passed
+19 tests, including lost-terminal recovery and both independent-sibling event
+orders. The four ABI-v5 Dart wire files passed 13 tests covering literal
+fixtures and malformed publication bodies. These results complement the iOS
+external decoder/status tests above; they do not alone constitute a single
+matched-runtime lost-PUBLISHED test.
+
+A later combined iOS run passed the three focused external handoff, zero-root,
+and staged-content scene tests. Its two external-swipe overlap cases did not
+receive an accepted Simulator gesture and therefore do not establish a Gate-E
+interaction result. A cancellation-only retry had the same input limitation;
+the tests timed out waiting for UIKit to begin the interaction. The previously
+recorded Gate-A interaction evidence remains valid for its stated scope.
+
+This proves the reported unresponsive-button path on that Simulator. It does
+not by itself complete Gate E's remaining lost-terminal integration,
+physical-device, or interaction/accessibility matrix. The sampled
+application-facing blank-slot path passed on the iOS 26.0 Simulator, while the
+full Gate-E completion claim remains open. Phase 14B remains **IN PROGRESS**;
+Phase 14C has not started. Android production behavior was not changed;
+`ANDROID-INITIAL-PRESENTATION` remains **PASS** and
+`ANDROID-PAGE-FORWARD-TRANSITION` remains **OPEN**.
+
+## iOS Gate E matched-runtime final closeout (4 October 2026)
+
+**PASS for the exercised iPhone 17 Pro iOS 26.0 Simulator configuration.** This
+section is the current Gate-E status and supersedes earlier checkpoint wording
+that calls Gate E open, in progress or not started. It does not remove the earlier
+blank-slot, unresponsive-button, or undelivered-gesture evidence. The current
+worktree retains the iOS external ABI-v5 decoder, the production publication
+path, and the staged-route activation correction. The ordinary Runner starts
+the real Dart-v5 app; it does not use the Gate-D native launch fixture. The
+staged route receives real UIKit appearance and metrics, then contentReady, but
+no navigation BEGIN or settlement before PUBLISHED. After PUBLISHED, BEGIN
+checks current UIKit layout rather than manufacturing another appearance
+callback. A stale staging layout fails that check. The ordinary non-publication
+startup test remains green.
+
+| Gate-E closeout item | Status and evidence |
+| --- | --- |
+| External iOS ABI v5, exact bootstrap version, OPEN/STAGE/DRAWABLE/PUBLISH/PUBLISHED, ABORT/QUERY_STATUS and terminal events | **PASS.** Normal external decoder, normal scene and real matched app path. Malformed records reject before effects. |
+| Recreated A, actionable A detail/result, independent B detail/result, second A publication | **PASS.** Real `natively run` Simulator flow; A and B each returned `done`, and the second A recreation/push succeeded. The second request uses the prior publication identity/generation baseline. |
+| Coherent first eligible display traversal | **PASS on Simulator.** The retained observation-only display-link capture sampled 1,035 eligible callbacks and found zero with both old and new A absent. The temporary observer was removed after capture; this is view-hierarchy evidence, not pixel or physical-device evidence. |
+| Zero-root removal and zero-old insertion | **PASS.** Both external ABI-v5 scene cases reached DRAWABLE/PUBLISHED with the unrelated sibling retained. No repeat was needed because this closeout did not change that path. |
+| Staged-route activation, ordinary startup, stale layout, reset/stale epoch | **PASS.** Focused scene tests passed: staged appearance/contentReady does not begin navigation, post-PUBLISHED current-layout admission begins and settles, stale layout is rejected, ordinary startup stays on its existing path, and old-epoch OPEN/STAGE/PUBLISH/ABORT/QUERY_STATUS cannot affect the reset host. |
+| Lost first PUBLISHED and explicit one-shot recovery | **PASS.** A test-only forwarding hook withheld exactly the first production PUBLISHED packet after native PUBLISH had succeeded. The Dart committed snapshot still contained old A and no candidate A before recovery. One explicit QUERY_STATUS produced one STATUS and replayed the cached, byte-identical PUBLISHED. No timer, polling or second PUBLISH was used. |
+| Promotion, duplicate terminal, route settlement | **PASS.** The recovered terminal changed the committed boundary from old A to candidate A once; A BEGIN and SETTLED each occurred once. Re-delivering the exact PUBLISHED left committed boundary nodes, native candidate identity and route counts unchanged; the existing Dart boundary test independently asserts unchanged snapshot identity on a duplicate. The acceptance harness observed one STATUS and no further query. |
+| B identity and boundary-locality | **PASS.** The matched test retained the same B `NativelyPageNavigation` and native container objects through A publication and recovery. B remained actionable. Existing 19 passing Dart boundary tests cover both orders of independent A/B publication and ensure late A evidence cannot rewind B. This fixture did not mount a B editor, so it makes no B-editor identity claim. |
+| Matched app accessibility | **PASS on Simulator.** Application-facing XCUITest found old `A retired` absent after publication, new `Push A detail` present/hittable/actionable, and B present/hittable/actionable. It pushed and popped both details and observed both `done` results. This used the real Dart app and its native accessibility hierarchy, with no semantic overlay. |
+| Fresh matched interactive-Back overlap | **NOT REQUIRED BY CURRENT GATE.** Gate E changed external decoding/bootstrap and the post-publication initial-route layout check, not UIKit interactive ownership. ADR-0024/Gate-D production-host interaction checks remain authoritative; the affected external and staged-route core regressions were rerun. Earlier Simulator overlap attempts delivered no gesture to UIKit and remain recorded as a **harness/input-delivery limitation**, neither a product failure nor a pass. |
+| Physical matched-runtime confirmation | **PASS as additional evidence; not required by the current gate.** The Gate-E specification calls for a narrow device run *if practical*. On the connected iPhone 14 Pro Max, the normal Dart-v5/iOS-v5 app completed Remove A → Recreate A → Push/Pop A and Push/Pop B; both results became `done` in one targeted application-facing UI test (1 test, 0 failures). An earlier unsigned test-runner install failed with `0xe8008018`; overriding the standalone test project's default disabled signing for this run resolved it. The normal `natively run` CLI also lost its service connection after launch, so this is a device UI-flow result, not proof of a persistent CLI attachment or physical display-callback continuity. |
+
+The focused iOS Simulator closeout covered five distinct passing tests:
+external handoff/stale epoch, staged-route readiness/stale layout, ordinary
+startup, matched lost-PUBLISHED recovery, and the application-facing
+accessibility flow (with the recovery regression rerun after its assertion was
+corrected). The additional physical matched-app UI test passed. The previously
+passing 19 Dart boundary tests and 13 ABI-wire tests remain applicable; no
+production Dart semantics changed in this closeout.
+Temporary display and log diagnostics were removed. The conditional snapshot
+controls and packet-forwarding hook remain test-only regression fixtures and
+have no production event-loss switch. No second renderer, registry, differ,
+snapshot, readiness timer or UIKit lifecycle callback was added.
+
+The recreated-A blank-slot and unresponsive post-publication A button defects
+are **closed for the exercised iOS Simulator configuration**. The iOS external
+ABI is v5. Phase 14B remains **IN PROGRESS** because unrelated ADR-0025 rows
+remain open, including held iOS sheet dismissal, old/new retirement-lifetime
+overlap, the broader stale-event matrix, timed idle traffic, Android retiring
+editor cleanup and fresh Material predictive-cancel evidence. Android production
+was unchanged; `ANDROID-INITIAL-PRESENTATION` remains **PASS** and
+`ANDROID-PAGE-FORWARD-TRANSITION` remains **OPEN**. Phase 14C was not started.
+
+## 4–5 October: sheet bottom edge and current Phase 14B audit
+
+`IOS-SHEET-FAST-EXPANSION-BOTTOM-GAP` was visible in the owner's blue-sheet
+recording during fast upward expansion: the painted Dart content briefly ended
+above the native sheet's rounded lower edge. The blue view is the registered
+route content root inside `NativelyRouteViewController`, not the sheet's own
+background. Test-only frame sampling found the native route viewport could
+advance up to 64 points ahead of that root during a detent resize; it also
+confirmed that the route/content identities stayed stable. This is a Natively
+layout-consumption delay, not evidence that UIKit selected the wrong detent.
+
+The production correction dispatches the existing runtime-frame request from
+`viewDidLayoutSubviews` only when a live sheet publishes a changed metrics
+generation. Dart still performs the canonical child layout; UIKit retains the
+sheet gesture, detents and transition. It adds no timer, polling loop, new
+publication transaction or second sizing algorithm. The corrected targeted
+XCUITest sampled 24 resize frames with **zero** content-root/viewport bottom
+gap. A separate scene-backed `RunnerTests.testSheetContentTracksNativeDetentResize`
+sampled 121 layout/display callbacks with a zero maximum bottom gap, a 34-point
+safe-area bottom inset and stable route/content-root identities. The UI test
+also expanded, contracted and reused the same sheet before ordinary result
+settlement. These are iOS 26.0 iPhone 17 Pro **Simulator** results. On 5 October,
+the physical iPhone 14 Pro Max running iOS 27.0.1 passed the same scene-backed
+geometry test: 121 frame samples, zero maximum bottom gap, 34-point bottom
+safe-area inset, one test passed and zero failed
+(`/tmp/natively-sheet-physical-geometry.log`). The mounted XCUITest
+`testNativelySheetFastExpansionGeometry` also passed on that phone (one test,
+zero failures, `/tmp/natively-sheet-physical-touch.log`). It performed a fast
+upward drag, slow downward drag, and slow upward drag, then confirmed the same
+sheet stayed actionable and ordinary pop settled to `done`. That touch test
+does not capture frame geometry or prove visual continuity at every point in
+the held drag; project-owner after-fix visual sign-off is not recorded. No
+independent stock-UIKit blue-child control was run for that earlier bottom-gap
+investigation; the measured lag is between
+Natively's own child root and UIKit's live route viewport. The owner recording
+is before-fix visual evidence, and the zero-gap frame samples are after-fix
+geometry evidence on both named configurations. The final native visual
+comparison therefore remains OPEN.
+
+### `IOS-SHEET-SLOW-EXPANSION-HEIGHT-JUMP` — stock UIKit motion on tested configurations
+
+The owner's `ScreenRecording_10-05-2026 06-23-22_1.MP4` shows a different
+event during slow upward expansion: at approximately 3.815–3.832 seconds and
+18.391–18.407 seconds, the blue top moves **down** about 30 recording pixels
+while its bottom moves about 2 pixels. The owner also saw the reversal during
+the real-touch automated drag, just as the sheet passed the underlying
+“Present sheet” control. This is not the previously fixed bottom-edge gap.
+
+A disposable stock-UIKit control used a plain blue `UIViewController`,
+`.pageSheet`, medium and large detents, default grabber/edge/scroll/corner
+settings, and no Natively content or layout. XCUITest drove three real-touch
+upward drags at 100 pixels/second, each followed by a slow downward drag, on
+each tested device. On
+the physical iPhone 14 Pro Max with iOS 27.0.1, the stock sheet's **drawn
+presentation layer** shrank 9.18 UIKit points at the same position in all
+three expansions: 741.51 → 732.33 points. Its model route frame kept growing
+731.27 → 733.40 points; the presentation container remained 0–932 points and
+safe-area insets remained 0/34 points. On the iPhone 17 Pro iOS 26.0 Simulator,
+stock UIKit repeated the same presentation-layer reversal three times,
+8.49–8.85 points, while its model route frame continued growing. The
+[stock-UIKit consecutive frames](phase_14b_evidence/ios_stock_sheet_slow_jump_20261005.png)
+also show the blue top moving **down** by about 30 source-video pixels across
+one 60 Hz frame, with its bottom nearly stationary. The stock control had no
+Dart runtime frame request or native content-root frame commit.
+
+The mounted Natively sheet on the same physical phone repeated the reversal
+on three slow expansions. The route, content-root and blue-painted view model
+rects continued growing through that point, with stable native identities,
+container frame 0–932 points and safe-area insets 0/34 points. Their reported
+drawn-layer height reverses by about 8.34 points at route top ≈ 196 points;
+one presentation-layer conversion sample temporarily lacks a valid window
+position, so the owner recording and the independently recorded stock UIKit
+frames are the stronger *pixel* evidence. The blue view is distinct from the
+content root but follows its geometry. The selected detent identifier was
+`nil` during the drag. No route recreation was observed. The temporary trace
+did not capture the numeric metrics generation or Dart-consumed revision; the
+existing changed-generation `viewDidLayoutSubviews` runtime-frame path can run
+during resizing, but it cannot cause the identical jump in the stock control.
+The pre-bottom-gap-fix status was not established safely and is not needed for
+this platform classification.
+
+**Classification: PLATFORM-NATIVE for the tested iOS 26.0 Simulator and iOS
+27.0.1 physical configuration.** The visible reversal occurs in UIKit's
+interactive presentation layer, not as a Natively-only backward change to the
+route/content model geometry. No production motion override was added; UIKit
+continues to own the sheet gesture and detent motion, and Dart retains
+structural content layout. The physical mounted slow-cycle test passed with
+the same sheet actionable after each expansion and contraction. The existing
+physical fast-expansion control passed after the bottom-gap correction,
+including a one-tap Pop to `done`; the 121-sample physical scene-backed test
+still records zero bottom gap. No production code changed in this
+investigation, so those previously passing checks were not repeated. The
+owner has **not** signed off that the visible jump is gone: they still see it,
+correctly, and this finding explains why. Temporary frame-sampling code was
+removed after the comparison. Gate E remains accepted; this finding neither
+closes nor reopens the unrelated remaining Phase 14B acceptance rows.
+
+The held-dismissal cancellation and commit results in the current matrix are
+separate from detent resizing. Both accepted UIKit interactions reached their
+own terminal callback before scoped retirement was admitted. On 5 October the
+mounted sibling fixture passed the two targeted XCUITests, each with one test
+and zero failures: A's exact owner and two route lifetimes released once after
+the native hold, both route States disposed once with zero disposal during the
+lease, the result settled to `null`, and independent B pushed and popped to
+`done`. The first fixture iteration mounted both owners before A's initial
+route committed and failed to present the sheet; sequencing B after that
+commit fixed the test harness. The old/new iOS A-overlap row is PASS at its
+stated level. Historical OPEN notes for these exercised paths are superseded by
+this section and the current top matrix.
+
+On 5 October, the fresh Android Material predictive-cancellation test passed
+with one executed test and no failures or skips on the existing API 36 Pixel 9
+Pro emulator. It used an externally delivered Back gesture and captured the
+native cancellation callback while the identical sheet wrapper and both owned
+roots remained attached. It observed no release at cancellation; later scoped
+retirement reached Material `STATE_HIDDEN`, emitted one release and settled the
+result to `null`. The existing predictive-commit test also passed after its
+helper refactor. The mounted exact-editor test passed separately with a real
+screen tap: A's native editor was focused before removal, then one A terminal
+release cleared its registry, node and host bindings, event registration,
+window attachment and focus. B retained its owner and subsequently pushed and
+popped detail to `done`. Both targeted test logs are at
+`/tmp/natively-material-cancel-fresh.log` and
+`/tmp/natively-editor-cleanup-mount7.log`.
+
+The six remaining ADR-0025 areas now stand as follows: held iOS sheet dismissal
+is PASS for its sheet-specific B/disposal assertions; iOS old/new lifetime
+overlap is PASS; stale press/focus/route/overlay/Back classes are PARTIAL;
+timed normal-runtime idle traffic is PASS for the measured iOS configuration;
+exact Android retiring-editor native cleanup is PASS; and fresh externally
+delivered Material predictive cancellation is PASS. The idle observation ran
+`ControlTests.testNativelyTimedIdleRuntimeTraffic` on the iOS 26.0 iPhone 17
+Pro simulator with a fresh Xcode DerivedData directory: **one test passed,
+zero failed** (`/tmp/natively-adr25-idle-traffic5.log`). Its two 6002/6018 ms
+quiescent intervals, before and after A's exact release, each recorded zero
+FFI commits and zero delivered non-diagnostic native events. Earlier attempts
+used an outdated UI-test assertion from Xcode's reused test runner and are
+superseded by the fresh-build pass. The earlier OPEN notes for the other
+completed checks are superseded by the 5 October targeted runs.
+`ANDROID-INITIAL-PRESENTATION` remains PASS and
+`ANDROID-PAGE-FORWARD-TRANSITION` remains OPEN. The roadmap's Phase 14B exit
+condition also requires the broader independent Navigator lifecycle/editing
+contract, so these open rows prevent a Phase 14B completion claim. Gate E stays
+accepted for its recorded scope; Phase 14C has not begun.
+
+## 5 October: stale-event authority audit and Phase 14B exit
+
+This section and the top matrix supersede older OPEN statements for the exact
+cases now exercised. Historical ABI-v4 and Gate-E-open passages describe their
+earlier checkpoints; matched iOS Gate E is accepted at ABI v5. No previously
+passing platform test was rerun merely to increase a count.
+
+The focused Dart regressions exposed two application-authority gaps. A leased
+old `TextField` retained its event handler, so an injected native `edit` or
+`submit` could still change its controller or call application callbacks after
+logical removal; a focus-gain observation could likewise use the cached route
+activity flag. The existing `NavigationActivity` check now gates input,
+focus gain and focus requests at delivery time, while native focus loss remains
+available for cleanup. The same check needed an empty-`before` guard at the
+mounted initial-route transaction. Separately, late old-route metrics could
+update the retired Navigator environment and request Dart layout after its
+accepted transaction had settled. The transaction owner now rejects that
+update, while a still-active accepted preparation may receive the metrics
+needed to reach its terminal outcome. Exact `navigatorReleased` evidence still
+releases the old lease. No new router, identity, ABI field or lifecycle owner
+was introduced.
+
+| Stale class | Current evidence and result | Remaining evidence |
+| --- | --- | --- |
+| Application press | **PASS — DART UNIT:** before, during leased retirement and after release; only the first callback runs. Mounted old/new owner overlap separately passes. | No further press test required for the recorded acceptance row. |
+| Focus and input | **PARTIAL — DART UNIT:** injected old focus loss is allowed, old focus gain/edit/submit cannot change focus, controller, `onChanged` or `onSubmitted`; old editor disposes once after release. Existing mounted iOS/Android focused-editor cleanup and B focus/usability pass separately. | A real late native focus/edit/submit callback while old A is leased with A2/B live has not been delivered and observed in a matched runtime. Selection/composing travel in the edit payload, not a separate event class here. |
+| Route callbacks and metrics | **PASS for the representative real metrics callback plus Dart authority regression:** old interaction start, began, settled, released, fault and status cannot mutate replacement A2 or B; late old metrics cannot update its retired Dart environment or schedule layout in the Dart regression. Mounted iOS and Android old-A/A2/B tests each observe an actual old-A route metrics event after A2 mounts, followed by exact old release while A2 and B keep independent native owners and results. | The platform tests prove native callback timing and identity; the separate Dart test proves layout rejection and other old route event authority. Neither mounted test directly counts Dart layout scheduling; this is an evidence boundary, not a second required metrics implementation. |
+| Modal/sheet overlay callbacks | **PARTIAL — SCENE-BACKED NATIVE and MOUNTED MATCHED RUNTIME:** accepted UIKit/Material dismissals reach their terminal callback and scoped release once; held iOS sheet tests keep B usable and dispose A once. | No mounted old-overlay terminal callback has been observed *after* A2 takes the same logical location with assertions that it cannot settle/dismiss A2 or change B's Back owner. |
+| Page/sheet Back callbacks | **PARTIAL — REAL EXTERNAL INPUT:** iOS held interactive cancel/commit and Android FragmentManager/Material predictive cancel/commit pass for old A terminal lifecycle, release-once and B usability. iOS old/new A coexistence passes separately. | The accepted old Back interaction has not been held across A2 creation with its late terminal callback checked against A2's route/result and current Back ownership. These independent passes cannot be combined into that missing temporal proof. |
+
+The directly affected `packages/natively_widgets` transaction, retirement
+lease and TextField suites passed together: **109 tests, zero failures**.
+Static analysis of the five changed Dart files found no issues and
+`git diff --check` passed. No native production source or ABI was changed by
+this stale-event correction, so this audit did not perform a new native build
+or claim a new iOS/Android native test count. Earlier scene-backed and mounted
+test counts remain in the rows above at their original evidence level.
+
+`ANDROID-PAGE-FORWARD-TRANSITION` remains an **OPEN presentation-policy
+investigation**, separate from the `ANDROID-INITIAL-PRESENTATION` correctness
+gate (PASS). The roadmap's Phase 14B exit condition names independent
+Navigator semantics, lifecycle and editing hand-off; it does not require a
+specific Android forward-motion visual. The existing later-page AndroidX
+`Slide` differs visibly from a reference app, but the recorded evidence does
+not establish a Navigator correctness failure or the reference's native
+implementation. This motion question is therefore **not, by itself, a
+mandatory Phase 14B exit blocker**. No Android motion implementation began.
+
+The final Phase 14B gate remains **IN PROGRESS**: public Navigator semantics,
+the accepted iOS Gate E publication path, Android initial presentation,
+scoped-retirement terminal cleanup, focused-editor cleanup and the measured
+idle traffic pass at their recorded levels. The full native stale focus/input,
+overlay and Back overlap matrix above is still open, as is the top matrix's
+full native shared-materialization regression row. Neither Dart injection nor
+historical overlap tests alone closes those requirements. The fast iOS sheet
+bottom-gap correction stays accepted; the slow height reversal remains
+platform-native on the tested configurations. Phase 14C has not started.
+
+## 5 October: Android page and Material-sheet presentation correctness
+
+This closeout supersedes earlier OPEN or PASS interpretations only for the two
+current application-facing findings below. It does not complete the wider
+`ANDROID-PAGE-FORWARD-TRANSITION` motion-policy item, the full shared native
+materialization matrix, or the ADR-0025 stale-event overlap matrix. Both
+project-owner recordings were inspected: the page push recording from
+09:04:56 and the later sheet recording from 10:28:26. The current debug
+`navigation_public_main.dart` and `navigation_sheet_main.dart` applications
+were reproduced on the existing API 36 Pixel 9 Pro emulator before correction.
+
+`ANDROID-PAGE-FORWARD-BLANK-TRAVERSAL` is **PASS**. The outgoing and incoming
+`NativelyRouteFragment`s belong to the same `NativelyNavigatorOwnerFragment`
+child `FragmentManager` and `FragmentContainerView`. The ordinary page-push
+transaction added the incoming fragment with the existing AndroidX `Slide`,
+but also called `hide` on the outgoing fragment. The outgoing view became
+non-drawable before the incoming postponed/entering view covered it, leaving
+an empty traversal; the owner and route roots had not been replaced by an
+ADR-0027 publication operation. The correction retains the real outgoing
+fragment as a drawable, STARTED presenter during the native transition,
+blocks only its new input/focus/accessibility admission, and restores the
+top route's admission after a pop. FragmentManager still owns the transition
+and predictive Back. No snapshot, substitute background, custom animator or
+publication command was added.
+
+The production-path `pageForwardKeepsPresenterDrawable` mounted test passed
+(one executed, zero failed). Its observation-only `OnPreDrawListener` always
+returns true and found no eligible traversal with both native pages absent;
+the same outgoing view was still shown whenever an incoming view existed.
+The real example accepted `Push details` to FormScreen, then one system Back
+hid the IME and the next returned to the same Home presenter. The focused
+`NativelyPageNavigationTest` Robolectric suite passed 38/38, including
+initial presentation and programmatic navigation, and the mounted page
+predictive cancellation/commit test passed 1/1. The first mounted predictive
+run clicked before the initial route transaction committed; waiting for the
+committed, idle route corrected that test precondition. Existing targeted
+scoped-retirement and nested-owner evidence remains at its recorded scope;
+this fix did not change their ownership or publication/root path.
+
+`ANDROID-SHEET-PRESENTER-BLACK-BACKDROP` is **PASS**. The exact page presenter
+fragment and root view remained attached to their original parent, visible
+with alpha 1 and lifecycle STARTED even when the backdrop looked black.
+The Natively scrim was the expected translucent black (`0x99000000`); the
+black pixels came from the opaque `DialogFragment` window underneath that
+scrim, which covered the Activity presenter. With the scrim temporarily at
+alpha 0, the old window still showed dark gray instead of the white page.
+The sheet now uses a public translucent Android dialog window theme, leaving
+the same real presenter visible beneath Natively's native scrim. Material
+`BottomSheetBehavior` continues to own sheet height, drag, hide and
+predictive visuals; its terminal `STATE_HIDDEN` path was not changed.
+
+The production-path `sheetPresenterRemainsAttachedBehindDialog` mounted test
+passed 1/1. It asserted the same presenter fragment/root/parent and attached,
+shown, alpha-1 view while the distinct sheet wrapper was visible; the backdrop
+sample was dimmed white, and setting only the test scrim alpha to zero exposed
+the actual white presenter. Programmatic dismissal revealed that same native
+object. The real example showed the dimmed white Home above the sheet; an
+external touchscreen drag dismissed it back to Home. Focused mounted sheet
+predictive cancellation/commit and sheet drag/dismissal tests each passed
+1/1. The full-screen modal mounted push/pop regression also passed 1/1;
+its initial failure was a fixture click before commitment and is superseded
+by the committed-route run. Prior Material outside/accessibility and held
+retirement proofs remain valid at their stated level because this correction
+changed the dialog window theme, not sheet motion or settlement ownership.
+
+The two origins are independent: a recent Phase 14B page `hide` produced the
+new blank traversal, while the sheet's opaque window style predated this
+reproduction and older presenter tests checked a narrower path. The current
+correction restores the tested page and sheet presentation contracts. The
+changed native code has no new route renderer, scheduler, ABI or native
+logical router. The changed sources and mounted tests built successfully;
+`git diff --check` passed. The full native shared-materialization row and
+stale focus/input, overlay and Back temporal-overlap rows remain open exactly
+as before. iOS Gate E and the separate iOS sheet findings are unchanged.
+Phase 14B remains **IN PROGRESS**; Phase 14C has not started.
+
+## 5 October: permanent core smoke gate and current native closeout audit
+
+The [Phase 14 core navigation smoke gate](phase_14_navigation.md#phase-14-core-navigation-smoke-gate)
+is now the durable prerequisite for this and later Phase 14 native navigation
+acceptance. Its selected tests use the mounted application runtime, the real
+native presenter and the existing native transition owner. A failure in an
+ordinary page, Back, sheet-presenter or modal-presenter row makes the gate red;
+an advanced retirement or publication pass cannot override it. Skipped
+external-input tests do not count as passes.
+
+| Core smoke path | Current result and durable evidence |
+| --- | --- |
+| Android initial page and ordinary push/pop | **PASS:** prior mounted `firstRoutePushPop` and current `pageForwardKeepsPresenterDrawable`; the latter observes eligible pre-draw traversals and the same old presenter through forward push, then system Back to Home after IME priority. The current public example also completed push and Back. |
+| Android page predictive Back | **PASS:** `pagePredictiveCancellationAndCommitThroughRuntime`, one executed, zero failed after the committed-initial-route precondition was fixed. FragmentManager keeps the cancelled page and commits one pop. |
+| Android Material sheet, native drag and predictive Back | **PASS:** `sheetPresenterRemainsAttachedBehindDialog`, `scopedRetirementWaitsForMaterialSheetDrag` and `sheetPredictiveCancellationAndCommitThroughRuntime`, one passing mounted run each at their recorded fixture configurations. Presenter identity/attachment/show/alpha and the translucent window are asserted structurally; external drag and predictive input exercise Material. |
+| Android full-screen modal and nested owner | **PASS:** `overlayRoutePushPop` in modal mode, the two full-screen-modal retirement transition cases, and `nestedParentRetirementReleasesChildBeforeParentThroughRuntime` have recorded mounted passes. |
+| iOS initial page, public FormScreen, programmatic/native pop | **PASS:** `testPublicNavigationApplicationRuntime` on the existing iPhone 17 Pro iOS 26.0 simulator, one executed, zero failed; it verifies the real native controller stack, UIKit-origin pop, identical Home and another push. |
+| iOS interactive Back | **PASS at the recorded configurations:** real external-input public FormScreen XCUITests on iOS 26.0 Simulator and physical iOS 27.0.1, plus the separately recorded iOS 18.7.9 edge cancel/commit regression. The opt-in `testPublicNativeSwipeCommitAndCancellation` without a delivered gesture remains skipped and is not counted. |
+| iOS sheet, modal and nested owner | **PASS at the recorded configurations:** `testNativeOverlayApplicationRuntime` with each matching fixture, `testSheetContentTracksNativeDetentResize`, `testNestedNavigatorUsesItsRouteAsUIKitContainmentParent` and `testMountedNestedParentRetiresChildNativeOwnerFirst`. These retain the actual presenter/controller and route-owned child containment. |
+
+The Android page and sheet changes above were already verified after their
+production corrections; no later production correction has changed those paths.
+The iOS native source was unchanged by this smoke-gate documentation. The
+current iPhone 17 Pro iOS 26.0 simulator targeted rerun of
+`testMountedRetirementRecreatesAWhileOldOwnerIsHeld` passed **one executed, zero
+failed, zero skipped** in `Test-Runner-2026.10.05_11-46-25-+0100.xcresult`.
+That test uses `navigation_retirement_main.dart` and a forwarding observer on
+the actual native-to-Dart event dispatcher. After old A was logically removed,
+its UIKit transition remained active; replacement A2 mounted with a distinct
+Navigator ID while B retained its own owner. Changing old A's *real route
+view bounds* made UIKit deliver one old-A metrics callback with its old
+Navigator/transaction/presentation identity and a newer metrics generation.
+The actual subsequent old-A settlement, presentation release and scoped
+release arrived in that order. A2 and B retained their native owners and
+bounds; old A root/detail each disposed once with a `null` result, then A2
+and B independently pushed/popped to `done`. This closes the iOS native
+**callback-timing and identity** part of the route/metrics stale row. The
+separate Dart regression proves retired metrics cannot schedule its layout;
+the mounted test does not directly count Dart layout requests. On the existing
+Android API 36 emulator, the targeted mounted
+`scopedRetirementDeliversOldRouteMetricsAfterReplacementMounts` test also
+passed (one executed, zero failed or skipped) with
+`navigation_retirement_main.dart`. During a real FragmentManager page-pop
+transition, old A retired, A2 mounted with a distinct native owner and B stayed
+live. A real size change to old A's route view triggered its production
+`NativelyRouteFragment` metrics callback after A2 mounted; the observer saw all
+three owners at callback time. Old A then released exactly once, and A2 and B
+each independently pushed/popped detail and settled to `done`. Two preceding
+attempts that failed before this callback were test-precondition failures in the
+push-transition variant; the passing case uses the already established pop
+transition path. Neither mounted test directly counts Dart layout requests;
+the targeted Dart stale-metrics regression covers that semantic rejection.
+
+The following is the scoped **shared native materialization matrix** for
+Phase 14B. It covers the paths where the shared snapshot/differ/materializer
+must preserve native route identity; it is not every native test in the
+repository. `PASS` is limited to the stated evidence and does not close the
+separate late-callback matrix.
+
+| Shared requirement | Dart/shared evidence | Android native evidence | iOS native evidence | Result |
+| --- | --- | --- | --- | --- |
+| Ordinary root and page ownership | Full framework/layout/widgets suites and mounted transaction tests | `firstRoutePushPop`, `pageForwardKeepsPresenterDrawable` | `testPublicNavigationApplicationRuntime` | **PASS** |
+| Forward page drawability and Back | Exact route revisions and cancellation tests | Pre-draw no-blank assertion; external page predictive cancel/commit | Public UIKit stack and real-input FormScreen cancel/commit | **PASS** |
+| Sheet presenter and modal presenter continuity | Native route/overlay transaction tests | Same sheet presenter/root/parent through translucent dialog; modal mounted push/pop | Native overlay runtime with both fixtures and sheet detent geometry | **PASS** |
+| Nested Navigator containment and release order | Child-before-parent lease/result/disposal test | Mounted child then parent native release under identical application root | Route-owned UIKit containment and mounted child then parent release | **PASS** |
+| Leased branch, sibling identity, no full-root replay or `MoveChild` | `navigation_retirement_lease_test.dart` compares native snapshots and records no sibling mutation or idle batches | Mounted B remains an independent owner while A retires and A2 mounts | Mounted B keeps identical controller/editor/root while A retires and A2 mounts | **PASS for materialization identity** |
+| Focused editor release and surviving sibling | Dart State disposal-once and stale delivery rejection | Mounted exact A editor unbinds on release; B retains focus/editor identity | Mounted exact A editor unbinds on release; B retains first responder and controller | **PASS for cleanup and sibling identity** |
+| Coherent A replacement and publication snapshot | ADR-0027 admission/engine tests, current-revision manifest and no-slot sibling diff | Mounted real A2 STAGE/DRAWABLE/PUBLISH and pre-draw coherent handoff | Matched ABI-v5 Gate E scene and mounted publication/recovery tests | **PASS for accepted publication paths** |
+| Geometry/environment invalidation | Layout/reconciliation suite and stale-metrics authority rejection | Leased A geometry change, route-local metrics tests and mounted real old-A metrics after A2 | Mounted real old-A metrics after A2; UIKit staged candidate readiness/geometry tests | **PASS for the scoped geometry paths; mounted tests do not directly count Dart layout requests** |
+| Reset/epoch and current owner restoration | Bootstrap restart and old-epoch rejection tests | Activity restoration and host-destruction controls | Scene reset and Gate E stale-epoch controls | **PASS for accepted reset paths** |
+
+This matrix reconciles the older top-row phrase “OPEN for full native matrix”:
+the required *materialization paths* now have paired platform evidence at the
+granularity above. The late route/metrics representative now has paired native
+timing plus Dart rejection evidence. Separate proofs that a late native input,
+overlay or Back callback from old A cannot regain authority after A2 mounts
+remain OPEN; the materialization passes do not imply those temporal results. In particular,
+the native focus cleanup tests finish before a new A2 is exercised, the held
+sheet tests do not mount A2 before the old overlay terminal callback, and
+the held Back tests do not keep the accepted old interaction alive across A2
+creation. No event-byte replay can fill those timing gaps.
+
+| Remaining mandatory Phase 14B row | Current result and exact gap |
+| --- | --- |
+| Core Android and iOS navigation smoke | **PASS** at the configurations and test fixtures above. |
+| ADR-0023 route transactions, ADR-0024 iOS Back, ADR-0026/0027 publication, ADR-0028 native terminal ownership | **PASS** for their accepted current slices; Gate E remains accepted. No changed production path in this audit reopens them. |
+| ADR-0025 scoped retirement and old/new lifetime overlap | **PARTIAL:** old A release/disposal once, A2/B identity and independent results pass; the remaining late-callback temporal rows below are not satisfied. |
+| Android initial page, forward blank traversal and sheet presenter | **PASS** at current mounted/example evidence. Wider Android forward-motion policy is **OPEN but not a Phase 14B exit blocker**. |
+| Nested owners, modal/sheet lifecycle, focus/editor cleanup, hot reload, restart/reset/epoch, timed idle traffic | **PASS** at the independently recorded configurations; late old-A callback authority is a separate row. |
+| Stale native focus/input | **OPEN:** no real old-A focus/edit/submit callback has been delivered after A2 mounted with B live. Dart rejection and native cleanup are separate passing evidence. |
+| Stale native route/metrics | **PASS for the required representative real metrics overlap plus Dart authority regression:** iOS and Android delivered old-A metrics after A2 mounted with B live, then released old A once without changing A2/B ownership or results. The separate Dart regressions reject retired layout scheduling and old route-event authority. The mounted native runs do not directly count Dart layout requests. |
+| Stale native modal/sheet overlay | **OPEN:** old overlay terminal after A2 mounts with B live and unchanged Back ownership has not been observed. |
+| Stale native Back | **OPEN:** an accepted old-A Back interaction has not reached its real terminal callback after A2 mounts with B live. |
+| Shared native materialization and public Navigator/API audit | **PASS for the scoped matrix above and the recorded pinned-baseline API audit.** Temporal old-callback authority remains separately OPEN. |
+
+An Android editor-input trial on the real page-pop lease failed its test
+precondition: FragmentManager had detached the old detail editor by the time A2
+mounted, although the old Navigator owner remained leased. No late attached
+editor input could be delivered in that fixture. The trial was removed; it is
+not a product failure or focus/input acceptance proof. A fixture with a native
+editor that remains live through A2 creation is still required for that row.
+
+No production bug, ABI/API change, lifecycle owner, native renderer or new test
+runtime was introduced by this closeout audit. The worktree retains its prior
+staged, unstaged and untracked changes. The accepted fast iOS sheet-bottom
+correction and platform-native slow UIKit height-reversal finding are unchanged.
+Phase 14B remains **IN PROGRESS** because the precise stale native temporal
+rows above are mandatory; Phase 14C was not started.
+
+## 5 October: final three native temporal overlaps and Phase 14B technical exit
+
+This section supersedes the three OPEN temporal rows and the resulting
+IN PROGRESS conclusion immediately above. The initial state for this task was:
+core smoke, shared materialization and real stale route/metrics **PASS**;
+real stale focus/input, overlay and Back **OPEN**. All three are now **PASS**
+for their named production paths on the existing iOS 26.0 iPhone 17 Pro
+Simulator. No Android page-motion work or Phase 14C work was started.
+
+| Temporal row | Real native callback after A2 mounted with B live | Authority and terminal result |
+| --- | --- | --- |
+| Focus/input — **PASS** | `RunnerTests.testMountedRetiredEditorCanDeliverLateNativeInputAfterA2Mounts` used old A's attached `NativelyTextField` inside a UIKit page-pop lease. A2 mounted while the original editor and old `NativelyPageNavigation` remained attached; B retained its separate owner. Calling the real editor's `insertText("x")` produced its production `edit` event for the old editor node after all three distinct Navigator IDs were recorded by the forwarding event observer. The observer forwarded to the ordinary runtime dispatcher; it did not invoke a Dart event handler or inject encoded event bytes. | Old Dart text stayed `A retained` with `edits=0 submits=0`; retired focus/input authority did not reappear. UIKit focus cleanup remained possible. The old editor unbound, old root/detail State each disposed exactly once after the old owner released once, A2 pushed/popped independently, and B retained its editor state and pushed/popped independently. One mounted test passed, zero failures: `/tmp/natively-phase14b-final-editor-overlap.log`. The separate Dart lease test checks stale focus gain, edit and submit rejection and permits native focus loss. |
+| UIKit sheet overlay — **PASS** | `RunnerTests.testMountedRetiredSheetTerminalAfterA2Mounts` presented old A's real `UISheetPresentationController` route, then retired A during UIKit's active dismissal coordinator. A2 mounted before the actual UIKit terminal/release event. The event observer recorded old `navigatorReleased` only while the replacement and independent B IDs were present, and asserted all three IDs differ. | The terminal settled old sheet result to `null`, released old A once, and disposed old home/detail State once after the lease. A2 retained its initial stack/result and then presented/popped its own sheet to `done`; B's stack/result stayed pending until its independent push/pop to `done`. Neither A2 nor B was dismissed by the old terminal. One mounted test passed, zero failures: `/tmp/natively-phase14b-final-sheet-overlap.log`. One representative committed dismissal is sufficient for this stale-authority row; prior cancel/commit and sheet-owner controls retain their recorded scope. |
+| UIKit interactive page Back — **PASS** | `ControlTests.testNativelyHeldBackTerminalAfterA2Mounts` drove a real XCUITest edge press/drag/20-second hold on the production fallback. The host's opt-in gesture trace recorded accepted Back for old Navigator **9**, transaction **2**, with B **10** at 16:10:36.515. At the native `didShow` terminal at 16:10:57.899, its owner set was **[9, 10, 25]**: old A still retained, B still live and A2 **25** already mounted. The callback carried old transaction 2, `outcome=0` and `inputEnded=true`; the following A2 initial `didShow` had owner set **[10, 25]**. This is a real UIKit terminal, not a manually invoked delegate or replayed event. | Old A alone settled to `null` and its root/detail State each disposed once, with zero disposal during the lease. A2 result remained pending and its root/detail undisposed at old terminal, then its own push/pop produced `done`. B remained pending and subsequently pushed/popped to `done`; neither current stack was popped by old Back. The cleaned-build rerun passed one XCUITest, zero failures: `/tmp/natively-back-overlap-final-20261005.log` and `/tmp/natively-back-overlap-final-20261005.xcresult`. Native trace: `/tmp/natively-phase14b-final-back-native-trace.log`. |
+
+The three fixtures use existing native lifetimes rather than test-only holds:
+UIKit's active page-pop coordinator retains the old editor, UIKit's sheet
+dismissal coordinator retains the old presenter, and UIKit owns the accepted
+interactive Back until its terminal `didShow`. A2 creation was not postponed.
+No requested overlap was found unreachable. Earlier Android old-editor trials
+where the editor detached before A2 mounted remain precondition failures, not
+counter-evidence. Early XCUITest attempts that failed before A2 appeared were
+classified as fixture/order failures and then as product failures when the
+publication hold rejected old Back acknowledgement and the canonical PUBLISH
+diff rejected exact old-branch removal. The final tests retain the original
+temporal and result assertions.
+
+The production correction stays within existing owners. The Dart retirement
+lease freezes old projection state, admits only the exact leased Navigator's
+acknowledgement through OPEN before candidate publication, and waits for that
+acknowledgement before PUBLISH. The iOS host permits only settlement
+acknowledgement during the hold and removes the exact old published branch
+through its ordinary canonical diff once UIKit no longer owns an active
+transition. It keeps the old native Navigator for terminal event/release until
+the existing retirement path disposes it. Unrelated navigation commands and
+active-owner removal remain rejected. The initial staged iOS candidate also
+ignores an unrelated ancestor transition coordinator; the already-published
+owner's coordinator check is unchanged. No new ABI, public API, renderer,
+native router, lifecycle owner or Back owner was introduced.
+
+Existing abstractions inspected: `NavigationTransactions`,
+`NativePublicationHold`, `NativelyPageNavigation`, the existing native
+registry/materializer/`NativeTreeSnapshot`/`NativeDiffer`, and the scoped
+retirement lease. Reason a new abstraction is necessary: **none**; the fix
+extends their existing validation and ordering boundaries.
+
+Ownership analysis: Dart owns logical retirement, route/result authority and
+the current Element tree. Natively owns exact epoch/Navigator/transaction
+admission, the leased old projection and canonical publication. UIKit owns the
+accepted editor, sheet and interactive Back through their native terminal
+callbacks. The platform requirement is to let an accepted UIKit interaction
+finish after logical retirement without restoring old application authority.
+The earlier publication validator was insufficient because it blocked the
+old transaction's legitimate acknowledgement and its later exact old-branch
+removal despite UIKit's terminal transition having completed.
+
+Directly affected checks on this worktree: the Dart lease test passed **7/7**,
+bootstrap tests **45/45**, Dart analysis passed, and targeted iOS publication
+recovery plus programmatic-retirement regressions passed **2/2**
+(`/tmp/natively-back-native-regression-1605.log`). The final iOS simulator
+build of the Back fixture succeeded. After removing temporary diagnostics,
+the real Back overlap passed again. The directly affected iOS core smoke rows
+also passed: public FormScreen page push/native pop
+(`/tmp/natively-phase14b-final-public-smoke.log`) and native sheet presenter
+push/dismiss (`/tmp/natively-phase14b-final-overlay-smoke.log`), one test each,
+zero failures. The existing core smoke, shared native materialization and
+paired stale route/metrics results remain **PASS**; unaffected Android rows
+were not rerun merely for count. `git diff --check` passes.
+
+Final Phase 14B exit audit: ADR-0023's accepted transaction slice, ADR-0024
+Back, ADR-0025 scoped retirement, ADR-0026/0027 publication, ADR-0028 native
+terminal ownership, iOS Gate E, nested ownership, editor cleanup,
+reload/restart/epoch and the pinned public/API audit are **PASS** at the
+recorded configurations. Android initial presentation, blank forward
+traversal and sheet presenter continuity remain **PASS**. The wider Android
+forward-motion policy remains **OPEN but is not a Phase 14B exit blocker**.
+The accepted iOS fast-sheet bottom-gap geometry correction and platform-native
+slow-height-reversal finding are unchanged; the separate after-fix visual
+comparison note above does not negate their measured acceptance. No additional
+authoritative Phase 14B technical blocker remains. Phase 14B technical gates
+are **PASS**; Phase 14B is **READY FOR PROJECT-OWNER SIGN-OFF**, not
+self-approved as complete. Phase 14C was not started.
+
+## 5 October: iOS Simulator Debug cold-start navigation admission regression
+
+A fresh `natively run -d A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B -t
+lib/navigation_public_main.dart` Debug process on the existing iPhone 17 Pro
+iOS 26.0 simulator displayed Home, but its first native `Push details`
+`touchUpInside` action did not navigate. The action reached the FFI bridge and
+the mounted control root, where Navigator eligibility rejected it: the first
+route remained uncommitted with transaction 1 active. A hot restart in that
+same process made the action work. This was a **product failure** in the iOS
+initial-page host ordering, not a lost button event or a user-tap timing issue.
+
+UIKit's nonanimated initial `didShow` could arrive during the route's
+`viewIsAppearing` metrics/content handshake. The host remembered the early
+show, but `control(begin)` cleared that marker even when the transaction's
+`begin` returned no event because current-generation content layout had not
+finished. A later successful `begin` therefore emitted `began` without a
+matching native `settled`; the visible Home controls remained ineligible.
+The correction clears the marker and settles the actual UIKit page only after
+`begin` succeeds. It adds no timer, retry, ABI record, owner, or synthetic
+UIKit lifecycle callback.
+
+The existing native early-`didShow` test now asserts that the marker survives
+the deferred `begin` interval and still verifies one settlement and a second
+push. In an isolated iOS Swift package using the production sources, the
+strengthened test failed against the pre-fix source and passed after the fix,
+one executed and zero failures (`/tmp/natively-cold-start-prefix-assert.log`,
+`/tmp/natively-cold-start-fixed-assert.log`). The normal package test target
+still fails to compile unrelated older text/scroll test helpers; the isolated
+package contains only `NavigationPageTests.swift` and does not change
+production sources. The mounted `RunnerTests.testPublicNavigationApplicationRuntime`
+passed on the same simulator in Debug, one executed and zero failures
+(`/tmp/natively-cold-start-runner-smoke.log`). Its test-launch scheduling did
+not reproduce the pre-fix race, so the red/green native ordering test and
+direct CLI reproduction are both retained as evidence.
+
+With diagnostic tracing removed, two fresh Debug CLI launches accepted their
+first native Home button action without hot restart and displayed FormScreen
+(`/tmp/natively-cold-start-clean-push.png`,
+`/tmp/natively-cold-start-clean-push-repeat.png`). A subsequent hot restart completed
+and the first action pushed FormScreen again. The direct mounted smoke also
+verified native pop back to the same Home controller and another push. The
+working Android Debug cold launch and physical iOS Profile cold launch remain
+the previously recorded controls; shared Dart and Android code did not change,
+so those passing configurations were not rerun. The final hot-reload attempt
+in this debug session did not complete before the session was stopped; it is
+not counted as a pass or as evidence of a product regression.
+
+The affected core smoke row is restored to **PASS** for the named iOS Debug
+configuration. Earlier Phase 14B architectural and temporal results remain
+valid. Phase 14B technical gates are again **PASS**, awaiting project-owner
+sign-off; Phase 14B is not self-approved as complete. Phase 14C was not started.

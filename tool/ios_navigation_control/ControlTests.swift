@@ -12,6 +12,205 @@ final class ControlTests: XCTestCase {
         super.tearDown()
     }
 
+    func testNativelySheetFastExpansionGeometry() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake"]
+        app.launch()
+
+        let push = app.buttons["Push details"]
+        XCTAssertTrue(push.waitForExistence(timeout: 30), app.debugDescription)
+        push.tap()
+        XCTAssertTrue(app.buttons["Pop details"].waitForExistence(timeout: 20), app.debugDescription)
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.50))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.17))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .fast, thenHoldForDuration: 0.2)
+
+        XCTAssertTrue(app.buttons["Pop details"].waitForExistence(timeout: 10),
+                      "The same sheet must remain usable after expansion")
+
+        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.45))
+        end.press(forDuration: 0.4, thenDragTo: lower,
+                  withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(app.buttons["Pop details"].isHittable)
+
+        lower.press(forDuration: 0.3, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(app.buttons["Pop details"].isHittable)
+
+        app.buttons["Pop details"].tap()
+        XCTAssertTrue(app.buttons["Push again (done)"].waitForExistence(timeout: 15),
+                      "Sheet dismissal must return to home with one result")
+    }
+
+    func testNativelyHeldSheetDismissalCancellationDuringScopedRetirement() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake"]
+        app.launch()
+
+        let schedule = app.buttons["Remove sheet scope in 16 seconds"]
+        XCTAssertTrue(schedule.waitForExistence(timeout: 30), app.debugDescription)
+        schedule.tap()
+        XCTAssertTrue(app.buttons["Sheet retirement scheduled"].waitForExistence(timeout: 5))
+
+        app.buttons["Open sheet"].tap()
+        XCTAssertTrue(app.buttons["Sheet content"].waitForExistence(timeout: 15))
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.58))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.75))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 20)
+
+        XCTAssertTrue(app.staticTexts["Sheet scope retired"].waitForExistence(timeout: 15),
+                      "The sheet owner must retire after the held UIKit interaction ends")
+        XCTAssertTrue(app.staticTexts["Sheet result: null"].waitForExistence(timeout: 15),
+                      "The committed sheet result must settle once after scoped retirement")
+    }
+
+    func testNativelyHeldSheetDismissalCommitDuringScopedRetirement() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake"]
+        app.launch()
+
+        let schedule = app.buttons["Remove sheet scope in 16 seconds"]
+        XCTAssertTrue(schedule.waitForExistence(timeout: 30), app.debugDescription)
+        schedule.tap()
+        XCTAssertTrue(app.buttons["Sheet retirement scheduled"].waitForExistence(timeout: 5))
+
+        app.buttons["Open sheet"].tap()
+        XCTAssertTrue(app.buttons["Sheet content"].waitForExistence(timeout: 15))
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.58))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.94))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 20)
+
+        XCTAssertTrue(app.staticTexts["Sheet scope retired"].waitForExistence(timeout: 15),
+                      "The sheet owner must retire after the held UIKit interaction ends")
+        XCTAssertTrue(app.staticTexts["Sheet result: null"].waitForExistence(timeout: 15),
+                      "The committed sheet result must settle once after scoped retirement")
+    }
+
+    func testNativelyHeldSheetCancellationRetainsSiblingAndDisposesOnce() {
+        verifyHeldSheetSiblingRetirement(commit: false)
+    }
+
+    func testNativelyHeldSheetCommitRetainsSiblingAndDisposesOnce() {
+        verifyHeldSheetSiblingRetirement(commit: true)
+    }
+
+    private func verifyHeldSheetSiblingRetirement(commit: Bool) {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake"]
+        app.launch()
+
+        let schedule = app.buttons["Remove sheet scope in 16 seconds"]
+        XCTAssertTrue(schedule.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Home committed"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Push B detail"].waitForExistence(timeout: 15),
+                      "The independent sibling must mount before the sheet interaction")
+        schedule.tap()
+        XCTAssertTrue(app.buttons["Sheet retirement scheduled"].waitForExistence(timeout: 5))
+
+        app.buttons["Open sheet"].tap()
+        XCTAssertTrue(app.buttons["Sheet content"].waitForExistence(timeout: 15))
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.58))
+        let end = app.coordinate(withNormalizedOffset:
+            CGVector(dx: 0.50, dy: commit ? 0.94 : 0.75))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 20)
+
+        XCTAssertTrue(app.staticTexts["Sheet scope retired"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Sheet result: null"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Sheet releases: 1 routes=2"]
+            .waitForExistence(timeout: 15),
+            "One scoped native release must settle both committed route lifetimes")
+        XCTAssertTrue(app.staticTexts["Sheet disposed: home=1 detail=1 during lease=0"]
+            .waitForExistence(timeout: 15),
+            "Both route States must dispose once, after the native lease ends")
+        XCTAssertTrue(app.buttons["Push B detail"].isHittable,
+                      "Retiring the sheet must not disable independent B")
+        app.buttons["Push B detail"].tap()
+        let popB = app.buttons["Pop B detail"]
+        XCTAssertTrue(popB.waitForExistence(timeout: 15))
+        popB.tap()
+        XCTAssertTrue(app.staticTexts["B result: done"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Sheet releases: 1 routes=2"].exists,
+                      "Sibling navigation must not release the retired sheet again")
+    }
+
+    func testNativelyTimedIdleRuntimeTraffic() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["Push A detail"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["Push B detail"].waitForExistence(timeout: 15))
+        verifyIdleInterval(app, phase: "both-mounted")
+
+        app.buttons["Remove A"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH 'A disposed: root=1'"
+        )).firstMatch.waitForExistence(timeout: 15),
+            "The old A root must finish native release before the second interval")
+        verifyIdleInterval(app, phase: "a-released")
+    }
+
+    private func verifyIdleInterval(_ app: XCUIApplication, phase: String) {
+        app.buttons["Observe idle for 6 seconds"].tap()
+        let result = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH 'Idle traffic: '")
+        ).firstMatch
+        let completed = expectation(for: NSPredicate(
+            format: "label CONTAINS 'commits='"
+        ), evaluatedWith: result)
+        wait(for: [completed], timeout: 15)
+        print("IDLE_RUNTIME_TRAFFIC \(phase) \(result.label)")
+        XCTAssertTrue(result.label.hasSuffix("commits=0 events=0"), result.label)
+    }
+
+    func testGateEMatchedPublicationAccessibility() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake"]
+        app.launch()
+
+        let removeA = app.buttons["Remove A"]
+        let pushB = app.buttons["Push B detail"]
+        XCTAssertTrue(removeA.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(pushB.isHittable, app.debugDescription)
+
+        removeA.tap()
+        let recreateA = app.buttons["Recreate A"]
+        XCTAssertTrue(recreateA.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["A retired"].waitForExistence(timeout: 15))
+
+        recreateA.tap()
+        let pushA = app.buttons["Push A detail"]
+        XCTAssertTrue(pushA.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertFalse(app.staticTexts["A retired"].exists,
+                       "The old A branch must leave accessibility traversal")
+        XCTAssertTrue(pushA.isHittable, app.debugDescription)
+        XCTAssertTrue(pushB.isHittable, app.debugDescription)
+
+        pushA.tap()
+        let popA = app.buttons["Pop A detail"]
+        XCTAssertTrue(popA.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(popA.isHittable, app.debugDescription)
+        popA.tap()
+        XCTAssertTrue(app.staticTexts["A result: done; B result: pending"]
+            .waitForExistence(timeout: 15), app.debugDescription)
+
+        pushB.tap()
+        let popB = app.buttons["Pop B detail"]
+        XCTAssertTrue(popB.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(popB.isHittable, app.debugDescription)
+        popB.tap()
+        XCTAssertTrue(app.staticTexts["A result: done; B result: done"]
+            .waitForExistence(timeout: 15), app.debugDescription)
+    }
+
     func testGateDProductionButtonPublication() {
         let app = launchGateD(mode: "button")
 
@@ -200,6 +399,57 @@ final class ControlTests: XCTestCase {
         let popB = app.buttons["Pop B detail"]
         XCTAssertTrue(popB.waitForExistence(timeout: 10))
         popB.tap()
+        XCTAssertTrue(app.staticTexts["A result: null; B result: done"].waitForExistence(timeout: 10))
+    }
+
+    func testNativelyHeldBackTerminalAfterA2Mounts() {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launchArguments = ["--natively-acceptance-keep-awake", "-NativelyGestureTrace"]
+        app.launch()
+
+        let pushA = app.buttons["Push A detail"]
+        XCTAssertTrue(pushA.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(pushA.isHittable, app.debugDescription)
+        let pushPoint = app.coordinate(withNormalizedOffset: CGVector(
+            dx: pushA.frame.midX / app.frame.width,
+            dy: pushA.frame.midY / app.frame.height
+        ))
+        pushPoint.tap()
+        guard app.buttons["Pop A detail"].waitForExistence(timeout: 10) else {
+            XCTFail("A detail did not open before the held Back: \(app.debugDescription)")
+            return
+        }
+
+        let schedule = app.buttons["Remove A in 16 seconds"]
+        XCTAssertTrue(schedule.waitForExistence(timeout: 5))
+        schedule.tap()
+        XCTAssertTrue(app.buttons["A retirement scheduled"].waitForExistence(timeout: 5))
+
+        // XCUITest holds the accepted UIKit interaction across logical A
+        // retirement and the mounted A2 creation, then releases it to commit.
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.48))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.48))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 20)
+
+        print("NATIVELY_BACK_OVERLAP_UI_AFTER_COMMIT: " +
+              app.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | "))
+        guard app.buttons["Push A2 detail"].waitForExistence(timeout: 15) else {
+            XCTFail("A2 must be mounted after old A retires during the held Back: \(app.debugDescription)")
+            return
+        }
+        XCTAssertTrue(app.staticTexts["A result: null; B result: pending"].exists)
+        XCTAssertTrue(app.staticTexts["A2 result: pending; A2 disposed: root=0 detail=0"].exists)
+        XCTAssertTrue(app.staticTexts["A disposed: root=1 detail=1; during lease=0"].waitForExistence(timeout: 15))
+
+        app.buttons["Push A2 detail"].tap()
+        XCTAssertTrue(app.buttons["Pop A2 detail"].waitForExistence(timeout: 10))
+        app.buttons["Pop A2 detail"].tap()
+        XCTAssertTrue(app.staticTexts["A2 result: done; A2 disposed: root=0 detail=1"].waitForExistence(timeout: 10))
+
+        app.buttons["Push B detail"].tap()
+        XCTAssertTrue(app.buttons["Pop B detail"].waitForExistence(timeout: 10))
+        app.buttons["Pop B detail"].tap()
         XCTAssertTrue(app.staticTexts["A result: null; B result: done"].waitForExistence(timeout: 10))
     }
 

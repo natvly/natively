@@ -932,7 +932,10 @@ class _TextFieldElement extends NativeControlElement
   bool _autofocusAttempted = false;
 
   @override
-  bool get autofillEnabled => _routeActive && textField.autofillHints != null;
+  bool get autofillEnabled =>
+      _routeActive &&
+      NavigationActivity.acceptsNativeAction(this) &&
+      textField.autofillHints != null;
 
   /// Whether the control is currently focused.
   bool get isFocused => _localFocused;
@@ -941,6 +944,7 @@ class _TextFieldElement extends NativeControlElement
   bool get isEligibleForFocusTraversal =>
       mounted &&
       _routeActive &&
+      NavigationActivity.acceptsNativeAction(this) &&
       (textField.enabled ?? true) &&
       textField.canRequestFocus &&
       effectiveFocusNode.canRequestFocus;
@@ -1190,6 +1194,7 @@ class _TextFieldElement extends NativeControlElement
   @override
   void requestNativeFocus({bool restoreSelection = false}) {
     if (!_routeActive ||
+        !NavigationActivity.acceptsNativeAction(this) ||
         !(textField.enabled ?? true) ||
         !textField.canRequestFocus ||
         !effectiveFocusNode.canRequestFocus) {
@@ -1242,6 +1247,7 @@ class _TextFieldElement extends NativeControlElement
   }
 
   void _handleHostEdit([Object? payload]) {
+    if (!NavigationActivity.acceptsNativeAction(this)) return;
     if (payload is! Uint8List) {
       throw const FormatException('edit payload must be binary bytes');
     }
@@ -1306,6 +1312,7 @@ class _TextFieldElement extends NativeControlElement
   }
 
   void _handleHostSubmit([Object? payload]) {
+    if (!NavigationActivity.acceptsNativeAction(this)) return;
     if (payload is! Uint8List) {
       throw const FormatException('submit payload must be binary bytes');
     }
@@ -1376,18 +1383,20 @@ class _TextFieldElement extends NativeControlElement
       throw const FormatException('focusChange payload must be 0 or 1');
     }
     final hasFocus = value == 1;
-    if (hasFocus && !_routeActive) {
+    if (hasFocus && !NavigationActivity.acceptsNativeAction(this)) {
       // Enforce committed route eligibility without granting the stale native
       // observation the application's logical focus slot. Ordinary active-route
       // observations still follow the native-authoritative path below.
-      root.queueMutation(
-        SetPropertyMutation(
-          id: nativeId,
-          name: 'isFocused',
-          value: const NativeBoolValue(false),
-        ),
-        isCurrent: () => mounted && !_routeActive,
-      );
+      if (!_routeActive) {
+        root.queueMutation(
+          SetPropertyMutation(
+            id: nativeId,
+            name: 'isFocused',
+            value: const NativeBoolValue(false),
+          ),
+          isCurrent: () => mounted && !_routeActive,
+        );
+      }
       return;
     }
 

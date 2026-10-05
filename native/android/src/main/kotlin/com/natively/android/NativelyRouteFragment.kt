@@ -92,8 +92,9 @@ internal class NativelyRouteFragment : Fragment() {
         }
     }
 
-    fun setCoveredByModal(covered: Boolean) {
+    fun setCoveredByPresentation(covered: Boolean) {
         val viewport = container ?: return
+        viewport.setInputBlocked(covered)
         viewport.descendantFocusability = if (covered) ViewGroup.FOCUS_BLOCK_DESCENDANTS
             else ViewGroup.FOCUS_BEFORE_DESCENDANTS
         viewport.importantForAccessibility = if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS

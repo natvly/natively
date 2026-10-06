@@ -69,4 +69,4 @@ If a decision needs to change:
 
 ## Proposed decisions awaiting review
 
-None currently listed.
+- ADR-0031: [Router policy and redirect continuation](0031-router-policy-and-redirect-continuation.md) (proposed 2026-10-06; project-owner architecture approval pending; Phase 14D not started)

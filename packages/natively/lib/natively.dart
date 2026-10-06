@@ -123,6 +123,17 @@ export 'package:natively_widgets/natively_widgets.dart'
         Route,
         RouteSettings,
         NativePageRoute,
+        NativeRoute,
+        NativeRouteState,
+        NavigationPresentation,
+        NavigationPage,
+        Router,
+        RouterConfiguration,
+        RouterDriver,
+        RouterEntry,
+        RouterIntent,
+        RouterIntentKind,
+        RouterSnapshot,
         Orientation,
         Padding,
         Positioned,
@@ -159,3 +170,4 @@ export 'package:natively_widgets/natively_widgets.dart'
 
 export 'src/bootstrap.dart' show runApp;
 export 'src/ffi_measurement_service.dart' show FfiMeasurementService;
+export 'src/native_app.dart' show NativeApp;

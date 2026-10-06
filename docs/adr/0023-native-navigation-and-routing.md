@@ -3,6 +3,8 @@
 - **Status**: Accepted by explicit project-owner approval on 2026-09-26
 - **Date**: 2026-09-26
 - **Phase**: 14
+- **Naming amendment**: [ADR-0029](0029-native-app-api-naming.md) replaces the
+  planned `NativelyApp` spelling with `NativeApp`; navigation ownership is unchanged.
 - **Depends on**: ADR-0002, ADR-0003, ADR-0006, ADR-0007, ADR-0008,
   ADR-0010, ADR-0016, ADR-0020, ADR-0021 and ADR-0022
 
@@ -25,7 +27,8 @@ reconciliation own widget identity and hot-reload preservation. `FocusClient`,
 `FocusNode` and the native editors already own focus and editing. Extend these
 owners rather than introducing parallel element, focus or rendering systems.
 
-No `Navigator`, `Router`, `Route` or `NativelyApp` implementation currently exists.
+No `Navigator`, `Router`, `Route` or `NativeApp` implementation existed when this
+decision was written.
 The iOS bootstrap installs a plain host UIViewController whose view is the native
 root. Android installs a `NativelyViewGroup` in a plain `android.app.Activity`.
 The Android application currently has no production Fragment or Material
@@ -40,7 +43,7 @@ dependency. Generated projects reuse the counter application's platform scaffold
   operate without the built-in Router.
 - The built-in Router is policy in `natively_widgets`, depending only on the public
   driver contract: URI matching, names, guards, redirects and desired pages.
-- `natively` owns `NativelyApp.router` composition and platform-location ingress
+- `natively` owns `NativeApp.router` composition and platform-location ingress
   through the existing session/bootstrap. It accepts the public driver interface.
 - `natively_native_model` owns platform-neutral navigation commands and events;
   `natively_ffi` encodes them. Both transports consume the same commands.

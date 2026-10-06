@@ -18,6 +18,8 @@ export 'package:natively_layout/natively_layout.dart'
         StackParentData,
         TextDirection,
         VerticalDirection;
+export 'package:natively_native_model/natively_native_model.dart'
+    show NavigationPresentation;
 
 export 'src/align.dart';
 export 'src/autofill.dart';
@@ -48,6 +50,7 @@ export 'src/multi_child_layout_widget.dart';
 export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
 export 'src/native_environment.dart' show snapshotToMediaQueryData;
+export 'src/navigation/navigator.dart';
 export 'src/orientation.dart';
 export 'src/padding.dart';
 export 'src/parent_data_widget.dart';
@@ -69,5 +72,3 @@ export 'src/text_input_configuration.dart';
 export 'src/text_input_formatter.dart';
 export 'src/text_style.dart';
 export 'src/transform.dart';
-
-export 'src/navigation/navigator.dart';

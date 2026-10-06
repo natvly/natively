@@ -1,12 +1,14 @@
 # Phase 14 navigation implementation and acceptance plan
 
-Gate status (2026-10-05): Phase 14A **COMPLETE**; Phase 14B **COMPLETE** with
-project-owner approval on 2026-10-05; Phase 14C, 14D and 14E **NOT STARTED**.
+Gate status (2026-10-06): Phase 14A **COMPLETE**; Phase 14B **COMPLETE** with
+project-owner approval on 2026-10-05; Phase 14C **COMPLETE** with project-owner
+approval on 2026-10-06; Phase 14D and 14E **NOT STARTED**.
 Phase 14 overall remains **IN PROGRESS**. The permanent core navigation smoke
 gate below remains required for later Phase 14 native-navigation changes.
 
-Status: Architecture amended by explicit approval on 2026-09-26: Android modals
-use full-screen AndroidX Fragment; iOS uses `viewIsAppearing` preparation.
+Initial production authorization (2026-09-26): Architecture amended by explicit
+approval: Android modals use full-screen AndroidX Fragment; iOS uses
+`viewIsAppearing` preparation.
 The fourteen-check native composition gate is cleared by the project owner.
 Production Phase 14 integration is approved under ADR-0023, including the narrow
 native scrim/outside-target ownership boundary. Work proceeds incrementally;
@@ -29,7 +31,9 @@ Reason a new abstraction is necessary: none of these owns a route stack, route
 result lifetime, location policy or native controller presentation. Extend their
 existing integration points rather than duplicating their responsibilities.
 
-## Implementation sequence after architecture acceptance
+## Initial implementation sequence after architecture acceptance — 26 September 2026
+
+This sequence records the initial plan. Current gate status is recorded above.
 
 1. Complete the Flutter 3.47.2 / Dart 3.13.2 API-fidelity inventory before adding
    any Flutter-like public class. Audit every constructor parameter and relevant
@@ -58,7 +62,7 @@ existing integration points rather than duplicating their responsibilities.
    path/query values, hierarchy reconciliation, guards, redirects, generation
    races, reevaluation and continuation. Prove an alternative router works through
    exported APIs and direct Navigator use works without the built-in Router.
-7. Add NativelyApp.router and cold/warm URI ingress to existing bootstraps. Verify
+7. Add NativeApp.router and cold/warm URI ingress to existing bootstraps. Verify
    reload retains compatible identity and restart rejects old callbacks. Update
    generated app scaffolds and test their dependency/host integration.
 8. Run verification below; repeat the full API audit. Only then update supported
@@ -127,7 +131,10 @@ pre-draw and presenter-identity assertions; visual recordings only supplement
 them. The accepted Phase 14B results and historical open evidence are tracked in
 [scoped retirement acceptance](phase_14b_scoped_retirement_acceptance.md).
 
-## Current evidence and limitations
+## Initial production evidence and limitations — 26 September 2026
+
+This section records the initial Phase 14 production state and is retained as
+historical evidence. Current gate status is recorded at the top of this document.
 
 Architecture approval was explicitly received on 2026-09-26. The initial
 [API inventory](phase_14_api_audit.md) and

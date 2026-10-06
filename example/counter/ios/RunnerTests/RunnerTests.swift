@@ -2520,6 +2520,14 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.rootView === applicationRoot)
     XCTAssertFalse(host.pageNavigators.keys.contains(childID))
     XCTAssertFalse(host.pageNavigators.keys.contains(parentID))
+    try XCTUnwrap(button("Push child detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recreated child detail committed") { button("Pop child detail")?.window != nil }
+    try XCTUnwrap(button("Pop child detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recreated child returned home") { button("Push child detail")?.window != nil }
+    try XCTUnwrap(button("Push parent detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recreated parent detail committed") { button("Pop parent detail")?.window != nil }
+    try XCTUnwrap(button("Pop parent detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recreated parent returned home") { button("Push parent detail")?.window != nil }
   }
 
   func testMountedSiblingRetirementKeepsNativeEditorAndOwner() throws {
@@ -3776,6 +3784,122 @@ final class RunnerTests: XCTestCase {
     }
     XCTAssertTrue(nav.viewControllers.first === original)
     XCTAssertNil(detail.window)
+  }
+
+  func testPublicRouterPresentationApplicationRuntime() {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+
+    waitUntil("Public Router home committed") {
+      button("Present modal")?.window != nil &&
+        button("Present sheet")?.window != nil
+    }
+    guard let nav = navigation(host.rootView?.window?.rootViewController),
+          let modalButton = button("Present modal"),
+          let sheetButton = button("Present sheet") else {
+      return XCTFail("Run with lib/navigation_router_main.dart")
+    }
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    let home = nav.viewControllers.first
+
+    for (launch, expectedStyle) in [
+      (modalButton, UIModalPresentationStyle.fullScreen),
+      (sheetButton, UIModalPresentationStyle.pageSheet),
+    ] {
+      launch.sendActions(for: .touchUpInside)
+      waitUntil("Router overlay becomes visible") {
+        button("Dismiss with result")?.window != nil &&
+          nav.topViewController?.presentedViewController != nil
+      }
+      guard let overlay = nav.topViewController?.presentedViewController,
+            let dismiss = button("Dismiss with result") else {
+        return XCTFail("Missing public Router overlay")
+      }
+      XCTAssertEqual(overlay.modalPresentationStyle, expectedStyle)
+      XCTAssertTrue(dismiss.isDescendant(of: overlay.view))
+      XCTAssertTrue(nav.viewControllers.first === home)
+      dismiss.sendActions(for: .touchUpInside)
+      waitUntil("Router overlay settles once and reveals home") {
+        nav.topViewController?.presentedViewController == nil &&
+          button("Present modal") === modalButton &&
+          host.registry.values.contains {
+            ($0 as? UILabel)?.text == "Overlay result: done"
+          }
+      }
+      XCTAssertEqual(nav.viewControllers.count, 1)
+    }
+  }
+
+  func testPublicRouterProductPopRetainsStoreActions() {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+
+    waitUntil("Router Home is ready") { button("Go to product 100")?.window != nil }
+    guard let nav = navigation(host.rootView?.window?.rootViewController),
+          let go = button("Go to product 100") else {
+      return XCTFail("Run with lib/navigation_router_main.dart")
+    }
+
+    go.sendActions(for: .touchUpInside)
+    waitUntil("Product committed") {
+      nav.viewControllers.count == 2 && button("Pop with result")?.window != nil
+    }
+    guard let store = button("Go home"),
+          let storeController = nav.viewControllers.first,
+          let pop = button("Pop with result") else {
+      return XCTFail("Missing Store or Product content")
+    }
+
+    pop.sendActions(for: .touchUpInside)
+    waitUntil("Store restored") {
+      nav.viewControllers.count == 1 && nav.topViewController === storeController &&
+        button("Go home") === store && store.window != nil
+    }
+
+    button("Push product 100")?.sendActions(for: .touchUpInside)
+    waitUntil("Retained Store action pushes Product") {
+      nav.viewControllers.count == 2 && button("Pop with result")?.window != nil
+    }
+    button("Pop with result")?.sendActions(for: .touchUpInside)
+    waitUntil("Retained Store restored again") {
+      nav.viewControllers.count == 1 && button("Go home") === store
+    }
+    store.sendActions(for: .touchUpInside)
+    waitUntil("Retained Store action returns Home") {
+      nav.viewControllers.count == 1 && button("Go to product 100")?.window != nil
+    }
   }
 
   @MainActor

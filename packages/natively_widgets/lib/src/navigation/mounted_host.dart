@@ -45,6 +45,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
   void Function()? _cancelMount;
   final _roots = <int, int>{};
   final _content = <int, Widget>{};
+  final _contentConfiguration = <int, Object?>{};
   Element? _retainedBranch;
   Completer<bool>? _retirementCompletion;
   Timer? _retirementRecovery;
@@ -242,14 +243,23 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     final navigation = _navigation;
     final active = navigation?.active;
     final entries = <int, NavigationEntry>{
-      for (final entry in navigation?.committed ?? <NavigationEntry>[])
+      for (final entry in active?.desired ?? <NavigationEntry>[])
         entry.presentationId: entry,
       for (final entry in active?.before ?? <NavigationEntry>[])
         entry.presentationId: entry,
-      for (final entry in active?.desired ?? <NavigationEntry>[])
+      for (final entry in navigation?.committed ?? <NavigationEntry>[])
         entry.presentationId: entry,
     };
     _content.removeWhere((id, _) => !entries.containsKey(id));
+    _contentConfiguration.removeWhere((id, _) => !entries.containsKey(id));
+    for (final entry in entries.values) {
+      final configuration = entry.spec.routeConfiguration;
+      if (_contentConfiguration.containsKey(entry.presentationId) &&
+          _contentConfiguration[entry.presentationId] != configuration) {
+        _content.remove(entry.presentationId);
+      }
+      _contentConfiguration[entry.presentationId] = configuration;
+    }
     return _NavigationContainer(
       owner: this,
       child: _PresentationChildren(
@@ -311,6 +321,7 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
     _cancelMount?.call();
     _container = null;
     _content.clear();
+    _contentConfiguration.clear();
     super.dispose();
   }
 }

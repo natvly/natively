@@ -127,10 +127,13 @@ property/hook inventory is:
 | dispose | Admitted experimentally for native-released route retirement; owner calls once after release, overrides call super to clear navigator. General scope teardown/reset remains pending. |
 | isCurrent, isFirst, hasActiveRouteBelow, isActive | Not admitted pending definitions against committed state, excluding staged incoming entries |
 
-The roadmap's illustrative `Route(path: ..., builder: ...)` is not Flutter's Route
-constructor. Use a separately named route-definition configuration if retaining a
-Flutter-like Route lifetime API; do not silently conflate those responsibilities.
-The concrete naming/signature decision remains open before public implementation.
+The roadmap now uses `NativeRoute(path: ..., builder: ...)`
+rather than conflating reusable route configuration with Flutter's one-use
+`Route<T>` lifetime object. ADR-0030 was accepted by the project owner on
+2026-10-05 and its same-day naming amendment selected `NativeRoute<T>` and
+`NativeRouteState` in place of the earlier declaration/match names. The latter
+is immutable routing context, distinct from framework `State<T>`, and admits
+only the three Phase 14C fields. The names do not claim Flutter API equivalence.
 
 ## Router naming and third-party boundary
 
@@ -145,13 +148,53 @@ is deferred to the logical restoration subsystem described above.
 
 Flutter RouterConfig has provider, parser, delegate and back dispatcher constructor
 parameters/properties. It is not admitted as a compatibility type merely to name
-Natively's independent third-party driver interface. NativelyApp.router is a
+Natively's independent third-party driver interface. NativeApp.router is a
 Natively composition API and must accept that independent public interface.
+
+## Phase 14C public API classifications (2026-10-05)
+
+The project owner approved the `NativeApp` / `NativeApp.router` spelling in
+[ADR-0029](../adr/0029-native-app-api-naming.md) and accepted the Router/location
+and driver contract in [ADR-0030](../adr/0030-router-location-and-driver-contract.md).
+The 2026-10-05 naming correction selects `NativeRoute<T>` and `NativeRouteState`.
+`runApp(Widget)` remains the bootstrap; no `NativelyApp` migration alias is
+needed. The Phase 14C technical acceptance evidence is recorded in the
+[preflight](phase_14c_router_location_preflight.md); the project owner approved
+Phase 14C completion on 2026-10-06.
+
+| Accepted 14C surface | Pinned-baseline classification / intentional deviation |
+| --- | --- |
+| `NativeApp({required Widget home})` / `NativeApp.router({required RouterDriver router})` | Natively-specific alternative constructors of one application-composition widget, not Flutter `WidgetsApp` or `MaterialApp` constructor compatibility. The router form starts from `RouterDriver.defaultLocation` with no second startup input. App-level `theme`, `darkTheme` and `themeMode` are deferred to Phase 15 and are not 14C parameters. |
+| `Router` | Same spelling as Flutter `Router<T>`, intentionally path policy rather than a StatefulWidget with provider/parser/delegate/back dispatcher. The complete pinned Flutter inventory above remains not admitted. |
+| `RouterDriver` / intent / snapshot / configuration | Natively-specific interface/value types, not Flutter `RouterConfig`, `RouterDelegate` or `RouteInformationParser`. `resolve` has an accepted `FutureOr<RouterConfiguration>` signature to avoid a 14D interface break; only synchronous resolution is admitted in 14C. Complete declarations are in ADR-0030; implementation, technical acceptance and project-owner phase completion are recorded. |
+| `NativeRoute` / `NativeRouteState` | Natively-specific reusable definition and immutable builder context, distinct from existing one-use `Route<T>`, `NativePageRoute<T>`, `RouteSettings`, and framework `State<T>`. Nested definitions use the `routes` parameter/getter. The 2026-10-06 owner amendment admits the existing `NavigationPresentation` enum as `presentation`, default `.page`, with `.modal` and `.sheet` requiring a valid base-page presenter. No Flutter route-transition API equivalence is claimed. |
+| `NavigationPage<T>` | Natively-specific immutable desired descriptor with key, URI, configuration, builder and existing presentation intent; no Flutter `Page<T>` constructor/property claim. Flutter Page inventory above remains pending. |
+| Navigator path/name methods | `pushPath<T>(String)` and `pushNamed<T>(String, {pathParameters: Map<String, String>, queryParameters: Map<String, List<String>>})` return `Future<T?>`; `goPath`/`goNamed` return `Future<void>`; `replacePath<T>`/`replaceNamed<T>` return the incoming leaf's `Future<T?>`. Static helpers add a context first and optional `rootNavigator`. These are Natively-specific. Flutter `Navigator.pushNamed` uses a route name and `arguments`; Natively's same spelling deliberately means generated path/name resolution with inherited and repeated query parameters. No Flutter signature compatibility is claimed. Missing driver throws synchronously. The 14C test evidence and project-owner completion approval are recorded. |
+
+`NativeRoute<T>`, `NativeRouteState`, `NavigationPage<T>`, `RouterIntent`,
+`RouterSnapshot`, `RouterEntry`, and `RouterConfiguration` are accepted
+Natively-specific names, not aliases for pinned Flutter `Route<T>`, `Page<T>`,
+`RouteInformation`, `RouterDelegate` or `RouterConfig`. The current public
+`Route<T>` remains one-use; `Navigator.push(Route<T>)`, `pop` and `canPop` keep
+their existing signatures. The optional `router:` parameter on
+`Navigator`, `NativeApp(home: ...)`, and
+`NativeApp.router({required RouterDriver router})` are not Flutter constructor
+compatibility claims. `Navigator.router` is not a constructor. The
+complete pinned Flutter `Router`
+and `Page` inventories above remain not admitted. Query-only retained-page
+updates, typed result settlement and native cancellation are covered in the
+Phase 14C acceptance record. Project-owner completion approval was granted on
+2026-10-06.
+
+The [14C preflight](phase_14c_router_location_preflight.md) records ownership,
+acceptance evidence and implementation order. No pending Flutter parameter is
+promoted by this audit alone; Phase 14C is complete with project-owner sign-off
+dated 2026-10-06.
 
 ## Open prerequisites
 
-Complete exact intended signatures before code. Audit any additional Flutter-like
-class introduced, including observers or concrete Page/Route subclasses, rather
+Audit any additional Flutter-like class introduced, including observers
+or concrete Page/Route subclasses, rather
 than inheriting this file's classifications by name. No parameter may be silently
 ignored. Native capability proof, independent semantic tests and the completion
 audit must replace pending classifications with evidence-backed admission.

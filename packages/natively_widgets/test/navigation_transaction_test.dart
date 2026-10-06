@@ -85,6 +85,40 @@ void main() {
     await operation.committed;
   }
 
+  test('queued routed replacement revalidates the committed top', () async {
+    await seed();
+    final homeLifetime = nav.committed.single.lifetimeId;
+
+    final pushed = nav.push(route<Object?>('detail'));
+    await pump();
+    acceptAndBegin();
+
+    final replacement = nav.replaceTail(
+      homeLifetime,
+      route<Object?>('replacement'),
+    );
+    final committedFailure = expectLater(
+      replacement.committed,
+      throwsA(isA<NavigationFailure>()),
+    );
+    final resultFailure = expectLater(
+      replacement.result,
+      throwsA(isA<NavigationFailure>()),
+    );
+
+    commit();
+    await pushed.committed;
+    await pump();
+    await committedFailure;
+    await resultFailure;
+
+    expect(nav.committed.map((entry) => entry.spec.key), [
+      const ValueKey('home'),
+      const ValueKey('detail'),
+    ]);
+    expect(preparations, hasLength(2));
+  });
+
   test(
     'retirement rejects queued work and waits for accepted release',
     () async {
@@ -526,11 +560,16 @@ void main() {
       final old = nav.committed.last;
       var resultDone = false;
       unawaited(op.result.then((_) => resultDone = true));
+      final priorRevision = nav.revision;
+      final priorPreparations = preparations.length;
       final update = nav.reconcile([
         route<Object?>('home'),
         route<int>('details', kind: NavigationPresentation.sheet),
       ]);
       await pump();
+      expect(preparations.length, priorPreparations + 1);
+      expect(nav.revision, priorRevision);
+      expect(nav.committed.last.presentationId, old.presentationId);
       expect(nav.active!.desired.last.lifetimeId, old.lifetimeId);
       final delta = nav.active!.preparationCommand(
         (entry) => 100 + entry.lifetimeId,
@@ -553,6 +592,8 @@ void main() {
       commit();
       await update;
       await pump();
+      expect(nav.revision, priorRevision + 1);
+      expect(nav.committed.last.lifetimeId, old.lifetimeId);
       expect(resultDone, isFalse);
       expect(disposed, isEmpty);
       final pop = nav.pop(42);
@@ -561,6 +602,90 @@ void main() {
       commit();
       await pop;
       expect(await op.result, 42);
+    },
+  );
+  test(
+    'overlay operations require a retained or resolved page presenter',
+    () async {
+      await seed();
+      final home = nav.committed.single;
+
+      final sheet = nav.push(
+        route<int>('sheet', kind: NavigationPresentation.sheet),
+      );
+      await pump();
+      expect(
+        nav.active!.desired.last.spec.presentation,
+        NavigationPresentation.sheet,
+      );
+      expect(
+        nav.active!
+            .preparationCommand((entry) => entry.lifetimeId)
+            .edits
+            .single
+            .incoming!
+            .presenterId,
+        home.presentationId,
+      );
+      acceptAndBegin();
+      commit();
+      await sheet.committed;
+
+      final removeSheet = nav.pop(1);
+      await pump();
+      acceptAndBegin();
+      commit();
+      await removeSheet;
+      expect(await sheet.result, 1);
+
+      final standalone = nav.reconcile([
+        route<int>('standalone', kind: NavigationPresentation.sheet),
+      ]);
+      await expectLater(standalone, throwsA(isA<NavigationFailure>()));
+      expect(nav.committed.single.lifetimeId, home.lifetimeId);
+
+      final soleReplacement = nav.replaceTail(
+        home.lifetimeId,
+        route<int>('modal', kind: NavigationPresentation.modal),
+      );
+      await expectLater(
+        soleReplacement.committed,
+        throwsA(isA<NavigationFailure>()),
+      );
+      await expectLater(
+        soleReplacement.result,
+        throwsA(isA<NavigationFailure>()),
+      );
+      expect(nav.committed.single.lifetimeId, home.lifetimeId);
+
+      final profile = nav.push(route<int>('profile'));
+      await pump();
+      acceptAndBegin();
+      commit();
+      await profile.committed;
+
+      final replacement = nav.replaceTail(
+        nav.committed.last.lifetimeId,
+        route<int>('modal', kind: NavigationPresentation.modal),
+      );
+      await pump();
+      expect(nav.active!.desired.map((entry) => entry.spec.presentation), [
+        NavigationPresentation.page,
+        NavigationPresentation.modal,
+      ]);
+      expect(
+        nav.active!
+            .preparationCommand((entry) => entry.lifetimeId)
+            .edits
+            .last
+            .incoming!
+            .presenterId,
+        home.presentationId,
+      );
+      acceptAndBegin();
+      commit();
+      await replacement.committed;
+      expect(await profile.result, isNull);
     },
   );
   test('bad result type fails before native work or stack mutation', () async {

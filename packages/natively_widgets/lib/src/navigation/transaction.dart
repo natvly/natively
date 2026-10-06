@@ -24,6 +24,7 @@ class NavigationRouteSpec<T> {
   final Type compatibility;
   final NavigationPresentation presentation;
   Type get resultType => T;
+  Object? get routeConfiguration => null;
   bool accepts(Object? value) => value == null || value is T;
   _Result<T> _createResult() => _Result<T>();
 }
@@ -57,6 +58,9 @@ class NavigationEntry {
   final int lifetimeId;
   final int presentationId;
   final _Result<Object?> _result;
+
+  /// Completes when this logical route leaves committed navigation state.
+  Future<Object?> get popped => _result.completer.future;
 }
 
 class NavigationOperation<T> {
@@ -268,7 +272,16 @@ class NavigationTransactions {
     int lifetime,
     NavigationRouteSpec<T> spec,
   ) => _insert(spec, lifetime);
-  NavigationOperation<T> _insert<T>(NavigationRouteSpec<T> spec, int? target) {
+  NavigationOperation<T> replaceTail<T>(
+    int lifetime,
+    NavigationRouteSpec<T> spec,
+  ) => _insert(spec, lifetime, requireTail: true);
+
+  NavigationOperation<T> _insert<T>(
+    NavigationRouteSpec<T> spec,
+    int? target, {
+    bool requireTail = false,
+  }) {
     ++_routerGeneration;
     final result = spec._createResult();
     final op = _Operation(() {
@@ -279,6 +292,11 @@ class NavigationTransactions {
       if (index < 0) {
         throw const NavigationFailure(
           'Replacement target is no longer committed',
+        );
+      }
+      if (requireTail && index != specs.length - 1) {
+        throw const NavigationFailure(
+          'Replacement target is no longer the committed top route',
         );
       }
       if (target == null) {
@@ -585,7 +603,10 @@ class NavigationTransactions {
         final unchanged =
             desired.length == committed.length &&
             Iterable<int>.generate(desired.length).every(
-              (i) => desired[i].presentationId == committed[i].presentationId,
+              (i) =>
+                  desired[i].presentationId == committed[i].presentationId &&
+                  desired[i].spec.routeConfiguration ==
+                      committed[i].spec.routeConfiguration,
             );
         if (unchanged) {
           op.done.complete();

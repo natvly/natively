@@ -16,6 +16,7 @@ class NavigationTransactionCommit {
   bool _beginAccepted = false;
   final _contentQueued = <(int, int)>{};
   Map<int, int>? _beginMetrics;
+  int Function(NavigationEntry entry)? _rootNodeId;
   void Function()? _cancelPublicationWait;
 
   bool get _current =>
@@ -25,14 +26,18 @@ class NavigationTransactionCommit {
   /// The caller can cancel this registration when its mounted owner retires.
   void Function() prepareAfterMount(
     int Function(NavigationEntry entry) rootNodeId,
-  ) => root.whenNativeNodeMounted(
-    NativeNodeId(navigation.navigatorId),
-    () => prepare(rootNodeId),
-  );
+  ) {
+    _rootNodeId = rootNodeId;
+    return root.whenNativeNodeMounted(
+      NativeNodeId(navigation.navigatorId),
+      () => prepare(rootNodeId),
+    );
+  }
 
   /// Call once the staged empty roots have IDs in the shared materializer.
   void prepare(int Function(NavigationEntry entry) rootNodeId) {
     if (!_current || !transaction.needsPreparation || _prepareQueued) return;
+    _rootNodeId = rootNodeId;
     final command = transaction.preparationCommand(rootNodeId);
     _prepareQueued = true;
     root.queueMutation(
@@ -66,6 +71,14 @@ class NavigationTransactionCommit {
       ),
       isCurrent: eligible,
       onSuccess: () {
+        final rootId = _rootNodeId?.call(
+          transaction.desired.singleWhere(
+            (entry) => entry.presentationId == presentationId,
+          ),
+        );
+        if (rootId != null && rootId > 0) {
+          root.didAttachNativePresentationRoot(NativeNodeId(rootId));
+        }
         if (navigation.contentCommitted(
           transaction.identity,
           presentationId,

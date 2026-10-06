@@ -203,6 +203,7 @@ final class NavigationPageTests: XCTestCase {
             if name == "navigation" {
                 tags.append(payload[2])
                 if payload[2] == 2 {
+                    presentation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(payload[39 + $1]) << ($1 * 8) }
                     generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(payload[47 + $1]) << ($1 * 8) }
                 }
             } else if name == "__natively_runtime_frame__", let measured = generation {
@@ -213,10 +214,12 @@ final class NavigationPageTests: XCTestCase {
                     owner.navigationController(owner.controller, didShow: incoming, animated: false)
                     XCTAssertFalse(tags.contains(4), "An early didShow must wait for route readiness")
                 }
-                XCTAssertEqual(self.apply(self.batch([
-                    self.command(NativelyNavigationCommand(action: 2, identity: id, presentation: presentation, generation: measured)),
-                    self.command(NativelyNavigationCommand(action: 3, identity: id))
-                ]), host), .ok)
+                var controls = [self.command(NativelyNavigationCommand(action: 2,
+                    identity: id, presentation: presentation, generation: measured))]
+                if id.transaction != 7 || presentation == 6 {
+                    controls.append(self.command(NativelyNavigationCommand(action: 3, identity: id)))
+                }
+                XCTAssertEqual(self.apply(self.batch(controls), host), .ok)
                 if id.transaction == 1 {
                     let pendingShow = Mirror(reflecting: owner).children
                         .first { $0.label == "initialPageShownBeforeBegin" }?.value
@@ -256,6 +259,70 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertNotNil(try owner.projectPreparation(pop,
             rootAvailable: { host.registry[$0] != nil },
             rootUnowned: { host.registry[$0]?.superview == nil }))
+
+        XCTAssertEqual(apply(batch([node(30), node(40)]), host), .ok)
+        let store = NativelyNavigationPresentation(lifetime: 3, presentation: 3,
+            root: 30, presenter: 0, kind: 0)
+        let product = NativelyNavigationPresentation(lifetime: 4, presentation: 4,
+            root: 40, presenter: 0, kind: 0)
+        let replace = NativelyNavigationCommand(action: 1,
+            identity: NativelyNavigationIdentity(epoch: 1, navigator: 9,
+                transaction: 5, revision: 2), edits: [
+                NativelyNavigationEdit(kind: 0, index: 1, lifetime: 2, oldPresentation: 2),
+                NativelyNavigationEdit(kind: 1, index: 1, incoming: store)
+            ])
+        XCTAssertEqual(try owner.projectPreparation(replace,
+            rootAvailable: { host.registry[$0] != nil },
+            rootUnowned: { host.registry[$0]?.superview == nil }),
+            [NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+                root: 10, presenter: 0, kind: 0), store])
+
+        let go = NativelyNavigationCommand(action: 1,
+            identity: NativelyNavigationIdentity(epoch: 1, navigator: 9,
+                transaction: 5, revision: 2), edits: [
+                NativelyNavigationEdit(kind: 0, index: 1, lifetime: 2, oldPresentation: 2),
+                NativelyNavigationEdit(kind: 0, index: 0, lifetime: 1, oldPresentation: 1),
+                NativelyNavigationEdit(kind: 1, index: 0, incoming: store),
+                NativelyNavigationEdit(kind: 1, index: 1, incoming: product)
+            ])
+        XCTAssertEqual(try owner.projectPreparation(go,
+            rootAvailable: { host.registry[$0] != nil },
+            rootUnowned: { host.registry[$0]?.superview == nil }), [store, product])
+
+        id = replace.identity
+        presentation = store.presentation
+        tags.removeAll()
+        XCTAssertEqual(apply(batch([command(replace)]), host), .ok)
+        wait { tags.contains(4) || tags.contains(6) }
+        XCTAssertFalse(tags.contains(6))
+        XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+        XCTAssertEqual(owner.controller.viewControllers.count, 2)
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+            identity: id, outcome: 0, actualRevision: 3))]), host), .ok)
+
+        let nextStore = NativelyNavigationPresentation(lifetime: 5, presentation: 5,
+            root: 50, presenter: 0, kind: 0)
+        let nextProduct = NativelyNavigationPresentation(lifetime: 6, presentation: 6,
+            root: 60, presenter: 0, kind: 0)
+        XCTAssertEqual(apply(batch([node(50), node(60)]), host), .ok)
+        let goAfterReplace = NativelyNavigationCommand(action: 1,
+            identity: NativelyNavigationIdentity(epoch: 1, navigator: 9,
+                transaction: 7, revision: 3), edits: [
+                NativelyNavigationEdit(kind: 0, index: 1, lifetime: 3, oldPresentation: 3),
+                NativelyNavigationEdit(kind: 0, index: 0, lifetime: 1, oldPresentation: 1),
+                NativelyNavigationEdit(kind: 1, index: 0, incoming: nextStore),
+                NativelyNavigationEdit(kind: 1, index: 1, incoming: nextProduct)
+            ])
+        id = goAfterReplace.identity
+        presentation = nextStore.presentation
+        tags.removeAll()
+        XCTAssertEqual(apply(batch([command(goAfterReplace)]), host), .ok)
+        wait { tags.contains(4) || tags.contains(6) }
+        XCTAssertFalse(tags.contains(6))
+        XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+        XCTAssertEqual(owner.controller.viewControllers.count, 2)
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+            identity: id, outcome: 0, actualRevision: 4))]), host), .ok)
     }
 
     func testSuffixRemovalRetainsDestinationAndSettlesOnce() throws {

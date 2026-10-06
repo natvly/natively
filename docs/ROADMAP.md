@@ -1074,9 +1074,9 @@ Exit criteria:
 ## Phase 14: Navigation
 
 **Status: IN PROGRESS — Phase 14A COMPLETE (2 October 2026); Phase 14B
-COMPLETE with project-owner approval (5 October 2026); Phase 14C–14E NOT
-STARTED. Public APIs below are illustrative proposals where not already
-admitted by the supported-surface record.**
+COMPLETE with project-owner approval (5 October 2026); Phase 14C COMPLETE
+with project-owner approval (6 October 2026); Phase 14D–14E NOT STARTED.
+Public APIs below are admitted only as recorded in the supported-surface record.**
 
 Create and accept a dedicated navigation ADR/spec before implementation. Navigation
 precedes Phase 15 visual design and must work without a Scaffold, app bar or tab bar.
@@ -1143,7 +1143,8 @@ project-owner sign-off was granted on 2026-10-05. The
 [Phase 14B scoped-retirement acceptance record](tasks/phase_14b_scoped_retirement_acceptance.md)
 contains the final native temporal-overlap proofs, the corrected iOS Simulator
 Debug cold-start initial-route settlement regression, and the exit audit.
-Phase 14C has not started.
+Phase 14C is complete with project-owner approval dated 2026-10-06 under
+accepted ADR-0030.
 
 The [Phase 14 core navigation smoke gate](tasks/phase_14_navigation.md#phase-14-core-navigation-smoke-gate)
 is a permanent prerequisite for accepting native navigation changes in this
@@ -1169,14 +1170,28 @@ including lifecycle and editing hand-off, without built-in Router assumptions.
 
 #### Phase 14C — Router and location resolution
 
-**Status: NOT STARTED.**
+**Status: COMPLETE with project-owner approval (6 October 2026).**
+
+The [pre-implementation audit](tasks/phase_14c_router_location_preflight.md)
+records the approved application name and the accepted Router/location
+contract in ADR-0030. Its acceptance authorises Phase 14C implementation only.
+The project owner approved the `NativeRoute.presentation` amendment on
+6 October 2026. It reuses `NavigationPresentation`, defaults to `.page`, and
+admits `.modal` and `.sheet` only with a valid base-page presenter.
+The [Phase 14C acceptance record](tasks/phase_14c_router_location_preflight.md)
+contains the completed Router checks and permanent native-gate evidence.
+The project owner accepted the technical evidence and completed this gate on
+2026-10-06. Phase 14 overall remains in progress; 14D and 14E are not started.
 
 Layer the built-in Router above Navigator through the public driver contract.
-Establish `NativelyApp.router`, static and nested relative paths, path and query
+Establish `NativeApp(home: ...)` and its `NativeApp.router` alternative on one
+application root, plus static and nested relative paths, path and query
 parameters, named routes, a canonical route/location model, path generation and
 deterministic unmatched-location handling. Define location-based push, logical
 replace and declarative go semantics, including their effects on the desired
-route hierarchy. Keep nested route matching distinct from independent nested
+route hierarchy. In 14C, `NativeApp.router` starts from the driver's
+`defaultLocation`; it has no separate initial-location parameter. Keep nested
+route matching distinct from independent nested
 Navigator stacks. Advanced shell and stateful-tab navigation remains deferred
 except for any minimal scope explicitly required by the detailed Phase 14 contract.
 
@@ -1225,7 +1240,7 @@ with no unresolved ownership or native-interaction contract. Only then may Phase
   reconciliation, results and disposal. Support imperative operations and declarative
   pages through one consistent state model.
 - A public router abstraction connects location changes, deep links, guards, redirects
-  and back/dismiss events to navigation state. `NativelyApp.router` accepts that
+  and back/dismiss events to navigation state. `NativeApp`/`NativeApp.router` accepts that
   abstraction, not only the built-in concrete implementation.
 - The built-in path router is named `Router`, not `AppRouter`. It supplies nested path
   matching, parameters, guards, redirects and location-to-route-stack construction.
@@ -1262,7 +1277,7 @@ with no unresolved ownership or native-interaction contract. Only then may Phase
   Navigator.of(context).canPop();
   ```
 
-  Exact method names and argument shapes remain subject to the Phase 14 ADR.
+  Phase 14C method names and argument shapes are fixed by accepted ADR-0030.
 - Path-based and named Navigator operations delegate resolution to the configured
   router abstraction when required. The router owns matching, names, guards,
   redirects, deep links and location-to-route-hierarchy construction; the Navigator
@@ -1283,22 +1298,36 @@ selection, the relationship between direct Navigator operations and router-resol
 path/name operations, and how an explicitly retained Navigator/router reference may
 be used outside the widget tree without introducing a global navigation authority.
 
-Illustrative syntax, not implemented or guaranteed to compile:
+Illustrative accepted Phase 14C application syntax; technical acceptance and
+project-owner completion approval are complete:
 
 ```dart
 final router = Router(
+  defaultLocation: '/',
   routes: [
-    Route(
+    NativeRoute<Object?>(
+      path: '/',
+      builder: (context, state) => const HomePage(),
+      routes: [
+        NativeRoute<Object?>(
+          path: 'filters',
+          presentation: NavigationPresentation.sheet,
+          builder: (context, state) => const FiltersPage(),
+        ),
+      ],
+    ),
+
+    NativeRoute<Object?>(
       path: '/store/:storeId',
-      builder: (state) => StorePage(
-        storeId: state.pathParameter('storeId'),
+      builder: (context, state) => StorePage(
+        storeId: state.pathParameters['storeId']!,
       ),
       routes: [
-        Route(
+        NativeRoute<Object?>(
           path: 'product/:productId',
-          builder: (state) => ProductPage(
-            storeId: state.pathParameter('storeId'),
-            productId: state.pathParameter('productId'),
+          builder: (context, state) => ProductPage(
+            storeId: state.pathParameters['storeId']!,
+            productId: state.pathParameters['productId']!,
           ),
         ),
       ],
@@ -1306,15 +1335,21 @@ final router = Router(
   ],
 );
 
-NativelyApp.router(router: router);
+void main() {
+  runApp(NativeApp.router(router: router));
+}
 ```
 
-Required proposed semantics:
+To start at `/store/42` instead, configure `Router(defaultLocation: '/store/42',
+routes: [...])`. Cold/warm platform URI ingress remains Phase 14E.
+
+Required semantics:
 
 - Child paths are relative and inherit ancestor path parameters. Specify collision
   rules for repeated parameter names.
-- `go('/store/42/product/100')` constructs the matched hierarchy: StorePage(42)
-  below ProductPage(42, 100). A cold-start deep link constructs that same stack.
+- `Navigator.of(context).goPath('/store/42/product/100')` constructs the matched
+  hierarchy: StorePage(42) below ProductPage(42, 100). A cold-start deep link
+  constructs that same stack.
 - Popping the product returns to `/store/42` and updates the router location.
 - Compatible navigation within store 42 preserves its existing page state.
   Changing `storeId` follows the explicitly specified route identity policy.
@@ -1332,7 +1367,8 @@ Required proposed semantics:
 Protected navigation must be modelled as a general route-guard capability rather
 than an authentication-specific feature.
 
-Illustrative syntax only:
+Illustrative Phase 14D guard syntax only; guards and redirects are not admitted
+in Phase 14C:
 
 ```dart
 Route(
@@ -1388,10 +1424,10 @@ Phase 14 must define route presentation as part of navigation mechanics.
 Illustrative syntax only:
 
 ```dart
-Route(
-  path: '/filters',
-  presentation: RoutePresentation.sheet,
-  builder: (state) => const FiltersPage(),
+NativeRoute(
+  path: 'filters', // Child of an explicit base-page NativeRoute.
+  presentation: NavigationPresentation.sheet,
+  builder: (context, state) => const FiltersPage(),
 )
 ```
 
@@ -1408,15 +1444,15 @@ allowing each platform to use its genuine presentation behaviour.
 Conceptually:
 
 ```text
-RoutePresentation.page
+NavigationPresentation.page
     iOS     → normal native navigation presentation
     Android → normal native screen presentation
 
-RoutePresentation.modal
+NavigationPresentation.modal
     iOS     → native modal presentation
     Android → native modal/full-screen presentation chosen by the host contract
 
-RoutePresentation.sheet
+NavigationPresentation.sheet
     iOS     → native sheet presentation
     Android → native bottom-sheet presentation
 ```

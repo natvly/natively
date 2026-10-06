@@ -5,6 +5,8 @@ import 'package:natively_framework/natively_framework.dart';
 import 'mounted_host.dart';
 import 'transaction.dart';
 
+part 'router.dart';
+
 /// Metadata associated with one logical route lifetime.
 class RouteSettings {
   const RouteSettings({this.name, this.arguments});
@@ -23,11 +25,12 @@ abstract class Route<T> {
   NavigatorState? get navigator => _navigator;
   final _result = Completer<T?>();
   Future<T?> get popped => _result.future;
-  late final _spec = NavigationRouteSpec<T>(
+  late final _ownedSpec = NavigationRouteSpec<T>(
     key: ValueKey(this),
     compatibility: runtimeType,
     presentation: NavigationPresentation.page,
   );
+  NavigationRouteSpec<T> get _spec => _ownedSpec;
   bool _used = false;
   NavigationEntry? get _entry {
     if (_navigator?._navigation?.isRetiring ?? false) return null;
@@ -70,6 +73,19 @@ class NativePageRoute<T extends Object?> extends Route<T> {
   final Widget Function(BuildContext context) builder;
 }
 
+class _PageRoute<T extends Object?> extends Route<T> {
+  _PageRoute(this.page, this.occurrenceKey);
+
+  NavigationPage<T> page;
+  final Key occurrenceKey;
+  late final NavigationRouteSpec<T> _pageSpec = page._spec(occurrenceKey);
+
+  Widget build(BuildContext context) => page.builder(context);
+
+  @override
+  NavigationRouteSpec<T> get _spec => _pageSpec;
+}
+
 /// Experimental imperative native navigation. Supply the initial hierarchy
 /// explicitly; no implicit path-prefix expansion or route-name matcher runs.
 class Navigator extends StatefulWidget {
@@ -77,6 +93,7 @@ class Navigator extends StatefulWidget {
     super.key,
     this.initialRoute,
     required this.onGenerateInitialRoutes,
+    this.router,
   });
   static const String defaultRouteName = '/';
   final String? initialRoute;
@@ -85,6 +102,7 @@ class Navigator extends StatefulWidget {
     String initialRoute,
   )
   onGenerateInitialRoutes;
+  final RouterDriver? router;
 
   static NavigatorState? maybeOf(
     BuildContext context, {
@@ -120,6 +138,60 @@ class Navigator extends StatefulWidget {
   static bool canPop(BuildContext context) =>
       maybeOf(context)?.canPop() ?? false;
 
+  static Future<T?> pushPath<T extends Object?>(
+    BuildContext context,
+    String path, {
+    bool rootNavigator = false,
+  }) => of(context, rootNavigator: rootNavigator).pushPath<T>(path);
+
+  static Future<T?> pushNamed<T extends Object?>(
+    BuildContext context,
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, List<String>> queryParameters = const <String, List<String>>{},
+    bool rootNavigator = false,
+  }) => of(context, rootNavigator: rootNavigator).pushNamed<T>(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+  );
+
+  static Future<void> goPath(
+    BuildContext context,
+    String path, {
+    bool rootNavigator = false,
+  }) => of(context, rootNavigator: rootNavigator).goPath(path);
+
+  static Future<void> goNamed(
+    BuildContext context,
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, List<String>> queryParameters = const <String, List<String>>{},
+    bool rootNavigator = false,
+  }) => of(context, rootNavigator: rootNavigator).goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+  );
+
+  static Future<T?> replacePath<T extends Object?>(
+    BuildContext context,
+    String path, {
+    bool rootNavigator = false,
+  }) => of(context, rootNavigator: rootNavigator).replacePath<T>(path);
+
+  static Future<T?> replaceNamed<T extends Object?>(
+    BuildContext context,
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, List<String>> queryParameters = const <String, List<String>>{},
+    bool rootNavigator = false,
+  }) => of(context, rootNavigator: rootNavigator).replaceNamed<T>(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+  );
+
   @override
   NavigatorState createState() => NavigatorState();
 }
@@ -130,6 +202,18 @@ class NavigatorState extends State<Navigator> {
   Future<bool>? _retirementCompletion;
 
   final _routes = <Key, Route<dynamic>>{};
+  final _boundPageResults = <Key>{};
+
+  final _pendingRoutedPushes =
+      <
+        ({
+          int revision,
+          int? source,
+          Uri location,
+          Type resultType,
+          Future<Object?> result,
+        })
+      >[];
 
   NavigatorState? _root;
 
@@ -147,11 +231,26 @@ class NavigatorState extends State<Navigator> {
     _navigation = navigation;
     _pendingPublicPopLifetime = null;
     _pendingPublicPushes.clear();
+    _pendingRoutedPushes.clear();
 
     final routes = widget.onGenerateInitialRoutes(
       this,
       widget.initialRoute ?? Navigator.defaultRouteName,
     );
+
+    if (routes.isEmpty && widget.router != null) {
+      final configuration = _resolve(
+        RouterIntentKind.go,
+        widget.router!.defaultLocation,
+      );
+      final initial = <NavigationRouteSpec<Object?>>[];
+      for (final page in configuration.hierarchy) {
+        final route = _registerPage(page, page.key);
+        initial.add(route._spec);
+      }
+      unawaited(_navigation!.reconcile(initial));
+      return;
+    }
 
     if (routes.isEmpty) {
       throw StateError('Navigator requires at least one initial route.');
@@ -178,7 +277,7 @@ class NavigatorState extends State<Navigator> {
       throw StateError('Navigator is not mounted.');
     }
 
-    if (route is! NativePageRoute<dynamic>) {
+    if (route is! NativePageRoute<dynamic> && route is! _PageRoute<dynamic>) {
       throw UnsupportedError(
         'Only NativePageRoute has an admitted native mapping.',
       );
@@ -187,6 +286,343 @@ class NavigatorState extends State<Navigator> {
     if (route._used) {
       throw StateError('A Route instance can only be pushed once.');
     }
+  }
+
+  RouterDriver get _driver =>
+      widget.router ?? (throw StateError('Navigator has no RouterDriver'));
+
+  RouterSnapshot get _snapshot {
+    final navigation = _navigation;
+    final entries = navigation?.committed ?? const <NavigationEntry>[];
+    final routed = <RouterEntry>[];
+    for (final entry in entries) {
+      final route = _routes[entry.spec.key];
+      final spec = entry.spec;
+      routed.add(
+        RouterEntry(
+          spec.key,
+          route is _PageRoute<dynamic> ? route.page : null,
+          spec is _RoutedSpec<dynamic> ? spec.page.location : null,
+        ),
+      );
+    }
+    return RouterSnapshot(
+      revision: navigation?.revision ?? 0,
+      entries: routed,
+      committedLocation: routed.lastOrNull?.location,
+    );
+  }
+
+  Uri? get committedLocation => _snapshot.committedLocation;
+
+  RouterConfiguration _resolve(RouterIntentKind kind, Uri location) {
+    _validateUri(location);
+    final resolved = _driver.resolve(RouterIntent(kind, location), _snapshot);
+    if (resolved is Future<RouterConfiguration>) {
+      throw UnsupportedError(
+        'Asynchronous RouterDriver resolution is not admitted in Phase 14C.',
+      );
+    }
+    final configuration = resolved;
+    _validateUri(configuration.location);
+    if (configuration.location != configuration.hierarchy.last.location) {
+      throw ArgumentError('Router hierarchy must end at its location.');
+    }
+    final keys = <Key>{};
+    for (final page in configuration.hierarchy) {
+      _validateUri(page.location);
+      if (!keys.add(page.key)) {
+        throw ArgumentError('Router hierarchy has duplicate page keys.');
+      }
+    }
+    return configuration;
+  }
+
+  void _validatePresentationHierarchy(
+    Iterable<NavigationPresentation> presentations,
+  ) {
+    final hierarchy = presentations.toList();
+    if (hierarchy.isEmpty || hierarchy.first != NavigationPresentation.page) {
+      throw ArgumentError('Navigation requires a base page presenter.');
+    }
+    for (var i = 0; i < hierarchy.length - 1; i++) {
+      if (hierarchy[i] != NavigationPresentation.page) {
+        throw ArgumentError('Only a terminal route may be an overlay.');
+      }
+    }
+  }
+
+  _PageRoute<dynamic> _registerPage(
+    NavigationPage<dynamic> page,
+    Key occurrenceKey,
+  ) {
+    final route = page._route(occurrenceKey);
+    _validate(route);
+    route._used = true;
+    route._navigator = this;
+    _routes[route._spec.key] = route;
+    // Intermediate declarative pages have no public caller awaiting a result.
+    unawaited(route.popped.then<void>((_) {}, onError: (Object _) {}));
+    return route;
+  }
+
+  Key _occurrenceKey(Key base, Set<Key> used) =>
+      used.contains(base) || _routes.containsKey(base)
+      // A non-const object keeps duplicate occurrences distinct.
+      // ignore: prefer_const_constructors
+      ? ValueKey(Object())
+      : base;
+
+  Future<T?> pushPath<T extends Object?>(String path) =>
+      _pushLocation<T>(_parseLocation(path));
+
+  Future<T?> pushNamed<T extends Object?>(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, List<String>> queryParameters = const <String, List<String>>{},
+  }) => _pushLocation<T>(
+    _driver.locationForName(
+      name,
+      pathParameters: pathParameters,
+      queryParameters: queryParameters,
+    ),
+  );
+
+  Future<T?> _pushLocation<T extends Object?>(Uri location) {
+    final navigation = _navigation;
+    if (!mounted || navigation == null || navigation.isRetiring) {
+      throw StateError('Navigator is not mounted.');
+    }
+    final configuration = _resolve(RouterIntentKind.push, location);
+    final leaf = configuration.hierarchy.last;
+    _checkResultType<T>(leaf);
+    final canonical = configuration.location;
+    final source = navigation.committed.lastOrNull?.lifetimeId;
+    for (final pending in _pendingRoutedPushes) {
+      if (pending.revision == navigation.revision &&
+          pending.source == source &&
+          pending.location == canonical &&
+          pending.resultType == T) {
+        return pending.result as Future<T?>;
+      }
+    }
+
+    final current = navigation.committed;
+    final pages = configuration.hierarchy;
+    var reusable = 0;
+    // Only the active routed branch can supply existing ancestors. Its leaf may
+    // be a sibling of the destination rather than the destination's parent.
+    var branchStart = current.length;
+    while (branchStart > 0 &&
+        _routes[current[branchStart - 1].spec.key] is _PageRoute<dynamic>) {
+      branchStart--;
+    }
+    for (var count = pages.length - 1; count > 0; count--) {
+      for (var start = current.length - count; start >= branchStart; start--) {
+        var matches = true;
+        for (var i = 0; i < count; i++) {
+          final entry = current[start + i];
+          final old = _routes[entry.spec.key];
+          if (old is! _PageRoute<dynamic> ||
+              old.page.key != pages[i].key ||
+              old.page._resultType != pages[i]._resultType) {
+            matches = false;
+            break;
+          }
+        }
+        if (matches) {
+          reusable = count;
+          break;
+        }
+      }
+      if (reusable != 0) break;
+    }
+    _validatePresentationHierarchy([
+      ...current.map((entry) => entry.spec.presentation),
+      ...pages.skip(reusable).map((page) => page.presentation),
+    ]);
+    final used = current.map((entry) => entry.spec.key).toSet();
+    final created = <_PageRoute<dynamic>>[];
+    final desired = current.map((entry) => entry.spec).toList();
+    for (var i = reusable; i < pages.length; i++) {
+      final page = pages[i];
+      final key = _occurrenceKey(page.key, used);
+      used.add(key);
+      final route = _registerPage(page, key);
+      created.add(route);
+      desired.add(route._spec);
+    }
+    final result = created.last.popped as Future<T?>;
+    final pending = (
+      revision: navigation.revision,
+      source: source,
+      location: canonical,
+      resultType: T,
+      result: result as Future<Object?>,
+    );
+    _pendingRoutedPushes.add(pending);
+    final operation = navigation.reconcile(
+      desired,
+      routerGeneration: navigation.newRouterIntent(),
+    );
+    _watchRoutedOperation(
+      operation,
+      created,
+      onDone: () {
+        _pendingRoutedPushes.remove(pending);
+      },
+    );
+    return result;
+  }
+
+  Future<void> goPath(String path) => _goLocation(_parseLocation(path));
+
+  Future<void> goNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, List<String>> queryParameters = const <String, List<String>>{},
+  }) => _goLocation(
+    _driver.locationForName(
+      name,
+      pathParameters: pathParameters,
+      queryParameters: queryParameters,
+    ),
+  );
+
+  Future<void> _goLocation(Uri location) {
+    final navigation = _navigation;
+    if (!mounted || navigation == null || navigation.isRetiring) {
+      throw StateError('Navigator is not mounted.');
+    }
+    final configuration = _resolve(RouterIntentKind.go, location);
+    final pages = configuration.hierarchy;
+    _validatePresentationHierarchy(pages.map((page) => page.presentation));
+    final current = navigation.committed;
+    final desired = <NavigationRouteSpec<Object?>>[];
+    final created = <_PageRoute<dynamic>>[];
+    final used = <Key>{};
+    var compatible = true;
+    for (var i = 0; i < pages.length; i++) {
+      final page = pages[i];
+      final old = i < current.length ? _routes[current[i].spec.key] : null;
+      compatible =
+          compatible &&
+          old is _PageRoute<dynamic> &&
+          old.page.key == page.key &&
+          old.page._resultType == page._resultType;
+      if (compatible) {
+        desired.add(page._spec(old._spec.key));
+        used.add(old._spec.key);
+      } else {
+        final key = _occurrenceKey(page.key, used);
+        used.add(key);
+        final route = _registerPage(page, key);
+        created.add(route);
+        desired.add(route._spec);
+      }
+    }
+    final operation = navigation.reconcile(
+      desired,
+      routerGeneration: navigation.newRouterIntent(),
+    );
+    _watchRoutedOperation(operation, created);
+    return operation;
+  }
+
+  Future<T?> replacePath<T extends Object?>(String path) =>
+      _replaceLocation<T>(_parseLocation(path));
+
+  Future<T?> replaceNamed<T extends Object?>(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, List<String>> queryParameters = const <String, List<String>>{},
+  }) => _replaceLocation<T>(
+    _driver.locationForName(
+      name,
+      pathParameters: pathParameters,
+      queryParameters: queryParameters,
+    ),
+  );
+
+  Future<T?> _replaceLocation<T extends Object?>(Uri location) {
+    final navigation = _navigation;
+    if (!mounted ||
+        navigation == null ||
+        navigation.isRetiring ||
+        navigation.committed.isEmpty) {
+      throw StateError('Navigator has no committed route to replace.');
+    }
+    final configuration = _resolve(RouterIntentKind.replace, location);
+    final pages = configuration.hierarchy;
+    final current = navigation.committed;
+    final leaf = pages.last;
+    _checkResultType<T>(leaf);
+    if (pages.length > current.length) {
+      throw StateError('Replacement parents are not committed.');
+    }
+    for (var i = 0; i < pages.length - 1; i++) {
+      final existing =
+          _routes[current[current.length - pages.length + i].spec.key];
+      if (existing is! _PageRoute<dynamic> ||
+          existing.page.key != pages[i].key ||
+          existing.page._resultType != pages[i]._resultType) {
+        throw StateError('Replacement parents are incompatible.');
+      }
+    }
+    _validatePresentationHierarchy([
+      ...current
+          .take(current.length - 1)
+          .map((entry) => entry.spec.presentation),
+      leaf.presentation,
+    ]);
+    final key = _occurrenceKey(
+      leaf.key,
+      current.map((entry) => entry.spec.key).toSet(),
+    );
+    final route = _registerPage(leaf, key);
+    final operation = navigation.replaceTail(
+      current.last.lifetimeId,
+      route._spec,
+    );
+    _watchRoutedOperation(operation.committed, [route]);
+    unawaited(operation.result.then<void>((_) {}, onError: (Object _) {}));
+    return route.popped as Future<T?>;
+  }
+
+  void _checkResultType<T extends Object?>(NavigationPage<dynamic> page) {
+    if (T != _resultTypeOf<Object?>() && T != page._resultType) {
+      throw ArgumentError(
+        'Requested result type does not match route definition.',
+      );
+    }
+  }
+
+  void _watchRoutedOperation(
+    Future<void> operation,
+    List<_PageRoute<dynamic>> created, {
+    void Function()? onDone,
+  }) {
+    unawaited(
+      operation.then<void>(
+        (_) {
+          onDone?.call();
+        },
+        onError: (Object error, StackTrace stack) {
+          onDone?.call();
+          for (final route in created) {
+            final retained =
+                _navigation?.active?.desired.any(
+                  (entry) => entry.spec.key == route._spec.key,
+                ) ??
+                false;
+            if (!retained) _routes.remove(route._spec.key)?.dispose();
+            if (!route._result.isCompleted) {
+              route._result.completeError(error, stack);
+            }
+          }
+        },
+      ),
+    );
   }
 
   Future<T?> push<T extends Object?>(Route<T> route) =>
@@ -328,6 +764,22 @@ class NavigatorState extends State<Navigator> {
     for (var index = 0; index < after.length; index++) {
       final entry = after[index];
       final route = _routes[entry.spec.key]!;
+      if (route is _PageRoute<dynamic> && entry.spec is _RoutedSpec<dynamic>) {
+        route.page = (entry.spec as _RoutedSpec<dynamic>).page;
+      }
+      if (route is _PageRoute<dynamic> &&
+          _boundPageResults.add(entry.spec.key)) {
+        unawaited(
+          entry.popped.then<void>(
+            route._result.complete,
+            onError: (Object error, StackTrace stack) {
+              if (!route._result.isCompleted) {
+                route._result.completeError(error, stack);
+              }
+            },
+          ),
+        );
+      }
       final oldIndex = before.indexWhere(
         (old) => old.lifetimeId == entry.lifetimeId,
       );
@@ -342,6 +794,9 @@ class NavigatorState extends State<Navigator> {
           route.didChangeNext(next);
         }
       }
+    }
+    if (widget.router case final driver?) {
+      driver.didCommit(_snapshot);
     }
   }
 
@@ -383,6 +838,7 @@ class NavigatorState extends State<Navigator> {
       onCommitted: _committed,
 
       onReleased: (entry) {
+        _boundPageResults.remove(entry.spec.key);
         final route = _routes.remove(entry.spec.key);
         route?.dispose();
       },
@@ -391,6 +847,7 @@ class NavigatorState extends State<Navigator> {
           route.dispose();
         }
         _routes.clear();
+        _boundPageResults.clear();
       },
 
       diagnostic: (message) => Zone.current.handleUncaughtError(
@@ -398,12 +855,12 @@ class NavigatorState extends State<Navigator> {
         StackTrace.current,
       ),
 
-      content: (entry) => _RouteContent(
-        route: _routes[entry.spec.key]! as NativePageRoute<dynamic>,
-      ),
+      content: (entry) => _RouteContent(route: _routes[entry.spec.key]!),
     ),
   );
 }
+
+Type _resultTypeOf<T>() => T;
 
 class _NavigatorScope extends InheritedWidget {
   const _NavigatorScope({
@@ -422,8 +879,12 @@ class _NavigatorScope extends InheritedWidget {
 class _RouteContent extends StatelessWidget {
   const _RouteContent({required this.route});
 
-  final NativePageRoute<dynamic> route;
+  final Route<dynamic> route;
 
   @override
-  Widget build(BuildContext context) => route.builder(context);
+  Widget build(BuildContext context) {
+    final current = route;
+    if (current is NativePageRoute<dynamic>) return current.builder(context);
+    return (current as _PageRoute<dynamic>).build(context);
+  }
 }

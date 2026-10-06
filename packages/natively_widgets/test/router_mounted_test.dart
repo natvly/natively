@@ -1,0 +1,959 @@
+import 'dart:async';
+
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/native_control.dart';
+import 'package:test/test.dart';
+
+class _Consumer implements MutationConsumer {
+  final commands = <NativeNavigationCommand>[];
+
+  @override
+  void consume(MutationBatch batch) {
+    commands.addAll(
+      batch.mutations.whereType<NavigationMutation>().map((m) => m.command),
+    );
+  }
+}
+
+class _Leaf extends NativeControl {
+  const _Leaf();
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+}
+
+class _Page extends StatefulWidget {
+  const _Page(this.state, this.created, this.built);
+
+  final NativeRouteState state;
+  final void Function() created;
+  final void Function(NativeRouteState) built;
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  @override
+  void initState() {
+    super.initState();
+    widget.created();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    widget.built(widget.state);
+    return const SizedBox(width: 100, height: 100, child: _Leaf());
+  }
+}
+
+class _AlternateDriver implements RouterDriver {
+  @override
+  final Uri defaultLocation = Uri.parse('/');
+
+  final committed = <Uri?>[];
+  void Function(RouterSnapshot)? onCommit;
+
+  @override
+  RouterConfiguration resolve(RouterIntent intent, RouterSnapshot snapshot) {
+    final path = intent.location.path;
+    if (path != '/' && path != '/other') {
+      throw ArgumentError.value(intent.location, 'location');
+    }
+
+    return RouterConfiguration(
+      location: intent.location,
+      hierarchy: [
+        NavigationPage<void>(
+          key: ValueKey(path),
+          location: intent.location,
+          configuration: path,
+          builder: (_) => const _Leaf(),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Uri locationForName(
+    String name, {
+    Map<String, String> pathParameters = const {},
+    Map<String, List<String>> queryParameters = const {},
+  }) {
+    if (pathParameters.isNotEmpty || queryParameters.isNotEmpty) {
+      throw ArgumentError('This driver has no parameters.');
+    }
+    return switch (name) {
+      'home' => Uri.parse('/'),
+      'other' => Uri.parse('/other'),
+      _ => throw ArgumentError.value(name, 'name'),
+    };
+  }
+
+  @override
+  void didCommit(RouterSnapshot snapshot) {
+    committed.add(snapshot.committedLocation);
+    onCommit?.call(snapshot);
+  }
+}
+
+const _environment = NativeEnvironmentSnapshot(
+  logicalWidth: 400,
+  logicalHeight: 800,
+  devicePixelRatio: 2,
+  paddingLeft: 0,
+  paddingTop: 0,
+  paddingRight: 0,
+  paddingBottom: 0,
+  viewPaddingLeft: 0,
+  viewPaddingTop: 0,
+  viewPaddingRight: 0,
+  viewPaddingBottom: 0,
+  viewInsetsLeft: 0,
+  viewInsetsTop: 0,
+  viewInsetsRight: 0,
+  viewInsetsBottom: 0,
+  orientation: 1,
+  textDirection: 1,
+);
+
+void main() {
+  test(
+    'alternative public RouterDriver uses the mounted Navigator queue',
+    () async {
+      final driver = _AlternateDriver();
+      late NavigatorState navigator;
+      final root = NativeControlRoot(
+        navigationSessionEpoch: 17,
+        child: Navigator(
+          router: driver,
+          onGenerateInitialRoutes: (owner, _) {
+            navigator = owner;
+            return [];
+          },
+        ),
+      ).createElement();
+      final consumer = _Consumer();
+      final layout = LayoutOwner();
+      final engine = NativelyEngine(layoutOwner: layout, consumer: consumer)
+        ..rootElement = root;
+      engine.materializer = DelegateNativeTreeMaterializer(
+        root.materialise,
+        hasPendingNativeChanges: () => root.hasPendingNativeChanges,
+        materialiseIncrementalCallback: (_, previous) {
+          final snapshot = root.materialiseIncremental(previous);
+          return NativeMaterializationResult(
+            snapshot: snapshot,
+            changeSet: root.changeSet,
+            additionalMutations: root.stagePendingMutations(),
+            onCommitSuccess: () =>
+                root.acknowledgePendingMutations(snapshot: snapshot),
+            onCommitFailure: root.rollbackPendingMutations,
+          );
+        },
+      );
+      root.mount(null, null);
+      root.layoutNode.attach(layout);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+      addTearDown(() {
+        root.deactivate();
+        root.unmount();
+      });
+
+      engine.flush();
+      root.didMountNativeContentRoot();
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+
+      final event = NativeEventDescriptor(
+        nodeId: NativeNodeId(consumer.commands.first.identity.navigatorId),
+        eventType: 'navigation',
+      );
+      var revision = 0;
+      Future<NativeNavigationPresentation> settleNext(
+        List<NativeNavigationPresentation> projection,
+        List<int> released,
+      ) async {
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+        final prepare = consumer.commands.lastWhere(
+          (command) => command.action == NativeNavigationAction.prepare,
+        );
+        final incoming = prepare.edits.last.incoming!;
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.metrics(
+            prepare.identity,
+            incoming.presentationId,
+            1,
+            _environment,
+          ),
+        );
+        engine.flush();
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.began(prepare.identity),
+        );
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            prepare.identity,
+            NavigationOutcome.committed,
+            ++revision,
+            0,
+            [...projection, incoming],
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(prepare.identity, released),
+        );
+        engine.flush();
+        return incoming;
+      }
+
+      final home = await settleNext([], []);
+      expect(navigator.committedLocation?.path, '/');
+      expect(driver.committed.last?.path, '/');
+
+      final pushed = navigator.pushNamed<void>('other');
+      final other = await settleNext([home], []);
+      expect(navigator.committedLocation?.path, '/other');
+      expect(driver.committed.last?.path, '/other');
+
+      navigator.pop();
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      final pop = consumer.commands.lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      root.dispatchEvent(event, NativeNavigationEvent.began(pop.identity));
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          pop.identity,
+          NavigationOutcome.committed,
+          ++revision,
+          0,
+          [home],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(pop.identity, [other.presentationId]),
+      );
+      engine.flush();
+      await pushed;
+      expect(navigator.committedLocation?.path, '/');
+      expect(driver.committed.last?.path, '/');
+
+      late Future<void> reentrant;
+      driver.onCommit = (snapshot) {
+        if (snapshot.committedLocation?.path != '/other') return;
+        driver.onCommit = null;
+        reentrant = navigator.goNamed('home');
+      };
+      final goOther = navigator.goNamed('other');
+      final nextOther = await settleNext([], [home.presentationId]);
+      await goOther;
+      expect(navigator.committedLocation?.path, '/other');
+
+      await settleNext([], [nextOther.presentationId]);
+      await reentrant;
+      expect(navigator.committedLocation?.path, '/');
+      expect(driver.committed.last?.path, '/');
+    },
+  );
+
+  test(
+    'query-only go updates builder state and retains mounted State',
+    () async {
+      var creations = 0;
+      final built = <NativeRouteState>[];
+      final router = Router(
+        defaultLocation: '/store/42?tag=a',
+        routes: [
+          NativeRoute<String>(
+            path: '/top-sheet',
+            presentation: NavigationPresentation.sheet,
+            builder: (_, state) => const _Leaf(),
+          ),
+          NativeRoute<Object?>(
+            path: '/store/:storeId',
+            name: 'store',
+            builder: (_, state) => _Page(state, () => creations++, built.add),
+            routes: [
+              NativeRoute<String>(
+                path: 'product/:productId',
+                name: 'product',
+                builder: (_, state) => const _Leaf(),
+              ),
+              NativeRoute<String>(
+                path: 'modal',
+                presentation: NavigationPresentation.modal,
+                builder: (_, state) => const _Leaf(),
+              ),
+              NativeRoute<String>(
+                path: 'sheet',
+                presentation: NavigationPresentation.sheet,
+                builder: (_, state) => const _Leaf(),
+              ),
+            ],
+          ),
+        ],
+      );
+      late NavigatorState navigator;
+      final root = NativeControlRoot(
+        navigationSessionEpoch: 7,
+        child: Navigator(
+          router: router,
+          onGenerateInitialRoutes: (owner, _) {
+            navigator = owner;
+            return [];
+          },
+        ),
+      ).createElement();
+      final consumer = _Consumer();
+      final layout = LayoutOwner();
+      final engine = NativelyEngine(layoutOwner: layout, consumer: consumer)
+        ..rootElement = root;
+      engine.materializer = DelegateNativeTreeMaterializer(
+        root.materialise,
+        hasPendingNativeChanges: () => root.hasPendingNativeChanges,
+        materialiseIncrementalCallback: (_, previous) {
+          final snapshot = root.materialiseIncremental(previous);
+          return NativeMaterializationResult(
+            snapshot: snapshot,
+            changeSet: root.changeSet,
+            additionalMutations: root.stagePendingMutations(),
+            onCommitSuccess: () =>
+                root.acknowledgePendingMutations(snapshot: snapshot),
+            onCommitFailure: root.rollbackPendingMutations,
+          );
+        },
+      );
+      root.mount(null, null);
+      root.layoutNode.attach(layout);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+      addTearDown(() {
+        root.deactivate();
+        root.unmount();
+      });
+
+      engine.flush();
+      root.didMountNativeContentRoot();
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+
+      final initial = consumer.commands.singleWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      final firstPresentation = initial.edits.single.incoming!;
+      final event = NativeEventDescriptor(
+        nodeId: NativeNodeId(initial.identity.navigatorId),
+        eventType: 'navigation',
+      );
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.metrics(
+          initial.identity,
+          firstPresentation.presentationId,
+          1,
+          _environment,
+        ),
+      );
+      engine.flush();
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      root.dispatchEvent(event, NativeNavigationEvent.began(initial.identity));
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          initial.identity,
+          NavigationOutcome.committed,
+          1,
+          0,
+          [firstPresentation],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(initial.identity, const []),
+      );
+      engine.flush();
+
+      expect(navigator.committedLocation.toString(), '/store/42?tag=a');
+      expect(creations, 1);
+      expect(built.last.queryParameters['tag'], ['a']);
+
+      final operation = navigator.goPath('/store/42?tag=b&tag=c');
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      final next = consumer.commands.lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      expect(next.identity, isNot(initial.identity));
+      root.dispatchEvent(event, NativeNavigationEvent.began(next.identity));
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          next.identity,
+          NavigationOutcome.committed,
+          2,
+          0,
+          [firstPresentation],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(next.identity, const []),
+      );
+      engine.flush();
+      await operation;
+
+      expect(navigator.committedLocation.toString(), '/store/42?tag=b&tag=c');
+      expect(creations, 1);
+
+      expect(() => navigator.goPath('/top-sheet'), throwsArgumentError);
+      expect(
+        () => navigator.replacePath<String>('/top-sheet'),
+        throwsArgumentError,
+      );
+      expect(navigator.committedLocation.toString(), '/store/42?tag=b&tag=c');
+
+      final topSheet = navigator.pushPath<String>('/top-sheet');
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      final topPrepare = consumer.commands.lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      final topPresentation = topPrepare.edits.single.incoming!;
+      expect(topPresentation.kind, NavigationPresentation.sheet);
+      expect(topPresentation.presenterId, firstPresentation.presentationId);
+
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.metrics(
+          topPrepare.identity,
+          topPresentation.presentationId,
+          1,
+          _environment,
+        ),
+      );
+      engine.flush();
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.began(topPrepare.identity),
+      );
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          topPrepare.identity,
+          NavigationOutcome.committed,
+          3,
+          0,
+          [firstPresentation, topPresentation],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(topPrepare.identity, const []),
+      );
+      engine.flush();
+      expect(navigator.committedLocation?.path, '/top-sheet');
+
+      navigator.pop('done');
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      final topPop = consumer.commands.lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      root.dispatchEvent(event, NativeNavigationEvent.began(topPop.identity));
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          topPop.identity,
+          NavigationOutcome.committed,
+          4,
+          0,
+          [firstPresentation],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(topPop.identity, [
+          topPresentation.presentationId,
+        ]),
+      );
+      engine.flush();
+      expect(await topSheet, 'done');
+      expect(navigator.committedLocation.toString(), '/store/42?tag=b&tag=c');
+
+      var revision = 4;
+      for (final (path, kind) in [
+        ('modal', NavigationPresentation.modal),
+        ('sheet', NavigationPresentation.sheet),
+      ]) {
+        final result = navigator.pushPath<String>('/store/42/$path');
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+
+        final prepare = consumer.commands.lastWhere(
+          (command) => command.action == NativeNavigationAction.prepare,
+        );
+        final incoming = prepare.edits.single.incoming!;
+        expect(incoming.kind, kind);
+        expect(incoming.presenterId, firstPresentation.presentationId);
+
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.metrics(
+            prepare.identity,
+            incoming.presentationId,
+            1,
+            _environment,
+          ),
+        );
+        engine.flush();
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.began(prepare.identity),
+        );
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            prepare.identity,
+            NavigationOutcome.committed,
+            ++revision,
+            0,
+            [firstPresentation, incoming],
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(prepare.identity, const []),
+        );
+        engine.flush();
+        expect(navigator.committedLocation?.path, '/store/42/$path');
+
+        navigator.pop('done');
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+        final pop = consumer.commands.lastWhere(
+          (command) => command.action == NativeNavigationAction.prepare,
+        );
+        root.dispatchEvent(event, NativeNavigationEvent.began(pop.identity));
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            pop.identity,
+            NavigationOutcome.committed,
+            ++revision,
+            0,
+            [firstPresentation],
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(pop.identity, [
+            incoming.presentationId,
+          ]),
+        );
+        engine.flush();
+        expect(await result, 'done');
+        expect(navigator.committedLocation?.path, '/store/42');
+      }
+      expect(built.last.queryParameters['tag'], ['b', 'c']);
+
+      final pushed = navigator.pushPath<String>('/store/42/product/100');
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      final push = consumer.commands.lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      final product = push.edits.single.incoming!;
+      expect(navigator.committedLocation.toString(), '/store/42?tag=b&tag=c');
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.metrics(
+          push.identity,
+          product.presentationId,
+          1,
+          _environment,
+        ),
+      );
+      engine.flush();
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      root.dispatchEvent(event, NativeNavigationEvent.began(push.identity));
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          push.identity,
+          NavigationOutcome.committed,
+          9,
+          0,
+          [firstPresentation, product],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(push.identity, const []),
+      );
+      engine.flush();
+      expect(navigator.committedLocation.toString(), '/store/42/product/100');
+
+      navigator.pop('done');
+      await Future<void>.delayed(Duration.zero);
+      engine.flush();
+      final pop = consumer.commands.lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      root.dispatchEvent(event, NativeNavigationEvent.began(pop.identity));
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          pop.identity,
+          NavigationOutcome.committed,
+          10,
+          0,
+          [firstPresentation],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(pop.identity, [product.presentationId]),
+      );
+      engine.flush();
+      expect(await pushed, 'done');
+      expect(navigator.committedLocation.toString(), '/store/42?tag=b&tag=c');
+      expect(creations, 1);
+
+      Future<NativeNavigationCommand> nextPrepare() async {
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+        return consumer.commands.lastWhere(
+          (command) => command.action == NativeNavigationAction.prepare,
+        );
+      }
+
+      Future<void> settlePrepared(
+        NativeNavigationCommand command,
+        int revision,
+        List<NativeNavigationPresentation> projection,
+        List<int> released,
+      ) async {
+        for (final edit in command.edits) {
+          final incoming = edit.incoming;
+          if (incoming == null) continue;
+          root.dispatchEvent(
+            event,
+            NativeNavigationEvent.metrics(
+              command.identity,
+              incoming.presentationId,
+              1,
+              _environment,
+            ),
+          );
+        }
+        engine.flush();
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.began(command.identity),
+        );
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            command.identity,
+            NavigationOutcome.committed,
+            revision,
+            0,
+            projection,
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(command.identity, released),
+        );
+        engine.flush();
+      }
+
+      final namedGo = navigator.goNamed(
+        'store',
+        pathParameters: {'storeId': '42'},
+      );
+      await settlePrepared(await nextPrepare(), 11, [firstPresentation], []);
+      await namedGo;
+      expect(navigator.committedLocation.toString(), '/store/42');
+      expect(creations, 1);
+
+      final namedPush = navigator.pushNamed<String>(
+        'product',
+        pathParameters: {'storeId': '42', 'productId': '100'},
+      );
+      final namedPushCommand = await nextPrepare();
+      final namedProduct = namedPushCommand.edits.single.incoming!;
+      await settlePrepared(namedPushCommand, 12, [
+        firstPresentation,
+        namedProduct,
+      ], []);
+      expect(navigator.committedLocation?.path, '/store/42/product/100');
+
+      final namedReplacement = navigator.replaceNamed<String>(
+        'product',
+        pathParameters: {'storeId': '42', 'productId': '101'},
+      );
+      final namedReplaceCommand = await nextPrepare();
+      final replacementProduct = namedReplaceCommand.edits.last.incoming!;
+      await settlePrepared(
+        namedReplaceCommand,
+        13,
+        [firstPresentation, replacementProduct],
+        [namedProduct.presentationId],
+      );
+      expect(await namedPush, isNull);
+      expect(navigator.committedLocation?.path, '/store/42/product/101');
+
+      navigator.pop('named result');
+      await settlePrepared(
+        await nextPrepare(),
+        14,
+        [firstPresentation],
+        [replacementProduct.presentationId],
+      );
+      expect(await namedReplacement, 'named result');
+      expect(navigator.committedLocation.toString(), '/store/42');
+
+      final interactiveResult = navigator.pushPath<String>(
+        '/store/42/product/200',
+      );
+      final interactivePush = await nextPrepare();
+      final interactiveProduct = interactivePush.edits.single.incoming!;
+      await settlePrepared(interactivePush, 15, [
+        firstPresentation,
+        interactiveProduct,
+      ], []);
+      expect(navigator.committedLocation?.path, '/store/42/product/200');
+
+      final cancelledBack = NavigationTransactionIdentity(
+        interactivePush.identity.epoch,
+        interactivePush.identity.navigatorId,
+        1000,
+        15,
+      );
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.start(
+          cancelledBack,
+          interactiveProduct.lifetimeId,
+          interactiveProduct.presentationId,
+        ),
+      );
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          cancelledBack,
+          NavigationOutcome.cancelled,
+          15,
+          0,
+          [firstPresentation, interactiveProduct],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(cancelledBack, const []),
+      );
+      engine.flush();
+      expect(navigator.committedLocation?.path, '/store/42/product/200');
+
+      final committedBack = NavigationTransactionIdentity(
+        interactivePush.identity.epoch,
+        interactivePush.identity.navigatorId,
+        1002,
+        15,
+      );
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.start(
+          committedBack,
+          interactiveProduct.lifetimeId,
+          interactiveProduct.presentationId,
+        ),
+      );
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          committedBack,
+          NavigationOutcome.committed,
+          16,
+          0,
+          [firstPresentation],
+        ),
+      );
+      engine.flush();
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.released(committedBack, [
+          interactiveProduct.presentationId,
+        ]),
+      );
+      engine.flush();
+      expect(await interactiveResult, isNull);
+      expect(navigator.committedLocation?.path, '/store/42');
+
+      root.dispatchEvent(
+        event,
+        NativeNavigationEvent.settled(
+          cancelledBack,
+          NavigationOutcome.committed,
+          16,
+          0,
+          [firstPresentation],
+        ),
+      );
+      engine.flush();
+      expect(navigator.committedLocation?.path, '/store/42');
+
+      var overlayRevision = 16;
+      var nativeTransactionId = 2000;
+      for (final path in ['modal', 'sheet']) {
+        final overlayResult = navigator.pushPath<String>('/store/42/$path');
+        var resultCompletions = 0;
+        unawaited(overlayResult.then((_) => resultCompletions++));
+
+        final overlayPrepare = await nextPrepare();
+        final overlay = overlayPrepare.edits.single.incoming!;
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.metrics(
+            overlayPrepare.identity,
+            overlay.presentationId,
+            1,
+            _environment,
+          ),
+        );
+        engine.flush();
+        await Future<void>.delayed(Duration.zero);
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.began(overlayPrepare.identity),
+        );
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            overlayPrepare.identity,
+            NavigationOutcome.committed,
+            ++overlayRevision,
+            0,
+            [firstPresentation, overlay],
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(overlayPrepare.identity, const []),
+        );
+        engine.flush();
+
+        final cancelledDismissal = NavigationTransactionIdentity(
+          overlayPrepare.identity.epoch,
+          overlayPrepare.identity.navigatorId,
+          nativeTransactionId,
+          overlayRevision,
+        );
+        nativeTransactionId += 2;
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.start(
+            cancelledDismissal,
+            overlay.lifetimeId,
+            overlay.presentationId,
+          ),
+        );
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            cancelledDismissal,
+            NavigationOutcome.cancelled,
+            overlayRevision,
+            0,
+            [firstPresentation, overlay],
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(cancelledDismissal, const []),
+        );
+        engine.flush();
+        expect(navigator.committedLocation?.path, '/store/42/$path');
+        expect(resultCompletions, 0);
+
+        final committedDismissal = NavigationTransactionIdentity(
+          overlayPrepare.identity.epoch,
+          overlayPrepare.identity.navigatorId,
+          nativeTransactionId,
+          overlayRevision,
+        );
+        nativeTransactionId += 2;
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.start(
+            committedDismissal,
+            overlay.lifetimeId,
+            overlay.presentationId,
+          ),
+        );
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.settled(
+            committedDismissal,
+            NavigationOutcome.committed,
+            ++overlayRevision,
+            0,
+            [firstPresentation],
+          ),
+        );
+        engine.flush();
+        root.dispatchEvent(
+          event,
+          NativeNavigationEvent.released(committedDismissal, [
+            overlay.presentationId,
+          ]),
+        );
+        engine.flush();
+        expect(await overlayResult, isNull);
+        expect(resultCompletions, 1);
+        expect(navigator.committedLocation?.path, '/store/42');
+      }
+    },
+  );
+}

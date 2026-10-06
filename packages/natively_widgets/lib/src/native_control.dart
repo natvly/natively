@@ -1510,6 +1510,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   bool hasCommittedNativeNode(NativeNodeId id) =>
       _committedNativeTree?[id] != null;
   bool _contentRootMounted = false;
+  final Set<NativeNodeId> _attachedPresentationRoots = {};
   final _mountWaiters = <NativeNodeId, Set<void Function()>>{};
 
   /// Waits for a committed node beneath the application root or a committed
@@ -1548,6 +1549,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     _notifyNativeMounts();
   }
 
+  /// A successful route contentReady commit attaches this presentation root
+  /// to its native controller or Fragment. A registry commit alone does not
+  /// make descendants eligible to prepare a nested Navigator.
+  void didAttachNativePresentationRoot(NativeNodeId id) {
+    if (!mounted || !_controls.containsKey(id)) return;
+    _attachedPresentationRoots.add(id);
+    _notifyNativeMounts();
+  }
+
   bool _hasMountedNativePath(NativeNodeId id) {
     if (!_contentRootMounted || !mounted) return false;
     if (id != nativeId && !_controls.containsKey(id)) return false;
@@ -1559,7 +1569,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       while (current != null) {
         if (current == staged.rootId) return true;
         if (current != id && staged.presentationRootIds.contains(current)) {
-          return true;
+          return _attachedPresentationRoots.contains(current);
         }
         current = staged[current]?.parentId;
       }
@@ -1570,7 +1580,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     while (current != null) {
       if (current == nativeId) return true;
       if (current != id && tree.presentationRootIds.contains(current)) {
-        return true;
+        return _attachedPresentationRoots.contains(current);
       }
       current = tree[current]?.parentId;
     }
@@ -1809,6 +1819,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   /// Unregisters a native control/host element from this root.
   void unregisterControl(NativeNodeId id) {
     _controls.remove(id);
+    _attachedPresentationRoots.remove(id);
     _mountWaiters.remove(id);
     _observedProperties.remove(id);
     markNativeStructureChanged();
@@ -1868,6 +1879,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     _nativeLeases.clear();
     _mountWaiters.clear();
     _publicationWaiters.clear();
+    _attachedPresentationRoots.clear();
     _contentRootMounted = false;
     _committedNativeTree = null;
     super.unmount();

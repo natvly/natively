@@ -283,6 +283,96 @@ class NativelyPageNavigationTest {
     fun pagesPushAndPopThroughNativeLifecycleAndAcknowledgement() = exercisePages(false)
 
     @Test
+    fun pageGoAdmissionAcceptsReplacementAndLongerDesiredHierarchy() =
+        exercisePages(false, verifyGoAdmission = true)
+
+    @Test fun sameDepthGoReplacesNativeRootAndSettlesOnce() = exercisePageGo(1)
+
+    @Test fun longerGoBuildsNativeBackHierarchyAndSettlesOnce() = exercisePageGo(2)
+
+    private fun exercisePageGo(incomingCount: Int) {
+        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
+        val activity = controller.get()
+        val container = FrameLayout(activity).apply { id = View.generateViewId() }
+        activity.setContentView(container)
+        val host = NativelyAndroidHost({ activity })
+        host.rootView = NativelyViewGroup(activity)
+        host.registry[10] = View(activity)
+        host.registry[20] = View(activity)
+        host.registry[30] = View(activity)
+        val adapter = NativelyPageNavigation(host, container.id, 1, 9)
+        var identity = NativelyNavigationIdentity(1, 9, 1, 0)
+        var expected = setOf(1L)
+        val pending = mutableMapOf<Long, Long>()
+        val ready = mutableSetOf<Long>()
+        val tags = mutableListOf<Int>()
+        var began = false
+        host.eventDispatcher = { _, type, payload ->
+            if (type == "navigation") {
+                val bytes = ByteBuffer.wrap(requireNotNull(payload)).order(ByteOrder.LITTLE_ENDIAN)
+                val tag = bytes.get(2).toInt()
+                tags.add(tag)
+                if (tag == 2) pending[bytes.getLong(39)] = bytes.getLong(47)
+            } else if (type == "__natively_runtime_frame__") {
+                val next = pending.toMap()
+                pending.clear()
+                next.forEach { (presentation, generation) ->
+                    assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                        NativelyNavigationCommand(2, identity,
+                            presentation = presentation, generation = generation))))
+                    ready.add(presentation)
+                }
+                if (!began && ready.containsAll(expected)) {
+                    began = true
+                    assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                        NativelyNavigationCommand(3, identity))))
+                }
+            }
+        }
+        fun prepare(command: NativelyNavigationCommand) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(command)))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            assertEquals("Events: $tags", 1, tags.count { it == 4 })
+            assertEquals("Events: $tags", 0, tags.count { it == 6 })
+            assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                NativelyNavigationCommand(4, identity, outcome = 0,
+                    actualRevision = identity.revision + 1))))
+        }
+        val home = NativelyNavigationPresentation(1, 1, 10, 0, 0)
+        prepare(NativelyNavigationCommand(1, identity,
+            edits = listOf(NativelyNavigationEdit(1, 0, incoming = home))))
+
+        identity = NativelyNavigationIdentity(1, 9, 3, 1)
+        expected = if (incomingCount == 1) setOf(2L) else setOf(2L, 3L)
+        pending.clear()
+        ready.clear()
+        tags.clear()
+        began = false
+        val store = NativelyNavigationPresentation(2, 2, 20, 0, 0)
+        val product = NativelyNavigationPresentation(3, 3, 30, 0, 0)
+        val edits = mutableListOf(
+            NativelyNavigationEdit(0, 0, lifetime = 1, oldPresentation = 1),
+            NativelyNavigationEdit(1, 0, incoming = store),
+        )
+        if (incomingCount == 2) edits.add(NativelyNavigationEdit(1, 1, incoming = product))
+        prepare(NativelyNavigationCommand(1, identity, edits = edits))
+
+        val manager = routeManager(activity)
+        assertNull(manager.findFragmentByTag("natively:1:9:1")?.view)
+        assertNotNull((manager.findFragmentByTag("natively:1:9:2") as NativelyRouteFragment).view)
+        assertEquals(incomingCount - 1, manager.backStackEntryCount)
+        if (incomingCount == 2) {
+            assertNotNull((manager.findFragmentByTag("natively:1:9:3") as NativelyRouteFragment).view)
+            activity.onBackPressedDispatcher.onBackPressed()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            assertEquals("back events=$tags", 0, manager.backStackEntryCount)
+            assertEquals("Events: $tags", 2, tags.count { it == 4 })
+        }
+        adapter.close()
+        controller.pause().stop().destroy()
+    }
+
+    @Test
     fun systemBackUsesNativeTransactionAndSingleSettlement() = exercisePages(true)
 
     @Test
@@ -448,7 +538,8 @@ class NativelyPageNavigationTest {
                               destroyWhileRetiring: Boolean = false,
                               verifyInitialAndForwardPresentation: Boolean = false,
                               verifyModalPresenter: Boolean = false,
-                              modalAfterDetail: Boolean = false) {
+                              modalAfterDetail: Boolean = false,
+                              verifyGoAdmission: Boolean = false) {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
         val activity = controller.get()
         val container = FrameLayout(activity).apply { id = View.generateViewId() }
@@ -545,6 +636,20 @@ class NativelyPageNavigationTest {
         assertTrue(acknowledge(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 1)))
         assertRootMountRejected(10)
         assertEquals(1, events.count { it == 5 })
+        if (verifyGoAdmission) {
+            val store = NativelyNavigationPresentation(3, 3, 30, 0, 0)
+            val product = NativelyNavigationPresentation(4, 4, 40, 0, 0)
+            val replace = NativelyNavigationCommand(1, NativelyNavigationIdentity(1, 9, 5, 1),
+                edits = listOf(
+                    NativelyNavigationEdit(0, 0, lifetime = 1, oldPresentation = 1),
+                    NativelyNavigationEdit(1, 0, incoming = store),
+                ))
+            val longer = NativelyNavigationCommand(1, NativelyNavigationIdentity(1, 9, 7, 1),
+                edits = replace.edits + NativelyNavigationEdit(1, 1, incoming = product))
+            assertEquals(listOf(store), adapter.projectPreparation(replace, { it in setOf(30L, 40L) }, { true }))
+            assertEquals(listOf(store, product),
+                adapter.projectPreparation(longer, { it in setOf(30L, 40L) }, { true }))
+        }
         val homeContent = host.registry.getValue(10)
         val homeParent = homeContent.parent
         val presenter = routeManager(activity).findFragmentByTag("natively:1:9:1")

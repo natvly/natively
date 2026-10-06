@@ -20,6 +20,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private var preparationRollback = false
     private var restoringPreparation = false
     private var initialPageShownBeforeBegin: UInt64?
+    private var preparationPages: [NativelyRouteViewController] = []
+    private var preparedPages: Set<UInt64> = []
+    private var shownPages: Set<UInt64> = []
     private var faulted = false
     private var closed = false
     private var retirement: NativelyNavigationCommand?
@@ -342,13 +345,17 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             throw NativelyWireError.invalidNavigation
         }
         let desired = try command.project(committed: committed, revision: revision, rootAvailable: rootAvailable)
-        let push = desired.count == committed.count + 1 && Array(desired.dropLast()) == committed
-        let pop = !desired.isEmpty && desired.count < committed.count &&
-            desired == Array(committed.prefix(desired.count))
-        guard (push || pop), desired.dropLast().allSatisfy({ $0.kind == 0 }),
+        let prefix = zip(committed, desired).prefix { $0 == $1 }.count
+        let incoming = Array(desired.dropFirst(prefix))
+        let removed = Array(committed.dropFirst(prefix))
+        let ordinaryPush = incoming.count == 1 && removed.isEmpty
+        guard !incoming.isEmpty || !removed.isEmpty,
+              incoming.allSatisfy({ next in !committed.contains { $0.presentation == next.presentation } }),
+              desired.dropLast().allSatisfy({ $0.kind == 0 }),
               (desired.last?.kind ?? 3) <= 2,
-              !push || committed.isEmpty || committed.last?.kind == 0,
-              !push || rootUnowned(desired.last!.root) else { throw NativelyWireError.invalidNavigation }
+              incoming.isEmpty || committed.isEmpty || committed.last?.kind == 0,
+              ordinaryPush || incoming.isEmpty || incoming.allSatisfy({ $0.kind == 0 }),
+              incoming.allSatisfy({ rootUnowned($0.root) }) else { throw NativelyWireError.invalidNavigation }
         return desired
     }
 
@@ -358,8 +365,19 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         let tx = NativelyNavigationTransaction(identity: command.identity, before: committed, desired: desired)
         active = tx
         accepted[command.identity.transaction] = command
-        if desired.count > committed.count {
-            let route = NativelyRouteViewController(host: host, transaction: tx, presentation: desired.last!)
+        let retainedCount = zip(committed, desired).prefix { $0 == $1 }.count
+        let incoming = Array(desired.dropFirst(retainedCount))
+        preparationPages = []
+        preparedPages = []
+        shownPages = []
+        for (index, presentation) in incoming.enumerated() {
+            let route = NativelyRouteViewController(host: host, transaction: tx, presentation: presentation)
+            route.waitsForNextPresentation = index < incoming.count - 1
+            route.prepared = { [weak self, weak route] in
+                guard let self, let route else { return }
+                self.preparedPages.insert(route.presentation.presentation)
+                self.advancePreparation()
+            }
             route.view.semanticContentAttribute = controller.view.effectiveUserInterfaceLayoutDirection == .rightToLeft
                 ? .forceRightToLeft : .forceLeftToRight
             if route.presentation.kind == 0 {
@@ -380,6 +398,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             route.failed = { [weak self] in self?.rollbackPreparation() }
             route.disappeared = { [weak self] in self?.observePreparationRollback() }
             routes[route.presentation.presentation] = route
+            preparationPages.append(route)
             if route.presentation.kind == 1 { route.modalPresentationStyle = .fullScreen }
             if route.presentation.kind == 2 {
                 route.modalPresentationStyle = .pageSheet
@@ -390,6 +409,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             // Preparation is admitted during a mutation commit. Enter UIKit on
             // the next main turn so its synchronous layout handshake cannot
             // reenter that commit or flush an already-active Dart pipeline.
+        }
+        if let route = preparationPages.first {
             DispatchQueue.main.async { [weak self, weak route] in
                 guard let self, let route, !self.closed, !self.faulted,
                       self.active === tx else { return }
@@ -399,7 +420,14 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                     container.addSubview(self.controller.view)
                 }
                 if route.presentation.kind == 0 {
-                    self.controller.pushViewController(route, animated: !self.committed.isEmpty)
+                    let retained = Array(self.controller.viewControllers.prefix(retainedCount))
+                    let isPlainPush = retainedCount == self.committed.count && incoming.count == 1
+                    if isPlainPush {
+                        self.controller.pushViewController(route, animated: !self.committed.isEmpty)
+                    } else {
+                        self.controller.setViewControllers(retained + [route],
+                            animated: !self.committed.isEmpty && incoming.count == 1)
+                    }
                 } else {
                     guard let presenter = self.controller.topViewController,
                           presenter.presentedViewController == nil else { self.fault(); return }
@@ -409,6 +437,21 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                     }
                 }
             }
+        }
+    }
+
+    private func advancePreparation() {
+        guard !closed, !faulted, let tx = active, tx.phase == 0,
+              preparationPages.count > 1 else { return }
+        for index in 0..<(preparationPages.count - 1) {
+            let route = preparationPages[index]
+            guard preparedPages.contains(route.presentation.presentation),
+                  shownPages.contains(route.presentation.presentation) else { return }
+            let next = preparationPages[index + 1]
+            if controller.viewControllers.contains(where: { $0 === next }) { continue }
+            guard controller.topViewController === route else { return }
+            controller.pushViewController(next, animated: index == preparationPages.count - 2)
+            return
         }
     }
 
@@ -541,6 +584,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             exits.forEach { routes.removeValue(forKey: $0)?.close() }
             completed[command.identity.transaction] = command
             active = nil
+            preparationPages = []
+            preparedPages = []
+            shownPages = []
             preparationRollback = false
             setInteractiveBackEnabled(committed.count > 1 && committed.last?.kind == 0)
             emit(event)
@@ -593,6 +639,12 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
 
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
         if preparationRollback { observePreparationRollback(); return }
+        if let tx = active, tx.phase == 0,
+           let route = viewController as? NativelyRouteViewController,
+           preparationPages.contains(where: { $0 === route }) {
+            shownPages.insert(route.presentation.presentation)
+            advancePreparation()
+        }
         if let tx = active, tx.phase == 0, tx.before.isEmpty,
            tx.desired.last?.kind == 0,
            (viewController as? NativelyRouteViewController)?.presentation == tx.desired.last {
@@ -673,6 +725,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         let previous = tx.before.compactMap { routes[$0.presentation] }
         guard previous.count == tx.before.count else { fault(); return }
         preparationRollback = true
+        preparationPages = []
+        preparedPages = []
+        shownPages = []
         if tx.desired.last?.kind != 0,
            let incoming = routes[tx.desired.last!.presentation] {
             incoming.dismiss(animated: false) { [weak self] in
@@ -729,6 +784,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         guard !closed else { return }
         closed = true
         initialPageShownBeforeBegin = nil
+        preparationPages = []
+        preparedPages = []
+        shownPages = []
         edgePopGestureRecognizer?.isEnabled = false
         if let gesture = edgePopGestureRecognizer { controller.view.removeGestureRecognizer(gesture) }
         edgePopGestureRecognizer = nil
@@ -926,6 +984,8 @@ private final class NativelyRouteViewController: UIViewController {
     var failed: (() -> Void)?
     var disappeared: (() -> Void)?
     var onAccessibilityEscape: (() -> Bool)?
+    var waitsForNextPresentation = false
+    var prepared: (() -> Void)?
 
     init(host: NativelyIosHost, transaction: NativelyNavigationTransaction, presentation: NativelyNavigationPresentation) {
         self.host = host; self.transaction = transaction; self.presentation = presentation
@@ -953,6 +1013,10 @@ private final class NativelyRouteViewController: UIViewController {
         }
         guard readyGeneration == generation, generation > 0 else { failed?(); return }
         transaction.contentLaidOut(presentation.presentation, generation: generation)
+        if waitsForNextPresentation {
+            prepared?()
+            return
+        }
         do {
             guard let event = try transaction.begin(transaction.identity) else { failed?(); return }
             emit?(event)
@@ -1034,6 +1098,7 @@ private final class NativelyRouteViewController: UIViewController {
             content.removeFromSuperview()
         }
         emit = nil; failed = nil; disappeared = nil
+        prepared = nil
         onAccessibilityEscape = nil
     }
 }

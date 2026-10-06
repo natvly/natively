@@ -831,6 +831,111 @@ void main() {
   });
 
   group('Natively canonical bootstrap (runApp)', () {
+    test('NativeApp home mounts one initial native page', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+      runApp(const NativeApp(home: Text('Home')));
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+
+      final preparations = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .map((mutation) => mutation.command)
+          .where((command) => command.action == NativeNavigationAction.prepare)
+          .toList();
+      expect(bindings.mountCount, 1);
+      expect(preparations, hasLength(1));
+      expect(
+        preparations.single.edits.single.incoming!.kind,
+        NavigationPresentation.page,
+      );
+    });
+
+    test('NativeApp.router starts at the driver default location', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      final router = Router(
+        defaultLocation: '/store/42',
+        routes: [
+          NativeRoute<void>(
+            path: '/store/:storeId',
+            builder: (_, state) => Text(state.pathParameters['storeId']!),
+          ),
+        ],
+      );
+
+      runApp(NativeApp.router(router: router));
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+
+      final preparations = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .map((mutation) => mutation.command)
+          .where((command) => command.action == NativeNavigationAction.prepare)
+          .toList();
+      expect(bindings.mountCount, 1);
+      expect(preparations, hasLength(1));
+      expect(
+        preparations.single.edits.single.incoming!.kind,
+        NavigationPresentation.page,
+      );
+    });
+
+    test(
+      'NativeApp.router reload retains its root and restart resolves again',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        final router = Router(
+          defaultLocation: '/store/42',
+          routes: [
+            NativeRoute<void>(
+              path: '/store/:storeId',
+              builder: (_, state) => Text(state.pathParameters['storeId']!),
+            ),
+          ],
+        );
+        List<NativeNavigationCommand> preparations() => bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<NavigationMutation>()
+            .map((mutation) => mutation.command)
+            .where(
+              (command) => command.action == NativeNavigationAction.prepare,
+            )
+            .toList();
+
+        runApp(NativeApp.router(router: router));
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        final oldRoot = activeSessionForTesting!.rootElement;
+        final oldPrepare = preparations().single;
+
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(activeSessionForTesting!.rootElement, same(oldRoot));
+        expect(preparations(), hasLength(1));
+
+        adapter.restartHook!();
+        expect(activeSessionForTesting, isNull);
+        runApp(NativeApp.router(router: router));
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        final newPrepare = preparations().last;
+        expect(activeSessionForTesting!.rootElement, isNot(same(oldRoot)));
+        expect(newPrepare.identity.epoch, isNot(oldPrepare.identity.epoch));
+        expect(
+          newPrepare.edits.single.incoming!.kind,
+          NavigationPresentation.page,
+        );
+      },
+    );
+
     test('session close releases injected clipboard platform service', () {
       final clipboardService = _RecordingClipboardService();
       setBootstrapTestOverrides(

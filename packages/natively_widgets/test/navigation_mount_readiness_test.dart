@@ -34,7 +34,8 @@ class _Harness {
   late final NativeControlRootElement root;
   late final NativeNodeId container;
   late final NativeNodeId presentation;
-  _Harness() {
+  NativeNodeId? nestedContainer;
+  _Harness({bool nested = false}) {
     root = NativeControlRoot(
       navigationSessionEpoch: 7,
       child: Stack(
@@ -43,9 +44,11 @@ class _Harness {
           const SizedBox(width: 400, height: 800, child: _Container()),
           NavigationPresentationRoot(
             key: const ValueKey('route'),
-            environment: null,
+            environment: nested
+                ? const MediaQueryData(size: Size(400, 800))
+                : null,
             textDirection: TextDirection.ltr,
-            content: null,
+            content: nested ? const _Container() : null,
           ),
         ],
       ),
@@ -56,6 +59,7 @@ class _Harness {
     final tree = root.materialise(root);
     container = tree.rootNode!.children.single;
     presentation = tree.presentationRootIds.single;
+    if (nested) nestedContainer = tree[presentation]!.children.single;
     engine = NativelyEngine(layoutOwner: layout, consumer: consumer)
       ..rootElement = root;
     engine.materializer = DelegateNativeTreeMaterializer(
@@ -81,6 +85,24 @@ class _Harness {
 }
 
 void main() {
+  test('nested container waits for its parent route content attachment', () {
+    final h = _Harness(nested: true);
+    addTearDown(h.close);
+    var ready = 0;
+    h.root.whenNativeNodeMounted(h.nestedContainer!, () => ready++);
+
+    h.engine.flush();
+    h.root.didMountNativeContentRoot();
+    expect(ready, 0);
+
+    // This is the successful native contentReady boundary. A committed
+    // registry node alone does not attach the route root to its presenter.
+    h.root.didAttachNativePresentationRoot(h.presentation);
+    expect(ready, 1);
+    h.root.didAttachNativePresentationRoot(h.presentation);
+    expect(ready, 1);
+  });
+
   test('commit and application mount are both required, exactly once', () {
     final h = _Harness();
     addTearDown(h.close);

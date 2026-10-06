@@ -25,6 +25,7 @@ internal class NativelyRouteFragment : Fragment() {
     private var released = false
     private var beginRequested = false
     private var stagedInitialPage = false
+    private var stagedReconciliation = false
     private var observer: ViewTreeObserver? = null
     private var sessionClosed = false
     private val beforeDraw = ViewTreeObserver.OnPreDrawListener {
@@ -53,17 +54,19 @@ internal class NativelyRouteFragment : Fragment() {
         // Its publication compartment, rather than this window-wide listener,
         // owned visibility until the handoff. Do not freeze later traversals
         // while its ordinary navigation settlement catches up.
-        stagedInitialPage || (released && container?.isLayoutRequested == false)
+        stagedInitialPage || stagedReconciliation || (released && container?.isLayoutRequested == false)
     }
 
     fun bind(host: NativelyAndroidHost, transaction: NativelyNavigationTransaction,
-             presentation: NativelyNavigationPresentation, stagedInitialPage: Boolean = false) {
+             presentation: NativelyNavigationPresentation, stagedInitialPage: Boolean = false,
+             stagedReconciliation: Boolean = false) {
         check(!this::host.isInitialized && !isAdded)
         this.host = host
         check(presentation in transaction.desired)
         this.transaction = transaction
         this.presentation = presentation
         this.stagedInitialPage = stagedInitialPage
+        this.stagedReconciliation = stagedReconciliation
     }
 
     override fun onCreateView(inflater: LayoutInflater, parent: ViewGroup?, state: Bundle?): View {
@@ -76,9 +79,13 @@ internal class NativelyRouteFragment : Fragment() {
         // The first page has no entry animation. Its publication compartment
         // already hides it until the coherent handoff; postponement would leave
         // the prepared Fragment transparent when the compartment is removed.
-        if (!stagedInitialPage) postponeEnterTransition()
+        if (!stagedInitialPage && !stagedReconciliation) postponeEnterTransition()
         return NativelyViewGroup(inflater.context).also { viewport ->
             container = viewport
+            if (stagedReconciliation) {
+                viewport.alpha = 0f
+                setCoveredByPresentation(true)
+            }
             // The modal fills the presentation bounds and consumes touches
             // outside its content instead of passing them to the presenter.
             if (presentation.kind == 1) viewport.isClickable = true
@@ -99,6 +106,13 @@ internal class NativelyRouteFragment : Fragment() {
             else ViewGroup.FOCUS_BEFORE_DESCENDANTS
         viewport.importantForAccessibility = if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+
+    fun publishReconciliation(covered: Boolean) {
+        check(stagedReconciliation)
+        stagedReconciliation = false
+        container?.alpha = 1f
+        setCoveredByPresentation(covered)
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
@@ -181,7 +195,7 @@ internal class NativelyRouteFragment : Fragment() {
 
     private fun releaseWhenLaidOut() {
         val viewport = container ?: return
-        if (!beginRequested || transaction.phase != 1 || released || viewport.isLayoutRequested ||
+        if (!beginRequested || transaction.phase == 0 || released || viewport.isLayoutRequested ||
             readyGeneration != generation) return
         released = true
         startPostponedEnterTransition()

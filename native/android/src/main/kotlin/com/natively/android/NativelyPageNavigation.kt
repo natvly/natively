@@ -36,6 +36,9 @@ internal class NativelyPageNavigation(
     private var committed = emptyList<NativelyNavigationPresentation>()
     private var revision = 0L
     private var active: NativelyNavigationTransaction? = null
+    private var reconciliationIncoming = emptyList<NativelyNavigationPresentation>()
+    private var reconciliationScheduled = false
+    private var reconciliationApplying = false
     /** Reserved through acknowledgement even if an exiting native view has
      * already detached. The host must reject ordinary deletion/reparenting of
      * these roots; descendants still use its ordinary mutation rules.
@@ -140,6 +143,9 @@ internal class NativelyPageNavigation(
         fragments.values.forEach { it.closeSession() }
         sheets.values.forEach { it.closeSession(dismissNative = false) }
         active = null
+        reconciliationIncoming = emptyList()
+        reconciliationScheduled = false
+        reconciliationApplying = false
         committed = emptyList()
         acceptedPreparations.clear()
         completedAcknowledgements.clear()
@@ -239,9 +245,36 @@ internal class NativelyPageNavigation(
             // Input has committed; FragmentManager may still be settling visuals.
             // Consume only subsequent interactions, without touching that motion.
             if (backGuard == null) installBackGuard()
+            observeSettlement()
         }
 
-        override fun onBackStackChanged() = observeSettlement()
+        override fun onBackStackChanged() {
+            val transaction = active
+            if (transaction != null && transaction.phase == 1 && !nativeCancellation) {
+                // A multi-page reconciliation stages an added page before its
+                // back-stack entry. Popping that entry hides the page but does
+                // not remove the staged addition, regardless of who initiated
+                // Back. Release that exiting page before settling the route.
+                val exiting = transaction.before.lastOrNull()
+                    ?.takeIf { it !in transaction.desired }
+                    ?.let { fragments[it.presentation] }
+                if (exiting?.isHidden == true && exiting.isAdded) {
+                    activity.window.decorView.post {
+                        if (active !== transaction || transaction.phase != 1 ||
+                            !exiting.isAdded || !exiting.isHidden || manager.isStateSaved) return@post
+                        val revealed = transaction.desired.lastOrNull()
+                            ?.let { fragments[it.presentation] }
+                        manager.beginTransaction().setReorderingAllowed(true).apply {
+                            remove(exiting)
+                            if (revealed != null) setMaxLifecycle(revealed, Lifecycle.State.RESUMED)
+                        }.commitNow()
+                        observeSettlement()
+                    }
+                    return
+                }
+            }
+            observeSettlement()
+        }
     }
 
     init {
@@ -278,12 +311,15 @@ internal class NativelyPageNavigation(
         }
         check(active == null && !manager.isStateSaved)
         val desired = command.project(committed, revision, rootAvailable)
-        val push = desired.size == committed.size + 1 && desired.dropLast(1) == committed
-        val pop = desired.isNotEmpty() && desired.size < committed.size &&
-            desired == committed.take(desired.size)
-        require((push || pop) && desired.dropLast(1).all { it.kind == 0 } &&
-            desired.last().kind in 0..2 && (!push || committed.isEmpty() || committed.last().kind == 0))
-        if (push) require(rootUnowned(desired.last().root)) { "Incoming route root already has an owner" }
+        val prefix = committed.zip(desired).takeWhile { it.first == it.second }.size
+        val incoming = desired.drop(prefix)
+        val removed = committed.drop(prefix)
+        val push = incoming.size == 1 && removed.isEmpty()
+        val pop = incoming.isEmpty() && removed.isNotEmpty()
+        require((push || pop || incoming.isNotEmpty()) && desired.dropLast(1).all { it.kind == 0 } &&
+            desired.last().kind in 0..2 && (incoming.isEmpty() || committed.isEmpty() ||
+            committed.last().kind == 0) && (push || pop || incoming.all { it.kind == 0 }))
+        require(incoming.all { rootUnowned(it.root) }) { "Incoming route root already has an owner" }
         return desired
     }
 
@@ -291,9 +327,28 @@ internal class NativelyPageNavigation(
     fun prepare(command: NativelyNavigationCommand, stagedForPublication: Boolean = false) {
         val desired = projectPreparation(command, { host.registry.containsKey(it) },
             { host.registry[it]?.parent == null }) ?: return
-        val push = desired.size == committed.size + 1
+        val prefix = committed.zip(desired).takeWhile { it.first == it.second }.size
+        val incoming = desired.drop(prefix)
+        val push = incoming.size == 1 && prefix == committed.size
         val transaction = NativelyNavigationTransaction(command.identity, committed, desired)
-        if (push) {
+        if (incoming.isNotEmpty() && !push) {
+            active = transaction
+            reconciliationIncoming = incoming
+            val operation = manager.beginTransaction().setReorderingAllowed(true)
+            incoming.forEach { route ->
+                val fragment = NativelyRouteFragment().apply {
+                    bind(this@NativelyPageNavigation.host, transaction, route,
+                        stagedReconciliation = true)
+                    onPresentationChanged = ::observeSettlement
+                }
+                fragments[route.presentation] = fragment
+                operation.add(routeContainerId, fragment,
+                    "natively:$epoch:$navigator:${route.presentation}")
+                operation.setMaxLifecycle(fragment, Lifecycle.State.STARTED)
+            }
+            committed.lastOrNull()?.let { fragments.getValue(it.presentation).setCoveredByPresentation(true) }
+            operation.commit()
+        } else if (push) {
             val route = desired.last()
             check(host.registry.getValue(route.root).parent == null)
             val fragment = NativelyRouteFragment().apply {
@@ -427,22 +482,95 @@ internal class NativelyPageNavigation(
         if (faulted) return
         val transaction = active ?: return
         if (transaction.phase != 1) return
+        if (reconciliationIncoming.isNotEmpty()) {
+            if (!reconciliationScheduled && !reconciliationApplying) {
+                reconciliationScheduled = true
+                activity.window.decorView.post { applyReconciliation(transaction) }
+            }
+            return
+        }
+        if (reconciliationApplying) return
         val actual = fragments.values.mapNotNull { it.observedPresentation }
         val expected = if (nativeCancellation) transaction.before else transaction.desired
         if (actual != expected) return
         val top = fragments[actual.last().presentation] ?: return
         if (actual.last().kind != 1) top.setCoveredByPresentation(false)
         if (!top.isResumed) return
+        // FragmentManager may report its new stack before the terminal Back
+        // callback. That callback installs the acknowledgement guard; only then
+        // may this native outcome be published to Dart.
+        if (transaction.identity.transaction % 2L == 0L &&
+            transaction.before.last().kind != 2 && backGuard == null) return
         if (nativeCancellation) interactiveFocus?.takeIf { it.isAttachedToWindow }?.requestFocus()
         interactiveFocus = null
         val event = transaction.settle(if (nativeCancellation) 1 else 0, actual)
         committed = actual.toList()
         revision = transaction.identity.revision + if (nativeCancellation) 0 else 1
-        // The terminal callback installed the guard before settlement publication.
-        // Native commit and restored cancellation both await acknowledgement.
-        if (transaction.identity.transaction % 2L == 0L &&
-            transaction.before.last().kind != 2) check(backGuard != null)
         emit(event)
+    }
+
+    private fun applyReconciliation(transaction: NativelyNavigationTransaction) {
+        reconciliationScheduled = false
+        if (closed || faulted || active !== transaction || transaction.phase != 1 ||
+            reconciliationIncoming.isEmpty() || manager.isStateSaved) return
+        reconciliationApplying = true
+        try {
+            val prefix = transaction.before.zip(transaction.desired)
+                .takeWhile { it.first == it.second }.size
+            val removed = transaction.before.drop(prefix)
+            val firstBackStackExit = removed.firstOrNull { route ->
+                transaction.before.indexOf(route) > 0
+            }
+            if (firstBackStackExit != null) {
+                check(manager.popBackStackImmediate(
+                    "natively:$epoch:$navigator:${firstBackStackExit.presentation}",
+                    FragmentManager.POP_BACK_STACK_INCLUSIVE))
+            }
+
+            // A staged route is already attached and measured. Hide/show records
+            // reversible native page entries without recreating its content.
+            manager.beginTransaction().setReorderingAllowed(true).apply {
+                reconciliationIncoming.forEach { hide(fragments.getValue(it.presentation)) }
+                removed.forEach { route ->
+                    fragments[route.presentation]?.takeIf { it.isAdded }?.let { remove(it) }
+                }
+            }.commitNow()
+
+            var previous = transaction.desired.take(prefix).lastOrNull()
+                ?.let { fragments.getValue(it.presentation) }
+            reconciliationIncoming.forEachIndexed { index, route ->
+                val fragment = fragments.getValue(route.presentation)
+                val last = index == reconciliationIncoming.lastIndex
+                fragment.publishReconciliation(covered = !last)
+                val operation = manager.beginTransaction().setReorderingAllowed(true)
+                previous?.let { predecessor ->
+                    predecessor.setCoveredByPresentation(true)
+                    operation.setMaxLifecycle(predecessor, Lifecycle.State.STARTED)
+                }
+                operation.show(fragment)
+                operation.setMaxLifecycle(fragment,
+                    if (last) Lifecycle.State.RESUMED else Lifecycle.State.STARTED)
+                if (previous != null) {
+                    val entryName = "natively:$epoch:$navigator:${route.presentation}"
+                    operation.addToBackStack(entryName)
+                    backStackEntries.add(entryName)
+                    operation.commit()
+                    manager.executePendingTransactions()
+                } else {
+                    operation.commitNow()
+                }
+                previous = fragment
+            }
+            reconciliationIncoming = emptyList()
+        } catch (error: RuntimeException) {
+            faulted = true
+            emit(NativelyNavigationEvents.fault(transaction.identity,
+                NativelyWireError.NAVIGATION_FAILED.code))
+            return
+        } finally {
+            reconciliationApplying = false
+        }
+        observeSettlement()
     }
 
     fun acknowledge(command: NativelyNavigationCommand): Boolean {
@@ -459,6 +587,8 @@ internal class NativelyPageNavigation(
         val event = transaction.released(command, exits) ?: return false
         completedAcknowledgements[command.identity] = command
         active = null
+        reconciliationIncoming = emptyList()
+        reconciliationScheduled = false
         nativeCancellation = false
         guardAwaitingAcknowledgement = false
         if (!guardedInteraction) removeBackGuard()

@@ -64,3 +64,9 @@ If a decision needs to change:
 - ADR-0026: [Coherent Native Replacement Publication](0026-coherent-native-replacement-publication.md) (accepted by project-owner approval 2026-10-03; Android recreated-A coherent-handoff slice proven, broader rollout open)
 - ADR-0027: [Native Staging and Publication ABI for Coherent Replacement](0027-native-staging-and-publication-abi.md) (accepted by project-owner approval 2026-10-03; Android OPEN/STAGE/DRAWABLE/PUBLISH/PUBLISHED slice proven; iOS OPEN/STAGE/DRAWABLE passed, PUBLISH stopped; interaction-terminal rule narrowed by ADR-0028)
 - ADR-0028: [Platform-Native Terminal Outcomes During Coherent Publication](0028-platform-native-terminal-outcomes-during-publication.md) (accepted by explicit project-owner approval 2026-10-04; narrows only ADR-0027's ordinary structural-publication interaction-terminal rule)
+- ADR-0029: [NativeApp application API naming](0029-native-app-api-naming.md) (accepted by explicit project-owner approval 2026-10-05; amends ADR-0023 naming only)
+- ADR-0030: [Router location and public driver contract](0030-router-location-and-driver-contract.md) (accepted by explicit project-owner approval 2026-10-05; `NativeRoute.presentation` amendment approved 2026-10-06; authorises Phase 14C only)
+
+## Proposed decisions awaiting review
+
+None currently listed.

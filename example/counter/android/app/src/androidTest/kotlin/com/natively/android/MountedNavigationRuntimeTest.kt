@@ -750,6 +750,238 @@ class MountedNavigationRuntimeTest {
         }
     }
 
+    @Test fun publicRouterPresentationUsesNativeOverlays() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("publicRouterPresentation") == "true")
+
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title }
+
+        try {
+            awaitCondition("public Router home committed") {
+                button("Present modal")?.isShown == true &&
+                    button("Present sheet")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    } == true
+            }
+
+            for ((title, sheet) in listOf("Present modal" to false, "Present sheet" to true)) {
+                instrumentation.runOnMainSync { assertTrue(button(title)!!.performClick()) }
+                awaitCondition("public Router native overlay committed: $title") {
+                    button("Dismiss with result")?.isShown == true &&
+                        scopeFragments(activity).any {
+                            if (sheet) it is NativelySheetFragment
+                            else it is NativelyRouteFragment && it.tag?.endsWith(":2") == true
+                        } &&
+                        host.pageNavigators.values.single().let {
+                            it.committedRouteCount == 2 && it.isIdle
+                        }
+                }
+
+                instrumentation.runOnMainSync {
+                    assertTrue(button("Dismiss with result")!!.performClick())
+                }
+                awaitCondition("public Router overlay result settled: $title") {
+                    button(title)?.isShown == true &&
+                        scopeFragments(activity).none { it is NativelySheetFragment } &&
+                        host.registry.values.filterIsInstance<android.widget.TextView>().any {
+                            it.text.toString() == "Overlay result: done"
+                        } &&
+                        host.pageNavigators.values.single().let {
+                            it.committedRouteCount == 1 && it.isIdle
+                        }
+                }
+            }
+
+            instrumentation.runOnMainSync {
+                assertTrue(button("Present sheet")!!.performClick())
+            }
+            awaitCondition("public Router sheet ready for native Back") {
+                button("Dismiss with result")?.isShown == true &&
+                    scopeFragments(activity).any { it is NativelySheetFragment }
+            }
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            awaitCondition("native sheet dismissal settles public route once") {
+                button("Present sheet")?.isShown == true &&
+                    scopeFragments(activity).none { it is NativelySheetFragment } &&
+                    host.registry.values.filterIsInstance<android.widget.TextView>().any {
+                        it.text.toString() == "Overlay result: none"
+                    } &&
+                    host.pageNavigators.values.single().let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    }
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun publicRouterRevealedStoreReceivesRealTouch() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("publicRouterStoreTouch") == "true")
+        val scenario = InstrumentationRegistry.getArguments()
+            .getString("routerStoreScenario") ?: "A"
+
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+        val host = NativelyAndroidHost.shared
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title }
+        fun snapshot(label: String) {
+            instrumentation.runOnMainSync {
+                val navigator = host.pageNavigators.values.single()
+                val owner = navigator.ownerFragment
+                val manager = owner.childFragmentManager
+                android.util.Log.i("StoreTouch", "$label committed=${navigator.committedRouteCount} " +
+                    "idle=${navigator.isIdle} backStack=${(0 until manager.backStackEntryCount).map { manager.getBackStackEntryAt(it).name }} " +
+                    "primary=${manager.primaryNavigationFragment?.tag}")
+                manager.fragments.forEach { fragment ->
+                    val view = fragment.view
+                    android.util.Log.i("StoreTouch", "$label fragment=${fragment.tag} " +
+                        "state=${fragment.lifecycle.currentState} added=${fragment.isAdded} " +
+                        "hidden=${fragment.isHidden} resumed=${fragment.isResumed} " +
+                        "view=${view?.javaClass?.simpleName} shown=${view?.isShown} " +
+                        "parent=${view?.parent} focusability=${(view as? ViewGroup)?.descendantFocusability}")
+                }
+                host.registry.entries.filter { it.value is Button }.forEach { (id, view) ->
+                    val control = view as Button
+                    android.util.Log.i("StoreTouch", "$label button=$id ${control.text} " +
+                        "shown=${control.isShown} enabled=${control.isEnabled} " +
+                        "clickable=${control.isClickable} listener=${control.hasOnClickListeners()} " +
+                        "parent=${control.parent}")
+                }
+            }
+        }
+        fun touch(control: Button) {
+            var x = 0f
+            var y = 0f
+            instrumentation.runOnMainSync {
+                val origin = IntArray(2)
+                control.getLocationOnScreen(origin)
+                x = origin[0] + control.width / 2f
+                y = origin[1] + control.height / 2f
+            }
+            val down = android.os.SystemClock.uptimeMillis()
+            for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                val event = android.view.MotionEvent.obtain(
+                    down, android.os.SystemClock.uptimeMillis(), action, x, y, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
+                event.recycle()
+            }
+        }
+
+        try {
+            awaitCondition("Router home ready") {
+                button("Go to product 100")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.isIdle == true
+            }
+            snapshot("home")
+            if (scenario == "B" || scenario == "C") {
+                instrumentation.runOnMainSync {
+                    assertTrue(button(if (scenario == "B") "Push store 42" else "Go to store 42")!!.performClick())
+                }
+                awaitCondition("Store 42 committed before Product") {
+                    button("Push product 100")?.isShown == true &&
+                        host.pageNavigators.values.singleOrNull()?.let {
+                            it.committedRouteCount == (if (scenario == "B") 2 else 1) && it.isIdle
+                        } == true
+                }
+                snapshot("store-before-product")
+                instrumentation.runOnMainSync {
+                    assertTrue(button("Push product 100")!!.performClick())
+                }
+            } else {
+                instrumentation.runOnMainSync {
+                    assertTrue(button("Go to product 100")!!.performClick())
+                }
+            }
+            awaitCondition("Product 100 committed") {
+                button("Pop with result")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == (if (scenario == "B") 3 else 2) && it.isIdle
+                    } == true
+            }
+            snapshot("product")
+            val retainedStore = button("Go home")!!
+            val retainedStoreId = host.registry.entries.single { it.value === retainedStore }.key
+            if (scenario == "D") {
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            } else {
+                instrumentation.runOnMainSync {
+                    assertTrue(button("Pop with result")!!.performClick())
+                }
+            }
+            awaitCondition("Store 42 committed and revealed") {
+                button("Go home") === retainedStore && retainedStore.isShown &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == (if (scenario == "B") 2 else 1) && it.isIdle
+                    } == true
+            }
+            snapshot("store")
+            instrumentation.runOnMainSync {
+                assertEquals(retainedStoreId, host.registry.entries.single { it.value === retainedStore }.key)
+                assertTrue(retainedStore.hasOnClickListeners())
+                assertTrue(retainedStore.isEnabled && retainedStore.isClickable)
+                assertTrue(host.eventDispatcher != null)
+                assertEquals(ViewGroup.FOCUS_BEFORE_DESCENDANTS,
+                    scopeFragments(activity).filterIsInstance<NativelyRouteFragment>()
+                        .single { it.isResumed }.requireView()
+                        .let { (it as ViewGroup).descendantFocusability })
+                val navigator = host.pageNavigators.values.single()
+                val manager = navigator.ownerFragment.childFragmentManager
+                assertEquals(if (scenario == "B") 1 else 0, manager.backStackEntryCount)
+                assertEquals(if (scenario == "B") 2 else 1,
+                    manager.fragments.count { it is NativelyRouteFragment && it.isAdded })
+                assertFalse(manager.fragments.any { fragment ->
+                    fragment is NativelyRouteFragment && fragment.isAdded && fragment.isHidden
+                })
+            }
+            if (scenario == "A") {
+                touch(button("Push product 100")!!)
+                awaitCondition("retained Store push reaches Dart") {
+                    button("Pop with result")?.isShown == true &&
+                        host.pageNavigators.values.singleOrNull()?.committedRouteCount == 2
+                }
+                instrumentation.runOnMainSync { assertTrue(button("Pop with result")!!.performClick()) }
+                awaitCondition("retained Store revealed again") {
+                    button("Replace with store 99")?.isShown == true &&
+                        host.pageNavigators.values.singleOrNull()?.let {
+                            it.committedRouteCount == 1 && it.isIdle
+                        } == true
+                }
+                touch(button("Replace with store 99")!!)
+                awaitCondition("retained Store replacement reaches Dart") {
+                    host.registry.values.filterIsInstance<android.widget.TextView>().any {
+                        it.text.toString() == "Store 99" && it.isShown
+                    } && host.pageNavigators.values.singleOrNull()?.isIdle == true
+                }
+            }
+            touch(button("Go home")!!)
+            awaitCondition("Store button reaches Dart and navigates Home") {
+                button("Go to product 100")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    } == true
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
     @Test fun sheetPresenterRemainsAttachedBehindDialog() {
         org.junit.Assume.assumeTrue(
             InstrumentationRegistry.getArguments().getString("mountedSheetPresenter") == "true")
@@ -1332,6 +1564,24 @@ class MountedNavigationRuntimeTest {
                 host.pageNavigators.size == 2 && button("Push child detail")?.isShown == true
             }
             assertSame(applicationRoot, host.rootView)
+            assertFalse(host.pageNavigators.containsKey(child.navigatorNodeId))
+            assertFalse(host.pageNavigators.containsKey(parent.navigatorNodeId))
+            instrumentation.runOnMainSync { assertTrue(button("Push child detail")!!.performClick()) }
+            awaitCondition("recreated child detail committed") {
+                button("Pop child detail")?.isShown == true
+            }
+            instrumentation.runOnMainSync { assertTrue(button("Pop child detail")!!.performClick()) }
+            awaitCondition("recreated child returned home") {
+                button("Push child detail")?.isShown == true
+            }
+            instrumentation.runOnMainSync { assertTrue(button("Push parent detail")!!.performClick()) }
+            awaitCondition("recreated parent detail committed") {
+                button("Pop parent detail")?.isShown == true
+            }
+            instrumentation.runOnMainSync { assertTrue(button("Pop parent detail")!!.performClick()) }
+            awaitCondition("recreated parent returned home") {
+                button("Push parent detail")?.isShown == true
+            }
         } finally {
             instrumentation.runOnMainSync {
                 if (host.eventDispatcher === observer) host.eventDispatcher = priorDispatcher
@@ -1960,6 +2210,7 @@ class MountedNavigationRuntimeTest {
         instrumentation.removeMonitor(monitor)
         fun button(title: String) = NativelyAndroidHost.shared.registry.values
             .filterIsInstance<Button>().firstOrNull { it.text.toString() == title }
+        fun routeManager() = NativelyAndroidHost.shared.pageNavigators.values.single().ownerFragment.childFragmentManager
         try {
             if (InstrumentationRegistry.getArguments().getString("editorNavigation") == "true") {
                 awaitCondition("editor route committed and resumed") {
@@ -1994,6 +2245,7 @@ class MountedNavigationRuntimeTest {
             awaitCondition("first Dart route presented") {
                 button("Push details")?.let { it.isShown && it.isEnabled } == true &&
                     NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()?.ownedRoots?.size == 1 &&
+                    NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()?.isIdle == true &&
                     activity.supportFragmentManager.fragments.lastOrNull()?.isResumed == true
             }
             lateinit var home: Button
@@ -2003,21 +2255,21 @@ class MountedNavigationRuntimeTest {
             }
             awaitCondition("Dart push presented second route") {
                 button(if (suffixRemoval) "Push third" else "Pop details")?.let { it.isShown && it.isEnabled } == true &&
-                    activity.supportFragmentManager.backStackEntryCount == 1 &&
-                    activity.supportFragmentManager.fragments.lastOrNull()?.isResumed == true
+                    routeManager().backStackEntryCount == 1 &&
+                    routeManager().fragments.lastOrNull()?.isResumed == true
             }
             if (suffixRemoval) {
                 instrumentation.runOnMainSync { assertTrue(button("Push third")!!.performClick()) }
                 awaitCondition("third route presented") {
                     button("Return home")?.isShown == true &&
-                        activity.supportFragmentManager.backStackEntryCount == 2 &&
-                        activity.supportFragmentManager.fragments.lastOrNull()?.isResumed == true
+                        routeManager().backStackEntryCount == 2 &&
+                        routeManager().fragments.lastOrNull()?.isResumed == true
                 }
                 instrumentation.runOnMainSync { assertTrue(button("Return home")!!.performClick()) }
                 awaitCondition("suffix removed through application runtime") {
                     button("Push details") === home && home.isShown &&
                         button("Push third") == null && button("Return home") == null &&
-                        activity.supportFragmentManager.backStackEntryCount == 0 &&
+                        routeManager().backStackEntryCount == 0 &&
                         NativelyAndroidHost.shared.pageNavigators.values.single().ownedRoots.size == 1
                 }
                 return
@@ -2029,21 +2281,21 @@ class MountedNavigationRuntimeTest {
             awaitCondition("Dart pop result and native release") {
                 button("Push again (done)") === home && home.isShown &&
                     button("Pop details") == null &&
-                    activity.supportFragmentManager.backStackEntryCount == 0 &&
+                    routeManager().backStackEntryCount == 0 &&
                     NativelyAndroidHost.shared.pageNavigators.values.single().ownedRoots.size == 1
             }
             instrumentation.runOnMainSync { assertTrue(home.performClick()) }
             awaitCondition("second public push presented") {
                 button("Pop details")?.isShown == true &&
-                    activity.supportFragmentManager.backStackEntryCount == 1 &&
-                    activity.supportFragmentManager.fragments.lastOrNull()?.isResumed == true
+                    routeManager().backStackEntryCount == 1 &&
+                    routeManager().fragments.lastOrNull()?.isResumed == true
             }
             // Platform back enters the production FragmentManager callback path.
             instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
             awaitCondition("native back returns null and releases detail") {
                 button("Push details") === home && home.isShown &&
                     button("Pop details") == null &&
-                    activity.supportFragmentManager.backStackEntryCount == 0 &&
+                    routeManager().backStackEntryCount == 0 &&
                     NativelyAndroidHost.shared.pageNavigators.values.single().ownedRoots.size == 1
             }
         } finally {

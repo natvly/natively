@@ -4,13 +4,7 @@ import 'form_screen.dart';
 import 'text_input_surface.dart';
 
 void main() {
-  runApp(
-    Navigator(
-      onGenerateInitialRoutes: (_, _) => [
-        NativePageRoute<void>(builder: (_) => const _Home()),
-      ],
-    ),
-  );
+  runApp(const NativeApp(home: _Home()));
 }
 
 class _Home extends StatefulWidget {

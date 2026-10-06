@@ -1,8 +1,8 @@
 # ADR-0031: Router policy and redirect continuation
 
-- **Status:** Proposed; project-owner architecture approval required
+- **Status:** Accepted by explicit project-owner architecture approval on 2026-10-06; public guard API corrected twice by the project owner on 2026-10-06
 - **Date:** 2026-10-06
-- **Phase:** 14D pre-implementation audit only; Phase 14D is not started
+- **Phase:** 14D architecture approved and implementation authorised; Phase 14D is not started
 - **Extends:** [ADR-0030](0030-router-location-and-driver-contract.md)
 - **Evidence and API alternatives:** [Phase 14D pre-implementation audit](../tasks/phase_14d_policy_preimplementation_audit.md)
 
@@ -12,7 +12,7 @@ Accepted ADR-0030 deliberately declares `RouterDriver.resolve` as
 `FutureOr<RouterConfiguration>` but Phase 14C admits only synchronous resolution.
 Its final configuration and Navigator transaction model can accommodate policy
 that resolves before native preparation. They do not, however, distinguish a
-policy redirect from URI canonicalization, or specify typed denial, stale async
+policy redirect from URI canonicalization, or specify stale async
 requests and generic continuation. Those omissions are acceptable in 14C and
 require a separate approved contract before Phase 14D implementation.
 
@@ -21,32 +21,21 @@ Existing abstractions inspected: `RouterDriver`, `RouterIntent`, `RouterSnapshot
 revision, Router generation, scope/session identity, route lifetime/result and
 native settlement machinery.
 
-Reason new public values are proposed: existing values cannot report a true
-redirect to an alternative driver, carry the immutable matched guard context,
-distinguish policy denial from invalid configuration or retain an intended
-destination after an intermediate route settles. The driver method itself
-does not need to change.
+Reason new public values are admitted: existing values cannot report a true
+redirect to an alternative driver or retain an intended destination after an
+intermediate route's presentation transaction commits. The existing immutable
+`NativeRouteState` already supplies the candidate location and parameters to a
+guard; no additional public context wrapper is needed.
+The driver method itself does not need to change.
 
-## Proposed decision — pending approval
+## Decision
 
-The intended public shape, shown for review rather than as implemented code, is:
+The accepted public shape, shown as a contract sketch rather than implemented code, is:
 
 ```dart
-typedef RouteGuard = FutureOr<RoutePolicyDecision> Function(
-  RoutePolicyContext context,
+typedef RouteGuard = FutureOr<String?> Function(
+  NativeRouteState state,
 );
-
-final class RoutePolicyContext {
-  RouterIntent get originalIntent;
-  NativeRouteState get candidate;
-  RouterSnapshot get snapshot;
-}
-
-sealed class RoutePolicyDecision {
-  factory RoutePolicyDecision.allow();
-  factory RoutePolicyDecision.redirect(String location);
-  factory RoutePolicyDecision.deny();
-}
 
 NativeRoute({
   // Existing parameters remain unchanged.
@@ -63,23 +52,53 @@ Future<void> NavigatorState.resumeContinuation(RouterContinuation token);
 Future<void> NavigatorState.reevaluateRoutes();
 ```
 
-`RouterPolicyException` would expose `RouterPolicyFailureReason` with `denied`,
-`invalidRedirect`, `unmatchedRedirect`, `redirectCycle` and `redirectLimit`;
-unexpected guard errors retain their original error/stack. This sketch
+`null` allows the candidate; a non-null developer-facing location string
+redirects to that location. A `Future<String?>` supplies the same two outcomes
+asynchronously. `RouterPolicyException` will expose
+`RouterPolicyFailureReason.invalidRedirect`, `.unmatchedRedirect`,
+`.redirectCycle` and `.redirectLimit`; unexpected guard errors retain their
+original error/stack. This sketch
 does not assert that Dart accepts the abbreviated constructor declarations
 as complete source code.
 
+Ordinary application policy can therefore be written without a decision object:
+
+```dart
+NativeRoute(
+  path: '/account',
+  guard: (state) => session.isSignedIn ? null : '/login',
+  builder: (context, state) => const AccountPage(),
+)
+```
+
+Preserve ADR-0030's synchronous validation boundary for malformed developer
+input and other pre-policy request validation. **Once policy evaluation begins,**
+guard callback throw, invalid or unmatched redirect, redirect cycle or
+limit, and stale/superseded async policy must error the returned navigation
+operation Future. This is true whether a guard returns or throws synchronously
+or completes asynchronously. Synchronous policy execution must not make these
+failures escape the navigation call synchronously. The original error and stack
+from an unexpected guard throw are preserved. Initial-location resolution has
+no caller-owned operation Future; its current failure uses the startup error
+channel specified below.
+
 1. Preserve `FutureOr<RouterConfiguration> RouterDriver.resolve(RouterIntent,
    RouterSnapshot)`. The driver returns only a final allowed configuration;
-   policy errors/denial are failures, never fake hierarchies. Built-in Router
+   policy errors are failures, never fake hierarchies. Built-in Router
    resolves an entire redirect chain internally, without recursively invoking
    public `resolve`.
 2. Add one optional `RouteGuard` to `NativeRoute`, returning
-   `FutureOr<RoutePolicyDecision>`. Decisions are `allow`, `redirect` to a
-   developer-facing location string, or `deny`. Guards receive immutable
-   `RoutePolicyContext` with original intent, matched `NativeRouteState` and
-   committed `RouterSnapshot`; they receive no `BuildContext`. Application
-   state is injected/captured by the app, never owned by Router.
+   `FutureOr<String?>`. `null` allows the matched destination; a non-null
+   developer-facing location redirects. Guards receive the existing immutable
+   `NativeRouteState` directly (candidate location, path parameters and query
+   parameters), with no `BuildContext`, Element, Navigator lifetime or native
+   ownership. This state may be created before route content mounts. The original
+   intent, committed snapshot and request/lifetime provenance remain internal to
+   Router/Navigator for continuation and staleness. Application state is captured
+   by the app, never owned by Router.
+   There is no public `deny()` result or `RouterPolicyFailureReason.denied`:
+   ordinary access rejection redirects to an appropriate destination. A guard
+   may throw an exceptional error; it is not a third normal policy outcome.
 3. Match a candidate, then run its ancestor guards root-to-leaf, one at a
    time. A redirect rematches from the root and restarts that ordering while
    preserving the original operation kind. Detect a repeated `(canonical URI,
@@ -118,15 +137,16 @@ as complete source code.
    `pushPath<AccountResult>('/account')` redirected to a Login route whose
    declared result type is incompatible with `AccountResult` **fails before
    native work**; the redirect is not transparent to that typed call. This is
-   an intentional restriction requiring project-owner approval, not an
+   an approved intentional restriction, not an
    instruction to erase the mismatch with `Object?`. Compatible redirects
    retain the existing one-real-route Future contract. Incompatible replacement
-   parents likewise fail before native work. Denial/errors preserve committed
+   parents likewise fail before native work. Policy errors preserve committed
    state/results. Native cancellation remains governed by the existing
    transaction contract.
 7. Choose **operation-preserving continuation**, not unconditional `go`.
-   After a redirected target settles (or an identical target is admitted as a
-   no-op), Navigator may expose a single-use immutable `RouterContinuation`
+   After the navigation transaction presenting/reconciling a redirect target
+   **successfully commits and settles** (or an identical target is admitted as
+   a no-op), Navigator may expose a single-use immutable `RouterContinuation`
    containing the original canonical URI/kind. Internally it also retains the
    minimum existing route-lifetime provenance: the committed anchor prefix
    left by the original operation, the redirect-only suffix and target
@@ -148,24 +168,28 @@ as complete source code.
 8. `NavigatorState.reevaluateRoutes()` is an explicit same-driver `go`
    resolution of the committed routed location. An unchanged allowed
    configuration is a no-op retaining State/native identity/results. A redirect
-   uses ordinary go settlement. **Deny during reevaluation retains the already
-   committed route**; denial has no destination with which to evict it. An app
-   that must remove access must redirect to an allowed destination. There is no
-   global reactive listener and no new `RouterDriver` method.
+   uses ordinary go settlement. A policy error during reevaluation retains the
+   already committed route. An app that must remove access redirects to an
+   allowed destination; `null` retains the current route. There is no global
+   reactive listener and no new `RouterDriver` method.
 
 ### Continuation stacks and result boundary
 
-The redirect target is a real committed route. Each admission/resumption is
+The redirect target is a real committed route. “Redirect settlement” here means
+successful settlement of the transaction that presents or reconciles that
+route; it does **not** mean completion of the target's route-result/`popped`
+Future. Once Login is committed and current, its continuation is available while
+Login's own result Future remains pending. Each admission/resumption is
 atomic under ADR-0030; there is no partially committed destination hierarchy.
 The examples assume top-level Account and Login unless a matched parent is
 shown. `Login` may be a one-entry redirect suffix or a matched ancestry such as
 `[Auth, Login]`.
 
-| Original request | Redirect settles | Resume after policy allows |
+| Original request | Redirect transaction commits | Resume after policy allows |
 | --- | --- | --- |
-| `[Home]` + push Account | `[Home, Login]` | `[Home, Account]`; Home lifetime retained, Login settles null after replacement. |
+| `[Home]` + push Account | `[Home, Login]` | `[Home, Account]`; Home lifetime retained, Login's result Future completes with null after replacement. |
 | `[Home, Product]` + push Account | `[Home, Product, Login]` | `[Home, Product, Account]`; both source lifetimes retained. |
-| `[Home, Profile]` + replace Account | `[Home, Login]`; Profile settles null at this first settlement | `[Home, Account]`; Profile is **not** revived. |
+| `[Home, Profile]` + replace Account | `[Home, Login]`; Profile's result Future completes with null after the first transaction commits | `[Home, Account]`; Profile is **not** revived. |
 | `[Home]` + go Account | `[Login]` | `[Account]`; exact-hierarchy go on both legs. |
 | `[Home, Product]` + push nested `/account/settings` | `[Home, Product, Login]` | `[Home, Product, Account, Settings]`; the required unmatched destination ancestry is appended. |
 | `[Home, Product]` + push nested `/account/settings`, redirected to `/auth/login` | `[Home, Product, Auth, Login]` | `[Home, Product, Account, Settings]`; the entire redirect-only `[Auth, Login]` suffix is replaced atomically. |
@@ -179,7 +203,8 @@ later explicit navigation or native Back commit invalidates it.
 The original `push`/`replace` `Future<T?>` belongs to Login (the final **first-leg**
 redirect leaf) if its declared result type is compatible with `T`. If Login
 succeeds by changing app auth state and its widget calls `resumeContinuation`,
-that Future remains pending until the resumed transaction removes Login, then
+it may do so while Login is current, before Login's result Future completes.
+That Future remains pending until the resumed transaction removes Login, then
 completes with Login's removal result (normally `null`) after native settlement.
 It does **not** deliver Account's eventual result. If Login is dismissed
 instead, its own dismissal result completes the Future and the continuation
@@ -204,20 +229,21 @@ NavigatorState owns the pending async resolution, its request/epoch/scope/
 generation identity and eventual first `reconcile`. No `NativeApp`-owned queue,
 hidden page, fake root, second stack or native preparation is needed. Session
 reset/hot restart or scope retirement invalidates the captured epoch/identity;
-late values/errors are observed and ignored. A current startup denial/error is
+late values/errors are observed and ignored. A current startup policy error is
 forwarded exactly once with its stack to the captured application Zone's
 uncaught-error handler, leaves the mounted
 Navigator with no committed route, and never silently falls back to `/`.
 After final policy resolution, Navigator validates redirect provenance against
 the original default-location intent, prepares only the allowed final hierarchy,
-and attaches a continuation to its actual redirect target after settlement
-(or valid no-op admission). This uses the existing first-transaction ownership
-boundary; application-specific loading/error UI is outside this ADR.
+and attaches a continuation to its actual redirect target after the presenting
+transaction commits (or valid no-op admission). This uses the existing
+first-transaction ownership boundary; application-specific loading/error UI is
+outside this ADR.
 
-The names above are proposed Natively-specific APIs, not currently supported
+The names above are accepted Natively-specific APIs, not currently supported
 symbols. A full declaration/API-fidelity audit and tests remain necessary in
 implementation. The detailed outcome, race and acceptance matrices are in the
-linked audit; they are normative for this proposal if accepted.
+linked audit and are normative for this accepted decision.
 
 ## Ownership and consequences
 
@@ -231,9 +257,14 @@ outside this decision.
 
 ## Alternatives considered
 
+- Typed `RoutePolicyDecision.allow/redirect/deny` values: express three normal
+  outcomes, but require wrappers for ordinary allow/redirect and add a public
+  denial case without an accepted observable need. The project-owner amendment
+  selects nullable string results instead. ADR-0023's earlier broad
+  allow/deny/redirect sketch is refined by this narrower Phase 14D contract.
 - Nullable string redirect callback with an app-managed `next` query parameter:
-  less API, but no typed denial or generic continuation, and result/provenance
-  semantics become ambiguous for third-party drivers.
+  the return type is accepted, but app-managed continuation is rejected because
+  it loses the original operation kind and blurs result/provenance ownership.
 - A new `RouterDriver` resolution-result union or method: more expressive,
   but changes the accepted extension interface although `FutureOr` can already
   carry final successful configurations.
@@ -250,6 +281,13 @@ result ownership or third-party policy without violating ADR-0030, or if
 platform/native interaction reveals that policy cannot complete before
 presentation. Do not broaden native ownership by implementation convenience.
 
-**Approval gate:** This ADR is proposed only. Accepted ADR-0030 remains in
-force. Phase 14D implementation requires explicit project-owner approval of
-this successor decision.
+**Approval record:** The project owner explicitly accepted this ADR on
+2026-10-06 with the operation-Future failure boundary and redirect-transaction
+settlement terminology above. On 2026-10-06 the project owner first amended the
+public guard API to nullable-string allow/redirect and removed the typed
+decision/ordinary denial API, then explicitly corrected the callback parameter
+to the existing `NativeRouteState` instead of a redundant wrapper.
+The final accepted declaration is `FutureOr<String?> Function(NativeRouteState)`.
+This decision extends ADR-0030 without changing its existing route-result
+ownership. Phase 14D implementation remains authorised but has not started;
+Phase 14E has not started and Phase 14 overall remains in progress.

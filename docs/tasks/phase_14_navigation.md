@@ -5,6 +5,10 @@ project-owner approval on 2026-10-05; Phase 14C **COMPLETE** with project-owner
 approval on 2026-10-06; Phase 14D and 14E **NOT STARTED**.
 Phase 14 overall remains **IN PROGRESS**. The permanent core navigation smoke
 gate below remains required for later Phase 14 native-navigation changes.
+ADR-0031 Phase 14D architecture was accepted by explicit project-owner approval
+on 2026-10-06; its nullable-string guard API and direct `NativeRouteState`
+parameter were explicitly corrected on 2026-10-06. Phase 14D implementation is
+authorised but has not begun.
 
 Initial production authorization (2026-09-26): Architecture amended by explicit
 approval: Android modals use full-screen AndroidX Fragment; iOS uses
@@ -82,7 +86,7 @@ This sequence records the initial plan. Current gate status is recorded above.
 | Lifecycle | Ordered insertion/presentation/coverage/reveal/removal/disposal and safe reentrant actions |
 | Editing | Focused exit, keyboard/IME, composition, selection, autofill and cancelled native interaction tests |
 | Router | Static/nested matching, inherited parameters, repeated query values, names, encoding, malformed/unmatched routes |
-| Policy | Ancestor ordering, denial, redirect chains/loops, explicit reevaluation and stale async result rejection |
+| Policy | Ancestor ordering, nullable allow/redirect results, redirect chains/loops, policy failures, explicit reevaluation and stale async result rejection |
 | Continuation | Redirect retains destination; resume is single-use and re-evaluates guards |
 | Deep links | Cold and warm native delivery through actual bootstrap; later intent supersedes pending earlier routing |
 | Extensibility | Alternative driver importing public API only; independent imperative Navigator |

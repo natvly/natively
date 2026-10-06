@@ -66,7 +66,8 @@ If a decision needs to change:
 - ADR-0028: [Platform-Native Terminal Outcomes During Coherent Publication](0028-platform-native-terminal-outcomes-during-publication.md) (accepted by explicit project-owner approval 2026-10-04; narrows only ADR-0027's ordinary structural-publication interaction-terminal rule)
 - ADR-0029: [NativeApp application API naming](0029-native-app-api-naming.md) (accepted by explicit project-owner approval 2026-10-05; amends ADR-0023 naming only)
 - ADR-0030: [Router location and public driver contract](0030-router-location-and-driver-contract.md) (accepted by explicit project-owner approval 2026-10-05; `NativeRoute.presentation` amendment approved 2026-10-06; authorises Phase 14C only)
+- ADR-0031: [Router policy and redirect continuation](0031-router-policy-and-redirect-continuation.md) (accepted by explicit project-owner architecture approval 2026-10-06; public nullable-string guard API and direct `NativeRouteState` parameter corrected 2026-10-06; Phase 14D implementation authorised but not started)
 
 ## Proposed decisions awaiting review
 
-- ADR-0031: [Router policy and redirect continuation](0031-router-policy-and-redirect-continuation.md) (proposed 2026-10-06; project-owner architecture approval pending; Phase 14D not started)
+None currently listed.

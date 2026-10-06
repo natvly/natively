@@ -1202,6 +1202,11 @@ configurations; Navigator does not depend on built-in Router internals.
 
 **Status: NOT STARTED.**
 
+ADR-0031 architecture was accepted by explicit project-owner approval on
+2026-10-06; its nullable-string public guard contract and direct
+`NativeRouteState` callback parameter were explicitly corrected on 2026-10-06.
+Phase 14D implementation is authorised but has not begun.
+
 Add generic guards, redirects, redirect-loop detection and deterministic policy
 resolution. Support authentication and onboarding as use cases of the generic
 policy contract, including asynchronous decisions and preservation of the
@@ -1367,35 +1372,35 @@ Required semantics:
 Protected navigation must be modelled as a general route-guard capability rather
 than an authentication-specific feature.
 
-Illustrative Phase 14D guard syntax only; guards and redirects are not admitted
-in Phase 14C:
+Accepted Phase 14D guard syntax (not implemented yet); guards and redirects
+are not admitted in Phase 14C:
 
 ```dart
-Route(
+NativeRoute(
   path: '/account',
-  guard: (context, state) {
+  guard: (state) {
     if (!session.isSignedIn) {
-      return const Redirect('/login');
+      return '/login';
     }
-    return const Allow();
+    return null;
   },
-  builder: (state) => const AccountPage(),
+  builder: (context, state) => const AccountPage(),
 )
 ```
 
-The ADR must define:
+ADR-0031 defines:
 
-- a public guard result/decision contract such as allow, redirect and any explicitly
-  admitted denial/cancellation state
-- synchronous and, if admitted, asynchronous guard evaluation semantics
+- the accepted nullable-string guard result contract: `null` allows and a
+  location string redirects; no ordinary public denial decision
+- synchronous and asynchronous guard evaluation semantics
 - ordering when multiple ancestor/route guards apply
 - inheritance of a parent guard across a protected route subtree
 - guard re-evaluation rules when application state changes
 - redirect-loop detection and deterministic failure behaviour
 - races between in-flight guard/redirect work and newer navigation intents
-- whether imperative `push`, hierarchy-changing `go`, warm deep links and cold-start
-  deep links pass through the same guard pipeline
-- how route results behave if entry is redirected or denied
+- how imperative `push` and hierarchy-changing `go` use the guard pipeline,
+  with Phase 14E ingress using that same pipeline later
+- how route results behave if entry is redirected or policy fails
 
 Authentication is one use case, not the ownership model. The same guard mechanism
 must be capable of representing policies such as onboarding completion, permissions,

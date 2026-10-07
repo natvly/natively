@@ -555,6 +555,32 @@ The native host still constructs shadow registry/hierarchy state for atomic vali
 
 The real Flutter Zero Counter simulator acceptance in `example/counter` proves UIKit action ingress, deferred Dart setState, one-node materialisation, one second render commit and retained UILabel/UIButton object identity. It is a correctness test, not a representative device performance benchmark. The feasibility spike under `spikes/flutter_zero/spike_app` remains dedicated to Phase -1 feasibility and does not host Phase 4 acceptance. See `phase_4_implementation_report.md` for the exact trace and validation layers.
 
+### Transport benchmark startup repair — 2026-10-07
+
+The owner reported two `dart run benchmark/run_all.dart` failures after the
+scheduling, layout and diff sections: the benchmark loaded a stale arm64 Debug
+library from `native/ios/.build/arm64-apple-macosx/debug/` that did not export
+`natively_ios_navigation_epoch`. The repository verifier instead selected the
+current arm64 Debug library through Swift's `--show-bin-path` output at
+`native/ios/.build/out/Products/Debug/libNativelyIos.dylib`; that product exports
+the epoch and reports wire ABI v5. The failed runs remain historical evidence.
+
+The repaired runner and verifier share Debug build/output discovery and validate
+the selected binary before measurement. On this macOS 27.0.1 arm64 host with
+standalone Dart 3.13.5 and Apple Swift 6.4, two complete runs of
+`dart run benchmark/run_all.dart` and one standalone run of
+`dart run benchmark/ios_transport_benchmark.dart` exited 0. Both complete runs
+executed scheduling, layout, snapshot/diff, native transport, text, Flex, Stack,
+box decoration, environment and scrolling sections. This establishes benchmark
+startup and execution through the macOS stub host, not iPhone/UIKit performance
+or release/AOT timing.
+
+The focused library-selection regression (`dart test
+test/tool/native_ios_library_test.dart`) passed 3 tests. The complete
+`dart run tool/verify.dart` pipeline passed, including formatting, analysis,
+architecture, hygiene, root/conformance suites and all package suites. The
+benchmark repair did not change the native library or wire ABI.
+
 ---
 
 ## Phase 6 historical synthetic measurements — 2026-09-14

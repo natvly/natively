@@ -25,7 +25,18 @@ Run individual benchmarks:
 dart run benchmark/dirty_queue_benchmark.dart
 dart run benchmark/layout_owner_benchmark.dart
 dart run benchmark/native_diff_benchmark.dart
+dart run benchmark/ios_transport_benchmark.dart
 ```
+
+On macOS, the transport benchmark builds the Swift host in Debug configuration,
+discovers its output with `swift build --package-path native/ios --configuration debug --show-bin-path`, and validates the required navigation-epoch export and
+wire ABI before any timed work. It uses the same build/output selection as the
+repository verifier. `NATIVELY_IOS_TEST_LIBRARY` may select a specific library;
+an invalid override fails rather than falling back to a different product.
+The selected absolute path and configuration are printed before measurement.
+This host uses macOS stub views; its FFI results are not UIKit simulator or
+device rendering measurements. The native transport section requires macOS and
+Swift, so the complete runner is not supported on other hosts.
 
 For AOT measurements:
 
@@ -104,3 +115,17 @@ This is intentionally deferred from the Pre-Phase-4 gate. Deterministic operatio
 `ios_transport_benchmark.dart` now measures a 10,000-node local property change through the production incremental materialiser/differ seam. Only one node is materialised; an independent full-construction/full-diff timing remains available. Reparenting explicitly removes the previous edge before insertion, and logical zero is created normally. The transport benchmark loads a macOS stub host, so its timings are not UIKit measurements.
 
 Its encoder and native workloads include warmup, repeated measurement, p50 and p95. The older scheduling/native-diff tables remain single-sample diagnostics. See `docs/PERFORMANCE_ARCHITECTURE.md` for measured SDK/hardware metadata and limitations.
+
+## Transport startup repair — 2026-10-07
+
+The project owner reported two failed `dart run benchmark/run_all.dart` runs at
+`NativelyFfiBindings`: the benchmark's hard-coded
+`native/ios/.build/arm64-apple-macosx/debug/libNativelyIos.dylib` was a stale
+arm64 Debug product lacking `natively_ios_navigation_epoch`. The verifier used
+the current Swift-discovered arm64 Debug product under
+`native/ios/.build/out/Products/Debug/`, which exports that symbol. The runner
+now prepares and validates that discovered product before the transport section.
+The failed runs remain historical evidence; the two complete repaired runs and
+the standalone transport run exited successfully. They reached the transport
+workloads and all later benchmark sections without changing the workloads or
+their timing methodology.

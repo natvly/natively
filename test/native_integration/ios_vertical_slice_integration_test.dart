@@ -47,9 +47,14 @@ void main() {
     late NativelyFfiBindings bindings;
 
     setUpAll(() {
-      final dylibPath =
-          'native/ios/.build/arm64-apple-macosx/debug/libNativelyIos.dylib';
-      final file = File(dylibPath);
+      final dylibPath = Platform.environment['NATIVELY_IOS_TEST_LIBRARY'];
+      expect(
+        dylibPath,
+        isNotNull,
+        reason:
+            'Run through `bash tool/verify.sh`, or set NATIVELY_IOS_TEST_LIBRARY to the freshly built Swift product',
+      );
+      final file = File(dylibPath!);
       expect(
         file.existsSync(),
         isTrue,

@@ -84,7 +84,7 @@ void main() {
       expect(
         () => const BinaryMutationBatchEncoder().encode(
           MutationBatch([
-            PublicationPublishMutation(
+            const PublicationPublishMutation(
               identity: identity,
               stageRevision: 1,
               mutations: [

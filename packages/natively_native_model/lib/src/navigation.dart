@@ -61,7 +61,14 @@ enum NativeNavigationEventKind {
   navigatorReleased,
 }
 
-enum NativeNavigationPhase { preparing, begun, settled, released, unknown, retiring }
+enum NativeNavigationPhase {
+  preparing,
+  begun,
+  settled,
+  released,
+  unknown,
+  retiring,
+}
 
 /// Registry ownership proof, independent of widget configuration and route keys.
 final class NativeNavigationPresentation extends _NavigationValue {

@@ -377,10 +377,19 @@ implementing 14D policy in 14C or requiring an interface-breaking change later.
 Every queued operation resolves/revalidates against the committed revision when
 it reaches the head of the Navigator queue. Synchronous checks cover input and
 the current committed shape; they cannot promise that a queued target remains
-valid. The requested result type `T` must be the matched leaf's declared result
-type or `Object?` for a caller that does not need a narrower result. An
-incompatible narrower type fails before queueing; no unchecked result Future is
-returned. The push and replace Futures are route results, so callers observe
+valid. The project owner approved this result-admission correction on
+2026-10-07. A concrete declared result type constrains the requested result type:
+`T` must match it, or be `Object?` for a caller that does not need a narrower
+result. An incompatible concrete contract fails before queueing. An ordinary
+unannotated `NativeRoute(...)` declaration may instead be invoked by a typed
+path/name request: its broad inferred declaration type (`Object?` in the
+accepted Dart toolchain, also including an explicitly broad `dynamic` or
+`Object?` declaration) is not itself a mismatch. For a broad declaration, the
+caller request checks each non-null returned value against its requested `T`
+when the real route's result settles; an incompatible value errors that
+caller's Future after the real route result settles. An explicit `void`
+declaration is not broad. No unchecked result Future cast is returned. The push
+and replace Futures are route results, so callers observe
 `committedLocation` after settlement when they need the current location; no
 separate public acknowledgement token is required for ordinary navigation.
 
@@ -425,10 +434,12 @@ location without replacing a compatible route lifetime.
 ### Definitions, matching and generation
 
 The built-in Router validates its definition tree at construction. Top-level
-paths are absolute; child paths are relative. A child inherits all ancestor path
+paths are absolute; child paths may begin with an optional `/`, but remain
+relative to their parent. The two child spellings `buy` and `/buy` have the
+same canonical path and route identity beneath a parent. A child inherits all ancestor path
 parameters. Duplicate parameter names in one ancestry, duplicate route names
-globally, ambiguous sibling patterns, empty dynamic names, and absolute child
-paths fail at configuration time. Static segments take precedence only where
+globally, ambiguous sibling patterns, and empty dynamic names fail at
+configuration time. Static segments take precedence only where
 the definition set has been validated unambiguous; declaration order cannot
 silently change a match. A named definition generates its full ancestor path
 from exactly the required inherited and local parameter names. Missing or extra

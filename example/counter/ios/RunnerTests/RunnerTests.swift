@@ -3741,10 +3741,19 @@ final class RunnerTests: XCTestCase {
   }
 
   func testNativeOverlayApplicationRuntime() {
+    runNativeOverlayApplicationRuntime()
+  }
+
+  private func runNativeOverlayApplicationRuntime() {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
       host.registry.values.compactMap { $0 as? UIButton }
         .first { $0.title(for: .normal) == title }
+    }
+    func homeButton() -> UIButton? {
+      let initial = button("Push details")
+      let retained = button("Push again (done)")
+      return [initial, retained].compactMap { $0 }.first { $0.window != nil }
     }
     func navigation(_ controller: UIViewController?) -> UINavigationController? {
       guard let controller else { return nil }
@@ -3756,10 +3765,12 @@ final class RunnerTests: XCTestCase {
       XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
     }
     waitUntil("Initial route committed") {
-      button("Push details")?.window != nil &&
-        navigation(host.rootView?.window?.rootViewController)?.viewControllers.count == 1
+      homeButton() != nil &&
+        navigation(host.rootView?.window?.rootViewController)?.viewControllers.count == 1 &&
+        navigation(host.rootView?.window?.rootViewController)?
+          .topViewController?.presentedViewController == nil
     }
-    guard let home = button("Push details"),
+    guard let home = homeButton(),
           let nav = navigation(host.rootView?.window?.rootViewController) else {
       return XCTFail("Run with navigation_modal_main.dart or navigation_sheet_main.dart")
     }
@@ -3846,6 +3857,123 @@ final class RunnerTests: XCTestCase {
     }
   }
 
+  func testPublicRouterPolicyApplicationRuntime() {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+
+    func visibleLabel(_ title: String) -> Bool {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .contains { $0.text == title && $0.window != nil }
+    }
+
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+
+    waitUntil("Policy home committed") {
+      button("Open protected account")?.window != nil
+    }
+    guard let nav = navigation(host.rootView?.window?.rootViewController),
+          let openAccount = button("Open protected account"),
+          let openPremium = button("Open async premium"),
+          let approvePremium = button("Approve async premium") else {
+      return XCTFail("Run with lib/navigation_policy_main.dart")
+    }
+    let homeController = nav.topViewController
+
+    openPremium.sendActions(for: .touchUpInside)
+    RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    XCTAssertTrue(nav.topViewController === homeController)
+    XCTAssertFalse(visibleLabel("Policy premium"))
+
+    approvePremium.sendActions(for: .touchUpInside)
+    waitUntil("Async guard admits native Premium and Buy sheet") {
+      nav.viewControllers.count == 2 &&
+        visibleLabel("You Need to Pay for Premium") &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let premiumController = nav.topViewController
+    button("Dismiss buy")?.sendActions(for: .touchUpInside)
+    waitUntil("Buy sheet releases retained Premium") {
+      nav.topViewController === premiumController &&
+        nav.topViewController?.presentedViewController == nil &&
+        button("Open buy from premium")?.window != nil
+    }
+    button("Open buy from premium")?.sendActions(for: .touchUpInside)
+    waitUntil("Retained Premium presents another native Buy sheet") {
+      nav.topViewController === premiumController &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    button("Dismiss buy")?.sendActions(for: .touchUpInside)
+    waitUntil("Retained Premium accepts input after second dismissal") {
+      nav.topViewController === premiumController &&
+        nav.topViewController?.presentedViewController == nil &&
+        button("Pop premium")?.window != nil
+    }
+    button("Pop premium")?.sendActions(for: .touchUpInside)
+    waitUntil("Premium releases back to retained Home") {
+      nav.viewControllers.count == 1 &&
+        nav.topViewController === homeController &&
+        openAccount.window != nil
+    }
+
+    openAccount.sendActions(for: .touchUpInside)
+    waitUntil("Guard redirects to native Login") {
+      nav.viewControllers.count == 2 && visibleLabel("Policy login")
+    }
+    XCTAssertFalse(visibleLabel("Policy account"))
+    nav.popViewController(animated: true)
+    waitUntil("UIKit Back dismisses redirected Login") {
+      nav.viewControllers.count == 1 &&
+        nav.topViewController === homeController &&
+        openAccount.window != nil &&
+        visibleLabel("Account result: none")
+    }
+
+    openAccount.sendActions(for: .touchUpInside)
+    waitUntil("Second redirect Login committed") {
+      nav.viewControllers.count == 2 && visibleLabel("Policy login")
+    }
+    let loginController = nav.topViewController
+    button("Sign in")?.sendActions(for: .touchUpInside)
+    waitUntil("Continuation replaces Login with Account") {
+      nav.viewControllers.count == 2 &&
+        nav.viewControllers.first === homeController &&
+        nav.topViewController !== loginController &&
+        visibleLabel("Policy account")
+    }
+    XCTAssertFalse(visibleLabel("Policy login"))
+
+    button("Complete account")?.sendActions(for: .touchUpInside)
+    waitUntil("Original typed caller receives Account result") {
+      nav.viewControllers.count == 1 &&
+        nav.topViewController === homeController &&
+        visibleLabel("Account result: approved")
+    }
+
+    openAccount.sendActions(for: .touchUpInside)
+    waitUntil("Direct Account navigation remains available") {
+      nav.viewControllers.count == 2 && visibleLabel("Policy account")
+    }
+    button("Sign out")?.sendActions(for: .touchUpInside)
+    waitUntil("Reactive refresh redirects Account to Login") {
+      visibleLabel("Policy login") && !visibleLabel("Policy account")
+    }
+  }
+
   func testPublicRouterProductPopRetainsStoreActions() {
     let host = NativelyIosHost.shared
 
@@ -3904,6 +4032,11 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testSheetContentTracksNativeDetentResize() throws {
+    try runSheetContentTracksNativeDetentResize()
+  }
+
+  @MainActor
+  private func runSheetContentTracksNativeDetentResize() throws {
     let wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
     UIApplication.shared.isIdleTimerDisabled = true
     defer { UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled }
@@ -3913,6 +4046,11 @@ final class RunnerTests: XCTestCase {
     func button(_ title: String) -> UIButton? {
       host.registry.values.compactMap { $0 as? UIButton }
         .first { $0.title(for: .normal) == title }
+    }
+    func homeButton() -> UIButton? {
+      let initial = button("Push details")
+      let retained = button("Push again (done)")
+      return [initial, retained].compactMap { $0 }.first { $0.window != nil }
     }
 
     func navigation(_ controller: UIViewController?) -> UINavigationController? {
@@ -3928,8 +4066,14 @@ final class RunnerTests: XCTestCase {
       XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
     }
 
-    waitUntil("Sheet example home committed") { button("Push details")?.window != nil }
-    let home = try XCTUnwrap(button("Push details"))
+    waitUntil("Sheet example Home has no active presentation") {
+      guard let nav = navigation(host.rootView?.window?.rootViewController) else {
+        return false
+      }
+      return homeButton() != nil && nav.viewControllers.count == 1 &&
+        nav.topViewController?.presentedViewController == nil
+    }
+    let home = try XCTUnwrap(homeButton())
     let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
     home.sendActions(for: .touchUpInside)
 
@@ -3979,6 +4123,26 @@ final class RunnerTests: XCTestCase {
     XCTAssertGreaterThan(samples, 0)
     XCTAssertGreaterThan(maximumRouteHeight, mediumHeight + 50)
     XCTAssertLessThanOrEqual(maxBottomGap, 1, "Route content must track UIKit detent changes")
+
+    detail.sendActions(for: .touchUpInside)
+    waitUntil("Sheet dismissal settles and retains Home input") {
+      nav.topViewController?.presentedViewController == nil &&
+        button("Push again (done)") === home &&
+        !host.registry.values.contains { $0 === detail }
+    }
+    XCTAssertNil(detail.window)
+  }
+
+  @MainActor
+  func testSheetSequenceDetentThenOverlay() throws {
+    try runSheetContentTracksNativeDetentResize()
+    runNativeOverlayApplicationRuntime()
+  }
+
+  @MainActor
+  func testSheetSequenceOverlayThenDetent() throws {
+    runNativeOverlayApplicationRuntime()
+    try runSheetContentTracksNativeDetentResize()
   }
 
   // Opt-in manual-input acceptance: real simulator/device swipes drive UIKit.

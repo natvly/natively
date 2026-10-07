@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:natively/natively.dart';
 
 import 'form_screen.dart';
@@ -33,7 +35,7 @@ class _HomeState extends State<_Home> {
 
             onPressed: () async {
               if (const bool.fromEnvironment('NATIVELY_NAV_BENCH')) {
-                print(
+                stdout.writeln(
                   'NAV_BENCH_CALLBACK_US ${DateTime.now().microsecondsSinceEpoch}',
                 );
               }

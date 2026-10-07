@@ -1,8 +1,8 @@
 # ADR-0031: Router policy and redirect continuation
 
-- **Status:** Accepted by explicit project-owner architecture approval on 2026-10-06; public guard API corrected twice by the project owner on 2026-10-06
+- **Status:** Accepted by explicit project-owner architecture approval on 2026-10-06; public guard API and reactive refresh corrected on 2026-10-06; automatic redirected-intent reevaluation, public continuation removal and deferred typed-result binding approved on 2026-10-07.
 - **Date:** 2026-10-06
-- **Phase:** 14D architecture approved and implementation authorised; Phase 14D is not started
+- **Phase:** 14D architecture approved; production implementation began 2026-10-06; Phase 14D COMPLETE by project-owner approval 2026-10-07
 - **Extends:** [ADR-0030](0030-router-location-and-driver-contract.md)
 - **Evidence and API alternatives:** [Phase 14D pre-implementation audit](../tasks/phase_14d_policy_preimplementation_audit.md)
 
@@ -47,9 +47,16 @@ RouterConfiguration({
   RouterIntent? redirectedFrom,
 });
 
-RouterContinuation? NavigatorState.redirectContinuation;
-Future<void> NavigatorState.resumeContinuation(RouterContinuation token);
 Future<void> NavigatorState.reevaluateRoutes();
+```
+
+The accepted built-in Router constructor additionally admits:
+
+```dart
+Router({
+  // Existing parameters remain unchanged.
+  Listenable? refreshListenable,
+});
 ```
 
 `null` allows the candidate; a non-null developer-facing location string
@@ -94,7 +101,7 @@ channel specified below.
    parameters), with no `BuildContext`, Element, Navigator lifetime or native
    ownership. This state may be created before route content mounts. The original
    intent, committed snapshot and request/lifetime provenance remain internal to
-   Router/Navigator for continuation and staleness. Application state is captured
+   Router/Navigator for redirected-intent retry and staleness. Application state is captured
    by the app, never owned by Router.
    There is no public `deny()` result or `RouterPolicyFailureReason.denied`:
    ordinary access rejection redirects to an appropriate destination. A guard
@@ -118,8 +125,9 @@ channel specified below.
    retained route configuration. Direct `/login` and redirected `/login` have
    the same logical hierarchy when their actual route configuration is equal.
    Provenance by itself cannot cause a native transaction. A valid redirected
-   `go` resolving to an already committed `/login` may attach continuation to
-   that existing target after no-op admission, without replacing its lifetime.
+   `go` resolving to an already committed `/login` may retain the original
+   redirected intent against that existing target after no-op admission,
+   without replacing its lifetime.
 5. Navigator captures its existing scope, epoch, committed revision, top route
    lifetime and Router generation before awaiting `resolve`. It rejects stale
    results/errors after a newer same-scope intent, committed Back/top change,
@@ -132,60 +140,139 @@ channel specified below.
    cannot be assumed physically cancellable.
 6. A redirected `push` remains a push, redirected `replace` remains a tail
    replacement, and redirected `go` remains exact-hierarchy reconciliation.
-   Their public result/settlement Futures belong to the final redirect route
-   or `go` operation, never to an unpresented original destination. A
-   `pushPath<AccountResult>('/account')` redirected to a Login route whose
-   declared result type is incompatible with `AccountResult` **fails before
-   native work**; the redirect is not transparent to that typed call. This is
-   an approved intentional restriction, not an
-   instruction to erase the mismatch with `Object?`. Compatible redirects
-   retain the existing one-real-route Future contract. Incompatible replacement
-   parents likewise fail before native work. Policy errors preserve committed
-   state/results. Native cancellation remains governed by the existing
-   transaction contract.
-7. Choose **operation-preserving continuation**, not unconditional `go`.
-   After the navigation transaction presenting/reconciling a redirect target
-   **successfully commits and settles** (or an identical target is admitted as
-   a no-op), Navigator may expose a single-use immutable `RouterContinuation`
-   containing the original canonical URI/kind. Internally it also retains the
-   minimum existing route-lifetime provenance: the committed anchor prefix
-   left by the original operation, the redirect-only suffix and target
-   lifetime, plus scope/epoch/settled revision. This is not a second stack.
-   Explicit `resumeContinuation` consumes it, re-runs policy for the original
-   intent, and requests **one** normal Navigator transaction. A resumed push
+   A redirected `pushPath<T>` or `replacePath<T>` retains its caller's typed
+   completion as a private, unbound request. The redirect target is a real
+   route with its own result; its declared result type is irrelevant to `T`.
+   There is no protected route lifetime before policy admits the original
+   destination. On successful final admission, check `T` against any concrete
+   declared result constraint before native preparation. A broad declaration,
+   including unannotated `NativeRoute(...)`, admits a narrower caller `T` and
+   validates the eventual returned value through the typed caller request.
+   An explicit `void` declaration remains a concrete constraint. Then bind the caller request once to that
+   leaf's ordinary route-result settlement immediately after its transaction
+   commits and before route lifecycle callbacks. A definitive type mismatch
+   errors the caller request once, terminates the pending original intent and
+   leaves the committed redirect target in place. Intermediate redirect routes
+   never own or rebind the caller result. `go` has no route-result Future.
+   Incompatible replacement parents still fail before native work. Native
+   cancellation does not bind or abandon the pending request.
+7. Preserve the original operation internally, rather than converting it to
+   unconditional `go`. After the transaction presenting/reconciling a redirect
+   target **successfully commits and settles** (or an identical target is
+   admitted as a no-op), Navigator retains the original canonical URI/kind and
+   minimum existing route-lifetime provenance: the committed anchor prefix,
+   redirect-only suffix and target lifetime, scope/epoch and settled revision.
+   This is not a second stack or public capability. On policy reevaluation,
+   Navigator re-runs matching and guards for that original intent and requests
+   **one** normal transaction if the final configuration changes. A retried push
    compares the redirect-only suffix with the protected destination's ancestry,
    retains any compatible shared prefix, and replaces the remainder with the
    required unmatched ancestry and a new leaf above the retained source stack;
-   a resumed replace swaps the redirect target for a new leaf above its retained
-   prefix; a resumed go reconciles to the exact protected hierarchy. The
+   a retried replace swaps the redirect target for a new leaf above its retained
+   prefix; a retried go reconciles to the exact protected hierarchy. The
    non-shared redirect suffix is removed only on successful settlement. Existing
    compatible route lifetimes remain; disposed routes are never revived.
-   Native cancellation leaves the redirect target and token's committed
-   hierarchy intact, but the consumed token cannot be reused. Parent/top
-   incompatibility or changed anchor rejects before native work. It expires on
-   newer explicit navigation, committed Back, target dismissal, retirement or
-   restart. Abandonment has no pending result or hidden navigation.
-8. `NavigatorState.reevaluateRoutes()` is an explicit same-driver `go`
-   resolution of the committed routed location. An unchanged allowed
+   Native cancellation leaves the redirect target and pending intent intact.
+   Parent/top incompatibility or changed anchor rejects before native work.
+   The pending intent expires after a successful competing navigation, committed
+   Back, target dismissal, retirement or same-isolate reset. If the intended
+   route was never admitted, its pending caller result completes with `null`
+   exactly once after that terminal outcome; a rejected or cancelled competing
+   operation retains the pending intent and result. Hot restart destroys the
+   old Dart isolate and cannot deliver to its former Futures.
+8. `NavigatorState.reevaluateRoutes()` and reactive refresh use one evaluator.
+   If a valid pending redirected intent exists, they retry that original
+   operation first; otherwise they resolve the committed routed location as
+   an ordinary same-driver `go`. An unchanged allowed
    configuration is a no-op retaining State/native identity/results. A redirect
    uses ordinary go settlement. A policy error during reevaluation retains the
-   already committed route. An app that must remove access redirects to an
-   allowed destination; `null` retains the current route. There is no global
-   reactive listener and no new `RouterDriver` method.
+   already committed route and any valid pending intent. An app that must remove access redirects to an
+   allowed destination; `null` retains the current route. No new
+   `RouterDriver` method is required.
 
-### Continuation stacks and result boundary
+### Accepted project-owner reactive-refresh amendment — 2026-10-06, corrected 2026-10-07
+
+The project owner explicitly approved this correction on 2026-10-06. It
+supersedes the explicit-only refresh choice in decision 8 and clarifies decision
+7 only where an unchanged reevaluation must preserve its pending redirected intent; the
+accepted guard, transaction and native-ownership contracts remain intact.
+
+The built-in `Router` accepts an optional `Listenable? refreshListenable`, using
+the existing public `natively_foundation` `Listenable` and `ChangeNotifier`
+contracts. `Listenable` is already exported by `package:natively`; `ChangeNotifier`
+is public through `package:natively_foundation` and is admitted through the
+canonical `package:natively` barrel after the API-fidelity/export audit. No new
+foundation type is required. Router does not own or dispose the
+application-supplied Listenable.
+An application state change and notification signal only that policy inputs may
+have changed. Each mounted Navigator using that Router subscribes within its
+own scope and requests reevaluation through the same path as
+`NavigatorState.reevaluateRoutes()`. The 2026-10-07 correction gives a valid
+pending original redirected intent precedence over the committed redirect target;
+without one, the currently committed routed location is evaluated.
+There is no global listener, authentication-specific service, second queue,
+second stack, or new native/driver protocol. An imperative current route without
+a routed location does not acquire one through notification.
+
+An unchanged allowed configuration is a true no-op: preserve its logical route
+lifetime, State, native presentation and result Future, and emit no native
+navigation command. A redirect uses ordinary guarded `go` reconciliation and
+settles through the existing transaction model. Policy failure retains the
+committed route and reaches the same application error channel used for an
+unawaited navigation failure; it must be observed exactly once. The explicit
+`reevaluateRoutes()` Future remains available and uses the identical evaluator.
+
+Coalesce notifications from one Listenable to one pending reevaluation per
+Navigator within the same synchronous notification turn, using the latest
+application state when that evaluation starts. Once an async evaluation has
+started, a later notification is a newer intent even if revision and location
+are unchanged: it supersedes the old evaluation using the existing Navigator
+request generation. An explicit navigation or committed native Back likewise
+invalidates it under decision 5. No timer, extra refresh generation, or native
+command is needed while policy awaits. Independent Navigator scopes never share
+a pending evaluation.
+
+The Navigator subscription begins when its mounted Router association is
+usable, switches atomically on a compatible Router update (including a changed
+Listenable), and is removed on Router replacement, Navigator retirement,
+disposal, NativeApp replacement, hot restart or session teardown. A callback
+captured from an old subscription must fail the existing scope/session/router
+identity checks. Compatible hot reload retains the same association when the
+Router and Listenable identities are unchanged; if either changes, update the
+subscription through the ordinary widget lifecycle. The Router itself never
+becomes a global subscription owner.
+
+If notification arrives while the initial async default-location policy is
+pending, supersede that request and resolve the canonical default location
+again with the latest inputs before any first native preparation. Multiple
+synchronous startup notifications coalesce to one replacement resolution.
+No provisional route, placeholder or second startup owner is admitted.
+
+If `/account` redirected to `/login`, notification retries `/account` first,
+even if Login has its own guard. If it still redirects to the identical Login
+hierarchy, there is no native command or lifetime/result change and the pending
+intent remains valid. If it redirects to MFA, one normal transaction replaces
+the redirect-only suffix and retains the original intent for a later refresh.
+If Account becomes allowed, the original push/replace/go semantics apply.
+A directly opened Login without a pending intent instead reevaluates Login.
+Request generation alone does not expire the pending intent on a no-op or
+policy failure; committed revision, route lifetimes, scope and session still
+validate it. Explicit newer navigation and committed native Back invalidate it.
+No application-authored continuation call is required.
+
+### Redirected-intent stacks and result boundary
 
 The redirect target is a real committed route. “Redirect settlement” here means
 successful settlement of the transaction that presents or reconciles that
 route; it does **not** mean completion of the target's route-result/`popped`
-Future. Once Login is committed and current, its continuation is available while
-Login's own result Future remains pending. Each admission/resumption is
+Future. Once Login is committed and current, the original intent is retained
+internally while Login's own result Future remains pending. Each admission/retry is
 atomic under ADR-0030; there is no partially committed destination hierarchy.
 The examples assume top-level Account and Login unless a matched parent is
 shown. `Login` may be a one-entry redirect suffix or a matched ancestry such as
 `[Auth, Login]`.
 
-| Original request | Redirect transaction commits | Resume after policy allows |
+| Original request | Redirect transaction commits | Automatic retry after policy allows |
 | --- | --- | --- |
 | `[Home]` + push Account | `[Home, Login]` | `[Home, Account]`; Home lifetime retained, Login's result Future completes with null after replacement. |
 | `[Home, Product]` + push Account | `[Home, Product, Login]` | `[Home, Product, Account]`; both source lifetimes retained. |
@@ -195,27 +282,27 @@ shown. `Login` may be a one-entry redirect suffix or a matched ancestry such as
 | `[Home, Product]` + push nested `/account/settings`, redirected to `/auth/login` | `[Home, Product, Auth, Login]` | `[Home, Product, Account, Settings]`; the entire redirect-only `[Auth, Login]` suffix is replaced atomically. |
 
 A redirect for `replace` to a target with unmatched required parents is rejected
-before the first native transaction under ADR-0030; continuation does not make
+before the first native transaction under ADR-0030; retry does not make
 an otherwise illegal replacement legal. The retained anchor/suffix is validated
-against actual committed lifetime IDs at resume and again when dequeued. A
+against actual committed lifetime IDs at retry and again when dequeued. A
 later explicit navigation or native Back commit invalidates it.
 
-The original `push`/`replace` `Future<T?>` belongs to Login (the final **first-leg**
-redirect leaf) if its declared result type is compatible with `T`. If Login
-succeeds by changing app auth state and its widget calls `resumeContinuation`,
-it may do so while Login is current, before Login's result Future completes.
-That Future remains pending until the resumed transaction removes Login, then
-completes with Login's removal result (normally `null`) after native settlement.
-It does **not** deliver Account's eventual result. If Login is dismissed
-instead, its own dismissal result completes the Future and the continuation
-expires. Callers requiring `AccountResult` from Account cannot treat the
-redirected `pushPath<AccountResult>` as transparent; they must choose an
-explicit separately typed navigation flow. A resumed Account lifetime owns its
-own result internally; `resumeContinuation` returns `Future<void>` for this
-new operation's settlement, not a route-result Future. Making the original
-Future follow Account would break ADR-0030's one-route ownership. A separate
-policy acknowledgement/result API could avoid that mismatch but would add a
-second public completion concept; neither is admitted here.
+The original `push`/`replace` `Future<T?>` remains unbound while Login or any
+further policy-created redirect is current. Login never owns that caller result.
+When a refresh or explicit reevaluation admits Account, the successful native
+transaction creates Account's one real route lifetime and binds the pending
+caller request to Account's normal result. Account's later pop delivers its
+typed value to the original caller. A direct push of Login still uses Login's
+own result. If Login is dismissed or a competing navigation successfully
+commits before Account admission, the unbound caller request completes with
+`null` after settlement. Native Back cancellation and failed competing
+navigation leave it pending. An initial policy failure errors the original
+caller Future; a later retry policy error reports through the reevaluation
+Future or refresh Zone while preserving Login and the pending caller Future.
+The reevaluation Future reports retry transaction settlement, not the final
+route result. A final Account result-type mismatch terminates the request
+before native preparation without removing Login. No result owner is migrated
+between routes, and no protected route or second stack exists before admission.
 
 ### First asynchronous location
 
@@ -235,20 +322,19 @@ uncaught-error handler, leaves the mounted
 Navigator with no committed route, and never silently falls back to `/`.
 After final policy resolution, Navigator validates redirect provenance against
 the original default-location intent, prepares only the allowed final hierarchy,
-and attaches a continuation to its actual redirect target after the presenting
+and retains the original intent against its actual redirect target after the presenting
 transaction commits (or valid no-op admission). This uses the existing
 first-transaction ownership boundary; application-specific loading/error UI is
 outside this ADR.
 
-The names above are accepted Natively-specific APIs, not currently supported
-symbols. A full declaration/API-fidelity audit and tests remain necessary in
-implementation. The detailed outcome, race and acceptance matrices are in the
-linked audit and are normative for this accepted decision.
+The public declarations above are Natively-specific experimental APIs. The
+implementation and API-fidelity evidence are recorded in the linked audit and
+Phase 14D acceptance record.
 
 ## Ownership and consequences
 
 Router/driver owns matching and policy. Navigator owns the sole logical stack,
-request staleness, continuation validity, route lifetimes/results, queue,
+request staleness, pending redirected-intent validity, route lifetimes/results, queue,
 revision and native settlement. UIKit/Android own presentations, gestures and
 transitions. No native policy engine, new navigation ABI, second queue, hidden
 loading page or second logical location model is introduced. Phase 14E may pass
@@ -288,6 +374,25 @@ public guard API to nullable-string allow/redirect and removed the typed
 decision/ordinary denial API, then explicitly corrected the callback parameter
 to the existing `NativeRouteState` instead of a redundant wrapper.
 The final accepted declaration is `FutureOr<String?> Function(NativeRouteState)`.
-This decision extends ADR-0030 without changing its existing route-result
-ownership. Phase 14D implementation remains authorised but has not started;
-Phase 14E has not started and Phase 14 overall remains in progress.
+The project owner also explicitly accepted the `refreshListenable` amendment
+on 2026-10-06. On 2026-10-07 the project owner corrected reevaluation to retry
+a valid original redirected intent before the current redirect target and removed
+the application-facing `RouterContinuation`, `redirectContinuation` and
+`resumeContinuation` APIs. Their route-lifetime provenance remains internal to
+Navigator; no native presentation owner or navigation ABI changed. On 2026-10-07
+the project owner further superseded the first-leg typed-result rule with
+deferred binding to the original routed destination as specified above.
+On 2026-10-07 the project owner also approved the narrow admission correction
+for unannotated `NativeRoute` declarations: a broad inferred `Object?` (or
+explicit broad `Object?`/`dynamic`) declaration does not reject a narrower
+caller type merely because the types differ. The final admitted route's actual
+non-null result is checked against the caller's requested type when forwarded.
+Concrete declarations retain their pre-native compatibility check; an explicit
+`void` declaration is not treated as broad. Automatic redirected-intent retry
+uses this same admission rule, including deferred binding only after the final
+intended route commits. No native policy, ABI or route ownership changes follow.
+This decision extends ADR-0030 while retaining one real route owner for each
+route result. Phase 14D implementation began on 2026-10-06 and was approved
+COMPLETE by the project owner on 2026-10-07; Phase 14E has not started and
+Phase 14 overall remains in progress. The public policy surface remains
+experimental as recorded in `SUPPORTED_SURFACE.md`.

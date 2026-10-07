@@ -54,9 +54,12 @@ void main() {
       final file = local.existsSync()
           ? local
           : File('packages/natively_ffi/test/fixtures/$name.hex');
-      return file.readAsStringSync().trim().split(RegExp(r'\s+')).map(
-        (byte) => int.parse(byte, radix: 16),
-      ).toList();
+      return file
+          .readAsStringSync()
+          .trim()
+          .split(RegExp(r'\s+'))
+          .map((byte) => int.parse(byte, radix: 16))
+          .toList();
     }
 
     const sharedIdentity = NativePublicationIdentity(
@@ -66,12 +69,16 @@ void main() {
       expectedPublishedGeneration: 0,
       candidateRootId: NativeNodeId(4),
     );
-    final abort = const BinaryMutationBatchEncoder().encode(MutationBatch([
-      const PublicationAbortMutation(identity: sharedIdentity, reason: 1),
-    ]));
-    final query = const BinaryMutationBatchEncoder().encode(MutationBatch([
-      const PublicationQueryStatusMutation(identity: sharedIdentity),
-    ]));
+    final abort = const BinaryMutationBatchEncoder().encode(
+      MutationBatch([
+        const PublicationAbortMutation(identity: sharedIdentity, reason: 1),
+      ]),
+    );
+    final query = const BinaryMutationBatchEncoder().encode(
+      MutationBatch([
+        const PublicationQueryStatusMutation(identity: sharedIdentity),
+      ]),
+    );
 
     expect(abort, fixture('publication_abort_v5'));
     expect(query, fixture('publication_query_status_v5'));

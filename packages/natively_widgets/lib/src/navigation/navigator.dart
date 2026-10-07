@@ -1,11 +1,72 @@
 import 'dart:async';
 
+import 'package:natively_foundation/natively_foundation.dart'
+    show Listenable, VoidCallback;
 import 'package:natively_framework/natively_framework.dart';
 
 import 'mounted_host.dart';
 import 'transaction.dart';
 
 part 'router.dart';
+
+typedef _RouterRequest = ({
+  NavigationTransactions navigation,
+  int epoch,
+  int revision,
+  int? topLifetime,
+  int generation,
+  RouterIntent intent,
+});
+
+/// Caller completion awaiting the admission of its intended routed leaf.
+/// No Route or native presentation exists for this request before binding.
+final class _RoutedResultRequest<T extends Object?> {
+  final Completer<T?> _completion = Completer<T?>();
+  bool _terminal = false;
+
+  Type get resultType => T;
+  Future<T?> get future => _completion.future;
+
+  void bind(Route<dynamic> route) {
+    if (_terminal) return;
+    _terminal = true;
+    unawaited(
+      route.popped.then<void>((value) {
+        if (value == null) {
+          _completion.complete(null);
+        } else if (value is T) {
+          _completion.complete(value);
+        } else {
+          _completion.completeError(
+            ArgumentError.value(
+              value,
+              'result',
+              'Does not match the requested route result type $T',
+            ),
+          );
+        }
+      }, onError: _completion.completeError),
+    );
+  }
+
+  void abandon() {
+    if (_terminal) return;
+    _terminal = true;
+    _completion.complete(null);
+  }
+
+  void fail(Object error, StackTrace stack) {
+    if (_terminal) return;
+    _terminal = true;
+    _completion.completeError(error, stack);
+  }
+}
+
+typedef _PendingRedirectAdmission = ({
+  _RedirectedIntent token,
+  Key finalKey,
+  bool finalDestination,
+});
 
 /// Metadata associated with one logical route lifetime.
 class RouteSettings {
@@ -200,6 +261,10 @@ class NavigatorState extends State<Navigator> {
   NavigationTransactions? _navigation;
   Future<bool> Function(List<Future<bool>>)? _retireMountedHost;
   Future<bool>? _retirementCompletion;
+  Listenable? _refreshSource;
+  RouterDriver? _refreshDriver;
+  VoidCallback? _refreshCallback;
+  bool _refreshQueued = false;
 
   final _routes = <Key, Route<dynamic>>{};
   final _boundPageResults = <Key>{};
@@ -215,6 +280,18 @@ class NavigatorState extends State<Navigator> {
         })
       >[];
 
+  _RedirectedIntent? _redirectedIntent;
+  _PendingRedirectAdmission? _pendingRedirectAdmission;
+
+  _RedirectedIntent? get _currentRedirectedIntent {
+    final token = _redirectedIntent;
+    if (token != null && !_redirectedIntentIsCurrent(token)) {
+      token.resultRequest?.abandon();
+      _redirectedIntent = null;
+    }
+    return _redirectedIntent;
+  }
+
   NavigatorState? _root;
 
   int? _pendingPublicPopLifetime;
@@ -227,11 +304,94 @@ class NavigatorState extends State<Navigator> {
     _root = Navigator.maybeOf(context, rootNavigator: true) ?? this;
   }
 
+  @override
+  void didUpdateWidget(covariant Navigator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.router, widget.router)) {
+      _navigation?.newRouterIntent();
+      _redirectedIntent?.resultRequest?.abandon();
+      _redirectedIntent = null;
+    }
+    _syncRefreshSubscription();
+  }
+
+  void _syncRefreshSubscription() {
+    final driver = widget.router;
+    final source = driver is Router ? driver.refreshListenable : null;
+    if (identical(_refreshSource, source) &&
+        identical(_refreshDriver, driver)) {
+      return;
+    }
+    _removeRefreshSubscription();
+    final navigation = _navigation;
+    if (source == null || navigation == null || navigation.isRetiring) return;
+
+    final errorZone = Zone.current;
+    void refresh() {
+      if (_refreshQueued) return;
+      _refreshQueued = true;
+      final generation = navigation.routerGeneration;
+      scheduleMicrotask(() {
+        if (!identical(_refreshCallback, refresh)) return;
+        _refreshQueued = false;
+        if (!mounted ||
+            !identical(_navigation, navigation) ||
+            navigation.isRetiring ||
+            !identical(widget.router, driver) ||
+            !identical(_refreshSource, source) ||
+            navigation.routerGeneration != generation) {
+          return;
+        }
+        if (navigation.committed.isNotEmpty && committedLocation == null) {
+          return;
+        }
+        Future<void> operation;
+        try {
+          operation = _reevaluateCurrentLocation();
+        } catch (error, stack) {
+          errorZone.handleUncaughtError(error, stack);
+          return;
+        }
+        unawaited(
+          operation.then<void>(
+            (_) {},
+            onError: (Object error, StackTrace stack) {
+              if (error is NavigationFailure &&
+                  error.message == 'Router intent was superseded') {
+                return;
+              }
+              errorZone.handleUncaughtError(error, stack);
+            },
+          ),
+        );
+      });
+    }
+
+    _refreshSource = source;
+    _refreshDriver = driver;
+    _refreshCallback = refresh;
+    source.addListener(refresh);
+  }
+
+  void _removeRefreshSubscription() {
+    final source = _refreshSource;
+    final callback = _refreshCallback;
+    _refreshSource = null;
+    _refreshDriver = null;
+    _refreshCallback = null;
+    _refreshQueued = false;
+    if (source != null && callback != null) source.removeListener(callback);
+  }
+
   void _mounted(NavigationTransactions navigation) {
     _navigation = navigation;
+    _redirectedIntent?.resultRequest?.abandon();
+    _redirectedIntent = null;
+    _pendingRedirectAdmission = null;
     _pendingPublicPopLifetime = null;
     _pendingPublicPushes.clear();
     _pendingRoutedPushes.clear();
+    _syncRefreshSubscription();
 
     final routes = widget.onGenerateInitialRoutes(
       this,
@@ -239,16 +399,19 @@ class NavigatorState extends State<Navigator> {
     );
 
     if (routes.isEmpty && widget.router != null) {
-      final configuration = _resolve(
-        RouterIntentKind.go,
-        widget.router!.defaultLocation,
+      final startupZone = Zone.current;
+      unawaited(
+        _goLocation(widget.router!.defaultLocation).then<void>(
+          (_) {},
+          onError: (Object error, StackTrace stack) {
+            if (error is NavigationFailure &&
+                error.message == 'Router intent was superseded') {
+              return;
+            }
+            startupZone.handleUncaughtError(error, stack);
+          },
+        ),
       );
-      final initial = <NavigationRouteSpec<Object?>>[];
-      for (final page in configuration.hierarchy) {
-        final route = _registerPage(page, page.key);
-        initial.add(route._spec);
-      }
-      unawaited(_navigation!.reconcile(initial));
       return;
     }
 
@@ -315,15 +478,437 @@ class NavigatorState extends State<Navigator> {
 
   Uri? get committedLocation => _snapshot.committedLocation;
 
-  RouterConfiguration _resolve(RouterIntentKind kind, Uri location) {
-    _validateUri(location);
-    final resolved = _driver.resolve(RouterIntent(kind, location), _snapshot);
+  /// Re-runs policy for a pending redirected intent or the current location.
+  Future<void> reevaluateRoutes() {
+    return _reevaluateCurrentLocation();
+  }
+
+  Future<void> _reevaluateCurrentLocation() {
+    final redirected = _currentRedirectedIntent;
+    if (redirected != null) return _retryRedirectedIntent(redirected);
+
+    final location = committedLocation;
+    if (location == null) {
+      final driver = widget.router;
+      if (driver == null || _navigation?.committed.isNotEmpty == true) {
+        throw StateError('Navigator has no committed routed location.');
+      }
+      return _goLocation(driver.defaultLocation, reevaluation: true);
+    }
+    return _goLocation(location, reevaluation: true);
+  }
+
+  Future<void> _retryRedirectedIntent(_RedirectedIntent token) {
+    final request = _beginRouterRequest(
+      token.originalIntent.kind,
+      token.originalIntent.location,
+      reevaluation: true,
+    );
+    final resolved = _resolve(request);
     if (resolved is Future<RouterConfiguration>) {
-      throw UnsupportedError(
-        'Asynchronous RouterDriver resolution is not admitted in Phase 14C.',
+      return resolved.then(
+        (configuration) => _retryResolved(token, request, configuration),
       );
     }
-    final configuration = resolved;
+    try {
+      return _retryResolved(token, request, resolved);
+    } catch (error, stack) {
+      return Future<void>.error(error, stack);
+    }
+  }
+
+  Future<void> _retryResolved(
+    _RedirectedIntent token,
+    _RouterRequest request,
+    RouterConfiguration configuration,
+  ) {
+    if (!_requestIsCurrent(request) ||
+        !identical(_currentRedirectedIntent, token) ||
+        !_resumeStackIsCurrent(token)) {
+      throw const NavigationFailure('Router intent was superseded');
+    }
+    if (configuration.redirectedFrom != null &&
+        _redirectTargetUnchanged(token, configuration)) {
+      return Future<void>.value();
+    }
+    final pendingResult = token.resultRequest;
+    if (configuration.redirectedFrom == null && pendingResult != null) {
+      try {
+        _checkRequestedResultType(
+          pendingResult.resultType,
+          configuration.hierarchy.last,
+        );
+      } catch (error, stack) {
+        pendingResult.fail(error, stack);
+        _redirectedIntent = null;
+        return Future<void>.error(error, stack);
+      }
+    }
+    return _resumeResolved(token, request, configuration);
+  }
+
+  bool _redirectTargetUnchanged(
+    _RedirectedIntent token,
+    RouterConfiguration configuration,
+  ) {
+    final current = _navigation!.committed;
+    final suffix = current.skip(token._anchorLifetimes.length).toList();
+    final pages = configuration.hierarchy;
+    if (suffix.isEmpty || pages.length < suffix.length) return false;
+
+    if (token.kind == RouterIntentKind.go) {
+      return pages.length == current.length && _sameRoutedPages(pages, current);
+    }
+
+    if (token.kind == RouterIntentKind.replace) {
+      final parentCount = pages.length - 1;
+      if (suffix.length != 1 ||
+          parentCount > token._anchorLifetimes.length ||
+          !_sameRoutedPages(
+            pages.take(parentCount),
+            current
+                .take(token._anchorLifetimes.length)
+                .skip(token._anchorLifetimes.length - parentCount),
+          )) {
+        return false;
+      }
+      return _sameRoutedPages(pages.skip(parentCount), suffix);
+    }
+
+    final anchorLength = token._anchorLifetimes.length;
+    var branchStart = anchorLength;
+    while (branchStart > 0 &&
+        _routes[current[branchStart - 1].spec.key] is _PageRoute<dynamic>) {
+      branchStart--;
+    }
+    final parentCount = pages.length - suffix.length;
+    if (parentCount > anchorLength - branchStart) return false;
+    if (!_sameRoutedPages(
+      pages.take(parentCount),
+      current.skip(anchorLength - parentCount).take(parentCount),
+    )) {
+      return false;
+    }
+    return _sameRoutedPages(pages.skip(parentCount), suffix);
+  }
+
+  bool _sameRoutedPages(
+    Iterable<NavigationPage<dynamic>> pages,
+    Iterable<NavigationEntry> entries,
+  ) {
+    final expected = pages.toList();
+    final actual = entries.toList();
+    if (expected.length != actual.length) return false;
+    for (var i = 0; i < expected.length; i++) {
+      final page = expected[i];
+      final old = _routes[actual[i].spec.key];
+      if (old is! _PageRoute<dynamic> ||
+          old.page.key != page.key ||
+          old.page._resultType != page._resultType ||
+          old.page.presentation != page.presentation ||
+          old.page.location != page.location ||
+          old.page.configuration != page.configuration) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Future<void> _resumeResolved(
+    _RedirectedIntent token,
+    _RouterRequest request,
+    RouterConfiguration configuration,
+  ) {
+    if (!_requestIsCurrent(request) || !_resumeStackIsCurrent(token)) {
+      throw const NavigationFailure('Router intent was superseded');
+    }
+    if (token.kind == RouterIntentKind.go) {
+      return _goResolved(configuration, request);
+    }
+
+    final navigation = request.navigation;
+    final current = navigation.committed;
+    final anchorLength = token._anchorLifetimes.length;
+    final pages = configuration.hierarchy;
+    final desired = <NavigationRouteSpec<Object?>>[
+      for (final entry in current.take(anchorLength)) entry.spec,
+    ];
+    final created = <_PageRoute<dynamic>>[];
+    final used = current.map((entry) => entry.spec.key).toSet();
+
+    if (token.kind == RouterIntentKind.replace) {
+      if (pages.length > anchorLength + 1) {
+        throw StateError('Replacement parents are not committed.');
+      }
+      for (var i = 0; i < pages.length - 1; i++) {
+        final old =
+            _routes[current[anchorLength - pages.length + 1 + i].spec.key];
+        if (old is! _PageRoute<dynamic> ||
+            old.page.key != pages[i].key ||
+            old.page._resultType != pages[i]._resultType) {
+          throw StateError('Replacement parents are incompatible.');
+        }
+      }
+      final leaf = pages.last;
+      _validatePresentationHierarchy([
+        ...desired.map((spec) => spec.presentation),
+        leaf.presentation,
+      ]);
+      final route = _registerPage(leaf, _occurrenceKey(leaf.key, used));
+      created.add(route);
+      desired.add(route._spec);
+    } else {
+      var anchorReusable = 0;
+      var branchStart = anchorLength;
+      while (branchStart > 0 &&
+          _routes[current[branchStart - 1].spec.key] is _PageRoute<dynamic>) {
+        branchStart--;
+      }
+      for (var count = pages.length - 1; count > 0; count--) {
+        for (var start = anchorLength - count; start >= branchStart; start--) {
+          if (_pagesMatchEntries(
+            pages.take(count),
+            current.skip(start).take(count),
+          )) {
+            anchorReusable = count;
+            break;
+          }
+        }
+        if (anchorReusable != 0) break;
+      }
+
+      var suffixReusable = 0;
+      while (anchorReusable + suffixReusable < pages.length - 1 &&
+          anchorLength + suffixReusable < current.length &&
+          _pagesMatchEntries(
+            [pages[anchorReusable + suffixReusable]],
+            [current[anchorLength + suffixReusable]],
+          )) {
+        suffixReusable++;
+      }
+      _validatePresentationHierarchy([
+        ...desired.map((spec) => spec.presentation),
+        ...pages.skip(anchorReusable).map((page) => page.presentation),
+      ]);
+      for (var i = 0; i < suffixReusable; i++) {
+        desired.add(
+          pages[anchorReusable + i]._spec(current[anchorLength + i].spec.key),
+        );
+      }
+      for (var i = anchorReusable + suffixReusable; i < pages.length; i++) {
+        final page = pages[i];
+        final key = _occurrenceKey(page.key, used);
+        used.add(key);
+        final route = _registerPage(page, key);
+        created.add(route);
+        desired.add(route._spec);
+      }
+    }
+
+    final admission = (
+      token: token,
+      finalKey: desired.last.key,
+      finalDestination: configuration.redirectedFrom == null,
+    );
+    _pendingRedirectAdmission = admission;
+    late final Future<void> operation;
+    try {
+      operation = navigation.reconcile(
+        desired,
+        routerGeneration: request.generation,
+        validateRequest: () =>
+            _requestIsCurrent(request) && _resumeStackIsCurrent(token),
+      );
+    } catch (_) {
+      if (identical(_pendingRedirectAdmission, admission)) {
+        _pendingRedirectAdmission = null;
+      }
+      rethrow;
+    }
+    _watchRoutedOperation(
+      operation,
+      created,
+      onCommitted: () {
+        if (identical(_pendingRedirectAdmission, admission)) {
+          _pendingRedirectAdmission = null;
+        }
+        _publishRedirectedIntent(
+          request,
+          configuration,
+          token._anchorLifetimes,
+          token.resultRequest,
+        );
+      },
+      onFailed: (error, stack) {
+        if (identical(_pendingRedirectAdmission, admission)) {
+          _pendingRedirectAdmission = null;
+        }
+      },
+    );
+    return operation;
+  }
+
+  bool _resumeStackIsCurrent(_RedirectedIntent token) {
+    final lifetimes = _navigation?.committed.map((entry) => entry.lifetimeId);
+    return lifetimes != null &&
+        _sameIntSequence(lifetimes, [
+          ...token._anchorLifetimes,
+          ...token._suffixLifetimes,
+        ]);
+  }
+
+  bool _pagesMatchEntries(
+    Iterable<NavigationPage<dynamic>> pages,
+    Iterable<NavigationEntry> entries,
+  ) {
+    final left = pages.toList();
+    final right = entries.toList();
+    if (left.length != right.length) return false;
+    for (var i = 0; i < left.length; i++) {
+      final old = _routes[right[i].spec.key];
+      if (old is! _PageRoute<dynamic> ||
+          old.page.key != left[i].key ||
+          old.page._resultType != left[i]._resultType) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  _RouterRequest _beginRouterRequest(
+    RouterIntentKind kind,
+    Uri location, {
+    bool reevaluation = false,
+  }) {
+    _validateUri(location);
+    final canonical = _location(
+      location.pathSegments,
+      _immutableQuery(location.queryParametersAll),
+    );
+    final navigation = _navigation;
+    if (!mounted || navigation == null || navigation.isRetiring) {
+      throw StateError('Navigator is not mounted.');
+    }
+    return (
+      navigation: navigation,
+      epoch: navigation.epoch,
+      revision: navigation.revision,
+      topLifetime: navigation.committed.lastOrNull?.lifetimeId,
+      generation: navigation.newRouterIntent(),
+      intent: RouterIntent(kind, canonical),
+    );
+  }
+
+  bool _requestIsCurrent(_RouterRequest request) {
+    final navigation = request.navigation;
+    return mounted &&
+        identical(_navigation, navigation) &&
+        !navigation.isRetiring &&
+        navigation.epoch == request.epoch &&
+        navigation.revision == request.revision &&
+        navigation.committed.lastOrNull?.lifetimeId == request.topLifetime &&
+        navigation.routerGeneration == request.generation;
+  }
+
+  bool _redirectedIntentIsCurrent(_RedirectedIntent token) {
+    final navigation = _navigation;
+    if (!mounted ||
+        !identical(token._owner, this) ||
+        !identical(token._navigation, navigation) ||
+        navigation == null ||
+        navigation.isRetiring ||
+        navigation.epoch != token._epoch ||
+        navigation.revision != token._revision) {
+      return false;
+    }
+    final lifetimes = navigation.committed.map((entry) => entry.lifetimeId);
+    final expected = [...token._anchorLifetimes, ...token._suffixLifetimes];
+    return token._suffixLifetimes.isNotEmpty &&
+        lifetimes.length == expected.length &&
+        _sameIntSequence(lifetimes, expected);
+  }
+
+  void _publishRedirectedIntent(
+    _RouterRequest request,
+    RouterConfiguration configuration,
+    List<int> anchorLifetimes, [
+    _RoutedResultRequest<dynamic>? resultRequest,
+  ]) {
+    if (configuration.redirectedFrom == null) return;
+    final navigation = request.navigation;
+    // A later request may advance the generation while this accepted redirect
+    // settles. Its committed route retains the caller result until a later
+    // navigation actually commits or the redirect is dismissed.
+    if (!mounted ||
+        !identical(_navigation, navigation) ||
+        navigation.isRetiring ||
+        navigation.epoch != request.epoch ||
+        navigation.committed.lastOrNull?.spec.routeConfiguration !=
+            configuration.hierarchy.last
+                ._spec(navigation.committed.last.spec.key)
+                .routeConfiguration) {
+      return;
+    }
+    final lifetimes = navigation.committed
+        .map((entry) => entry.lifetimeId)
+        .toList();
+    if (lifetimes.length <= anchorLifetimes.length ||
+        !_sameIntSequence(
+          lifetimes.take(anchorLifetimes.length),
+          anchorLifetimes,
+        )) {
+      return;
+    }
+    _redirectedIntent = _RedirectedIntent(
+      request.intent,
+      this,
+      navigation,
+      navigation.epoch,
+      navigation.revision,
+      anchorLifetimes,
+      lifetimes.skip(anchorLifetimes.length).toList(),
+      resultRequest,
+    );
+  }
+
+  FutureOr<RouterConfiguration> _resolve(_RouterRequest request) {
+    final driver = _driver;
+    FutureOr<RouterConfiguration> resolved;
+    try {
+      resolved = driver.resolve(request.intent, _snapshot);
+    } catch (error, stack) {
+      return Future<RouterConfiguration>.error(error, stack);
+    }
+    if (resolved is Future<RouterConfiguration>) {
+      return resolved.then(
+        (configuration) {
+          if (!_requestIsCurrent(request)) {
+            throw const NavigationFailure('Router intent was superseded');
+          }
+          return _validateConfiguration(request, configuration);
+        },
+        onError: (Object error, StackTrace stack) {
+          if (!_requestIsCurrent(request)) {
+            Error.throwWithStackTrace(
+              const NavigationFailure('Router intent was superseded'),
+              stack,
+            );
+          }
+          Error.throwWithStackTrace(error, stack);
+        },
+      );
+    }
+    try {
+      return _validateConfiguration(request, resolved);
+    } catch (error, stack) {
+      return Future<RouterConfiguration>.error(error, stack);
+    }
+  }
+
+  RouterConfiguration _validateConfiguration(
+    _RouterRequest request,
+    RouterConfiguration configuration,
+  ) {
     _validateUri(configuration.location);
     if (configuration.location != configuration.hierarchy.last.location) {
       throw ArgumentError('Router hierarchy must end at its location.');
@@ -333,6 +918,12 @@ class NavigatorState extends State<Navigator> {
       _validateUri(page.location);
       if (!keys.add(page.key)) {
         throw ArgumentError('Router hierarchy has duplicate page keys.');
+      }
+    }
+    if (configuration.redirectedFrom case final source?) {
+      if (source.kind != request.intent.kind ||
+          source.location != request.intent.location) {
+        throw ArgumentError('Redirect provenance does not match the request.');
       }
     }
     return configuration;
@@ -393,19 +984,76 @@ class NavigatorState extends State<Navigator> {
     if (!mounted || navigation == null || navigation.isRetiring) {
       throw StateError('Navigator is not mounted.');
     }
-    final configuration = _resolve(RouterIntentKind.push, location);
-    final leaf = configuration.hierarchy.last;
-    _checkResultType<T>(leaf);
-    final canonical = configuration.location;
     final source = navigation.committed.lastOrNull?.lifetimeId;
     for (final pending in _pendingRoutedPushes) {
       if (pending.revision == navigation.revision &&
           pending.source == source &&
-          pending.location == canonical &&
+          pending.location == location &&
           pending.resultType == T) {
         return pending.result as Future<T?>;
       }
     }
+    final request = _beginRouterRequest(RouterIntentKind.push, location);
+    final resolved = _resolve(request);
+    if (resolved is Future<RouterConfiguration>) {
+      final result = Completer<T?>();
+      final pending = (
+        revision: request.revision,
+        source: source,
+        location: location,
+        resultType: T,
+        result: result.future as Future<Object?>,
+      );
+      _pendingRoutedPushes.add(pending);
+      unawaited(
+        resolved.then<void>(
+          (configuration) {
+            _pendingRoutedPushes.remove(pending);
+            try {
+              final routeResult = _pushResolved<T>(configuration, request);
+              unawaited(
+                routeResult.then<void>(
+                  result.complete,
+                  onError: result.completeError,
+                ),
+              );
+            } catch (error, stack) {
+              result.completeError(error, stack);
+            }
+          },
+          onError: (Object error, StackTrace stack) {
+            _pendingRoutedPushes.remove(pending);
+            result.completeError(error, stack);
+          },
+        ),
+      );
+      return result.future;
+    }
+    if (resolved.redirectedFrom != null) {
+      try {
+        return _pushResolved<T>(resolved, request);
+      } catch (error, stack) {
+        return Future<T?>.error(error, stack);
+      }
+    }
+    return _pushResolved<T>(resolved, request);
+  }
+
+  Future<T?> _pushResolved<T extends Object?>(
+    RouterConfiguration configuration,
+    _RouterRequest request,
+  ) {
+    if (!_requestIsCurrent(request)) {
+      throw const NavigationFailure('Router intent was superseded');
+    }
+    final navigation = request.navigation;
+    final leaf = configuration.hierarchy.last;
+    if (configuration.redirectedFrom == null) _checkResultType<T>(leaf);
+    final resultRequest =
+        configuration.redirectedFrom != null || leaf._hasBroadResultType
+        ? _RoutedResultRequest<T>()
+        : null;
+    final source = navigation.committed.lastOrNull?.lifetimeId;
 
     final current = navigation.committed;
     final pages = configuration.hierarchy;
@@ -452,18 +1100,23 @@ class NavigatorState extends State<Navigator> {
       created.add(route);
       desired.add(route._spec);
     }
-    final result = created.last.popped as Future<T?>;
+    final result = resultRequest?.future ?? created.last.popped as Future<T?>;
+    if (resultRequest != null) {
+      // The intermediate route owns its own result, but has no public caller.
+      unawaited(created.last.popped.then<void>((_) {}, onError: (Object _) {}));
+    }
     final pending = (
-      revision: navigation.revision,
+      revision: request.revision,
       source: source,
-      location: canonical,
+      location: request.intent.location,
       resultType: T,
       result: result as Future<Object?>,
     );
     _pendingRoutedPushes.add(pending);
     final operation = navigation.reconcile(
       desired,
-      routerGeneration: navigation.newRouterIntent(),
+      routerGeneration: request.generation,
+      validateRequest: () => _requestIsCurrent(request),
     );
     _watchRoutedOperation(
       operation,
@@ -471,6 +1124,19 @@ class NavigatorState extends State<Navigator> {
       onDone: () {
         _pendingRoutedPushes.remove(pending);
       },
+      onCommitted: () {
+        if (configuration.redirectedFrom == null) {
+          resultRequest?.bind(created.last);
+        } else {
+          _publishRedirectedIntent(
+            request,
+            configuration,
+            current.map((entry) => entry.lifetimeId).toList(),
+            resultRequest,
+          );
+        }
+      },
+      onFailed: (error, stack) => resultRequest?.fail(error, stack),
     );
     return result;
   }
@@ -489,12 +1155,40 @@ class NavigatorState extends State<Navigator> {
     ),
   );
 
-  Future<void> _goLocation(Uri location) {
+  Future<void> _goLocation(Uri location, {bool reevaluation = false}) {
     final navigation = _navigation;
     if (!mounted || navigation == null || navigation.isRetiring) {
       throw StateError('Navigator is not mounted.');
     }
-    final configuration = _resolve(RouterIntentKind.go, location);
+    final request = _beginRouterRequest(
+      RouterIntentKind.go,
+      location,
+      reevaluation: reevaluation,
+    );
+    final resolved = _resolve(request);
+    if (resolved is Future<RouterConfiguration>) {
+      return resolved.then(
+        (configuration) => _goResolved(configuration, request),
+      );
+    }
+    if (resolved.redirectedFrom != null) {
+      try {
+        return _goResolved(resolved, request);
+      } catch (error, stack) {
+        return Future<void>.error(error, stack);
+      }
+    }
+    return _goResolved(resolved, request);
+  }
+
+  Future<void> _goResolved(
+    RouterConfiguration configuration,
+    _RouterRequest request,
+  ) {
+    if (!_requestIsCurrent(request)) {
+      throw const NavigationFailure('Router intent was superseded');
+    }
+    final navigation = request.navigation;
     final pages = configuration.hierarchy;
     _validatePresentationHierarchy(pages.map((page) => page.presentation));
     final current = navigation.committed;
@@ -523,9 +1217,15 @@ class NavigatorState extends State<Navigator> {
     }
     final operation = navigation.reconcile(
       desired,
-      routerGeneration: navigation.newRouterIntent(),
+      routerGeneration: request.generation,
+      validateRequest: () => _requestIsCurrent(request),
     );
-    _watchRoutedOperation(operation, created);
+    _watchRoutedOperation(
+      operation,
+      created,
+      onCommitted: () =>
+          _publishRedirectedIntent(request, configuration, const <int>[]),
+    );
     return operation;
   }
 
@@ -552,11 +1252,53 @@ class NavigatorState extends State<Navigator> {
         navigation.committed.isEmpty) {
       throw StateError('Navigator has no committed route to replace.');
     }
-    final configuration = _resolve(RouterIntentKind.replace, location);
+    final request = _beginRouterRequest(RouterIntentKind.replace, location);
+    final resolved = _resolve(request);
+    if (resolved is Future<RouterConfiguration>) {
+      final result = Completer<T?>();
+      unawaited(
+        resolved.then<void>((configuration) {
+          try {
+            final routeResult = _replaceResolved<T>(configuration, request);
+            unawaited(
+              routeResult.then<void>(
+                result.complete,
+                onError: result.completeError,
+              ),
+            );
+          } catch (error, stack) {
+            result.completeError(error, stack);
+          }
+        }, onError: result.completeError),
+      );
+      return result.future;
+    }
+    if (resolved.redirectedFrom != null) {
+      try {
+        return _replaceResolved<T>(resolved, request);
+      } catch (error, stack) {
+        return Future<T?>.error(error, stack);
+      }
+    }
+    return _replaceResolved<T>(resolved, request);
+  }
+
+  Future<T?> _replaceResolved<T extends Object?>(
+    RouterConfiguration configuration,
+    _RouterRequest request,
+  ) {
+    if (!_requestIsCurrent(request)) {
+      throw const NavigationFailure('Router intent was superseded');
+    }
+    final navigation = request.navigation;
     final pages = configuration.hierarchy;
     final current = navigation.committed;
     final leaf = pages.last;
-    _checkResultType<T>(leaf);
+    if (configuration.redirectedFrom == null) _checkResultType<T>(leaf);
+    final resultRequest =
+        configuration.redirectedFrom != null || leaf._hasBroadResultType
+        ? _RoutedResultRequest<T>()
+        : null;
     if (pages.length > current.length) {
       throw StateError('Replacement parents are not committed.');
     }
@@ -580,17 +1322,49 @@ class NavigatorState extends State<Navigator> {
       current.map((entry) => entry.spec.key).toSet(),
     );
     final route = _registerPage(leaf, key);
+    if (resultRequest != null) {
+      unawaited(route.popped.then<void>((_) {}, onError: (Object _) {}));
+    }
     final operation = navigation.replaceTail(
       current.last.lifetimeId,
       route._spec,
+      routerGeneration: request.generation,
+      validateRequest: () => _requestIsCurrent(request),
     );
-    _watchRoutedOperation(operation.committed, [route]);
+    _watchRoutedOperation(
+      operation.committed,
+      [route],
+      onCommitted: () {
+        if (configuration.redirectedFrom == null) {
+          resultRequest?.bind(route);
+        } else {
+          _publishRedirectedIntent(
+            request,
+            configuration,
+            current
+                .take(current.length - 1)
+                .map((entry) => entry.lifetimeId)
+                .toList(),
+            resultRequest,
+          );
+        }
+      },
+      onFailed: (error, stack) => resultRequest?.fail(error, stack),
+    );
     unawaited(operation.result.then<void>((_) {}, onError: (Object _) {}));
-    return route.popped as Future<T?>;
+    return resultRequest?.future ?? route.popped as Future<T?>;
   }
 
-  void _checkResultType<T extends Object?>(NavigationPage<dynamic> page) {
-    if (T != _resultTypeOf<Object?>() && T != page._resultType) {
+  void _checkResultType<T extends Object?>(NavigationPage<dynamic> page) =>
+      _checkRequestedResultType(T, page);
+
+  void _checkRequestedResultType(
+    Type requestedType,
+    NavigationPage<dynamic> page,
+  ) {
+    if (!page._hasBroadResultType &&
+        requestedType != _resultTypeOf<Object?>() &&
+        requestedType != page._resultType) {
       throw ArgumentError(
         'Requested result type does not match route definition.',
       );
@@ -601,14 +1375,18 @@ class NavigatorState extends State<Navigator> {
     Future<void> operation,
     List<_PageRoute<dynamic>> created, {
     void Function()? onDone,
+    void Function()? onCommitted,
+    void Function(Object, StackTrace)? onFailed,
   }) {
     unawaited(
       operation.then<void>(
         (_) {
           onDone?.call();
+          onCommitted?.call();
         },
         onError: (Object error, StackTrace stack) {
           onDone?.call();
+          onFailed?.call(error, stack);
           for (final route in created) {
             final retained =
                 _navigation?.active?.desired.any(
@@ -755,6 +1533,35 @@ class NavigatorState extends State<Navigator> {
   void _committed(NavigationTransaction transaction) {
     final before = transaction.before;
     final after = transaction.desired;
+    final token = _redirectedIntent;
+    final admission = _pendingRedirectAdmission;
+
+    if (token != null) {
+      final expectedBefore = [
+        ...token._anchorLifetimes,
+        ...token._suffixLifetimes,
+      ];
+      final admitsOriginal =
+          admission != null &&
+          identical(admission.token, token) &&
+          _sameIntSequence(
+            before.map((entry) => entry.lifetimeId),
+            expectedBefore,
+          ) &&
+          after.isNotEmpty &&
+          after.last.spec.key == admission.finalKey;
+
+      _redirectedIntent = null;
+      if (admitsOriginal) {
+        if (admission.finalDestination) {
+          token.resultRequest?.bind(_routes[admission.finalKey]!);
+        }
+        _pendingRedirectAdmission = null;
+      } else {
+        token.resultRequest?.abandon();
+        _pendingRedirectAdmission = null;
+      }
+    }
 
     Route<dynamic>? routeAt(List<NavigationEntry> entries, int index) =>
         index < 0 || index >= entries.length
@@ -802,13 +1609,24 @@ class NavigatorState extends State<Navigator> {
 
   @override
   void deactivate() {
+    _removeRefreshSubscription();
     _retireRemovedTree();
     super.deactivate();
   }
 
+  @override
+  void dispose() {
+    _removeRefreshSubscription();
+    super.dispose();
+  }
+
   Future<bool> _retireRemovedTree() {
+    _removeRefreshSubscription();
     final existing = _retirementCompletion;
     if (existing != null) return existing;
+    final pendingResult = _redirectedIntent?.resultRequest;
+    _redirectedIntent = null;
+    _pendingRedirectAdmission = null;
     final descendants = <NavigatorState>[];
     void find(Element element) {
       element.visitChildren((child) {
@@ -824,8 +1642,18 @@ class NavigatorState extends State<Navigator> {
     final releaseProofs = [
       for (final descendant in descendants) descendant._retireRemovedTree(),
     ];
-    return _retirementCompletion =
+    final release =
         _retireMountedHost?.call(releaseProofs) ?? Future.value(false);
+    return _retirementCompletion = release.then(
+      (released) {
+        pendingResult?.abandon();
+        return released;
+      },
+      onError: (Object error, StackTrace stack) {
+        pendingResult?.abandon();
+        Error.throwWithStackTrace(error, stack);
+      },
+    );
   }
 
   @override
@@ -843,6 +1671,10 @@ class NavigatorState extends State<Navigator> {
         route?.dispose();
       },
       onSessionReset: () {
+        _removeRefreshSubscription();
+        _redirectedIntent?.resultRequest?.abandon();
+        _redirectedIntent = null;
+        _pendingRedirectAdmission = null;
         for (final route in _routes.values.toList()) {
           route.dispose();
         }
@@ -861,6 +1693,18 @@ class NavigatorState extends State<Navigator> {
 }
 
 Type _resultTypeOf<T>() => T;
+
+bool _sameIntSequence(Iterable<int> left, Iterable<int> right) {
+  final a = left.iterator;
+  final b = right.iterator;
+  while (true) {
+    final hasA = a.moveNext();
+    final hasB = b.moveNext();
+    if (hasA != hasB) return false;
+    if (!hasA) return true;
+    if (a.current != b.current) return false;
+  }
+}
 
 class _NavigatorScope extends InheritedWidget {
   const _NavigatorScope({

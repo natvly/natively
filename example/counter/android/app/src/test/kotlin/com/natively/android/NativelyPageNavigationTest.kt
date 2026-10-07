@@ -290,6 +290,112 @@ class NativelyPageNavigationTest {
 
     @Test fun longerGoBuildsNativeBackHierarchyAndSettlesOnce() = exercisePageGo(2)
 
+    @Test fun incomingPagePresentsNativeSheetAndRestoresPresenterInput() =
+        exerciseIncomingOverlay(2, false)
+
+    @Test fun retainedPagePresentsNativeSheetAndRestoresPresenterInput() =
+        exerciseIncomingOverlay(2, true)
+
+    @Test fun incomingPagePresentsFullScreenModal() = exerciseIncomingOverlay(1, false)
+
+    private fun exerciseIncomingOverlay(kind: Int, retainPresenter: Boolean) {
+        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
+        val activity = controller.get()
+        val container = FrameLayout(activity).apply { id = View.generateViewId() }
+        activity.setContentView(container)
+        val host = NativelyAndroidHost({ activity })
+        host.rootView = NativelyViewGroup(activity)
+        var taps = 0
+        host.registry[10] = View(activity)
+        host.registry[20] = android.widget.Button(activity).apply {
+            text = "Premium action"
+            setOnClickListener { taps++ }
+        }
+        host.registry[30] = View(activity)
+        val adapter = NativelyPageNavigation(host, container.id, 1, 9)
+        var identity = NativelyNavigationIdentity(1, 9, 1, 0)
+        var expected = setOf(1L)
+        val pending = mutableMapOf<Long, Long>()
+        val ready = mutableSetOf<Long>()
+        val tags = mutableListOf<Int>()
+        var began = false
+        host.eventDispatcher = { _, type, payload ->
+            if (type == "navigation") {
+                val bytes = ByteBuffer.wrap(requireNotNull(payload)).order(ByteOrder.LITTLE_ENDIAN)
+                val tag = bytes.get(2).toInt()
+                tags.add(tag)
+                if (tag == 2) pending[bytes.getLong(39)] = bytes.getLong(47)
+            } else if (type == "__natively_runtime_frame__") {
+                val metrics = pending.toMap()
+                pending.clear()
+                metrics.forEach { (presentation, generation) ->
+                    assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                        NativelyNavigationCommand(2, identity,
+                            presentation = presentation, generation = generation))))
+                    ready.add(presentation)
+                }
+                if (!began && ready.containsAll(expected)) {
+                    began = true
+                    assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                        NativelyNavigationCommand(3, identity))))
+                }
+            }
+        }
+        fun prepare(edits: List<NativelyNavigationEdit>) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                NativelyNavigationCommand(1, identity, edits = edits))))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+            assertEquals("Events: $tags", 1, tags.count { it == 4 })
+            assertEquals("Events: $tags", 0, tags.count { it == 6 })
+            assertEquals(NativelyWireError.OK, host.applyMutations(navigationBatch(
+                NativelyNavigationCommand(4, identity, outcome = 0,
+                    actualRevision = identity.revision + 1))))
+            pending.clear()
+            ready.clear()
+            tags.clear()
+            began = false
+        }
+        val home = NativelyNavigationPresentation(1, 1, 10, 0, 0)
+        val premium = NativelyNavigationPresentation(2, 2, 20, 0, 0)
+        val overlay = NativelyNavigationPresentation(3, 3, 30, 2, kind)
+        prepare(listOf(NativelyNavigationEdit(1, 0, incoming = home)))
+        identity = NativelyNavigationIdentity(1, 9, 3, 1)
+        if (retainPresenter) {
+            expected = setOf(2L)
+            prepare(listOf(NativelyNavigationEdit(1, 1, incoming = premium)))
+            identity = NativelyNavigationIdentity(1, 9, 5, 2)
+        } else {
+            expected = setOf(2L, 3L)
+        }
+        expected = if (retainPresenter) setOf(3L) else setOf(2L, 3L)
+        val incoming = if (retainPresenter) emptyList() else
+            listOf(NativelyNavigationEdit(1, 1, incoming = premium))
+        prepare(incoming + NativelyNavigationEdit(1, 2, incoming = overlay))
+
+        val manager = routeManager(activity)
+        val premiumFragment = manager.findFragmentByTag("natively:1:9:2") as NativelyRouteFragment
+        val premiumView = requireNotNull(premiumFragment.view)
+        assertSame(host.registry[20]?.parent, premiumView)
+        assertTrue(premiumView.isAttachedToWindow)
+        if (kind == 2) {
+            val sheet = manager.findFragmentByTag("natively:1:9:3") as NativelySheetFragment
+            assertTrue(sheet.isAdded)
+            assertSame(premiumFragment, manager.findFragmentByTag("natively:1:9:2"))
+            sheet.requestHidden()
+        } else {
+            assertTrue(manager.findFragmentByTag("natively:1:9:3") is NativelyRouteFragment)
+            activity.onBackPressedDispatcher.onBackPressed()
+        }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals("Events: $tags", 1, tags.count { it == 4 })
+        assertSame(premiumView, premiumFragment.view)
+        assertFalse(premiumFragment.isHidden)
+        (host.registry[20] as android.widget.Button).performClick()
+        assertEquals(1, taps)
+        adapter.close()
+        controller.pause().stop().destroy()
+    }
+
     private fun exercisePageGo(incomingCount: Int) {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible()
         val activity = controller.get()

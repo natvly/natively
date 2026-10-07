@@ -1,5 +1,8 @@
 import Foundation
 import CoreGraphics
+#if canImport(CoreText)
+import CoreText
+#endif
 #if canImport(QuartzCore)
 import QuartzCore
 #endif
@@ -2396,6 +2399,7 @@ public final class NativelyIosHost {
 
     private var recyclableViewDefaults: [ObjectIdentifier: RecyclableViewDefaults] = [:]
 
+    #if canImport(UIKit)
     /// Supplied by the application host, never discovered through the responder chain.
     public private(set) weak var presentationController: UIViewController?
 
@@ -2407,6 +2411,7 @@ public final class NativelyIosHost {
         presentationController = controller
         return .ok
     }
+    #endif
 
     /// Externally owned platform container root view, held weakly.
     public weak var rootView: UIView? {
@@ -2614,10 +2619,14 @@ public final class NativelyIosHost {
         let boundaryFrame: CGRect
         let boundaryBounds: CGRect
         let boundarySafeArea: UIEdgeInsets
+        #if canImport(UIKit)
         let boundaryTraits: UITraitCollection
+        #endif
         let layoutDirection: UIUserInterfaceLayoutDirection
         let clipsToBounds: Bool
+        #if canImport(UIKit)
         let routeTraits: [UITraitCollection]
+        #endif
     }
 
     private var publicationHolds: [UInt64: PublicationHold] = [:]
@@ -3016,6 +3025,7 @@ public final class NativelyIosHost {
         #endif
     }
 
+    #if canImport(UIKit)
     /// Readiness is local native evidence for one staged revision. It does not
     /// change the published projection or start the contained route.
     private func currentPublicationDrawableEvidence(
@@ -3188,6 +3198,7 @@ public final class NativelyIosHost {
         }
         return matches
     }
+    #endif
 
     /// Gate D adopts only objects already proved by STAGE/DRAWABLE. The final
     /// hierarchy change is the validated canonical mutation batch.
@@ -3433,11 +3444,15 @@ public final class NativelyIosHost {
         // Revocation precedes release. UIKit may still own an accepted editor
         // or controller interaction, in which case the native objects stay
         // leased until a later safe host entry point.
+        #if canImport(UIKit)
         let blocksNavigationRemoval = stage.candidate.map { candidate in
             pageNavigators.values.contains {
                 $0.blocksPublicationRemoval(of: ids, oldView: candidate)
             }
         } ?? false
+        #else
+        let blocksNavigationRemoval = false
+        #endif
         if ids.contains(where: { registry[$0]?.isFirstResponder == true }) ||
             blocksNavigationRemoval {
             pendingPublicationReleases.insert(boundaryId)
@@ -3457,7 +3472,9 @@ public final class NativelyIosHost {
             return depth(left) > depth(right)
         }
         for id in ordered {
+            #if canImport(UIKit)
             pageNavigators[id]?.close()
+            #endif
             for key in Array(registeredEvents) where key.nodeId == id {
                 unregisterEvent(id, key.eventType)
             }

@@ -1,6 +1,33 @@
 import XCTest
 #if canImport(UIKit)
 import UIKit
+
+private final class EnvironmentFixtureView: UIView {
+    var fixtureSafeAreaInsets = UIEdgeInsets.zero
+
+    override var safeAreaInsets: UIEdgeInsets { fixtureSafeAreaInsets }
+}
+
+private extension NativelyTextField {
+    func simulateUserEdit(text: String, selectionBase: Int32, selectionExtent: Int32) {
+        self.text = text
+        let start = position(from: beginningOfDocument, offset: Int(selectionBase))!
+        let end = position(from: beginningOfDocument, offset: Int(selectionExtent))!
+        selectedTextRange = textRange(from: start, to: end)
+        sendActions(for: .editingChanged)
+    }
+
+    func simulateSubmit() {
+        _ = textFieldShouldReturn(self)
+    }
+}
+
+private extension NativelyTextView {
+    func simulateUserEdit(text: String) {
+        self.text = text
+        textViewDidChange(self)
+    }
+}
 #endif
 @testable import NativelyIos
 
@@ -125,7 +152,7 @@ final class NativelyIosTests: XCTestCase {
         let decoder = NativelyWireDecoder()
 
         // 1. empty_batch
-        let emptyHex = "4e415456040000000000000000000000"
+        let emptyHex = "4e415456050000000000000000000000"
         let emptyData = dataFromHex(emptyHex)
         try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -133,7 +160,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 2. create_single_view
-        let createHex = "4e415456040000000100000011000000012a000000000000000600554956696577"
+        let createHex = "4e415456050000000100000011000000012a000000000000000600554956696577"
         let createData = dataFromHex(createHex)
         try createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -142,7 +169,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 3. set_frame_basic
-        let frameHex = "4e415456040000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
+        let frameHex = "4e415456050000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
         let frameData = dataFromHex(frameHex)
         try frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -151,7 +178,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 4. set_property_int_color
-        let propHex = "4e41545604000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
+        let propHex = "4e41545605000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
         let propData = dataFromHex(propHex)
         try propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -160,7 +187,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 5. insert_child_basic
-        let insertHex = "4e4154560400000001000000150000000301000000000000002a0000000000000000000000"
+        let insertHex = "4e4154560500000001000000150000000301000000000000002a0000000000000000000000"
         let insertData = dataFromHex(insertHex)
         try insertData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -169,7 +196,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 6. register_event_tap
-        let regHex = "4e415456040000000100000010000000082a0000000000000005006f6e546170"
+        let regHex = "4e415456050000000100000010000000082a0000000000000005006f6e546170"
         let regData = dataFromHex(regHex)
         try regData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -182,7 +209,7 @@ final class NativelyIosTests: XCTestCase {
         let host = NativelyIosHost.shared
 
         // Create node 42
-        let createData = dataFromHex("4e415456040000000100000011000000012a000000000000000600554956696577")
+        let createData = dataFromHex("4e415456050000000100000011000000012a000000000000000600554956696577")
         createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -201,7 +228,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // Update frame on node 42
-        let frameData = dataFromHex("4e415456040000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
+        let frameData = dataFromHex("4e415456050000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
         frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -217,7 +244,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(view2.frame, CGRect(x: 10, y: 20, width: 100, height: 200))
 
         // Update backgroundColor property on node 42
-        let propData = dataFromHex("4e41545604000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
+        let propData = dataFromHex("4e41545605000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
         propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -231,7 +258,7 @@ final class NativelyIosTests: XCTestCase {
 
         // Delete node 42
         // Header (16) + opcode 0x02 + id 42 (8) = 25 bytes. payload = 9
-        let deleteHex = "4e415456040000000100000009000000022a00000000000000"
+        let deleteHex = "4e415456050000000100000009000000022a00000000000000"
         let deleteData = dataFromHex(deleteHex)
         deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
@@ -422,7 +449,7 @@ final class NativelyIosTests: XCTestCase {
     }
 
     func testMalformedHugeCountDoesNotAllocateFromUntrustedHeader() throws {
-        let bytes = dataFromHex("4e41545604000000ffffffff00000000")
+        let bytes = dataFromHex("4e41545605000000ffffffff00000000")
         try bytes.withUnsafeBytes { raw in
             XCTAssertThrowsError(try NativelyWireDecoder().decode(buffer: raw)) { error in
                 XCTAssertEqual(error as? NativelyWireError, .truncatedBuffer)
@@ -618,8 +645,9 @@ final class NativelyIosTests: XCTestCase {
         var payload = Data()
         for cmd in commands {
             switch cmd {
-            case .navigation:
-                preconditionFailure("Use literal navigation ABI fixtures")
+            case .navigation, .publicationOpen, .publicationStage,
+                 .publicationPublish, .publicationAbort, .publicationQueryStatus:
+                preconditionFailure("Use literal navigation and publication ABI fixtures")
             case .createNode(let id, let viewType):
                 payload.append(0x01)
                 var idLE = id.littleEndian
@@ -1629,9 +1657,14 @@ final class NativelyIosTests: XCTestCase {
         root.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
         host.rootView = root
         let cached = host.lastEnvironmentSnapshot
+        #if canImport(UIKit)
+        let sheet = EnvironmentFixtureView()
+        sheet.fixtureSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 34, right: 0)
+        #else
         let sheet = UIView()
-        sheet.frame = CGRect(x: 0, y: 500, width: 400, height: 300)
         sheet.safeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 34, right: 0)
+        #endif
+        sheet.frame = CGRect(x: 0, y: 500, width: 400, height: 300)
         root.addSubview(sheet)
 
         let metrics = host.sampleEnvironment(in: sheet)
@@ -1653,9 +1686,14 @@ final class NativelyIosTests: XCTestCase {
 
         natively_ios_register_event_dispatcher(testEventDispatcher)
 
+        #if canImport(UIKit)
+        let root = EnvironmentFixtureView()
+        root.fixtureSafeAreaInsets = UIEdgeInsets(top: 44, left: 0, bottom: 34, right: 0)
+        #else
         let root = UIView()
-        root.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
         root.safeAreaInsets = UIEdgeInsets(top: 44, left: 0, bottom: 34, right: 0)
+        #endif
+        root.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
         NativelyIosHost.shared.rootView = root
 
         // Setting rootView should have triggered updateEnvironment()
@@ -1683,9 +1721,14 @@ final class NativelyIosTests: XCTestCase {
         natively_ios_register_event_dispatcher(testEventDispatcher)
 
         let host = NativelyIosHost.shared
+        #if canImport(UIKit)
+        let platformRoot = EnvironmentFixtureView()
+        platformRoot.fixtureSafeAreaInsets = UIEdgeInsets(top: 59, left: 0, bottom: 34, right: 0)
+        #else
         let platformRoot = UIView()
-        platformRoot.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
         platformRoot.safeAreaInsets = UIEdgeInsets(top: 59, left: 0, bottom: 34, right: 0)
+        #endif
+        platformRoot.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
         host.rootView = platformRoot
 
         // 1. Initial environment event emitted
@@ -1713,7 +1756,11 @@ final class NativelyIosTests: XCTestCase {
 
         // 3. Transition native host environment to landscape (852 x 393)
         platformRoot.frame = CGRect(x: 0, y: 0, width: 852, height: 393)
+        #if canImport(UIKit)
+        platformRoot.fixtureSafeAreaInsets = UIEdgeInsets(top: 0, left: 59, bottom: 21, right: 59)
+        #else
         platformRoot.safeAreaInsets = UIEdgeInsets(top: 0, left: 59, bottom: 21, right: 59)
+        #endif
         let didUpdate = host.updateEnvironment()
         XCTAssertTrue(didUpdate)
         XCTAssertEqual(sEventCount, 2)
@@ -1743,9 +1790,14 @@ final class NativelyIosTests: XCTestCase {
 
     func testNativelyIosGetEnvironmentCAbi() {
         NativelyIosHost.shared.reset()
+        #if canImport(UIKit)
+        let root = EnvironmentFixtureView()
+        root.fixtureSafeAreaInsets = UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0)
+        #else
         let root = UIView()
-        root.frame = CGRect(x: 0, y: 0, width: 375, height: 667)
         root.safeAreaInsets = UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0)
+        #endif
+        root.frame = CGRect(x: 0, y: 0, width: 375, height: 667)
         NativelyIosHost.shared.rootView = root
 
         var buffer = [UInt8](repeating: 0, count: 176)
@@ -1875,7 +1927,9 @@ final class NativelyIosTests: XCTestCase {
         ])
         alreadyVisible.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
         XCTAssertEqual(scrollView.contentOffset.y, 100, accuracy: 0.001)
+        #if !canImport(UIKit)
         XCTAssertNil(scrollView.lastEnsureVisibleTarget)
+        #endif
         XCTAssertEqual(scrollView.keyboardExtraEndRange, 0, accuracy: 0.001)
 
         let obscuredAtEnd = buildBatchBuffer(commands: [
@@ -1889,8 +1943,10 @@ final class NativelyIosTests: XCTestCase {
             ),
         ])
         obscuredAtEnd.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        #if !canImport(UIKit)
         XCTAssertEqual(Double(scrollView.lastEnsureVisibleTarget?.y ?? -1), 220, accuracy: 0.001)
         XCTAssertTrue(scrollView.ensureVisibleAnimationActive)
+        #endif
         XCTAssertEqual(scrollView.keyboardExtraEndRange, 100, accuracy: 0.001)
 
         scrollView.currentLogical = 220
@@ -1916,6 +1972,7 @@ final class NativelyIosTests: XCTestCase {
         #endif
     }
 
+    #if !canImport(UIKit)
     func testUserScrollCancelsEnsureVisibleIntentAndKeyboardDismissBehaviorMapsToNative() {
         let host = NativelyIosHost.shared
         let setup = buildBatchBuffer(commands: [
@@ -1964,6 +2021,7 @@ final class NativelyIosTests: XCTestCase {
         scrollView.finishDeferredKeyboardWorkForTesting()
         XCTAssertEqual(scrollView.contentOffset.y, 0, accuracy: 0.001)
     }
+    #endif
 
     func testNegativeScrollToOffsetRejected() {
         NativelyIosHost.shared.reset()

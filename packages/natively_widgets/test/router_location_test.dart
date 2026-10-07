@@ -25,10 +25,12 @@ void main() {
   Router makeRouter([String start = '/']) =>
       Router(routes: definitions, defaultLocation: start);
 
-  RouterConfiguration resolve(Router router, String path) => router.resolve(
-    RouterIntent(RouterIntentKind.go, Uri.parse(path)),
-    RouterSnapshot(revision: 0, entries: [], committedLocation: null),
-  );
+  RouterConfiguration resolve(Router router, String path) =>
+      router.resolve(
+            RouterIntent(RouterIntentKind.go, Uri.parse(path)),
+            RouterSnapshot(revision: 0, entries: [], committedLocation: null),
+          )
+          as RouterConfiguration;
 
   test('explicit root and nested hierarchy have no implicit prefix', () {
     final router = makeRouter();
@@ -44,6 +46,72 @@ void main() {
     );
     expect(nested.hierarchy.last, isA<NavigationPage<String>>());
     expect(() => resolve(router, '/missing'), throwsArgumentError);
+  });
+
+  test('nested leading slash retains ancestry and canonical identity', () {
+    Router nestedRouter(String childPath) => Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/premium/:tier',
+          builder: (_, _) => const Text('Premium'),
+          routes: [
+            NativeRoute<void>(
+              path: childPath,
+              name: 'buy',
+              presentation: NavigationPresentation.sheet,
+              builder: (_, _) => const Text('Buy'),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final relative = nestedRouter('buy');
+    final slashed = nestedRouter('/buy');
+    final relativeHierarchy = resolve(relative, '/premium/gold/buy').hierarchy;
+    final slashedHierarchy = resolve(slashed, '/premium/gold/buy').hierarchy;
+
+    expect(
+      slashedHierarchy.map((page) => page.location),
+      relativeHierarchy.map((page) => page.location),
+    );
+    expect(
+      slashedHierarchy.map((page) => page.key),
+      relativeHierarchy.map((page) => page.key),
+    );
+    expect(
+      slashed.locationForName('buy', pathParameters: {'tier': 'gold'}),
+      Uri.parse('/premium/gold/buy'),
+    );
+    expect(
+      (slashedHierarchy.last.configuration as NativeRouteState).pathParameters,
+      {'tier': 'gold'},
+    );
+
+    expect(
+      () => Router(
+        defaultLocation: '/',
+        routes: [
+          NativeRoute<void>(
+            path: '/',
+            builder: (_, _) => const Text('Home'),
+            routes: [
+              NativeRoute<void>(
+                path: 'buy',
+                builder: (_, _) => const Text('A'),
+              ),
+              NativeRoute<void>(
+                path: '/buy',
+                builder: (_, _) => const Text('B'),
+              ),
+            ],
+          ),
+        ],
+      ),
+      throwsArgumentError,
+    );
   });
 
   test('route presentation defaults to page and uses the existing model', () {

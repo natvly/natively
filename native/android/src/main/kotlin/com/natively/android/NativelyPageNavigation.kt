@@ -318,7 +318,7 @@ internal class NativelyPageNavigation(
         val pop = incoming.isEmpty() && removed.isNotEmpty()
         require((push || pop || incoming.isNotEmpty()) && desired.dropLast(1).all { it.kind == 0 } &&
             desired.last().kind in 0..2 && (incoming.isEmpty() || committed.isEmpty() ||
-            committed.last().kind == 0) && (push || pop || incoming.all { it.kind == 0 }))
+            committed.last().kind == 0) && incoming.dropLast(1).all { it.kind == 0 })
         require(incoming.all { rootUnowned(it.root) }) { "Incoming route root already has an owner" }
         return desired
     }
@@ -335,7 +335,7 @@ internal class NativelyPageNavigation(
             active = transaction
             reconciliationIncoming = incoming
             val operation = manager.beginTransaction().setReorderingAllowed(true)
-            incoming.forEach { route ->
+            incoming.filter { it.kind != 2 }.forEach { route ->
                 val fragment = NativelyRouteFragment().apply {
                     bind(this@NativelyPageNavigation.host, transaction, route,
                         stagedReconciliation = true)
@@ -348,6 +348,23 @@ internal class NativelyPageNavigation(
             }
             committed.lastOrNull()?.let { fragments.getValue(it.presentation).setCoveredByPresentation(true) }
             operation.commit()
+            incoming.lastOrNull()?.takeIf { it.kind == 2 }?.let { route ->
+                val fragment = NativelyRouteFragment().apply {
+                    bind(this@NativelyPageNavigation.host, transaction, route,
+                        stagedReconciliation = true)
+                    onPresentationChanged = ::observeSettlement
+                }
+                fragments[route.presentation] = fragment
+                val sheet = NativelySheetFragment().apply {
+                    bind(fragment, stagedForReconciliation = true)
+                    interactionStarted = ::onSheetInteractionStarted
+                    interactionCancelled = ::onSheetInteractionCancelled
+                    terminalHidden = ::observeSettlement
+                }
+                sheets[route.presentation] = sheet
+                manager.beginTransaction().setReorderingAllowed(true)
+                    .add(sheet, "natively:$epoch:$navigator:${route.presentation}").commit()
+            }
         } else if (push) {
             val route = desired.last()
             check(host.registry.getValue(route.root).parent == null)
@@ -530,7 +547,8 @@ internal class NativelyPageNavigation(
             // A staged route is already attached and measured. Hide/show records
             // reversible native page entries without recreating its content.
             manager.beginTransaction().setReorderingAllowed(true).apply {
-                reconciliationIncoming.forEach { hide(fragments.getValue(it.presentation)) }
+                reconciliationIncoming.filter { it.kind != 2 }
+                    .forEach { hide(fragments.getValue(it.presentation)) }
                 removed.forEach { route ->
                     fragments[route.presentation]?.takeIf { it.isAdded }?.let { remove(it) }
                 }
@@ -542,6 +560,12 @@ internal class NativelyPageNavigation(
                 val fragment = fragments.getValue(route.presentation)
                 val last = index == reconciliationIncoming.lastIndex
                 fragment.publishReconciliation(covered = !last)
+                if (route.kind == 2) {
+                    val presenter = transaction.desired[transaction.desired.indexOf(route) - 1]
+                    check(previous === fragments[presenter.presentation])
+                    sheets.getValue(route.presentation).publishReconciliation()
+                    return@forEachIndexed
+                }
                 val operation = manager.beginTransaction().setReorderingAllowed(true)
                 previous?.let { predecessor ->
                     predecessor.setCoveredByPresentation(true)
@@ -549,7 +573,8 @@ internal class NativelyPageNavigation(
                 }
                 operation.show(fragment)
                 operation.setMaxLifecycle(fragment,
-                    if (last) Lifecycle.State.RESUMED else Lifecycle.State.STARTED)
+                    if (last || reconciliationIncoming.getOrNull(index + 1)?.kind == 2)
+                        Lifecycle.State.RESUMED else Lifecycle.State.STARTED)
                 if (previous != null) {
                     val entryName = "natively:$epoch:$navigator:${route.presentation}"
                     operation.addToBackStack(entryName)

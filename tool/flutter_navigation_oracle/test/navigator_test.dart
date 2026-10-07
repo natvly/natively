@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _DisposalRoute<T> extends PageRouteBuilder<T> {
   _DisposalRoute({required super.pageBuilder, super.settings});
+
+  bool get observedHasActiveRouteBelow => hasActiveRouteBelow;
+
   final nextChanges = <Route<dynamic>?>[];
   final poppedNext = <Route<dynamic>>[];
   @override
@@ -67,7 +70,7 @@ void main() {
       expect(result, same(detail.popped));
       await tester.pumpAndSettle();
       expect(detail.isCurrent, isTrue);
-      expect(detail.hasActiveRouteBelow, isTrue);
+      expect(detail.observedHasActiveRouteBelow, isTrue);
       expect(home.isCurrent, isFalse);
       expect(home.nextChanges, [null, detail]);
       expect(detail.nextChanges, [null]);

@@ -74,12 +74,14 @@ class _Operation {
     this.build, {
     this.result,
     this.routerGeneration,
+    this.validateRequest,
     this.popValue,
     this.isPop = false,
   });
   final List<NavigationEntry> Function() build;
   final _Result<Object?>? result;
   final int? routerGeneration;
+  final bool Function()? validateRequest;
   final Object? popValue;
   final bool isPop;
   late final int operationId;
@@ -265,6 +267,7 @@ class NavigationTransactions {
       _environments[presentationId]?.direction;
 
   int newRouterIntent() => ++_routerGeneration;
+  int get routerGeneration => _routerGeneration;
 
   NavigationOperation<T> push<T>(NavigationRouteSpec<T> spec) =>
       _insert(spec, null);
@@ -274,51 +277,66 @@ class NavigationTransactions {
   ) => _insert(spec, lifetime);
   NavigationOperation<T> replaceTail<T>(
     int lifetime,
-    NavigationRouteSpec<T> spec,
-  ) => _insert(spec, lifetime, requireTail: true);
+    NavigationRouteSpec<T> spec, {
+    int? routerGeneration,
+    bool Function()? validateRequest,
+  }) => _insert(
+    spec,
+    lifetime,
+    requireTail: true,
+    routerGeneration: routerGeneration,
+    validateRequest: validateRequest,
+  );
 
   NavigationOperation<T> _insert<T>(
     NavigationRouteSpec<T> spec,
     int? target, {
     bool requireTail = false,
+    int? routerGeneration,
+    bool Function()? validateRequest,
   }) {
-    ++_routerGeneration;
+    if (routerGeneration == null) ++_routerGeneration;
     final result = spec._createResult();
-    final op = _Operation(() {
-      final specs = committed.map((e) => e.spec).toList();
-      final index = target == null
-          ? specs.length
-          : committed.indexWhere((e) => e.lifetimeId == target);
-      if (index < 0) {
-        throw const NavigationFailure(
-          'Replacement target is no longer committed',
+    final op = _Operation(
+      () {
+        final specs = committed.map((e) => e.spec).toList();
+        final index = target == null
+            ? specs.length
+            : committed.indexWhere((e) => e.lifetimeId == target);
+        if (index < 0) {
+          throw const NavigationFailure(
+            'Replacement target is no longer committed',
+          );
+        }
+        if (requireTail && index != specs.length - 1) {
+          throw const NavigationFailure(
+            'Replacement target is no longer the committed top route',
+          );
+        }
+        if (target == null) {
+          specs.add(spec);
+        } else {
+          specs[index] = spec;
+        }
+        _validate(specs);
+        final entry = NavigationEntry._(
+          spec,
+          ++_lifetime,
+          ++_presentation,
+          result,
         );
-      }
-      if (requireTail && index != specs.length - 1) {
-        throw const NavigationFailure(
-          'Replacement target is no longer the committed top route',
-        );
-      }
-      if (target == null) {
-        specs.add(spec);
-      } else {
-        specs[index] = spec;
-      }
-      _validate(specs);
-      final entry = NavigationEntry._(
-        spec,
-        ++_lifetime,
-        ++_presentation,
-        result,
-      );
-      final entries = committed.toList();
-      if (target == null) {
-        entries.add(entry);
-      } else {
-        entries[index] = entry;
-      }
-      return _presenters(entries);
-    }, result: result);
+        final entries = committed.toList();
+        if (target == null) {
+          entries.add(entry);
+        } else {
+          entries[index] = entry;
+        }
+        return _presenters(entries);
+      },
+      result: result,
+      routerGeneration: routerGeneration,
+      validateRequest: validateRequest,
+    );
     _enqueue(op);
     return NavigationOperation._(op.done.future, result.completer.future);
   }
@@ -362,47 +380,52 @@ class NavigationTransactions {
   Future<void> reconcile(
     List<NavigationRouteSpec<Object?>> configuration, {
     int? routerGeneration,
+    bool Function()? validateRequest,
   }) {
     if (routerGeneration == null) ++_routerGeneration;
     final specs = List<NavigationRouteSpec<Object?>>.of(configuration);
-    final op = _Operation(() {
-      _validate(specs);
-      var prefix = true;
-      final entries = <NavigationEntry>[];
-      for (var i = 0; i < specs.length; i++) {
-        final spec = specs[i];
-        final old = i < committed.length ? committed[i] : null;
-        prefix =
-            prefix &&
-            old != null &&
-            old.spec.key == spec.key &&
-            old.spec.compatibility == spec.compatibility &&
-            old.spec.resultType == spec.resultType;
-        if (prefix) {
-          entries.add(
-            NavigationEntry._(
-              spec,
-              old.lifetimeId,
-              old.spec.presentation == spec.presentation
-                  ? old.presentationId
-                  : ++_presentation,
-              old._result,
-            ),
-          );
-        } else {
-          final result = spec._createResult();
-          // Declarative routes have no caller awaiting a result Future.
-          result.completer.future.then<void>(
-            (_) {},
-            onError: (Object error) {},
-          );
-          entries.add(
-            NavigationEntry._(spec, ++_lifetime, ++_presentation, result),
-          );
+    final op = _Operation(
+      () {
+        _validate(specs);
+        var prefix = true;
+        final entries = <NavigationEntry>[];
+        for (var i = 0; i < specs.length; i++) {
+          final spec = specs[i];
+          final old = i < committed.length ? committed[i] : null;
+          prefix =
+              prefix &&
+              old != null &&
+              old.spec.key == spec.key &&
+              old.spec.compatibility == spec.compatibility &&
+              old.spec.resultType == spec.resultType;
+          if (prefix) {
+            entries.add(
+              NavigationEntry._(
+                spec,
+                old.lifetimeId,
+                old.spec.presentation == spec.presentation
+                    ? old.presentationId
+                    : ++_presentation,
+                old._result,
+              ),
+            );
+          } else {
+            final result = spec._createResult();
+            // Declarative routes have no caller awaiting a result Future.
+            result.completer.future.then<void>(
+              (_) {},
+              onError: (Object error) {},
+            );
+            entries.add(
+              NavigationEntry._(spec, ++_lifetime, ++_presentation, result),
+            );
+          }
         }
-      }
-      return _presenters(entries);
-    }, routerGeneration: routerGeneration);
+        return _presenters(entries);
+      },
+      routerGeneration: routerGeneration,
+      validateRequest: validateRequest,
+    );
     _enqueue(op);
     return op.done.future;
   }
@@ -597,6 +620,9 @@ class NavigationTransactions {
       try {
         if (op.routerGeneration != null &&
             op.routerGeneration != _routerGeneration) {
+          throw const NavigationFailure('Router intent was superseded');
+        }
+        if (op.validateRequest != null && !op.validateRequest!()) {
           throw const NavigationFailure('Router intent was superseded');
         }
         final desired = op.build();

@@ -1,14 +1,29 @@
 # Phase 14 navigation implementation and acceptance plan
 
-Gate status (2026-10-06): Phase 14A **COMPLETE**; Phase 14B **COMPLETE** with
+Gate status (2026-10-07): Phase 14A **COMPLETE**; Phase 14B **COMPLETE** with
 project-owner approval on 2026-10-05; Phase 14C **COMPLETE** with project-owner
-approval on 2026-10-06; Phase 14D and 14E **NOT STARTED**.
+approval on 2026-10-06; Phase 14D **COMPLETE** with project-owner approval on
+2026-10-07; Phase 14E **NOT STARTED**.
 Phase 14 overall remains **IN PROGRESS**. The permanent core navigation smoke
 gate below remains required for later Phase 14 native-navigation changes.
 ADR-0031 Phase 14D architecture was accepted by explicit project-owner approval
 on 2026-10-06; its nullable-string guard API and direct `NativeRouteState`
 parameter were explicitly corrected on 2026-10-06. Phase 14D implementation is
-authorised but has not begun.
+authorised and began on 2026-10-06. The project owner explicitly accepted
+the `refreshListenable` amendment on 2026-10-06, and implementation resumed.
+On 2026-10-07 the project owner corrected ADR-0031 so refresh and explicit
+reevaluation automatically retry a valid original redirected intent; the
+public continuation token/getter/resume method were removed.
+The 2026-10-07 deferred-result amendment keeps a redirected typed push/replace
+caller pending until the intended destination commits and owns its route result;
+redirect routes never own that caller result. Abandonment settles it with null
+after the abandoning transaction commits.
+Phase 14D's reconciled technical acceptance, affected iOS and Android runtime
+evidence, resolved same-process iOS sheet-test ordering issue and complete
+repository verification gate were accepted by the project owner on 2026-10-07.
+The admitted public policy surface remains experimental. Implementation and
+native-runtime evidence is recorded in the
+[Phase 14D acceptance record](phase_14d_policy_implementation_acceptance.md).
 
 Initial production authorization (2026-09-26): Architecture amended by explicit
 approval: Android modals use full-screen AndroidX Fragment; iOS uses
@@ -64,7 +79,7 @@ This sequence records the initial plan. Current gate status is recorded above.
    cancelled gestures, composition termination and zero accepted-edit echo.
 6. Implement the public router driver and built-in matcher: nested paths, names,
    path/query values, hierarchy reconciliation, guards, redirects, generation
-   races, reevaluation and continuation. Prove an alternative router works through
+   races, reevaluation and private redirected-intent retry. Prove an alternative router works through
    exported APIs and direct Navigator use works without the built-in Router.
 7. Add NativeApp.router and cold/warm URI ingress to existing bootstraps. Verify
    reload retains compatible identity and restart rejects old callbacks. Update
@@ -86,8 +101,8 @@ This sequence records the initial plan. Current gate status is recorded above.
 | Lifecycle | Ordered insertion/presentation/coverage/reveal/removal/disposal and safe reentrant actions |
 | Editing | Focused exit, keyboard/IME, composition, selection, autofill and cancelled native interaction tests |
 | Router | Static/nested matching, inherited parameters, repeated query values, names, encoding, malformed/unmatched routes |
-| Policy | Ancestor ordering, nullable allow/redirect results, redirect chains/loops, policy failures, explicit reevaluation and stale async result rejection |
-| Continuation | Redirect retains destination; resume is single-use and re-evaluates guards |
+| Policy | Ancestor ordering, nullable allow/redirect results, redirect chains/loops, policy failures, explicit reevaluation and stale async result rejection; accepted Router-scoped `refreshListenable` contract is tracked in the Phase 14D audit |
+| Redirected intent | Navigator privately retains the original intent and any unbound typed caller result; refresh retries policy, while committed departure or dismissal abandons it exactly once |
 | Deep links | Cold and warm native delivery through actual bootstrap; later intent supersedes pending earlier routing |
 | Extensibility | Alternative driver importing public API only; independent imperative Navigator |
 | Runtime | Compatible reload retains stack and IDs; restart resets native ownership and rejects old epochs |

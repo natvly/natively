@@ -191,6 +191,52 @@ acceptance evidence and implementation order. No pending Flutter parameter is
 promoted by this audit alone; Phase 14C is complete with project-owner sign-off
 dated 2026-10-06.
 
+## Phase 14D policy API audit (2026-10-07)
+
+The pinned baseline remains Flutter 3.47.2 / Dart 3.13.2. The complete Flutter
+`Router`, `Navigator`, `Route`, and `Page` inventories above were rechecked for
+this policy addition. Flutter core has no route-guard or redirect-continuation
+constructor/property in that inventory. The accepted [ADR-0031](../adr/0031-router-policy-and-redirect-continuation.md)
+therefore admits an **experimental Natively-specific policy contract**, not new
+Flutter compatibility claims. The existing `Navigator` constructor and
+imperative navigation signatures are unchanged.
+
+| Phase 14D public surface | Classification / boundary |
+| --- | --- |
+| `NativeRoute.guard: RouteGuard?`, where `RouteGuard = FutureOr<String?> Function(NativeRouteState)` | Admitted experimentally as Natively policy. `null` allows; an absolute application location redirects. The immutable state carries only the already admitted location and decoded parameters, with no `BuildContext` or mounted lifetime. No `RoutePolicyContext`, typed allow/deny wrapper, or Flutter guard signature is claimed. |
+| `Router.refreshListenable: Listenable?` | Admitted experimentally for the built-in Natively Router. The application owns the source; each mounted Navigator owns its subscription. This is not Flutter core `Router<T>`'s route-information provider or delegate. |
+| `RouterDriver.resolve` returning its existing `FutureOr<RouterConfiguration>` | The asynchronous side of the already accepted 14C public signature is now admitted. Alternative drivers retain the same public entry point. |
+| `RouterConfiguration.redirectedFrom`, `RouterPolicyException` and `RouterPolicyFailureReason` | Admitted experimentally as Natively-specific request provenance and framework-defined policy failure values. They are not Flutter `Route`, `RouteSettings`, or `RouteInformation` properties. |
+| `NavigatorState.reevaluateRoutes` | Admitted experimentally as the manual trigger for the same policy evaluator used by `refreshListenable`. It retries a valid internal original redirected intent first; otherwise it reevaluates the current routed location. `RouterContinuation`, `redirectContinuation` and `resumeContinuation` are not public after the explicit 2026-10-07 project-owner correction. |
+| Foundation `Listenable` and `ChangeNotifier` | Their admitted member surface and explicit exclusions remain classified in [API_FIDELITY.md](../API_FIDELITY.md). The existing `ChangeNotifier` type is now exported through the canonical `package:natively` barrel so a public Router example can supply `refreshListenable` without another notification abstraction. |
+
+`NativeApp.router({required RouterDriver router})` remains the only router app
+constructor. Its startup location still comes solely from
+`RouterDriver.defaultLocation`; Phase 14D adds asynchronous policy evaluation
+inside the mounted Navigator, not another startup parameter. Phase 14E URI
+ingress is not admitted. The technical evidence and remaining checks are tracked
+in the [Phase 14D implementation acceptance record](phase_14d_policy_implementation_acceptance.md).
+
+The 2026-10-07 deferred typed-result amendment adds no public symbol. For a
+redirected `pushPath<T>` or `replacePath<T>`, the existing returned Future stays
+unbound to a route while policy-created routes are current; after the intended
+destination commits, it forwards that real route's result. Redirect target
+types do not constrain `T`. Direct navigation and `go` keep their existing
+result contracts.
+
+The 2026-10-07 unannotated-route correction also adds no public symbol. Dart
+infers `NativeRoute<Object?>` and `NavigationPage<Object?>` for an ordinary
+unannotated declaration, so a typed `pushPath<T>` or `replacePath<T>` may use
+that broad declaration. The caller's requested `T` is retained across an
+automatic redirected-intent retry and checked against the real route's returned
+value when it pops. Explicit `NativeRoute<dynamic>` is likewise broad; a
+concrete declared result type still requires the matching requested type.
+The routed result Future is never converted by an unchecked Future cast.
+Phase 14D technical acceptance and project-owner completion approval were
+recorded on 2026-10-07 in the linked acceptance record. This does not change
+the experimental classification of the admitted public policy surface; Phase
+14E platform URI ingress remains NOT STARTED.
+
 ## Open prerequisites
 
 Audit any additional Flutter-like class introduced, including observers

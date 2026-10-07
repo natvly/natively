@@ -1075,7 +1075,8 @@ Exit criteria:
 
 **Status: IN PROGRESS — Phase 14A COMPLETE (2 October 2026); Phase 14B
 COMPLETE with project-owner approval (5 October 2026); Phase 14C COMPLETE
-with project-owner approval (6 October 2026); Phase 14D–14E NOT STARTED.
+with project-owner approval (6 October 2026); Phase 14D COMPLETE with
+project-owner approval (7 October 2026); Phase 14E NOT STARTED.
 Public APIs below are admitted only as recorded in the supported-surface record.**
 
 Create and accept a dedicated navigation ADR/spec before implementation. Navigation
@@ -1181,7 +1182,8 @@ admits `.modal` and `.sheet` only with a valid base-page presenter.
 The [Phase 14C acceptance record](tasks/phase_14c_router_location_preflight.md)
 contains the completed Router checks and permanent native-gate evidence.
 The project owner accepted the technical evidence and completed this gate on
-2026-10-06. Phase 14 overall remains in progress; 14D and 14E are not started.
+2026-10-06. At Phase 14C completion, Phase 14 overall remained in progress;
+14D and 14E had not started.
 
 Layer the built-in Router above Navigator through the public driver contract.
 Establish `NativeApp(home: ...)` and its `NativeApp.router` alternative on one
@@ -1200,12 +1202,17 @@ configurations; Navigator does not depend on built-in Router internals.
 
 #### Phase 14D — Routing policy, redirects, guards and races
 
-**Status: NOT STARTED.**
+**Status: COMPLETE — project-owner approval dated 2026-10-07.**
 
 ADR-0031 architecture was accepted by explicit project-owner approval on
 2026-10-06; its nullable-string public guard contract and direct
 `NativeRouteState` callback parameter were explicitly corrected on 2026-10-06.
-Phase 14D implementation is authorised but has not begun.
+Phase 14D production implementation began on 2026-10-06. The project owner
+accepted the `refreshListenable` amendment to ADR-0031 on 2026-10-06, and
+implementation resumed. The reconciled technical acceptance matrix, affected
+iOS and Android runtime evidence, resolved iOS sheet-test ordering issue and
+complete repository verification gate were accepted at completion. The public
+policy surface remains experimental as recorded in `SUPPORTED_SURFACE.md`.
 
 Add generic guards, redirects, redirect-loop detection and deterministic policy
 resolution. Support authentication and onboarding as use cases of the generic
@@ -1372,8 +1379,8 @@ Required semantics:
 Protected navigation must be modelled as a general route-guard capability rather
 than an authentication-specific feature.
 
-Accepted Phase 14D guard syntax (not implemented yet); guards and redirects
-are not admitted in Phase 14C:
+Accepted Phase 14D guard syntax (implemented experimentally during Phase 14D);
+guards and redirects were not admitted in Phase 14C:
 
 ```dart
 NativeRoute(
@@ -1396,6 +1403,9 @@ ADR-0031 defines:
 - ordering when multiple ancestor/route guards apply
 - inheritance of a parent guard across a protected route subtree
 - guard re-evaluation rules when application state changes
+- accepted Router-scoped `refreshListenable` notification input, converging
+  with explicit `NavigatorState.reevaluateRoutes()` under the same Navigator
+  policy path
 - redirect-loop detection and deterministic failure behaviour
 - races between in-flight guard/redirect work and newer navigation intents
 - how imperative `push` and hierarchy-changing `go` use the guard pipeline,
@@ -1419,8 +1429,15 @@ resume deterministically:
 /orders/500
 ```
 
-The exact continuation API is part of the ADR. It must not depend on a hard-coded
-authentication service.
+ADR-0031's accepted 2026-10-07 correction keeps the original redirected intent
+inside Navigator. A `refreshListenable` notification automatically retries it;
+applications do not handle continuation tokens. This remains generic policy,
+not an authentication-specific service.
+The same day's project-owner result amendment keeps a redirected `pushPath<T>`
+or `replacePath<T>` caller Future privately pending while redirect routes are
+current. Only the admitted original destination's real route lifetime can
+eventually supply `T`; dismissal of the redirect flow before admission
+completes the pending caller with `null` after native settlement.
 
 ### Route presentation: page, modal and sheet
 
@@ -1533,8 +1550,8 @@ and the native host to pop/dismiss the same route twice.
 - nested parameters and cold/warm deep links have route-stack acceptance tests
 - generic route guards are supported for the admitted surface and can protect a route
   subtree without authentication-specific coupling
-- protected-route redirects can preserve and later resume an intended destination
-  using the accepted continuation contract
+- protected-route redirects preserve and automatically retry the original intent
+  through the accepted Navigator-owned policy contract
 - redirect loops, asynchronous navigation races and guard/navigation races are
   deterministic and tested for the admitted surface
 - page/modal/sheet presentation uses genuine native host mechanisms on both platforms

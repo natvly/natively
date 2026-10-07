@@ -6,6 +6,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/native_control.dart';
+import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:test/test.dart';
 
 class _Consumer implements MutationConsumer {
@@ -60,24 +61,35 @@ class _AlternateDriver implements RouterDriver {
 
   final committed = <Uri?>[];
   void Function(RouterSnapshot)? onCommit;
+  FutureOr<RouterConfiguration> Function(RouterIntent, RouterSnapshot)?
+  customResolve;
 
   @override
-  RouterConfiguration resolve(RouterIntent intent, RouterSnapshot snapshot) {
-    final path = intent.location.path;
+  FutureOr<RouterConfiguration> resolve(
+    RouterIntent intent,
+    RouterSnapshot snapshot,
+  ) => customResolve?.call(intent, snapshot) ?? configuration(intent.location);
+
+  RouterConfiguration configuration(
+    Uri location, {
+    RouterIntent? redirectedFrom,
+  }) {
+    final path = location.path;
     if (path != '/' && path != '/other') {
-      throw ArgumentError.value(intent.location, 'location');
+      throw ArgumentError.value(location, 'location');
     }
 
     return RouterConfiguration(
-      location: intent.location,
+      location: location,
       hierarchy: [
         NavigationPage<void>(
           key: ValueKey(path),
-          location: intent.location,
+          location: location,
           configuration: path,
           builder: (_) => const _Leaf(),
         ),
       ],
+      redirectedFrom: redirectedFrom,
     );
   }
 
@@ -269,10 +281,71 @@ void main() {
       await goOther;
       expect(navigator.committedLocation?.path, '/other');
 
-      await settleNext([], [nextOther.presentationId]);
+      final replacementHome = await settleNext([], [nextOther.presentationId]);
       await reentrant;
       expect(navigator.committedLocation?.path, '/');
       expect(driver.committed.last?.path, '/');
+
+      final pending = Completer<RouterConfiguration>();
+      driver.customResolve = (intent, _) => intent.location.path == '/other'
+          ? pending.future
+          : driver.configuration(intent.location);
+      final stale = navigator.goNamed('other');
+      final preparesBeforeStale = consumer.commands
+          .where((command) => command.action == NativeNavigationAction.prepare)
+          .length;
+      await navigator.goNamed('home');
+      pending.complete(driver.configuration(Uri.parse('/other')));
+      await expectLater(stale, throwsA(isA<NavigationFailure>()));
+      expect(navigator.committedLocation?.path, '/');
+      expect(
+        consumer.commands
+            .where(
+              (command) => command.action == NativeNavigationAction.prepare,
+            )
+            .length,
+        preparesBeforeStale,
+      );
+
+      driver.customResolve = (intent, _) => intent.location.path == '/other'
+          ? driver.configuration(Uri.parse('/'), redirectedFrom: intent)
+          : driver.configuration(intent.location);
+      await navigator.goNamed('other');
+      expect(navigator.committedLocation?.path, '/');
+
+      driver.customResolve = null;
+      final resumed = navigator.reevaluateRoutes();
+      await settleNext([], [replacementHome.presentationId]);
+      await resumed;
+      expect(navigator.committedLocation?.path, '/other');
+
+      final preparesBeforeReevaluation = consumer.commands
+          .where((command) => command.action == NativeNavigationAction.prepare)
+          .length;
+      await navigator.reevaluateRoutes();
+      expect(navigator.committedLocation?.path, '/other');
+      expect(
+        consumer.commands
+            .where(
+              (command) => command.action == NativeNavigationAction.prepare,
+            )
+            .length,
+        preparesBeforeReevaluation,
+      );
+
+      final failure = StateError('alternative driver policy failed');
+      driver.customResolve = (_, _) =>
+          Future<RouterConfiguration>.error(failure);
+      await expectLater(navigator.reevaluateRoutes(), throwsA(same(failure)));
+      expect(navigator.committedLocation?.path, '/other');
+      expect(
+        consumer.commands
+            .where(
+              (command) => command.action == NativeNavigationAction.prepare,
+            )
+            .length,
+        preparesBeforeReevaluation,
+      );
     },
   );
 

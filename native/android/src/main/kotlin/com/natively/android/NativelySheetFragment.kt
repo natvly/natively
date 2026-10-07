@@ -35,11 +35,13 @@ internal class NativelySheetFragment : DialogFragment() {
     private var ordinaryBack: OnBackPressedCallback? = null
     private var sessionClosed = false
     private var hideCompleted = false
+    private var stagedForReconciliation = false
     val isTerminalHidden: Boolean get() = hideCompleted
 
-    fun bind(route: NativelyRouteFragment) {
+    fun bind(route: NativelyRouteFragment, stagedForReconciliation: Boolean = false) {
         check(!isAdded && !this::route.isInitialized)
         this.route = route
+        this.stagedForReconciliation = stagedForReconciliation
     }
 
     override fun onCreate(state: Bundle?) {
@@ -118,7 +120,18 @@ internal class NativelySheetFragment : DialogFragment() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         window.setLayout(-1, -1)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        if (sessionClosed) return
+        if (stagedForReconciliation) {
+            window.setDimAmount(0f)
+            window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+            window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+            window.attributes = window.attributes.apply { alpha = 0f }
+        }
+        if (sessionClosed || stagedForReconciliation) return
+        installBackCallback()
+    }
+
+    private fun installBackCallback() {
+        val window = requireDialog().window ?: error("Sheet requires a dialog window")
         if (Build.VERSION.SDK_INT >= 34) {
             val callback = object : OnBackAnimationCallback {
                 override fun onBackStarted(backEvent: BackEvent) {
@@ -165,6 +178,16 @@ internal class NativelySheetFragment : DialogFragment() {
     fun requestHidden() {
         check(!sessionClosed && !hideCompleted)
         behavior.state = BottomSheetBehavior.STATE_HIDDEN
+    }
+
+    fun publishReconciliation() {
+        check(stagedForReconciliation && !sessionClosed && isAdded)
+        stagedForReconciliation = false
+        val window = requireDialog().window ?: error("Sheet requires a dialog window")
+        window.attributes = window.attributes.apply { alpha = 1f }
+        window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        installBackCallback()
     }
 
     override fun onDismiss(dialog: DialogInterface) {

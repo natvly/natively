@@ -289,6 +289,23 @@ final class NavigationPageTests: XCTestCase {
             rootAvailable: { host.registry[$0] != nil },
             rootUnowned: { host.registry[$0]?.superview == nil }), [store, product])
 
+        XCTAssertEqual(apply(batch([node(70), node(80)]), host), .ok)
+        let premium = NativelyNavigationPresentation(lifetime: 7, presentation: 7,
+            root: 70, presenter: 0, kind: 0)
+        let buy = NativelyNavigationPresentation(lifetime: 8, presentation: 8,
+            root: 80, presenter: 7, kind: 2)
+        let pageAndSheet = NativelyNavigationCommand(action: 1,
+            identity: replace.identity, edits: [
+                NativelyNavigationEdit(kind: 0, index: 1, lifetime: 2, oldPresentation: 2),
+                NativelyNavigationEdit(kind: 1, index: 1, incoming: premium),
+                NativelyNavigationEdit(kind: 1, index: 2, incoming: buy)
+            ])
+        XCTAssertEqual(try owner.projectPreparation(pageAndSheet,
+            rootAvailable: { host.registry[$0] != nil },
+            rootUnowned: { host.registry[$0]?.superview == nil }),
+            [NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+                root: 10, presenter: 0, kind: 0), premium, buy])
+
         id = replace.identity
         presentation = store.presentation
         tags.removeAll()

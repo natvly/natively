@@ -348,13 +348,14 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         let prefix = zip(committed, desired).prefix { $0 == $1 }.count
         let incoming = Array(desired.dropFirst(prefix))
         let removed = Array(committed.dropFirst(prefix))
-        let ordinaryPush = incoming.count == 1 && removed.isEmpty
         guard !incoming.isEmpty || !removed.isEmpty,
               incoming.allSatisfy({ next in !committed.contains { $0.presentation == next.presentation } }),
               desired.dropLast().allSatisfy({ $0.kind == 0 }),
               (desired.last?.kind ?? 3) <= 2,
               incoming.isEmpty || committed.isEmpty || committed.last?.kind == 0,
-              ordinaryPush || incoming.isEmpty || incoming.allSatisfy({ $0.kind == 0 }),
+              // The final incoming presentation may be a native overlay whose
+              // presenter is the preceding incoming page in this transaction.
+              incoming.dropLast().allSatisfy({ $0.kind == 0 }),
               incoming.allSatisfy({ rootUnowned($0.root) }) else { throw NativelyWireError.invalidNavigation }
         return desired
     }
@@ -450,7 +451,16 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             let next = preparationPages[index + 1]
             if controller.viewControllers.contains(where: { $0 === next }) { continue }
             guard controller.topViewController === route else { return }
-            controller.pushViewController(next, animated: index == preparationPages.count - 2)
+            if next.presentation.kind == 0 {
+                controller.pushViewController(next, animated: index == preparationPages.count - 2)
+            } else {
+                guard route.presentedViewController == nil,
+                      next.presentation.presenter == route.presentation.presentation else { fault(); return }
+                route.present(next, animated: true) { [weak self, weak next] in
+                    next?.presentationController?.delegate = self
+                    self?.settleOverlay(tx, outcome: 0)
+                }
+            }
             return
         }
     }

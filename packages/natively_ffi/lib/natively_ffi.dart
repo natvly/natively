@@ -33,7 +33,6 @@ export 'src/wire/measurement_encoder.dart'
         NativelyMeasurementEncoder;
 export 'src/wire/measurement_protocol.dart' show NativelyMeasurementProtocol;
 export 'src/wire/navigation_wire.dart' show NativeNavigationCodec;
-export 'src/wire/publication_wire.dart' show NativePublicationCodec;
 export 'src/wire/protocol.dart'
     show
         NativeHostErrorCode,
@@ -44,3 +43,4 @@ export 'src/wire/protocol.dart'
         nativelyWireAbiVersion,
         nativelyWireHeaderLength,
         nativelyWireMagic;
+export 'src/wire/publication_wire.dart' show NativePublicationCodec;

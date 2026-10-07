@@ -6,6 +6,7 @@ library;
 
 export 'package:natively_foundation/natively_foundation.dart'
     show
+        ChangeNotifier,
         Clipboard,
         ClipboardData,
         ClipboardPlatformService,
@@ -133,7 +134,10 @@ export 'package:natively_widgets/natively_widgets.dart'
         RouterEntry,
         RouterIntent,
         RouterIntentKind,
+        RouterPolicyException,
+        RouterPolicyFailureReason,
         RouterSnapshot,
+        RouteGuard,
         Orientation,
         Padding,
         Positioned,

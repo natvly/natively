@@ -105,6 +105,24 @@ void main() {
     var editorDisposals = 0;
     final submitted = <String>[];
     final changes = <String>[];
+    final pendingChildPolicy = Completer<String?>();
+    final childRouter = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const _Leaf()),
+        NativeRoute<void>(
+          path: '/held',
+          guard: (_) => pendingChildPolicy.future,
+          builder: (_, _) => const _Leaf(),
+        ),
+        NativeRoute<String>(
+          path: '/redirected',
+          guard: (_) => '/login',
+          builder: (_, _) => const _Leaf(),
+        ),
+        NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
+      ],
+    );
     final childRoute = _TrackedPageRoute<String>(
       builder: (_) => Column(
         children: [
@@ -125,8 +143,10 @@ void main() {
       ),
     );
     final parentRoute = _TrackedPageRoute<String>(
-      builder: (_) =>
-          Navigator(onGenerateInitialRoutes: (_, _) => [childRoute]),
+      builder: (_) => Navigator(
+        router: childRouter,
+        onGenerateInitialRoutes: (_, _) => [childRoute],
+      ),
     );
     unawaited(parentRoute.popped.then<void>((_) {}, onError: (Object _) {}));
     unawaited(childRoute.popped.then<void>((_) {}, onError: (Object _) {}));
@@ -372,12 +392,97 @@ void main() {
     root.dispatchEvent(editEvent, _editPayload('before'));
     expect(editorState!.controller.text, 'before');
     expect(changes, ['before']);
+    final redirectedResult = retainedStates.last.pushPath<String>(
+      '/redirected',
+    );
+    var redirectedResultCompleted = false;
+    unawaited(redirectedResult.then((_) => redirectedResultCompleted = true));
+    await Future<void>.delayed(Duration.zero);
+    engine.flush();
+    final redirectedPrepare = consumer.commands
+        .where(
+          (command) =>
+              command.action == NativeNavigationAction.prepare &&
+              command.identity.navigatorId == childId,
+        )
+        .last;
+    final loginPresentation = redirectedPrepare.edits.single.incoming!;
+    root.dispatchEvent(
+      childEvent,
+      NativeNavigationEvent.metrics(
+        redirectedPrepare.identity,
+        loginPresentation.presentationId,
+        1,
+        const NativeEnvironmentSnapshot(
+          logicalWidth: 400,
+          logicalHeight: 800,
+          devicePixelRatio: 2,
+          paddingLeft: 0,
+          paddingTop: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+          viewPaddingLeft: 0,
+          viewPaddingTop: 0,
+          viewPaddingRight: 0,
+          viewPaddingBottom: 0,
+          viewInsetsLeft: 0,
+          viewInsetsTop: 0,
+          viewInsetsRight: 0,
+          viewInsetsBottom: 0,
+          orientation: 1,
+          textDirection: 1,
+        ),
+      ),
+    );
+    engine.flush();
+    await Future<void>.delayed(Duration.zero);
+    engine.flush();
+    root.dispatchEvent(
+      childEvent,
+      NativeNavigationEvent.began(redirectedPrepare.identity),
+    );
+    root.dispatchEvent(
+      childEvent,
+      NativeNavigationEvent.settled(
+        redirectedPrepare.identity,
+        NavigationOutcome.committed,
+        2,
+        0,
+        [childPresentation, loginPresentation],
+      ),
+    );
+    engine.flush();
+    root.dispatchEvent(
+      childEvent,
+      NativeNavigationEvent.released(redirectedPrepare.identity, const []),
+    );
+    engine.flush();
+    await Future<void>.delayed(Duration.zero);
+    engine.flush();
+    expect(redirectedResultCompleted, isFalse);
+    final pendingOperation = retainedStates.last.goPath('/held');
+    final staleOperation = expectLater(
+      pendingOperation,
+      throwsA(isA<NavigationFailure>()),
+    );
+    await Future<void>.delayed(Duration.zero);
+    engine.flush();
+    expect(
+      consumer.commands.where(
+        (command) =>
+            command.action == NativeNavigationAction.prepare &&
+            command.identity.navigatorId == childId,
+      ),
+      hasLength(2),
+    );
     root.update(
       const NativeControlRoot(
         navigationSessionEpoch: 7,
         child: SizedBox(width: 400, height: 800),
       ),
     );
+    pendingChildPolicy.completeError(StateError('retired child policy'));
+    await staleOperation;
     engine.flush();
     // The native projection remains leased, but its old application action
     // has no logical route authority after parent reconciliation.
@@ -401,6 +506,7 @@ void main() {
     );
     expect(retirement.map((c) => c.identity.navigatorId), [childId]);
     final childRetirement = retirement.single.identity;
+    engine.flush();
     final leasedBatchCount = consumer.batches;
     for (var frame = 0; frame < 20; frame++) {
       engine.flush();
@@ -410,6 +516,7 @@ void main() {
       childEvent,
       NativeNavigationEvent.navigatorReleased(childRetirement, [
         childPresentation.presentationId,
+        loginPresentation.presentationId,
       ]),
     );
     await Future<void>.delayed(Duration.zero);
@@ -432,6 +539,7 @@ void main() {
       childEvent,
       NativeNavigationEvent.navigatorReleased(childRetirement, [
         childPresentation.presentationId,
+        loginPresentation.presentationId,
       ]),
     );
     root.dispatchEvent(
@@ -443,6 +551,8 @@ void main() {
     root.dispatchEvent(childAction);
     expect(childActions, 1);
     expect(await childRoute.popped, isNull);
+    expect(await redirectedResult, isNull);
+    expect(redirectedResultCompleted, isTrue);
     expect(await parentRoute.popped, isNull);
     expect(engine.committedSnapshot[NativeNodeId(childId)], isNull);
     expect(engine.committedSnapshot[NativeNodeId(parentId)], isNull);

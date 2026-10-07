@@ -825,6 +825,162 @@ class MountedNavigationRuntimeTest {
         }
     }
 
+    @Test fun publicRouterPolicyUsesNativePagesAndRefresh() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("publicRouterPolicy") == "true")
+
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title }
+        fun visibleLabel(title: String) = host.registry.values
+            .filterIsInstance<android.widget.TextView>()
+            .any { it.text.toString() == title && it.isShown }
+        fun onePage() = host.pageNavigators.values.singleOrNull()?.let {
+            it.committedRouteCount == 1 && it.isIdle
+        } == true
+        fun twoPages() = host.pageNavigators.values.singleOrNull()?.let {
+            it.committedRouteCount == 2 && it.isIdle
+        } == true
+
+        try {
+            awaitCondition("policy Home committed") {
+                button("Open protected account")?.isShown == true && onePage()
+            }
+            val home = button("Open protected account")!!
+
+            instrumentation.runOnMainSync {
+                assertTrue(button("Open async premium")!!.performClick())
+            }
+            instrumentation.waitForIdleSync()
+            assertTrue(onePage())
+            assertFalse(visibleLabel("Policy premium"))
+
+            instrumentation.runOnMainSync {
+                assertTrue(button("Approve async premium")!!.performClick())
+            }
+            try {
+                awaitCondition("async guard admits Premium and native Buy sheet") {
+                    visibleLabel("You Need to Pay for Premium") &&
+                        host.pageNavigators.values.singleOrNull()?.let {
+                            it.committedRouteCount == 3 && it.isIdle
+                        } == true
+                }
+            } catch (failure: AssertionError) {
+                val labels = host.registry.values.filterIsInstance<android.widget.TextView>()
+                    .map { "${it.text}:${it.isShown}" }
+                val navigator = host.pageNavigators.values.singleOrNull()
+                throw AssertionError(
+                    "Buy did not appear: labels=$labels routes=${navigator?.committedRouteCount} " +
+                        "idle=${navigator?.isIdle} fragments=" +
+                        "${navigator?.ownerFragment?.childFragmentManager?.fragments}", failure)
+            }
+            assertTrue(host.pageNavigators.values.single().ownerFragment.childFragmentManager
+                .fragments.any { it is NativelySheetFragment && it.isAdded })
+            instrumentation.runOnMainSync {
+                assertTrue(button("Dismiss buy")!!.performClick())
+            }
+            try {
+                awaitCondition("Buy dismissal restores interactive Premium") {
+                    visibleLabel("Policy premium") &&
+                        button("Open buy from premium")?.isShown == true && twoPages()
+                }
+            } catch (failure: AssertionError) {
+                val navigator = host.pageNavigators.values.singleOrNull()
+                val labels = host.registry.values.filterIsInstance<android.widget.TextView>()
+                    .map { "${it.text}:${it.isShown}" }
+                throw AssertionError(
+                    "Buy dismissal state: labels=$labels routes=${navigator?.committedRouteCount} " +
+                        "idle=${navigator?.isIdle} fragments=" +
+                        "${navigator?.ownerFragment?.childFragmentManager?.fragments}", failure)
+            }
+            instrumentation.runOnMainSync {
+                assertTrue(button("Open buy from premium")!!.performClick())
+            }
+            awaitCondition("retained Premium presents native Buy sheet") {
+                visibleLabel("You Need to Pay for Premium") &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 3 && it.isIdle
+                    } == true
+            }
+            assertTrue(host.pageNavigators.values.single().ownerFragment.childFragmentManager
+                .fragments.any { it is NativelySheetFragment && it.isAdded })
+            instrumentation.runOnMainSync {
+                assertTrue(button("Dismiss buy")!!.performClick())
+            }
+            awaitCondition("second Buy dismissal restores Premium input") {
+                visibleLabel("Policy premium") && button("Pop premium")?.isShown == true &&
+                    twoPages()
+            }
+            instrumentation.runOnMainSync {
+                assertTrue(button("Pop premium")!!.performClick())
+            }
+            try {
+                awaitCondition("Premium returns to retained Home") {
+                    home.isShown && button("Open protected account") === home && onePage()
+                }
+            } catch (failure: AssertionError) {
+                val navigator = host.pageNavigators.values.singleOrNull()
+                val labels = host.registry.values.filterIsInstance<android.widget.TextView>()
+                    .map { "${it.text}:${it.isShown}" }
+                throw AssertionError(
+                    "Premium pop state: labels=$labels routes=${navigator?.committedRouteCount} " +
+                        "idle=${navigator?.isIdle} fragments=" +
+                        "${navigator?.ownerFragment?.childFragmentManager?.fragments}", failure)
+            }
+
+            instrumentation.runOnMainSync { assertTrue(home.performClick()) }
+            awaitCondition("guard redirects to native Login") {
+                visibleLabel("Policy login") && twoPages()
+            }
+            assertFalse(visibleLabel("Policy account"))
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            awaitCondition("native Back dismisses redirected Login") {
+                home.isShown && button("Open protected account") === home &&
+                    visibleLabel("Account result: none") && onePage()
+            }
+
+            instrumentation.runOnMainSync { assertTrue(home.performClick()) }
+            awaitCondition("second redirect Login committed") {
+                visibleLabel("Policy login") && twoPages()
+            }
+            instrumentation.runOnMainSync {
+                assertTrue(button("Sign in")!!.performClick())
+            }
+            awaitCondition("continuation replaces Login with Account") {
+                visibleLabel("Policy account") && !visibleLabel("Policy login") &&
+                    button("Open protected account") === home && twoPages()
+            }
+
+            instrumentation.runOnMainSync {
+                assertTrue(button("Complete account")!!.performClick())
+            }
+            awaitCondition("original typed caller receives Account result") {
+                home.isShown && visibleLabel("Account result: approved") && onePage()
+            }
+
+            instrumentation.runOnMainSync { assertTrue(home.performClick()) }
+            awaitCondition("direct Account navigation remains available") {
+                visibleLabel("Policy account") && twoPages()
+            }
+            instrumentation.runOnMainSync {
+                assertTrue(button("Sign out")!!.performClick())
+            }
+            awaitCondition("reactive refresh redirects Account to Login") {
+                visibleLabel("Policy login") && !visibleLabel("Policy account") &&
+                    host.pageNavigators.values.singleOrNull()?.isIdle == true
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
     @Test fun publicRouterRevealedStoreReceivesRealTouch() {
         org.junit.Assume.assumeTrue(
             InstrumentationRegistry.getArguments().getString("publicRouterStoreTouch") == "true")

@@ -1015,7 +1015,7 @@ private func decodeNavigation(action: UInt8, body: UnsafeRawBufferPointer) throw
     switch action {
     case 1:
         try valid(identity.transaction % 2 == 1)
-        let count = Int(try number(2)); try valid(count > 0)
+        let count = Int(try number(2))
         guard count * 21 <= body.count - offset else { throw NativelyWireError.truncatedBuffer }
         var additions = false, previousRemove: Int64 = 0x100000000, previousAdd: Int64 = -1
         var incoming = Set<UInt64>(), outgoing = Set<UInt64>(), lifetimes = Set<UInt64>(), roots = Set<UInt64>()

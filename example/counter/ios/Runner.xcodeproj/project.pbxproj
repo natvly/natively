@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -12,7 +12,6 @@
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
-		F60000000000000000000001 /* GateDPublicationFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60000000000000000000011 /* GateDPublicationFixture.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -21,9 +20,11 @@
 		F40000000000000000000001 /* NativelyWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000011 /* NativelyWire.swift */; };
 		F40000000000000000000002 /* NativelyTextStyleResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000012 /* NativelyTextStyleResolver.swift */; };
 		F40000000000000000000003 /* NativelyMeasurementHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000013 /* NativelyMeasurementHost.swift */; };
-		F50000000000000000000000 /* NativelyAssets in Resources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000010 /* NativelyAssets */; };
 		F40000000000000000000004 /* NativelyNavigationTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000014 /* NativelyNavigationTransaction.swift */; };
 		F40000000000000000000005 /* NativelyPageNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000015 /* NativelyPageNavigation.swift */; };
+		F40000000000000000000006 /* NativelyIngressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000016 /* NativelyIngressStore.swift */; };
+		F50000000000000000000000 /* NativelyAssets in Resources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000010 /* NativelyAssets */; };
+		F60000000000000000000001 /* GateDPublicationFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60000000000000000000011 /* GateDPublicationFixture.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,7 +59,6 @@
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		F60000000000000000000011 /* GateDPublicationFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateDPublicationFixture.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
@@ -72,9 +72,11 @@
 		F40000000000000000000011 /* NativelyWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyWire.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyWire.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000012 /* NativelyTextStyleResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyTextStyleResolver.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000013 /* NativelyMeasurementHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyMeasurementHost.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift; sourceTree = SOURCE_ROOT; };
-		F50000000000000000000010 /* NativelyAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NativelyAssets; sourceTree = "<group>"; };
 		F40000000000000000000014 /* NativelyNavigationTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyNavigationTransaction.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000015 /* NativelyPageNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyPageNavigation.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyPageNavigation.swift; sourceTree = SOURCE_ROOT; };
+		F40000000000000000000016 /* NativelyIngressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyIngressStore.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyIngressStore.swift; sourceTree = SOURCE_ROOT; };
+		F50000000000000000000010 /* NativelyAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NativelyAssets; sourceTree = "<group>"; };
+		F60000000000000000000011 /* GateDPublicationFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateDPublicationFixture.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -141,6 +143,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				F40000000000000000000014 /* NativelyNavigationTransaction.swift */,
 				F40000000000000000000015 /* NativelyPageNavigation.swift */,
+				F40000000000000000000016 /* NativelyIngressStore.swift */,
 				F40000000000000000000011 /* NativelyWire.swift */,
 				F40000000000000000000010 /* NativelyIosHost.swift */,
 				F40000000000000000000012 /* NativelyTextStyleResolver.swift */,
@@ -309,6 +312,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				F40000000000000000000004 /* NativelyNavigationTransaction.swift in Sources */,
 				F40000000000000000000005 /* NativelyPageNavigation.swift in Sources */,
+				F40000000000000000000006 /* NativelyIngressStore.swift in Sources */,
 				F40000000000000000000001 /* NativelyWire.swift in Sources */,
 				F40000000000000000000000 /* NativelyIosHost.swift in Sources */,
 				F40000000000000000000002 /* NativelyTextStyleResolver.swift in Sources */,
@@ -408,8 +412,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/NativelyLinks.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 9N3BRJ9TBD;
+				DEVELOPMENT_TEAM = 7297224799;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -590,8 +595,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/NativelyLinks.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 9N3BRJ9TBD;
+				DEVELOPMENT_TEAM = 7297224799;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -613,8 +619,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/NativelyLinks.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 9N3BRJ9TBD;
+				DEVELOPMENT_TEAM = 7297224799;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

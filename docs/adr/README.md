@@ -67,7 +67,10 @@ If a decision needs to change:
 - ADR-0029: [NativeApp application API naming](0029-native-app-api-naming.md) (accepted by explicit project-owner approval 2026-10-05; amends ADR-0023 naming only)
 - ADR-0030: [Router location and public driver contract](0030-router-location-and-driver-contract.md) (accepted by explicit project-owner approval 2026-10-05; `NativeRoute.presentation` amendment approved 2026-10-06; authorises Phase 14C only)
 - ADR-0031: [Router policy and redirect continuation](0031-router-policy-and-redirect-continuation.md) (accepted by explicit project-owner architecture approval 2026-10-06; public nullable-string guard API, direct `NativeRouteState` parameter and reactive `refreshListenable` corrected/accepted 2026-10-06; automatic original-intent reevaluation and removal of public continuation plumbing approved 2026-10-07; Phase 14D COMPLETE by project-owner approval 2026-10-07)
+- ADR-0032: [Native URI ingress and deep-link delivery](0032-native-uri-ingress-and-deep-link-delivery.md) (accepted by explicit project-owner approval 2026-10-07; Phase 14E COMPLETE by project-owner approval 2026-10-08, subject to ADR-0033's N02 deferral)
+- ADR-0033: [Defer physical iOS Universal Link association proof](0033-deferred-physical-ios-universal-link-association.md) (accepted by explicit project-owner approval 2026-10-08; amends only ADR-0032's Phase 14E acceptance timing)
+- ADR-0034: [Configuration-only navigation transactions](0034-configuration-only-navigation-transactions.md) (accepted by explicit project-owner ADR/ABI approval 2026-10-08)
 
 ## Proposed decisions awaiting review
 
-None currently listed.
+None for Phase 14E.

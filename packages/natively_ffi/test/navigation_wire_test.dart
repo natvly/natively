@@ -26,6 +26,27 @@ void main() {
     expect(NativeNavigationCodec.decodeCommand(begin), command);
   });
 
+  test('zero-edit prepare uses the existing action and count field', () {
+    final bytes = hex('''
+      01 22 00 00 00
+      01 00 00 00 00 00 00 00
+      02 00 00 00 00 00 00 00
+      03 00 00 00 00 00 00 00
+      00 00 00 00 00 00 00 00
+      00 00
+    ''');
+    final command = NativeNavigationCommand.prepare(identity, const []);
+
+    expect(NativeNavigationCodec.encodeCommand(command), bytes);
+    expect(NativeNavigationCodec.decodeCommand(bytes), command);
+    expect(
+      () => NativeNavigationCodec.decodeCommand(
+        bytes.sublist(0, bytes.length - 1),
+      ),
+      throwsFormatException,
+    );
+  });
+
   test('every truncated command prefix is rejected', () {
     for (var length = 0; length < begin.length; length++) {
       expect(

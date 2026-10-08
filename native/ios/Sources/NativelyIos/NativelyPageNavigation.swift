@@ -16,6 +16,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private var active: NativelyNavigationTransaction?
     private var accepted: [UInt64: NativelyNavigationCommand] = [:]
     private var completed: [UInt64: NativelyNavigationCommand] = [:]
+    private var completedTransactions: [UInt64: NativelyNavigationTransaction] = [:]
     private var nextNativeTransaction: UInt64 = 2
     private var preparationRollback = false
     private var restoringPreparation = false
@@ -23,6 +24,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private var preparationPages: [NativelyRouteViewController] = []
     private var preparedPages: Set<UInt64> = []
     private var shownPages: Set<UInt64> = []
+    private var dismissingCommittedOverlayForPreparation: UInt64?
     private var faulted = false
     private var closed = false
     private var retirement: NativelyNavigationCommand?
@@ -348,11 +350,13 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         let prefix = zip(committed, desired).prefix { $0 == $1 }.count
         let incoming = Array(desired.dropFirst(prefix))
         let removed = Array(committed.dropFirst(prefix))
-        guard !incoming.isEmpty || !removed.isEmpty,
+        let configurationOnly = command.edits.isEmpty && !committed.isEmpty && desired == committed
+        guard (!incoming.isEmpty || !removed.isEmpty || configurationOnly),
               incoming.allSatisfy({ next in !committed.contains { $0.presentation == next.presentation } }),
               desired.dropLast().allSatisfy({ $0.kind == 0 }),
               (desired.last?.kind ?? 3) <= 2,
-              incoming.isEmpty || committed.isEmpty || committed.last?.kind == 0,
+              incoming.isEmpty || committed.isEmpty || committed.last?.kind == 0 ||
+                  removed.last?.presentation == committed.last?.presentation,
               // The final incoming presentation may be a native overlay whose
               // presenter is the preceding incoming page in this transaction.
               incoming.dropLast().allSatisfy({ $0.kind == 0 }),
@@ -414,28 +418,50 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if let route = preparationPages.first {
             DispatchQueue.main.async { [weak self, weak route] in
                 guard let self, let route, !self.closed, !self.faulted,
-                      self.active === tx else { return }
-                if self.controller.view.superview == nil {
-                    guard let container = self.container else { self.fault(); return }
-                    self.controller.view.frame = container.bounds
-                    container.addSubview(self.controller.view)
-                }
-                if route.presentation.kind == 0 {
-                    let retained = Array(self.controller.viewControllers.prefix(retainedCount))
-                    let isPlainPush = retainedCount == self.committed.count && incoming.count == 1
-                    if isPlainPush {
-                        self.controller.pushViewController(route, animated: !self.committed.isEmpty)
+                      !self.preparationRollback, self.active === tx else { return }
+                let stage: () -> Void = { [weak self, weak route] in
+                    guard let self, let route, !self.closed, !self.faulted,
+                          !self.preparationRollback, self.active === tx else { return }
+                    if self.controller.view.superview == nil {
+                        guard let container = self.container else { self.fault(); return }
+                        self.controller.view.frame = container.bounds
+                        container.addSubview(self.controller.view)
+                    }
+                    if route.presentation.kind == 0 {
+                        let retained = Array(self.controller.viewControllers.prefix(retainedCount))
+                        let isPlainPush = retainedCount == self.committed.count && incoming.count == 1
+                        if isPlainPush {
+                            self.controller.pushViewController(route, animated: !self.committed.isEmpty)
+                        } else {
+                            self.controller.setViewControllers(retained + [route],
+                                animated: !self.committed.isEmpty && incoming.count == 1)
+                        }
                     } else {
-                        self.controller.setViewControllers(retained + [route],
-                            animated: !self.committed.isEmpty && incoming.count == 1)
+                        guard let presenter = self.controller.topViewController,
+                              presenter.presentedViewController == nil else { self.fault(); return }
+                        presenter.present(route, animated: true) { [weak self] in
+                            route.presentationController?.delegate = self
+                            self?.settleOverlay(tx, outcome: 0)
+                        }
+                    }
+                }
+                if tx.before.last?.kind != 0,
+                   let old = tx.before.last.flatMap({ self.routes[$0.presentation] }) {
+                    guard self.controller.topViewController?.presentedViewController === old else {
+                        self.fault(); return
+                    }
+                    self.dismissingCommittedOverlayForPreparation = tx.identity.transaction
+                    old.dismiss(animated: false) { [weak self] in
+                        guard let self, self.active === tx else { return }
+                        self.dismissingCommittedOverlayForPreparation = nil
+                        if self.preparationRollback {
+                            self.restorePreparationProjection()
+                        } else {
+                            stage()
+                        }
                     }
                 } else {
-                    guard let presenter = self.controller.topViewController,
-                          presenter.presentedViewController == nil else { self.fault(); return }
-                    presenter.present(route, animated: true) { [weak self] in
-                        route.presentationController?.delegate = self
-                        self?.settleOverlay(tx, outcome: 0)
-                    }
+                    stage()
                 }
             }
         }
@@ -546,9 +572,15 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         guard acceptsControl(command) else { return false }
         if command.action == 5 {
             if faulted { emit(try NativelyNavigationEvents.fault(command.identity, error: NativelyWireError.navigationFailed.rawValue)) }
-            else { emit(try NativelyNavigationEvents.status(command.identity, phase:
-                retirement?.identity == command.identity ? 5 :
-                active?.identity == command.identity ? active!.phase : completed[command.identity.transaction]?.identity == command.identity ? 3 : 4)) }
+            else {
+                let transaction = active?.identity == command.identity ? active :
+                    completed[command.identity.transaction]?.identity == command.identity
+                        ? completedTransactions[command.identity.transaction] : nil
+                emit(try NativelyNavigationEvents.status(command.identity, phase:
+                    retirement?.identity == command.identity ? 5 : transaction?.phase ?? 4))
+                if let evidence = transaction?.terminalEvidence { emit(evidence) }
+                if let evidence = transaction?.releaseEvidence { emit(evidence) }
+            }
             return true
         }
         if command.action == 6 { return retire(command) }
@@ -565,6 +597,14 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 return false
             }
             guard tx.requestBegin(command.identity) else { return false }
+            if tx.before == tx.desired {
+                guard let began = try tx.begin(command.identity) else { return false }
+                let settled = try tx.settle(outcome: 0, actual: committed)
+                revision = command.identity.revision + 1
+                emit(began)
+                emit(settled)
+                return true
+            }
             if tx.before.isEmpty,
                initialPageShownBeforeBegin == tx.identity.transaction,
                let route = routes[tx.desired.last?.presentation ?? 0],
@@ -576,7 +616,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 }
                 return true
             }
-            if tx.desired.count < tx.before.count {
+            let hasIncoming = tx.desired.contains { desired in
+                !tx.before.contains { $0.presentation == desired.presentation }
+            }
+            if !hasIncoming && tx.desired.count < tx.before.count {
                 if let event = try tx.begin(command.identity) { emit(event) }
                 if tx.before.last?.kind == 0 {
                     guard let destination = routes[tx.desired.last!.presentation] else { return false }
@@ -593,6 +636,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             guard let exits = tx.acknowledge(command), let event = try tx.released(command, actualReleased: exits) else { return false }
             exits.forEach { routes.removeValue(forKey: $0)?.close() }
             completed[command.identity.transaction] = command
+            completedTransactions[command.identity.transaction] = tx
             active = nil
             preparationPages = []
             preparedPages = []
@@ -668,9 +712,15 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
 
     private func settlePageShow(_ viewController: UIViewController) {
         guard !closed, !faulted, let tx = active, tx.phase == 1,
-              (tx.before.isEmpty || tx.before.last?.kind == 0),
               tx.desired.last?.kind == 0 else { return }
+        let replacingOverlay = tx.identity.transaction % 2 == 1 &&
+            tx.before.last?.kind != 0 &&
+            tx.desired.contains { desired in
+                !tx.before.contains { $0.presentation == desired.presentation }
+            }
+        guard tx.before.isEmpty || tx.before.last?.kind == 0 || replacingOverlay else { return }
         let actual = controller.viewControllers.compactMap { ($0 as? NativelyRouteViewController)?.presentation }
+        guard controller.topViewController?.presentedViewController == nil else { fault(); return }
         let outcome: UInt8 = actual == tx.desired ? 0 : 1
         gestureTrace("didShow navigator=\(navigator) transaction=\(tx.identity.transaction) outcome=\(outcome) inputEnded=\(edgeInputEnded) retiring=\(retirement != nil) owners=\(host.pageNavigators.keys.sorted()) coordinatorInteractive=\(controller.transitionCoordinator?.isInteractive.description ?? "nil")")
         do {
@@ -732,28 +782,49 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         guard !closed, !faulted, let tx = active, tx.phase == 0,
               tx.identity.transaction % 2 == 1 else { fault(); return }
         guard !preparationRollback else { return }
-        let previous = tx.before.compactMap { routes[$0.presentation] }
-        guard previous.count == tx.before.count else { fault(); return }
         preparationRollback = true
         preparationPages = []
         preparedPages = []
         shownPages = []
-        if tx.desired.last?.kind != 0,
-           let incoming = routes[tx.desired.last!.presentation] {
-            incoming.dismiss(animated: false) { [weak self] in
-                self?.observePreparationRollback()
+        if dismissingCommittedOverlayForPreparation == tx.identity.transaction { return }
+        restorePreparationProjection()
+    }
+
+    private func restorePreparationProjection() {
+        guard preparationRollback, let tx = active, tx.phase == 0 else { return }
+        let previous = tx.before.compactMap { routes[$0.presentation] }
+        guard previous.count == tx.before.count else { fault(); return }
+        let previousPages = previous.filter { $0.presentation.kind == 0 }
+        let previousOverlay = previous.last?.presentation.kind == 0 ? nil : previous.last
+        if let presented = controller.topViewController?.presentedViewController,
+           presented !== previousOverlay {
+            presented.dismiss(animated: false) { [weak self] in
+                self?.restorePreparationProjection()
             }
             return
         }
         // No accepted native gesture is in flight: this is an incoming Dart
         // preparation that failed before begin. UIKit restores its own stack.
         restoringPreparation = true
-        controller.setViewControllers(previous, animated: false)
+        controller.setViewControllers(previousPages, animated: false)
         restoringPreparation = false
+        if let previousOverlay {
+            guard let presenter = controller.topViewController else { fault(); return }
+            if presenter.presentedViewController === previousOverlay {
+                observePreparationRollback()
+            } else {
+                guard presenter.presentedViewController == nil else { fault(); return }
+                presenter.present(previousOverlay, animated: false) { [weak self] in
+                    previousOverlay.presentationController?.delegate = self
+                    self?.observePreparationRollback()
+                }
+            }
+            return
+        }
         // An empty UINavigationController may retain its last visible view even
         // after its stack becomes empty. The host owns this outer container;
         // detach it when restoring the pre-initial empty presentation.
-        if previous.isEmpty { controller.view.removeFromSuperview() }
+        if previousPages.isEmpty { controller.view.removeFromSuperview() }
         observePreparationRollback()
         DispatchQueue.main.async { [weak self] in self?.observePreparationRollback() }
     }
@@ -809,6 +880,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         controller.view.removeFromSuperview()
         controller.removeFromParent()
         routes.removeAll(); active = nil
+        completedTransactions.removeAll()
         host.pageNavigators.removeValue(forKey: navigator)
     }
 }

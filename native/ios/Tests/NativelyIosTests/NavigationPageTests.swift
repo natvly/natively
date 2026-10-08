@@ -9,6 +9,77 @@ private func receiveNavigation(_ node: UInt64, _ name: UnsafePointer<CChar>?, _ 
 }
 
 final class NavigationPageTests: XCTestCase {
+    func testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent; window.makeKeyAndVisible()
+        parent.loadViewIfNeeded(); host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+
+        let initial = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        var generation: UInt64?
+        var events: [Data] = []
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                events.append(bytes)
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                }
+            } else if name == "__natively_runtime_frame__", let measured = generation {
+                generation = nil
+                XCTAssertEqual(self.apply(self.batch([
+                    self.command(NativelyNavigationCommand(action: 2, identity: initial,
+                        presentation: 1, generation: measured)),
+                    self.command(NativelyNavigationCommand(action: 3, identity: initial))
+                ]), host), .ok)
+            }
+        }
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 1,
+            identity: initial, edits: []))]), host), .invalidNavigation,
+            "A zero-edit prepare cannot create the initial native page")
+        XCTAssertEqual(apply(batch([node(10), command(NativelyNavigationCommand(action: 1,
+            identity: initial, edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { events.contains { $0[2] == 4 } }
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+            identity: initial, outcome: 0, actualRevision: 1))]), host), .ok)
+
+        let original = try XCTUnwrap(owner.controller.topViewController)
+        let zero = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 3, revision: 1)
+        events.removeAll()
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 1, identity: zero, edits: []))]), host), .ok)
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 3, identity: zero))]), host), .ok)
+        XCTAssertEqual(events.map { $0[2] }, [3, 4])
+        XCTAssertTrue(owner.controller.topViewController === original)
+        XCTAssertEqual(owner.ownedRoots, [10])
+
+        let terminal = events[1]
+        events.removeAll()
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 5, identity: zero))]), host), .ok)
+        XCTAssertEqual(events.map { $0[2] }, [7, 4])
+        XCTAssertEqual(events[1], terminal)
+
+        events.removeAll()
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+            identity: zero, outcome: 0, actualRevision: 2))]), host), .ok)
+        XCTAssertEqual(events.map { $0[2] }, [5])
+        let release = events[0]
+        events.removeAll()
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 5, identity: zero))]), host), .ok)
+        XCTAssertEqual(events.map { $0[2] }, [7, 4, 5])
+        XCTAssertEqual(events[1], terminal)
+        XCTAssertEqual(events[2], release)
+        XCTAssertTrue(owner.controller.topViewController === original)
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 1,
+            identity: NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 5, revision: 1),
+            edits: []))]), host), .invalidNavigation,
+            "A stale base revision cannot reuse the retained projection")
+    }
+
     func testScopedRetirementReleasesCommittedPageBeforeProof() throws {
         let host = NativelyIosHost()
         let parent = UIViewController()
@@ -180,6 +251,34 @@ final class NavigationPageTests: XCTestCase {
         host.reset()
         XCTAssertTrue(host.pageNavigators.isEmpty)
         XCTAssertTrue(parent.children.isEmpty)
+    }
+
+    func testFirstPrepareAdmitsCompletePageHierarchy() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent; window.makeKeyAndVisible()
+        parent.loadViewIfNeeded(); host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        XCTAssertEqual(apply(batch([node(9)]), host), .ok)
+        XCTAssertEqual(host.mountContentRoot(9), .ok)
+        defer { host.reset(); window.isHidden = true }
+
+        let routes = [
+            NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0),
+            NativelyNavigationPresentation(lifetime: 2, presentation: 2, root: 20, presenter: 0, kind: 0),
+        ]
+        let identity = NativelyNavigationIdentity(epoch: host.navigationEpoch, navigator: 9,
+            transaction: 1, revision: 0)
+        let prepare = NativelyNavigationCommand(action: 1, identity: identity,
+            edits: routes.enumerated().map { index, route in
+                NativelyNavigationEdit(kind: 1, index: UInt32(index), incoming: route)
+            })
+
+        XCTAssertEqual(apply(batch([node(10), node(20), command(prepare)]), host), .ok)
+        let owner = try XCTUnwrap(host.pageNavigators[9])
+        XCTAssertEqual(owner.ownedRoots, Set([10, 20]))
+        XCTAssertTrue(owner.controller.parent === parent)
     }
 
     func testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush() throws {

@@ -1073,10 +1073,11 @@ Exit criteria:
 
 ## Phase 14: Navigation
 
-**Status: IN PROGRESS — Phase 14A COMPLETE (2 October 2026); Phase 14B
+**Status: COMPLETE — project-owner approval on 8 October 2026. Phase 14A COMPLETE (2 October 2026); Phase 14B
 COMPLETE with project-owner approval (5 October 2026); Phase 14C COMPLETE
 with project-owner approval (6 October 2026); Phase 14D COMPLETE with
-project-owner approval (7 October 2026); Phase 14E NOT STARTED.
+project-owner approval (7 October 2026); Phase 14E COMPLETE under ADR-0032
+with project-owner approval (8 October 2026).
 Public APIs below are admitted only as recorded in the supported-surface record.**
 
 Create and accept a dedicated navigation ADR/spec before implementation. Navigation
@@ -1227,7 +1228,27 @@ stale asynchronous work cannot overwrite a newer navigation decision.
 
 #### Phase 14E — Deep links, extensibility, integration and completion
 
-**Status: NOT STARTED.**
+**Status: COMPLETE — ADR-0032 accepted on 7 October 2026; final Phase 14E
+acceptance and Phase 14 completion approved by the project owner on
+8 October 2026.**
+
+The project owner approved deferring normal physical-device iOS Universal Link
+association and OS selection against a production sample app's real domain.
+This is **DEFERRED — OWNER APPROVED**, not verified; the narrow acceptance-timing
+amendment to ADR-0032 is accepted as ADR-0033 by project-owner approval dated
+8 October 2026. ADR-0034's configuration-only navigation transaction and ABI
+amendment are also accepted. The later explicit Phase 14E completion approval
+follows the final technical reconciliation.
+Framework cold/warm URI callbacks, routing and native-interaction checks remain
+Phase 14E requirements. The production sample app must later verify signed app
+identity, Associated Domains, AASA, normal physical selection, cold/warm
+navigation and native interaction on its production domain.
+
+The 8 October final technical reconciliation records **35 current, 3 retained,
+1 owner-approved deferred** requirements out of 39 and **18 verified** races
+out of 18. The project owner accepted completion on 8 October. The public
+navigation subset remains experimental; N02 alone retains the ADR-0033
+deferral. Phase 15 has not begun.
 
 Integrate cold-start and warm deep links, initial location resolution and
 reconciliation of a deep-linked desired hierarchy with the current Navigator.

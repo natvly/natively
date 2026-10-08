@@ -182,6 +182,12 @@ class NativelyFfiBindings {
               '${prefix}_supports_scoped_retirement',
             )
           : null,
+      supportsZeroEditNavigation =
+          library.providesSymbol('${prefix}_supports_zero_edit_navigation')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_supports_zero_edit_navigation',
+            )
+          : null,
       getView = library.lookupFunction<_GetViewC, NativeGetViewFn>(
         '${prefix}_get_view',
       ),
@@ -295,6 +301,9 @@ class NativelyFfiBindings {
 
   /// Optional on older ABI v4 hosts; required by Dart scoped retirement.
   final NativeAbiVersionFn? supportsScopedRetirement;
+
+  /// Required before admitting configuration-only navigation transactions.
+  final NativeAbiVersionFn? supportsZeroEditNavigation;
 
   /// Test inspection: retrieves a native view pointer for [nodeId].
   final NativeGetViewFn getView;

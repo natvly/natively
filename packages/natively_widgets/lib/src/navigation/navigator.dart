@@ -398,10 +398,33 @@ class NavigatorState extends State<Navigator> {
       widget.initialRoute ?? Navigator.defaultRouteName,
     );
 
+    final ingress = identical(_root, this)
+        ? context.getInheritedWidgetOfExactType<NavigationIngressScope>()
+        : null;
+
+    if (ingress?.initialError case final error?) {
+      ingress!.onRootReady(
+        this,
+        Future<void>.error(error, ingress.initialErrorStack),
+      );
+      return;
+    }
+
+    if (ingress?.initialLocation != null && widget.router == null) {
+      throw StateError('An external location requires a RouterDriver.');
+    }
+
     if (routes.isEmpty && widget.router != null) {
+      final startup = _goLocation(
+        ingress?.initialLocation ?? widget.router!.defaultLocation,
+      );
+      if (ingress != null) {
+        ingress.onRootReady(this, startup);
+        return;
+      }
       final startupZone = Zone.current;
       unawaited(
-        _goLocation(widget.router!.defaultLocation).then<void>(
+        startup.then<void>(
           (_) {},
           onError: (Object error, StackTrace stack) {
             if (error is NavigationFailure &&
@@ -433,6 +456,11 @@ class NavigatorState extends State<Navigator> {
       // application error channel; successful results need no acknowledgement.
       unawaited(_pushRoute(route, coalesce: false));
     }
+
+    // An imperative root still owns the application ingress boundary. Binding
+    // it lets unsupported warm locations report an error and be acknowledged
+    // without changing the existing imperative route stack.
+    ingress?.onRootReady(this, Future<void>.value());
   }
 
   void _validate(Route<dynamic> route) {
@@ -801,12 +829,17 @@ class NavigatorState extends State<Navigator> {
 
   bool _requestIsCurrent(_RouterRequest request) {
     final navigation = request.navigation;
+    return _requestHasCurrentOwner(request) &&
+        navigation.revision == request.revision &&
+        navigation.committed.lastOrNull?.lifetimeId == request.topLifetime;
+  }
+
+  bool _requestHasCurrentOwner(_RouterRequest request) {
+    final navigation = request.navigation;
     return mounted &&
         identical(_navigation, navigation) &&
         !navigation.isRetiring &&
         navigation.epoch == request.epoch &&
-        navigation.revision == request.revision &&
-        navigation.committed.lastOrNull?.lifetimeId == request.topLifetime &&
         navigation.routerGeneration == request.generation;
   }
 
@@ -1160,11 +1193,33 @@ class NavigatorState extends State<Navigator> {
     if (!mounted || navigation == null || navigation.isRetiring) {
       throw StateError('Navigator is not mounted.');
     }
+    // A root without a RouterDriver cannot defer a routed request.
+    _driver;
     final request = _beginRouterRequest(
       RouterIntentKind.go,
       location,
       reevaluation: reevaluation,
     );
+    if (navigation.hasPendingTransactions) {
+      return navigation.whenReadyForRouterIntent(request.generation, () {
+        if (!_requestHasCurrentOwner(request)) {
+          throw const NavigationFailure('Router intent was superseded');
+        }
+        final rebased = (
+          navigation: navigation,
+          epoch: request.epoch,
+          revision: navigation.revision,
+          topLifetime: navigation.committed.lastOrNull?.lifetimeId,
+          generation: request.generation,
+          intent: request.intent,
+        );
+        return _resolveAndGo(rebased);
+      });
+    }
+    return _resolveAndGo(request);
+  }
+
+  Future<void> _resolveAndGo(_RouterRequest request) {
     final resolved = _resolve(request);
     if (resolved is Future<RouterConfiguration>) {
       return resolved.then(
@@ -1718,6 +1773,33 @@ class _NavigatorScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_NavigatorScope oldWidget) =>
       state != oldWidget.state || root != oldWidget.root;
+}
+
+/// Internal bootstrap handoff for the application's root Router Navigator.
+/// It supplies only a canonical location and a delivery hook; Navigator retains
+/// all policy, transaction, and route authority.
+class NavigationIngressScope extends InheritedWidget {
+  const NavigationIngressScope({
+    super.key,
+    required this.initialLocation,
+    this.initialError,
+    this.initialErrorStack,
+    required this.onRootReady,
+    required super.child,
+  });
+
+  final Uri? initialLocation;
+  final Object? initialError;
+  final StackTrace? initialErrorStack;
+  final void Function(NavigatorState navigator, Future<void> startup)
+  onRootReady;
+
+  @override
+  bool updateShouldNotify(NavigationIngressScope oldWidget) =>
+      initialLocation != oldWidget.initialLocation ||
+      initialError != oldWidget.initialError ||
+      initialErrorStack != oldWidget.initialErrorStack ||
+      onRootReady != oldWidget.onRootReady;
 }
 
 class _RouteContent extends StatelessWidget {

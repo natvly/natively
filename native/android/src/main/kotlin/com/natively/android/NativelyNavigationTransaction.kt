@@ -21,7 +21,11 @@ internal class NativelyNavigationTransaction(
         private set
     private var terminalOutcome: Int? = null
     private var terminalBytes: ByteArray? = null
+    private var releasedBytes: ByteArray? = null
     private var terminalProjection: List<NativelyNavigationPresentation>? = null
+
+    val terminalEvidence: ByteArray? get() = terminalBytes?.copyOf()
+    val releaseEvidence: ByteArray? get() = releasedBytes?.copyOf()
 
     fun measured(presentation: Long, generation: Long) {
         check(phase == 0 && presentation in incoming && generation > (generations[presentation] ?: 0))
@@ -90,6 +94,7 @@ internal class NativelyNavigationTransaction(
         val expected = acknowledge(command) ?: return null
         if (actualReleased != expected) return null
         val bytes = NativelyNavigationEvents.released(identity, expected)
+        releasedBytes = bytes.copyOf()
         phase = 3
         return bytes
     }

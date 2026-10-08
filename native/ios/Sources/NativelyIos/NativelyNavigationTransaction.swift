@@ -14,6 +14,10 @@ final class NativelyNavigationTransaction {
     private var terminalOutcome: UInt8?
     private var terminalProjection: [NativelyNavigationPresentation]?
     private var terminalBytes: Data?
+    private var releasedBytes: Data?
+
+    var terminalEvidence: Data? { terminalBytes }
+    var releaseEvidence: Data? { releasedBytes }
 
     init(identity: NativelyNavigationIdentity, before: [NativelyNavigationPresentation],
          desired: [NativelyNavigationPresentation]) {
@@ -91,6 +95,7 @@ final class NativelyNavigationTransaction {
     func released(_ command: NativelyNavigationCommand, actualReleased: [UInt64]) throws -> Data? {
         guard let expected = acknowledge(command), actualReleased == expected else { return nil }
         let bytes = try NativelyNavigationEvents.released(identity, presentations: expected)
+        releasedBytes = bytes
         phase = 3
         return bytes
     }

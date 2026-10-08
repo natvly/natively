@@ -7,6 +7,8 @@ environment:
   sdk: '>=3.12.0 <4.0.0'
 
 dependencies:
+  external_router_driver:
+    path: ../external_router_driver
   natively: any
   natively_framework: any
   natively_widgets: any

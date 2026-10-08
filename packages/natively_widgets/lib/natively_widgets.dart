@@ -51,6 +51,7 @@ export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
 export 'src/native_environment.dart' show snapshotToMediaQueryData;
 export 'src/navigation/navigator.dart';
+export 'src/navigation/transaction.dart' show NavigationFailure;
 export 'src/orientation.dart';
 export 'src/padding.dart';
 export 'src/parent_data_widget.dart';

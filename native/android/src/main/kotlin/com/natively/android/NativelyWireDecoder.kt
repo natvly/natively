@@ -875,7 +875,7 @@ private fun decodeNavigation(action: Int, body: ByteBuffer): NativelyNavigationC
     val result = when (action) {
         1 -> {
             valid(identity.transaction % 2L == 1L)
-            val count = u16(); valid(count > 0); need(count * 21)
+            val count = u16(); need(count * 21)
             val edits = ArrayList<NativelyNavigationEdit>()
             var additions = false; var previousRemove = 0x100000000L; var previousAdd = -1L
             val incoming = HashSet<Long>(); val outgoing = HashSet<Long>(); val lifetimes = HashSet<Long>(); val roots = HashSet<Long>()

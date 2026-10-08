@@ -1,6 +1,7 @@
 package com.natively.counter
 
 import androidx.fragment.app.FragmentActivity
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
@@ -28,9 +29,21 @@ class MainActivity : FragmentActivity() {
     private var engine: FlutterEngine? = null
     private var navigationHost: NativelyAndroidHost? = null
 
+    private external fun nativeIngressBeginHost()
+    private external fun nativeIngressEndHost()
+    private external fun nativeIngressCapture(uri: ByteArray, cold: Boolean): Boolean
+    private external fun nativeIngressRejectMalformedInitial()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.i(TAG, "onCreate: Initializing Natively Android Host")
+
+        nativeIngressBeginHost()
+        // A recreated Activity retains its old launch Intent. Only a fresh
+        // ACTION_VIEW creation is an initial OS delivery.
+        if (savedInstanceState == null && intent?.action == Intent.ACTION_VIEW) {
+            captureIngress(intent, cold = true)
+        }
 
         configureEdgeToEdge()
 
@@ -169,6 +182,7 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onDestroy() {
+        nativeIngressEndHost()
         // The C++ bridge owns a Dart function pointer for native -> Dart events.
         // Clear it before destroying the Flutter/Dart engine; otherwise a later
         // Activity in this process can dispatch through a stale isolate pointer.
@@ -185,5 +199,21 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         navigationHost?.resumeDeferredNavigation()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == Intent.ACTION_VIEW) {
+            captureIngress(intent, cold = false)
+        }
+    }
+
+    private fun captureIngress(intent: Intent, cold: Boolean) {
+        val uri = intent.dataString
+        val accepted = uri != null && nativeIngressCapture(uri.toByteArray(Charsets.UTF_8), cold)
+        if (!accepted) {
+            if (cold) nativeIngressRejectMalformedInitial()
+            Log.e(TAG, "Rejected malformed external URI delivery")
+        }
     }
 }

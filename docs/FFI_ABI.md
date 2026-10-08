@@ -469,12 +469,39 @@ this boundary. Root nodes come from the existing node registry.
 
 | Action | Body after identity |
 | --- | --- |
-| 1 prepare | editCount:u16 followed by edits below (nonempty) |
+| 1 prepare | editCount:u16 followed by edits below; zero count is admitted under ADR-0034 |
 | 2 contentReady | presentation:u64, metricsGeneration:u64 (both positive) |
 | 3 begin | no additional bytes |
 | 4 acknowledgeSettlement | outcome:u8 (commit=0, cancel=1, rollback=2), actualRevision:u64 |
 | 5 queryStatus | no additional bytes |
 | 6 retireNavigator | no additional bytes |
+
+### ADR-0034 configuration-only navigation amendment — accepted 2026-10-08
+
+[ADR-0034](adr/0034-configuration-only-navigation-transactions.md) admits
+`editCount=0` for the existing action 1 `prepare` only when a Navigator
+already owns a nonempty committed presentation projection. The framing, command
+and event tags, identity and settlement acknowledgement remain unchanged. The
+host must validate the exact current epoch, owner, transaction ID, base revision,
+single active slot and unchanged full descriptor projection. A zero-edit prepare
+must not activate an empty Navigator or synthesize a presentation edit.
+
+After accepted preparation, action 3 `begin` emits the existing `began` and
+`settled(commit, baseRevision+1, unchanged projection)` evidence in the same
+host turn, without UIKit or FragmentManager presentation work or a nonexistent
+animation callback. Action 4 acknowledgement then emits `released` with zero
+retired presentation IDs and frees the transaction slot. Exact duplicates,
+stale/conflicting identities, rollback/fault before begin, retirement, reset and
+explicit `queryStatus` recovery follow the ordinary transaction rules. Status
+alone does not publish a Dart route configuration. Retained route content may
+still issue ordinary widget/property mutations in the canonical batch.
+
+This expands accepted semantics within the current mutation ABI v5 carrying
+the navigation ABI v4 extension; older v5 native decoders reject count zero.
+The contract therefore requires
+`uint32_t natively_<platform>_supports_zero_edit_navigation(void) == 1` at new
+Dart bootstrap after version negotiation and before reset/mutation. Missing or
+non-1 capability fails early. No new opcode or mutation ABI v6 is used.
 
 `retireNavigator` is a scope-lifetime request, not a route transaction. Its
 identity uses a fresh, monotonically increasing **odd** Dart-origin transaction

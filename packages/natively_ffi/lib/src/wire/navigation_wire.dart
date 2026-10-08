@@ -304,9 +304,7 @@ void _validateCommand(NativeNavigationCommand command) {
   switch (command.action) {
     case NativeNavigationAction.prepare:
       _check(
-        command.identity.transactionId.isOdd &&
-            command.edits.isNotEmpty &&
-            command.edits.length <= 65535,
+        command.identity.transactionId.isOdd && command.edits.length <= 65535,
         'Invalid preparation identity/count',
       );
       var additions = false, previousRemove = 0x100000000, previousAdd = -1;

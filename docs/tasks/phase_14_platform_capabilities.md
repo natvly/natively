@@ -32,7 +32,15 @@ The complete resolved graph is in
 Notable transitives include AppCompat 1.7.0, CoordinatorLayout, ConstraintLayout,
 Lifecycle, SavedState and RecyclerView. These are native-library dependencies;
 their presence does not admit those widgets as public Natively APIs. The same pins now resolve and build in the actual Flutter host through debug-only
-dependencies for the runtime probe. Release dependencies remain unchanged.
+dependencies for the runtime probe. At that probe stage, Release dependencies
+remained unchanged.
+
+The table above records the 26 September disposable-probe resolution, not the
+current Counter application pin. On 8 October, the production example moved
+from Fragment 1.8.9 to 1.9.1 after the mounted API 36 warm-URI/predictive-Back
+cancellation passed with 1.9.1 and had failed with 1.8.9. The 1.9.1 mounted
+page and Material sheet predictive checks passed separately. The native
+ownership boundary in ADR-0023 is unchanged.
 
 The installed Flutter Zero Gradle extension supplies min API 24, compile API 36
 and target API 36. Confirm these values against the managed runtime used by each
@@ -167,11 +175,12 @@ Frame waits establish observation samples, not a readiness or layout mechanism.
   committed gesture called Dialog `onCancel` then `onDismiss` exactly once.
   Dialog `onCancel` here means back-triggered dismissal, not gesture cancellation.
 
-Screenshots: [before](phase_14_evidence/modal-before.png),
-[held progress](phase_14_evidence/modal-progress.png),
-[cancelled](phase_14_evidence/modal-cancelled.png),
-[committed](phase_14_evidence/modal-committed.png).
-These are sampled observations, not a frame-by-frame recording of every trajectory.
+Historical screenshot names: `modal-before.png`, `modal-progress.png`,
+`modal-cancelled.png` and `modal-committed.png`. These files are absent from
+the repository at the 8 October completion review and cannot serve as retained
+image evidence. The recorded observations above and native trace remain;
+the original screenshots were sampled observations rather than a recording of
+every trajectory.
 
 The pinned Activity 1.10.1 source was inspected from the official
 [source archive](https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.10.1/activity-1.10.1-sources.jar)
@@ -270,8 +279,9 @@ removed that entry once. No test code called pop during adoption. At held progre
 AndroidX translated the modal 733.1669 pixels down, visibly revealing the presenter.
 
 Evidence: [test result](phase_14_evidence/android-fragment-instrumentation.txt),
-[callback/metrics trace](phase_14_evidence/android-fragment-native-log.txt),
-[progress screenshot](phase_14_evidence/fragment-progress.png).
+[callback/metrics trace](phase_14_evidence/android-fragment-native-log.txt).
+The historical progress screenshot `fragment-progress.png` is absent from the
+repository at the 8 October completion review; no retained image proof is claimed.
 
 The log label `fragment-settled` is merely an OnBackStackChanged callback snapshot,
 **not** proof of native visual settlement. The cancellation trace briefly reports

@@ -31,13 +31,16 @@ typedef void (*NativelyEventDispatcher)(
 
 /**
  * Returns the supported binary wire protocol ABI version.
- * Callers must verify this matches their expected ABI version (currently 2)
+ * Callers must verify this matches their expected ABI version (currently 5)
  * before passing mutation buffers.
  */
 uint32_t natively_ios_abi_version(void);
 
 /** Returns 1 when the ABI v4 host supports scoped Navigator retirement. */
 uint32_t natively_ios_supports_scoped_retirement(void);
+
+/** Returns 1 when the host supports zero-edit navigation transactions. */
+uint32_t natively_ios_supports_zero_edit_navigation(void);
 
 /**
  * Atomically parses and applies a binary MutationBatch buffer to the native host.

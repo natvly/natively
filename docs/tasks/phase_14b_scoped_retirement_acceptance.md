@@ -1504,3 +1504,17 @@ completion blocker. The accepted iOS fast sheet bottom-gap correction and
 platform-native slow expansion height-jump finding remain as recorded above.
 Phase 14 overall remains **IN PROGRESS**; Phase 14C, 14D and 14E have not
 started.
+
+## 7 October 2026 follow-up — Android page-forward transition
+
+The open forward-transition statement above records the Phase 14B sign-off
+state. During Phase 14E, the page-specific `Slide(Gravity.END)` was removed.
+Later page pushes now request AndroidX FragmentManager's standard
+`TRANSIT_FRAGMENT_OPEN` transition; FragmentManager owns its reverse Back
+transition and predictive progress. The first page remains unanimated. The
+affected native and mounted checks, including predictive cancellation and
+commit, passed on the existing Android 16 emulator. See the
+[Phase 14E runtime evidence](phase_14e_temporary_link_runtime_evidence.md#final-android-page-transition-and-lifecycle-checks).
+This closes the earlier **page-forward-motion policy** item at the tested
+configuration without changing the completed Phase 14B gate or claiming
+pixel parity with another Android app. Phase 14E remains **IN PROGRESS**.

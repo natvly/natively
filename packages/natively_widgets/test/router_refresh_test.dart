@@ -80,9 +80,11 @@ class _ResultDriver implements RouterDriver {
   bool accountAllowed = false;
   bool broadAccount = false;
   void Function(RouterSnapshot)? onCommit;
+  final requests = <RouterIntent>[];
 
   @override
   RouterConfiguration resolve(RouterIntent intent, RouterSnapshot snapshot) {
+    requests.add(intent);
     final path = intent.location.path;
     if (path != '/' && path != '/account' && path != '/login') {
       throw ArgumentError.value(intent.location, 'location');
@@ -149,10 +151,16 @@ const _environment = NativeEnvironmentSnapshot(
 );
 
 class _MountedRouter {
-  _MountedRouter(this.router, {this.epoch = 17}) {
+  _MountedRouter(this.router, {this.epoch = 17, this.initialLocation}) {
     root = NativeControlRoot(
       navigationSessionEpoch: epoch,
-      child: _navigatorWidget(router),
+      child: initialLocation == null
+          ? _navigatorWidget(router)
+          : NavigationIngressScope(
+              initialLocation: initialLocation,
+              onRootReady: (_, startup) => unawaited(startup),
+              child: _navigatorWidget(router),
+            ),
     ).createElement();
     engine = NativelyEngine(layoutOwner: layout, consumer: consumer)
       ..rootElement = root;
@@ -175,6 +183,7 @@ class _MountedRouter {
 
   RouterDriver router;
   final int epoch;
+  final Uri? initialLocation;
   late NavigatorState navigator;
   late final NativeControlRootElement root;
   late final NativelyEngine engine;
@@ -408,6 +417,94 @@ class _MountedRouter {
 }
 
 void main() {
+  test('same routed location retains its native presentation', () async {
+    var created = 0;
+    final location = Uri.parse('/store/42?tag=one');
+    final h = _MountedRouter(
+      Router(
+        defaultLocation: '/',
+        routes: [
+          NativeRoute<void>(path: '/', builder: (_, _) => const _Leaf()),
+          NativeRoute<void>(
+            path: '/store/:storeId',
+            builder: (_, _) => _RetainedPage(() => created++),
+          ),
+        ],
+      ),
+      initialLocation: location,
+    );
+    addTearDown(h.dispose);
+
+    await h.mount();
+    await h.settle(await h.nextPrepare());
+    final retained = h.projection.single;
+    final commands = h.consumer.commands.length;
+    expect(created, 1);
+
+    await h.navigator.goPath(location.toString());
+    await h.pump();
+
+    expect(h.navigator.committedLocation, location);
+    expect(h.projection.single, same(retained));
+    expect(h.consumer.commands.length, commands);
+    expect(created, 1);
+  });
+
+  test('query-only routed change retains the page after settlement', () async {
+    var created = 0;
+    final h = _MountedRouter(
+      Router(
+        defaultLocation: '/',
+        routes: [
+          NativeRoute<void>(path: '/', builder: (_, _) => const _Leaf()),
+          NativeRoute<void>(
+            path: '/store/:storeId',
+            builder: (_, _) => _RetainedPage(() => created++),
+          ),
+        ],
+      ),
+      initialLocation: Uri.parse('/store/42?tag=one'),
+    );
+    addTearDown(h.dispose);
+
+    await h.mount();
+    await h.settle(await h.nextPrepare());
+    final retained = h.projection.single;
+    final prepares = h.prepareCount;
+    expect(created, 1);
+
+    final operation = h.navigator.goPath('/store/42?tag=two');
+    final prepare = await h.nextPrepare();
+    await h.settle(prepare);
+    await operation;
+    await h.pump();
+
+    expect(h.navigator.committedLocation, Uri.parse('/store/42?tag=two'));
+    expect(h.projection.single, same(retained));
+    expect(h.prepareCount, prepares + 1);
+    expect(created, 1);
+  });
+
+  test(
+    'cold ingress reaches an alternative RouterDriver as a canonical go',
+    () async {
+      final driver = _ResultDriver()..accountAllowed = true;
+      final ingress = Uri.parse('/account?from=link');
+      final h = _MountedRouter(driver, initialLocation: ingress);
+      addTearDown(h.dispose);
+
+      await h.mount();
+      final prepare = await h.nextPrepare();
+      expect(driver.requests, hasLength(1));
+      expect(driver.requests.single.kind, RouterIntentKind.go);
+      expect(driver.requests.single.location, ingress);
+      expect(h.prepareCount, 1);
+
+      await h.settle(prepare);
+      expect(h.navigator.committedLocation, ingress);
+    },
+  );
+
   test(
     'policy failures error the operation Future before native work',
     () async {
@@ -1229,6 +1326,52 @@ void main() {
     expect(h.navigator.committedLocation?.path, '/account');
     expect(h.projection.single, isNot(same(login)));
   });
+
+  test(
+    'cold ingress redirect retries the original URI after refresh',
+    () async {
+      final source = _Refresh();
+      var signedIn = false;
+      final seen = <Uri>[];
+      final h = _MountedRouter(
+        Router(
+          defaultLocation: '/',
+          refreshListenable: source,
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const _Leaf()),
+            NativeRoute<void>(
+              path: '/account/:id',
+              guard: (state) {
+                seen.add(state.location);
+                return signedIn ? null : '/login';
+              },
+              builder: (_, _) => const _Leaf(),
+            ),
+            NativeRoute<void>(path: '/login', builder: (_, _) => const _Leaf()),
+          ],
+        ),
+        initialLocation: Uri.parse('/account/42?from=link'),
+      );
+      addTearDown(() {
+        h.dispose();
+        source.dispose();
+      });
+
+      await h.mount();
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation?.path, '/login');
+      expect(seen, [Uri.parse('/account/42?from=link')]);
+
+      signedIn = true;
+      source.signal();
+      await h.settle(await h.nextPrepare());
+      expect(h.navigator.committedLocation, Uri.parse('/account/42?from=link'));
+      expect(seen, [
+        Uri.parse('/account/42?from=link'),
+        Uri.parse('/account/42?from=link'),
+      ]);
+    },
+  );
 
   test('startup notification supersedes stale async first route', () async {
     final source = _Refresh();
@@ -2240,17 +2383,15 @@ void main() {
       var completed = false;
       unawaited(result.then((_) => completed = true));
       final loginPrepare = await h.nextPrepare();
-      final competingFailure = expectLater(
-        h.navigator.goPath('/other'),
-        throwsA(isA<NavigationFailure>()),
-      );
+      final competing = h.navigator.goPath('/other');
 
       await h.settle(loginPrepare);
-      await competingFailure;
       expect(h.navigator.committedLocation?.path, '/login');
       expect(completed, isFalse);
 
-      await h.nativeBack(commit: true);
+      await h.settle(await h.nextPrepare());
+      await competing;
+      expect(h.navigator.committedLocation?.path, '/other');
       expect(await result, isNull);
     },
   );

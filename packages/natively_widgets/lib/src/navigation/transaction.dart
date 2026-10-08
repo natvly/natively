@@ -77,8 +77,10 @@ class _Operation {
     this.validateRequest,
     this.popValue,
     this.isPop = false,
+    this.whenReady,
   });
-  final List<NavigationEntry> Function() build;
+  final List<NavigationEntry> Function()? build;
+  final Future<void> Function()? whenReady;
   final _Result<Object?>? result;
   final int? routerGeneration;
   final bool Function()? validateRequest;
@@ -230,6 +232,7 @@ class NavigationTransactions {
   int get revision => _revision;
   NavigationTransaction? _active;
   NavigationTransaction? get active => _active;
+  bool get hasPendingTransactions => _active != null || _queue.isNotEmpty;
   bool _isFaulted = false;
   bool get isFaulted => _isFaulted;
   bool _retiring = false;
@@ -430,6 +433,22 @@ class NavigationTransactions {
     return op.done.future;
   }
 
+  /// Revalidates a routed intent at its turn in the existing transaction queue.
+  /// The callback reads the committed stack after the preceding native outcome
+  /// and submits its normal reconciliation through this same owner.
+  Future<void> whenReadyForRouterIntent(
+    int routerGeneration,
+    Future<void> Function() resume,
+  ) {
+    final op = _Operation(
+      null,
+      routerGeneration: routerGeneration,
+      whenReady: resume,
+    );
+    _enqueue(op);
+    return op.done.future;
+  }
+
   List<NavigationEntry> _presenters(List<NavigationEntry> entries) {
     if (entries.last.spec.presentation == NavigationPresentation.page) {
       return entries;
@@ -625,7 +644,26 @@ class NavigationTransactions {
         if (op.validateRequest != null && !op.validateRequest!()) {
           throw const NavigationFailure('Router intent was superseded');
         }
-        final desired = op.build();
+        if (op.whenReady case final resume?) {
+          Future<void> resumed;
+          try {
+            resumed = resume();
+          } catch (error, stack) {
+            op.done.completeError(error, stack);
+            _schedule();
+            return;
+          }
+          unawaited(
+            resumed.then<void>(
+              (_) => op.done.complete(),
+              onError: (Object error, StackTrace stack) =>
+                  op.done.completeError(error, stack),
+            ),
+          );
+          _schedule();
+          return;
+        }
+        final desired = op.build!();
         final unchanged =
             desired.length == committed.length &&
             Iterable<int>.generate(desired.length).every(

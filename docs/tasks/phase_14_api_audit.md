@@ -214,7 +214,7 @@ imperative navigation signatures are unchanged.
 constructor. Its startup location still comes solely from
 `RouterDriver.defaultLocation`; Phase 14D adds asynchronous policy evaluation
 inside the mounted Navigator, not another startup parameter. Phase 14E URI
-ingress is not admitted. The technical evidence and remaining checks are tracked
+ingress implementation is in progress and has no completed public support claim. The technical evidence and remaining checks are tracked
 in the [Phase 14D implementation acceptance record](phase_14d_policy_implementation_acceptance.md).
 
 The 2026-10-07 deferred typed-result amendment adds no public symbol. For a
@@ -234,8 +234,9 @@ concrete declared result type still requires the matching requested type.
 The routed result Future is never converted by an unchecked Future cast.
 Phase 14D technical acceptance and project-owner completion approval were
 recorded on 2026-10-07 in the linked acceptance record. This does not change
-the experimental classification of the admitted public policy surface; Phase
-14E platform URI ingress remains NOT STARTED.
+the experimental classification of the admitted public policy surface. Phase
+14E platform URI ingress was still in progress at that checkpoint; its later
+2026-10-08 completion and experimental admission are recorded below.
 
 ## Open prerequisites
 
@@ -403,3 +404,44 @@ recorded above; no new upstream member is claimed. Intentional deviations:
 native release gates disposal and Natively does not expose Flutter overlay
 transition ownership. The ADR-0025 acceptance gate remains open independently
 of this source audit.
+
+### Phase 14E ingress and configuration-only transaction audit — 8 October 2026
+
+Rechecked this complete pinned Flutter 3.47.2 / Dart 3.13.2 navigation
+inventory against the Phase 14E ingress handoff and accepted ADR-0034
+configuration-only transaction. The public `NativeApp.router`, `RouterDriver`,
+`Router`, `NativeRoute<T>`, `NativeRouteState`, and Navigator path/name subset
+retain the Phase 14C/14D experimental classifications above. URI mapping,
+delivery-envelope identity/acknowledgement, and zero-edit preparation are
+internal pathways through those admitted declarations; they introduce no
+Flutter constructor parameter, property, operation, or upstream compatibility
+claim. A query-only URI update uses the existing `go` route configuration
+semantics and preserves its presentation identity.
+
+The Phase 14E platform URI ingress capability remains unadmitted in
+`SUPPORTED_SURFACE.md` while W04, I03, L02 and G03 are partial and the project
+owner has not approved phase completion. Previously deferred and not-admitted
+Flutter members in this inventory are unchanged. Physical iOS production-domain
+association is the separate owner-approved ADR-0033 deferral, not an admission
+or a framework-ingress exemption.
+
+Flutter API verified: existing complete pinned Flutter 3.47.2 / Dart 3.13.2
+inventory and recorded source provenance; Phase 14E adds no Flutter-like
+declaration. Intentional deviations: the Natively-specific Router/path API,
+native presentation and settlement timing, and partial Navigator member
+surface already classified above. This is a status audit, not Phase 14E
+completion.
+
+Final Phase 14E review on 8 October rechecked the changed public exports and
+the external RouterDriver consumer against that inventory. The external
+consumer and Counter Router fixtures analyzed without issues; the full
+repository verifier passed. The iOS runner startup-order repair and focused
+scene/sheet tests add no public Dart member. All previously deferred or not
+admitted baseline members retain their classifications. The experimental
+navigation subset and the withheld Phase 14E platform-ingress admission stayed
+unchanged until project-owner acceptance. **G03's technical API and document
+audit was verified before the owner decision.** The project owner accepted
+Phase 14E and Phase 14 completion on 8 October 2026. The Phase 14E framework
+URI ingress is now admitted as experimental in `SUPPORTED_SURFACE.md`; N02's
+physical iOS production-domain association and normal OS selection remain
+deferred under ADR-0033. No Flutter-like public member was added or promoted.

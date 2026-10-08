@@ -1,11 +1,45 @@
 # Phase 14 navigation implementation and acceptance plan
 
-Gate status (2026-10-07): Phase 14A **COMPLETE**; Phase 14B **COMPLETE** with
+Gate status (2026-10-08): Phase 14A **COMPLETE**; Phase 14B **COMPLETE** with
 project-owner approval on 2026-10-05; Phase 14C **COMPLETE** with project-owner
 approval on 2026-10-06; Phase 14D **COMPLETE** with project-owner approval on
-2026-10-07; Phase 14E **NOT STARTED**.
-Phase 14 overall remains **IN PROGRESS**. The permanent core navigation smoke
+2026-10-07; Phase 14E **COMPLETE** under ADR-0032 with explicit project-owner
+completion approval on 2026-10-08.
+Phase 14 overall is **COMPLETE** by project-owner approval on 2026-10-08.
+ADR-0034's configuration-only
+transaction and the W04/R05 queued-`go` repair are implemented under explicit
+8 October project-owner approval.
+The permanent core navigation smoke
 gate below remains required for later Phase 14 native-navigation changes.
+For Phase 14E, the affected permanent Android mounted gate passed 10/10
+separate API 36 executions on 8 October across page, predictive Back, sheet,
+modal and nested fixtures. The affected iOS application smoke passed 5/5 on
+the iPhone 17 Pro / iOS 26 simulator, with the previously accepted interactive
+Back evidence retained. The current Debug Android query-only `ACTION_VIEW`
+regression passed 1/1; Profile and repaired Release AOT app runs displayed the
+cold/warm query update. A further iOS simulator SceneDelegate callback test
+passed 1/1 for query-only presenter retention, linked Product presentation,
+programmatic UIKit Back and the revealed Store control action. See the
+[runtime record](phase_14e_temporary_link_runtime_evidence.md#affected-production-runtime-and-aot-follow-up--8-october-2026)
+for fixture names, counts and limitations. This clears the affected ordinary
+navigation gate but does not close the remaining Phase 14E acceptance matrix.
+After an emulator restart, Fragment 1.9.1 passed the newly affected Android
+predictive page/sheet gate **1/1 each**, and the warm URI overlap passed
+**1/1** for genuine `ACTION_VIEW` cancellation and **1/1** for callback-origin
+commit. A stricter cancel-then-restart synthetic gesture remains unresolved
+under W04/R06; see the [reconciliation](phase_14e_evidence_reconciliation.md#emulator-restart-and-androidx-fragment-follow-up--8-october-2026).
+Focused warm-link guarded Premium plus terminal native sheet tests also passed
+1/1 each on iOS 26 simulator and Android API 36, closing P02 and R16 at the
+mounted callback/presenter boundary.
+For Phase 14E, the project owner approved deferring normal physical-device iOS
+Universal Link association and OS selection against a production sample app's
+real domain. This is recorded as **DEFERRED — OWNER APPROVED** in the
+[Phase 14E reconciliation](phase_14e_evidence_reconciliation.md), with a narrow
+[accepted ADR-0033](../adr/0033-deferred-physical-ios-universal-link-association.md)
+on 2026-10-08. Framework URI callback and routing verification remains
+required now; the production sample app must later prove signed identity,
+Associated Domains, AASA, normal physical selection, cold/warm navigation and
+native interaction on its production domain.
 ADR-0031 Phase 14D architecture was accepted by explicit project-owner approval
 on 2026-10-06; its nullable-string guard API and direct `NativeRouteState`
 parameter were explicitly corrected on 2026-10-06. Phase 14D implementation is
@@ -1830,3 +1864,220 @@ Existing abstractions inspected: public editor fixture, mounted runtime test,
 Fragment lifecycle and existing autofill property mapping. No new abstraction.
 Flutter API verified: unchanged; previous pinned-baseline inventories apply.
 Phase 14 remains incomplete. Next reported defect: public iOS native swipe-back.
+
+### Phase 14E final-integration continuation — 8 October 2026
+
+ADR-0033 and ADR-0034 are accepted. The owner deferred only physical iOS
+Universal Link association and normal OS selection on the future production
+sample-app domain. W06's configuration-only transaction and W04/R05's queued
+warm `go` repair retain their existing native settlement owner and passing
+cross-platform evidence. The Phase 14E reconciliation now classifies W06 and
+N04 as verified on their own acceptance conditions, with editing/keyboard and
+native overlap races assessed separately.
+
+A focused cold native-read error fix reaches the existing application Zone
+without presenting Home. The CLI now generates package-correct Android ingress
+JNI symbols, and the generated app receives the narrow Release JNI keep rule.
+The CLI create suite passed 6/6; a focused bootstrap error test passed 1/1;
+and a fresh Counter Release APK launched and handled cold/warm explicit URI
+delivery on API 36. These checks do not close the remaining Phase 14E race,
+lifecycle, external-driver, input or performance requirements. Phase 14E and
+Phase 14 remain **IN PROGRESS** pending final project-owner acceptance.
+
+The subsequent Android API 36 repeated-URL mounted run passed **1/1** with
+two identical actual `ACTION_VIEW` openings adding no native presentation
+transaction before a retained query-only update. A held predictive page Back
+plus warm `ACTION_VIEW` passed the commit variant **1/1** but failed the
+cancellation variant **1/1** because FragmentManager emitted no terminal
+callback after the OS reported cancellation. A direct `onNewIntent` callback
+variant passed cancellation, and a no-ingress normally pushed page cancelled
+successfully; a cold two-page baseline also failed cancellation without a
+link. [The evidence record](phase_14e_evidence_reconciliation.md#8-october-mounted-identity-and-predictive-back-follow-up)
+keeps these paths separate. The failing OS-delivered interaction prevents a
+Phase 14E technical-completion or PR-ready claim.
+
+The independent external-package RouterDriver mounted Android callback test
+passed **1/1** for cold and warm explicit `ACTION_VIEW` ingress. The
+imperative-only `NativeApp(home: …)` mounted Android callback test also passed
+**1/1**: one application-Zone error, unchanged native Home presenter, a
+responsive retained control and a working subsequent imperative push. These
+close P04/R17 and P05/R18 at their stated callback boundaries. Phase 14E and
+Phase 14 remain **IN PROGRESS**; the native Back cancellation failure and
+remaining acceptance gaps are recorded in the reconciliation matrix.
+
+### Phase 14E predictive Back repair and C05 continuation — 8 October 2026
+
+The strict injected cancel-then-`ACTION_UP` diagnostic remains failed (the
+original **4/4** plus a further **1/1**); its continuation reused a pointer
+stream already terminated by the Activity-launch cancellation. The valid
+replacement starts a new touch lifecycle. That independent second Back
+revealed a real Android presenter settlement defect: FragmentManager 1.9.1
+reported native commit and the retained Store as resumed, but omitted the
+final stack callback in this API 36 run. `NativelyPageNavigation` now observes
+the post-commit native projection through its existing transaction owner,
+requiring matching route descriptors, page back-stack count and resumed top
+before publishing settlement. It preserves transaction identity, revision,
+exactly-once terminal/release evidence and retained Fragment identity.
+
+Legitimate Activity interruption, independent second Back with warm ingress,
+and the no-URI control passed **3/3**. Existing warm URI during predictive
+cancel/commit plus ordinary accepted page push then warm URI passed **3/3**.
+The affected permanent Android page/sheet gates passed **3/3 each**; focused
+Android presenter and decoder JVM suites passed **45/45** and **29/29**; the
+repository verifier passed. The native cold async policy-error fixture passed
+**1/1** with one application-Zone report, zero prepared routes, no Home
+fallback and an acknowledged initial envelope. Invalid warm URI retained the
+same committed Store presenter (**1/1**). See the [Phase 14E reconciliation](phase_14e_evidence_reconciliation.md#predictive-back-classification-and-c05-native-policy-closure--8-october-2026)
+for exact classifications and remaining IDs.
+
+Phase 14E remains **IN PROGRESS**. Its current matrix is **25 current, 3
+retained, 10 partial, 1 owner-approved deferred** out of 39; race evidence is
+**10 current, 8 partial** out of 18. Mandatory partial IDs are W04, I01–I03,
+P03, L01–L03, V01 and G03. N02 alone is deferred by approved ADR-0033.
+Phase 14 overall remains **IN PROGRESS**; no Phase 15 work is authorized.
+
+### Phase 14E Android sheet overlap follow-up — 8 October 2026
+
+The existing Android presenter now handles ADR-0023's legal terminal-sheet
+replacement by hiding the native sheet before reconciling the incoming page
+and by leaving the sheet's child Fragment under its own manager. The mounted
+Router fixture passed warm Store 99 ingress during genuine Material sheet
+Back cancellation and commit **2/2** on API 36. The affected permanent sheet
+predictive and drag checks passed **1/1 each**, focused presenter/decoder JVM
+suites passed **45/45** and **29/29**, and the full repository verifier passed
+in **62.86 s**. The initial `-20` admission and intermediate `-22` child
+Fragment failures remain in the [runtime evidence](phase_14e_temporary_link_runtime_evidence.md#android-material-sheet-back-plus-warm-ingress--8-october-2026).
+W04/R07 remain partial pending iOS native sheet overlap evidence. Phase 14E
+and Phase 14 remain **IN PROGRESS**.
+
+The mounted redirected-typed-caller versus warm-URI test passed **1/1**:
+URI acknowledgement left the caller pending, and the linked native
+settlement/release completed it once with null. With the retained Phase 14D
+failed/cancelled competitor controls, this closes P03/R08 at their stated
+boundary. The current Phase 14E matrix is **26 current, 3 retained, 9 partial,
+1 owner-approved deferred** out of 39, with **11 current, 7 partial** races
+out of 18. Mandatory partial IDs are W04, I01–I03, L01–L03, V01 and G03.
+Phase 14E and Phase 14 remain **IN PROGRESS**.
+
+### Phase 14E iOS committed-sheet replacement follow-up — 8 October 2026
+
+A focused iOS 26 simulator browsing-activity test first failed when a warm
+Home URI arrived after the guarded Premium page sheet had committed. The
+existing iOS presenter rejected ADR-0023's legal overlay-to-page replacement.
+It now dismisses the removed terminal sheet before staging the incoming
+projection and restores the old page stack and sheet if preparation rolls
+back. Native transaction begin, settlement, revision and release stay with
+the existing owner. The same focused test passed **1/1** after repair; the
+affected nested-page-plus-sheet test also passed **1/1**. A separate attempt
+to prove URI arrival during an active iOS dismissal did not yield a valid
+overlap result. W04/R07 remain partial. See the
+[reconciliation record](phase_14e_evidence_reconciliation.md#ios-committed-sheet-replacement--8-october-2026)
+for the failed and passing evidence. Phase 14E and Phase 14 remain
+**IN PROGRESS**.
+
+The affected iOS tests subsequently passed **2/2 together** after the
+replacement test established its own Home starting route and the page
+settlement path was restricted to Dart-owned replacement transactions. Two
+separate identical Android `ACTION_VIEW` launches then reached Dart with the
+same host incarnation and distinct sequences 1 and 2; each was acknowledged
+once. This closes I01/R09 at the Activity-to-Dart boundary. The current
+Phase 14E matrix is **27 current, 3 retained, 8 partial, 1 owner-approved
+deferred** out of 39, with **12 current, 6 partial** races out of 18. The
+mandatory partial IDs are W04, I02–I03, L01–L03, V01 and G03; N02 alone is
+deferred under approved ADR-0033. Phase 14E and Phase 14 remain
+**IN PROGRESS**.
+
+The focused Android Profile/AOT traffic observation then found zero native
+mutation batches for a warm identical location. A query-only URI updated the
+visible tag with three small batches, five mutations total and no native node
+creation or deletion; neither case produced continuing per-frame traffic in
+the 2.5 second observation windows. This closes L03. V01 remains partial
+because precise end-to-end content-ready latency was not measured. The
+current matrix is **28 current, 3 retained, 7 partial, 1 owner-approved
+deferred** out of 39, with **12 current, 6 partial** races out of 18.
+Mandatory partial IDs are W04, I02–I03, L01–L02, V01 and G03. Phase 14E
+and Phase 14 remain **IN PROGRESS**.
+
+The focused Android URI-origin editor test passed **1/1** on the booted
+API 36 emulator, including link-away and fresh-editor return. A warm query
+change retained the native editor, page presenter, focus, text, selection
+and composition; the first native Back dismissed the IME before page
+navigation. The corresponding iOS simulator scene-callback test passed
+**1/1**, then **1/1** with explicit selection assertions. UIKit retained
+the same editor, first responder, marked text and selection through the
+warm query change, then detached it on link-away and mounted a fresh editor
+on return. This closes L01 at its framework/platform boundary.
+
+A focused Android Profile/AOT test passed **1/1** on the booted API 36
+emulator. The observed cold and warm intervals from explicit URI dispatch
+to a Choreographer frame after destination labels mounted were **1,015 ms**
+and **359 ms** respectively. These are upper bounds for this instrumented
+sample, not exact first-pixel latency or a general startup-speed claim.
+Together with the earlier no-op and query-only mutation traffic counts,
+this closes V01 at its representative Profile/AOT boundary. The latest
+39-row matrix is **30 current, 3 retained, 5 partial, 0 unverified,
+0 blocked, 1 owner-approved deferred**. Mandatory partial IDs are
+**W04, I02–I03, L02 and G03**; races remain **12 current, 6 partial**
+out of 18, with **R07, R10, R12–R15** partial. N02 alone is deferred by
+ADR-0033. Phase 14E and Phase 14 remain **IN PROGRESS**.
+
+A focused replay of the same native ingress envelope ID initially invoked
+`RouterDriver.resolve` twice. The existing session-owned ingress handler
+now acknowledges the replay without another route resolution. The repaired
+mounted test passed **1/1**; a separate same-URL, distinct-ID control
+passed **1/1**; cold-ID replay after compatible reassembly was also
+suppressed (**1/1**). With accepted native-store ack/rebind evidence, this
+closes I02/R10 at the specified boundary. The latest Phase 14E matrix is
+**31 current, 3 retained, 4 partial, 0 unverified, 0 blocked,
+1 owner-approved deferred** out of 39. Remaining mandatory IDs are
+**W04, I03, L02 and G03**; races are **13 current, 5 partial** out of 18,
+with **R07, R12–R15** partial. Phase 14E and Phase 14 remain
+**IN PROGRESS**.
+
+### Android live runtime lifecycle and iOS selection boundary — 8 October 2026
+
+The attached Debug Router sample on the running API 36 emulator accepted a
+new warm URI after hot reload, returned to Home after hot restart without
+replaying the old URI, then accepted a new URI. The mounted bridge tests
+independently assert retained reload identity and rejection of an injected
+old restart callback. The iOS simulator built and launched the sample, but
+the temporary tunnel URL selected Safari and failed DNS resolution, yielding
+no live iOS callback/reload observation. See the
+[runtime evidence](phase_14e_temporary_link_runtime_evidence.md#live-reloadrestart-on-android-ios-os-selection-limit--8-october-2026).
+**I03/L02 and R12–R14 remain partial**; counts and IN PROGRESS status are
+unchanged.
+
+### URI policy completion after root retirement — 8 October 2026
+
+The mounted ingress regression delivered a warm URI into a pending guard,
+retired the app root through restart, mounted a new Home root, then completed
+the old guard. No old-epoch preparation or new-root route appeared; the
+focused test passed **1/1**. **R15 is current** at this boundary. Races are
+**14 current, 4 partial** of 18, with **R07 and R12–R14** partial. Requirement
+counts remain **31 current, 3 retained, 4 partial, 1 deferred**. Phase 14E
+and Phase 14 remain **IN PROGRESS**.
+
+### Phase 14E final technical acceptance record — 8 October 2026
+
+The [single final reconciliation](phase_14e_evidence_reconciliation.md#one-final-phase-14e-acceptance-reconciliation--8-october-2026)
+classifies W04, I03, L02 and G03 current, and closes R07 and R12–R14 at
+their stated evidence boundaries. The affected iOS simulator gate passed
+**4/4**, including an observed URI arrival while UIKit owned a sheet dismissal.
+The running iOS Router sample accepted a new callback after real hot reload,
+returned Home without old-link replay after real hot restart, and accepted a
+fresh callback then. Mounted identity/stale-envelope assertions remain distinct
+from those live observations. The full repository verifier passed. Final
+counts are **35 current, 3 retained, 1 owner-approved deferred** of 39
+requirements and **18 verified** of 18 races, with no remaining mandatory
+partial row. ADR-0033 defers only N02 physical production-domain iOS
+association. Navigation stays experimental.
+
+### Project-owner Phase 14 completion — 8 October 2026
+
+The project owner formally accepted the final Phase 14E evidence and approved
+**Phase 14E COMPLETE** and **Phase 14 COMPLETE** on 8 October 2026. The approval
+retains N02 as **DEFERRED — OWNER APPROVED** for normal physical-device iOS
+Universal Link association and OS selection on the future production sample
+application domain. All Phase 14E framework ingress and navigation requirements
+were mandatory for this acceptance. The admitted navigation surface remains
+**experimental**; this approval does not start Phase 15.

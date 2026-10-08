@@ -11,6 +11,10 @@ class _NoopBindings implements NativelyFfiBindings {
       () => 1;
 
   @override
+  int Function()? get supportsZeroEditNavigation =>
+      () => 1;
+
+  @override
   int Function() get abiVersion =>
       () => 1;
 

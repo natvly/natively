@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "https": [
+    {
+      "origin": "https://higher-baptist-returns-calculations.trycloudflare.com",
+      "pathPrefix": "/app"
+    }
+  ]
+}

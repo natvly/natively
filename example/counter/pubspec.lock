@@ -9,6 +9,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  external_router_driver:
+    dependency: "direct main"
+    description:
+      path: "../external_router_driver"
+      relative: true
+    source: path
+    version: "0.1.0"
   lints:
     dependency: "direct dev"
     description:

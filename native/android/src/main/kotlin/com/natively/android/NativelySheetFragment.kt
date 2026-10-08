@@ -35,6 +35,7 @@ internal class NativelySheetFragment : DialogFragment() {
     private var ordinaryBack: OnBackPressedCallback? = null
     private var sessionClosed = false
     private var hideCompleted = false
+    private var hideRequested = false
     private var stagedForReconciliation = false
     val isTerminalHidden: Boolean get() = hideCompleted
 
@@ -177,6 +178,8 @@ internal class NativelySheetFragment : DialogFragment() {
 
     fun requestHidden() {
         check(!sessionClosed && !hideCompleted)
+        if (hideRequested) return
+        hideRequested = true
         behavior.state = BottomSheetBehavior.STATE_HIDDEN
     }
 

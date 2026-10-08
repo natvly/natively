@@ -43,6 +43,14 @@ func natively_phase4_report(_ commits: Int64, _ materialized: Int64) {
 @main
 @objc class AppDelegate: FlutterAppDelegate {
   var engine: FlutterEngine?
+  private var engineStarted = false
+
+  func startEngineIfNeeded() {
+    guard !engineStarted, let engine else { return }
+    engineStarted = true
+    engine.run(withEntrypoint: nil)
+  }
+
   override func application(_ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     if ProcessInfo.processInfo.arguments.contains("--natively-gate-d-publication") {
@@ -53,7 +61,6 @@ func natively_phase4_report(_ commits: Int64, _ materialized: Int64) {
     }
     engine = FlutterEngine(name: "natively_engine", project: nil)
     GeneratedPluginRegistrant.register(with: engine!)
-    engine?.run(withEntrypoint: nil)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }

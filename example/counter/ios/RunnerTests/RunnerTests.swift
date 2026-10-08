@@ -2346,14 +2346,59 @@ final class RunnerTests: XCTestCase {
     for scene in scenes {
       let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
       let window = try XCTUnwrap(sceneDelegate.window)
-      let visible = scene.windows.filter { !$0.isHidden && $0.alpha > 0 }
-      XCTAssertEqual(visible.count, 1, "Each connected scene must have one visible window")
+      let visible = scene.windows.filter {
+        !$0.isHidden && $0.alpha > 0 && $0.windowLevel == .normal
+      }
+      XCTAssertEqual(visible.count, 1,
+        "Each connected scene must have one visible application window")
       XCTAssertTrue(visible.first === window)
       XCTAssertTrue(scene.windows.first(where: \.isKeyWindow) === window)
       let root = try XCTUnwrap(window.rootViewController as? NativelyViewController)
       XCTAssertTrue(NativelyIosHost.shared.rootView === root.view)
       XCTAssertTrue(NativelyIosHost.shared.presentationController === root)
     }
+  }
+
+  func testSceneColdActivitySelectsOnlyOneBrowsingDelivery() {
+    let selected = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    selected.webpageURL = URL(string: "https://example.com/app/42")
+    let unrelated = NSUserActivity(activityType: "com.natively.unrelated")
+    let store = NativelyIngressStore(incarnation: 23)
+
+    SceneDelegate.captureColdActivities([selected, unrelated], into: store)
+
+    var fields = [UInt64](repeating: 0, count: 4)
+    var bytes = [UInt8](repeating: 0, count: 128)
+    let result = fields.withUnsafeMutableBytes { record in
+      bytes.withUnsafeMutableBufferPointer { buffer in
+        store.read(initial: true, epoch: 1, record: record.baseAddress,
+                   buffer: buffer.baseAddress, capacity: 128)
+      }
+    }
+    XCTAssertEqual(result, 0)
+    XCTAssertEqual(fields.prefix(3), [23, 1, 1])
+    XCTAssertEqual(String(bytes: bytes.prefix(Int(fields[3])), encoding: .utf8),
+                   "https://example.com/app/42")
+  }
+
+  func testSceneRejectsUnorderedMultipleColdBrowsingActivities() {
+    let first = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    first.webpageURL = URL(string: "https://example.com/a")
+    let second = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    second.webpageURL = URL(string: "https://example.com/b")
+    let store = NativelyIngressStore(incarnation: 24)
+
+    SceneDelegate.captureColdActivities([first, second], into: store)
+
+    var fields = [UInt64](repeating: 0, count: 4)
+    var bytes = [UInt8](repeating: 0, count: 1)
+    let result = fields.withUnsafeMutableBytes { record in
+      bytes.withUnsafeMutableBufferPointer { buffer in
+        store.read(initial: true, epoch: 1, record: record.baseAddress,
+                   buffer: buffer.baseAddress, capacity: 1)
+      }
+    }
+    XCTAssertEqual(result, -3)
   }
 
   func testScopedRetirementDismissesCommittedModalInScene() throws {
@@ -4309,6 +4354,387 @@ final class RunnerTests: XCTestCase {
     waitUntil("Public FormScreen can be pushed again") {
       button("Submit")?.window != nil && nav.viewControllers.count == 2 &&
         nav.transitionCoordinator == nil
+    }
+  }
+
+  func testWarmBrowsingActivityRetainsPresenterThroughQueryAndNativeBack() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .first { $0.text == text }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+
+    waitUntil("Router fixture Home is visible") {
+      button("Go to product 100")?.window != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+
+    func deliver(_ path: String) {
+      let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+      activity.webpageURL = URL(string:
+        "https://higher-baptist-returns-calculations.trycloudflare.com/app\(path)")
+      sceneDelegate.scene(scene, continue: activity)
+    }
+
+    deliver("/store/42?tag=one")
+    waitUntil("First browsing activity presents Store 42") {
+      label("Tag: one")?.window != nil && button("Go home")?.window != nil &&
+        nav.viewControllers.count == 1 && nav.transitionCoordinator == nil
+    }
+    let storeController = try XCTUnwrap(nav.viewControllers.first)
+    let goHome = try XCTUnwrap(button("Go home"))
+
+    deliver("/store/42?tag=two")
+    waitUntil("Query-only browsing activity updates the retained Store") {
+      label("Tag: two")?.window != nil &&
+        label("Tag: one") == nil &&
+        nav.viewControllers.first === storeController &&
+        button("Go home") === goHome &&
+        nav.transitionCoordinator == nil
+    }
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    XCTAssertTrue(goHome.window != nil)
+
+    deliver("/store/42/product/100?tag=two")
+    waitUntil("Linked Product presents above the retained Store") {
+      label("Product 100")?.window != nil &&
+        nav.viewControllers.count == 2 &&
+        nav.viewControllers.first === storeController &&
+        nav.transitionCoordinator == nil
+    }
+    XCTAssertNotNil(nav.popViewController(animated: true))
+    waitUntil("Native Back reveals the same linked Store and control") {
+      nav.viewControllers.count == 1 &&
+        nav.viewControllers.first === storeController &&
+        button("Go home") === goHome && goHome.window != nil &&
+        label("Tag: two")?.window != nil &&
+        nav.transitionCoordinator == nil
+    }
+    goHome.sendActions(for: .touchUpInside)
+    waitUntil("The retained Store control remains usable") {
+      button("Go to product 100")?.window != nil &&
+        nav.viewControllers.count == 1 && nav.transitionCoordinator == nil
+    }
+  }
+
+  func testWarmBrowsingActivityRetainsNativeEditorComposition() throws {
+    let host = NativelyIosHost.shared
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .first { $0.text == text }
+    }
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+
+    waitUntil("Router fixture navigation is available") {
+      navigation(host.rootView?.window?.rootViewController) != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    func deliver(_ path: String) {
+      let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+      activity.webpageURL = URL(string:
+        "https://higher-baptist-returns-calculations.trycloudflare.com/app\(path)")
+      sceneDelegate.scene(scene, continue: activity)
+    }
+
+    deliver("/")
+    waitUntil("Router Home is visible") {
+      button("Go to product 100")?.window != nil
+    }
+    deliver("/editor?tag=one")
+    waitUntil("Linked editor is visible") {
+      label("Editor tag: one")?.window != nil &&
+        host.registry.values.compactMap { $0 as? NativelyTextField }
+          .contains { $0.text == "Link editor" && $0.window != nil }
+    }
+    let editor = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyTextField }
+      .first { $0.text == "Link editor" && $0.window != nil })
+    let presenter = try XCTUnwrap(nav.viewControllers.first)
+    XCTAssertTrue(editor.becomeFirstResponder())
+    let insertion = try XCTUnwrap(editor.position(from: editor.beginningOfDocument, offset: 6))
+    editor.selectedTextRange = editor.textRange(from: insertion, to: insertion)
+    editor.setMarkedText("test", selectedRange: NSRange(location: 4, length: 0))
+    let composedText = editor.text
+    let marked = try XCTUnwrap(editor.markedTextRange)
+    let markedStart = editor.offset(from: editor.beginningOfDocument, to: marked.start)
+    let markedEnd = editor.offset(from: editor.beginningOfDocument, to: marked.end)
+    XCTAssertEqual(markedEnd - markedStart, 4)
+    let selected = try XCTUnwrap(editor.selectedTextRange)
+    let selectionStart = editor.offset(from: editor.beginningOfDocument, to: selected.start)
+    let selectionEnd = editor.offset(from: editor.beginningOfDocument, to: selected.end)
+
+    deliver("/editor?tag=two")
+    waitUntil("Warm query updates the retained editor") {
+      label("Editor tag: two")?.window != nil &&
+        nav.viewControllers.first === presenter &&
+        host.registry.values.contains { $0 === editor }
+    }
+    XCTAssertTrue(editor.isFirstResponder)
+    XCTAssertEqual(editor.text, composedText)
+    let retainedMarked = try XCTUnwrap(editor.markedTextRange)
+    XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: retainedMarked.start),
+                   markedStart)
+    XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: retainedMarked.end),
+                   markedEnd)
+    let retainedSelection = try XCTUnwrap(editor.selectedTextRange)
+    XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: retainedSelection.start),
+                   selectionStart)
+    XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: retainedSelection.end),
+                   selectionEnd)
+
+    deliver("/store/42")
+    waitUntil("Link away releases the editor") {
+      label("Store 42")?.window != nil && editor.window == nil &&
+        !editor.isFirstResponder
+    }
+    deliver("/editor?tag=three")
+    waitUntil("Link back mounts a fresh editor") {
+      label("Editor tag: three")?.window != nil &&
+        host.registry.values.compactMap { $0 as? NativelyTextField }
+          .contains { $0 !== editor && $0.text == "Link editor" && $0.window != nil }
+    }
+    let freshEditor = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyTextField }
+      .first { $0 !== editor && $0.text == "Link editor" && $0.window != nil })
+    XCTAssertFalse(freshEditor.isFirstResponder)
+    XCTAssertNil(freshEditor.markedTextRange)
+  }
+
+  func testBrowsingActivityGuardedNestedSheetUsesNativePresenter() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .first { $0.text == text }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+
+    waitUntil("Policy fixture Home is visible") {
+      button("Approve async premium")?.window != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    activity.webpageURL = URL(string:
+      "https://higher-baptist-returns-calculations.trycloudflare.com/app/premium/buy")
+
+    sceneDelegate.scene(scene, continue: activity)
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    XCTAssertNil(button("Dismiss buy"))
+    button("Approve async premium")?.sendActions(for: .touchUpInside)
+
+    waitUntil("Guarded linked Premium and native sheet commit") {
+      label("You Need to Pay for Premium")?.window != nil &&
+        button("Dismiss buy")?.window != nil &&
+        nav.viewControllers.count == 1 &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let premiumController = nav.topViewController
+    let sheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
+    let dismiss = try XCTUnwrap(button("Dismiss buy"))
+    XCTAssertEqual(sheet.modalPresentationStyle, .pageSheet)
+    XCTAssertTrue(dismiss.isDescendant(of: sheet.view))
+    dismiss.sendActions(for: .touchUpInside)
+    waitUntil("Linked native sheet dismisses to retained Premium") {
+      nav.topViewController === premiumController &&
+      nav.topViewController?.presentedViewController == nil &&
+        button("Open buy from premium")?.window != nil &&
+        nav.viewControllers.count == 1
+    }
+  }
+
+  func testBrowsingActivityReplacesCommittedSheetWithPage() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+
+    waitUntil("Policy fixture navigation is available") {
+      navigation(host.rootView?.window?.rootViewController) != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    func deliver(_ path: String) {
+      let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+      activity.webpageURL = URL(string:
+        "https://higher-baptist-returns-calculations.trycloudflare.com/app\(path)")
+      sceneDelegate.scene(scene, continue: activity)
+    }
+
+    deliver("/")
+    waitUntil("Policy fixture Home is visible") {
+      button("Approve async premium")?.window != nil &&
+        nav.topViewController?.presentedViewController == nil
+    }
+
+    deliver("/premium/buy")
+    button("Approve async premium")?.sendActions(for: .touchUpInside)
+    waitUntil("Linked native sheet commits") {
+      button("Dismiss buy")?.window != nil &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let oldSheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
+
+    deliver("/")
+    waitUntil("Warm Home replaces the native sheet") {
+      nav.topViewController?.presentedViewController == nil &&
+        oldSheet.view.window == nil &&
+        nav.viewControllers.count == 1 &&
+        button("Approve async premium")?.window != nil
+    }
+  }
+
+  func testBrowsingActivityWaitsForActiveSheetDismissal() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 8), .completed, description)
+    }
+
+    waitUntil("Policy fixture navigation is available") {
+      navigation(host.rootView?.window?.rootViewController) != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    func deliver(_ path: String) {
+      let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+      activity.webpageURL = URL(string:
+        "https://higher-baptist-returns-calculations.trycloudflare.com/app\(path)")
+      sceneDelegate.scene(scene, continue: activity)
+    }
+
+    deliver("/")
+    waitUntil("Policy Home is visible") {
+      button("Approve async premium")?.window != nil &&
+        nav.topViewController?.presentedViewController == nil
+    }
+    deliver("/premium/buy")
+    button("Approve async premium")?.sendActions(for: .touchUpInside)
+    waitUntil("Linked sheet commits") {
+      button("Dismiss buy")?.window != nil &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let sheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
+    let premium = nav.topViewController
+
+    var events: [UInt8] = []
+    var armed = true
+    var deliveredDuringDismissal = false
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { _, name, bytes in
+      guard name == "navigation", bytes.count > 2 else { return }
+      events.append(bytes[2])
+      guard armed, bytes[2] == 3 else { return }
+      armed = false
+      DispatchQueue.main.async {
+        deliveredDuringDismissal = sheet.transitionCoordinator != nil &&
+          nav.topViewController === premium &&
+          nav.topViewController?.presentedViewController === sheet &&
+          !events.contains(4)
+        if deliveredDuringDismissal { deliver("/") }
+      }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+
+    try XCTUnwrap(button("Dismiss buy")).sendActions(for: .touchUpInside)
+    waitUntil("UIKit sheet dismissal reaches its terminal event") {
+      events.contains(4) && nav.topViewController?.presentedViewController == nil
+    }
+    XCTAssertTrue(deliveredDuringDismissal,
+      "Warm callback must run while UIKit owns an active sheet dismissal")
+    guard deliveredDuringDismissal else { return }
+    waitUntil("Queued warm Home replaces retained Premium") {
+      nav.viewControllers.count == 1 &&
+        nav.topViewController !== premium &&
+        button("Approve async premium")?.window != nil &&
+        sheet.view.window == nil
+    }
+    XCTAssertEqual(events.filter { $0 == 4 }.count, 2)
+    XCTAssertEqual(events.filter { $0 == 5 }.count, 2)
+    XCTAssertEqual(events.filter { $0 == 3 || $0 == 4 || $0 == 5 },
+      [3, 4, 5, 3, 4, 5])
+    XCTAssertFalse(events.contains(6))
+
+    try XCTUnwrap(button("Open async premium")).sendActions(for: .touchUpInside)
+    waitUntil("Retained Home remains interactive after queued ingress") {
+      button("Dismiss buy")?.window != nil &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
     }
   }
 

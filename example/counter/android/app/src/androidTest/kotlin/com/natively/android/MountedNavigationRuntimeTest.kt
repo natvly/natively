@@ -1,6 +1,7 @@
 package com.natively.android
 
 import android.content.Intent
+import android.net.Uri
 import android.view.Choreographer
 import android.view.View
 import android.view.ViewGroup
@@ -654,7 +655,7 @@ class MountedNavigationRuntimeTest {
         instrumentation.targetContext.startActivity(
             Intent(instrumentation.targetContext, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
         instrumentation.removeMonitor(monitor)
         fun button(title: String) = NativelyAndroidHost.shared.registry.values
             .filterIsInstance<Button>().firstOrNull { it.text.toString() == title }
@@ -981,19 +982,996 @@ class MountedNavigationRuntimeTest {
         }
     }
 
-    @Test fun publicRouterRevealedStoreReceivesRealTouch() {
+    @Test fun recreatedRouterActivityDoesNotReplaySavedLink() {
         org.junit.Assume.assumeTrue(
-            InstrumentationRegistry.getArguments().getString("publicRouterStoreTouch") == "true")
-        val scenario = InstrumentationRegistry.getArguments()
-            .getString("routerStoreScenario") ?: "A"
+            InstrumentationRegistry.getArguments().getString("routerRecreationIngress") == "true")
+        val link = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerWarmLink")) {
+            "Router recreation test requires a verified HTTPS routerWarmLink"
+        }
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(link))
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val first = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        val firstHost = NativelyAndroidHost.shared
+        fun button(title: String) = NativelyAndroidHost.shared.registry.values
+            .filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title && it.isShown }
 
+        try {
+            awaitCondition("initial cold link commits Product 100") {
+                button("Pop with result") != null &&
+                    firstHost.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 2 && it.isIdle
+                    } == true
+            }
+
+            instrumentation.runOnMainSync { first.recreate() }
+            var resumedActivity: MainActivity? = null
+            awaitCondition("recreated Activity resumes") {
+                resumedActivity = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+                    .getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                    .filterIsInstance<MainActivity>()
+                    .singleOrNull { it !== first }
+                resumedActivity != null
+            }
+            val recreated = requireNotNull(resumedActivity)
+            try {
+                assertNotSame(first, recreated)
+                assertEquals(Intent.ACTION_VIEW, recreated.intent.action)
+                awaitCondition("recreated Activity starts at Home without replaying saved link") {
+                    NativelyAndroidHost.shared !== firstHost &&
+                        button("Go to product 100") != null &&
+                        button("Pop with result") == null &&
+                        NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()?.let {
+                            it.committedRouteCount == 1 && it.isIdle
+                        } == true
+                }
+
+                instrumentation.targetContext.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(link))
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                awaitCondition("new delivery after recreation commits Product 100") {
+                    button("Pop with result") != null &&
+                        NativelyAndroidHost.shared.pageNavigators.values.singleOrNull()?.let {
+                            it.committedRouteCount == 2 && it.isIdle
+                        } == true
+                }
+            } finally {
+                instrumentation.runOnMainSync { recreated.finish() }
+            }
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
+    }
+
+    @Test fun warmQueryOnlyLinkRetainsNativeStorePresenter() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedRouterQuery") == "true")
+        val initial = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerQueryInitial"))
+        val warm = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerQueryWarm"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun text(value: String) = host.registry.values.filterIsInstance<android.widget.TextView>()
+            .firstOrNull { it.text.toString() == value }
+
+        try {
+            awaitCondition("cold Store query committed") {
+                text("Tag: one")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    } == true
+            }
+            val navigator = host.pageNavigators.values.single()
+            val presenter = navigator.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelyRouteFragment>().single()
+            val presenterView = presenter.requireView()
+            val retainedButton = host.registry.values.filterIsInstance<Button>()
+                .single { it.text.toString() == "Go home" }
+            val completedField = navigator.javaClass.getDeclaredField("completedTransactions")
+                .apply { isAccessible = true }
+            fun completedCount() = (completedField.get(navigator) as Map<*, *>).size
+            val completedBeforeWarm = completedCount()
+
+            repeat(2) {
+                instrumentation.targetContext.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                        .setClass(instrumentation.targetContext, MainActivity::class.java)
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            awaitCondition("warm query committed on retained Store presenter") {
+                text("Tag: two")?.isShown == true && navigator.isIdle &&
+                    host.pageNavigators.values.singleOrNull() === navigator
+            }
+            instrumentation.runOnMainSync {
+                assertEquals(1, navigator.committedRouteCount)
+                assertEquals("identical warm locations prepare no native transaction",
+                    completedBeforeWarm + 1, completedCount())
+                assertSame(presenter, navigator.ownerFragment.childFragmentManager.fragments
+                    .filterIsInstance<NativelyRouteFragment>().single())
+                assertSame(presenterView, presenter.requireView())
+                assertSame(retainedButton, host.registry.values.filterIsInstance<Button>()
+                    .single { it.text.toString() == "Go home" })
+                assertNull(text("Tag: one"))
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun profileIngressContentReadyFrameBounds() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedProfileIngressTiming") == "true")
+        val initial = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("profileTimingInitial"))
+        val warm = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("profileTimingWarm"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        val coldStart = android.os.SystemClock.elapsedRealtimeNanos()
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun visibleLabel(value: String) = host.registry.values
+            .filterIsInstance<android.widget.TextView>()
+            .any { it.text.toString() == value && it.isShown }
+        fun nextFrame() {
+            val drawn = CountDownLatch(1)
+            instrumentation.runOnMainSync {
+                Choreographer.getInstance().postFrameCallback { drawn.countDown() }
+            }
+            assertTrue("No frame after URI content mounted", drawn.await(5, TimeUnit.SECONDS))
+        }
+
+        try {
+            awaitCondition("Profile cold URI content mounted") {
+                visibleLabel("Store 42") && visibleLabel("Tag: one")
+            }
+            nextFrame()
+            val coldUpperMs = (android.os.SystemClock.elapsedRealtimeNanos() - coldStart) / 1_000_000
+
+            val warmStart = android.os.SystemClock.elapsedRealtimeNanos()
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            awaitCondition("Profile warm URI content mounted") {
+                visibleLabel("Tag: two") && !visibleLabel("Tag: one")
+            }
+            nextFrame()
+            val warmUpperMs = (android.os.SystemClock.elapsedRealtimeNanos() - warmStart) / 1_000_000
+            android.util.Log.i("NativelyIngressTiming",
+                "cold_content_frame_upper_ms=$coldUpperMs warm_content_frame_upper_ms=$warmUpperMs")
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun warmQueryLinkRetainsFocusedEditorAndImeBackPriority() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedRouterEditor") == "true")
+        val initial = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerEditorInitial"))
+        val warm = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerEditorWarm"))
+        val away = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerEditorAway"))
+        val returned = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerEditorReturn"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun label(value: String) = host.registry.values.filterIsInstance<android.widget.TextView>()
+            .firstOrNull { it.text.toString() == value }
+        fun editor() = host.registry.values.filterIsInstance<NativelyEditText>().singleOrNull()
+        fun focusButton() = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == "Focus link editor" }
+
+        try {
+            awaitCondition("cold editor route committed") {
+                label("Editor tag: one")?.isShown == true && editor()?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    } == true
+            }
+            val navigator = host.pageNavigators.values.single()
+            val retainedEditor = editor()!!
+            val retainedPresenter = navigator.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelyRouteFragment>().single()
+            instrumentation.runOnMainSync {
+                assertTrue(focusButton()!!.performClick())
+            }
+            awaitCondition("editor focused with visible IME") {
+                retainedEditor.hasFocus() &&
+                    activity.window.decorView.rootWindowInsets
+                        .isVisible(android.view.WindowInsets.Type.ime())
+            }
+            instrumentation.runOnMainSync {
+                retainedEditor.setSelection(6)
+                assertTrue(retainedEditor.onCreateInputConnection(
+                    android.view.inputmethod.EditorInfo())!!.setComposingRegion(0, 4))
+            }
+            awaitCondition("native composition established") {
+                android.view.inputmethod.BaseInputConnection.getComposingSpanStart(
+                    retainedEditor.text) == 0 &&
+                    android.view.inputmethod.BaseInputConnection.getComposingSpanEnd(
+                        retainedEditor.text) == 4
+            }
+
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            awaitCondition("warm editor query committed") {
+                label("Editor tag: two")?.isShown == true && navigator.isIdle
+            }
+            instrumentation.runOnMainSync {
+                assertSame(retainedEditor, editor())
+                assertSame(retainedPresenter,
+                    navigator.ownerFragment.childFragmentManager.fragments
+                        .filterIsInstance<NativelyRouteFragment>().single())
+                assertEquals("Link editor", retainedEditor.text.toString())
+                assertTrue(retainedEditor.hasFocus())
+                assertEquals(6, retainedEditor.selectionStart)
+                assertEquals(6, retainedEditor.selectionEnd)
+                assertEquals(0, android.view.inputmethod.BaseInputConnection
+                    .getComposingSpanStart(retainedEditor.text))
+                assertEquals(4, android.view.inputmethod.BaseInputConnection
+                    .getComposingSpanEnd(retainedEditor.text))
+                assertEquals(1, navigator.committedRouteCount)
+            }
+
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            awaitCondition("IME dismissed before editor route") {
+                !activity.window.decorView.rootWindowInsets
+                    .isVisible(android.view.WindowInsets.Type.ime())
+            }
+            assertEquals("IME Back must retain the editor route", 1,
+                navigator.committedRouteCount)
+            assertSame(retainedEditor, editor())
+
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(away))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            awaitCondition("link away releases the native editor") {
+                label("Store 42")?.isShown == true && editor() == null &&
+                    navigator.isIdle
+            }
+            assertFalse(retainedEditor.hasFocus())
+
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(returned))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            awaitCondition("link back mounts a fresh editor") {
+                label("Editor tag: three")?.isShown == true &&
+                    editor()?.isShown == true && navigator.isIdle
+            }
+            val freshEditor = editor()!!
+            assertNotSame(retainedEditor, freshEditor)
+            assertEquals("Link editor", freshEditor.text.toString())
+            assertFalse(freshEditor.hasFocus())
+            assertEquals(-1, android.view.inputmethod.BaseInputConnection
+                .getComposingSpanStart(freshEditor.text))
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun externalPackageDriverReceivesColdAndWarmIngress() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedExternalDriver") == "true")
+        val initial = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("externalDriverInitial"))
+        val warm = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("externalDriverWarm"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun visibleLabel(title: String) = host.registry.values
+            .filterIsInstance<android.widget.TextView>()
+            .any { it.text.toString() == title && it.isShown }
+        try {
+            awaitCondition("external driver cold location committed") {
+                visibleLabel("External driver Store 42") &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    } == true
+            }
+            val navigator = host.pageNavigators.values.single()
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            awaitCondition("external driver warm location committed") {
+                visibleLabel("External driver Store 99") &&
+                    !visibleLabel("External driver Store 42") &&
+                    host.pageNavigators.values.singleOrNull() === navigator &&
+                    navigator.committedRouteCount == 1 && navigator.isIdle
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun nativeColdAsyncPolicyErrorPreparesNoRoute() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedColdPolicyError") == "true")
+        val initial = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("coldPolicyErrorLink"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        try {
+            awaitCondition("policy-error runtime started") { host.rootView != null }
+            // The fixture's guard crosses an asynchronous boundary. The
+            // separate Zone marker in logcat proves its failure was reported.
+            android.os.SystemClock.sleep(2000)
+            assertTrue("No Navigator should prepare a fallback route", host.pageNavigators.isEmpty())
+            assertTrue(host.registry.values.filterIsInstance<android.widget.TextView>()
+                .none { it.isShown && it.text.toString().startsWith("C05 unexpected") })
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun invalidWarmNativeUriRetainsCommittedStore() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedInvalidWarmUri") == "true")
+        val initial = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerBackInitial"))
+        val invalid = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("invalidWarmLink"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun storeVisible() = host.registry.values.filterIsInstance<android.widget.TextView>()
+            .any { it.isShown && it.text.toString() == "Store 42" }
+        try {
+            awaitCondition("cold Store 42 committed") {
+                storeVisible() && host.pageNavigators.values.singleOrNull()?.isIdle == true
+            }
+            val navigation = host.pageNavigators.values.single()
+            val store = navigation.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelyRouteFragment>().single()
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(invalid))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            android.os.SystemClock.sleep(1000)
+            assertTrue(storeVisible())
+            assertTrue(navigation.isIdle)
+            assertEquals(1, navigation.committedRouteCount)
+            assertTrue(host.pageNavigators.values.single() === navigation)
+            assertTrue(navigation.ownerFragment.childFragmentManager.fragments.single() === store)
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun committedPagePushThenWarmUriRevalidates() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedWarmAfterPush") == "true")
+        val initial = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerBackInitial"))
+        val warm = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerBackWarm"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun visibleLabel(value: String) = host.registry.values.filterIsInstance<android.widget.TextView>()
+            .any { it.isShown && it.text.toString() == value }
+        try {
+            awaitCondition("cold Store 42 committed") {
+                visibleLabel("Store 42") && host.pageNavigators.values.singleOrNull()?.isIdle == true
+            }
+            val navigation = host.pageNavigators.values.single()
+            instrumentation.runOnMainSync {
+                assertTrue(host.registry.values.filterIsInstance<Button>()
+                    .single { it.text.toString() == "Push product 100" }.performClick())
+            }
+            awaitCondition("accepted Product push settled") {
+                visibleLabel("Product 100") && navigation.committedRouteCount == 2 && navigation.isIdle
+            }
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            awaitCondition("warm Store 99 revalidated after accepted push") {
+                visibleLabel("Store 99") && navigation.committedRouteCount == 1 &&
+                    navigation.isIdle && host.pageNavigators.values.single() === navigation
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun imperativeRootReportsWarmIngressOnceAndRemainsUsable() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedImperativeIngress") == "true")
+        val link = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("imperativeWarmLink"))
         val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
         instrumentation.targetContext.startActivity(
             Intent(instrumentation.targetContext, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
         instrumentation.removeMonitor(monitor)
+
         val host = NativelyAndroidHost.shared
+        fun label(title: String) = host.registry.values.filterIsInstance<android.widget.TextView>()
+            .any { it.text.toString() == title && it.isShown }
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title && it.isShown }
+        try {
+            awaitCondition("imperative Home ready") {
+                label("Ingress errors 0") && button("Tap Home") != null &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    } == true
+            }
+            val navigator = host.pageNavigators.values.single()
+            val root = scopeFragments(activity).single()
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(link))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            awaitCondition("unsupported warm URI reported once without navigation") {
+                label("Ingress errors 1") &&
+                    host.pageNavigators.values.singleOrNull() === navigator &&
+                    navigator.committedRouteCount == 1 && navigator.isIdle &&
+                    scopeFragments(activity).singleOrNull() === root
+            }
+            instrumentation.runOnMainSync { assertTrue(button("Tap Home")!!.performClick()) }
+            awaitCondition("imperative Home remains responsive") {
+                label("Home taps 1") && label("Ingress errors 1")
+            }
+            instrumentation.runOnMainSync { assertTrue(button("Push details")!!.performClick()) }
+            awaitCondition("imperative navigation remains usable") {
+                label("Imperative details") && navigator.committedRouteCount == 2 && navigator.isIdle
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun warmIngressDuringPredictivePageBackCancellation() =
+        warmIngressDuringPredictivePageBack(cancel = true)
+
+    @Test fun warmIngressDuringPredictivePageBackCommit() =
+        warmIngressDuringPredictivePageBack(cancel = false)
+
+    @Test fun warmIngressDuringPredictiveSheetBackCancellation() =
+        warmIngressDuringPredictiveSheetBack(cancel = true)
+
+    @Test fun warmIngressDuringPredictiveSheetBackCommit() =
+        warmIngressDuringPredictiveSheetBack(cancel = false)
+
+    private fun warmIngressDuringPredictiveSheetBack(cancel: Boolean) {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedRouterSheetOverlap") == "true")
+        val warm = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerBackWarm"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title && it.isShown }
+        fun label(title: String) = host.registry.values.filterIsInstance<android.widget.TextView>()
+            .any { it.text.toString() == title && it.isShown }
+        fun frame() {
+            val ready = CountDownLatch(1)
+            instrumentation.runOnMainSync {
+                Choreographer.getInstance().postFrameCallback { ready.countDown() }
+            }
+            assertTrue(ready.await(5, TimeUnit.SECONDS))
+        }
+
+        try {
+            awaitCondition("Router Home committed") {
+                button("Present sheet") != null && host.pageNavigators.values.singleOrNull()?.isIdle == true
+            }
+            instrumentation.runOnMainSync {
+                assertTrue(button("Present sheet")!!.performClick())
+            }
+            awaitCondition("native sheet committed") {
+                label("Native sheet") && host.pageNavigators.values.singleOrNull()?.let {
+                    it.committedRouteCount == 2 && it.isIdle
+                } == true
+            }
+            val navigation = host.pageNavigators.values.single()
+            val sheet = navigation.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelySheetFragment>().single()
+            val view = sheet.requireView().rootView
+            val width = view.width.toFloat()
+            val y = view.height / 2f
+            val down = android.os.SystemClock.uptimeMillis()
+            fun motion(action: Int, x: Float) {
+                val event = android.view.MotionEvent.obtain(
+                    down, android.os.SystemClock.uptimeMillis(), action, x, y, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
+                event.recycle()
+            }
+
+            var gestureOpen = false
+            try {
+                motion(android.view.MotionEvent.ACTION_DOWN, 1f)
+                gestureOpen = true
+                for (step in 1..12) {
+                    motion(android.view.MotionEvent.ACTION_MOVE, width * .045f * step)
+                    frame()
+                }
+                awaitCondition("Material owns active sheet Back") { !navigation.isIdle }
+                instrumentation.runOnMainSync {
+                    MainActivity::class.java.getDeclaredMethod("onNewIntent", Intent::class.java)
+                        .apply { isAccessible = true }
+                        .invoke(activity, Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                            .addCategory(Intent.CATEGORY_BROWSABLE))
+                }
+                assertEquals(2, navigation.committedRouteCount)
+                assertFalse(label("Store 99"))
+                if (cancel) for (step in 11 downTo 0) {
+                    motion(android.view.MotionEvent.ACTION_MOVE, maxOf(1f, width * .045f * step))
+                    frame()
+                }
+                motion(android.view.MotionEvent.ACTION_UP, if (cancel) 1f else width * .54f)
+                gestureOpen = false
+            } finally {
+                if (gestureOpen) motion(android.view.MotionEvent.ACTION_CANCEL, 1f)
+            }
+
+            awaitCondition("warm URI settles after native sheet terminal") {
+                navigation.isIdle && navigation.committedRouteCount == 1 &&
+                    label("Store 99") && !sheet.isAdded
+            }
+            assertSame(navigation, host.pageNavigators.values.single())
+            assertNotNull(button("Go home"))
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun predictiveBackActivityLaunchDiagnostic() {
+        val mode = InstrumentationRegistry.getArguments().getString("backDiagnosticMode")
+        org.junit.Assume.assumeTrue(mode in setOf("A", "B", "D"))
+        val initial = requireNotNull(InstrumentationRegistry.getArguments().getString("routerBackInitial"))
+        val warm = requireNotNull(InstrumentationRegistry.getArguments().getString("routerBackWarm"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun visibleLabel(value: String) = host.registry.values.filterIsInstance<android.widget.TextView>()
+            .any { it.text.toString() == value && it.isShown }
+        fun field(target: Any, name: String): Any? {
+            var type: Class<*>? = target.javaClass
+            while (type != null) {
+                val declaring = type
+                val result = runCatching { declaring.getDeclaredField(name) }
+                if (result.isSuccess) return result.getOrThrow().run {
+                    isAccessible = true
+                    get(target)
+                }
+                type = type.superclass
+            }
+            error("Missing diagnostic field $name")
+        }
+
+        try {
+            awaitCondition("cold Store 42 committed") {
+                visibleLabel("Store 42") && host.pageNavigators.values.singleOrNull()?.isIdle == true
+            }
+            instrumentation.runOnMainSync {
+                assertTrue(host.registry.values.filterIsInstance<Button>()
+                    .single { it.text.toString() == "Push product 100" }.performClick())
+            }
+            awaitCondition("Product 100 committed") {
+                visibleLabel("Product 100") && host.pageNavigators.values.singleOrNull()?.isIdle == true
+            }
+
+            val navigation = host.pageNavigators.values.single()
+            val manager = navigation.ownerFragment.childFragmentManager
+            val product = manager.fragments.filterIsInstance<NativelyRouteFragment>()
+                .single { it.tag?.endsWith(":2") == true }
+            var starts = 0
+            var cancellations = 0
+            var commits = 0
+            fun snapshot(stage: String) {
+                val active = field(navigation, "active")
+                android.util.Log.i("BackDiagnostic", "$mode $stage activity=${System.identityHashCode(activity)} " +
+                    "lifecycle=${activity.lifecycle.currentState} owner=${System.identityHashCode(navigation.ownerFragment)} " +
+                    "primary=${manager.primaryNavigationFragment} starts=$starts cancels=$cancellations commits=$commits " +
+                    "revision=${field(navigation, "revision")} active=${active?.let { field(it, "identity") }} " +
+                    "phase=${active?.let { field(it, "phase") }} cancel=${field(navigation, "nativeCancellation")} " +
+                    "guard=${field(navigation, "backGuard") != null} stack=${manager.backStackEntryCount} " +
+                    "transitioning=${field(manager, "mTransitioningOp") != null} " +
+                    "product=${product.lifecycle.currentState}/${product.isVisible}/${product.isHidden} " +
+                    "fragments=${manager.fragments.joinToString { "${it.tag}:${it.lifecycle.currentState}/${it.isVisible}/${it.isHidden}/${it.isAdded}" }} " +
+                    "store99=${visibleLabel("Store 99")}")
+            }
+            val observer = object : androidx.fragment.app.FragmentManager.OnBackStackChangedListener {
+                override fun onBackStackChanged() { snapshot("changed") }
+                override fun onBackStackChangeStarted(fragment: androidx.fragment.app.Fragment, pop: Boolean) {
+                    if (fragment === product && pop) starts++
+                    snapshot("started pop=$pop fragment=${fragment.tag}")
+                }
+                override fun onBackStackChangeCancelled() { cancellations++; snapshot("cancelled") }
+                override fun onBackStackChangeCommitted(fragment: androidx.fragment.app.Fragment, pop: Boolean) {
+                    if (fragment === product && pop) commits++
+                    snapshot("committed pop=$pop fragment=${fragment.tag}")
+                }
+            }
+            instrumentation.runOnMainSync { manager.addOnBackStackChangedListener(observer) }
+            try {
+                val view = product.requireView().rootView
+                val width = view.width.toFloat()
+                val y = view.height / 2f
+                fun frame() {
+                    val ready = CountDownLatch(1)
+                    instrumentation.runOnMainSync {
+                        Choreographer.getInstance().postFrameCallback { ready.countDown() }
+                    }
+                    assertTrue(ready.await(5, TimeUnit.SECONDS))
+                }
+                fun motion(down: Long, action: Int, x: Float) {
+                    val event = android.view.MotionEvent.obtain(
+                        down, android.os.SystemClock.uptimeMillis(), action, x, y, 0)
+                    event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                    assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
+                    event.recycle()
+                }
+                fun beginGesture(): Long {
+                    val down = android.os.SystemClock.uptimeMillis()
+                    motion(down, android.view.MotionEvent.ACTION_DOWN, 1f)
+                    for (step in 1..12) {
+                        motion(down, android.view.MotionEvent.ACTION_MOVE, width * .045f * step)
+                        frame()
+                    }
+                    return down
+                }
+
+                val firstDown = beginGesture()
+                awaitCondition("first native Back began") { starts == 1 }
+                snapshot("before Activity launch")
+                val interruption = if (mode == "A") {
+                    Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                        .setClass(instrumentation.targetContext, MainActivity::class.java)
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                } else {
+                    Intent(instrumentation.targetContext, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                instrumentation.targetContext.startActivity(interruption)
+                snapshot("after Activity launch")
+
+                awaitCondition("Activity launch cancels first Back") { cancellations == 1 }
+                snapshot("first cancellation observed, no synthetic release")
+
+                if (mode == "B" || mode == "D") {
+                    awaitCondition("first native Back transaction released") { navigation.isIdle }
+                    assertTrue("Product must remain after cancellation", visibleLabel("Product 100"))
+                    // The Activity cancelled system Back, but UiAutomation still
+                    // owns the injected pointer stream. End that stream before
+                    // creating the next, independent touch lifecycle.
+                    motion(firstDown, android.view.MotionEvent.ACTION_CANCEL, 1f)
+                    val secondDown = beginGesture()
+                    awaitCondition("independent second Back began") { starts == 2 }
+                    snapshot("independent second gesture began")
+                    if (mode == "B") instrumentation.runOnMainSync {
+                        MainActivity::class.java.getDeclaredMethod("onNewIntent", Intent::class.java)
+                            .apply { isAccessible = true }
+                            .invoke(activity, Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                                .addCategory(Intent.CATEGORY_BROWSABLE))
+                    }
+                    motion(secondDown, android.view.MotionEvent.ACTION_UP, width * .54f)
+                    snapshot("independent second gesture released")
+                }
+
+                try {
+                    if (mode == "D") awaitCondition("ordinary second Back settled") {
+                        navigation.isIdle && navigation.committedRouteCount == 1 && visibleLabel("Store 42")
+                    } else awaitCondition("warm Store 99 settled") {
+                        navigation.isIdle && navigation.committedRouteCount == 1 && visibleLabel("Store 99")
+                    }
+                } finally {
+                    instrumentation.runOnMainSync { snapshot("terminal observation") }
+                }
+                snapshot("final")
+                if (mode == "A") motion(firstDown, android.view.MotionEvent.ACTION_CANCEL, 1f)
+            } finally {
+                instrumentation.runOnMainSync { manager.removeOnBackStackChangedListener(observer) }
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    private fun warmIngressDuringPredictivePageBack(cancel: Boolean) {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedRouterBackOverlap") == "true")
+        val initial = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerBackInitial"))
+        val warm = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("routerBackWarm"))
+        // Launching an Activity can cancel a system Back gesture. For the
+        // commit case, deliver the native callback without changing focus.
+        val callbackDelivery = !cancel
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(initial))
+                .setClass(instrumentation.targetContext, MainActivity::class.java)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun label(value: String) = host.registry.values.filterIsInstance<android.widget.TextView>()
+            .firstOrNull { it.text.toString() == value && it.isShown }
+        try {
+            awaitCondition("cold Store committed") {
+                label("Store 42") != null &&
+                    host.pageNavigators.values.singleOrNull()?.isIdle == true
+            }
+            instrumentation.runOnMainSync {
+                assertTrue(host.registry.values.filterIsInstance<Button>()
+                    .single { it.text.toString() == "Push product 100" }.performClick())
+            }
+            awaitCondition("Product push committed") {
+                label("Product 100") != null &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 2 && it.isIdle
+                    } == true
+            }
+            val navigation = host.pageNavigators.values.single()
+            val product = navigation.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelyRouteFragment>().single { it.tag?.endsWith(":2") == true }
+            var starts = 0
+            var cancellations = 0
+            var commits = 0
+            val childManager = navigation.ownerFragment.childFragmentManager
+            val observer = object : androidx.fragment.app.FragmentManager.OnBackStackChangedListener {
+                override fun onBackStackChanged() {}
+                override fun onBackStackChangeStarted(fragment: androidx.fragment.app.Fragment, pop: Boolean) {
+                    if (fragment === product && pop) starts++
+                }
+                override fun onBackStackChangeCancelled() { cancellations++ }
+                override fun onBackStackChangeCommitted(fragment: androidx.fragment.app.Fragment, pop: Boolean) {
+                    if (fragment === product && pop) commits++
+                }
+            }
+            instrumentation.runOnMainSync { childManager.addOnBackStackChangedListener(observer) }
+            try {
+                val view = product.requireView().rootView
+                val width = view.width.toFloat()
+                val y = view.height / 2f
+                val down = android.os.SystemClock.uptimeMillis()
+                fun motion(action: Int, x: Float) {
+                    val event = android.view.MotionEvent.obtain(
+                        down, android.os.SystemClock.uptimeMillis(), action, x, y, 0)
+                    event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                    assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
+                    event.recycle()
+                }
+                fun frame() {
+                    val ready = CountDownLatch(1)
+                    instrumentation.runOnMainSync {
+                        Choreographer.getInstance().postFrameCallback { ready.countDown() }
+                    }
+                    assertTrue(ready.await(5, TimeUnit.SECONDS))
+                }
+
+                motion(android.view.MotionEvent.ACTION_DOWN, 1f)
+                for (step in 1..12) {
+                    motion(android.view.MotionEvent.ACTION_MOVE, width * .045f * step)
+                    frame()
+                }
+                awaitCondition("native predictive Back began") { starts > 0 }
+                if (callbackDelivery) instrumentation.runOnMainSync {
+                    MainActivity::class.java.getDeclaredMethod("onNewIntent", Intent::class.java)
+                        .apply { isAccessible = true }
+                        .invoke(activity, Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                            .addCategory(Intent.CATEGORY_BROWSABLE))
+                } else instrumentation.targetContext.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(warm))
+                        .setClass(instrumentation.targetContext, MainActivity::class.java)
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                assertEquals(2, navigation.committedRouteCount)
+                assertEquals("warm ingress must wait for native Back terminal", 0,
+                    cancellations + commits)
+
+                if (cancel) for (step in 11 downTo 0) {
+                    motion(android.view.MotionEvent.ACTION_MOVE, maxOf(1f, width * .045f * step))
+                    frame()
+                }
+                motion(android.view.MotionEvent.ACTION_UP, if (cancel) 1f else width * .54f)
+                awaitCondition("warm URI resolves after native Back terminal") {
+                    cancellations == (if (cancel) 1 else 0) && commits >= 1 &&
+                        navigation.isIdle &&
+                        navigation.committedRouteCount == 1 &&
+                        label("Store 99") != null && label("Product 100") == null
+                }
+                assertSame(navigation, host.pageNavigators.values.single())
+            } finally {
+                instrumentation.runOnMainSync { childManager.removeOnBackStackChangedListener(observer) }
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun guardedLinkCommitsNativePremiumPageAndSheet() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("mountedGuardedLinkSheet") == "true")
+        val link = requireNotNull(
+            InstrumentationRegistry.getArguments().getString("guardedSheetLink"))
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        instrumentation.targetContext.startActivity(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+
+        val host = NativelyAndroidHost.shared
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title }
+        fun visibleLabel(title: String) = host.registry.values
+            .filterIsInstance<android.widget.TextView>()
+            .any { it.text.toString() == title && it.isShown }
+
+        try {
+            awaitCondition("policy Home is ready") {
+                button("Approve async premium")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.committedRouteCount == 1
+            }
+            instrumentation.targetContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(link))
+                    .setClass(instrumentation.targetContext, MainActivity::class.java)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            instrumentation.waitForIdleSync()
+            assertFalse(visibleLabel("You Need to Pay for Premium"))
+            assertEquals(1, host.pageNavigators.values.single().committedRouteCount)
+            instrumentation.runOnMainSync {
+                assertTrue(button("Approve async premium")!!.performClick())
+            }
+            awaitCondition("guarded link commits native Premium and Buy sheet") {
+                visibleLabel("You Need to Pay for Premium") &&
+                    button("Dismiss buy")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 2 && it.isIdle &&
+                            it.ownerFragment.childFragmentManager.fragments.any { fragment ->
+                                fragment is NativelySheetFragment && fragment.isAdded
+                            }
+                    } == true
+            }
+            val navigation = host.pageNavigators.values.single()
+            val premium = navigation.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelyRouteFragment>().single()
+            instrumentation.runOnMainSync {
+                assertTrue(button("Dismiss buy")!!.performClick())
+            }
+            awaitCondition("native sheet dismissal retains linked Premium") {
+                navigation.committedRouteCount == 1 && navigation.isIdle &&
+                    visibleLabel("Policy premium") &&
+                    button("Open buy from premium")?.isShown == true
+            }
+            assertSame(premium, navigation.ownerFragment.childFragmentManager.fragments
+                .filterIsInstance<NativelyRouteFragment>().single())
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test fun publicRouterRevealedStoreReceivesRealTouch() {
+        org.junit.Assume.assumeTrue(
+            InstrumentationRegistry.getArguments().getString("publicRouterStoreTouch") == "true")
+        val scenario = InstrumentationRegistry.getArguments()
+            .getString("routerStoreScenario") ?: "A"
+        val action = InstrumentationRegistry.getArguments()
+            .getString("routerStoreAction") ?: "push"
+        require(action in setOf("push", "go", "replace", "back"))
+        require(action != "back" || scenario == "B")
+
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        val link = InstrumentationRegistry.getArguments().getString("routerWarmLink")
+        val launch = if (scenario == "K") {
+            requireNotNull(link) { "Cold Router test requires a verified HTTPS routerWarmLink" }
+            Intent(Intent.ACTION_VIEW, Uri.parse(link))
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+        } else {
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+        }
+        instrumentation.targetContext.startActivity(
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
+        instrumentation.removeMonitor(monitor)
+        val host = NativelyAndroidHost.shared
+        val originalDispatcher = host.eventDispatcher
+        val pressedEvents = mutableMapOf<Long, Int>()
         fun button(title: String) = host.registry.values.filterIsInstance<Button>()
             .firstOrNull { it.text.toString() == title }
         fun snapshot(label: String) {
@@ -1039,14 +2017,39 @@ class MountedNavigationRuntimeTest {
                 event.recycle()
             }
         }
+        fun touchOnce(title: String) {
+            val control = requireNotNull(button(title)) { "Missing $title button" }
+            val nodeId = host.registry.entries.single { it.value === control }.key
+            val before = pressedEvents[nodeId] ?: 0
+            touch(control)
+            instrumentation.runOnMainSync {
+                assertEquals("$title must dispatch exactly one native press",
+                    before + 1, pressedEvents[nodeId])
+            }
+        }
 
         try {
-            awaitCondition("Router home ready") {
-                button("Go to product 100")?.isShown == true &&
-                    host.pageNavigators.values.singleOrNull()?.isIdle == true
+            awaitCondition("Router initial route ready") {
+                button(if (scenario == "K") "Pop with result" else "Go to product 100")
+                    ?.isShown == true && host.pageNavigators.values.singleOrNull()?.isIdle == true
             }
-            snapshot("home")
-            if (scenario == "B" || scenario == "C") {
+            snapshot(if (scenario == "K") "cold-product" else "home")
+            if (scenario == "W") {
+                val originalNavigator = host.pageNavigators.values.single()
+                val warmLink = requireNotNull(link) {
+                    "Warm Router test requires a verified HTTPS routerWarmLink"
+                }
+                instrumentation.runOnMainSync { activity.moveTaskToBack(true) }
+                awaitCondition("Router Activity moved to background") { !activity.hasWindowFocus() }
+                instrumentation.targetContext.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(warmLink))
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                awaitCondition("warm link reused the running Activity") {
+                    activity.hasWindowFocus() && host.pageNavigators.values.singleOrNull() === originalNavigator
+                }
+                snapshot("warm-return")
+            } else if (scenario == "B" || scenario == "C") {
                 instrumentation.runOnMainSync {
                     assertTrue(button(if (scenario == "B") "Push store 42" else "Go to store 42")!!.performClick())
                 }
@@ -1060,7 +2063,7 @@ class MountedNavigationRuntimeTest {
                 instrumentation.runOnMainSync {
                     assertTrue(button("Push product 100")!!.performClick())
                 }
-            } else {
+            } else if (scenario != "W" && scenario != "K") {
                 instrumentation.runOnMainSync {
                     assertTrue(button("Go to product 100")!!.performClick())
                 }
@@ -1074,7 +2077,7 @@ class MountedNavigationRuntimeTest {
             snapshot("product")
             val retainedStore = button("Go home")!!
             val retainedStoreId = host.registry.entries.single { it.value === retainedStore }.key
-            if (scenario == "D") {
+            if (scenario == "D" || scenario == "W" || scenario == "K") {
                 instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
             } else {
                 instrumentation.runOnMainSync {
@@ -1087,12 +2090,19 @@ class MountedNavigationRuntimeTest {
                         it.committedRouteCount == (if (scenario == "B") 2 else 1) && it.isIdle
                     } == true
             }
-            snapshot("store")
+            snapshot("store-after-back")
             instrumentation.runOnMainSync {
                 assertEquals(retainedStoreId, host.registry.entries.single { it.value === retainedStore }.key)
                 assertTrue(retainedStore.hasOnClickListeners())
                 assertTrue(retainedStore.isEnabled && retainedStore.isClickable)
                 assertTrue(host.eventDispatcher != null)
+                assertTrue("revealed Store Fragment must be RESUMED",
+                    scopeFragments(activity).filterIsInstance<NativelyRouteFragment>()
+                        .single { it.view?.let { view ->
+                            var parent = retainedStore.parent
+                            while (parent != null && parent !== view) parent = parent.parent
+                            parent === view
+                        } == true }.isResumed)
                 assertEquals(ViewGroup.FOCUS_BEFORE_DESCENDANTS,
                     scopeFragments(activity).filterIsInstance<NativelyRouteFragment>()
                         .single { it.isResumed }.requireView()
@@ -1105,35 +2115,82 @@ class MountedNavigationRuntimeTest {
                 assertFalse(manager.fragments.any { fragment ->
                     fragment is NativelyRouteFragment && fragment.isAdded && fragment.isHidden
                 })
-            }
-            if (scenario == "A") {
-                touch(button("Push product 100")!!)
-                awaitCondition("retained Store push reaches Dart") {
-                    button("Pop with result")?.isShown == true &&
-                        host.pageNavigators.values.singleOrNull()?.committedRouteCount == 2
+                checkNotNull(originalDispatcher)
+                host.eventDispatcher = { nodeId, eventType, payload ->
+                    if (eventType == "onPressed") {
+                        pressedEvents[nodeId] = (pressedEvents[nodeId] ?: 0) + 1
+                    }
+                    originalDispatcher.invoke(nodeId, eventType, payload)
                 }
-                instrumentation.runOnMainSync { assertTrue(button("Pop with result")!!.performClick()) }
-                awaitCondition("retained Store revealed again") {
-                    button("Replace with store 99")?.isShown == true &&
+            }
+            if (action == "back") {
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                awaitCondition("ordinary Store Back restores usable Home") {
+                    button("Go to store 42")?.isShown == true &&
                         host.pageNavigators.values.singleOrNull()?.let {
                             it.committedRouteCount == 1 && it.isIdle
                         } == true
                 }
-                touch(button("Replace with store 99")!!)
-                awaitCondition("retained Store replacement reaches Dart") {
+                touchOnce("Go to store 42")
+                awaitCondition("Home remains interactive after page Back") {
+                    button("Push product 100")?.isShown == true &&
+                        host.pageNavigators.values.singleOrNull()?.let {
+                            it.committedRouteCount == 1 && it.isIdle
+                        } == true
+                }
+                return
+            } else if (action == "push") {
+                touchOnce("Push product 100")
+                awaitCondition("Store push commits Product 100") {
+                    button("Pop with result")?.isShown == true &&
+                        host.pageNavigators.values.singleOrNull()?.let {
+                            it.committedRouteCount == (if (scenario == "B") 3 else 2) && it.isIdle
+                        } == true
+                }
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                awaitCondition("same Store usable after second Back") {
+                    button("Go home") === retainedStore && retainedStore.isShown &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == (if (scenario == "B") 2 else 1) && it.isIdle
+                    } == true
+                }
+                instrumentation.runOnMainSync {
+                    assertTrue("Store must still have its native click listener",
+                        retainedStore.hasOnClickListeners())
+                }
+            } else if (action == "replace") {
+                touchOnce("Replace with store 99")
+                awaitCondition("Store 99 replacement commits") {
                     host.registry.values.filterIsInstance<android.widget.TextView>().any {
                         it.text.toString() == "Store 99" && it.isShown
-                    } && host.pageNavigators.values.singleOrNull()?.isIdle == true
+                    } && host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == (if (scenario == "B") 2 else 1) && it.isIdle
+                    } == true
+                }
+                instrumentation.runOnMainSync {
+                    val navigator = host.pageNavigators.values.single()
+                    val manager = navigator.ownerFragment.childFragmentManager
+                    assertFalse("outgoing Store 42 must be released", retainedStore.isAttachedToWindow)
+                    assertEquals(if (scenario == "B") 2 else 1,
+                        manager.fragments.count { it is NativelyRouteFragment && it.isAdded })
                 }
             }
-            touch(button("Go home")!!)
-            awaitCondition("Store button reaches Dart and navigates Home") {
+            touchOnce("Go home")
+            awaitCondition("Go home commits a usable Home hierarchy") {
                 button("Go to product 100")?.isShown == true &&
                     host.pageNavigators.values.singleOrNull()?.let {
                         it.committedRouteCount == 1 && it.isIdle
                     } == true
             }
+            touchOnce("Go to store 42")
+            awaitCondition("Home button navigates to Store 42") {
+                button("Push product 100")?.isShown == true &&
+                    host.pageNavigators.values.singleOrNull()?.let {
+                        it.committedRouteCount == 1 && it.isIdle
+                    } == true
+            }
         } finally {
+            instrumentation.runOnMainSync { host.eventDispatcher = originalDispatcher }
             instrumentation.runOnMainSync { activity.finish() }
         }
     }
@@ -1284,7 +2341,27 @@ class MountedNavigationRuntimeTest {
                 frames.all { it })
             assertTrue("Presenter became unavailable during forward traversal",
                 oldPageVisible.all { it })
+            val decor = activity.window.decorView
+            val dragY = decor.height * 0.7f
+            val down = android.os.SystemClock.uptimeMillis()
+            for ((action, x) in listOf(
+                android.view.MotionEvent.ACTION_DOWN to decor.width * 0.65f,
+                android.view.MotionEvent.ACTION_MOVE to decor.width * 0.45f,
+                android.view.MotionEvent.ACTION_UP to decor.width * 0.35f
+            )) {
+                val event = android.view.MotionEvent.obtain(
+                    down, android.os.SystemClock.uptimeMillis(), action, x, dragY, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
+                event.recycle()
+            }
+            instrumentation.waitForIdleSync()
+            assertEquals("middle-content drag must not navigate", 2,
+                navigator.committedRouteCount)
             instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            awaitCondition("keyboard dismissed before page Back") {
+                !decor.rootWindowInsets.isVisible(android.view.WindowInsets.Type.ime())
+            }
             assertEquals("IME must consume Back before the page", 2,
                 navigator.committedRouteCount)
             instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
@@ -2362,7 +3439,7 @@ class MountedNavigationRuntimeTest {
         instrumentation.targetContext.startActivity(
             Intent(instrumentation.targetContext, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
+        val activity = instrumentation.waitForMonitorWithTimeout(monitor, 30000) as MainActivity
         instrumentation.removeMonitor(monitor)
         fun button(title: String) = NativelyAndroidHost.shared.registry.values
             .filterIsInstance<Button>().firstOrNull { it.text.toString() == title }

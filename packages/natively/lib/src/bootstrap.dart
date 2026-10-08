@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:typed_data';
@@ -40,6 +41,17 @@ Size? _testViewportSizeOverride;
 IntrinsicMeasurementService? _testMeasurementServiceOverride;
 NativeEnvironmentSnapshot? _testEnvironmentSnapshotOverride;
 ClipboardPlatformService? _testClipboardServiceOverride;
+IngressBridgeBindings? _testIngressBridgeOverride;
+AppLinkConfiguration? _testLinkConfigurationOverride;
+
+/// Test-only transport functions for the existing native ingress bridge.
+typedef IngressBridgeBindings = ({
+  NativeIngressDelivery? Function() readInitial,
+  NativeIngressDelivery? Function() readNext,
+  void Function(void Function()) bind,
+  void Function(NativeIngressDelivery) acknowledge,
+  void Function() close,
+});
 
 /// For testing only: injects mock bindings and adapter.
 void setBootstrapTestOverrides({
@@ -49,6 +61,8 @@ void setBootstrapTestOverrides({
   IntrinsicMeasurementService? measurementService,
   NativeEnvironmentSnapshot? environmentSnapshot,
   ClipboardPlatformService? clipboardService,
+  IngressBridgeBindings? ingressBridge,
+  AppLinkConfiguration? linkConfiguration,
 }) {
   _testBindingsOverride = bindings;
   _testAdapterOverride = adapter;
@@ -56,6 +70,8 @@ void setBootstrapTestOverrides({
   _testMeasurementServiceOverride = measurementService;
   _testEnvironmentSnapshotOverride = environmentSnapshot;
   _testClipboardServiceOverride = clipboardService;
+  _testIngressBridgeOverride = ingressBridge;
+  _testLinkConfigurationOverride = linkConfiguration;
 }
 
 /// For testing only: clears test overrides.
@@ -66,6 +82,8 @@ void clearBootstrapTestOverrides() {
   _testMeasurementServiceOverride = null;
   _testEnvironmentSnapshotOverride = null;
   _testClipboardServiceOverride = null;
+  _testIngressBridgeOverride = null;
+  _testLinkConfigurationOverride = null;
   Clipboard.reset();
 }
 
@@ -126,18 +144,159 @@ class _NativelyRootScope extends StatelessWidget {
     required this.child,
     required this.mediaQueryData,
     required this.textDirection,
+    this.ingress,
   });
 
   final Widget child;
   final MediaQueryData mediaQueryData;
   final TextDirection textDirection;
+  final _AppLinkIngress? ingress;
 
   @override
   Widget build(BuildContext context) {
+    final app = ingress == null
+        ? child
+        : NavigationIngressScope(
+            initialLocation: ingress!.initialLocation,
+            initialError: ingress!.initialError,
+            initialErrorStack: ingress!.initialErrorStack,
+            onRootReady: ingress!.onRootReady,
+            child: child,
+          );
     return Directionality(
       textDirection: textDirection,
-      child: MediaQuery(data: mediaQueryData, child: child),
+      child: MediaQuery(data: mediaQueryData, child: app),
     );
+  }
+}
+
+/// Session-owned ingress delivery. Native retains URI identity; the existing
+/// root Navigator alone resolves policy and commits routes.
+class _AppLinkIngress {
+  _AppLinkIngress(this.bridge, this.configuration, this.errorZone) {
+    try {
+      initialDelivery = bridge.readInitial();
+    } on FormatException catch (error, stack) {
+      // A native rejection has no delivery identity to acknowledge. Keep the
+      // startup route empty and report through the application's error Zone.
+      initialError = error;
+      initialErrorStack = stack;
+      return;
+    }
+    final original = initialDelivery;
+    if (original != null) {
+      try {
+        initialLocation = configuration.map(original.originalUri);
+      } catch (error, stack) {
+        initialError = error;
+        initialErrorStack = stack;
+      }
+    }
+  }
+
+  final IngressBridgeBindings bridge;
+  final AppLinkConfiguration configuration;
+  final Zone errorZone;
+
+  NativeIngressDelivery? initialDelivery;
+  Uri? initialLocation;
+  Object? initialError;
+  StackTrace? initialErrorStack;
+  NavigatorState? _root;
+  bool _closed = false;
+  bool _drainScheduled = false;
+  final Map<int, int> _highestAcceptedSequenceByHost = {};
+
+  void onRootReady(NavigatorState navigator, Future<void> startup) {
+    if (_closed || _root != null) return;
+    _root = navigator;
+
+    final cold = initialDelivery;
+    if (cold != null) {
+      bridge.acknowledge(cold);
+      _remember(cold);
+      initialDelivery = null;
+      initialLocation = null;
+      initialError = null;
+      initialErrorStack = null;
+    }
+
+    bridge.bind(_scheduleDrain);
+    _scheduleDrain();
+    unawaited(
+      startup.then<void>(
+        (_) {},
+        onError: (Object error, StackTrace stack) => _report(error, stack),
+      ),
+    );
+  }
+
+  void _scheduleDrain() {
+    if (_closed || _drainScheduled) return;
+    _drainScheduled = true;
+    scheduleMicrotask(() {
+      _drainScheduled = false;
+      if (_closed) return;
+      try {
+        _drain();
+      } catch (error, stack) {
+        _report(error, stack);
+      }
+    });
+  }
+
+  void _drain() {
+    final navigator = _root;
+    if (navigator == null) return;
+
+    while (!_closed) {
+      final delivery = bridge.readNext();
+      if (delivery == null) return;
+
+      try {
+        if (_alreadyAccepted(delivery)) continue;
+        _remember(delivery);
+        final location = configuration.map(delivery.originalUri);
+        final operation = navigator.goPath(location.toString());
+        unawaited(
+          operation.then<void>(
+            (_) {},
+            onError: (Object error, StackTrace stack) => _report(error, stack),
+          ),
+        );
+      } catch (error, stack) {
+        _report(error, stack);
+      } finally {
+        bridge.acknowledge(delivery);
+      }
+    }
+  }
+
+  bool _alreadyAccepted(NativeIngressDelivery delivery) {
+    final highest = _highestAcceptedSequenceByHost[delivery.hostIncarnation];
+    return highest != null && delivery.sequence <= highest;
+  }
+
+  void _remember(NativeIngressDelivery delivery) {
+    // The native store reads pending deliveries in sequence order for each
+    // host. A replay may be acknowledged again, but cannot resolve twice.
+    _highestAcceptedSequenceByHost[delivery.hostIncarnation] =
+        delivery.sequence;
+  }
+
+  void _report(Object error, StackTrace stack) {
+    if (error is NavigationFailure &&
+        error.message == 'Router intent was superseded') {
+      return;
+    }
+    errorZone.handleUncaughtError(error, stack);
+  }
+
+  void close() {
+    if (_closed) return;
+    _closed = true;
+    _root = null;
+    bridge.close();
   }
 }
 
@@ -147,7 +306,7 @@ MediaQueryData snapshotToMediaQueryData(NativeEnvironmentSnapshot snapshot) =>
 
 /// Encapsulates an active application runtime session.
 class NativelySession {
-  NativelySession({
+  NativelySession._({
     required this.bindings,
     required this.consumer,
     required this.engine,
@@ -156,6 +315,7 @@ class NativelySession {
     required this.runtimeSession,
     required this.eventBridge,
     required this.measurementService,
+    this._ingress,
     required Widget initialApp,
     required MediaQueryData initialMediaQuery,
     required TextDirection initialTextDirection,
@@ -173,6 +333,7 @@ class NativelySession {
   final RuntimeSession runtimeSession;
   final FfiEventBridge eventBridge;
   final IntrinsicMeasurementService measurementService;
+  final _AppLinkIngress? _ingress;
   final MeasurementCache? measurementCache;
   final MetricsReportFn? reportMetrics;
   bool _isClosed = false;
@@ -201,6 +362,7 @@ class NativelySession {
         child: _NativelyRootScope(
           mediaQueryData: _currentMediaQueryData,
           textDirection: _currentTextDirection,
+          ingress: _ingress,
           child: _currentApp,
         ),
       ),
@@ -252,6 +414,7 @@ class NativelySession {
         child: _NativelyRootScope(
           mediaQueryData: _currentMediaQueryData,
           textDirection: _currentTextDirection,
+          ingress: _ingress,
           child: _currentApp,
         ),
       ),
@@ -271,6 +434,7 @@ class NativelySession {
   /// Closes the session and resets native host and engine state.
   void close() {
     _isClosed = true;
+    _ingress?.close();
     measurementCache?.clear();
     Clipboard.reset();
     runtimeSession.close();
@@ -347,6 +511,13 @@ void _runApp(Widget app) {
     );
   }
 
+  if (bindings.supportsZeroEditNavigation?.call() != 1) {
+    throw StateError(
+      'Native host lacks zero-edit navigation transaction support. '
+      'Rebuild the native host with its matching Natively source distribution.',
+    );
+  }
+
   // 4. Verify host readiness if host supports readiness reporting.
   if (bindings.isHostReady?.call() != 1) {
     throw StateError(
@@ -369,6 +540,39 @@ void _runApp(Widget app) {
 
   resetHost();
   final navigationEpoch = lastNativeEpoch;
+
+  // The CLI supplies the same validated source used for OS associations.
+  const encodedLinks = String.fromEnvironment('NATIVELY_LINKS_BASE64');
+  _AppLinkIngress? ingress;
+  if (_testIngressBridgeOverride != null) {
+    final configuration = _testLinkConfigurationOverride;
+    if (configuration == null) {
+      throw StateError('Test ingress requires a link configuration.');
+    }
+    ingress = _AppLinkIngress(
+      _testIngressBridgeOverride!,
+      configuration,
+      Zone.current,
+    );
+  } else if (encodedLinks.isNotEmpty && _testBindingsOverride == null) {
+    final configuration = AppLinkConfiguration.parse(
+      utf8.decode(base64.decode(encodedLinks)),
+    );
+    final nativeBridge = FfiIngressBridge.fromPlatform(navigationEpoch);
+    final bridge = (
+      readInitial: nativeBridge.readInitial,
+      readNext: nativeBridge.readNext,
+      bind: nativeBridge.bind,
+      acknowledge: nativeBridge.acknowledge,
+      close: nativeBridge.close,
+    );
+    try {
+      ingress = _AppLinkIngress(bridge, configuration, Zone.current);
+    } catch (_) {
+      nativeBridge.close();
+      rethrow;
+    }
+  }
 
   // 5b. Query initial environment snapshot synchronously from native host.
   final NativeEnvironmentSnapshot? initialEnv =
@@ -452,6 +656,7 @@ void _runApp(Widget app) {
   final rootWidget = _NativelyRootScope(
     mediaQueryData: initialMediaQuery,
     textDirection: initialTextDirection,
+    ingress: ingress,
     child: app,
   );
   final root = NativeControlRoot(
@@ -816,6 +1021,11 @@ void _runApp(Widget app) {
         // teardown resources. Always attempt both so a lifecycle cleanup
         // failure cannot leave a callable native event dispatcher installed.
         final failures = <Object>[];
+        try {
+          ingress?.close();
+        } catch (error) {
+          failures.add(error);
+        }
         if (adapter is DefaultRuntimeAdapter) {
           try {
             adapter.removeLifecycleHooks();
@@ -842,7 +1052,7 @@ void _runApp(Widget app) {
     engine.dirtyQueue.onWorkScheduled = runtimeSession.requestFlush;
     layoutOwner.onNeedsLayout = runtimeSession.requestFlush;
 
-    final session = sessionRef = NativelySession(
+    final session = sessionRef = NativelySession._(
       bindings: bindings,
       consumer: consumer,
       engine: engine,
@@ -851,6 +1061,7 @@ void _runApp(Widget app) {
       runtimeSession: runtimeSession,
       eventBridge: eventBridge,
       measurementService: measurementService,
+      ingress: ingress,
       initialApp: app,
       initialMediaQuery: initialMediaQuery,
       initialTextDirection: initialTextDirection,
@@ -875,6 +1086,7 @@ void _runApp(Widget app) {
     afterFlush();
     _activeSession = session;
   } catch (_) {
+    ingress?.close();
     try {
       if (pendingRuntime != null) {
         pendingRuntime.close();

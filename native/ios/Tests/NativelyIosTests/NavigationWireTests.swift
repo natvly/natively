@@ -75,4 +75,33 @@ final class NavigationWireTests: XCTestCase {
             }, "Accepted prefix of length \(length)")
         }
     }
+
+    func testZeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation() throws {
+        let bytes = """
+            4e 41 54 56 05 00 00 00 01 00 00 00 28 00 00 00
+            0c 01 22 00 00 00
+            01 00 00 00 00 00 00 00
+            02 00 00 00 00 00 00 00
+            03 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00
+            00 00
+            """.split(whereSeparator: { $0.isWhitespace }).map { UInt8($0, radix: 16)! }
+        let decoded = try bytes.withUnsafeBytes { try NativelyWireDecoder().decode(buffer: $0) }
+        XCTAssertEqual(decoded.count, 1)
+        guard case .navigation(let command) = decoded[0] else {
+            return XCTFail("Expected navigation command")
+        }
+        XCTAssertEqual(command.action, 1)
+        XCTAssertTrue(command.edits.isEmpty)
+        XCTAssertEqual(command.identity.transaction, 3)
+
+        var invalid = bytes
+        invalid[38] = 2 // Even transaction ID in action 1.
+        XCTAssertThrowsError(try invalid.withUnsafeBytes { try NativelyWireDecoder().decode(buffer: $0) })
+        for length in 0..<bytes.count {
+            XCTAssertThrowsError(try Array(bytes.prefix(length)).withUnsafeBytes {
+                try NativelyWireDecoder().decode(buffer: $0)
+            }, "Accepted prefix of length \(length)")
+        }
+    }
 }

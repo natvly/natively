@@ -164,7 +164,7 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    color: Colors.white,
+    color: Colors.blue,
     alignment: .center,
 
     child: Column(

@@ -1946,13 +1946,15 @@ class NativelyAndroidHost(
                                     shadowChildren[navigator]?.isNotEmpty() == true || container.childCount != 0)
                                     return NativelyWireError.INVALID_NAVIGATION
                                 val desired = command.project(emptyList(), 0, { it in shadowNodes })
-                                if (desired.size != 1 || desired.single().kind != 0 ||
-                                    desired.single().root in navigationContainers ||
-                                    desired.single().root in navigationRoots ||
-                                    shadowParents[desired.single().root] != null ||
-                                    registry[desired.single().root]?.parent != null)
+                                if (desired.dropLast(1).any { it.kind != 0 } ||
+                                    desired.any {
+                                        it.root in navigationContainers ||
+                                            it.root in navigationRoots ||
+                                            shadowParents[it.root] != null ||
+                                            registry[it.root]?.parent != null
+                                    })
                                     return NativelyWireError.INVALID_NAVIGATION
-                                navigationRoots.add(desired.single().root)
+                                navigationRoots.addAll(desired.map { it.root })
                             } else owner.projectPreparation(command, { it in shadowNodes },
                                 { it !in navigationRoots && shadowParents[it] == null && registry[it]?.parent == null })
                                 ?.forEach { navigationRoots.add(it.root) }

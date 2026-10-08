@@ -5300,11 +5300,13 @@ public final class NativelyIosHost {
                                   command.identity.transaction % 2 == 1,
                                   (children[navigator] ?? []).isEmpty, container.subviews.isEmpty else { return .invalidNavigation }
                             let desired = try command.project(committed: [], revision: 0, rootAvailable: { nodes.contains($0) })
-                            guard desired.count == 1, desired[0].kind == 0,
-                                  !navigationContainers.contains(desired[0].root),
-                                  !navigationRoots.contains(desired[0].root), parents[desired[0].root] == nil,
-                                  registry[desired[0].root]?.superview == nil else { return .invalidNavigation }
-                            navigationRoots.insert(desired[0].root)
+                            guard desired.dropLast().allSatisfy({ $0.kind == 0 }),
+                                  desired.allSatisfy({ route in
+                                !navigationContainers.contains(route.root) &&
+                                !navigationRoots.contains(route.root) && parents[route.root] == nil &&
+                                registry[route.root]?.superview == nil
+                            }) else { return .invalidNavigation }
+                            navigationRoots.formUnion(desired.map(\.root))
                         } else if let desired = try owner!.projectPreparation(command, rootAvailable: { nodes.contains($0) },
                             rootUnowned: { !navigationRoots.contains($0) && parents[$0] == nil && registry[$0]?.superview == nil }) {
                             navigationRoots.formUnion(desired.map(\.root))
@@ -7574,6 +7576,11 @@ public func natively_ios_abi_version() -> UInt32 {
 
 @_cdecl("natively_ios_supports_scoped_retirement")
 public func natively_ios_supports_scoped_retirement() -> UInt32 {
+    1
+}
+
+@_cdecl("natively_ios_supports_zero_edit_navigation")
+public func natively_ios_supports_zero_edit_navigation() -> UInt32 {
     1
 }
 

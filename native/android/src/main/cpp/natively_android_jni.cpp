@@ -5,8 +5,11 @@
 #include <stdbool.h>
 #include <string.h>
 #include <cmath>
+#include <random>
+#include <string>
 
 #include "natively_android.h"
+#include "natively_ingress_store.h"
 
 #define TAG "NativelyAndroid"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -28,6 +31,16 @@ static jmethodID s_get_environment_mid = nullptr;
 static jmethodID s_clipboard_set_text_mid = nullptr;
 static jmethodID s_clipboard_get_text_mid = nullptr;
 static jmethodID s_clipboard_has_text_mid = nullptr;
+static natively::IngressStore s_ingress_store;
+
+static uint64_t new_ingress_incarnation() {
+    std::random_device random;
+    uint64_t incarnation = 0;
+    while (incarnation == 0) {
+        incarnation = (static_cast<uint64_t>(random()) << 32) | random();
+    }
+    return incarnation;
+}
 
 // Acceptance test instrumentation
 static int64_t s_commit_count = 0;
@@ -117,6 +130,43 @@ Java_com_natively_android_NativelyAndroidBridge_nativeClearEventDispatcher(
 }
 
 JNIEXPORT void JNICALL
+Java_com_natively_counter_MainActivity_nativeIngressBeginHost(
+    JNIEnv*, jobject
+) {
+    s_ingress_store.begin_host(new_ingress_incarnation());
+}
+
+JNIEXPORT void JNICALL
+Java_com_natively_counter_MainActivity_nativeIngressEndHost(
+    JNIEnv*, jobject
+) {
+    s_ingress_store.end_host();
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_natively_counter_MainActivity_nativeIngressCapture(
+    JNIEnv* env, jobject, jbyteArray uri_bytes, jboolean cold
+) {
+    if (uri_bytes == nullptr) return JNI_FALSE;
+    const jsize length = env->GetArrayLength(uri_bytes);
+    if (length < 1 || length > 8192) return JNI_FALSE;
+
+    std::string uri(static_cast<size_t>(length), '\0');
+    env->GetByteArrayRegion(uri_bytes, 0, length,
+                            reinterpret_cast<jbyte*>(&uri[0]));
+    if (env->ExceptionCheck()) return JNI_FALSE;
+    return s_ingress_store.capture(uri, cold == JNI_TRUE) != 0
+        ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL
+Java_com_natively_counter_MainActivity_nativeIngressRejectMalformedInitial(
+    JNIEnv*, jobject
+) {
+    s_ingress_store.reject_malformed_initial();
+}
+
+JNIEXPORT void JNICALL
 Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
     JNIEnv* env,
     jclass clazz,
@@ -160,7 +210,52 @@ uint32_t natively_android_abi_version(void) {
 }
 
 __attribute__((visibility("default")))
+uint32_t natively_android_ingress_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_ingress_initial(
+    uint64_t epoch, natively::IngressRecord* record,
+    uint8_t* buffer, uint32_t capacity
+) {
+    return s_ingress_store.read(true, epoch, record, buffer, capacity);
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_ingress_next(
+    uint64_t epoch, natively::IngressRecord* record,
+    uint8_t* buffer, uint32_t capacity
+) {
+    return s_ingress_store.read(false, epoch, record, buffer, capacity);
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_ingress_bind(
+    uint64_t epoch, natively::IngressStore::Notification callback
+) {
+    return s_ingress_store.bind(epoch, callback);
+}
+
+__attribute__((visibility("default")))
+int32_t natively_android_ingress_ack(
+    uint64_t epoch, uint64_t incarnation, uint64_t sequence
+) {
+    return s_ingress_store.acknowledge(epoch, incarnation, sequence);
+}
+
+__attribute__((visibility("default")))
+void natively_android_ingress_unbind(uint64_t epoch) {
+    s_ingress_store.unbind(epoch);
+}
+
+__attribute__((visibility("default")))
 uint32_t natively_android_supports_scoped_retirement(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_supports_zero_edit_navigation(void) {
     return 1;
 }
 

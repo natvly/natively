@@ -92,6 +92,39 @@ class NativelyWireDecoderTest {
     }
 
     @Test
+    fun zeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation() {
+        val bytes = """
+            4e 41 54 56 05 00 00 00 01 00 00 00 28 00 00 00
+            0c 01 22 00 00 00
+            01 00 00 00 00 00 00 00
+            02 00 00 00 00 00 00 00
+            03 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00
+            00 00
+        """.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
+        val decoded = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.Navigation
+        assertEquals(1, decoded.command.action)
+        assertTrue(decoded.command.edits.isEmpty())
+        assertEquals(3L, decoded.command.identity.transaction)
+
+        val invalid = bytes.copyOf().apply { this[38] = 2 }
+        try {
+            decoder.decode(ByteBuffer.wrap(invalid))
+            fail("Accepted even transaction ID in action 1")
+        } catch (_: NativelyWireException) {
+            // Prepare commands require a Dart-origin odd transaction ID.
+        }
+        for (length in 0 until bytes.size) {
+            try {
+                decoder.decode(ByteBuffer.wrap(bytes.copyOf(length)))
+                fail("Accepted truncated navigation fixture at $length")
+            } catch (_: NativelyWireException) {
+                // Framing or navigation decoding rejects every prefix.
+            }
+        }
+    }
+
+    @Test
     fun publicationOpenMatchesLiteralDartFixtureAndRejectsTruncation() {
         // Same literal bytes as packages/natively_ffi/test/fixtures/publication_open_v5.hex.
         val bytes = """

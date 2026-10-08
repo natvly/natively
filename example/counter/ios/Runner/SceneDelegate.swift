@@ -4,11 +4,36 @@ import UIKit
 class SceneDelegate: FlutterSceneDelegate {
   private var gateDFixture: GateDPublicationFixture?
 
+  static func captureColdActivities(
+    _ activities: Set<NSUserActivity>,
+    into store: NativelyIngressStore
+  ) {
+    let browsing = activities.filter { $0.activityType == NSUserActivityTypeBrowsingWeb }
+    guard !browsing.isEmpty else { return }
+
+    // Connection options are unordered. A multi-link cold activation is
+    // rejected rather than assigning an invented delivery order.
+    guard browsing.count == 1 else {
+      store.rejectAmbiguousInitial()
+      return
+    }
+    guard let url = browsing.first?.webpageURL,
+      store.capture(url.absoluteString, cold: true) != nil
+    else {
+      store.rejectMalformedInitial()
+      return
+    }
+  }
+
   override func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
+    Self.captureColdActivities(
+      connectionOptions.userActivities,
+      into: NativelyIngressStore.shared
+    )
     super.scene(scene, willConnectTo: session, options: connectionOptions)
     guard let windowScene = scene as? UIWindowScene else { return }
 
@@ -28,9 +53,23 @@ class SceneDelegate: FlutterSceneDelegate {
     self.window = win
     win.makeKeyAndVisible()
     vc.loadViewIfNeeded()
+    (UIApplication.shared.delegate as? AppDelegate)?.startEngineIfNeeded()
 
     if ProcessInfo.processInfo.arguments.contains("--natively-acceptance-keep-awake") {
       UIApplication.shared.isIdleTimerDisabled = true
+    }
+  }
+
+  override func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    guard userActivity.activityType == NSUserActivityTypeBrowsingWeb else {
+      super.scene(scene, continue: userActivity)
+      return
+    }
+    guard let url = userActivity.webpageURL,
+      NativelyIngressStore.shared.capture(url.absoluteString, cold: false) != nil
+    else {
+      NSLog("Natively rejected a malformed warm browsing activity")
+      return
     }
   }
 }

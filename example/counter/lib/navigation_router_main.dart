@@ -28,7 +28,10 @@ final router = Router(
       name: 'store',
 
       builder: (context, state) {
-        return _StorePage(storeId: state.pathParameters['storeId']!);
+        return _StorePage(
+          storeId: state.pathParameters['storeId']!,
+          tag: state.queryParameters['tag']?.singleOrNull,
+        );
       },
 
       routes: [
@@ -40,6 +43,12 @@ final router = Router(
           },
         ),
       ],
+    ),
+
+    NativeRoute(
+      path: '/editor',
+      builder: (context, state) =>
+          _LinkEditorPage(tag: state.queryParameters['tag']?.singleOrNull),
     ),
   ],
 );
@@ -144,9 +153,10 @@ class _OverlayPage extends StatelessWidget {
 }
 
 class _StorePage extends StatefulWidget {
-  const _StorePage({required this.storeId});
+  const _StorePage({required this.storeId, required this.tag});
 
   final String storeId;
+  final String? tag;
 
   @override
   State<_StorePage> createState() => _StorePageState();
@@ -163,6 +173,7 @@ class _StorePageState extends State<_StorePage> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('Store ${widget.storeId}'),
+        Text('Tag: ${widget.tag ?? 'none'}'),
         SizedBox(
           width: 240,
           height: 60,
@@ -235,6 +246,52 @@ class _ProductPage extends StatelessWidget {
           child: Button(
             title: 'Go to store 99',
             onPressed: () => Navigator.of(context).goPath('/store/99'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _LinkEditorPage extends StatefulWidget {
+  const _LinkEditorPage({required this.tag});
+
+  final String? tag;
+
+  @override
+  State<_LinkEditorPage> createState() => _LinkEditorPageState();
+}
+
+class _LinkEditorPageState extends State<_LinkEditorPage> {
+  final controller = TextEditingController(text: 'Link editor');
+  final focus = FocusNode();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: Colors.white,
+    alignment: Alignment.center,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('Editor tag: ${widget.tag ?? 'none'}'),
+        SizedBox(
+          width: 300,
+          height: 60,
+          child: TextField(controller: controller, focusNode: focus),
+        ),
+        SizedBox(
+          width: 300,
+          height: 60,
+          child: Button(
+            title: 'Focus link editor',
+            onPressed: focus.requestFocus,
           ),
         ),
       ],

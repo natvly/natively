@@ -186,7 +186,7 @@ natively:
       }
       for (final file in staging.listSync(recursive: true).whereType<File>()) {
         if (!RegExp(
-          r'\.(swift|kt|kts|xml|plist|pbxproj|txt)$',
+          r'\.(swift|kt|kts|xml|plist|pbxproj|txt|cpp)$',
         ).hasMatch(file.path)) {
           continue;
         }
@@ -200,6 +200,12 @@ natively:
             .replaceAll(_androidTemplatePackage, applicationId)
             .replaceAll('com.natively.example.counter', applicationId)
             .replaceAll(RegExp(r'\s*DEVELOPMENT_TEAM = [^;]+;'), '');
+        if (file.path.endsWith('/natively_android_jni.cpp')) {
+          text = text.replaceAll(
+            'Java_com_natively_counter_MainActivity_',
+            'Java_${applicationId.replaceAll('.', '_')}_MainActivity_',
+          );
+        }
         if (file.path.endsWith('/AndroidManifest.xml')) {
           text = text.replaceFirst(
             'android:label="Counter"',

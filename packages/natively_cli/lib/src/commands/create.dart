@@ -78,6 +78,7 @@ class CreateCommand extends NativelyCommand {
       'example/counter/ios',
       'example/counter/android',
       'native',
+      'tool/native_navigation_probe/shared',
     ], workingDirectory: source.path);
     if (inventory.exitCode != 0 || inventory.stdout.toString().isEmpty) {
       throw StateError(
@@ -101,9 +102,9 @@ class CreateCommand extends NativelyCommand {
         // tree, so ignore stale index entries and include untracked replacements.
         if (!sourceFile.existsSync()) continue;
 
-        final destination = path.startsWith('native/')
-            ? 'natively_sdk/$path'
-            : path.substring('example/counter/'.length);
+        final destination = path.startsWith('example/counter/')
+            ? path.substring('example/counter/'.length)
+            : 'natively_sdk/$path';
         _copy(sourceFile, File('${staging.path}/$destination'));
       }
       final packages = <String>[];
@@ -196,6 +197,10 @@ natively:
             .replaceAll(
               '../../../../native/android',
               '../../natively_sdk/native/android',
+            )
+            .replaceAll(
+              '../../../../tool/native_navigation_probe/shared',
+              '../../natively_sdk/tool/native_navigation_probe/shared',
             )
             .replaceAll(_androidTemplatePackage, applicationId)
             .replaceAll('com.natively.example.counter', applicationId)

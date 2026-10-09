@@ -96,6 +96,23 @@ void main() {
         expect(androidBuild, isNot(contains('com.example.my_cool_app')));
         expect(androidBuild, contains('proguardFiles("proguard-rules.pro")'));
 
+        // Debug acceptance activities must compile outside the source checkout.
+        const sharedProbePath =
+            '../../natively_sdk/tool/native_navigation_probe/shared';
+        expect(androidBuild, contains('java.srcDir("$sharedProbePath")'));
+        expect(
+          androidBuild,
+          isNot(contains('../../../../tool/native_navigation_probe/shared')),
+        );
+        final generatedSheet = File(
+          '${projectDir.path}/android/app/$sharedProbePath/com/natively/probe/ComposedSheet.java',
+        );
+        expect(generatedSheet.existsSync(), isTrue);
+        expect(
+          generatedSheet.readAsStringSync(),
+          contains('extends DialogFragment'),
+        );
+
         final androidKeepRules = File(
           '${projectDir.path}/android/app/proguard-rules.pro',
         );

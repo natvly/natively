@@ -9,6 +9,26 @@ on:
       - main
 
 jobs:
+  navigation-oracle:
+    name: Flutter Navigation Oracle (Flutter 3.47.2)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pinned Flutter baseline
+        run: |
+          git clone --depth 1 --branch 3.47.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter-oracle"
+          test "$(git -C "$RUNNER_TEMP/flutter-oracle" rev-parse HEAD)" = d3b14c876900e553bc736ca19295fc09e3853e8e
+          echo "$RUNNER_TEMP/flutter-oracle/bin" >> "$GITHUB_PATH"
+
+      - name: Validate Flutter navigation oracle
+        working-directory: tool/flutter_navigation_oracle
+        run: |
+          flutter pub get
+          flutter test
+
   validate:
     name: Natively Canonical Quality Gate (Dart 3.13.2)
     runs-on: ubuntu-latest

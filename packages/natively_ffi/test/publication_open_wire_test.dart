@@ -6,9 +6,12 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:test/test.dart';
 
 Uint8List _literalFixture() {
-  final hex = File(
-    'test/fixtures/publication_open_v5.hex',
-  ).readAsStringSync().trim();
+  final local = File('test/fixtures/publication_open_v5.hex');
+  final fixture = local.existsSync()
+      ? local
+      : File('packages/natively_ffi/test/fixtures/publication_open_v5.hex');
+  final hex = fixture.readAsStringSync().trim();
+
   return Uint8List.fromList([
     for (var offset = 0; offset < hex.length; offset += 2)
       int.parse(hex.substring(offset, offset + 2), radix: 16),

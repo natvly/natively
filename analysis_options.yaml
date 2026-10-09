@@ -25,6 +25,9 @@ analyzer:
     # package configuration and therefore cannot resolve its imports.
     - tool/flutter_text_field_oracle/oracle_test.dart
     - tool/flutter_text_field_oracle/formatter_oracle_test.dart
+    # The separate Flutter package is compiled/tested by the navigation-oracle
+    # CI job using the pinned Flutter SDK, not the standalone Dart SDK.
+    - tool/flutter_navigation_oracle/test/**
     - build/**
     - android/**
     - ios/**

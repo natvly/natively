@@ -869,6 +869,54 @@ class NativelyAndroidHostTest {
         assertEquals(2, editor.selectionEnd)
     }
 
+    @Test
+    fun themeRootV3LeavesRouteV2AndDisposesObservers() {
+        val sample = NativelyEnvironmentSnapshot(400.0, 800.0, 2.0,
+            platformBrightness = 1, highContrast = true, disableAnimations = true,
+            appearanceAvailability = 7)
+        val route = sample.encode()
+        val root = sample.encodeRoot()
+        assertEquals(176, route.size)
+        assertEquals(192, root.size)
+        assertEquals(2, ByteBuffer.wrap(route).order(ByteOrder.LITTLE_ENDIAN).getInt(4))
+        assertEquals(3, ByteBuffer.wrap(root).order(ByteOrder.LITTLE_ENDIAN).getInt(4))
+        assertTrue(route.copyOfRange(8, 176).contentEquals(root.copyOfRange(8, 176)))
+        assertTrue(root.copyOfRange(176, 192).contentEquals(byteArrayOf(
+            1, 0, 0, 0, 3, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0)))
+
+        fun observer(): Any? = host.javaClass.getDeclaredField("motionObserver").apply {
+            isAccessible = true
+        }.get(host)
+        host.sampleEnvironment()
+        val first = observer()
+        assertNotNull(first)
+        host.sampleEnvironment()
+        assertSame(first, observer())
+        host.reset()
+        assertNull(observer())
+        host.sampleEnvironment()
+        assertNotNull(observer())
+        assertFalse(first === observer())
+        host.rootView = null
+        assertNull(observer())
+    }
+
+    @Test
+    @Config(sdk = [24])
+    fun themeApi24UsesDocumentedMotionFallbackAndUnavailableContrast() {
+        android.provider.Settings.Global.putFloat(context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        val configuration = context.resources.configuration
+        configuration.uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val snapshot = host.sampleEnvironment()
+        assertEquals(0, snapshot.platformBrightness)
+        assertFalse(snapshot.highContrast)
+        assertTrue(snapshot.disableAnimations)
+        assertEquals(5, snapshot.appearanceAvailability)
+        host.reset()
+        host.rootView = null
+    }
+
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
@@ -2014,6 +2062,26 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun presentationInsetsBelongToItsContainingWindow() {
+        host.reset()
+        host.density = 1f
+        rootContainer.layout(0, 0, 400, 800)
+        host.rootView = rootContainer
+        fun insets(ime: Int) = android.view.WindowInsets.Builder()
+            .setInsets(android.view.WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, ime))
+            .setVisible(android.view.WindowInsets.Type.ime(), ime > 0).build()
+        host.currentWindowInsets = insets(300)
+        var dialogInsets = insets(200)
+        val dialogRoute = object : View(rootContainer.context) {
+            override fun getRootWindowInsets() = dialogInsets
+        }.apply { layout(0, 0, 400, 600) }
+        assertEquals(200.0, host.sampleEnvironment(dialogRoute).viewInsetsBottom, 0.0)
+        dialogInsets = insets(0)
+        assertEquals(0.0, host.sampleEnvironment(dialogRoute).viewInsetsBottom, 0.0)
+        assertEquals(300.0, host.sampleEnvironment().viewInsetsBottom, 0.0)
+    }
+
+    @Test
     fun testAndroidSampleEnvironmentAndDeduplication() {
         host.reset()
         var eventCount = 0
@@ -2257,6 +2325,36 @@ class NativelyAndroidHostTest {
         assertEquals(440, scrollView.scrollY)
         assertEquals(100.0, scrollView.keyboardExtraEndRange, 0.001)
         assertEquals(440, scrollView.maxScrollY)
+
+        // Prepared content already reaches the physical end. Ordinary native
+        // scrolling must be able to return through the temporary reveal range.
+        scrollView.scrollTo(0, 0)
+        scrollView.scrollTo(0, 440)
+        assertEquals(440, scrollView.scrollY)
+        assertEquals(100.0, scrollView.keyboardExtraEndRange, 0.001)
+
+        // A partially prepared tail remains gated even with keyboard range.
+        scrollView.preparedScrollMax = 80.0
+        scrollView.scrollTo(0, 400)
+        assertEquals(160, scrollView.scrollY)
+
+        // Reverse offsets use the effective extent while backing stays physical.
+        scrollView.isReverse = true
+        scrollView.preparedScrollMax = 120.0
+        scrollView.scrollTo(0, 440)
+        scrollView.scrollTo(0, 0)
+        assertEquals(0, scrollView.scrollY)
+        scrollView.preparedScrollMin = 40.0
+        scrollView.preparedScrollMax = 80.0
+        scrollView.scrollTo(0, 440)
+        assertEquals(160, scrollView.scrollY)
+        scrollView.scrollTo(0, 0)
+        assertEquals(80, scrollView.scrollY)
+
+        scrollView.isReverse = false
+        scrollView.preparedScrollMin = 0.0
+        scrollView.preparedScrollMax = 120.0
+        scrollView.scrollTo(0, 440)
 
         scrollView.clearKeyboardRangeWhenHidden()
         assertEquals(0.0, scrollView.keyboardExtraEndRange, 0.001)

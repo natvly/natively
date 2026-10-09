@@ -390,8 +390,29 @@ class NativelyScrollView @JvmOverloads constructor(
         } else {
             (maxScrollX / currentDensity).coerceAtLeast(0.0)
         }
-        val minPrepared = preparedScrollMin.coerceIn(0.0, maxLogical)
-        val maxPrepared = preparedScrollMax.coerceIn(minPrepared, maxLogical)
+        val baseExtent = if (scrollDirection == 0) {
+            if (contentHeight > 0.0) (contentHeight * currentDensity).roundToInt()
+            else contentContainer.measuredHeight
+        } else {
+            if (contentWidth > 0.0) (contentWidth * currentDensity).roundToInt()
+            else contentContainer.measuredWidth
+        }
+        val viewportExtent = if (scrollDirection == 0) height else width
+        val normalMaximum = max(0, baseExtent - viewportExtent) / currentDensity
+        val extensionRange = max(0.0, maxLogical - normalMaximum)
+        val reversed = if (scrollDirection == 0) isReverse
+            else if (logicalTextDirection == 0) !isReverse else isReverse
+
+        // Keyboard range exposes already-materialised trailing content. Admit
+        // only its backed physical end; reverse coordinates shift with extent.
+        val preparedLower = if (reversed && preparedScrollMin > 0.0) {
+            preparedScrollMin + extensionRange
+        } else preparedScrollMin
+        val preparedUpper = if (reversed) {
+            preparedScrollMax + extensionRange
+        } else if (preparedScrollMax >= normalMaximum) maxLogical else preparedScrollMax
+        val minPrepared = preparedLower.coerceIn(0.0, maxLogical)
+        val maxPrepared = preparedUpper.coerceIn(minPrepared, maxLogical)
         return minPrepared to maxPrepared
     }
 

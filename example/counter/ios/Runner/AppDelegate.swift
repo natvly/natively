@@ -15,6 +15,34 @@ class NativelyViewController: UIViewController {
     NativelyIosHost.shared.updateEnvironment()
   }
 
+  override func viewWillTransition(to size: CGSize,
+    with coordinator: UIViewControllerTransitionCoordinator) {
+    super.viewWillTransition(to: size, with: coordinator)
+    coordinator.animate(alongsideTransition: { [weak self] _ in
+      guard let self else { return }
+      let host = NativelyIosHost.shared
+      guard host.presentationController === self, host.rootView === self.view,
+        self.view.bounds.size == size else { return }
+
+      // UIKit has measured the target container here. Deliver its environment
+      // first, then consume pending ordinary layout after that callback returns.
+      // The resulting canonical frames participate in this UIKit animation
+      // context; scheduling a timer alone would apply them outside it.
+      host.updateEnvironment()
+      "__natively_runtime_frame__".withCString {
+        host.eventDispatcher?(0, $0, nil, 0)
+      }
+
+      // The first commit resizes Navigator containers. UIKit then measures
+      // their route views and publishes route-local environments. Consume
+      // that pending layout only after UIKit's callbacks have returned.
+      self.view.layoutIfNeeded()
+      "__natively_runtime_frame__".withCString {
+        host.eventDispatcher?(0, $0, nil, 0)
+      }
+    })
+  }
+
   override func viewSafeAreaInsetsDidChange() {
     super.viewSafeAreaInsetsDidChange()
     NativelyIosHost.shared.updateEnvironment()

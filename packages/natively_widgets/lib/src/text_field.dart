@@ -16,6 +16,7 @@ import 'borders.dart';
 import 'directionality.dart';
 import 'focus_node.dart';
 import 'input_decoration.dart';
+import 'layout_element.dart';
 import 'media_query.dart';
 import 'native_control.dart';
 import 'navigation/activity.dart';
@@ -904,7 +905,7 @@ class _TextEditorFallbackLayoutNode extends LayoutNode {
 
 /// Element managing the lifecycle and two-way native synchronization of a [TextField].
 class _TextFieldElement extends NativeControlElement
-    implements FocusClient, AutofillClient {
+    implements FocusClient, AutofillClient, FocusedVisibilityClient {
   _TextFieldElement(_NativeTextEditor super.widget);
 
   _NativeTextEditor get editor => widget as _NativeTextEditor;
@@ -918,6 +919,8 @@ class _TextFieldElement extends NativeControlElement
   bool _isHandlingHostEdit = false;
   bool _localFocused = false;
   bool _ensureVisibleScheduled = false;
+  bool _forceReveal = false;
+  (LayoutNode, Rect, Size, EdgeInsets)? _lastVisibilityGeometry;
   double _lastMinimumHeightSurplus = 0.0;
   double? _lastLaidOutHeight;
   EdgeInsets _viewInsets = EdgeInsets.zero;
@@ -1001,9 +1004,7 @@ class _TextFieldElement extends NativeControlElement
         requestNativeFocus();
       }
     }
-    if (_localFocused && _viewInsets != previousViewInsets) {
-      _scheduleEnsureVisible();
-    }
+    if (_viewInsets != previousViewInsets) scheduleVisibilityCheck();
   }
 
   @override
@@ -1149,7 +1150,12 @@ class _TextFieldElement extends NativeControlElement
     );
   }
 
-  void _scheduleEnsureVisible() {
+  @override
+  void scheduleVisibilityCheck() => _scheduleEnsureVisible(force: false);
+
+  void _scheduleEnsureVisible({bool force = true}) {
+    if (!_localFocused || !mounted) return;
+    _forceReveal |= force;
     if (!_localFocused || _ensureVisibleScheduled || !mounted) return;
     _ensureVisibleScheduled = true;
     scheduleMicrotask(() {
@@ -1173,20 +1179,39 @@ class _TextFieldElement extends NativeControlElement
         final host = ancestor as ScrollVisibilityHost;
         fallback ??= host;
         if (host.visibilityAxis == Axis.vertical) {
-          host.ensureDescendantVisible(
-            revealNode,
-            viewInsets: _viewInsets,
-            scrollPadding: textField.scrollPadding,
-          );
+          _revealIfChanged(host, revealNode);
           return;
         }
       }
       ancestor = ancestor.parent;
     }
 
-    fallback?.ensureDescendantVisible(
+    if (fallback != null) _revealIfChanged(fallback, revealNode);
+  }
+
+  void _revealIfChanged(ScrollVisibilityHost host, LayoutNode revealNode) {
+    final scroll = (host as LayoutElement).layoutNode;
+    final boundary = visibilityBoundary(host as LayoutElement);
+    if (scroll.needsLayout ||
+        boundary.node.needsLayout ||
+        !boundary.node.hasSize) {
+      return;
+    }
+    final viewport = rectInVisibilityAncestor(scroll, boundary.node);
+    if (viewport == null) return;
+    final geometry = (
+      boundary.node,
+      viewport,
+      boundary.node.size,
+      boundary.insets,
+    );
+    final force = _forceReveal;
+    _forceReveal = false;
+    if (!force && geometry == _lastVisibilityGeometry) return;
+    _lastVisibilityGeometry = geometry;
+    host.ensureDescendantVisible(
       revealNode,
-      viewInsets: _viewInsets,
+      viewInsets: boundary.insets,
       scrollPadding: textField.scrollPadding,
     );
   }

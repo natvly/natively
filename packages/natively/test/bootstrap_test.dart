@@ -826,6 +826,46 @@ class _ReloadableWidgetState extends State<_ReloadableWidget> {
   }
 }
 
+var _reloadThemeColor = Colors.black;
+State? _themeState;
+Brightness? _observedThemeBrightness;
+bool? _observedThemeContrast;
+bool? _observedThemeMotion;
+
+class _ReloadableTheme extends StatefulWidget {
+  const _ReloadableTheme();
+
+  @override
+  State<_ReloadableTheme> createState() => _ReloadableThemeState();
+}
+
+class _ReloadableThemeState extends State<_ReloadableTheme> {
+  @override
+  Widget build(BuildContext context) {
+    _themeState = this;
+    final brightness = MediaQuery.platformBrightnessOf(context);
+    _observedThemeBrightness = brightness;
+    _observedThemeContrast = MediaQuery.highContrastOf(context);
+    _observedThemeMotion = MediaQuery.disableAnimationsOf(context);
+    return Theme(
+      data: ThemeData(
+        brightness: brightness,
+        backgroundColor: _reloadThemeColor,
+      ),
+      child: const _ThemeContainer(),
+    );
+  }
+}
+
+class _ThemeContainer extends StatelessWidget {
+  const _ThemeContainer();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(color: Theme.backgroundColorOf(context)),
+  );
+}
+
 var _disposeCount = 0;
 
 class _FailingWidget extends StatefulWidget {
@@ -3507,6 +3547,107 @@ void main() {
 
   group('Natively environment bootstrap and dynamic propagation', () {
     test(
+      'theme root v3 events, reload retention and fresh restart sampling',
+      () {
+        NativeEnvironmentSnapshot environment(
+          int brightness, {
+          bool contrast = false,
+          bool motion = false,
+        }) => NativeEnvironmentSnapshot(
+          logicalWidth: 393,
+          logicalHeight: 852,
+          devicePixelRatio: 3,
+          paddingLeft: 0,
+          paddingTop: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+          viewPaddingLeft: 0,
+          viewPaddingTop: 0,
+          viewPaddingRight: 0,
+          viewPaddingBottom: 0,
+          viewInsetsLeft: 0,
+          viewInsetsTop: 0,
+          viewInsetsRight: 0,
+          viewInsetsBottom: 0,
+          orientation: 0,
+          textDirection: 1,
+          platformBrightness: brightness,
+          highContrast: contrast,
+          disableAnimations: motion,
+          appearanceAvailability: 7,
+          hasAppearanceObservations: true,
+        );
+        final bindings = _MockBindings()..testEnvironment = environment(1);
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        _reloadThemeColor = Colors.black;
+        runApp(const _ReloadableTheme());
+        final session = activeSessionForTesting!;
+        final state = _themeState;
+        final root = session.rootElement;
+        final initialNativeIds = bindings.batches.first.mutations
+            .whereType<CreateNodeMutation>()
+            .map((m) => m.id)
+            .toList();
+        expect(_observedThemeBrightness, Brightness.light);
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          NativeEnvironmentCodec.encodeRoot(
+            environment(0, contrast: true, motion: true),
+          ),
+        );
+        adapter.drain();
+        expect(_observedThemeBrightness, Brightness.dark);
+        expect(_observedThemeContrast, isTrue);
+        expect(_observedThemeMotion, isTrue);
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          NativeEnvironmentCodec.encodeRoot(environment(1)),
+        );
+        adapter.drain();
+        expect(_observedThemeBrightness, Brightness.light);
+        final beforeReload = bindings.batches.length;
+        _reloadThemeColor = Colors.blue;
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(identical(_themeState, state), isTrue);
+        expect(identical(session.rootElement, root), isTrue);
+        final reload = bindings.batches
+            .skip(beforeReload)
+            .expand((batch) => batch.mutations)
+            .toList();
+        expect(reload.whereType<CreateNodeMutation>(), isEmpty);
+        expect(reload.whereType<DeleteNodeMutation>(), isEmpty);
+        expect(reload.whereType<SetFrameMutation>(), isEmpty);
+        expect(
+          reload.whereType<SetPropertyMutation>().any(
+            (m) => m.name == 'backgroundColor',
+          ),
+          isTrue,
+        );
+        expect(
+          bindings.batches
+              .expand((batch) => batch.mutations)
+              .whereType<CreateNodeMutation>()
+              .map((m) => m.id),
+          initialNativeIds,
+        );
+        bindings.testEnvironment = environment(0, motion: true);
+        adapter.restartHook!();
+        expect(activeSessionForTesting, isNull);
+        expect(bindings.resetCount, 2);
+        runApp(const _ReloadableTheme());
+        expect(identical(_themeState, state), isFalse);
+        expect(identical(activeSessionForTesting, session), isFalse);
+        expect(_observedThemeBrightness, Brightness.dark);
+        expect(_observedThemeContrast, isFalse);
+        expect(_observedThemeMotion, isTrue);
+      },
+    );
+
+    test(
       'initial environment snapshot synchronously configures viewport and MediaQuery',
       () {
         final mockBindings = _MockBindings();
@@ -3593,7 +3734,7 @@ void main() {
           orientation: 1, // landscape
           textDirection: 0, // RTL
         );
-        final encoded = NativeEnvironmentCodec.encode(updatedSnapshot);
+        final encoded = NativeEnvironmentCodec.encodeRoot(updatedSnapshot);
         mockBindings.dispatchNativeEvent(
           0,
           '__natively_environment__',
@@ -3648,7 +3789,7 @@ void main() {
           orientation: 0,
           textDirection: 1,
         );
-        final encoded = NativeEnvironmentCodec.encode(resizedSnapshot);
+        final encoded = NativeEnvironmentCodec.encodeRoot(resizedSnapshot);
         mockBindings.dispatchNativeEvent(
           0,
           '__natively_environment__',
@@ -3723,7 +3864,7 @@ void main() {
         mockBindings.dispatchNativeEvent(
           0,
           '__natively_environment__',
-          NativeEnvironmentCodec.encode(landscapeSnapshot),
+          NativeEnvironmentCodec.encodeRoot(landscapeSnapshot),
         );
 
         // Verify Dart received snapshot and updated environment state

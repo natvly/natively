@@ -32,11 +32,35 @@ class NativeEnvironmentCodec {
   /// Packet length in bytes.
   static const int packetSize = 176;
 
+  /// Application-root environment contract; route metrics remain v2.
+  static const int rootVersion = 3;
+  static const int rootPacketSize = 192;
+
+  /// Encodes the root snapshot, validating the approved availability contract.
+  static Uint8List encodeRoot(NativeEnvironmentSnapshot snapshot) {
+    if (snapshot.platformBrightness < 0 ||
+        snapshot.platformBrightness > 1 ||
+        snapshot.appearanceAvailability < 0 ||
+        snapshot.appearanceAvailability > 7) {
+      throw const FormatException('Invalid root appearance fields');
+    }
+    final bytes = _encode(snapshot, root: true);
+    decodeRoot(bytes);
+    return bytes;
+  }
+
   /// Encodes [snapshot] into a fixed-size NATE v2 binary packet.
   static Uint8List encode(NativeEnvironmentSnapshot snapshot) {
-    final byteData = ByteData(packetSize);
+    return _encode(snapshot, root: false);
+  }
+
+  static Uint8List _encode(
+    NativeEnvironmentSnapshot snapshot, {
+    required bool root,
+  }) {
+    final byteData = ByteData(root ? rootPacketSize : packetSize);
     byteData.setUint32(0, magic, Endian.little);
-    byteData.setUint32(4, version, Endian.little);
+    byteData.setUint32(4, root ? rootVersion : version, Endian.little);
 
     byteData.setFloat64(8, snapshot.logicalWidth, Endian.little);
     byteData.setFloat64(16, snapshot.logicalHeight, Endian.little);
@@ -66,14 +90,38 @@ class NativeEnvironmentCodec {
     byteData.setFloat64(160, snapshot.systemGestureInsetsBottom, Endian.little);
     byteData.setFloat64(168, snapshot.textScaleFactor, Endian.little);
 
+    if (root) {
+      byteData.setUint32(176, snapshot.platformBrightness, Endian.little);
+      byteData.setUint32(
+        180,
+        (snapshot.highContrast ? 1 : 0) | (snapshot.disableAnimations ? 2 : 0),
+        Endian.little,
+      );
+      byteData.setUint32(184, snapshot.appearanceAvailability, Endian.little);
+      // ByteData initializes the reserved uint32 at 188 to zero.
+    }
     return byteData.buffer.asUint8List();
   }
 
   /// Decodes an exact-size NATE v2 packet into a [NativeEnvironmentSnapshot].
   static NativeEnvironmentSnapshot decode(Uint8List bytes) {
-    if (bytes.lengthInBytes != packetSize) {
+    return _decode(bytes, root: false);
+  }
+
+  /// Decodes only the approved root contract; legacy root v2 fails loudly.
+  static NativeEnvironmentSnapshot decodeRoot(Uint8List bytes) {
+    return _decode(bytes, root: true);
+  }
+
+  static NativeEnvironmentSnapshot _decode(
+    Uint8List bytes, {
+    required bool root,
+  }) {
+    final expectedSize = root ? rootPacketSize : packetSize;
+    final expectedVersion = root ? rootVersion : version;
+    if (bytes.lengthInBytes != expectedSize) {
       throw FormatException(
-        'Malformed environment packet: expected exactly $packetSize bytes, got ${bytes.lengthInBytes}',
+        'Malformed environment packet: expected exactly $expectedSize bytes, got ${bytes.lengthInBytes}',
       );
     }
 
@@ -86,10 +134,30 @@ class NativeEnvironmentCodec {
     }
 
     final packetVersion = byteData.getUint32(4, Endian.little);
-    if (packetVersion != version) {
+    if (packetVersion != expectedVersion) {
       throw FormatException(
-        'Unsupported environment packet version: $packetVersion, expected $version',
+        'Unsupported environment packet version: $packetVersion, expected $expectedVersion',
       );
+    }
+
+    var platformBrightness = 0;
+    var preferences = 0;
+    var availability = 0;
+    if (root) {
+      platformBrightness = byteData.getUint32(176, Endian.little);
+      preferences = byteData.getUint32(180, Endian.little);
+      availability = byteData.getUint32(184, Endian.little);
+      if (platformBrightness > 1 ||
+          preferences & ~3 != 0 ||
+          availability & ~7 != 0 ||
+          byteData.getUint32(188, Endian.little) != 0 ||
+          (availability & 1 == 0 && platformBrightness != 0) ||
+          (availability & 2 == 0 && preferences & 1 != 0) ||
+          (availability & 4 == 0 && preferences & 2 != 0)) {
+        throw const FormatException(
+          'Malformed NATE v3 appearance observations',
+        );
+      }
     }
 
     final logicalWidth = byteData.getFloat64(8, Endian.little);
@@ -259,6 +327,11 @@ class NativeEnvironmentCodec {
       textScaleFactor: textScaleFactor,
       orientation: orientation,
       textDirection: textDirection,
+      platformBrightness: platformBrightness,
+      highContrast: preferences & 1 != 0,
+      disableAnimations: preferences & 2 != 0,
+      appearanceAvailability: availability,
+      hasAppearanceObservations: root,
     );
   }
 }

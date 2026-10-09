@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "mode": "system",
+      "system": "dark",
+      "hasDark": false,
+      "selected": "light"
+    },
+    {
+      "mode": "system",
+      "system": "dark",
+      "hasDark": true,
+      "selected": "dark"
+    },
+    {
+      "mode": "system",
+      "system": "light",
+      "hasDark": false,
+      "selected": "light"
+    },
+    {
+      "mode": "system",
+      "system": "light",
+      "hasDark": true,
+      "selected": "light"
+    },
+    {
+      "mode": "light",
+      "system": "dark",
+      "hasDark": false,
+      "selected": "light"
+    },
+    {
+      "mode": "light",
+      "system": "dark",
+      "hasDark": true,
+      "selected": "light"
+    },
+    {
+      "mode": "light",
+      "system": "light",
+      "hasDark": false,
+      "selected": "light"
+    },
+    {
+      "mode": "light",
+      "system": "light",
+      "hasDark": true,
+      "selected": "light"
+    },
+    {
+      "mode": "dark",
+      "system": "dark",
+      "hasDark": false,
+      "selected": "light"
+    },
+    {
+      "mode": "dark",
+      "system": "dark",
+      "hasDark": true,
+      "selected": "dark"
+    },
+    {
+      "mode": "dark",
+      "system": "light",
+      "hasDark": false,
+      "selected": "light"
+    },
+    {
+      "mode": "dark",
+      "system": "light",
+      "hasDark": true,
+      "selected": "dark"
+    },
+    {
+      "nearest": "light"
+    }
+  ],
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-10-09T14:25:57.252517Z",
+    "generator": "tool/flutter_theme_oracle/generate.dart"
+  }
+}

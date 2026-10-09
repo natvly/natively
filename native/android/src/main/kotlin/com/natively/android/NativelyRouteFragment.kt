@@ -1,6 +1,8 @@
 package com.natively.android
 
 import android.os.Bundle
+import android.graphics.Point
+import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +22,7 @@ internal class NativelyRouteFragment : Fragment() {
     private lateinit var presentation: NativelyNavigationPresentation
     private var container: NativelyViewGroup? = null
     private var measured: NativelyEnvironmentSnapshot? = null
+    private var measuredViewport: Rect? = null
     private var generation = 0L
     private var readyGeneration = 0L
     private var released = false
@@ -30,15 +33,16 @@ internal class NativelyRouteFragment : Fragment() {
     private var sessionClosed = false
     private val beforeDraw = ViewTreeObserver.OnPreDrawListener {
         if (sessionClosed) return@OnPreDrawListener true
-        publishMetrics()
+        val metricsChanged = publishMetrics()
+        // Metrics dispatch has unwound. Service changed settled-route metrics
+        // through the same pending-work hook used during preparation.
+        if (metricsChanged || !released) {
+            host.eventDispatcher?.invoke(0L, "__natively_runtime_frame__", null)
+        }
         // This listener gates preparation only. A retained or hidden page may
         // request layout during another Fragment's transition; it must not veto
         // drawing for the entire window after its own preparation has finished.
         if (released) return@OnPreDrawListener true
-        // Metrics dispatch has unwound. Consume ordinary scheduled framework
-        // work through the existing idle frame hook, never through a route-only
-        // traversal or a nested mutation flush.
-        if (!released) host.eventDispatcher?.invoke(0L, "__natively_runtime_frame__", null)
         if (container?.isLayoutRequested == false && readyGeneration == generation && generation > 0) {
             transaction.contentLaidOut(presentation.presentation, generation)
         }
@@ -124,18 +128,34 @@ internal class NativelyRouteFragment : Fragment() {
         onPresentationChanged?.invoke()
     }
 
-    private fun publishMetrics() {
-        if (sessionClosed) return
-        val viewport = container ?: return
-        if (viewport.width <= 0 || viewport.height <= 0) return
-        val next = host.sampleEnvironment(viewport)
-        if (next == measured) return
+    private fun contentViewport(viewport: View): Rect? {
+        if (viewport.width <= 0 || viewport.height <= 0) return null
+        val visible = Rect()
+        val origin = Point()
+        // Android supplies ancestor clipping in root-view coordinates. Intersect
+        // the containing window separately, then retain the raw route-local origin.
+        if (!viewport.getGlobalVisibleRect(visible, origin)) return null
+        if (!visible.intersect(0, 0, viewport.rootView.width, viewport.rootView.height)) return null
+        visible.offset(-origin.x, -origin.y)
+        if (!visible.intersect(0, 0, viewport.width, viewport.height)) return null
+        return visible
+    }
+
+    private fun publishMetrics(): Boolean {
+        if (sessionClosed) return false
+        val viewport = container ?: return false
+        val visible = contentViewport(viewport) ?: return false
+        val next = host.sampleEnvironment(viewport, visible)
+        if (next == measured && visible == measuredViewport) return false
         measured = next
+        measuredViewport = visible
+        viewport.presentationContentOrigin = Point(visible.left, visible.top)
         generation++
         readyGeneration = 0
         if (transaction.phase == 0) transaction.measured(presentation.presentation, generation)
         host.eventDispatcher?.invoke(identity.navigator, "navigation",
             NativelyNavigationEvents.metrics(identity, presentation.presentation, generation, next))
+        return true
     }
 
     /** Reads handshake state without publishing metrics or attaching content. */
@@ -143,7 +163,8 @@ internal class NativelyRouteFragment : Fragment() {
         if (sessionClosed) return false
         if (id != identity || transaction.phase != 0 || metricsGeneration != generation || measured == null || released) return false
         val viewport = container ?: return false
-        return viewport.width > 0 && viewport.height > 0 && host.sampleEnvironment(viewport) == measured
+        val visible = contentViewport(viewport) ?: return false
+        return visible == measuredViewport && host.sampleEnvironment(viewport, visible) == measured
     }
 
     /** Called only after the ordinary mutation batch has materialized the root. */
@@ -167,7 +188,9 @@ internal class NativelyRouteFragment : Fragment() {
         return !sessionClosed && host.isStagedPublicationNode(identity.navigator) &&
             presentation.root == contentRoot && generation == metricsGeneration &&
             readyGeneration == metricsGeneration && metricsGeneration > 0 &&
-            measured != null && host.sampleEnvironment(viewport) == measured &&
+            measured != null && contentViewport(viewport)?.let {
+                it == measuredViewport && host.sampleEnvironment(viewport, it) == measured
+            } == true &&
             viewport.isAttachedToWindow && viewport.width > 0 && viewport.height > 0 &&
             viewport.visibility == View.VISIBLE && viewport.alpha == 1f &&
             !viewport.isLayoutRequested && content.parent === viewport &&
@@ -221,6 +244,7 @@ internal class NativelyRouteFragment : Fragment() {
         container?.removeAllViews()
         container = null
         measured = null
+        measuredViewport = null
         readyGeneration = 0
         released = false
         beginRequested = false

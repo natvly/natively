@@ -6,6 +6,7 @@ library;
 
 export 'package:natively_foundation/natively_foundation.dart'
     show
+        Brightness,
         ChangeNotifier,
         Clipboard,
         ClipboardData,
@@ -117,6 +118,9 @@ export 'package:natively_widgets/natively_widgets.dart'
         ListView,
         MediaQuery,
         MediaQueryData,
+        Theme,
+        ThemeData,
+        ThemeMode,
         MemoryImage,
         NetworkImage,
         Navigator,
@@ -145,6 +149,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         RadialGradient,
         Row,
         SafeArea,
+        Scaffold,
         BoxScrollView,
         ScrollController,
         ScrollPosition,

@@ -6,6 +6,7 @@ import 'focus_node.dart';
 import 'layout_element.dart';
 import 'navigation/activity.dart';
 import 'navigation/navigator.dart';
+import 'scroll_visibility.dart';
 
 typedef _QueuedMutation = ({
   NativeMutation mutation,
@@ -1922,6 +1923,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
   @override
   void markNativeGeometryChanged([LayoutElement? source]) {
+    final focused = _focusedClient;
+    if (focused is FocusedVisibilityClient) {
+      (focused as FocusedVisibilityClient).scheduleVisibilityCheck();
+    }
     if (_full) return;
 
     // Direct native-leaf measurement callbacks do not currently carry their

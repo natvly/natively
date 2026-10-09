@@ -342,13 +342,13 @@ class NativelyFfiBindings {
   NativeEnvironmentSnapshot? queryEnvironment() {
     final func = getEnvironment;
     if (func == null) return null;
-    final ptr = _malloc(NativeEnvironmentCodec.packetSize);
+    final ptr = _malloc(NativeEnvironmentCodec.rootPacketSize);
     if (ptr == nullptr) return null;
     try {
-      final res = func(ptr, NativeEnvironmentCodec.packetSize);
+      final res = func(ptr, NativeEnvironmentCodec.rootPacketSize);
       if (res != 0) return null;
-      final bytes = ptr.asTypedList(NativeEnvironmentCodec.packetSize);
-      return NativeEnvironmentCodec.decode(bytes);
+      final bytes = ptr.asTypedList(NativeEnvironmentCodec.rootPacketSize);
+      return NativeEnvironmentCodec.decodeRoot(bytes);
     } catch (_) {
       return null;
     } finally {

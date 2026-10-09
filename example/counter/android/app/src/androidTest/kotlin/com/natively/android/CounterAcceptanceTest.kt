@@ -29,6 +29,666 @@ import kotlin.math.ceil
 class CounterAcceptanceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
+    /** Genuine input drives the installed public Dart demo; inspection is test-only. */
+    @Test
+    fun scaffoldPublicDemoMountedInspection() {
+        val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext,
+            MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        val dragging = NativelyScrollView::class.java.getDeclaredField("isBeingDragged")
+            .apply { isAccessible = true }
+        val fling = NativelyScrollView::class.java.getDeclaredField("scroller")
+            .apply { isAccessible = true }
+        lateinit var editor: android.widget.EditText
+        lateinit var scroll: NativelyScrollView
+        var editorId = 0L
+        var scrollId = 0L
+        var sawDrag = false
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+
+        fun await(message: String, failures: MutableList<String>? = null, condition: () -> Boolean) {
+            val deadline = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+            val satisfied = condition()
+            if (!satisfied && failures != null) failures.add(message)
+            else assertTrue(message, satisfied)
+        }
+
+        fun shell(command: String) {
+            automation.executeShellCommand(command).use { descriptor ->
+                java.io.FileInputStream(descriptor.fileDescriptor).use { it.readBytes() }
+            }
+        }
+
+        fun rect(view: View): android.graphics.Rect {
+            val at = IntArray(2)
+            view.getLocationOnScreen(at)
+            return android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+
+        fun visibleRect(view: View): android.graphics.Rect {
+            val visible = android.graphics.Rect()
+            assertTrue("Native view has a visible region", view.getGlobalVisibleRect(visible))
+            val rootAt = IntArray(2)
+            view.rootView.getLocationOnScreen(rootAt)
+            visible.offset(rootAt[0], rootAt[1])
+            assertTrue("Visible region intersects its window",
+                visible.intersect(activity.windowManager.currentWindowMetrics.bounds))
+            return visible
+        }
+
+        fun captureKeyboard(name: String) {
+            val screenshot = requireNotNull(automation.takeScreenshot())
+            val file = java.io.File(activity.getExternalFilesDir(null), "$name.png")
+            file.outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            screenshot.recycle()
+            android.util.Log.i("SCAFFOLD_NATIVE", "Keyboard screenshot: ${file.absolutePath}")
+        }
+
+        fun node(title: String): android.view.accessibility.AccessibilityNodeInfo? {
+            fun find(current: android.view.accessibility.AccessibilityNodeInfo):
+                android.view.accessibility.AccessibilityNodeInfo? {
+                if (current.text?.toString() == title && current.isVisibleToUser) return current
+                for (i in current.childCount - 1 downTo 0) {
+                    val child = current.getChild(i) ?: continue
+                    val found = find(child)
+                    if (found != null) return found
+                }
+                return null
+            }
+            return automation.rootInActiveWindow?.let { find(it) }
+        }
+
+        fun event(down: Long, action: Int, x: Float, y: Float) {
+            val input = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            input.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try { assertTrue(automation.injectInputEvent(input, true)) } finally { input.recycle() }
+        }
+
+        fun tap(title: String) {
+            await("Visible public control: $title") { node(title) != null }
+            val bounds = android.graphics.Rect()
+            node(title)!!.getBoundsInScreen(bounds)
+            val down = SystemClock.uptimeMillis()
+            event(down, MotionEvent.ACTION_DOWN, bounds.exactCenterX(), bounds.exactCenterY())
+            SystemClock.sleep(80)
+            event(down, MotionEvent.ACTION_UP, bounds.exactCenterX(), bounds.exactCenterY())
+            SystemClock.sleep(200)
+        }
+
+        fun settled() {
+            await("Native drag and deceleration settle") {
+                main { !dragging.getBoolean(scroll) &&
+                    (fling.get(scroll) as android.widget.OverScroller).isFinished && scroll.activeAnimator == null }
+            }
+            SystemClock.sleep(200)
+        }
+
+        fun drag(towardEnd: Boolean) {
+            val bounds = main { rect(scroll) }
+            val keyboardTop = main { rect(host.rootView!!).bottom -
+                (host.sampleEnvironment().viewInsetsBottom * scroll.density).toInt() }
+            val visibleBottom = minOf(bounds.bottom, keyboardTop)
+            val top = bounds.top + (visibleBottom - bounds.top) * 0.2f
+            val bottom = bounds.top + (visibleBottom - bounds.top) * 0.8f
+            val from = if (towardEnd) bottom else top
+            val to = if (towardEnd) top else bottom
+            val down = SystemClock.uptimeMillis()
+            event(down, MotionEvent.ACTION_DOWN, bounds.exactCenterX(), from)
+            for (step in 1..20) {
+                SystemClock.sleep(35)
+                event(down, MotionEvent.ACTION_MOVE, bounds.exactCenterX(), from + (to - from) * step / 20)
+                sawDrag = sawDrag || main { dragging.getBoolean(scroll) }
+            }
+            SystemClock.sleep(200)
+            event(down, MotionEvent.ACTION_UP, bounds.exactCenterX(), to)
+            settled()
+        }
+
+        fun sample(name: String): Boolean = main {
+            val root = rect(host.rootView!!)
+            val field = rect(editor)
+            val keyboardTop = root.bottom - (host.sampleEnvironment().viewInsetsBottom * scroll.density).toInt()
+            val json = org.json.JSONObject().apply {
+                put("checkpoint", name)
+                put("offset", scroll.currentLogicalOffset())
+                put("baseContent", scroll.contentHeight)
+                put("extra", scroll.keyboardExtraEndRange)
+                put("preparedMax", scroll.preparedScrollMax)
+                put("viewport", rect(scroll).toShortString())
+                put("field", field.toShortString())
+                put("keyboardTop", keyboardTop)
+                put("rootInset", host.sampleEnvironment().viewInsetsBottom)
+                put("focus", editor.hasFocus())
+                put("text", editor.text.toString())
+                put("selectionStart", editor.selectionStart)
+                put("selectionEnd", editor.selectionEnd)
+                put("editorRetained", host.registry[editorId] === editor)
+                put("scrollRetained", host.registry[scrollId] === scroll)
+            }
+            android.util.Log.i("SCAFFOLD_NATIVE", json.toString())
+            assertSame(editor, host.registry[editorId])
+            assertSame(scroll, host.registry[scrollId])
+            field.bottom <= keyboardTop + 2 && field.top >= rect(scroll).top
+        }
+
+        fun within(view: View, ancestor: View): Boolean {
+            var current: View? = view
+            while (current != null) {
+                if (current === ancestor) return true
+                current = current.parent as? View
+            }
+            return false
+        }
+
+        fun route(): View = androidx.fragment.app.FragmentManager
+            .findFragment<androidx.fragment.app.Fragment>(editor).requireView()
+
+        fun label(title: String): TextView = host.registry.values.filterIsInstance<TextView>()
+            .first { it.text.toString() == title && within(it, route()) }
+
+        fun geometry(name: String, resize: Boolean, topHeight: Int,
+                     failures: MutableList<String>? = null): android.graphics.Rect = main {
+            val raw = rect(route())
+            val area = visibleRect(route())
+            val local = android.graphics.Rect(area).apply { offset(-raw.left, -raw.top) }
+            val window = activity.windowManager.currentWindowMetrics.bounds
+            val insets = route().rootWindowInsets!!
+            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or
+                android.view.WindowInsets.Type.displayCutout())
+            val ime = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom
+            val keyboardTop = window.bottom - ime
+            val overlap = if (ime > 0) maxOf(0,
+                minOf(area.bottom, window.bottom) - maxOf(area.top, keyboardTop)) else 0
+            val safeTop = maxOf(0,
+                minOf(area.bottom, window.top + bars.top) - maxOf(area.top, window.top))
+            val safeBottom = maxOf(0,
+                minOf(area.bottom, window.bottom) - maxOf(area.top, window.bottom - bars.bottom))
+            val residualBottom = maxOf(0, safeBottom - overlap)
+            val expectedBottom = area.bottom - (if (resize) overlap else 0) - residualBottom
+            val viewport = rect(scroll)
+            val top = rect(label("Generic top slot"))
+            val bottom = rect(label("Generic bottom slot"))
+            android.util.Log.i("SCAFFOLD_NATIVE", org.json.JSONObject().apply {
+                put("checkpoint", name)
+                put("route", area.toShortString())
+                put("rawRoute", raw.toShortString())
+                put("contentRoot", rect((route() as android.view.ViewGroup).getChildAt(0)).toShortString())
+                put("window", window.toShortString())
+                put("ime", ime)
+                put("localOverlap", overlap)
+                put("sampledOverlap", host.sampleEnvironment(route(), local).viewInsetsBottom)
+                put("viewport", viewport.toShortString())
+                put("top", top.toShortString())
+                put("bottom", bottom.toShortString())
+                put("offset", scroll.currentLogicalOffset())
+                put("extra", scroll.keyboardExtraEndRange)
+            }.toString())
+            assertEquals("$name local obstruction", overlap / scroll.density.toDouble(),
+                host.sampleEnvironment(route(), local).viewInsetsBottom, 1.0)
+            assertEquals("$name content root fits effective viewport", area,
+                rect((route() as android.view.ViewGroup).getChildAt(0)))
+            assertEquals("$name top content", area.top + safeTop, top.top)
+            assertEquals("$name top height", (topHeight * scroll.density).toInt(), top.height())
+            assertEquals("$name body top", top.bottom, viewport.top)
+            if (failures != null && expectedBottom != bottom.bottom) {
+                failures.add("$name bottom content expected:$expectedBottom actual:${bottom.bottom}")
+            } else assertEquals("$name bottom content", expectedBottom, bottom.bottom)
+            assertEquals("$name bottom height", (48 * scroll.density).toInt(), bottom.height())
+            assertEquals("$name body bottom", bottom.top, viewport.bottom)
+            area
+        }
+
+        try {
+            await("Actual public Scaffold target mounted") {
+                main { host.registry.values.filterIsInstance<TextView>()
+                    .any { it.text.toString() == "Natively Scaffold demo" } }
+            }
+            tap("Increment")
+            tap("Without Scaffold")
+            await("Standalone public screen retains count") { node("Count: 1 / light") != null }
+            tap("Body-only Scaffold")
+            await("Optional Scaffold retains count") { node("Count: 1 / light") != null }
+            main {
+                editor = host.registry.values.filterIsInstance<android.widget.EditText>()
+                    .first { it.hint.toString() == "Final editor" }
+                var parent = editor.parent
+                while (parent != null && parent !is NativelyScrollView) parent = parent.parent
+                scroll = parent as NativelyScrollView
+                editorId = host.registry.entries.first { it.value === editor }.key
+                scrollId = host.registry.entries.first { it.value === scroll }.key
+            }
+            tap("Top: off")
+            tap("Bottom: off")
+            geometry("slots-56", true, 56)
+            tap("Height: 56")
+            geometry("slots-80", true, 80)
+            tap("SafeArea: off")
+            tap("Resize: on")
+            tap("Focus final") // Exactly once: subsequent movement is real native input.
+            SystemClock.sleep(500)
+            // Gboard can initially expose its floating hardware-keyboard toolbar.
+            // Select its observed public action to show the actual docked IME.
+            if (node("Show on-screen keyboard") != null) tap("Show on-screen keyboard")
+            await("Actual IME visible") { main { host.sampleEnvironment().viewInsetsBottom > 0 } }
+            settled()
+            captureKeyboard("scaffold-root-keyboard")
+            shell("input text manual")
+            assertTrue("Initial final editor reveal", sample("initial"))
+            geometry("resize-false", false, 80)
+            repeat(2) { drag(false) }
+            sample("away")
+            val away = main { scroll.currentLogicalOffset() }
+            SystemClock.sleep(750)
+            assertEquals("User remains away without automatic refocus", away,
+                main { scroll.currentLogicalOffset() }, 1.0)
+            repeat(4) { drag(true) }
+            val returned = sample("returned")
+            main {
+                assertEquals("manual", editor.text.toString())
+                assertTrue(editor.hasFocus())
+                assertEquals(6, editor.selectionStart)
+                assertEquals(6, editor.selectionEnd)
+            }
+            shell("input keyevent 66")
+            await("IME hidden and temporary range removed") {
+                main { host.sampleEnvironment().viewInsetsBottom == 0.0 && scroll.keyboardExtraEndRange == 0.0 }
+            }
+            sample("hidden")
+            assertTrue("Genuine native drag observed", sawDrag)
+            assertTrue("Final editor reachable after release/deceleration", returned)
+            repeat(2) { drag(false) }
+            geometry("keyboard-hidden", false, 80)
+            tap("Resize: off")
+            tap("Focus visible")
+            await("Resize=true IME visible") { main { host.sampleEnvironment().viewInsetsBottom > 0 } }
+            settled()
+            SystemClock.sleep(400)
+            geometry("resize-true-visible", true, 80)
+            val visible = main { label("Natively Scaffold demo"); host.registry.values
+                .filterIsInstance<android.widget.EditText>()
+                .first { it.hint.toString() == "Visible editor" && within(it, route()) } }
+            val visibleId = main { host.registry.entries.first { it.value === visible }.key }
+            val visibleOffset = main { scroll.currentLogicalOffset() }
+            shell("input text retained")
+            tap("Change theme")
+            await("Dark theme inherited by retained parent") { node("Count: 1 / dark") != null }
+            main {
+                assertSame(visible, host.registry[visibleId])
+                assertSame(editor, host.registry[editorId])
+                assertSame(scroll, host.registry[scrollId])
+                assertEquals("retained", visible.text.toString())
+                assertTrue(visible.hasFocus())
+                assertEquals(8, visible.selectionStart)
+                assertEquals(8, visible.selectionEnd)
+                assertEquals("Already-visible editor does not move", visibleOffset,
+                    scroll.currentLogicalOffset(), 1.0)
+            }
+            geometry("theme-retained", true, 80)
+            tap("Focus final")
+            settled()
+            assertTrue("Resize=true final editor visible", sample("resize-true-final"))
+            main { assertEquals("No duplicate range with resized viewport", 0.0, scroll.keyboardExtraEndRange, 0.001) }
+            shell("input keyevent 66")
+            await("Resized keyboard hidden") { main { host.sampleEnvironment().viewInsetsBottom == 0.0 } }
+            repeat(3) { drag(false) }
+            val parentEditor = editor
+            val parentScroll = scroll
+            val parentEditorId = editorId
+            val parentScrollId = scrollId
+            val parentArea = main { rect(route()) }
+            tap("Open sheet")
+            await("Actual public sheet mounted") { node("Scaffold sheet demo") != null }
+            SystemClock.sleep(600)
+            main {
+                editor = host.registry.values.filterIsInstance<android.widget.EditText>()
+                    .first { it.hint.toString() == "Final editor" && it !== parentEditor && it.isShown }
+                var parent = editor.parent
+                while (parent != null && parent !is NativelyScrollView) parent = parent.parent
+                scroll = parent as NativelyScrollView
+                editorId = host.registry.entries.first { it.value === editor }.key
+                scrollId = host.registry.entries.first { it.value === scroll }.key
+                android.util.Log.i("SCAFFOLD_NATIVE", "Sheet measured=${rect(route())} parent=$parentArea fragment=${androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(editor)::class.java.simpleName}")
+            }
+            tap("Top: off")
+            tap("Bottom: off")
+            geometry("sheet-hidden", true, 56)
+
+            val sheetFailures = mutableListOf<String>()
+            val sheetVisible = main { host.registry.values.filterIsInstance<android.widget.EditText>()
+                .first { it.hint.toString() == "Visible editor" && within(it, route()) } }
+            val sheetVisibleId = main { host.registry.entries.first { it.value === sheetVisible }.key }
+            val sheetTop = main { label("Generic top slot") }
+            val sheetBottom = main { label("Generic bottom slot") }
+
+            tap("Focus visible")
+            await("Sheet IME visible") { main {
+                route().rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom > 0
+            } }
+            SystemClock.sleep(500)
+            settled()
+            captureKeyboard("scaffold-sheet-keyboard")
+            val sheetKeyboardArea = geometry("sheet-keyboard", true, 56)
+            main {
+                assertTrue("Sheet bottom slot fits the measured window",
+                    rect(label("Generic bottom slot")).bottom <= activity.windowManager.currentWindowMetrics.bounds.bottom)
+                val window = activity.windowManager.currentWindowMetrics.bounds
+                val keyboardTop = window.bottom - route().rootWindowInsets!!
+                    .getInsets(android.view.WindowInsets.Type.ime()).bottom
+                val visibleArea = visibleRect(route())
+                assertTrue("Visible sheet keyboard region is smaller than parent",
+                    minOf(visibleArea.bottom, keyboardTop) - visibleArea.top < parentArea.height())
+
+                // A translated Material container may extend below its window.
+                // Check content against its effective viewport and independently
+                // require keyboard placement. Defer this verdict so hide/return evidence
+                // is collected even when placement fails.
+                if (rect(sheetBottom).bottom > minOf(visibleArea.bottom, keyboardTop)) {
+                    sheetFailures.add("Sheet bottom slot is obscured: ${rect(sheetBottom)}; keyboardTop=$keyboardTop")
+                }
+                val field = rect(sheetVisible)
+                val visibleField = visibleRect(sheetVisible)
+                assertEquals("Focused sheet editor is not clipped", field, visibleField)
+                assertTrue("Focused sheet editor above keyboard", field.bottom <= keyboardTop)
+                assertSame(sheetVisible, host.registry[sheetVisibleId])
+                assertSame(editor, host.registry[editorId])
+                assertSame(scroll, host.registry[scrollId])
+                assertSame(sheetTop, label("Generic top slot"))
+                assertSame(sheetBottom, label("Generic bottom slot"))
+                val sheet = route().parent as android.widget.FrameLayout
+                android.util.Log.i("SCAFFOLD_NATIVE", org.json.JSONObject().apply {
+                    put("checkpoint", "sheet-visible-region")
+                    put("rawRoute", rect(route()).toShortString())
+                    put("contentViewport", sheetKeyboardArea.toShortString())
+                    put("visibleRoute", visibleArea.toShortString())
+                    put("dialogRoot", rect(route().rootView).toShortString())
+                    put("keyboardTop", keyboardTop)
+                    put("field", field.toShortString())
+                    put("visibleField", visibleField.toShortString())
+                    put("materialState", com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet).state)
+                    put("bottomAboveKeyboard", rect(sheetBottom).bottom <= keyboardTop)
+                    put("editorRetained", host.registry[sheetVisibleId] === sheetVisible)
+                    put("scrollRetained", host.registry[scrollId] === scroll)
+                }.toString())
+            }
+            shell("input text sheet")
+            main {
+                assertEquals("sheet", sheetVisible.text.toString())
+                assertTrue(sheetVisible.hasFocus())
+                assertEquals(5, sheetVisible.selectionStart)
+                assertEquals(5, sheetVisible.selectionEnd)
+                assertSame(parentEditor, host.registry[parentEditorId])
+                assertSame(parentScroll, host.registry[parentScrollId])
+                android.util.Log.i("SCAFFOLD_NATIVE", "Sheet editing retained: text=sheet selection=5/5 focus=true")
+            }
+            // Native Back dismisses the IME without submitting the editor.
+            // Enter/Done legitimately completes editing and unfocuses it.
+            shell("input keyevent 4")
+            await("Sheet IME hidden") { main {
+                route().rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom == 0
+            } }
+            // Observe the existing layout-completion contract, not just an
+            // early IME-hidden bit or a fixed animation delay. A failure remains
+            // in the final verdict while dismissal/parent checks still run.
+            await("Sheet keyboard-hidden layout completes", sheetFailures) { main {
+                val area = visibleRect(route())
+                val window = activity.windowManager.currentWindowMetrics.bounds
+                val bars = route().rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.systemBars() or
+                    android.view.WindowInsets.Type.displayCutout())
+                val safeBottom = maxOf(0,
+                    minOf(area.bottom, window.bottom) - maxOf(area.top, window.bottom - bars.bottom))
+                rect(sheetBottom).bottom == area.bottom - safeBottom
+            } }
+            geometry("sheet-hidden-again", true, 56, sheetFailures)
+            main {
+                assertEquals("Sheet temporary range cleared", 0.0, scroll.keyboardExtraEndRange, 0.001)
+                assertSame(sheetVisible, host.registry[sheetVisibleId])
+                assertSame(editor, host.registry[editorId])
+                assertSame(scroll, host.registry[scrollId])
+                assertSame(sheetTop, label("Generic top slot"))
+                assertSame(sheetBottom, label("Generic bottom slot"))
+                assertEquals("sheet", sheetVisible.text.toString())
+                assertTrue("Sheet retains focus after keyboard hide", sheetVisible.hasFocus())
+                assertEquals(5, sheetVisible.selectionStart)
+                assertEquals(5, sheetVisible.selectionEnd)
+                android.util.Log.i("SCAFFOLD_NATIVE", "Sheet hide: exact views retained, text/selection retained, extra=0")
+            }
+            tap("Dismiss sheet")
+            await("Retained dark parent returns") { node("Natively Scaffold demo") != null &&
+                node("Count: 1 / dark") != null }
+            main {
+                assertSame(parentEditor, host.registry[parentEditorId])
+                assertSame(parentScroll, host.registry[parentScrollId])
+                assertSame(visible, host.registry[visibleId])
+                assertEquals("manual", parentEditor.text.toString())
+                assertEquals("retained", visible.text.toString())
+                assertEquals(8, visible.selectionStart)
+                assertEquals(8, visible.selectionEnd)
+            }
+            tap("Increment")
+            await("Returned parent remains interactive") { node("Count: 2 / dark") != null }
+            android.util.Log.i("SCAFFOLD_NATIVE", "Parent returned: exact views/text/selection retained; increment=2/dark")
+            assertTrue(sheetFailures.joinToString("\n"), sheetFailures.isEmpty())
+        } finally {
+            shell("input keyevent 66")
+            main { activity.finish() }
+        }
+    }
+
+    @Test
+    fun themeFoundationMountedControlsAndSystemCallbacks() {
+        fun shell(command: String): String {
+            return instrumentation.uiAutomation.executeShellCommand(command).use { descriptor ->
+                java.io.FileInputStream(descriptor.fileDescriptor).use { it.readBytes().toString(Charsets.UTF_8).trim() }
+            }
+        }
+
+        fun restoreSetting(namespace: String, key: String, value: String) {
+            shell(if (value == "null") "settings delete $namespace $key" else "settings put $namespace $key $value")
+        }
+
+        val context = instrumentation.targetContext
+        val oldNight = shell("cmd uimode night").substringAfter("Night mode: ").trim()
+        val oldMotion = shell("settings get global animator_duration_scale")
+        // Hidden Settings keys are restricted to system/shell callers on API 31+.
+        val oldContrast = shell("settings get secure contrast_level")
+        var activity: Activity? = null
+        var createdHost: NativelyAndroidHost? = null
+        lateinit var host: NativelyAndroidHost
+        lateinit var label: TextView
+        lateinit var container: View
+        val events = java.util.concurrent.ConcurrentLinkedQueue<NativelyEnvironmentSnapshot>()
+        val sharedEvents = java.util.concurrent.ConcurrentLinkedQueue<NativelyEnvironmentSnapshot>()
+        var original: ((Long, String, ByteArray?) -> Unit)? = null
+        var sharedDispatcherReplaced = false
+
+        fun assertRetainedControls() {
+            assertSame(label, host.registry[15001L])
+            assertEquals("retained-state", label.tag)
+            assertTrue(label.isSelected)
+            assertSame(container, host.registry[15000L])
+            assertTrue(container.isActivated)
+        }
+
+        fun backgroundPixel(view: View): Int {
+            val bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+            val drawable = view.background
+            if (drawable != null) {
+                val bounds = android.graphics.Rect(drawable.bounds)
+                try {
+                    drawable.setBounds(0, 0, 1, 1)
+                    drawable.draw(android.graphics.Canvas(bitmap))
+                } finally {
+                    drawable.bounds = bounds
+                }
+            }
+            return bitmap.getPixel(0, 0)
+        }
+
+        fun awaitCondition(message: String, condition: () -> Boolean) {
+            val deadline = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(25)
+            assertTrue(message, condition())
+        }
+        try {
+            shell("cmd uimode night no")
+            shell("settings put global animator_duration_scale 1")
+            shell("settings put secure contrast_level 0")
+            val mountedActivity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            activity = mountedActivity
+
+            awaitCondition("Application root is measured") {
+                var ready = false
+                instrumentation.runOnMainSync { ready = NativelyAndroidHost.shared.rootView?.isLaidOut == true }
+                ready
+            }
+            instrumentation.runOnMainSync {
+                val shared = NativelyAndroidHost.shared
+                val initial = shared.sampleEnvironment()
+                assertEquals(1, initial.platformBrightness)
+                assertEquals(7, initial.appearanceAvailability)
+                assertFalse(initial.highContrast)
+                assertFalse(initial.disableAnimations)
+                original = shared.eventDispatcher
+                shared.eventDispatcher = { id, name, bytes ->
+                    if (name == "__natively_environment__") sharedEvents.add(shared.sampleEnvironment())
+                    original?.invoke(id, name, bytes)
+                }
+                sharedDispatcherReplaced = true
+                host = NativelyAndroidHost(contextProvider = { mountedActivity }, mainThreadChecker = { true })
+                createdHost = host
+                host.density = mountedActivity.resources.displayMetrics.density
+                val root = NativelyViewGroup(mountedActivity)
+                mountedActivity.addContentView(root, android.view.ViewGroup.LayoutParams(400, 240))
+                root.layout(0, 0, 400, 240)
+                host.rootView = root
+                host.eventDispatcher = { _, name, bytes ->
+                    if (name == "__natively_environment__") {
+                        assertEquals(192, bytes?.size)
+                        events.add(host.sampleEnvironment())
+                    }
+                }
+                val commands = listOf(
+                    NativelyCommand.CreateNode(15000L, "UIView"),
+                    NativelyCommand.CreateNode(15001L, "UILabel"),
+                    NativelyCommand.InsertChild(15000L, 15001L, 0),
+                    NativelyCommand.SetFrame(15000L, 0.0, 0.0, 200.0, 100.0),
+                    NativelyCommand.SetFrame(15001L, 10.0, 10.0, 180.0, 60.0),
+                    NativelyCommand.SetProperty(15001L, "text", NativelyValue.StringValue("Theme foundation")),
+                    NativelyCommand.SetProperty(15001L, "fontSize", NativelyValue.DoubleValue(16.0)),
+                    NativelyCommand.SetProperty(15001L, "textColor", NativelyValue.ColorValue(0xFF123456L)),
+                    NativelyCommand.SetProperty(15000L, "backgroundColor", NativelyValue.ColorValue(0xFFABCDEFL)),
+                )
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+                assertEquals(NativelyWireError.OK, host.mountContentRoot(15000L))
+                label = host.registry[15001L] as TextView
+                container = host.registry[15000L]!!
+                label.tag = "retained-state"
+                label.isSelected = true
+                container.isActivated = true
+                val before = android.graphics.Rect(label.left, label.top, label.right, label.bottom)
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                    NativelyCommand.SetProperty(15001L, "textColor", NativelyValue.ColorValue(0xFF654321L)),
+                    NativelyCommand.SetProperty(15000L, "backgroundColor", NativelyValue.NullValue),
+                ))))
+                assertRetainedControls()
+                assertEquals(before, android.graphics.Rect(label.left, label.top, label.right, label.bottom))
+                assertEquals(backgroundPixel(View(mountedActivity)), backgroundPixel(container))
+            }
+            for (night in listOf("yes", "no")) {
+                val expectedBrightness = if (night == "yes") 0 else 1
+                sharedEvents.clear()
+                shell("cmd uimode night $night")
+                awaitCondition("Live Activity configuration reaches existing environment callback: $night") {
+                    sharedEvents.any { it.platformBrightness == expectedBrightness }
+                }
+                instrumentation.runOnMainSync {
+                    assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                        NativelyCommand.SetProperty(15001L, "textColor", NativelyValue.NullValue),
+                    ))))
+                    val freshContext = android.view.ContextThemeWrapper(
+                        mountedActivity.createConfigurationContext(mountedActivity.resources.configuration),
+                        com.natively.counter.R.style.NormalTheme)
+                    val expected = TextView(freshContext).textColors
+                    assertEquals(expected.defaultColor, label.textColors.defaultColor)
+                    for (states in listOf(intArrayOf(android.R.attr.state_enabled), intArrayOf(-android.R.attr.state_enabled))) {
+                        assertEquals(expected.getColorForState(states, expected.defaultColor),
+                            label.textColors.getColorForState(states, label.textColors.defaultColor))
+                    }
+                    assertRetainedControls()
+                }
+            }
+            shell("settings put global animator_duration_scale 0")
+            awaitCondition("Native animator callback disables motion") { events.any { it.disableAnimations } }
+            shell("settings put secure contrast_level 1")
+            awaitCondition("API 34+ contrast listener reports preference") { events.any { it.highContrast } }
+            instrumentation.runOnMainSync {
+                val density = host.density
+                for (scale in listOf(1.0, 1.25)) {
+                    assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                        NativelyCommand.SetProperty(15001L, "fontSize", NativelyValue.DoubleValue(24.0 * scale)),
+                        NativelyCommand.SetProperty(15001L, "fontFamily", NativelyValue.StringValue("serif")),
+                    ))))
+                    val oracle = TextView(mountedActivity).apply {
+                        text = label.text
+                        setPadding(0, 0, 0, 0)
+                        includeFontPadding = false
+                        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (24 * scale * density).toFloat())
+                        typeface = Typeface.create(Typeface.create("serif", Typeface.NORMAL), 400, false)
+                        breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
+                        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+                    }
+                    assertEquals(oracle.textSize, label.textSize, 0.01f)
+                    assertEquals(oracle.typeface, label.typeface)
+                    assertEquals(oracle.paint.measureText(label.text.toString()),
+                        label.paint.measureText(label.text.toString()), 0.01f)
+                    val widthSpec = View.MeasureSpec.makeMeasureSpec(ceil(120 * density).toInt(), View.MeasureSpec.EXACTLY)
+                    val heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                    oracle.measure(widthSpec, heightSpec)
+                    label.measure(widthSpec, heightSpec)
+                    assertEquals(oracle.measuredHeight, label.measuredHeight)
+                    val text = label.text.toString().toByteArray()
+                    val family = "serif".toByteArray()
+                    val request = ByteBuffer.allocate(16 + 43 + text.size + family.size).order(ByteOrder.LITTLE_ENDIAN)
+                    request.putInt(0x4D54414E).putInt(1).putInt(1).putInt(43 + text.size + family.size)
+                    request.putShort(text.size.toShort()).put(text).putDouble(24.0).putShort(400.toShort()).put(0.toByte())
+                    request.putShort(family.size.toShort()).put(family).putDouble(120.0).putDouble(-1.0).putInt(-1).putDouble(scale).flip()
+                    val response = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+                    assertEquals(44L, NativelyMeasurementHost.measureBatch(request, response, mountedActivity, density))
+                    assertEquals(ceil(oracle.measuredHeight / density.toDouble()), response.getDouble(24), 1.0)
+                    assertRetainedControls()
+                }
+                host.reset()
+                assertTrue(host.registry.isEmpty())
+                host.sampleEnvironment()
+                host.eventDispatcher = { _, name, _ -> if (name == "__natively_environment__") events.add(host.sampleEnvironment()) }
+                host.updateEnvironment()
+                assertTrue(events.last().highContrast)
+                host.rootView = null
+            }
+        } finally {
+            try {
+                instrumentation.runOnMainSync {
+                    if (sharedDispatcherReplaced) NativelyAndroidHost.shared.eventDispatcher = original
+                    createdHost?.let { it.reset(); it.rootView = null }
+                    activity?.finish()
+                }
+            } finally {
+                restoreSetting("global", "animator_duration_scale", oldMotion)
+                restoreSetting("secure", "contrast_level", oldContrast)
+                shell("cmd uimode night $oldNight")
+            }
+        }
+    }
+
     @Test
     fun measurementMatchesTextViewWrapping() {
         instrumentation.runOnMainSync {
@@ -879,11 +1539,11 @@ class CounterAcceptanceTest {
                 assertTrue(snapshot.logicalHeight > 0)
                 assertTrue(snapshot.devicePixelRatio > 0)
 
-                val buf = ByteBuffer.allocateDirect(176).order(ByteOrder.LITTLE_ENDIAN)
+                val buf = ByteBuffer.allocateDirect(192).order(ByteOrder.LITTLE_ENDIAN)
                 val res = NativelyAndroidBridge.getEnvironment(buf)
                 assertEquals(0, res)
                 assertEquals(0x4554414E, buf.getInt(0))
-                assertEquals(2, buf.getInt(4))
+                assertEquals(3, buf.getInt(4))
                 assertTrue(buf.getDouble(8) > 0.0)
                 assertTrue(buf.getDouble(16) > 0.0)
 

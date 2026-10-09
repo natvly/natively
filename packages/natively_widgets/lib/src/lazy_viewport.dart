@@ -811,11 +811,12 @@ class LazyScrollViewElement extends NativeControlElement
     required EdgeInsets viewInsets,
     required EdgeInsets scrollPadding,
   }) {
+    final boundary = visibilityBoundary(this);
     final geometry = ensureVisibleGeometry(
       descendant: descendant,
       scrollNode: _lazyLayoutNode,
-      rootNode: root.layoutNode,
-      viewInsets: viewInsets,
+      rootNode: boundary.node,
+      viewInsets: boundary.insets,
     );
     if (geometry == null) return;
     root.queueMutation(
@@ -1078,7 +1079,10 @@ class LazyScrollViewElement extends NativeControlElement
       root.markPropertyChanged(nativeId);
     }
 
-    if (_pixels > maxScrollExtent) {
+    // Native keyboard reveal may make an offset beyond the base content extent
+    // legal. An offset callback alone must not replay a Dart clamp over that
+    // range; only a changed content model requires this geometry correction.
+    if (contentSizeChanged && _pixels > maxScrollExtent) {
       _geometryScrollCorrectionPending = false;
       jumpTo(maxScrollExtent);
       return true;

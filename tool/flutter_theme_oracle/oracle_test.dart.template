@@ -1,0 +1,42 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('record selection, fallback and nearest theme', (tester) async {
+    final cases = <Map<String, Object>>[];
+    final light = ThemeData(brightness: Brightness.light);
+    final dark = ThemeData(brightness: Brightness.dark);
+    for (final mode in ThemeMode.values) {
+      for (final system in Brightness.values) {
+        for (final hasDark in [false, true]) {
+          tester.platformDispatcher.platformBrightnessTestValue = system;
+          late Brightness selected;
+          await tester.pumpWidget(MaterialApp(
+            theme: light,
+            darkTheme: hasDark ? dark : null,
+            themeMode: mode,
+            home: Builder(builder: (context) {
+              selected = Theme.of(context).brightness;
+              return const SizedBox();
+            }),
+          ));
+          await tester.pumpAndSettle();
+          cases.add({'mode': mode.name, 'system': system.name, 'hasDark': hasDark,
+            'selected': selected.name});
+        }
+      }
+    }
+    late Brightness nearest;
+    await tester.pumpWidget(Theme(data: dark, child: Theme(
+      data: light, child: Builder(builder: (context) {
+        nearest = Theme.of(context).brightness;
+        return const SizedBox();
+      }),
+    )));
+    cases.add({'nearest': nearest.name});
+    tester.platformDispatcher.clearPlatformBrightnessTestValue();
+    print('NATIVELY_THEME_ORACLE=${jsonEncode({'cases': cases})}');
+  });
+}

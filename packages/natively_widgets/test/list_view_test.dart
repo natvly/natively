@@ -15,6 +15,52 @@ NativeNode _nodeWithText(NativeTreeSnapshot snapshot, String text) {
 
 void main() {
   group('ListView - Bounded Materialisation and Laziness', () {
+    test('native end-range samples do not replay the base content offset', () {
+      final controller = ScrollController();
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 8,
+            itemExtent: 40,
+            cacheExtent: 400,
+            itemBuilder: (_, index) =>
+                SizedBox(key: ValueKey(index), height: 40),
+          ),
+        ),
+      ).createElement();
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(100, 200)));
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      owner.flushLayout();
+      final snapshot = root.materialiseIncremental(
+        const NativeTreeSnapshot.empty(),
+      );
+      final scroll = snapshot.nodes.values.singleWhere(
+        (node) => node.viewType == const NativeViewType('UIScrollView'),
+      );
+      root.takePendingMutations();
+      root.acknowledgePendingMutations(snapshot: snapshot);
+      expect(controller.position.maxScrollExtent, 120);
+
+      // UIKit owns this temporary legal range. The content remains 320 high;
+      // neither virtualisation nor an ordinary offset sample changes geometry.
+      for (final offset in [220.0, 0.0, 220.0]) {
+        final payload = ByteData(8)..setFloat64(0, offset, Endian.little);
+        root.dispatchEvent(
+          NativeEventDescriptor(nodeId: scroll.id, eventType: 'scroll'),
+          payload.buffer.asUint8List(),
+        );
+        owner.flushLayout();
+        expect(controller.offset, offset);
+        final mutations = root.takePendingMutations();
+        expect(mutations.whereType<ScrollToMutation>(), isEmpty);
+        expect(mutations.whereType<EnsureVisibleMutation>(), isEmpty);
+        root.acknowledgePendingMutations();
+      }
+    });
+
     test('overflowing TextFields materialise inside the native viewport', () {
       final controller = ScrollController();
       final root = NativeControlRoot(

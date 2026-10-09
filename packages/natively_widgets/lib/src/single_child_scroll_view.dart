@@ -152,11 +152,12 @@ class SingleChildScrollViewElement extends NativeControlElement
     required EdgeInsets viewInsets,
     required EdgeInsets scrollPadding,
   }) {
+    final boundary = visibilityBoundary(this);
     final geometry = ensureVisibleGeometry(
       descendant: descendant,
       scrollNode: _scrollLayoutNode,
-      rootNode: root.layoutNode,
-      viewInsets: viewInsets,
+      rootNode: boundary.node,
+      viewInsets: boundary.insets,
     );
     if (geometry == null) return;
     root.queueMutation(

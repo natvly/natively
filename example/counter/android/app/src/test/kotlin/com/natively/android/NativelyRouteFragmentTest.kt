@@ -18,6 +18,141 @@ import java.nio.ByteOrder
 @Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
 class NativelyRouteFragmentTest {
     @Test
+    @Config(qualifiers = "w400dp-h800dp-mdpi")
+    fun clippedViewportPublishesVisibleBoundsOriginAndSettledImeChanges() {
+        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        val context = controller.get()
+        val host = NativelyAndroidHost({ context }).apply { density = 1f }
+        val window = NativelyViewGroup(context).apply {
+            clipChildren = true
+            clipToPadding = true
+            layout(0, 0, 400, 800)
+        }
+        context.setContentView(window)
+        context.window.decorView.layout(0, 0, 400, 800)
+        host.rootView = window
+        fun insets(ime: Int) = android.view.WindowInsets.Builder()
+            .setInsets(android.view.WindowInsets.Type.systemBars(), android.graphics.Insets.of(0, 24, 0, 20))
+            .setInsets(android.view.WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, ime))
+            .setVisible(android.view.WindowInsets.Type.ime(), ime > 0).build()
+        host.currentWindowInsets = insets(0)
+
+        val identity = NativelyNavigationIdentity(1, 9, 1, 0)
+        val presentation = NativelyNavigationPresentation(1, 1, 10, 0, 0)
+        val transaction = NativelyNavigationTransaction(identity, emptyList(), listOf(presentation))
+        val fragment = NativelyRouteFragment().apply { bind(host, transaction, presentation) }
+        val viewport = fragment.onCreateView(LayoutInflater.from(context), window, null) as NativelyViewGroup
+        window.addView(viewport)
+        // Give every attached ancestor the independently specified test window.
+        // Robolectric's default Activity otherwise clips at its default display.
+        val ancestors = mutableListOf<View>()
+        var ancestor: View? = window
+        while (ancestor != null) {
+            ancestors.add(ancestor)
+            ancestor = ancestor.parent as? View
+        }
+        ancestors.asReversed().forEach { it.layout(0, 0, 400, 800) }
+        viewport.layout(0, 200, 400, 1000)
+        assertEquals(20.0, host.sampleEnvironment().viewPaddingBottom, 0.0)
+        fragment.onViewCreated(viewport, null)
+        val metrics = mutableListOf<ByteBuffer>()
+        var frames = 0
+        host.eventDispatcher = { _, type, payload ->
+            if (type == "navigation") metrics.add(ByteBuffer.wrap(payload!!).order(ByteOrder.LITTLE_ENDIAN))
+            if (type == "__natively_runtime_frame__") frames++
+        }
+
+        viewport.viewTreeObserver.dispatchOnPreDraw()
+        // Raw 800-high route starts at 200; window clips its bottom at 800.
+        assertEquals(600.0, metrics.last().getDouble(71), 0.0)
+        assertEquals(20.0, metrics.last().getDouble(143), 0.0) // viewPadding.bottom
+        val content = View(context).apply { layoutParams = NativelyViewGroup.LayoutParams(0, 0, 400, 600) }
+        host.registry[10] = content
+        viewport.layout(0, 900, 400, 1700)
+        assertFalse(fragment.acceptsContentReady(identity, 1))
+        assertFalse(fragment.contentReady(identity, 1))
+        assertFalse(fragment.begin(identity))
+        assertNull(content.parent)
+        viewport.layout(0, 200, 400, 1000)
+        assertTrue(fragment.contentReady(identity, 1))
+        assertTrue(transaction.requestBegin(identity))
+        assertTrue(fragment.begin(identity))
+        fun draw() {
+            viewport.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
+            viewport.layout(0, 200, 400, 1000)
+            viewport.viewTreeObserver.dispatchOnPreDraw()
+        }
+        draw()
+        transaction.settle(0, listOf(presentation))
+        assertNotNull(transaction.released(NativelyNavigationCommand(4, identity, outcome = 0, actualRevision = 1), emptyList()))
+
+        val beforeIme = frames
+        host.currentWindowInsets = insets(300)
+        draw()
+        assertEquals(600.0, metrics.last().getDouble(71), 0.0)
+        assertEquals(300.0, metrics.last().getDouble(175), 0.0) // viewInsets.bottom
+        assertEquals("Settled metrics service existing pending-work hook", beforeIme + 1, frames)
+        host.currentWindowInsets = insets(0)
+        draw()
+        assertEquals(0.0, metrics.last().getDouble(175), 0.0)
+        assertEquals(beforeIme + 2, frames)
+        val unchanged = metrics.size
+        draw()
+        assertEquals(unchanged, metrics.size)
+        assertEquals(beforeIme + 2, frames)
+
+        // Same raw route; ancestor clips both its top and its bottom.
+        window.setPadding(0, 250, 0, 100)
+        draw()
+        assertEquals(450.0, metrics.last().getDouble(71), 0.0)
+        draw()
+        assertEquals(50, content.top)
+        assertEquals(0, content.left)
+        // Canonical frame remains relative to the measured content origin.
+        viewport.setChildFrame(content, 7, 11, 120, 60)
+        assertEquals(61, content.top)
+        assertEquals(11, (content.layoutParams as NativelyViewGroup.LayoutParams).y)
+        assertEquals(800, viewport.height)
+        assertFalse(fragment.contentReady(identity, 4))
+        assertFalse(fragment.begin(identity))
+
+        // Equal visible dimensions with a different origin still publish.
+        val beforeOrigin = metrics.size
+        window.setPadding(0, 300, 0, 50)
+        draw()
+        assertEquals(beforeOrigin + 1, metrics.size)
+        assertEquals(450.0, metrics.last().getDouble(71), 0.0)
+        draw()
+        assertEquals(111, content.top)
+        assertEquals(11, (content.layoutParams as NativelyViewGroup.LayoutParams).y)
+
+        // Fully clipped geometry supplies no usable measured viewport.
+        val beforeClipped = metrics.size
+        viewport.layout(0, 900, 400, 1700)
+        viewport.viewTreeObserver.dispatchOnPreDraw()
+        assertEquals(beforeClipped, metrics.size)
+
+        window.setPadding(0, 0, 0, 0)
+        viewport.layout(0, 0, 400, 800)
+        viewport.viewTreeObserver.dispatchOnPreDraw()
+        assertEquals(800.0, metrics.last().getDouble(71), 0.0)
+        viewport.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
+        viewport.layout(0, 0, 400, 800)
+        assertEquals(11, content.top)
+        val beforeClose = metrics.size
+        fragment.closeSession()
+        viewport.layout(0, 0, 400, 700)
+        viewport.viewTreeObserver.dispatchOnPreDraw()
+        assertEquals(beforeClose, metrics.size)
+        fragment.onDestroyView()
+        assertNull(content.parent)
+        assertSame(content, host.registry[10])
+        controller.pause().stop().destroy()
+    }
+
+    @Test
     fun nativeViewportTracksRegistryContainerWithoutChangingContentFrames() {
         val context = RuntimeEnvironment.getApplication()
         val host = NativelyAndroidHost({ context })
@@ -89,6 +224,7 @@ class NativelyRouteFragmentTest {
     }
 
     @Test
+    @Config(qualifiers = "w400dp-h800dp-mdpi")
     fun fragmentManagerRemovalRetainsRegistryContentUntilRelease() {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup()
         val activity = controller.get()
@@ -108,6 +244,15 @@ class NativelyRouteFragmentTest {
         activity.supportFragmentManager.beginTransaction()
             .setReorderingAllowed(true).add(parent.id, fragment).commitNow()
         val viewport = fragment.requireView()
+        // Attached clipping is part of route eligibility; measure the fixture's
+        // ancestor hierarchy as well as the route itself.
+        val ancestors = mutableListOf<View>()
+        var ancestor: View? = parent
+        while (ancestor != null) {
+            ancestors.add(ancestor)
+            ancestor = ancestor.parent as? View
+        }
+        ancestors.asReversed().forEach { it.layout(0, 0, 400, 800) }
         viewport.layout(0, 0, 400, 800)
         viewport.viewTreeObserver.dispatchOnPreDraw()
         assertEquals(1, metricsCount)

@@ -198,6 +198,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        navigationHost?.updateEnvironment()
         navigationHost?.resumeDeferredNavigation()
     }
 

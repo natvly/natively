@@ -1,7 +1,17 @@
 package com.natively.android
 
+import android.animation.ValueAnimator
+import android.app.UiModeManager
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.database.ContentObserver
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.ContextThemeWrapper
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
@@ -80,8 +90,22 @@ data class NativelyEnvironmentSnapshot(
     val systemGestureInsetsBottom: Double = 0.0,
     val textScaleFactor: Double = 1.0,
     val orientation: Int = 0, // 0 = portrait, 1 = landscape
-    val textDirection: Int = 1 // 0 = rtl, 1 = ltr
+    val textDirection: Int = 1, // 0 = rtl, 1 = ltr
+    val platformBrightness: Int = 0,
+    val highContrast: Boolean = false,
+    val disableAnimations: Boolean = false,
+    val appearanceAvailability: Int = 0
 ) {
+    /** Application root only; route metrics still use encode() below. */
+    fun encodeRoot(): ByteArray = ByteBuffer.allocate(192).order(ByteOrder.LITTLE_ENDIAN).apply {
+        put(encode())
+        putInt(4, 3)
+        putInt(platformBrightness)
+        putInt((if (highContrast) 1 else 0) or (if (disableAnimations) 2 else 0))
+        putInt(appearanceAvailability)
+        putInt(0)
+    }.array()
+
     fun encode(): ByteArray {
         val buffer = ByteBuffer.allocate(176).order(ByteOrder.LITTLE_ENDIAN)
         buffer.putInt(0x4554414E) // 'NATE'
@@ -1420,7 +1444,8 @@ class NativelyAndroidHost(
         var family: String? = null,
         var size: Double = 14.0,
         var weight: Int = 400,
-        var style: Int = 0
+        var style: Int = 0,
+        var colorOverridden: Boolean = false
     )
     val textStyles = HashMap<Long, TextViewStyle>()
 
@@ -1474,6 +1499,7 @@ class NativelyAndroidHost(
      */
     var rootView: NativelyViewGroup? = null
         set(value) {
+            disposeEnvironmentObservers()
             field = value
             val id = mountedContentRoot
             if (id != null && value != null) {
@@ -1502,14 +1528,78 @@ class NativelyAndroidHost(
         updateEnvironment()
     }
 
-    fun sampleEnvironment(): NativelyEnvironmentSnapshot = sampleEnvironment(rootView)
+    fun sampleEnvironment(): NativelyEnvironmentSnapshot {
+        ensureEnvironmentObservers()
+        return sampleEnvironment(rootView)
+    }
+
+    private var observedContext: Context? = null
+    private var environmentHandler: Handler? = null
+    private var motionObserver: ContentObserver? = null
+    private var powerReceiver: BroadcastReceiver? = null
+    private var contrastListener: UiModeManager.ContrastChangeListener? = null
+    private var durationListener: ValueAnimator.DurationScaleChangeListener? = null
+
+    private fun ensureEnvironmentObservers() {
+        if (rootView == null || observedContext != null) return
+        val context = contextProvider() ?: return
+        val handler = Handler(Looper.getMainLooper())
+        observedContext = context
+        environmentHandler = handler
+        motionObserver = object : ContentObserver(handler) {
+            override fun onChange(selfChange: Boolean) {
+                // Let the platform animator's settings observer settle first.
+                handler.post { if (observedContext != null) updateEnvironment() }
+            }
+        }.also { observer ->
+            context.contentResolver.registerContentObserver(
+                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, observer)
+        }
+        powerReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                handler.post { if (observedContext != null) updateEnvironment() }
+            }
+        }.also { receiver ->
+            val filter = IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            else context.registerReceiver(receiver, filter)
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            durationListener = ValueAnimator.DurationScaleChangeListener {
+                handler.post { if (observedContext != null) updateEnvironment() }
+            }.also { ValueAnimator.registerDurationScaleChangeListener(it) }
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            contrastListener = UiModeManager.ContrastChangeListener { if (observedContext != null) updateEnvironment() }
+                .also { context.getSystemService(UiModeManager::class.java)
+                    ?.addContrastChangeListener(context.mainExecutor, it) }
+        }
+    }
+
+    private fun disposeEnvironmentObservers() {
+        val context = observedContext ?: return
+        observedContext = null
+        environmentHandler?.removeCallbacksAndMessages(null)
+        environmentHandler = null
+        motionObserver?.let { context.contentResolver.unregisterContentObserver(it) }
+        powerReceiver?.let { context.unregisterReceiver(it) }
+        if (Build.VERSION.SDK_INT >= 33) durationListener?.let { ValueAnimator.unregisterDurationScaleChangeListener(it) }
+        if (Build.VERSION.SDK_INT >= 34) contrastListener?.let {
+            context.getSystemService(UiModeManager::class.java)?.removeContrastChangeListener(it)
+        }
+        motionObserver = null
+        powerReceiver = null
+        contrastListener = null
+        durationListener = null
+        observedContext = null
+    }
 
     // Presentation containers share the window-edge intersection mapping without
     // replacing the application root or updating its environment cache.
-    internal fun sampleEnvironment(view: View?): NativelyEnvironmentSnapshot {
+    internal fun sampleEnvironment(view: View?, contentViewport: android.graphics.Rect? = null): NativelyEnvironmentSnapshot {
         val d = density.toDouble().coerceAtLeast(1.0)
-        val w = if (view != null && view.width > 0) view.width.toDouble() / d else 0.0
-        val h = if (view != null && view.height > 0) view.height.toDouble() / d else 0.0
+        val w = if (view != null && view.width > 0) (contentViewport?.width() ?: view.width).toDouble() / d else 0.0
+        val h = if (view != null && view.height > 0) (contentViewport?.height() ?: view.height).toDouble() / d else 0.0
 
         var pLeft = 0.0
         var pTop = 0.0
@@ -1531,7 +1621,10 @@ class NativelyAndroidHost(
         var sgRight = 0.0
         var sgBottom = 0.0
 
-        val insets = currentWindowInsets ?: view?.rootWindowInsets
+        // A dialog has its own window/inset dispatch. The application's cached
+        // insets must not supersede that window's actual IME state.
+        val insets = if (view?.rootView === rootView?.rootView) currentWindowInsets ?: view?.rootWindowInsets
+            else view?.rootWindowInsets
         if (insets != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val systemBars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -1626,8 +1719,8 @@ class NativelyAndroidHost(
             val windowOrigin = IntArray(2)
             view.getLocationInWindow(origin)
             window.getLocationInWindow(windowOrigin)
-            val left = (origin[0] - windowOrigin[0]).toDouble() / d
-            val top = (origin[1] - windowOrigin[1]).toDouble() / d
+            val left = (origin[0] - windowOrigin[0] + (contentViewport?.left ?: 0)).toDouble() / d
+            val top = (origin[1] - windowOrigin[1] + (contentViewport?.top ?: 0)).toDouble() / d
             val right = left + w
             val bottom = top + h
             val windowWidth = window.width.toDouble() / d
@@ -1663,6 +1756,22 @@ class NativelyAndroidHost(
         val configuredTextScale = contextProvider()?.resources?.configuration?.fontScale?.toDouble() ?: 1.0
         val textScale = if (configuredTextScale.isFinite() && configuredTextScale > 0.0) configuredTextScale else 1.0
 
+        val context = contextProvider()
+        val night = context?.resources?.configuration?.uiMode?.and(Configuration.UI_MODE_NIGHT_MASK)
+        val brightnessAvailable = night == Configuration.UI_MODE_NIGHT_NO || night == Configuration.UI_MODE_NIGHT_YES
+        val brightness = if (night == Configuration.UI_MODE_NIGHT_NO) 1 else 0
+        val contrastManager = if (Build.VERSION.SDK_INT >= 34) context?.getSystemService(UiModeManager::class.java) else null
+        val contrast = if (Build.VERSION.SDK_INT >= 34) contrastManager?.contrast?.let { it > 0f } ?: false else false
+        var motionAvailable = context != null
+        val disabled = if (context == null) false else if (Build.VERSION.SDK_INT >= 26) {
+            !ValueAnimator.areAnimatorsEnabled()
+        } else try {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        } catch (_: SecurityException) {
+            motionAvailable = false
+            false
+        }
+
         return NativelyEnvironmentSnapshot(
             logicalWidth = w,
             logicalHeight = h,
@@ -1685,7 +1794,12 @@ class NativelyAndroidHost(
             systemGestureInsetsBottom = sgBottom,
             textScaleFactor = textScale,
             orientation = orientation,
-            textDirection = textDir
+            textDirection = textDir,
+            platformBrightness = brightness,
+            highContrast = contrast,
+            disableAnimations = disabled,
+            appearanceAvailability = (if (brightnessAvailable) 1 else 0) or
+                (if (contrastManager != null) 2 else 0) or (if (motionAvailable) 4 else 0)
         )
     }
 
@@ -1705,8 +1819,15 @@ class NativelyAndroidHost(
         if (lastEnvironmentSnapshot == snapshot) {
             return false
         }
+        if (lastEnvironmentSnapshot?.platformBrightness != snapshot.platformBrightness ||
+            lastEnvironmentSnapshot?.highContrast != snapshot.highContrast) {
+            registry.forEach { (id, view) ->
+                if (view is TextView && view !is Button && view !is NativelyEditText &&
+                    textStyles[id]?.colorOverridden != true) view.setTextColor(currentTextColors(view))
+            }
+        }
         lastEnvironmentSnapshot = snapshot
-        val bytes = snapshot.encode()
+        val bytes = snapshot.encodeRoot()
         eventDispatcher?.invoke(0L, "__natively_environment__", bytes)
         return true
     }
@@ -2699,8 +2820,14 @@ class NativelyAndroidHost(
             }
 
             "textColor" -> when (value) {
-                is NativelyValue.ColorValue -> (view as? TextView)?.setTextColor(NativelyTextStyleResolver.resolveColor(value.argb))
-                is NativelyValue.NullValue -> (view as? TextView)?.setTextColor(Color.BLACK)
+                is NativelyValue.ColorValue -> (view as? TextView)?.let {
+                    textStyles.getOrPut(nodeId) { TextViewStyle() }.colorOverridden = true
+                    it.setTextColor(NativelyTextStyleResolver.resolveColor(value.argb))
+                }
+                is NativelyValue.NullValue -> (view as? TextView)?.let {
+                    textStyles.getOrPut(nodeId) { TextViewStyle() }.colorOverridden = false
+                    it.setTextColor(currentTextColors(it))
+                }
                 else -> {}
             }
 
@@ -3955,6 +4082,36 @@ class NativelyAndroidHost(
         )
     }
 
+    /** Resolves the current native text colour defaults without flattening state lists. */
+    private fun currentTextColors(view: TextView): ColorStateList {
+        val context = view.context
+        val theme = context.resources.newTheme().apply {
+            setTo(context.theme)
+            androidx.core.content.res.ResourcesCompat.ThemeCompat.rebase(this)
+        }
+        val style = when (view) {
+            is Button -> android.R.attr.buttonStyle
+            is NativelyEditText -> android.R.attr.editTextStyle
+            else -> android.R.attr.textViewStyle
+        }
+        val attributes = theme.obtainStyledAttributes(null,
+            intArrayOf(android.R.attr.textAppearance, android.R.attr.textColor), style, 0)
+        val appearance: Int
+        val direct: ColorStateList?
+        try {
+            appearance = attributes.getResourceId(0, 0)
+            direct = attributes.getColorStateList(1)
+        } finally { attributes.recycle() }
+        if (direct != null) return direct
+        if (appearance != 0) {
+            val colors = theme.obtainStyledAttributes(appearance, intArrayOf(android.R.attr.textColor))
+            try { colors.getColorStateList(0)?.let { return it } }
+            finally { colors.recycle() }
+        }
+        // Delegate the platform's fallback without substituting a fixed ARGB.
+        return TextView(ContextThemeWrapper(context, theme)).textColors
+    }
+
     /**
      * Scrubs all admitted mutable state before a physical View is rebound to a
      * different logical NativeNodeId. This preserves Dart lifecycle semantics:
@@ -4014,7 +4171,7 @@ class NativelyAndroidHost(
                 view.setTextIsSelectable(true)
             }
             view.text = ""
-            defaults?.textColors?.let { view.setTextColor(it) }
+            view.setTextColor(currentTextColors(view))
             view.typeface = defaults?.typeface
             defaults?.textSizePx?.let {
                 view.setTextSize(TypedValue.COMPLEX_UNIT_PX, it)
@@ -4324,6 +4481,7 @@ class NativelyAndroidHost(
      * Resets all host state (views, hierarchy, events, dispatcher).
      */
     fun reset() {
+        disposeEnvironmentObservers()
         navigationEpoch = 0L
         publicationStages.values.forEach { stage ->
             stage.listener?.let { listener -> stage.observer?.takeIf { it.isAlive }

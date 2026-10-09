@@ -1308,8 +1308,21 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     private func preparedBounds() -> (Double, Double) {
         let maximum = maxLogicalOffset()
-        let lower = max(0.0, min(preparedScrollMin, maximum))
-        let upper = max(lower, min(preparedScrollMax, maximum))
+        let normalMaximum = normalPhysicalMax()
+        let extensionRange = max(0.0, maximum - normalMaximum)
+        let reversed = scrollDirection == 0
+            ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
+
+        // The keyboard range reveals already-materialised trailing content.
+        // Admit it only when that physical end is backed. Reverse coordinates
+        // shift with the effective extent; partially prepared content stays gated.
+        let preparedLower = reversed && preparedScrollMin > 0
+            ? preparedScrollMin + extensionRange : preparedScrollMin
+        let preparedUpper = reversed
+            ? preparedScrollMax + extensionRange
+            : (preparedScrollMax >= normalMaximum ? maximum : preparedScrollMax)
+        let lower = max(0.0, min(preparedLower, maximum))
+        let upper = max(lower, min(preparedUpper, maximum))
         return (lower, upper)
     }
 
@@ -2064,8 +2077,21 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     private func preparedBounds() -> (Double, Double) {
         let maximum = maxLogicalOffset()
-        let lower = max(0.0, min(preparedScrollMin, maximum))
-        let upper = max(lower, min(preparedScrollMax, maximum))
+        let normalMaximum = normalPhysicalMax()
+        let extensionRange = max(0.0, maximum - normalMaximum)
+        let reversed = scrollDirection == 0
+            ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
+
+        // The keyboard range reveals already-materialised trailing content.
+        // Admit it only when that physical end is backed. Reverse coordinates
+        // shift with the effective extent; partially prepared content stays gated.
+        let preparedLower = reversed && preparedScrollMin > 0
+            ? preparedScrollMin + extensionRange : preparedScrollMin
+        let preparedUpper = reversed
+            ? preparedScrollMax + extensionRange
+            : (preparedScrollMax >= normalMaximum ? maximum : preparedScrollMax)
+        let lower = max(0.0, min(preparedLower, maximum))
+        let upper = max(lower, min(preparedUpper, maximum))
         return (lower, upper)
     }
 
@@ -2238,6 +2264,10 @@ public struct NativelyEnvironmentSnapshot: Equatable {
     public var textScaleFactor: Double
     public var orientation: UInt32 // 0 = portrait, 1 = landscape
     public var textDirection: UInt32 // 0 = rtl, 1 = ltr
+    public var platformBrightness: UInt32
+    public var highContrast: Bool
+    public var disableAnimations: Bool
+    public var appearanceAvailability: UInt32
 
     public init(
         logicalWidth: Double = 0,
@@ -2261,7 +2291,11 @@ public struct NativelyEnvironmentSnapshot: Equatable {
         systemGestureInsetsBottom: Double = 0,
         textScaleFactor: Double = 1,
         orientation: UInt32 = 0,
-        textDirection: UInt32 = 1
+        textDirection: UInt32 = 1,
+        platformBrightness: UInt32 = 0,
+        highContrast: Bool = false,
+        disableAnimations: Bool = false,
+        appearanceAvailability: UInt32 = 0
     ) {
         self.logicalWidth = logicalWidth
         self.logicalHeight = logicalHeight
@@ -2285,6 +2319,23 @@ public struct NativelyEnvironmentSnapshot: Equatable {
         self.textScaleFactor = textScaleFactor
         self.orientation = orientation
         self.textDirection = textDirection
+        self.platformBrightness = platformBrightness
+        self.highContrast = highContrast
+        self.disableAnimations = disableAnimations
+        self.appearanceAvailability = appearanceAvailability
+    }
+
+    /// Root observations use v3. Embedded route records continue to call encode().
+    public func encodeRoot() -> [UInt8] {
+        var data = encode() + [UInt8](repeating: 0, count: 16)
+        data.withUnsafeMutableBytes { raw in
+            raw.storeBytes(of: UInt32(3).littleEndian, toByteOffset: 4, as: UInt32.self)
+            raw.storeBytes(of: platformBrightness.littleEndian, toByteOffset: 176, as: UInt32.self)
+            let preferences: UInt32 = (highContrast ? 1 : 0) | (disableAnimations ? 2 : 0)
+            raw.storeBytes(of: preferences.littleEndian, toByteOffset: 180, as: UInt32.self)
+            raw.storeBytes(of: appearanceAvailability.littleEndian, toByteOffset: 184, as: UInt32.self)
+        }
+        return data
     }
 
     public func encode() -> [UInt8] {
@@ -2416,6 +2467,9 @@ public final class NativelyIosHost {
     /// Externally owned platform container root view, held weakly.
     public weak var rootView: UIView? {
         didSet {
+            #if canImport(UIKit)
+            disposeEnvironmentObservers()
+            #endif
             if let id = mountedContentRoot, let view = registry[id], let rootView {
                 rootView.addSubview(view)
             }
@@ -2433,6 +2487,9 @@ public final class NativelyIosHost {
 
     /// Samples the current platform environment metrics from the active root view.
     public func sampleEnvironment() -> NativelyEnvironmentSnapshot {
+        #if canImport(UIKit)
+        ensureEnvironmentObservers()
+        #endif
         guard let rootView else {
             return NativelyEnvironmentSnapshot(
                 logicalWidth: 0,
@@ -2522,6 +2579,20 @@ public final class NativelyIosHost {
         let pRight = max(0, vpRight - viRight)
         let pBottom = max(0, vpBottom - viBottom)
 
+        #if canImport(UIKit)
+        let brightness: UInt32 = rootView.traitCollection.userInterfaceStyle == .light ? 1 : 0
+        let highContrast = rootView.traitCollection.accessibilityContrast == .high
+        let disableAnimations = UIAccessibility.isReduceMotionEnabled
+        let appearanceAvailability: UInt32 =
+            (rootView.traitCollection.userInterfaceStyle == .unspecified ? 0 : 1) |
+            (rootView.traitCollection.accessibilityContrast == .unspecified ? 0 : 2) | 4
+        #else
+        let brightness: UInt32 = 0
+        let highContrast = false
+        let disableAnimations = false
+        let appearanceAvailability: UInt32 = 0
+        #endif
+
         let orientation: UInt32 = width > height ? 1 : 0
         let textDirection: UInt32 = (rootView.effectiveUserInterfaceLayoutDirection == .rightToLeft) ? 0 : 1
 
@@ -2547,7 +2618,11 @@ public final class NativelyIosHost {
             systemGestureInsetsBottom: 0,
             textScaleFactor: textScaleFactor,
             orientation: orientation,
-            textDirection: textDirection
+            textDirection: textDirection,
+            platformBrightness: brightness,
+            highContrast: highContrast,
+            disableAnimations: disableAnimations,
+            appearanceAvailability: appearanceAvailability
         )
     }
 
@@ -2564,7 +2639,7 @@ public final class NativelyIosHost {
             return false
         }
         lastEnvironmentSnapshot = snapshot
-        let bytes = snapshot.encode()
+        let bytes = snapshot.encodeRoot()
         bytes.withUnsafeBufferPointer { buf in
             let eventType = "__natively_environment__"
             eventType.withCString { cStr in
@@ -4960,9 +5035,19 @@ public final class NativelyIosHost {
         }
     }
 
-    public init() {
-        #if canImport(UIKit)
+    public init() {}
+
+    #if canImport(UIKit)
+    private func ensureEnvironmentObservers() {
+        guard rootView != nil, environmentObservers.isEmpty else { return }
         let center = NotificationCenter.default
+        for name in [UIAccessibility.reduceMotionStatusDidChangeNotification,
+                     UIAccessibility.darkerSystemColorsStatusDidChangeNotification,
+                     UIApplication.didBecomeActiveNotification] {
+            environmentObservers.append(center.addObserver(forName: name, object: nil, queue: .main) {
+                [weak self] _ in _ = self?.updateEnvironment()
+            })
+        }
         environmentObservers.append(
             center.addObserver(
                 forName: UIResponder.keyboardWillChangeFrameNotification,
@@ -4981,6 +5066,7 @@ public final class NativelyIosHost {
                     snapshot.viewInsetsBottom > 0
                 if stillOccluded {
                     _ = self.updateEnvironment()
+                    for owner in Array(self.pageNavigators.values) { owner.refreshEnvironment() }
                 } else {
                     // A will-change notification carries the final off-screen
                     // frame before the dismissal animation completes. Keep the
@@ -5029,6 +5115,7 @@ public final class NativelyIosHost {
                     (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden(animated: true)
                 }
                 _ = self.updateEnvironment()
+                for owner in Array(self.pageNavigators.values) { owner.refreshEnvironment() }
             }
         )
         environmentObservers.append(
@@ -5040,15 +5127,18 @@ public final class NativelyIosHost {
                 _ = self?.updateEnvironment()
             }
         )
-        #endif
     }
+
+    private func disposeEnvironmentObservers() {
+        let center = NotificationCenter.default
+        for observer in environmentObservers { center.removeObserver(observer) }
+        environmentObservers.removeAll()
+    }
+    #endif
 
     deinit {
         #if canImport(UIKit)
-        let center = NotificationCenter.default
-        for observer in environmentObservers {
-            center.removeObserver(observer)
-        }
+        disposeEnvironmentObservers()
         #endif
     }
 
@@ -6296,7 +6386,11 @@ public final class NativelyIosHost {
 
         case ("textColor", .nullValue):
             if let label = view as? UILabel {
+                #if canImport(UIKit)
+                label.textColor = .label
+                #else
                 label.textColor = nil
+                #endif
             } else if let tv = view as? UITextView {
                 tv.textColor = nil
             }
@@ -7514,6 +7608,9 @@ public final class NativelyIosHost {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        #if canImport(UIKit)
+        disposeEnvironmentObservers()
+        #endif
         navigationEpoch = 0
         for stage in publicationStages.values {
             stage.compartment?.removeFromSuperview()
@@ -7661,12 +7758,12 @@ public func natively_ios_is_host_ready() -> Int32 {
 @_cdecl("natively_ios_get_environment")
 public func natively_ios_get_environment(_ outBuffer: UnsafeMutablePointer<UInt8>?, _ bufferLen: UInt64) -> Int32 {
     guard let outBuffer else { return -1 }
-    guard bufferLen >= 176 else { return -2 }
+    guard bufferLen >= 192 else { return -2 }
     let snapshot = NativelyIosHost.shared.sampleEnvironment()
-    let bytes = snapshot.encode()
+    let bytes = snapshot.encodeRoot()
     bytes.withUnsafeBytes { raw in
         if let base = raw.baseAddress {
-            outBuffer.initialize(from: base.assumingMemoryBound(to: UInt8.self), count: 176)
+            outBuffer.initialize(from: base.assumingMemoryBound(to: UInt8.self), count: 192)
         }
     }
     return 0

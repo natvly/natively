@@ -28,6 +28,15 @@ open class NativelyViewGroup @JvmOverloads constructor(
     private var inputBlocked = false
     private var consumingOwnTouch = false
 
+    // Presentation measurement supplies only the content coordinate origin.
+    // Canonical child frames and sizes remain Dart-owned.
+    internal var presentationContentOrigin = android.graphics.Point()
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
     /** Rejects new touch streams in one held old branch without disturbing a
      * stream already dispatched to a platform owner before publication OPEN. */
     fun blockPublishedChildInput(child: View) {
@@ -146,7 +155,9 @@ open class NativelyViewGroup @JvmOverloads constructor(
             if (lp?.fillsPresentationBounds == true) {
                 child.layout(0, 0, r - l, b - t)
             } else if (lp != null) {
-                child.layout(lp.x, lp.y, lp.x + lp.width, lp.y + lp.height)
+                val x = lp.x + presentationContentOrigin.x
+                val y = lp.y + presentationContentOrigin.y
+                child.layout(x, y, x + lp.width, y + lp.height)
             }
         }
         // A native container can move the viewport without resizing it.
@@ -265,6 +276,8 @@ open class NativelyViewGroup @JvmOverloads constructor(
         lp.width = width
         lp.height = height
         child.layoutParams = lp
-        child.layout(x, y, x + width, y + height)
+        val localX = x + presentationContentOrigin.x
+        val localY = y + presentationContentOrigin.y
+        child.layout(localX, localY, localX + width, localY + height)
     }
 }

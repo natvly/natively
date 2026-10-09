@@ -268,7 +268,9 @@ public enum NativelyMeasurementHost {
             let constraintSize = CGSize(width: maxW, height: CGFloat.greatestFiniteMagnitude)
             let unboundedRect = attrStr.boundingRect(
                 with: constraintSize,
-                options: [.usesLineFragmentOrigin, .usesFontLeading],
+                // UILabel fitting excludes additional typographic leading. Including
+                // it overestimates wrapped custom-font heights (Stage 1 oracle).
+                options: [.usesLineFragmentOrigin],
                 context: nil
             )
             if maxLines > 0 {

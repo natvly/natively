@@ -205,7 +205,467 @@ private final class StagedAppearanceProbe: UIViewController {
   }
 }
 
+private var sThemeRotationCompletions = 0
+
+// Test-only callback observation; no geometry or scheduling is written here.
+private final class ThemeRotationProbeController: NativelyViewController {
+  override func viewWillTransition(to size: CGSize,
+    with coordinator: UIViewControllerTransitionCoordinator) {
+    print("ROTATION_CALLBACK \(CACurrentMediaTime()) will size=\(size) bounds=\(view.bounds) safe=\(view.safeAreaInsets) duration=\(coordinator.transitionDuration)")
+    print("ROTATION_OWNER presentation=\(NativelyIosHost.shared.presentationController === self) root=\(NativelyIosHost.shared.rootView === self.view)")
+    super.viewWillTransition(to: size, with: coordinator)
+    coordinator.animate(alongsideTransition: { _ in
+      print("ROTATION_CALLBACK \(CACurrentMediaTime()) alongside bounds=\(self.view.bounds) safe=\(self.view.safeAreaInsets)")
+    }, completion: { _ in
+      sThemeRotationCompletions += 1
+      print("ROTATION_CALLBACK \(CACurrentMediaTime()) complete bounds=\(self.view.bounds)")
+    })
+  }
+
+  override func viewDidLayoutSubviews() {
+    print("ROTATION_CALLBACK \(CACurrentMediaTime()) layout bounds=\(view.bounds) safe=\(view.safeAreaInsets)")
+    super.viewDidLayoutSubviews()
+  }
+}
+
 final class RunnerTests: XCTestCase {
+  @available(iOS 16.0, *)
+  @MainActor
+  func testThemeDemoRotationGeometryAndIdentity() throws {
+    let host = NativelyIosHost.shared
+
+    func waitUntil(_ message: String, _ condition: () -> Bool) {
+      let end = Date().addingTimeInterval(15)
+      while !condition() && Date() < end {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      XCTAssertTrue(condition(), message)
+    }
+
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == text }
+    }
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first { $0.currentTitle == title }
+    }
+
+    waitUntil("Unchanged public theme demo mounted") { label("Natively theme demo") != nil }
+    let controller = try XCTUnwrap(host.presentationController as? NativelyViewController)
+    let scene = try XCTUnwrap(controller.view.window?.windowScene)
+    let originalClass = try XCTUnwrap(object_getClass(controller))
+    object_setClass(controller, ThemeRotationProbeController.self)
+    defer { object_setClass(controller, originalClass) }
+
+    let originalDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = originalDispatcher
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = originalDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+    sRuntimeRetirementEvent = { _, name, bytes in
+      if name == "__natively_environment__" {
+        let width = bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 8, as: Double.self) }
+        let height = bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 16, as: Double.self) }
+        print("ROTATION_ENV \(CACurrentMediaTime()) \(width)x\(height) bytes=\(bytes.count)")
+      }
+      if name == "navigation", bytes.count == 231, bytes[2] == 2 {
+        let width = bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 63, as: Double.self) }
+        let height = bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 71, as: Double.self) }
+        print("ROTATION_ROUTE_ENV \(CACurrentMediaTime()) \(width)x\(height) bytes=176")
+      }
+      if name == "__natively_runtime_frame__" {
+        print("ROTATION_FLUSH_BEGIN \(CACurrentMediaTime()) commits=\(phase4CommitCount)")
+      }
+    }
+
+    let retained = host.registry
+    let title = try XCTUnwrap(label("Natively theme demo"))
+    let increment = try XCTUnwrap(button("Increment"))
+    let light = try XCTUnwrap(button("Light"))
+    let dark = try XCTUnwrap(button("Dark"))
+
+    light.sendActions(for: .touchUpInside)
+    increment.sendActions(for: .touchUpInside)
+    waitUntil("Counter incremented") { label("Count: 1") != nil }
+    let background = try XCTUnwrap(host.registry.values.first {
+      $0.backgroundColor == UIColor(red: 240 / 255, green: 245 / 255, blue: 1, alpha: 1)
+    })
+    let amber = try XCTUnwrap(host.registry.values.first {
+      $0.backgroundColor == UIColor(red: 1, green: 227 / 255, blue: 161 / 255, alpha: 1)
+    })
+
+    let observer = NativeSequenceFrameObserver()
+    var samples: [[String: Any]] = []
+    var startBounds: CGRect?
+    var startTitle: CGRect?
+    var observedAnimatedFrames = 0
+
+    func rect(_ r: CGRect) -> [Double] {
+      [Double(r.minX), Double(r.minY), Double(r.width), Double(r.height)]
+    }
+
+    observer.onFrame = {
+      let root = controller.view!
+      let rootDisplay = root.layer.presentation()?.bounds ?? root.bounds
+      let backgroundDisplay = background.layer.presentation()?.bounds ?? background.bounds
+      let titleDisplay = title.layer.presentation()?.frame ?? title.frame
+
+      // Compare displayed geometry against UIKit's independently observed
+      // container, including every intermediate sample, not just endpoints.
+      XCTAssertEqual(backgroundDisplay.width, rootDisplay.width, accuracy: 0.5)
+      XCTAssertEqual(backgroundDisplay.height, rootDisplay.height, accuracy: 0.5)
+      if let startBounds, let startTitle, root.bounds.width != startBounds.width {
+        let progress = (rootDisplay.width - startBounds.width)
+          / (root.bounds.width - startBounds.width)
+        let safe = root.safeAreaInsets
+        let target = CGRect(x: safe.left + 24, y: safe.top + 24,
+                            width: root.bounds.width - safe.left - safe.right - 48,
+                            height: startTitle.height)
+        XCTAssertEqual(titleDisplay.minX,
+                       startTitle.minX + (target.minX - startTitle.minX) * progress, accuracy: 0.5)
+        XCTAssertEqual(titleDisplay.minY,
+                       startTitle.minY + (target.minY - startTitle.minY) * progress, accuracy: 0.5)
+        XCTAssertEqual(titleDisplay.width,
+                       startTitle.width + (target.width - startTitle.width) * progress, accuracy: 0.5)
+        if progress > 0.01 && progress < 0.99 { observedAnimatedFrames += 1 }
+      }
+
+      samples.append([
+        "time": CACurrentMediaTime(), "commits": phase4CommitCount,
+        "rootModel": rect(root.bounds),
+        "rootDisplay": rect(root.layer.presentation()?.bounds ?? root.bounds),
+        "backgroundModel": rect(background.bounds),
+        "backgroundDisplay": rect(background.layer.presentation()?.bounds ?? background.bounds),
+        "titleModel": rect(title.frame),
+        "titleDisplay": rect(title.layer.presentation()?.frame ?? title.frame),
+        "safe": [root.safeAreaInsets.left, root.safeAreaInsets.top,
+                 root.safeAreaInsets.right, root.safeAreaInsets.bottom],
+        "coordinator": controller.transitionCoordinator != nil,
+        "rootColor": String(describing: root.backgroundColor),
+        "backgroundAnimations": background.layer.animationKeys() ?? [],
+        "titleAnimations": title.layer.animationKeys() ?? [],
+      ])
+    }
+    observer.start()
+    defer { observer.stop() }
+
+    var count = 1
+    for mode in ["light", "dark"] {
+      if mode == "dark" {
+        dark.sendActions(for: .touchUpInside)
+        increment.sendActions(for: .touchUpInside)
+        count = 2
+      }
+      waitUntil("Theme selected") { label("Selected theme: \(mode)") != nil }
+      for orientation in [UIInterfaceOrientationMask.landscapeLeft, .portrait] {
+        startBounds = controller.view.bounds
+        startTitle = title.frame
+        let previousAnimatedFrames = observedAnimatedFrames
+        let expectedCompletion = sThemeRotationCompletions + 1
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientation)) { error in
+          XCTFail("System size transition failed: \(error)")
+        }
+        waitUntil("Native container reaches requested orientation") {
+          orientation == .portrait ? controller.view.bounds.height > controller.view.bounds.width
+            : controller.view.bounds.width > controller.view.bounds.height
+        }
+        waitUntil("Transition completes") { sThemeRotationCompletions == expectedCompletion }
+        XCTAssertGreaterThan(observedAnimatedFrames, previousAnimatedFrames,
+                             "Observe genuine intermediate native geometry for each rotation")
+        // Permit the existing deferred Dart turn; endpoint expectations use UIKit bounds.
+        waitUntil("Background covers actual measured container") {
+          background.bounds.size == controller.view.bounds.size
+        }
+        XCTAssertEqual(background.convert(background.bounds, to: controller.view), controller.view.bounds)
+        XCTAssertEqual(title.convert(title.bounds, to: controller.view).minX,
+                       controller.view.safeAreaInsets.left + 24, accuracy: 0.5)
+        XCTAssertEqual(title.convert(title.bounds, to: controller.view).minY,
+                       controller.view.safeAreaInsets.top + 24, accuracy: 0.5)
+        XCTAssertNotNil(label("Count: \(count)"))
+        XCTAssertNotNil(label("Local amber override"))
+        XCTAssertEqual(amber.backgroundColor,
+                       UIColor(red: 1, green: 227 / 255, blue: 161 / 255, alpha: 1))
+        XCTAssertNil(background.layer.animationKeys(), "Rotation leaves no background animation")
+        XCTAssertNil(title.layer.animationKeys(), "Rotation leaves no control animation")
+        for (id, view) in retained { XCTAssertTrue(host.registry[id] === view, "Retained object \(id)") }
+        print("ROTATION_ENDPOINT \(mode) bounds=\(controller.view.bounds) background=\(background.bounds) title=\(title.frame) registry=\(retained.map { "\($0.key):\(ObjectIdentifier($0.value))" }.sorted())")
+        startBounds = nil
+        startTitle = nil
+      }
+    }
+
+    increment.sendActions(for: .touchUpInside)
+    light.sendActions(for: .touchUpInside)
+    waitUntil("Ordinary updates after rotation") {
+      label("Count: 3") != nil && label("Selected theme: light") != nil
+    }
+
+    let data = try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys])
+    let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+    attachment.name = "rotation-presentation-samples"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+    print("ROTATION_SAMPLES \(String(decoding: data, as: UTF8.self))")
+  }
+
+  // Actual shared Dart demo views, never a substitute native fixture.
+  @MainActor
+  func testScaffoldManualInputMountedInspection() throws {
+    let host = NativelyIosHost.shared
+    let end = Date().addingTimeInterval(180)
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == text }
+    }
+    while label("Natively Scaffold demo") == nil && Date() < end {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    let editor = try XCTUnwrap(host.registry.values.compactMap { $0 as? UITextField }
+      .first { $0.placeholder == "Final editor" })
+    let scroll = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyScrollView }
+      .first { editor.isDescendant(of: $0) })
+    let editorId = try XCTUnwrap(host.registry.first { $0.value === editor }?.key)
+    let scrollId = try XCTUnwrap(host.registry.first { $0.value === scroll }?.key)
+    let previousIdentifier = scroll.accessibilityIdentifier
+    let previousValue = scroll.accessibilityValue
+    scroll.accessibilityIdentifier = "scaffold-native-inspection"
+    let observer = NativeSequenceFrameObserver()
+    var samples: [[String: Any]] = []
+    observer.onFrame = {
+      let field = editor.convert(editor.bounds, to: host.rootView)
+      let viewport = scroll.convert(scroll.bounds, to: host.rootView)
+      let sample: [String: Any] = [
+        "offset": scroll.contentOffset.y, "content": scroll.contentSize.height,
+        "viewport": NSCoder.string(for: viewport), "field": NSCoder.string(for: field),
+        "preparedMax": scroll.preparedScrollMax, "extra": scroll.keyboardExtraEndRange,
+        "dragging": scroll.isDragging, "decelerating": scroll.isDecelerating,
+        "rootInset": host.sampleEnvironment().viewInsetsBottom,
+        "focus": editor.isFirstResponder, "text": editor.text ?? "",
+        "selectionStart": editor.selectedTextRange.map {
+          editor.offset(from: editor.beginningOfDocument, to: $0.start) } ?? -1,
+        "selectionEnd": editor.selectedTextRange.map {
+          editor.offset(from: editor.beginningOfDocument, to: $0.end) } ?? -1,
+        "editorRetained": host.registry[editorId] === editor,
+        "scrollRetained": host.registry[scrollId] === scroll]
+      samples.append(sample)
+      if let data = try? JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys]) {
+        scroll.accessibilityValue = String(decoding: data, as: UTF8.self)
+      }
+    }
+    observer.start()
+    defer {
+      observer.stop()
+      scroll.accessibilityIdentifier = previousIdentifier
+      scroll.accessibilityValue = previousValue
+      host.rootView?.window?.endEditing(true)
+    }
+    print("SCAFFOLD_INSPECTION_READY drive the existing external manual sequence")
+    while label("Count: 1 / light") == nil && Date() < end {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertNotNil(label("Count: 1 / light"), "External genuine-input sequence must finish")
+    XCTAssertTrue(samples.contains { $0["dragging"] as? Bool == true })
+    XCTAssertTrue(host.registry[editorId] === editor)
+    XCTAssertTrue(host.registry[scrollId] === scroll)
+    XCTAssertEqual(editor.text, "manual")
+    XCTAssertTrue(samples.contains {
+      $0["focus"] as? Bool == true && $0["text"] as? String == "manual" &&
+      $0["selectionStart"] as? Int == 6 && $0["selectionEnd"] as? Int == 6
+    }, "Actual focused editor retains its native selection after text input")
+    XCTAssertEqual(scroll.keyboardExtraEndRange, 0, accuracy: 0.001)
+    let data = try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys])
+    let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+    attachment.name = "scaffold-manual-native-samples"; attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
+  @MainActor
+  func testScaffoldDemoMountedKeyboardGeometryAndIdentity() throws {
+    let host = NativelyIosHost.shared
+    func waitUntil(_ label: String, _ condition: () -> Bool) {
+      let end = Date().addingTimeInterval(15)
+      while !condition() && Date() < end {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+      }
+      XCTAssertTrue(condition(), label)
+    }
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == text }
+    }
+    waitUntil("Shared Dart target mounted") {
+      label("Natively Scaffold demo") != nil && button("Top: off") != nil
+    }
+    let window = try XCTUnwrap(host.rootView?.window)
+    let editor = try XCTUnwrap(host.registry.values.compactMap { $0 as? UITextField }
+      .first { $0.placeholder == "Visible editor" })
+    let editorId = try XCTUnwrap(host.registry.first { $0.value === editor }?.key)
+    let scroll = try XCTUnwrap(host.registry.values.compactMap { $0 as? UIScrollView }
+      .first { editor.isDescendant(of: $0) })
+    let scrollId = try XCTUnwrap(host.registry.first { $0.value === scroll }?.key)
+    try XCTUnwrap(button("Top: off")).sendActions(for: .touchUpInside)
+    waitUntil("Top mounted") { label("Generic top slot") != nil }
+    try XCTUnwrap(button("Bottom: off")).sendActions(for: .touchUpInside)
+    waitUntil("Bottom mounted") { label("Generic bottom slot") != nil }
+    let bottom = try XCTUnwrap(label("Generic bottom slot"))
+    let bottomId = try XCTUnwrap(host.registry.first { $0.value === bottom }?.key)
+    XCTAssertTrue(host.registry[editorId] === editor)
+    XCTAssertTrue(host.registry[scrollId] === scroll)
+
+    func routeView(containing view: UIView) throws -> UIView {
+      var responder: UIResponder? = view.next
+      while let current = responder {
+        if let controller = current as? UIViewController { return controller.view }
+        responder = current.next
+      }
+      throw NSError(domain: "Scaffold inspection", code: 1)
+    }
+    let parentRoute = try routeView(containing: editor)
+    let parentBounds = parentRoute.bounds
+    var metrics: [Data] = []
+    let originalDispatcher = host.eventDispatcher
+    let originalForwarding = sForwardingRuntimeEvent
+    let originalObservation = sRuntimeRetirementEvent
+    sForwardingRuntimeEvent = originalDispatcher
+    sRuntimeRetirementEvent = { _, name, bytes in
+      if name == "navigation", bytes.count == 231, bytes[2] == 2 { metrics.append(bytes) }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = originalDispatcher
+      sForwardingRuntimeEvent = originalForwarding
+      sRuntimeRetirementEvent = originalObservation
+    }
+    func inset(_ bytes: Data) -> Double {
+      bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 175, as: Double.self) }
+    }
+    var keyboardEnd: CGRect?
+    let center = NotificationCenter.default
+    let observer = center.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification,
+      object: nil, queue: .main) { notification in
+        keyboardEnd = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+    }
+    defer { center.removeObserver(observer); window.endEditing(true) }
+    try XCTUnwrap(button("Focus visible")).sendActions(for: .touchUpInside)
+    waitUntil("UIKit keyboard frame received and editor focused") {
+      keyboardEnd != nil && editor.isFirstResponder
+    }
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    let environment = host.sampleEnvironment()
+    print("SCAFFOLD_NOTIFICATION frame=\(String(describing: keyboardEnd)) " +
+      "focused=\(editor.isFirstResponder) rootI=\(environment.viewInsetsBottom)")
+    let keyboard = try XCTUnwrap(keyboardEnd)
+    let bottomWindow = bottom.convert(bottom.bounds, to: window)
+    let viewport = scroll.convert(scroll.bounds, to: window)
+    print("SCAFFOLD_MOUNTED keyboard=\(keyboard) root=\(window.bounds) " +
+      "rootI=\(environment.viewInsetsBottom) bottom=\(bottomWindow) " +
+      "viewport=\(viewport) offset=\(scroll.contentOffset) ids=\(editorId),\(scrollId),\(bottomId)")
+    editor.insertText("retained")
+    let text = editor.text
+    let selection = editor.selectedTextRange.map {
+      (editor.offset(from: editor.beginningOfDocument, to: $0.start),
+       editor.offset(from: editor.beginningOfDocument, to: $0.end))
+    }
+    try XCTUnwrap(button("Change theme")).sendActions(for: .touchUpInside)
+    waitUntil("Theme changed") { label("Count: 0 / dark") != nil }
+    XCTAssertTrue(host.registry[editorId] === editor)
+    XCTAssertTrue(host.registry[scrollId] === scroll)
+    XCTAssertTrue(host.registry[bottomId] === bottom)
+    XCTAssertTrue(editor.isFirstResponder)
+    XCTAssertEqual(editor.text, text)
+    XCTAssertEqual(editor.selectedTextRange.map {
+      editor.offset(from: editor.beginningOfDocument, to: $0.start) }, selection?.0)
+    XCTAssertEqual(editor.selectedTextRange.map {
+      editor.offset(from: editor.beginningOfDocument, to: $0.end) }, selection?.1)
+    XCTAssertGreaterThan(environment.viewInsetsBottom, 0)
+    XCTAssertLessThanOrEqual(bottomWindow.maxY, keyboard.minY + 1)
+    XCTAssertEqual(viewport.maxY, bottomWindow.minY, accuracy: 1)
+    XCTAssertEqual(parentRoute.bounds, parentBounds,
+      "Keyboard refresh must not require a route bounds change")
+    XCTAssertTrue(metrics.contains { inset($0) > 0 }, "Route v2 receives keyboard obstruction")
+    let beforeDuplicate = metrics.count
+    for owner in Array(host.pageNavigators.values) { owner.refreshEnvironment(); owner.refreshEnvironment() }
+    XCTAssertEqual(metrics.count, beforeDuplicate, "Complete metric snapshots deduplicate")
+
+    window.endEditing(true)
+    waitUntil("Keyboard hide reaches root and unchanged route") {
+      host.sampleEnvironment().viewInsetsBottom == 0 && metrics.last.map(inset) == 0
+    }
+    XCTAssertEqual(parentRoute.bounds, parentBounds)
+    try XCTUnwrap(button("Resize: on")).sendActions(for: .touchUpInside)
+    waitUntil("Resize disabled") { button("Resize: off") != nil }
+    try XCTUnwrap(button("Focus visible")).sendActions(for: .touchUpInside)
+    waitUntil("Second real keyboard obstruction") { host.sampleEnvironment().viewInsetsBottom > 0 }
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    XCTAssertEqual(bottom.convert(bottom.bounds, to: window).maxY,
+      parentRoute.convert(parentRoute.bounds, to: window).maxY, accuracy: 1)
+    XCTAssertEqual(scroll.contentOffset.y, 0, accuracy: 0.5,
+      "Already visible editor does not introduce duplicate reveal compensation")
+    window.endEditing(true)
+    waitUntil("Keyboard hidden before sheet") { host.sampleEnvironment().viewInsetsBottom == 0 }
+
+    try XCTUnwrap(button("Open sheet")).sendActions(for: .touchUpInside)
+    waitUntil("Actual shared Dart sheet mounted") { label("Scaffold sheet demo") != nil }
+    let sheetTitle = try XCTUnwrap(label("Scaffold sheet demo"))
+    let sheetRoute = try routeView(containing: sheetTitle)
+    waitUntil("Sheet content attached to actual window") { sheetTitle.window === window }
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    func sheetButton(_ title: String) throws -> UIButton {
+      try XCTUnwrap(host.registry.values.compactMap { $0 as? UIButton }.first {
+        $0.title(for: .normal) == title && $0.isDescendant(of: sheetRoute)
+      })
+    }
+    let sheetEditor = try XCTUnwrap(host.registry.values.compactMap { $0 as? UITextField }
+      .first { $0.placeholder == "Visible editor" && $0.isDescendant(of: sheetRoute) })
+    let sheetScroll = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyScrollView }
+      .first { sheetEditor.isDescendant(of: $0) })
+    let sheetBounds = sheetRoute.bounds
+    XCTAssertLessThan(sheetBounds.height, parentBounds.height)
+    try sheetButton("Top: off").sendActions(for: .touchUpInside)
+    waitUntil("Sheet top slot mounted") {
+      host.registry.values.compactMap { $0 as? UILabel }.contains {
+        $0.text == "Generic top slot" && $0.isDescendant(of: sheetRoute)
+      }
+    }
+    try sheetButton("Bottom: off").sendActions(for: .touchUpInside)
+    waitUntil("Sheet generic slots mounted") {
+      host.registry.values.compactMap { $0 as? UILabel }.contains {
+        $0.text == "Generic bottom slot" && $0.isDescendant(of: sheetRoute)
+      }
+    }
+    let sheetBottom = try XCTUnwrap(host.registry.values.compactMap { $0 as? UILabel }
+      .first { $0.text == "Generic bottom slot" && $0.isDescendant(of: sheetRoute) })
+    try sheetButton("Focus visible").sendActions(for: .touchUpInside)
+    waitUntil("Sheet actual keyboard") { sheetEditor.isFirstResponder && host.sampleEnvironment().viewInsetsBottom > 0 }
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    let actualKeyboard = try XCTUnwrap(keyboardEnd)
+    let sheetRect = sheetRoute.convert(sheetRoute.bounds, to: window)
+    let keyboardWindow = window.convert(actualKeyboard, from: nil)
+    let overlap = sheetRect.intersection(keyboardWindow)
+    let local = host.sampleEnvironment(in: sheetRoute)
+    XCTAssertEqual(local.viewInsetsBottom, overlap.height, accuracy: 0.5)
+    // UIKit may expand its sheet when editing begins. Use its measured
+    // post-keyboard container; Natively does not freeze presentation geometry.
+    XCTAssertLessThan(sheetRoute.bounds.height, parentBounds.height)
+    XCTAssertEqual(sheetBottom.convert(sheetBottom.bounds, to: window).maxY,
+      sheetRect.maxY - overlap.height, accuracy: 1)
+    XCTAssertEqual(sheetScroll.convert(sheetScroll.bounds, to: window).maxY,
+      sheetBottom.convert(sheetBottom.bounds, to: window).minY, accuracy: 1)
+    print("SCAFFOLD_SHEET root=\(window.bounds) route=\(sheetRect) keyboard=\(keyboardWindow) localI=\(local.viewInsetsBottom) viewport=\(sheetScroll.convert(sheetScroll.bounds, to: window))")
+    sheetEditor.insertText("sheet")
+    window.endEditing(true)
+    waitUntil("Sheet hide propagated") { host.sampleEnvironment(in: sheetRoute).viewInsetsBottom == 0 }
+    try sheetButton("Dismiss sheet").sendActions(for: .touchUpInside)
+    waitUntil("Return preserves parent") { label("Scaffold sheet demo") == nil && label("Count: 0 / dark") != nil }
+    XCTAssertTrue(host.registry[editorId] === editor)
+    XCTAssertTrue(host.registry[scrollId] === scroll)
+    XCTAssertEqual(editor.text, text)
+  }
+
   private weak var observedNavigation: UINavigationController?
   private var interactiveOutcomes: [Bool] = []
   private var acceptedScrollTerminal: XCTestExpectation?
@@ -5869,6 +6329,151 @@ final class RunnerTests: XCTestCase {
   }
 
   @MainActor
+  func testThemeFoundationMountedUIKit() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+    let host = NativelyIosHost()
+    host.rootView = root.view
+    defer { host.reset() }
+
+    func apply(_ commands: [NativelyCommand]) {
+      buildBatchBuffer(commands: commands).withUnsafeBytes {
+        XCTAssertEqual(host.applyMutations(buffer: $0), .ok)
+      }
+    }
+    apply([
+      .createNode(id: 15000, viewType: "UIView"),
+      .createNode(id: 15001, viewType: "UILabel"),
+      .insertChild(parentId: 15000, childId: 15001, index: 0),
+      .setFrame(id: 15000, x: 0, y: 0, width: 200, height: 100),
+      .setFrame(id: 15001, x: 10, y: 10, width: 180, height: 60),
+      .setProperty(id: 15001, name: "text", value: .stringValue("Theme foundation")),
+      .setProperty(id: 15001, name: "fontSize", value: .doubleValue(16)),
+      .setProperty(id: 15001, name: "textColor", value: .colorValue(0xFF123456)),
+      .setProperty(id: 15000, name: "backgroundColor", value: .colorValue(0xFFABCDEF)),
+    ])
+    XCTAssertEqual(host.mountContentRoot(15000), .ok)
+    let label = try XCTUnwrap(host.registry[15001] as? UILabel)
+    let container = try XCTUnwrap(host.registry[15000])
+    let frame = label.frame
+    label.tag = 615
+    label.isUserInteractionEnabled = true
+    apply([
+      .setProperty(id: 15001, name: "textColor", value: .colorValue(0xFF654321)),
+      .setProperty(id: 15000, name: "backgroundColor", value: .nullValue),
+    ])
+    XCTAssertTrue(label === host.registry[15001])
+    XCTAssertTrue(container === host.registry[15000])
+    XCTAssertEqual(label.frame, frame)
+    XCTAssertEqual(label.tag, 615)
+    XCTAssertTrue(label.isUserInteractionEnabled)
+    XCTAssertNil(container.backgroundColor)
+
+    for style in [UIUserInterfaceStyle.light, .dark] {
+      container.overrideUserInterfaceStyle = style
+      apply([.setProperty(id: 15001, name: "textColor", value: .nullValue)])
+      let expected = UILabel().textColor!.resolvedColor(with: label.traitCollection)
+      XCTAssertEqual(label.textColor.resolvedColor(with: label.traitCollection), expected)
+    }
+    container.overrideUserInterfaceStyle = .unspecified
+
+    // Independent UIKit geometry oracle for changed size/family and linear scale.
+    for scale in [1.0, 1.25] {
+      let family = "HelveticaNeue"
+      let size = 24.0 * scale
+      apply([
+        .setProperty(id: 15001, name: "fontSize", value: .doubleValue(size)),
+        .setProperty(id: 15001, name: "fontFamily", value: .stringValue(family)),
+      ])
+      let oracle = UILabel()
+      oracle.text = label.text
+      oracle.numberOfLines = 0
+      oracle.font = UIFont(name: "HelveticaNeue", size: size)
+      XCTAssertEqual(label.font.pointSize, oracle.font.pointSize)
+      XCTAssertEqual(label.font.familyName, oracle.font.familyName)
+      XCTAssertEqual(label.font.fontName, oracle.font.fontName)
+      let expected = oracle.sizeThatFits(CGSize(width: 120, height: CGFloat.greatestFiniteMagnitude))
+      var payload = Data()
+      func append<T: FixedWidthInteger>(_ value: T) {
+        var little = value.littleEndian
+        withUnsafeBytes(of: &little) { payload.append(contentsOf: $0) }
+      }
+      let text = label.text!
+      append(UInt16(text.utf8.count)); payload.append(contentsOf: text.utf8)
+      append(Double(24).bitPattern); append(UInt16(400)); append(UInt8(0))
+      append(UInt16(family.utf8.count)); payload.append(contentsOf: family.utf8)
+      append(Double(120).bitPattern); append(Double(-1).bitPattern)
+      append(Int32(-1)); append(scale.bitPattern)
+      var request = Data()
+      for value in [UInt32(0x4D54414E), 1, 1, UInt32(payload.count)] {
+        var little = value.littleEndian
+        withUnsafeBytes(of: &little) { request.append(contentsOf: $0) }
+      }
+      request.append(payload)
+      var response = [UInt8](repeating: 0, count: 44)
+      var length: UInt64 = 0
+      request.withUnsafeBytes { bytes in
+        response.withUnsafeMutableBufferPointer { output in
+          XCTAssertEqual(natively_ios_measure_text(bytes.baseAddress!.assumingMemoryBound(to: UInt8.self),
+            UInt64(request.count), output.baseAddress!, 44, &length), 0)
+        }
+      }
+      response.withUnsafeBytes {
+        let height = Double(bitPattern: UInt64(littleEndian: $0.loadUnaligned(fromByteOffset: 24, as: UInt64.self)))
+        XCTAssertEqual(height, ceil(expected.height), accuracy: 1)
+      }
+      XCTAssertTrue(label === host.registry[15001])
+    }
+
+    func observers() -> Int {
+      (Mirror(reflecting: host).children.first { $0.label == "environmentObservers" }?.value as? [NSObjectProtocol])?.count ?? -1
+    }
+    let registered = observers()
+    XCTAssertGreaterThan(registered, 0)
+    _ = host.sampleEnvironment()
+    XCTAssertEqual(observers(), registered)
+    host.reset()
+    XCTAssertEqual(observers(), 0)
+    _ = host.sampleEnvironment()
+    XCTAssertEqual(observers(), registered)
+
+    // The real application's existing trait callback forwards these OS changes.
+    let shared = NativelyIosHost.shared
+    let original = shared.eventDispatcher
+    sForwardingRuntimeEvent = original
+    let dark = expectation(description: "system dark callback")
+    let light = expectation(description: "system light callback")
+    let contrast = expectation(description: "system increased-contrast callback")
+    let scale = expectation(description: "Dynamic Type callback")
+    var sawDark = false, sawLight = false, sawContrast = false, sawScale = false
+    sRuntimeRetirementEvent = { _, name, bytes in
+      guard name == "__natively_environment__", bytes.count == 192 else { return }
+      let brightness = bytes.withUnsafeBytes { UInt32(littleEndian: $0.loadUnaligned(fromByteOffset: 176, as: UInt32.self)) }
+      let flags = bytes.withUnsafeBytes { UInt32(littleEndian: $0.loadUnaligned(fromByteOffset: 180, as: UInt32.self)) }
+      let scaling = bytes.withUnsafeBytes { Double(bitPattern: UInt64(littleEndian: $0.loadUnaligned(fromByteOffset: 168, as: UInt64.self))) }
+      if brightness == 0 && !sawDark { sawDark = true; dark.fulfill() }
+      if brightness == 1 && sawDark && !sawLight { sawLight = true; light.fulfill() }
+      if flags & 1 != 0 && !sawContrast { sawContrast = true; contrast.fulfill() }
+      if scaling > 1.1 && !sawScale { sawScale = true; scale.fulfill() }
+    }
+    shared.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      shared.eventDispatcher = original
+      sRuntimeRetirementEvent = nil
+      sForwardingRuntimeEvent = nil
+    }
+    XCTAssertEqual(shared.sampleEnvironment().disableAnimations, UIAccessibility.isReduceMotionEnabled)
+    try "ready".write(to: FileManager.default.temporaryDirectory
+      .appendingPathComponent("phase15-system-ready"), atomically: true, encoding: .utf8)
+    print("PHASE15_UIKIT_READY_FOR_SYSTEM_CHANGES")
+    wait(for: [dark, light, contrast, scale], timeout: 75)
+    print("PHASE15_UIKIT_THEME_FOUNDATION_CHECKS_FINISHED")
+  }
+
+  @MainActor
   func testPhase10EnvironmentSnapshotAndLifecycleAcceptance() {
     let host = NativelyIosHost()
     let rootView = UIView(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
@@ -5886,15 +6491,15 @@ final class RunnerTests: XCTestCase {
     defer { NativelyIosHost.shared.rootView = originalSharedRoot }
 
     // 2. Direct C ABI get_environment call
-    var buffer = [UInt8](repeating: 0, count: 176)
+    var buffer = [UInt8](repeating: 0, count: 192)
     let res = buffer.withUnsafeMutableBufferPointer { ptr in
-      natively_ios_get_environment(ptr.baseAddress!, 176)
+      natively_ios_get_environment(ptr.baseAddress!, 192)
     }
     XCTAssertEqual(res, 0)
     let magic = buffer.withUnsafeBytes { $0.load(as: UInt32.self) }
     XCTAssertEqual(UInt32(littleEndian: magic), 0x4554414E) // 'NATE'
     let version = buffer.withUnsafeBytes { $0.load(fromByteOffset: 4, as: UInt32.self) }
-    XCTAssertEqual(UInt32(littleEndian: version), 2)
+    XCTAssertEqual(UInt32(littleEndian: version), 3)
 
 
     // 3. Mount child and verify native view identity retention across frame updates (rotation/resize)
@@ -6794,6 +7399,40 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(button.title(for: .normal), "Increment")
 
     host.reset()
+  }
+
+  @MainActor
+  func testKeyboardRangeRemainsReachableInsideFullyPreparedLazyContent() throws {
+    let scroll = NativelyScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 200))
+    scroll.updateContentSize(width: 100, height: 320)
+    scroll.preparedScrollMax = 120
+    let request = NativelyEnsureVisibleRequest(
+      descendantRect: CGRect(x: 0, y: 280, width: 100, height: 40),
+      scrollPadding: NativelyInsets(left: 20, top: 20, right: 20, bottom: 20),
+      viewportInsets: NativelyInsets(left: 0, top: 0, right: 0, bottom: 80),
+      animated: false, durationMicros: 0, curveId: 0)
+    scroll.ensureVisible(request)
+    XCTAssertEqual(scroll.contentOffset.y, 220, accuracy: 0.001)
+    XCTAssertEqual(scroll.keyboardExtraEndRange, 100, accuracy: 0.001)
+    scroll.setContentOffset(.zero, animated: false)
+    scroll.scrollViewDidScroll(scroll)
+    XCTAssertEqual(scroll.keyboardExtraEndRange, 100, accuracy: 0.001)
+    // Simulate the native delegate samples independently from reveal. Genuine
+    // input is exercised by the external public-demo sequence.
+    scroll.setContentOffset(CGPoint(x: 0, y: 220), animated: false)
+    scroll.scrollViewDidScroll(scroll)
+    XCTAssertEqual(scroll.contentOffset.y, 220, accuracy: 0.001)
+    scroll.clearKeyboardRangeWhenHidden()
+    XCTAssertEqual(scroll.keyboardExtraEndRange, 0, accuracy: 0.001)
+    XCTAssertEqual(scroll.contentSize.height, 320, accuracy: 0.001)
+    XCTAssertLessThanOrEqual(scroll.contentOffset.y, 120)
+
+    // A partially prepared tail must retain its original gate.
+    scroll.preparedScrollMax = 80
+    scroll.ensureVisible(request)
+    scroll.setContentOffset(CGPoint(x: 0, y: 220), animated: false)
+    scroll.scrollViewDidScroll(scroll)
+    XCTAssertEqual(scroll.contentOffset.y, 80, accuracy: 0.001)
   }
 
   @MainActor

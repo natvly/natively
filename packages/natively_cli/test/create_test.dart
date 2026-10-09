@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:natively_cli/natively_cli.dart';
 import 'package:test/test.dart';
@@ -162,6 +163,23 @@ void main() {
         expect(
           File('${projectDir.path}/ios/Runner/AppDelegate.swift').existsSync(),
           isTrue,
+        );
+        // Counter's bootstrap is the generator's current source of truth. Protect the
+        // complete controller, including both root and measured-route commits
+        // during rotation, rather than maintaining another template.
+        final cliSource = File.fromUri(
+          (await Isolate.resolvePackageUri(
+            Uri.parse('package:natively_cli/natively_cli.dart'),
+          ))!,
+        ).parent.parent.parent.parent;
+        final sourceBootstrap = File(
+          '${cliSource.path}/example/counter/ios/Runner/AppDelegate.swift',
+        ).readAsStringSync();
+        expect(
+          File(
+            '${projectDir.path}/ios/Runner/AppDelegate.swift',
+          ).readAsStringSync(),
+          sourceBootstrap,
         );
         final infoPlist = File('${projectDir.path}/ios/Runner/Info.plist');
         expect(infoPlist.existsSync(), isTrue);

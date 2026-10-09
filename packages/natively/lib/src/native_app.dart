@@ -1,29 +1,58 @@
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 
 /// Application composition for one native-backed Navigator.
 final class NativeApp extends StatelessWidget {
-  const NativeApp({super.key, required Widget home})
+  const NativeApp({
+    super.key,
+    required Widget home,
+    this.theme,
+    this.darkTheme,
+    this.themeMode = ThemeMode.system,
+  })
     // The public constructor requires a non-null home; the shared field is
     // nullable because the router constructor has no home.
     // ignore: prefer_initializing_formals
     : home = home,
-      router = null;
+       router = null;
 
-  NativeApp.router({super.key, required RouterDriver router})
-    : home = null,
-      // ignore: prefer_initializing_formals
-      router = router;
+  NativeApp.router({
+    super.key,
+    required RouterDriver router,
+    this.theme,
+    this.darkTheme,
+    this.themeMode = ThemeMode.system,
+  }) : home = null,
+       // ignore: prefer_initializing_formals
+       router = router;
 
   final Widget? home;
   final RouterDriver? router;
 
+  /// Explicit tokens only; native defaults continue to follow the platform.
+  final ThemeData? theme;
+  final ThemeData? darkTheme;
+  final ThemeMode themeMode;
+
   @override
-  Widget build(BuildContext context) => Navigator(
-    router: router,
-    onGenerateInitialRoutes: (_, _) => [
-      if (home case final content?)
-        NativePageRoute<Object?>(builder: (_) => content),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final brightness = switch (themeMode) {
+      ThemeMode.system =>
+        MediaQuery.maybePlatformBrightnessOf(context) ?? Brightness.light,
+      ThemeMode.light => Brightness.light,
+      ThemeMode.dark => Brightness.dark,
+    };
+    final selected = brightness == Brightness.dark ? darkTheme ?? theme : theme;
+    return Theme(
+      data: selected ?? ThemeData(brightness: brightness),
+      child: Navigator(
+        router: router,
+        onGenerateInitialRoutes: (_, _) => [
+          if (home case final content?)
+            NativePageRoute<Object?>(builder: (_) => content),
+        ],
+      ),
+    );
+  }
 }

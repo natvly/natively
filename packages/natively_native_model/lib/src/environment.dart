@@ -24,6 +24,11 @@ class NativeEnvironmentSnapshot {
     this.textScaleFactor = 1.0,
     required this.orientation,
     required this.textDirection,
+    this.platformBrightness = 0,
+    this.highContrast = false,
+    this.disableAnimations = false,
+    this.appearanceAvailability = 0,
+    this.hasAppearanceObservations = false,
   });
 
   /// Viewport logical width in points/dp.
@@ -68,6 +73,17 @@ class NativeEnvironmentSnapshot {
   /// 0 = rtl, 1 = ltr.
   final int textDirection;
 
+  /// Root v3 observations. Brightness uses 0=dark, 1=light on the wire.
+  final int platformBrightness;
+  final bool highContrast;
+  final bool disableAnimations;
+
+  /// Native capability bits: brightness=1, contrast=2, motion=4.
+  final int appearanceAvailability;
+
+  /// False for route v2 geometry, which must not shadow root observations.
+  final bool hasAppearanceObservations;
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -93,7 +109,12 @@ class NativeEnvironmentSnapshot {
         other.systemGestureInsetsBottom == systemGestureInsetsBottom &&
         other.textScaleFactor == textScaleFactor &&
         other.orientation == orientation &&
-        other.textDirection == textDirection;
+        other.textDirection == textDirection &&
+        other.platformBrightness == platformBrightness &&
+        other.highContrast == highContrast &&
+        other.disableAnimations == disableAnimations &&
+        other.appearanceAvailability == appearanceAvailability &&
+        other.hasAppearanceObservations == hasAppearanceObservations;
   }
 
   @override
@@ -120,6 +141,11 @@ class NativeEnvironmentSnapshot {
     textScaleFactor,
     orientation,
     textDirection,
+    platformBrightness,
+    highContrast,
+    disableAnimations,
+    appearanceAvailability,
+    hasAppearanceObservations,
   ]);
 
   @override

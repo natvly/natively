@@ -480,7 +480,7 @@ int32_t natively_android_is_host_ready(void) {
 __attribute__((visibility("default")))
 int32_t natively_android_get_environment(uint8_t* out_buffer, uint64_t buffer_len) {
     if (out_buffer == nullptr) return -1;
-    if (buffer_len < 176) return -2;
+    if (buffer_len < 192) return -2;
 
     bool attached = false;
     JNIEnv* env = get_jni_env(&attached);

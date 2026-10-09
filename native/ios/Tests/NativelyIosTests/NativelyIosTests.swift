@@ -1603,6 +1603,19 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNil(NativelyIosHost.shared.getDecorationState(nodeId: 206))
     }
 
+    func testRootEnvironmentV3KeepsRouteV2Bytes() {
+        let snapshot = NativelyEnvironmentSnapshot(logicalWidth: 400, logicalHeight: 800,
+            devicePixelRatio: 2, textScaleFactor: 1.25, platformBrightness: 1,
+            highContrast: true, disableAnimations: true, appearanceAvailability: 7)
+        let root = snapshot.encodeRoot()
+        XCTAssertEqual(root.count, 192)
+        XCTAssertEqual(Array(root[176..<192]), [1, 0, 0, 0, 3, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0])
+        let route = snapshot.encode()
+        XCTAssertEqual(route.count, 176)
+        XCTAssertEqual(Array(route[4..<8]), [2, 0, 0, 0])
+        XCTAssertEqual(Array(root[8..<176]), Array(route[8..<176]))
+    }
+
     func testEnvironmentSnapshotEncoding() {
         let snapshot = NativelyEnvironmentSnapshot(
             logicalWidth: 390.0,
@@ -1800,9 +1813,9 @@ final class NativelyIosTests: XCTestCase {
         root.frame = CGRect(x: 0, y: 0, width: 375, height: 667)
         NativelyIosHost.shared.rootView = root
 
-        var buffer = [UInt8](repeating: 0, count: 176)
+        var buffer = [UInt8](repeating: 0, count: 192)
         let res = buffer.withUnsafeMutableBufferPointer { buf in
-            natively_ios_get_environment(buf.baseAddress, 176)
+            natively_ios_get_environment(buf.baseAddress, 192)
         }
         XCTAssertEqual(res, 0)
 

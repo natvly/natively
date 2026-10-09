@@ -2,6 +2,261 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    func testNativelyThemeRotation() {
+        let device = XCUIDevice.shared
+        let oldOrientation = device.orientation
+        let oldAppearance = device.appearance
+        defer {
+            device.orientation = oldOrientation
+            device.appearance = oldAppearance
+        }
+
+        device.orientation = .portrait
+        device.appearance = .light
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Natively theme demo"].waitForExistence(timeout: 30))
+
+        var count = 0
+        for mode in ["Light", "Dark"] {
+            app.buttons[mode].tap()
+            app.buttons["Increment"].tap()
+            count += 1
+            XCTAssertTrue(app.staticTexts["Count: \(count)"].waitForExistence(timeout: 10))
+            for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                device.orientation = orientation
+                // XCTest waits for UIKit quiescence; movies capture the intervening frames.
+                XCTAssertTrue(app.staticTexts["Selected theme: \(mode.lowercased())"].exists)
+                XCTAssertTrue(app.staticTexts["Count: \(count)"].exists)
+                XCTAssertTrue(app.staticTexts["Local amber override"].exists)
+                let shot = XCTAttachment(screenshot: app.screenshot())
+                shot.name = "rotation-\(mode)-\(orientation.rawValue)"
+                shot.lifetime = .keepAlways
+                add(shot)
+                print("ROTATION_UI \(mode) \(orientation.rawValue) \(app.debugDescription)")
+            }
+        }
+
+        app.buttons["Increment"].tap()
+        XCTAssertTrue(app.staticTexts["Count: 3"].waitForExistence(timeout: 10))
+        app.buttons["Light"].tap()
+        XCTAssertTrue(app.staticTexts["Selected theme: light"].waitForExistence(timeout: 10))
+    }
+
+    // External controls and real keyboard for the installed shared Dart target.
+    func testNativelyScaffoldManualReturn() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        if !app.scrollViews["scaffold-native-inspection"].exists { app.launch() }
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 30))
+        // Other mounted checkpoints may have changed these public controls.
+        for title in ["Top: on", "Bottom: on", "SafeArea: on", "Height: 80"] {
+            if app.buttons[title].exists { app.buttons[title].tap() }
+        }
+        if app.staticTexts["Count: 0 / dark"].exists { app.buttons["Change theme"].tap() }
+        app.buttons["Resize: on"].tap()
+        app.buttons["Focus final"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        let viewport = app.scrollViews.containing(.staticText,
+            identifier: "Natively Scaffold demo").firstMatch
+        let editor = app.textFields["Final editor"]
+        // Type through the current responder; do not ask XCTest to reveal it.
+        app.typeText("manual")
+        func settle() {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = viewport.value as? String,
+                      let data = value.data(using: .utf8),
+                      let sample = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+                else { return false }
+                return sample["dragging"] as? Bool == false &&
+                    sample["decelerating"] as? Bool == false
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed,
+                "Native inspection must prove the drag and deceleration ended")
+        }
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "manual-" + name; shot.lifetime = .keepAlways; add(shot)
+            print("SCAFFOLD_MANUAL \(name) viewport=\(viewport.frame) field=\(editor.frame) keyboard=\(app.keyboards.firstMatch.frame) native=\(String(describing: viewport.value))")
+        }
+        func drag(towardsEnd: Bool) {
+            let visibleHeight = min(viewport.frame.maxY,
+                app.keyboards.firstMatch.frame.minY) - viewport.frame.minY
+            let origin = viewport.coordinate(withNormalizedOffset: .zero)
+            let upper = origin.withOffset(CGVector(dx: viewport.frame.width * 0.5,
+                dy: visibleHeight * 0.25))
+            let lower = origin.withOffset(CGVector(dx: viewport.frame.width * 0.5,
+                dy: visibleHeight * 0.8))
+            (towardsEnd ? lower : upper).press(forDuration: 0.1,
+                thenDragTo: towardsEnd ? upper : lower,
+                withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        capture("initial")
+        drag(towardsEnd: false)
+        drag(towardsEnd: false)
+        settle()
+        capture("away")
+        let away = editor.frame
+        // Quiescent screenshots after a real gesture verify the settled view.
+        capture("away-settled")
+        XCTAssertEqual(editor.frame, away, "No automatic replay after user scrolling")
+        for _ in 0..<4 { drag(towardsEnd: true) }
+        settle()
+        capture("returned")
+        XCTAssertLessThanOrEqual(editor.frame.maxY, app.keyboards.firstMatch.frame.minY + 1,
+            "The field must be reachable after release, outside elastic overscroll")
+        XCTAssertEqual(editor.value as? String, "manual")
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        viewport.swipeDown(velocity: .fast)
+        viewport.swipeDown(velocity: .fast)
+        app.buttons["Increment"].tap()
+    }
+
+    func testNativelyScaffoldDemo() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 30),
+                      "Install lib/scaffold_demo.dart, not Counter main.dart")
+        func capture(_ name: String) {
+            let a = XCTAttachment(screenshot: app.screenshot())
+            a.name = "scaffold-" + name; a.lifetime = .keepAlways; add(a)
+            print("SCAFFOLD_UI \(name) \(app.debugDescription)")
+        }
+        func tap(_ name: String) throws {
+            let matches = viewport().buttons.matching(identifier: name)
+            XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+            let button = try XCTUnwrap(matches.allElementsBoundByIndex.first { $0.isHittable },
+                                       "A visible control is required: " + name)
+            button.tap()
+        }
+        var inSheet = false
+        func viewport() -> XCUIElement {
+            app.scrollViews.containing(.staticText, identifier:
+                inSheet ? "Scaffold sheet demo" : "Natively Scaffold demo").firstMatch
+        }
+        try tap("Without Scaffold")
+        XCTAssertTrue(app.buttons["Body-only Scaffold"].waitForExistence(timeout: 10))
+        try tap("Body-only Scaffold")
+        try tap("Increment")
+        XCTAssertTrue(app.staticTexts["Count: 1 / light"].waitForExistence(timeout: 10))
+        let initialViewport = viewport().frame
+        let firstY = app.staticTexts["Natively Scaffold demo"].frame.minY
+        capture("body-only")
+        try tap("Top: off"); try tap("Bottom: off")
+        let top = app.staticTexts["Generic top slot"]
+        let bottom = app.staticTexts["Generic bottom slot"]
+        XCTAssertTrue(bottom.waitForExistence(timeout: 10))
+        XCTAssertEqual(top.frame.height, 56, accuracy: 1)
+        XCTAssertEqual(top.frame.minY, firstY, accuracy: 1)
+        XCTAssertEqual(bottom.frame.height, 48, accuracy: 1)
+        XCTAssertEqual(viewport().frame.minY, top.frame.maxY, accuracy: 1)
+        XCTAssertEqual(viewport().frame.maxY, bottom.frame.minY, accuracy: 1)
+        try tap("Height: 56")
+        XCTAssertTrue(app.buttons["Height: 80"].waitForExistence(timeout: 10))
+        XCTAssertEqual(top.frame.height, 80, accuracy: 1)
+        try tap("SafeArea: off")
+        XCTAssertTrue(app.buttons["SafeArea: on"].waitForExistence(timeout: 10))
+        XCTAssertEqual(viewport().frame.minY, top.frame.maxY, accuracy: 1)
+        try tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        let visible = app.textFields["Visible editor"]
+        visible.typeText("retained")
+        capture("resize-keyboard")
+        XCTAssertLessThanOrEqual(bottom.frame.maxY, app.keyboards.firstMatch.frame.minY + 1)
+        XCTAssertEqual(viewport().frame.maxY, bottom.frame.minY, accuracy: 1)
+        visible.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try tap("Resize: on")
+        try tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        // Keyboard appearance removes the residual bottom safe padding even
+        // when resizing is disabled. The bar stays at the container edge;
+        // it does not subtract the keyboard obstruction.
+        XCTAssertEqual(bottom.frame.maxY, app.frame.maxY, accuracy: 1)
+        XCTAssertEqual(viewport().frame.maxY, bottom.frame.minY, accuracy: 1)
+        capture("no-resize-keyboard")
+        visible.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try tap("Change theme")
+        XCTAssertTrue(app.staticTexts["Count: 1 / dark"].waitForExistence(timeout: 10))
+        XCTAssertEqual(visible.value as? String, "retained")
+        try tap("Resize: off")
+        try tap("Focus final")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        let final = app.textFields["Final editor"]
+        XCTAssertTrue(final.waitForExistence(timeout: 10), app.debugDescription)
+        final.typeText("last")
+        XCTAssertLessThanOrEqual(final.frame.maxY, app.keyboards.firstMatch.frame.minY + 1)
+        capture("final-editor")
+        final.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        // Genuine native scrolling returns to the existing controls.
+        viewport().swipeDown(velocity: .fast)
+        viewport().swipeDown(velocity: .fast)
+        try tap("Open sheet")
+        XCTAssertTrue(app.staticTexts["Scaffold sheet demo"].waitForExistence(timeout: 15),
+                      app.debugDescription)
+        inSheet = true
+        XCTAssertLessThan(viewport().frame.height, initialViewport.height)
+        capture("sheet")
+        try tap("Top: off"); try tap("Bottom: off")
+        try tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        viewport().textFields["Visible editor"].typeText("sheet\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try tap("Dismiss sheet")
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Count: 1 / dark"].exists)
+        capture("returned")
+    }
+
+    // Drives the installed public Dart demo, not the UIKit control application.
+    func testNativelyThemeDemoSmoke() {
+        let device = XCUIDevice.shared
+        let previousAppearance = device.appearance
+        defer { device.appearance = previousAppearance }
+
+        device.appearance = .light
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Natively theme demo"].waitForExistence(timeout: 30),
+                      "Install lib/theme_demo.dart before running this smoke check")
+
+        func observe(_ name: String, system: String, selected: String, count: Int) {
+            XCTAssertTrue(app.staticTexts["System brightness: \(system)"]
+                .waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertTrue(app.staticTexts["Selected theme: \(selected)"]
+                .waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertTrue(app.staticTexts["Count: \(count)"].exists, app.debugDescription)
+            XCTAssertTrue(app.staticTexts["Local amber override"].exists)
+            XCTAssertTrue(app.staticTexts["Outside the local scope"].exists)
+
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "theme-demo-\(name)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            print("THEME_DEMO \(name) system=\(system) selected=\(selected) count=\(count)")
+        }
+
+        observe("initial-light", system: "light", selected: "light", count: 0)
+        app.buttons["Increment"].tap()
+        XCTAssertTrue(app.staticTexts["Count: 1"].waitForExistence(timeout: 10))
+        device.appearance = .dark
+        observe("system-dark", system: "dark", selected: "dark", count: 1)
+        device.appearance = .light
+        observe("system-light", system: "light", selected: "light", count: 1)
+
+        app.buttons["Light"].tap()
+        device.appearance = .dark
+        observe("explicit-light-os-dark", system: "dark", selected: "light", count: 1)
+        app.buttons["Dark"].tap()
+        device.appearance = .light
+        observe("explicit-dark-os-light", system: "light", selected: "dark", count: 1)
+        app.buttons["System"].tap()
+        observe("return-system-light", system: "light", selected: "light", count: 1)
+    }
+
     override func setUp() {
         super.setUp()
         UIApplication.shared.isIdleTimerDisabled = true

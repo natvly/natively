@@ -1,0 +1,603 @@
+import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_framework/src/scheduler.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+class _Probe extends StatelessWidget {
+  const _Probe(this.name, this.media, {this.height});
+
+  final String name;
+  final Map<String, MediaQueryData> media;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    media[name] = MediaQuery.of(context);
+    return SizedBox(
+      height: height,
+      child: const DecoratedBox(decoration: BoxDecoration()),
+    );
+  }
+}
+
+void main() {
+  // Expected rectangles and fields come from the approved, manually calculated
+  // Section 5 examples, independently of Scaffold's implementation/transforms.
+  final cases =
+      <
+        (
+          String,
+          double,
+          double,
+          double,
+          double,
+          bool,
+          double,
+          double,
+          double,
+          double,
+          double,
+          double,
+        )
+      >[
+        ('no keyboard', 24, 20, 20, 0, true, 800, 80, 68, 652, 0, 0),
+        ('small', 24, 10, 20, 10, true, 790, 80, 58, 652, 0, 0),
+        ('equal', 24, 0, 20, 20, true, 780, 80, 48, 652, 0, 0),
+        ('large', 24, 0, 20, 300, true, 500, 80, 48, 372, 0, 0),
+        ('no resize', 24, 0, 20, 300, false, 800, 80, 48, 672, 20, 300),
+      ];
+
+  for (final c in cases) {
+    final (
+      name,
+      top,
+      bottom,
+      persistent,
+      inset,
+      resize,
+      columnHeight,
+      topHeight,
+      bottomHeight,
+      bodyHeight,
+      residualV,
+      residualI,
+    ) = c;
+    for (final bars in [false, true]) {
+      test('$name / bars=$bars: rectangles and separate descendant media', () {
+        final observed = <String, MediaQueryData>{};
+        final root = NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: MediaQueryData(
+                size: const Size(999, 999), // Constraints, never media size.
+                padding: EdgeInsets.only(top: top, bottom: bottom),
+                viewPadding: EdgeInsets.only(top: top, bottom: persistent),
+                viewInsets: EdgeInsets.only(bottom: inset),
+                platformBrightness: Brightness.dark,
+                highContrast: true,
+                disableAnimations: true,
+                textScaleFactor: 1.25,
+              ),
+              child: Scaffold(
+                resizeToAvoidBottomInset: resize,
+                appBar: bars ? _Probe('top', observed, height: 56) : null,
+                body: _Probe('body', observed),
+                bottomNavigationBar: bars
+                    ? _Probe('bottom', observed, height: 48)
+                    : null,
+              ),
+            ),
+          ),
+        ).createElement()..mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+        final snapshot = root.materialise(root);
+        final boxes = snapshot.nodes.values
+            .where((n) => n.id.value > 1)
+            .toList();
+        final body = bars ? boxes[1] : boxes.single;
+        expect(
+          body.frame,
+          Rect.fromLTWH(
+            0,
+            bars ? topHeight : 0,
+            400,
+            bars ? bodyHeight : columnHeight,
+          ),
+        );
+        if (bars) {
+          expect(boxes.first.frame, Rect.fromLTWH(0, top, 400, 56));
+          expect(
+            boxes.last.frame,
+            Rect.fromLTWH(0, columnHeight - bottomHeight, 400, 48),
+          );
+          expect(observed['top']!.padding, EdgeInsets.only(bottom: bottom));
+          expect(observed['bottom']!.padding, EdgeInsets.only(top: top));
+          expect(
+            observed['top']!.viewPadding.bottom,
+            resize
+                ? (persistent - inset).clamp(0, double.infinity)
+                : persistent,
+          );
+        }
+        final media = observed['body']!;
+        expect(
+          media.padding,
+          bars ? EdgeInsets.zero : EdgeInsets.only(top: top, bottom: bottom),
+        );
+        expect(
+          media.viewPadding.bottom,
+          bars
+              ? residualV
+              : (resize
+                    ? (persistent - inset).clamp(0, double.infinity)
+                    : persistent),
+        );
+        expect(media.viewInsets.bottom, residualI);
+        expect(media.size, const Size(999, 999));
+        expect(media.platformBrightness, Brightness.dark);
+        expect(media.highContrast, isTrue);
+        expect(media.disableAnimations, isTrue);
+        expect(media.textScaleFactor, 1.25);
+        root.deactivate();
+        root.unmount();
+      });
+    }
+  }
+
+  // Remaining independent Section 5 cases include explicitly transformed media.
+  final additional =
+      <
+        ({
+          String name,
+          Size size,
+          MediaQueryData media,
+          double top,
+          double bottom,
+          Rect body,
+          Rect topContent,
+          Rect bottomContent,
+          EdgeInsets residualPadding,
+          EdgeInsets residualViewPadding,
+        })
+      >[
+        (
+          name: 'safe-consumed ancestor',
+          size: const Size(400, 756),
+          media: const MediaQueryData(),
+          top: 56,
+          bottom: 48,
+          body: const Rect.fromLTWH(0, 56, 400, 652),
+          topContent: const Rect.fromLTWH(0, 0, 400, 56),
+          bottomContent: const Rect.fromLTWH(0, 708, 400, 48),
+          residualPadding: EdgeInsets.zero,
+          residualViewPadding: EdgeInsets.zero,
+        ),
+        (
+          name: 'keyboard-consumed ancestor',
+          size: const Size(400, 500),
+          media: const MediaQueryData(
+            padding: EdgeInsets.only(top: 24),
+            viewPadding: EdgeInsets.only(top: 24),
+          ),
+          top: 56,
+          bottom: 48,
+          body: const Rect.fromLTWH(0, 80, 400, 372),
+          topContent: const Rect.fromLTWH(0, 24, 400, 56),
+          bottomContent: const Rect.fromLTWH(0, 452, 400, 48),
+          residualPadding: EdgeInsets.zero,
+          residualViewPadding: EdgeInsets.zero,
+        ),
+        (
+          name: 'smaller route viewport',
+          size: const Size(400, 500),
+          media: const MediaQueryData(
+            viewPadding: EdgeInsets.only(bottom: 10),
+            viewInsets: EdgeInsets.only(bottom: 120),
+          ),
+          top: 40,
+          bottom: 30,
+          body: const Rect.fromLTWH(0, 40, 400, 310),
+          topContent: const Rect.fromLTWH(0, 0, 400, 40),
+          bottomContent: const Rect.fromLTWH(0, 350, 400, 30),
+          residualPadding: EdgeInsets.zero,
+          residualViewPadding: EdgeInsets.zero,
+        ),
+        (
+          name: 'independent overrides',
+          size: const Size(400, 800),
+          media: const MediaQueryData(
+            padding: EdgeInsets.only(top: 8, bottom: 7),
+            viewPadding: EdgeInsets.only(top: 30, bottom: 40),
+            viewInsets: EdgeInsets.only(bottom: 10),
+          ),
+          top: 56,
+          bottom: 48,
+          body: const Rect.fromLTWH(0, 64, 400, 671),
+          topContent: const Rect.fromLTWH(0, 8, 400, 56),
+          bottomContent: const Rect.fromLTWH(0, 735, 400, 48),
+          residualPadding: EdgeInsets.zero,
+          residualViewPadding: const EdgeInsets.only(top: 22, bottom: 23),
+        ),
+        (
+          name: 'side insets',
+          size: const Size(700, 420),
+          media: const MediaQueryData(
+            padding: EdgeInsets.fromLTRB(30, 0, 10, 12),
+            viewPadding: EdgeInsets.fromLTRB(30, 0, 10, 12),
+          ),
+          top: 56,
+          bottom: 48,
+          body: const Rect.fromLTWH(0, 56, 700, 304),
+          topContent: const Rect.fromLTWH(30, 0, 660, 56),
+          bottomContent: const Rect.fromLTWH(30, 360, 660, 48),
+          residualPadding: const EdgeInsets.only(left: 30, right: 10),
+          residualViewPadding: const EdgeInsets.only(left: 30, right: 10),
+        ),
+      ];
+  for (final c in additional) {
+    for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+      test('${c.name} / $direction', () {
+        final observed = <String, MediaQueryData>{};
+        final root = NativeControlRoot(
+          child: Directionality(
+            textDirection: direction,
+            child: MediaQuery(
+              data: c.media,
+              child: Scaffold(
+                appBar: _Probe('top', observed, height: c.top),
+                body: _Probe('body', observed),
+                bottomNavigationBar: _Probe(
+                  'bottom',
+                  observed,
+                  height: c.bottom,
+                ),
+              ),
+            ),
+          ),
+        ).createElement()..mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(c.size));
+        final boxes = root
+            .materialise(root)
+            .nodes
+            .values
+            .where((n) => n.id.value > 1)
+            .toList();
+        expect(boxes.map((n) => n.frame).toList(), [
+          c.topContent,
+          c.body,
+          c.bottomContent,
+        ]);
+        expect(observed['body']!.padding, c.residualPadding);
+        expect(observed['body']!.viewPadding, c.residualViewPadding);
+        expect(observed['body']!.viewInsets, EdgeInsets.zero);
+        if (c.name == 'independent overrides') {
+          expect(
+            observed['top']!.viewPadding,
+            const EdgeInsets.only(top: 22, bottom: 30),
+          );
+          expect(
+            observed['bottom']!.viewPadding,
+            const EdgeInsets.only(top: 30, bottom: 23),
+          );
+        }
+        root.deactivate();
+        root.unmount();
+      });
+    }
+  }
+
+  for (final bars in [(true, false), (false, true)]) {
+    test('one slot $bars retains only the unconsumed edge', () {
+      final observed = <String, MediaQueryData>{};
+      final root = NativeControlRoot(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(
+              padding: EdgeInsets.only(top: 24, bottom: 20),
+              viewPadding: EdgeInsets.only(top: 24, bottom: 20),
+            ),
+            child: Scaffold(
+              appBar: bars.$1 ? const SizedBox(height: 56) : null,
+              bottomNavigationBar: bars.$2 ? const SizedBox(height: 48) : null,
+              body: _Probe('body', observed),
+            ),
+          ),
+        ),
+      ).createElement()..mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+      final box = root.materialise(root).nodes.values.last;
+      expect(
+        box.frame,
+        bars.$1
+            ? const Rect.fromLTWH(0, 80, 400, 720)
+            : const Rect.fromLTWH(0, 0, 400, 732),
+      );
+      final residual = bars.$1
+          ? const EdgeInsets.only(bottom: 20)
+          : const EdgeInsets.only(top: 24);
+      expect(observed['body']!.padding, residual);
+      expect(observed['body']!.viewPadding, residual);
+      root.deactivate();
+      root.unmount();
+    });
+  }
+
+  test('overflow follows existing flex positions, with zero body', () {
+    final observed = <String, MediaQueryData>{};
+    final root = NativeControlRoot(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(),
+          child: Scaffold(
+            appBar: _Probe('top', observed, height: 60),
+            body: _Probe('body', observed),
+            bottomNavigationBar: _Probe('bottom', observed, height: 50),
+          ),
+        ),
+      ),
+    ).createElement()..mount(null, null);
+    root.layoutNode.layout(BoxConstraints.tight(const Size(400, 100)));
+    expect(
+      root
+          .materialise(root)
+          .nodes
+          .values
+          .where((n) => n.id.value > 1)
+          .map((n) => n.frame)
+          .toList(),
+      const [
+        Rect.fromLTWH(0, 0, 400, 60),
+        Rect.fromLTWH(0, 60, 400, 0),
+        Rect.fromLTWH(0, 60, 400, 50),
+      ],
+    );
+    root.deactivate();
+    root.unmount();
+  });
+
+  test('unbounded height fails through existing Expanded contract', () {
+    final root = const NativeControlRoot(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Scaffold(),
+      ),
+    ).createElement()..mount(null, null);
+    expect(
+      () => root.layoutNode.layout(const BoxConstraints(maxWidth: 400)),
+      throwsStateError,
+    );
+    root.deactivate();
+    root.unmount();
+  });
+
+  for (final bars in [false, true]) {
+    for (final safe in [false, true]) {
+      for (final explicit in [false, true]) {
+        test(
+          'nested safe / null or explicit list padding: $bars $safe $explicit',
+          () {
+            final controller = ScrollController();
+            final media = <String, MediaQueryData>{};
+            final root = NativeControlRoot(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: MediaQuery(
+                  data: const MediaQueryData(
+                    padding: EdgeInsets.only(top: 24, bottom: 20),
+                    viewPadding: EdgeInsets.only(top: 24, bottom: 20),
+                  ),
+                  child: Scaffold(
+                    appBar: bars ? const SizedBox(height: 56) : null,
+                    bottomNavigationBar: bars
+                        ? const SizedBox(height: 48)
+                        : null,
+                    body: SafeArea(
+                      left: safe,
+                      top: safe,
+                      right: safe,
+                      bottom: safe,
+                      child: ListView(
+                        controller: controller,
+                        itemExtent: 100,
+                        padding: explicit
+                            ? const EdgeInsets.symmetric(vertical: 8)
+                            : null,
+                        children: [
+                          for (var i = 0; i < 10; i++)
+                            _Probe('item', media, height: 100),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ).createElement()..mount(null, null);
+            root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+            // Content is 1000. Bars occupy 148; otherwise SafeArea occupies 44.
+            final viewport = bars
+                ? 652.0
+                : safe
+                ? 756.0
+                : 800.0;
+            final contentPadding = explicit
+                ? 16.0
+                : (!bars && !safe ? 44.0 : 0.0);
+            expect(
+              controller.position.maxScrollExtent,
+              1000 + contentPadding - viewport,
+            );
+            expect(
+              media['item']!.padding,
+              !bars && !safe && explicit
+                  ? const EdgeInsets.only(top: 24, bottom: 20)
+                  : EdgeInsets.zero,
+            );
+            root.deactivate();
+            root.unmount();
+            controller.dispose();
+          },
+        );
+      }
+    }
+  }
+
+  test('actual ancestor SafeArea consumes its geometry and media once', () {
+    final media = <String, MediaQueryData>{};
+    final root = NativeControlRoot(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(
+            padding: EdgeInsets.only(top: 24, bottom: 20),
+            viewPadding: EdgeInsets.only(top: 24, bottom: 20),
+          ),
+          child: SafeArea(
+            child: Scaffold(
+              appBar: const SizedBox(height: 56),
+              bottomNavigationBar: const SizedBox(height: 48),
+              body: _Probe('body', media),
+            ),
+          ),
+        ),
+      ),
+    ).createElement()..mount(null, null);
+    root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+    expect(
+      root.materialise(root).nodes.values.last.frame,
+      const Rect.fromLTWH(0, 56, 400, 652),
+    );
+    expect(
+      root.materialise(root).nodes.values.elementAt(1).frame,
+      const Rect.fromLTWH(0, 24, 400, 756),
+    );
+    expect(media['body']!.padding, EdgeInsets.zero);
+    expect(media['body']!.viewPadding, EdgeInsets.zero);
+    root.deactivate();
+    root.unmount();
+  });
+
+  test('compatible body, decoration and State survive slot/theme changes', () {
+    final scheduler = DeterministicScheduler();
+    NativeControlRoot build(bool bars, double height, Color? color) =>
+        NativeControlRoot(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Scaffold(
+              backgroundColor: color,
+              appBar: bars ? SizedBox(height: height) : null,
+              bottomNavigationBar: bars ? const SizedBox(height: 48) : null,
+              body: const _RetainedBody(),
+            ),
+          ),
+        );
+    final root = build(false, 56, null).createElement()
+      ..assignScheduler(scheduler)
+      ..mount(null, null);
+    final owner = LayoutOwner();
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+    var snapshot = root.materialiseIncremental(
+      const NativeTreeSnapshot.empty(),
+    );
+    final ids = snapshot.nodes.keys.toSet();
+    final state = _RetainedBody.latest;
+    for (final configuration in [(true, 56.0), (true, 80.0), (false, 80.0)]) {
+      root.update(build(configuration.$1, configuration.$2, null));
+      scheduler.flush();
+      owner.flushLayout();
+      snapshot = root.materialiseIncremental(snapshot);
+      expect(snapshot.nodes.keys.toSet(), ids);
+      expect(_RetainedBody.latest, same(state));
+    }
+    root.update(build(false, 80, const Color(0xff123456)));
+    scheduler.flush();
+    expect(root.layoutNode.needsLayout, isFalse);
+    snapshot = root.materialiseIncremental(snapshot);
+    expect(root.changeSet.frameChangedNodeIds, isEmpty);
+    expect(snapshot.nodes.keys.toSet(), ids);
+    void reassemble(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(reassemble);
+    }
+
+    reassemble(root);
+    scheduler.flush();
+    expect(_RetainedBody.latest, same(state));
+    root.deactivate();
+    root.unmount();
+  });
+
+  test('Scaffold color updates do not measure text or emit frame changes', () {
+    final scheduler = DeterministicScheduler();
+    final measurement = _ScaffoldTextMeasurement();
+    NativeControlRoot build(Color color) => NativeControlRoot(
+      measurementService: measurement,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Scaffold(
+          backgroundColor: color,
+          body: const Column(children: [Text('Retained measured content')]),
+        ),
+      ),
+    );
+
+    final root = build(const Color(0xff123456)).createElement()
+      ..assignScheduler(scheduler)
+      ..mount(null, null);
+    final owner = LayoutOwner();
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+    final before = root.materialiseIncremental(
+      const NativeTreeSnapshot.empty(),
+    );
+    root.acknowledgePendingMutations(snapshot: before);
+    expect(measurement.calls, 1);
+
+    root.update(build(const Color(0xff654321)));
+    scheduler.flush();
+    owner.flushLayout();
+    final after = root.materialiseIncremental(before);
+    expect(measurement.calls, 1);
+    expect(root.changeSet.frameChangedNodeIds, isEmpty);
+    expect(after.nodes.keys.toSet(), before.nodes.keys.toSet());
+    expect(root.changeSet.propertyChangedNodeIds, isNotEmpty);
+    root.deactivate();
+    root.unmount();
+  });
+}
+
+class _ScaffoldTextMeasurement implements IntrinsicMeasurementService {
+  int calls = 0;
+
+  @override
+  MeasurementResult measure(MeasurementRequest request) {
+    calls++;
+    return const MeasurementResult(size: Size(180, 24), baseline: 18);
+  }
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList();
+}
+
+class _RetainedBody extends StatefulWidget {
+  const _RetainedBody();
+  static State? latest;
+
+  @override
+  State createState() => _RetainedBodyState();
+}
+
+class _RetainedBodyState extends State<_RetainedBody> {
+  @override
+  Widget build(BuildContext context) {
+    _RetainedBody.latest = this;
+    return const DecoratedBox(decoration: BoxDecoration());
+  }
+}

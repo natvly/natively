@@ -119,6 +119,14 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         Set((active.map { $0.before + $0.desired } ?? committed).map(\.root))
     }
 
+    /// Keyboard geometry can change while UIKit's route bounds stay fixed.
+    /// Reuse each attached route's complete measured snapshot and deduplication.
+    func refreshEnvironment() {
+        guard !closed, retirement == nil, epoch == host.navigationEpoch,
+              host.pageNavigators[navigator] === self else { return }
+        for route in Array(routes.values) { route.refreshEnvironment() }
+    }
+
     func blocksPublicationRemoval(of oldIds: Set<UInt64>, oldView: UIView) -> Bool {
         let affectsOwner = oldIds.contains(navigator) ||
             !ownedRoots.isDisjoint(with: oldIds) ||
@@ -1138,6 +1146,15 @@ private final class NativelyRouteViewController: UIViewController {
             emit?(try NativelyNavigationEvents.metrics(transaction.identity, presentation: presentation.presentation,
                 generation: generation, environment: next))
         } catch { failed?() }
+    }
+
+    func refreshEnvironment() {
+        guard !closed, let routeView = viewIfLoaded,
+              let window = host.rootView?.window,
+              routeView.window === window,
+              transaction.phase > 0 || host.isStagedPublicationNode(transaction.identity.navigator)
+        else { return }
+        publishMetrics()
     }
 
     func acceptsReady(_ id: NativelyNavigationIdentity, generation: UInt64) -> Bool {

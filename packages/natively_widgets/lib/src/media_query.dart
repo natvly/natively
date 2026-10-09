@@ -4,8 +4,9 @@
 
 import 'dart:math' as math;
 
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
-import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
 
 import 'orientation.dart';
 
@@ -18,6 +19,9 @@ enum _MediaQueryAspect {
   viewPadding,
   viewInsets,
   systemGestureInsets,
+  platformBrightness,
+  highContrast,
+  disableAnimations,
 }
 
 /// Information about a piece of media (e.g. the window).
@@ -31,6 +35,25 @@ class MediaQueryData {
     this.viewPadding = EdgeInsets.zero,
     this.viewInsets = EdgeInsets.zero,
     this.systemGestureInsets = EdgeInsets.zero,
+    this.platformBrightness = Brightness.light,
+    this.highContrast = false,
+    this.disableAnimations = false,
+  }) : _appearanceAspects = 7,
+       _appearanceAvailability = 0;
+
+  const MediaQueryData._({
+    required this.size,
+    required this.devicePixelRatio,
+    required this.textScaleFactor,
+    required this.padding,
+    required this.viewPadding,
+    required this.viewInsets,
+    required this.systemGestureInsets,
+    required this.platformBrightness,
+    required this.highContrast,
+    required this.disableAnimations,
+    required this._appearanceAspects,
+    required this._appearanceAvailability,
   });
 
   /// The size of the media in logical pixels (e.g. the size of the screen).
@@ -61,6 +84,28 @@ class MediaQueryData {
   /// navigation gestures. This is primarily populated on Android.
   final EdgeInsets systemGestureInsets;
 
+  /// The system appearance. Unavailable native observations resolve to light.
+  final Brightness platformBrightness;
+
+  /// Whether the platform requests increased contrast; false when unavailable.
+  final bool highContrast;
+
+  /// Whether the platform requests disabled animations; false when unavailable.
+  final bool disableAnimations;
+
+  // Presence controls inheritance; availability describes native provenance.
+  // Root v3 supplies fallbacks even on unsupported OS versions. Route v2 does
+  // not supply these aspects. Public construction is a full local override.
+  final int _appearanceAspects;
+  final int _appearanceAvailability;
+
+  static int _aspectBit(Object aspect) => switch (aspect) {
+    _MediaQueryAspect.platformBrightness => 1,
+    _MediaQueryAspect.highContrast => 2,
+    _MediaQueryAspect.disableAnimations => 4,
+    _ => 0,
+  };
+
   /// The orientation of the media in logical pixels.
   Orientation get orientation =>
       size.width > size.height ? Orientation.landscape : Orientation.portrait;
@@ -75,8 +120,11 @@ class MediaQueryData {
     EdgeInsets? viewPadding,
     EdgeInsets? viewInsets,
     EdgeInsets? systemGestureInsets,
+    Brightness? platformBrightness,
+    bool? highContrast,
+    bool? disableAnimations,
   }) {
-    return MediaQueryData(
+    return MediaQueryData._(
       size: size ?? this.size,
       devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio,
       textScaleFactor: textScaleFactor ?? this.textScaleFactor,
@@ -84,6 +132,19 @@ class MediaQueryData {
       viewPadding: viewPadding ?? this.viewPadding,
       viewInsets: viewInsets ?? this.viewInsets,
       systemGestureInsets: systemGestureInsets ?? this.systemGestureInsets,
+      platformBrightness: platformBrightness ?? this.platformBrightness,
+      highContrast: highContrast ?? this.highContrast,
+      disableAnimations: disableAnimations ?? this.disableAnimations,
+      appearanceAspects:
+          _appearanceAspects |
+          (platformBrightness != null ? 1 : 0) |
+          (highContrast != null ? 2 : 0) |
+          (disableAnimations != null ? 4 : 0),
+      appearanceAvailability:
+          _appearanceAvailability &
+          ~((platformBrightness != null ? 1 : 0) |
+              (highContrast != null ? 2 : 0) |
+              (disableAnimations != null ? 4 : 0)),
     );
   }
 
@@ -191,7 +252,12 @@ class MediaQueryData {
         other.padding == padding &&
         other.viewPadding == viewPadding &&
         other.viewInsets == viewInsets &&
-        other.systemGestureInsets == systemGestureInsets;
+        other.systemGestureInsets == systemGestureInsets &&
+        other.platformBrightness == platformBrightness &&
+        other.highContrast == highContrast &&
+        other.disableAnimations == disableAnimations &&
+        other._appearanceAspects == _appearanceAspects &&
+        other._appearanceAvailability == _appearanceAvailability;
   }
 
   @override
@@ -203,6 +269,11 @@ class MediaQueryData {
     viewPadding,
     viewInsets,
     systemGestureInsets,
+    platformBrightness,
+    highContrast,
+    disableAnimations,
+    _appearanceAspects,
+    _appearanceAvailability,
   );
 
   @override
@@ -231,13 +302,14 @@ class MediaQuery extends InheritedModel<Object> {
       query != null,
       'No MediaQuery ancestor could be found starting from context $context.',
     );
-    return query!.data;
+    return _resolveData(context, query!.data);
   }
 
   /// Returns the [MediaQueryData] from the closest [MediaQuery] instance, or null
   /// if none is found.
   static MediaQueryData? maybeOf(BuildContext context) {
-    return InheritedModel.inheritFrom<MediaQuery>(context)?.data;
+    final query = InheritedModel.inheritFrom<MediaQuery>(context);
+    return query == null ? null : _resolveData(context, query.data);
   }
 
   /// Returns the [Size] from the closest [MediaQuery] instance.
@@ -318,6 +390,85 @@ class MediaQuery extends InheritedModel<Object> {
     ).systemGestureInsets;
   }
 
+  /// Reads only the platformBrightness aspect, including through native route scopes.
+  static Brightness platformBrightnessOf(BuildContext context) => _lookupAspect(
+    context,
+    _MediaQueryAspect.platformBrightness,
+  ).platformBrightness;
+
+  /// Nullable lookup when no MediaQuery is in scope.
+  static Brightness? maybePlatformBrightnessOf(BuildContext context) =>
+      InheritedModel.inheritFrom<MediaQuery>(
+        context,
+        aspect: _MediaQueryAspect.platformBrightness,
+      )?.data.platformBrightness;
+
+  /// Reads only the highContrast aspect, including through native route scopes.
+  static bool highContrastOf(BuildContext context) =>
+      _lookupAspect(context, _MediaQueryAspect.highContrast).highContrast;
+
+  /// Nullable lookup when no MediaQuery is in scope.
+  static bool? maybeHighContrastOf(BuildContext context) =>
+      InheritedModel.inheritFrom<MediaQuery>(
+        context,
+        aspect: _MediaQueryAspect.highContrast,
+      )?.data.highContrast;
+
+  /// Reads only the disableAnimations aspect, including through native route scopes.
+  static bool disableAnimationsOf(BuildContext context) => _lookupAspect(
+    context,
+    _MediaQueryAspect.disableAnimations,
+  ).disableAnimations;
+
+  /// Nullable lookup when no MediaQuery is in scope.
+  static bool? maybeDisableAnimationsOf(BuildContext context) =>
+      InheritedModel.inheritFrom<MediaQuery>(
+        context,
+        aspect: _MediaQueryAspect.disableAnimations,
+      )?.data.disableAnimations;
+
+  static MediaQueryData _resolveData(
+    BuildContext context,
+    MediaQueryData data,
+  ) {
+    if (data._appearanceAspects == 7) return data;
+    MediaQueryData source(_MediaQueryAspect aspect) =>
+        InheritedModel.inheritFrom<MediaQuery>(context, aspect: aspect)?.data ??
+        data;
+    final brightness = data._appearanceAspects & 1 != 0
+        ? data
+        : source(_MediaQueryAspect.platformBrightness);
+    final contrast = data._appearanceAspects & 2 != 0
+        ? data
+        : source(_MediaQueryAspect.highContrast);
+    final motion = data._appearanceAspects & 4 != 0
+        ? data
+        : source(_MediaQueryAspect.disableAnimations);
+    return MediaQueryData._(
+      size: data.size,
+      devicePixelRatio: data.devicePixelRatio,
+      textScaleFactor: data.textScaleFactor,
+      padding: data.padding,
+      viewPadding: data.viewPadding,
+      viewInsets: data.viewInsets,
+      systemGestureInsets: data.systemGestureInsets,
+      platformBrightness: brightness.platformBrightness,
+      highContrast: contrast.highContrast,
+      disableAnimations: motion.disableAnimations,
+      appearanceAspects: 7,
+      appearanceAvailability:
+          brightness._appearanceAvailability & 1 |
+          contrast._appearanceAvailability & 2 |
+          motion._appearanceAvailability & 4,
+    );
+  }
+
+  @override
+  bool isSupportedAspect(Object aspect) {
+    final bit = MediaQueryData._aspectBit(aspect);
+    return bit == 0 || data._appearanceAspects & bit != 0;
+  }
+
   static MediaQueryData _lookupAspect(
     BuildContext context,
     _MediaQueryAspect aspect,
@@ -366,6 +517,24 @@ class MediaQuery extends InheritedModel<Object> {
     for (final aspect in dependencies) {
       if (aspect is _MediaQueryAspect) {
         switch (aspect) {
+          case _MediaQueryAspect.platformBrightness:
+          case _MediaQueryAspect.highContrast:
+          case _MediaQueryAspect.disableAnimations:
+            final bit = MediaQueryData._aspectBit(aspect);
+            if ((data._appearanceAspects ^ oldWidget.data._appearanceAspects) &
+                    bit !=
+                0) {
+              return true;
+            }
+            if (switch (aspect) {
+              _MediaQueryAspect.platformBrightness =>
+                data.platformBrightness != oldWidget.data.platformBrightness,
+              _MediaQueryAspect.highContrast =>
+                data.highContrast != oldWidget.data.highContrast,
+              _ => data.disableAnimations != oldWidget.data.disableAnimations,
+            }) {
+              return true;
+            }
           case _MediaQueryAspect.size:
             if (data.size != oldWidget.data.size) return true;
           case _MediaQueryAspect.orientation:
@@ -394,4 +563,49 @@ class MediaQuery extends InheritedModel<Object> {
     }
     return false;
   }
+}
+
+/// Converts a native environment [NativeEnvironmentSnapshot] into [MediaQueryData].
+/// Internal conversion for the existing native_environment.dart owner.
+MediaQueryData mediaQueryDataFromNativeSnapshot(
+  NativeEnvironmentSnapshot snapshot,
+) {
+  return MediaQueryData._(
+    platformBrightness:
+        snapshot.appearanceAvailability & 1 != 0 &&
+            snapshot.platformBrightness == 0
+        ? Brightness.dark
+        : Brightness.light,
+    highContrast: snapshot.highContrast,
+    disableAnimations: snapshot.disableAnimations,
+    appearanceAspects: snapshot.hasAppearanceObservations ? 7 : 0,
+    appearanceAvailability: snapshot.appearanceAvailability,
+    size: Size(snapshot.logicalWidth, snapshot.logicalHeight),
+    devicePixelRatio: snapshot.devicePixelRatio,
+    textScaleFactor: snapshot.textScaleFactor,
+    padding: EdgeInsets.fromLTRB(
+      snapshot.paddingLeft,
+      snapshot.paddingTop,
+      snapshot.paddingRight,
+      snapshot.paddingBottom,
+    ),
+    viewPadding: EdgeInsets.fromLTRB(
+      snapshot.viewPaddingLeft,
+      snapshot.viewPaddingTop,
+      snapshot.viewPaddingRight,
+      snapshot.viewPaddingBottom,
+    ),
+    viewInsets: EdgeInsets.fromLTRB(
+      snapshot.viewInsetsLeft,
+      snapshot.viewInsetsTop,
+      snapshot.viewInsetsRight,
+      snapshot.viewInsetsBottom,
+    ),
+    systemGestureInsets: EdgeInsets.fromLTRB(
+      snapshot.systemGestureInsetsLeft,
+      snapshot.systemGestureInsetsTop,
+      snapshot.systemGestureInsetsRight,
+      snapshot.systemGestureInsetsBottom,
+    ),
+  );
 }

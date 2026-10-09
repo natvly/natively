@@ -606,7 +606,7 @@ void _runApp(Widget app) {
   } else {
     throw StateError(
       'Failed to obtain native environment snapshot during bootstrap. '
-      'The native host must report a valid environment before the initial frame.',
+      'The native host must report a valid 192-byte NATE v3 root environment before the initial frame.',
     );
   }
 
@@ -865,7 +865,7 @@ void _runApp(Widget app) {
             payload is List<int>) {
           try {
             final byteData = Uint8List.fromList(payload);
-            final snapshot = NativeEnvironmentCodec.decode(byteData);
+            final snapshot = NativeEnvironmentCodec.decodeRoot(byteData);
             final newMediaQuery = snapshotToMediaQueryData(snapshot);
             final newTextDirection = snapshot.textDirection == 0
                 ? TextDirection.rtl

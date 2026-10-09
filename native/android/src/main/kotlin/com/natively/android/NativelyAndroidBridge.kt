@@ -111,9 +111,9 @@ object NativelyAndroidBridge {
     /** Invoked from C++ natively_android_get_environment. */
     @JvmStatic
     fun getEnvironment(outBuffer: ByteBuffer): Int {
-        if (outBuffer.capacity() < 176) return -2
+        if (outBuffer.capacity() < 192) return -2
         val snapshot = NativelyAndroidHost.shared.sampleEnvironment()
-        val bytes = snapshot.encode()
+        val bytes = snapshot.encodeRoot()
         outBuffer.clear()
         outBuffer.put(bytes)
         return 0

@@ -163,6 +163,39 @@ abstract class Element implements BuildContext {
     _slot = newSlot;
   }
 
+  /// Transfers an active branch to the native root's temporary release lease.
+  /// Its old logical parent has already removed it from child traversal.
+  void detachForNativeLease(Element expectedParent) {
+    if (_lifecycleState != _ElementLifecycle.active ||
+        !identical(_parent, expectedParent)) {
+      throw StateError('Native lease requires an active owned branch.');
+    }
+    _parent = null;
+  }
+
+  /// Keeps native-owned State alive without preserving its removed ancestors or
+  /// their inherited Navigator lookup. No build or layout is performed here.
+  void attachToNativeLease(Element root) {
+    if (_lifecycleState != _ElementLifecycle.active || _parent != null) {
+      throw StateError('Native lease requires a detached active branch.');
+    }
+    _parent = root;
+    void update(Element element) {
+      element._depth = (element._parent?.depth ?? 0) + 1;
+      element._scheduler = root.scheduler;
+      if (element._dependencies != null) {
+        for (final ancestor in element._dependencies!) {
+          ancestor.removeDependent(element);
+        }
+        element._dependencies!.clear();
+      }
+      element.updateInheritance();
+      element.visitChildren(update);
+    }
+
+    update(this);
+  }
+
   /// Transition from the active to the inactive lifecycle state.
   void deactivate() {
     assert(_lifecycleState == _ElementLifecycle.active);
@@ -239,11 +272,24 @@ abstract class Element implements BuildContext {
   /// Walks the children of this element.
   void visitChildren(ElementVisitor visitor) {}
 
+  /// Gives the application root one synchronous observation of a changed
+  /// child slot. Either side may be absent for insertion or removal. No
+  /// native work is performed during reconciliation.
+  void Function(Element? replacement)? prepareIncompatibleChildReplacement(
+    Element? oldChild,
+    Widget? newWidget,
+  ) => parent?.prepareIncompatibleChildReplacement(oldChild, newWidget);
+
   /// Update the given child with the given new configuration.
   Element? updateChild(Element? child, Widget? newWidget, Object? newSlot) {
     if (newWidget == null) {
       if (child != null) {
+        final completeReplacement = prepareIncompatibleChildReplacement(
+          child,
+          null,
+        );
         deactivateChild(child);
+        completeReplacement?.call(null);
       }
       return null;
     }
@@ -263,11 +309,21 @@ abstract class Element implements BuildContext {
         assert(child.widget == newWidget);
         newChild = child;
       } else {
+        final completeReplacement = prepareIncompatibleChildReplacement(
+          child,
+          newWidget,
+        );
         deactivateChild(child);
         newChild = inflateWidget(newWidget, newSlot);
+        completeReplacement?.call(newChild);
       }
     } else {
+      final completeInsertion = prepareIncompatibleChildReplacement(
+        null,
+        newWidget,
+      );
       newChild = inflateWidget(newWidget, newSlot);
+      completeInsertion?.call(newChild);
     }
 
     return newChild;
@@ -364,7 +420,7 @@ abstract class Element implements BuildContext {
       final oldChild = oldChildren[i];
       final key = oldChild.widget.key;
       if (key == null) {
-        deactivateChild(oldChild);
+        updateChild(oldChild, null, null);
       } else {
         oldKeyedChildren[key] = oldChild;
       }
@@ -394,7 +450,7 @@ abstract class Element implements BuildContext {
 
     // 5. Remove any keyed old children that were not reused.
     for (final oldChild in oldKeyedChildren.values) {
-      deactivateChild(oldChild);
+      updateChild(oldChild, null, null);
     }
 
     // 6. Sync the suffix that was identified in step 2.

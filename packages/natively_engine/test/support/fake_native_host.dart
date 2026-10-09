@@ -105,6 +105,14 @@ class FakeNativeHost implements MutationConsumer {
     NativeMutation mutation,
   ) {
     switch (mutation) {
+      case PublicationOpenMutation() ||
+          PublicationStageMutation() ||
+          PublicationPublishMutation() ||
+          PublicationAbortMutation() ||
+          PublicationQueryStatusMutation():
+        throw StateError('Publication adapter is not installed');
+      case NavigationMutation():
+        throw StateError('Navigation adapter is not installed');
       case CreateNodeMutation(:final id, :final viewType):
         if (nodes.containsKey(id)) {
           throw StateError(

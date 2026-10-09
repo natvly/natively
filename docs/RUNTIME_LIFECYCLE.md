@@ -253,6 +253,12 @@ Required semantics:
 - relayout only when needed
 - commit resulting canonical mutations
 
+A compatible mounted Navigator remains the same Element and native owner across
+reassembly. Reload does not trigger scoped retirement. Actual removal of a
+Navigator from the committed Element tree does: the Navigator becomes logically
+absent immediately while its native-owned route branch remains leased until the
+ADR-0025 `navigatorReleased` proof permits disposal.
+
 ## Hot restart
 
 Hot restart is a complete Dart application reset coordinated with the native host.
@@ -269,6 +275,11 @@ Required reset includes:
 
 Then `main()` boots a fresh application.
 
+Restart invalidates old navigation epochs and any pending scoped-retirement
+request. It resets the whole host before Dart disposes its tree; it does not
+send individual `retireNavigator` commands for every mounted scope. Late
+completion from an old epoch has no authority over the new session.
+
 ## Shutdown
 
 Shutdown must:
@@ -278,6 +289,10 @@ Shutdown must:
 - clear native registry
 - release owned native resources
 - terminate runtime-owned Natively state cleanly
+
+Whole-session shutdown uses the same host teardown boundary. Individual
+Navigator release events are required for ordinary subtree removal while the
+application remains running, not for destruction of the entire session.
 
 ## Required tests
 
@@ -296,7 +311,7 @@ Shutdown must:
 
 The `example/counter` runner prepares its native platform container before engine startup, mounts a genuine Counter under the widget-side NativeControlRoot, establishes Dart layout, and connects the existing DelegateNativeTreeMaterializer. An initial batch creates the logical content node before an explicit mount call. UIButton events enter FfiEventBridge synchronously, pass through NativelyEngine.dispatchEvent, and invoke the latest Button callback. Timer scheduling defers the resulting flush until event ingress unwinds. If a non-scroll user callback reaches its first `await` before scheduling framework work, RuntimeSession also schedules a coalesced no-op Dart event-loop turn so the queued microtask continuation resumes after the synchronous native callback returns. Repeated wake/flush requests coalesce independently.
 
-Reassemble marks the retained Element subtree for rebuilding and schedules a flush. Restart/shutdown closes native event ingress first, disposes Elements, resets engine state and resets the host. Queued callbacks observe the closed session and do no further work. Host reset also clears its dispatcher pointer; stale NativeCallable pointers are never intentionally retained across restart. Native changes still require rebuilding the app.
+Reassemble marks the retained Element subtree for rebuilding and schedules a flush. Restart/shutdown closes native event ingress first, resets the host to release native presentation ownership, then disposes Elements and resets engine state. If the host reset callback fails, the stopped session retains Dart resources and an explicit close retries cleanup; queued work remains disabled. Queued callbacks observe the closed session and do no further work. Host reset also clears its dispatcher pointer; stale NativeCallable pointers are never intentionally retained across restart. Native changes still require rebuilding the app.
 
 This is the narrow Counter integration, not a general runApp/service/plugin system. Automatic scheduling for arbitrary external application work beyond the demonstrated event/reassemble paths is not yet promised. Runtime unit tests cover coalescing, reassembly and cancellation/reset ordering; host tests cover callback/root clearing; RunnerTests in `example/counter` covers the actual UIKit event-to-deferred-Dart-flush path. Interactive hot reload/restart and physical-device validation of this new slice have not been performed in this run.
 
@@ -306,8 +321,8 @@ The concrete Flutter Zero adapter now lives behind `RuntimeAdapter` in the
 `natively` composition package (ADR-0008), rather than the Counter application.
 ABI, platform-thread and readiness checks precede native side effects. The
 composition root remains private until lifecycle installation, initial scheduling,
-commit and content mounting succeed. Failure closes callbacks/hooks, tears down
-owned Elements and engine state, and resets the host. Failed child inflation
+commit and content mounting succeed. Failure closes callbacks/hooks and resets the host before tearing down
+owned Elements and engine state. Failed child inflation
 unmounts a child whose initial build threw before its parent recorded ownership.
 
 The pinned Flutter Zero hot-restart registration is required. Missing capability

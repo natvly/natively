@@ -31,10 +31,16 @@ typedef void (*NativelyEventDispatcher)(
 
 /**
  * Returns the supported binary wire protocol ABI version.
- * Callers must verify this matches their expected ABI version (currently 2)
+ * Callers must verify this matches their expected ABI version (currently 5)
  * before passing mutation buffers.
  */
 uint32_t natively_android_abi_version(void);
+
+/** Returns 1 when the ABI v4 host supports scoped Navigator retirement. */
+uint32_t natively_android_supports_scoped_retirement(void);
+
+/** Returns 1 when the host supports zero-edit navigation transactions. */
+uint32_t natively_android_supports_zero_edit_navigation(void);
 
 /**
  * Atomically parses and applies a binary MutationBatch buffer to the Android native host.
@@ -116,6 +122,9 @@ int32_t natively_android_mount_content_root(uint64_t node_id);
  * - Clears the registered event dispatcher callback
  */
 void natively_android_reset(void);
+
+/** Current native session epoch; zero when unavailable or off the platform thread. */
+uint64_t natively_android_navigation_epoch(void);
 
 /**
  * Test & inspection API: returns the native View pointer/handle registered for node_id, or NULL.

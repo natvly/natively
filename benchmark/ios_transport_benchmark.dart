@@ -11,6 +11,8 @@ import 'package:natively_ffi/natively_ffi.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import '../tool/native_ios_library.dart';
+
 class _BenchmarkElement extends Element {
   _BenchmarkElement({required Widget widget}) : super(widget);
 
@@ -188,17 +190,20 @@ void main() {
   stdout.writeln('  Natively Phase 4: iOS Transport Benchmarks');
   stdout.writeln('========================================================\n');
 
-  final dylibPath =
-      'native/ios/.build/arm64-apple-macosx/debug/libNativelyIos.dylib';
-  final dylibFile = File(dylibPath);
-  if (!dylibFile.existsSync()) {
-    stderr.writeln(
-      'Error: libNativelyIos.dylib not found. Run `swift build --package-path native/ios` first.',
-    );
-    exit(1);
-  }
+  final native = prepareNativeIosLibrary(
+    explicitPath: Platform.environment['NATIVELY_IOS_TEST_LIBRARY'],
+  );
+  stdout.writeln(
+    'Native host: macOS Swift stub (${native.configuration}; ${native.source})',
+  );
+  stdout.writeln('Native library: ${native.library.path}');
+  stdout.writeln(
+    'Required navigation epoch export and ABI v$nativelyWireAbiVersion: verified\n',
+  );
 
-  final bindings = NativelyFfiBindings(DynamicLibrary.open(dylibFile.path));
+  final bindings = NativelyFfiBindings(
+    DynamicLibrary.open(native.library.path),
+  );
   final encoder = const BinaryMutationBatchEncoder();
   final consumer = FfiMutationConsumer(bindings: bindings);
 

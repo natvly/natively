@@ -78,6 +78,7 @@ class CreateCommand extends NativelyCommand {
       'example/counter/ios',
       'example/counter/android',
       'native',
+      'tool/native_navigation_probe/shared',
     ], workingDirectory: source.path);
     if (inventory.exitCode != 0 || inventory.stdout.toString().isEmpty) {
       throw StateError(
@@ -101,9 +102,9 @@ class CreateCommand extends NativelyCommand {
         // tree, so ignore stale index entries and include untracked replacements.
         if (!sourceFile.existsSync()) continue;
 
-        final destination = path.startsWith('native/')
-            ? 'natively_sdk/$path'
-            : path.substring('example/counter/'.length);
+        final destination = path.startsWith('example/counter/')
+            ? path.substring('example/counter/'.length)
+            : 'natively_sdk/$path';
         _copy(sourceFile, File('${staging.path}/$destination'));
       }
       final packages = <String>[];
@@ -186,7 +187,7 @@ natively:
       }
       for (final file in staging.listSync(recursive: true).whereType<File>()) {
         if (!RegExp(
-          r'\.(swift|kt|kts|xml|plist|pbxproj|txt)$',
+          r'\.(swift|kt|kts|xml|plist|pbxproj|txt|cpp)$',
         ).hasMatch(file.path)) {
           continue;
         }
@@ -197,9 +198,19 @@ natively:
               '../../../../native/android',
               '../../natively_sdk/native/android',
             )
+            .replaceAll(
+              '../../../../tool/native_navigation_probe/shared',
+              '../../natively_sdk/tool/native_navigation_probe/shared',
+            )
             .replaceAll(_androidTemplatePackage, applicationId)
             .replaceAll('com.natively.example.counter', applicationId)
             .replaceAll(RegExp(r'\s*DEVELOPMENT_TEAM = [^;]+;'), '');
+        if (file.path.endsWith('/natively_android_jni.cpp')) {
+          text = text.replaceAll(
+            'Java_com_natively_counter_MainActivity_',
+            'Java_${applicationId.replaceAll('.', '_')}_MainActivity_',
+          );
+        }
         if (file.path.endsWith('/AndroidManifest.xml')) {
           text = text.replaceFirst(
             'android:label="Counter"',

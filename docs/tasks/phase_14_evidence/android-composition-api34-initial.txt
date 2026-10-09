@@ -1,0 +1,23 @@
+
+com.natively.probe.CompositionTest:
+Error in compositionPredictiveAndIme(com.natively.probe.CompositionTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.natively.probe.CompositionTest.compositionPredictiveAndIme(CompositionTest.java:77)
+....
+
+Time: 23.287
+There was 1 failure:
+1) compositionPredictiveAndIme(com.natively.probe.CompositionTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.natively.probe.CompositionTest.compositionPredictiveAndIme(CompositionTest.java:77)
+
+FAILURES!!!
+Tests run: 5,  Failures: 1
+
+

@@ -11,6 +11,8 @@
 
 import 'dart:io';
 
+import 'native_ios_library.dart';
+
 void main(List<String> args) {
   final stopwatch = Stopwatch()..start();
 
@@ -29,6 +31,18 @@ void main(List<String> args) {
   };
 
   for (final entry in steps.entries) {
+    if (entry.key == '6. Root Architecture Tests' && Platform.isMacOS) {
+      stdout.write('Running 6a. macOS Native Test Library Build... ');
+      final native = prepareNativeIosLibrary();
+      stdout.writeln('PASSED (${native.library.path})');
+
+      _runStep(
+        entry.key,
+        entry.value,
+        environment: {'NATIVELY_IOS_TEST_LIBRARY': native.library.path},
+      );
+      continue;
+    }
     _runStep(entry.key, entry.value);
   }
 
@@ -44,7 +58,9 @@ void main(List<String> args) {
       final testDir = Directory('${pkg.path}/test');
       if (testDir.existsSync()) {
         final pkgName = pkg.uri.pathSegments.reversed.skip(1).first;
-        _runStep('  Package Test: $pkgName', ['test', pkg.path]);
+        _runStep('  Package Test: $pkgName', [
+          'test',
+        ], workingDirectory: pkg.absolute.path);
         packageTestCount++;
       }
     }
@@ -60,9 +76,20 @@ void main(List<String> args) {
   stdout.writeln('========================================================\n');
 }
 
-void _runStep(String stepName, List<String> commandArgs) {
+void _runStep(
+  String stepName,
+  List<String> commandArgs, {
+  String? executable,
+  Map<String, String>? environment,
+  String? workingDirectory,
+}) {
   stdout.write('Running $stepName... ');
-  final result = Process.runSync(Platform.resolvedExecutable, commandArgs);
+  final result = Process.runSync(
+    executable ?? Platform.resolvedExecutable,
+    commandArgs,
+    environment: environment,
+    workingDirectory: workingDirectory,
+  );
 
   if (result.exitCode == 0) {
     stdout.writeln('PASSED');

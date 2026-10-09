@@ -6,6 +6,7 @@ class NativelyViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = .systemBackground
+    precondition(NativelyIosHost.shared.setPresentationController(self) == .ok)
     NativelyIosHost.shared.rootView = view
   }
 
@@ -42,17 +43,24 @@ func natively_phase4_report(_ commits: Int64, _ materialized: Int64) {
 @main
 @objc class AppDelegate: FlutterAppDelegate {
   var engine: FlutterEngine?
+  private var engineStarted = false
+
+  func startEngineIfNeeded() {
+    guard !engineStarted, let engine else { return }
+    engineStarted = true
+    engine.run(withEntrypoint: nil)
+  }
+
   override func application(_ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    let win = UIWindow(frame: UIScreen.main.bounds)
-    let vc = NativelyViewController()
-    win.rootViewController = vc
-    self.window = win
-    win.makeKeyAndVisible()
-    vc.loadViewIfNeeded()
+    if ProcessInfo.processInfo.arguments.contains("--natively-gate-d-publication") {
+      return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+    if ProcessInfo.processInfo.arguments.contains("-NativelyAcceptanceRTL") {
+      UIView.appearance().semanticContentAttribute = .forceRightToLeft
+    }
     engine = FlutterEngine(name: "natively_engine", project: nil)
     GeneratedPluginRegistrant.register(with: engine!)
-    engine?.run(withEntrypoint: nil)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }

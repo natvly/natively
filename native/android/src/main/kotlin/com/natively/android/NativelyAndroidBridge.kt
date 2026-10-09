@@ -56,6 +56,12 @@ object NativelyAndroidBridge {
      * Invoked from C++ natively_android_reset.
      */
     @JvmStatic
+    fun navigationEpoch(): Long {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) return 0L
+        return NativelyAndroidHost.shared.navigationEpoch
+    }
+
+    @JvmStatic
     fun reset() {
         val host = NativelyAndroidHost.shared
         host.reset()

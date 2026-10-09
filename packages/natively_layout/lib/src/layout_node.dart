@@ -115,6 +115,9 @@ abstract class LayoutNode {
   void dropChild(LayoutNode child) {
     assert(child._parent == this, 'Child is not a child of this node: $child');
     child._parent = null;
+    // A detached subtree is a layout root until it is adopted again. Its old
+    // relayout boundary may have belonged to the former parent.
+    child._relayoutBoundary = child;
     child._updateDepth(0);
     child.parentData?.detach();
     child.parentData = null;

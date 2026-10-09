@@ -94,6 +94,183 @@ class _TestWidget extends Widget {
 
 void main() {
   test(
+    'exact native publication evidence may promote during event delivery',
+    () {
+      const descriptor = NativeEventDescriptor(
+        nodeId: NativeNodeId(1),
+        eventType: 'publication',
+      );
+      final engine = NativelyEngine();
+      final baseline = engine.committedSnapshot;
+      final candidate = NativeTreeSnapshot(
+        rootId: const NativeNodeId(1),
+        nodes: {
+          const NativeNodeId(1): NativeNode(
+            id: const NativeNodeId(1),
+            viewType: const NativeViewType('UIView'),
+          ),
+        },
+      );
+      var promoted = false;
+
+      engine.registerEventCallback(descriptor, (_) {
+        promoted = engine.promotePublishedSnapshot(baseline, candidate);
+      });
+      engine.dispatchEvent(descriptor);
+
+      expect(promoted, isTrue);
+      expect(engine.committedSnapshot, same(candidate));
+      expect(engine.promotePublishedSnapshot(baseline, candidate), isFalse);
+    },
+  );
+
+  test('publication OPEN precedes destructive diff and holds old snapshot', () {
+    const boundaryId = NativeNodeId(1);
+    const oldId = NativeNodeId(2);
+    const candidateId = NativeNodeId(3);
+    final oldSnapshot = NativeTreeSnapshot(
+      rootId: boundaryId,
+      nodes: {
+        boundaryId: NativeNode(
+          id: boundaryId,
+          viewType: const NativeViewType('group'),
+          children: const [oldId],
+        ),
+        oldId: NativeNode(
+          id: oldId,
+          parentId: boundaryId,
+          viewType: const NativeViewType('label'),
+        ),
+      },
+    );
+    final candidateSnapshot = NativeTreeSnapshot(
+      rootId: boundaryId,
+      nodes: {
+        boundaryId: oldSnapshot[boundaryId]!.copyWith(
+          children: const [candidateId],
+        ),
+        candidateId: NativeNode(
+          id: candidateId,
+          parentId: boundaryId,
+          viewType: const NativeViewType('label'),
+        ),
+      },
+    );
+    const open = PublicationOpenMutation(
+      identity: NativePublicationIdentity(
+        sessionEpoch: 7,
+        boundaryNodeId: boundaryId,
+        publicationId: 1,
+        expectedPublishedGeneration: 0,
+        candidateRootId: candidateId,
+      ),
+      oldRootId: oldId,
+      scopeKind: 0,
+    );
+    var desired = oldSnapshot;
+    var isOpening = false;
+    final consumer = _MockConsumer();
+    final engine = NativelyEngine(
+      consumer: consumer,
+      materializer: DelegateNativeTreeMaterializer(
+        (_) => desired,
+        materialiseIncrementalCallback: (_, previous) =>
+            NativeMaterializationResult(
+              snapshot: desired,
+              preCommitMutations: isOpening ? const [open] : const [],
+              promoteSnapshotOnCommit: !isOpening,
+            ),
+      ),
+    );
+    engine.rootElement = _TestElement(widget: const _TestWidget())
+      ..simulateMount(engine.dirtyQueue);
+    engine.flush();
+
+    desired = candidateSnapshot;
+    isOpening = true;
+    final batch = engine.flush();
+    expect(batch.mutations.first, open);
+    expect(
+      batch.mutations.skip(1),
+      contains(const DeleteNodeMutation(id: oldId)),
+    );
+    expect(engine.committedSnapshot, same(oldSnapshot));
+    expect(consumer.committedBatches.last, same(batch));
+  });
+
+  test('staged commit retains the published baseline until publication', () {
+    const rootId = NativeNodeId(10);
+    final oldSnapshot = NativeTreeSnapshot(
+      rootId: rootId,
+      nodes: {
+        rootId: NativeNode(
+          id: rootId,
+          viewType: const NativeViewType('label'),
+          properties: const {'text': NativeStringValue('old')},
+        ),
+      },
+    );
+    final candidateSnapshot = oldSnapshot.update(
+      upsertNodes: [
+        oldSnapshot[rootId]!.copyWith(
+          properties: const {'text': NativeStringValue('candidate')},
+        ),
+      ],
+    );
+    var desired = oldSnapshot;
+    var staged = false;
+    var published = false;
+    final consumer = _MockConsumer();
+    final engine = NativelyEngine(
+      consumer: consumer,
+      materializer: DelegateNativeTreeMaterializer(
+        (_) => desired,
+        materialiseIncrementalCallback: (_, previous) =>
+            NativeMaterializationResult(
+              snapshot: desired,
+              promoteSnapshotOnCommit: !staged || published,
+              buildCommitBatch: staged && !published
+                  ? (ordinary) {
+                      expect(
+                        ordinary.mutations
+                            .whereType<SetPropertyMutation>()
+                            .single
+                            .value,
+                        const NativeStringValue('candidate'),
+                      );
+                      return MutationBatch([
+                        const DeleteNodeMutation(id: NativeNodeId(99)),
+                      ]);
+                    }
+                  : null,
+            ),
+      ),
+    );
+    engine.rootElement = _TestElement(widget: const _TestWidget())
+      ..simulateMount(engine.dirtyQueue);
+
+    engine.flush();
+    expect(engine.committedSnapshot, same(oldSnapshot));
+
+    desired = candidateSnapshot;
+    staged = true;
+    final stagedBatch = engine.flush();
+    expect(stagedBatch.mutations, [
+      const DeleteNodeMutation(id: NativeNodeId(99)),
+    ]);
+    expect(engine.committedSnapshot, same(oldSnapshot));
+
+    published = true;
+    final publishedBatch = engine.flush();
+    expect(
+      publishedBatch.mutations.whereType<SetPropertyMutation>().single.value,
+      const NativeStringValue('candidate'),
+    );
+    expect(engine.committedSnapshot, same(candidateSnapshot));
+    expect(consumer.committedBatches, hasLength(3));
+  });
+
+  test(
     'zero-mutation adoption commits desired state and acknowledges capture',
     () {
       const id = NativeNodeId(10);
@@ -725,6 +902,52 @@ void main() {
       // Now with no tree diff, incremental materializer supplies additionalMutations
       final batch = engine.flush();
       expect(batch.mutations, contains(scrollTo));
+    });
+
+    test('pre-commit mutations precede the ordinary diff and queued work', () {
+      const nodeId = NativeNodeId(10);
+      const beforeDiff = ScrollToMutation(
+        id: nodeId,
+        offset: 1,
+        animated: false,
+      );
+      const afterDiff = ScrollToMutation(
+        id: nodeId,
+        offset: 2,
+        animated: false,
+      );
+      final snapshot = NativeTreeSnapshot(
+        rootId: nodeId,
+        nodes: {
+          nodeId: NativeNode(
+            id: nodeId,
+            viewType: const NativeViewType('scroll'),
+          ),
+        },
+      );
+      final consumer = _MockConsumer();
+      final materializer = DelegateNativeTreeMaterializer(
+        (_) => snapshot,
+        materialiseIncrementalCallback: (_, previous) =>
+            NativeMaterializationResult(
+              snapshot: snapshot,
+              preCommitMutations: const [beforeDiff],
+              additionalMutations: const [afterDiff],
+            ),
+      );
+      final engine = NativelyEngine(
+        materializer: materializer,
+        consumer: consumer,
+      );
+      engine.rootElement = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+
+      final batch = engine.flush();
+
+      expect(batch.mutations.first, same(beforeDiff));
+      expect(batch.mutations, contains(isA<CreateNodeMutation>()));
+      expect(batch.mutations.last, same(afterDiff));
+      expect(consumer.committedBatches.single.mutations, batch.mutations);
     });
 
     test(

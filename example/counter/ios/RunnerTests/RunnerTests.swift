@@ -6,10 +6,70 @@ import XCTest
 private var sFlexEventNodeId: UInt64 = 0
 private var sFlexEventType: String = ""
 private var sFlexEventCount: Int = 0
+private var sFlexEventRecords: [(UInt64, String)] = []
 private var sTextInputNodeId: UInt64 = 0
 private var sTextInputEventType: String = ""
 private var sTextInputPayload = Data()
 private var sTextInputEventTypes: [String] = []
+private var sRetirementEvent: ((String, Data) -> Void)?
+private var sForwardingRuntimeEvent: NativelyEventDispatcher?
+private var sRuntimeRetirementEvent: ((UInt64, String, Data) -> Void)?
+private var sWithholdNextRuntimePublished = false
+private var sWithheldRuntimePublished: (UInt64, Data)?
+
+@MainActor
+private final class NativeSequenceFrameObserver: NSObject {
+  var onFrame: (() -> Void)?
+  private var displayLink: CADisplayLink?
+
+  func start() {
+    let link = CADisplayLink(target: self, selector: #selector(observeFrame))
+    link.add(to: .main, forMode: .common)
+    displayLink = link
+  }
+
+  func stop() {
+    displayLink?.invalidate()
+    displayLink = nil
+  }
+
+  @objc private func observeFrame() {
+    onFrame?()
+  }
+}
+
+private func forwardingRuntimeRetirementEvent(
+  nodeId: UInt64,
+  eventTypePtr: UnsafePointer<CChar>?,
+  payload: UnsafePointer<UInt8>?,
+  payloadLen: UInt64
+) {
+  let name = eventTypePtr.map(String.init(cString:)) ?? ""
+  let bytes = payload.map { Data(bytes: $0, count: Int(payloadLen)) } ?? Data()
+  sRuntimeRetirementEvent?(
+    nodeId,
+    name,
+    bytes
+  )
+  if sWithholdNextRuntimePublished && name == "publication" && bytes.count == 60 && bytes[2] == 2 {
+    sWithholdNextRuntimePublished = false
+    sWithheldRuntimePublished = (nodeId, bytes)
+    return
+  }
+  sForwardingRuntimeEvent?(nodeId, eventTypePtr, payload, payloadLen)
+}
+
+private func retirementEventDispatcher(
+  nodeId: UInt64,
+  eventTypePtr: UnsafePointer<CChar>?,
+  payload: UnsafePointer<UInt8>?,
+  payloadLen: UInt64
+) {
+  sRetirementEvent?(
+    eventTypePtr.map(String.init(cString:)) ?? "",
+    payload.map { Data(bytes: $0, count: Int(payloadLen)) } ?? Data()
+  )
+}
 
 @available(iOS 16.0, *)
 private final class ImmediateEditMenuAnimator: NSObject, UIEditMenuInteractionAnimating {
@@ -32,7 +92,30 @@ private func flexEventDispatcher(
   if let ptr = eventTypePtr {
     sFlexEventType = String(cString: ptr)
   }
+  sFlexEventRecords.append((nodeId, sFlexEventType))
   sFlexEventCount += 1
+}
+
+private var publicationRecoveryEvents: [(UInt8, UInt8)] = []
+private var publicationRecoveryErrors: [Int32] = []
+private var dropNextPublicationTerminal = false
+
+private func publicationRecoveryDispatcher(
+  nodeId: UInt64,
+  eventTypePtr: UnsafePointer<CChar>?,
+  payload: UnsafePointer<UInt8>?,
+  payloadLen: UInt64
+) {
+  guard nodeId == 100 || nodeId == 200 || nodeId == 107,
+        eventTypePtr.map({ String(cString: $0) }) == "publication",
+        let payload, payloadLen == 60 else { return }
+  if dropNextPublicationTerminal && (payload[2] == 3 || payload[2] == 4) {
+    dropNextPublicationTerminal = false
+    return
+  }
+  publicationRecoveryEvents.append((payload[2], payload[55]))
+  let error = (0..<4).reduce(UInt32(0)) { $0 | UInt32(payload[56 + $1]) << ($1 * 8) }
+  publicationRecoveryErrors.append(Int32(bitPattern: error))
 }
 
 private func textInputEventDispatcher(
@@ -51,7 +134,4775 @@ private func textInputEventDispatcher(
   }
 }
 
+/// Test-only lifecycle observer; all content still comes from the running Dart app.
+private final class SheetPreparationProbe: UIViewController {
+  var prepare: (() -> Void)?
+  var inspectFrame: (() -> Void)?
+  var updateMetrics: (() -> Void)?
+  var events: [String] = []
+  var displayLink: CADisplayLink?
+  var prepared = false
+  var observedFrame = false
+
+  func record(_ event: String) {
+    events.append(event)
+    let coordinator = transitionCoordinator
+    print("NAVIGATION_BOUNDARY \(event) bounds=\(view.bounds) safe=\(view.safeAreaInsets) window=\(String(describing: view.window?.bounds)) container=\(String(describing: presentationController?.containerView?.bounds)) animated=\(String(describing: coordinator?.isAnimated)) interactive=\(String(describing: coordinator?.isInteractive)) progress=\(String(describing: coordinator?.percentComplete)) commits=\(phase4CommitCount)")
+  }
+
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    record("willAppear")
+    displayLink = CADisplayLink(target: self, selector: #selector(frame))
+    displayLink?.add(to: .main, forMode: .common)
+  }
+
+  override func viewIsAppearing(_ animated: Bool) {
+    super.viewIsAppearing(animated)
+    record("isAppearing-enter")
+    prepare?()
+    prepared = true
+    record("isAppearing-return")
+  }
+
+  override func viewWillLayoutSubviews() {
+    super.viewWillLayoutSubviews()
+    record("willLayout")
+  }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    record("didLayout")
+    if prepared { updateMetrics?() }
+  }
+
+  override func viewSafeAreaInsetsDidChange() {
+    super.viewSafeAreaInsetsDidChange()
+    if prepared { updateMetrics?() }
+  }
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    record("didAppear")
+  }
+
+  @objc private func frame() {
+    guard prepared, !observedFrame, view.layer.presentation() != nil else { return }
+    observedFrame = true
+    record("first-display-link-with-presentation-layer")
+    inspectFrame?()
+    displayLink?.invalidate()
+    displayLink = nil
+  }
+}
+
+private final class StagedAppearanceProbe: UIViewController {
+  var appeared = false
+
+  override func viewIsAppearing(_ animated: Bool) {
+    super.viewIsAppearing(animated)
+    appeared = true
+  }
+}
+
 final class RunnerTests: XCTestCase {
+  private weak var observedNavigation: UINavigationController?
+  private var interactiveOutcomes: [Bool] = []
+  private var acceptedScrollTerminal: XCTestExpectation?
+  private var scopedInteractiveBegin: (() -> Void)?
+
+  @MainActor
+  func testIosPrepublicationNativeSequenceCoherenceInExistingScene() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+    XCTAssertTrue(root.view.window === window)
+    XCTAssertEqual(scene.windows.filter { !$0.isHidden && $0.isKeyWindow }.count, 1)
+
+    let host = NativelyIosHost()
+    host.rootView = root.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    let observer = NativeSequenceFrameObserver()
+    defer {
+      observer.stop()
+      sRetirementEvent = nil
+      host.reset()
+    }
+
+    func apply(_ commands: [NativelyCommand], _ boundary: String) {
+      let batch = buildBatchBuffer(commands: commands)
+      batch.withUnsafeBytes {
+        XCTAssertEqual(host.applyMutations(buffer: $0), .ok, boundary)
+      }
+    }
+    func navigation(_ navigator: UInt64) -> NativelyNavigationIdentity {
+      NativelyNavigationIdentity(epoch: host.navigationEpoch,
+        navigator: navigator, transaction: 1, revision: 0)
+    }
+    func page(_ rootId: UInt64) -> NativelyNavigationPresentation {
+      NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+        root: rootId, presenter: 0, kind: 0)
+    }
+    func capture(_ name: String) {
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+        window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+      }
+      let attachment = XCTAttachment(image: image)
+      attachment.name = name
+      attachment.lifetime = .keepAlways
+      add(attachment)
+    }
+
+    // Literal ordinary batches derived by ios_prepublication_sequence_test.dart.
+    // Only the session epoch varies because it belongs to this real native host.
+    apply([
+      .createNode(id: 0, viewType: "UIView"),
+      .createNode(id: 1, viewType: "UIView"),
+      .createNode(id: 2, viewType: "UILabel"),
+      .createNode(id: 3, viewType: "UIView"),
+      .setFrame(id: 0, x: 0, y: 0, width: 400, height: 800),
+      .setFrame(id: 1, x: 0, y: 0, width: 400, height: 800),
+      .setFrame(id: 2, x: 50, y: 190, width: 100, height: 20),
+      .setFrame(id: 3, x: 200, y: 0, width: 200, height: 400),
+      .setProperty(id: 2, name: "fontSize", value: .doubleValue(14)),
+      .setProperty(id: 2, name: "fontStyle", value: .intValue(0)),
+      .setProperty(id: 2, name: "fontWeight", value: .intValue(400)),
+      .setProperty(id: 2, name: "text", value: .stringValue("A retired")),
+      .setProperty(id: 2, name: "textDirection", value: .intValue(1)),
+      .registerEvent(id: 3, eventType: "navigation"),
+      .insertChild(parentId: 0, childId: 1, index: 0),
+      .insertChild(parentId: 1, childId: 2, index: 0),
+      .insertChild(parentId: 1, childId: 3, index: 1),
+    ], "retired A and B container")
+    XCTAssertEqual(host.mountContentRoot(0), .ok)
+
+    let oldA = try XCTUnwrap(host.registry[2] as? UILabel)
+    let boundary = try XCTUnwrap(host.registry[1])
+    let bContainer = try XCTUnwrap(host.registry[3])
+    XCTAssertTrue(oldA.superview === boundary)
+    XCTAssertEqual(boundary.subviews.firstIndex(of: oldA), 0)
+    XCTAssertEqual(oldA.frame, CGRect(x: 50, y: 190, width: 100, height: 20))
+    XCTAssertTrue(bContainer.superview === boundary)
+    XCTAssertTrue(boundary.window === window)
+
+    var measuredGeneration: UInt64?
+    var metricsExpectation = expectation(description: "B actual native metrics")
+    var settledExpectation = expectation(description: "B native settlement")
+    var runtimeFrameWork: (() -> Void)?
+    host.eventDispatcher = retirementEventDispatcher
+    sRetirementEvent = { name, bytes in
+      if name == "__natively_runtime_frame__" {
+        let work = runtimeFrameWork
+        runtimeFrameWork = nil
+        work?()
+        return
+      }
+      guard name == "navigation", bytes.count > 2 else { return }
+      if bytes[2] == 2, bytes.count >= 55 {
+        measuredGeneration = (0..<8).reduce(UInt64(0)) {
+          $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+        }
+        metricsExpectation.fulfill()
+      } else if bytes[2] == 4 {
+        settledExpectation.fulfill()
+      }
+    }
+
+    let bIdentity = navigation(3)
+    let bContentCommands: [NativelyCommand] = [
+      .createNode(id: 5, viewType: "UILabel"),
+      .setFrame(id: 4, x: 0, y: 0, width: 200, height: 400),
+      .setFrame(id: 5, x: 0, y: 0, width: 200, height: 400),
+      .setProperty(id: 5, name: "fontSize", value: .doubleValue(14)),
+      .setProperty(id: 5, name: "fontStyle", value: .intValue(0)),
+      .setProperty(id: 5, name: "fontWeight", value: .intValue(400)),
+      .setProperty(id: 5, name: "text", value: .stringValue("B live")),
+      .setProperty(id: 5, name: "textDirection", value: .intValue(1)),
+      .insertChild(parentId: 4, childId: 5, index: 0),
+    ]
+    runtimeFrameWork = {
+      let generation = measuredGeneration ?? 0
+      let ready = NativelyNavigationCommand(action: 2, identity: bIdentity,
+        presentation: 1, generation: generation)
+      apply(bContentCommands + [
+        .navigation(ready),
+        .navigation(NativelyNavigationCommand(action: 3, identity: bIdentity)),
+      ], "B content ready and begin")
+    }
+    apply([
+      .createNode(id: 4, viewType: "UIView"),
+      .navigation(NativelyNavigationCommand(action: 1, identity: bIdentity,
+        edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page(4))])),
+    ], "B prepare")
+    wait(for: [metricsExpectation], timeout: 8)
+    wait(for: [settledExpectation], timeout: 8)
+    apply([.navigation(NativelyNavigationCommand(action: 4, identity: bIdentity,
+      outcome: 0, actualRevision: 1))], "B settlement acknowledgement")
+    let bOwner = try XCTUnwrap(host.pageNavigators[3])
+    let bRoute = try XCTUnwrap(bOwner.controller.viewControllers.first)
+    let bContent = try XCTUnwrap(host.registry[5] as? UILabel)
+    XCTAssertTrue(bRoute.view.window === window)
+    XCTAssertTrue(bContent.window === window)
+
+    // Establish a genuinely presented old-A/B baseline before replacement.
+    let baselineDisplay = expectation(description: "retired A and B displayed")
+    var baselineFrames = 0
+    observer.onFrame = {
+      baselineFrames += 1
+      if baselineFrames == 2 {
+        capture("old-A-retired-displayed")
+        baselineDisplay.fulfill()
+      }
+    }
+    observer.start()
+    wait(for: [baselineDisplay], timeout: 8)
+
+    var precontentDisplayFrames = 0
+    observer.onFrame = {
+      guard host.registry[2] == nil, host.registry[8] == nil else { return }
+      precontentDisplayFrames += 1
+      if precontentDisplayFrames <= 4 {
+        capture("replacement-precontent-display-\(precontentDisplayFrames)")
+      }
+    }
+
+    // This is the first ordinary replacement commit. It removes old A before
+    // the later Navigator prepare and measured contentReady transactions exist.
+    apply([
+      .removeChild(parentId: 1, childId: 2),
+      .deleteNode(id: 2),
+      .createNode(id: 6, viewType: "UIView"),
+      .setFrame(id: 6, x: 0, y: 0, width: 200, height: 400),
+      .registerEvent(id: 6, eventType: "navigation"),
+      .insertChild(parentId: 1, childId: 6, index: 0),
+    ], "A ordinary replacement")
+    let newA = try XCTUnwrap(host.registry[6])
+    XCTAssertNil(oldA.superview)
+    XCTAssertFalse(newA === oldA)
+    XCTAssertTrue(newA.superview === boundary)
+    XCTAssertTrue(newA.window === window)
+    XCTAssertTrue(newA.subviews.isEmpty)
+    XCTAssertEqual(boundary.subviews.count, 2)
+    XCTAssertTrue(host.pageNavigators[3] === bOwner)
+    XCTAssertTrue(host.registry[5] === bContent)
+    XCTAssertTrue(bContent.window === window)
+    capture("replacement-after-first-native-batch")
+
+    metricsExpectation = expectation(description: "A actual native metrics")
+    settledExpectation = expectation(description: "A native settlement")
+    measuredGeneration = nil
+    let aIdentity = navigation(6)
+    var aRootDetachedAtReady = false
+    runtimeFrameWork = {
+      aRootDetachedAtReady = host.registry[7]?.window == nil
+      let generation = measuredGeneration ?? 0
+      apply([
+        .createNode(id: 8, viewType: "UILabel"),
+        .setFrame(id: 7, x: 0, y: 0, width: 200, height: 400),
+        .setFrame(id: 8, x: 0, y: 0, width: 200, height: 400),
+        .setProperty(id: 8, name: "fontSize", value: .doubleValue(14)),
+        .setProperty(id: 8, name: "fontStyle", value: .intValue(0)),
+        .setProperty(id: 8, name: "fontWeight", value: .intValue(400)),
+        .setProperty(id: 8, name: "text", value: .stringValue("A fresh")),
+        .setProperty(id: 8, name: "textDirection", value: .intValue(1)),
+        .insertChild(parentId: 7, childId: 8, index: 0),
+        .navigation(NativelyNavigationCommand(action: 2, identity: aIdentity,
+          presentation: 1, generation: generation)),
+        .navigation(NativelyNavigationCommand(action: 3, identity: aIdentity)),
+      ], "A content ready and begin")
+    }
+    // The next framework flush is separate from the replacement commit.
+    DispatchQueue.main.async {
+      apply([
+        .createNode(id: 7, viewType: "UIView"),
+        .navigation(NativelyNavigationCommand(action: 1, identity: aIdentity,
+          edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page(7))])),
+      ], "A prepare on later turn")
+    }
+    wait(for: [metricsExpectation], timeout: 8)
+    XCTAssertTrue(aRootDetachedAtReady)
+    let aOwner = try XCTUnwrap(host.pageNavigators[6])
+    let aRoute = try XCTUnwrap(aOwner.controller.viewControllers.first)
+    XCTAssertTrue(aOwner.controller.parent === root)
+    XCTAssertTrue(aRoute.parent === aOwner.controller)
+    XCTAssertTrue(aRoute.view.window === window)
+    wait(for: [settledExpectation], timeout: 8)
+    apply([.navigation(NativelyNavigationCommand(action: 4, identity: aIdentity,
+      outcome: 0, actualRevision: 1))], "A settlement acknowledgement")
+
+    observer.stop()
+    capture("new-A-coherently-visible")
+    XCTAssertGreaterThan(precontentDisplayFrames, 0)
+    XCTAssertTrue(host.registry[8]?.window === window)
+    XCTAssertTrue(host.pageNavigators[3] === bOwner)
+    XCTAssertTrue(host.registry[5] === bContent)
+  }
+
+  func testPublicationOpenMatchesDartV5ExternalLiteral() throws {
+    // Literal from packages/natively_ffi/test/fixtures/publication_open_v5.hex.
+    let fixture = "4e4154560500000001000000370000000d013100000001000000000000000200000000000000030000000000000000000000000000000400000000000000050000000000000000"
+    let bytes = stride(from: 0, to: fixture.count, by: 2).map { offset in
+      let start = fixture.index(fixture.startIndex, offsetBy: offset)
+      let end = fixture.index(start, offsetBy: 2)
+      return UInt8(fixture[start..<end], radix: 16)!
+    }
+    XCTAssertEqual(bytes.count, 71)
+
+    let decoder = NativelyWireDecoder()
+    let commands = try bytes.withUnsafeBytes { try decoder.decode(buffer: $0) }
+
+    let body = Array(bytes.dropFirst(22))
+    let open = try body.withUnsafeBytes { try decoder.decodePublicationOpenBody($0) }
+    XCTAssertEqual(open.identity.sessionEpoch, 1)
+    XCTAssertEqual(open.identity.boundaryNodeId, 2)
+    XCTAssertEqual(open.identity.publicationId, 3)
+    XCTAssertEqual(open.identity.expectedPublishedGeneration, 0)
+    XCTAssertEqual(open.identity.candidateRootId, 4)
+    XCTAssertEqual(open.oldRootId, 5)
+    XCTAssertEqual(open.scopeKind, 0)
+    XCTAssertEqual(commands, [.publicationOpen(open)])
+  }
+
+  func testPublicationStageMatchesDartV5ExternalLiteral() throws {
+    let fixture = "4e 41 54 56 05 00 00 00 01 00 00 00 9a 00 00 00 0d 02 94 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 01 00 04 00 00 00 00 00 00 00 07 00 00 00 00 00 00 00 08 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 3a 00 00 00 01 04 00 00 00 00 00 00 00 06 00 55 49 56 69 65 77 06 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 49 40 00 00 00 00 00 00 4e 40"
+    let bytes = fixture.split(separator: " ").compactMap { UInt8($0, radix: 16) }
+    XCTAssertEqual(bytes.count, 170)
+
+    let decoder = NativelyWireDecoder()
+    let commands = try bytes.withUnsafeBytes { try decoder.decode(buffer: $0) }
+
+    let body = Array(bytes.dropFirst(22))
+    let stage = try body.withUnsafeBytes { try decoder.decodePublicationStageBody($0) }
+    XCTAssertEqual(stage.identity.sessionEpoch, 1)
+    XCTAssertEqual(stage.identity.boundaryNodeId, 2)
+    XCTAssertEqual(stage.identity.publicationId, 3)
+    XCTAssertEqual(stage.identity.candidateRootId, 4)
+    XCTAssertEqual(stage.revision, 1)
+    XCTAssertEqual(stage.requirements.count, 1)
+    XCTAssertEqual(stage.requirements[0].navigatorNodeId, 4)
+    XCTAssertEqual(stage.requirements[0].presentationId, 7)
+    XCTAssertEqual(stage.requirements[0].contentRootId, 8)
+    XCTAssertEqual(stage.requirements[0].metricsGeneration, 1)
+    XCTAssertEqual(stage.mutations.count, 2)
+    XCTAssertEqual(commands, [.publicationStage(stage)])
+
+    for length in 0..<body.count {
+      let truncated = Array(body.prefix(length))
+      XCTAssertThrowsError(try truncated.withUnsafeBytes {
+        try decoder.decodePublicationStageBody($0)
+      }, "Truncated STAGE body accepted at \(length) bytes")
+    }
+    var trailing = body
+    trailing.append(0)
+    XCTAssertThrowsError(try trailing.withUnsafeBytes {
+      try decoder.decodePublicationStageBody($0)
+    }) { error in
+      XCTAssertEqual(error as? NativelyWireError, .invalidPublication)
+    }
+    var malformed = body
+    malformed[90] = 0xff
+    XCTAssertThrowsError(try malformed.withUnsafeBytes {
+      try decoder.decodePublicationStageBody($0)
+    }) { error in
+      XCTAssertEqual(error as? NativelyWireError, .unknownOpcode)
+    }
+  }
+
+  func testPublicationPublishMatchesDartV5ExternalLiteral() throws {
+    let fixture = "4e 41 54 56 05 00 00 00 01 00 00 00 7e 00 00 00 0d 03 78 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 04 00 00 00 40 00 00 00 05 02 00 00 00 00 00 00 00 05 00 00 00 00 00 00 00 02 05 00 00 00 00 00 00 00 01 04 00 00 00 00 00 00 00 06 00 55 49 56 69 65 77 03 02 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 00 00 00 00"
+    let bytes = fixture.split(separator: " ").compactMap { UInt8($0, radix: 16) }
+    let decoder = NativelyWireDecoder()
+    XCTAssertEqual(NativelyWireDecoder.abiVersion, 5)
+    let commands = try bytes.withUnsafeBytes { try decoder.decode(buffer: $0) }
+
+    let body = Array(bytes.dropFirst(22))
+    let publish = try body.withUnsafeBytes { try decoder.decodePublicationPublishBody($0) }
+    XCTAssertEqual(publish.identity.sessionEpoch, 1)
+    XCTAssertEqual(publish.identity.boundaryNodeId, 2)
+    XCTAssertEqual(publish.identity.publicationId, 3)
+    XCTAssertEqual(publish.identity.expectedPublishedGeneration, 0)
+    XCTAssertEqual(publish.identity.candidateRootId, 4)
+    XCTAssertEqual(publish.stageRevision, 1)
+    XCTAssertEqual(publish.mutations.count, 4)
+    XCTAssertEqual(publish.mutationBytes, Data(body.dropFirst(56)))
+    XCTAssertEqual(commands, [.publicationPublish(publish)])
+
+    for length in 0..<body.count {
+      let truncated = Array(body.prefix(length))
+      XCTAssertThrowsError(try truncated.withUnsafeBytes {
+        try decoder.decodePublicationPublishBody($0)
+      }, "Truncated PUBLISH body accepted at \(length) bytes")
+    }
+    var trailing = body
+    trailing.append(0)
+    XCTAssertThrowsError(try trailing.withUnsafeBytes {
+      try decoder.decodePublicationPublishBody($0)
+    })
+    var malformed = body
+    malformed[56] = 0x0d
+    XCTAssertThrowsError(try malformed.withUnsafeBytes {
+      try decoder.decodePublicationPublishBody($0)
+    })
+  }
+
+  func testPublicationRecoveryActionsMatchDartV5ExternalLiterals() throws {
+    let decoder = NativelyWireDecoder()
+    let fixtures: [(String, Int)] = [
+      ("4e 41 54 56 05 00 00 00 01 00 00 00 2f 00 00 00 0d 04 29 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01", 4),
+      ("4e 41 54 56 05 00 00 00 01 00 00 00 2e 00 00 00 0d 05 28 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00", 5)
+    ]
+
+    for (fixture, action) in fixtures {
+      let bytes = fixture.split(separator: " ").compactMap { UInt8($0, radix: 16) }
+      XCTAssertEqual(bytes.count, action == 4 ? 63 : 62)
+      let commands = try bytes.withUnsafeBytes { try decoder.decode(buffer: $0) }
+
+      let body = Array(bytes.dropFirst(22))
+      if action == 4 {
+        let abort = try body.withUnsafeBytes { try decoder.decodePublicationAbortBody($0) }
+        XCTAssertEqual(abort.identity.sessionEpoch, 1)
+        XCTAssertEqual(abort.identity.boundaryNodeId, 2)
+        XCTAssertEqual(abort.identity.publicationId, 3)
+        XCTAssertEqual(abort.identity.expectedPublishedGeneration, 0)
+        XCTAssertEqual(abort.identity.candidateRootId, 4)
+        XCTAssertEqual(abort.reason, 1)
+        XCTAssertEqual(commands, [.publicationAbort(abort)])
+      } else {
+        let query = try body.withUnsafeBytes { try decoder.decodePublicationQueryStatusBody($0) }
+        XCTAssertEqual(query.sessionEpoch, 1)
+        XCTAssertEqual(query.boundaryNodeId, 2)
+        XCTAssertEqual(query.publicationId, 3)
+        XCTAssertEqual(query.expectedPublishedGeneration, 0)
+        XCTAssertEqual(query.candidateRootId, 4)
+        XCTAssertEqual(commands, [.publicationQueryStatus(query)])
+      }
+
+      for length in 0..<body.count {
+        let truncated = Array(body.prefix(length))
+        XCTAssertThrowsError(try truncated.withUnsafeBytes {
+          if action == 4 { _ = try decoder.decodePublicationAbortBody($0) }
+          else { _ = try decoder.decodePublicationQueryStatusBody($0) }
+        })
+      }
+      var trailing = body
+      trailing.append(0)
+      XCTAssertThrowsError(try trailing.withUnsafeBytes {
+        if action == 4 { _ = try decoder.decodePublicationAbortBody($0) }
+        else { _ = try decoder.decodePublicationQueryStatusBody($0) }
+      })
+    }
+  }
+
+  @MainActor
+  func testExternalPublicationHandoffUsesTheRealSceneAndEventPath() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+
+    let container = UIViewController()
+    root.addChild(container)
+    container.view.frame = root.view.bounds
+    root.view.addSubview(container.view)
+    container.didMove(toParent: root)
+
+    let host = NativelyIosHost()
+    host.rootView = container.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      sRetirementEvent = nil
+      host.reset()
+      container.willMove(toParent: nil)
+      container.view.removeFromSuperview()
+      container.removeFromParent()
+    }
+
+    func apply(_ bytes: Data) -> NativelyWireError {
+      bytes.withUnsafeBytes { host.applyMutations(buffer: $0) }
+    }
+    XCTAssertEqual(apply(buildBatchBuffer(commands: [
+      .createNode(id: 100, viewType: "UIView"),
+      .createNode(id: 101, viewType: "UIView"),
+      .setFrame(id: 100, x: 0, y: 0, width: 300, height: 400),
+      .setFrame(id: 101, x: 0, y: 0, width: 300, height: 400),
+      .insertChild(parentId: 100, childId: 101, index: 0),
+    ])), .ok)
+    XCTAssertEqual(host.mountContentRoot(100), .ok)
+    let boundary = try XCTUnwrap(host.registry[100])
+    let old = try XCTUnwrap(host.registry[101])
+    XCTAssertTrue(boundary.window === window)
+
+    let identity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 102)
+    let open = NativelyPublicationOpen(identity: identity, oldRootId: 101, scopeKind: 0)
+    let staged: [NativelyCommand] = [
+      .createNode(id: 102, viewType: "UIView"),
+      .setFrame(id: 102, x: 0, y: 0, width: 300, height: 400),
+    ]
+    let stage = NativelyPublicationStage(identity: identity, revision: 1,
+      requirements: [], mutations: staged)
+    let final: [NativelyCommand] = [
+      .removeChild(parentId: 100, childId: 101),
+      .deleteNode(id: 101),
+    ] + staged + [.insertChild(parentId: 100, childId: 102, index: 0)]
+    let finalBytes = Data(buildBatchBuffer(commands: final).dropFirst(16))
+    let publish = NativelyPublicationPublish(identity: identity, stageRevision: 1,
+      mutationBytes: finalBytes, mutations: final)
+
+    var events: [Data] = []
+    host.eventDispatcher = retirementEventDispatcher
+    sRetirementEvent = { name, bytes in
+      if name == "publication" { events.append(bytes) }
+    }
+
+    var malformed = publicationPacket(.publicationOpen(open))
+    malformed.removeLast()
+    XCTAssertEqual(apply(malformed), .invalidLength)
+    XCTAssertNil(host.registry[102])
+    XCTAssertTrue(old.superview === boundary)
+
+    XCTAssertEqual(apply(publicationPacket(.publicationOpen(open))), .ok)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(old.accessibilityElementsHidden)
+
+    var malformedStage = publicationPacket(.publicationStage(stage))
+    malformedStage.removeLast()
+    XCTAssertEqual(apply(malformedStage), .invalidLength)
+    XCTAssertNil(host.registry[102])
+    XCTAssertTrue(old.superview === boundary)
+
+    XCTAssertEqual(apply(publicationPacket(.publicationStage(stage))), .ok)
+    let candidate = try XCTUnwrap(host.registry[102])
+    XCTAssertTrue(candidate.window === window)
+    XCTAssertTrue(candidate.superview?.isHidden ?? false)
+    XCTAssertEqual(events, [NativelyPublicationEvents.drawable(identity, revision: 1)])
+
+    var malformedPublish = publicationPacket(.publicationPublish(publish))
+    malformedPublish.removeLast()
+    XCTAssertEqual(apply(malformedPublish), .invalidLength)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(candidate.superview?.isHidden ?? false)
+
+    XCTAssertEqual(apply(publicationPacket(.publicationPublish(publish))), .ok)
+    XCTAssertTrue(host.registry[102] === candidate)
+    XCTAssertTrue(candidate.superview === boundary)
+    XCTAssertNil(host.registry[101])
+    XCTAssertEqual(events.last, NativelyPublicationEvents.published(identity, revision: 1))
+    XCTAssertEqual(apply(publicationPacket(.publicationPublish(publish))), .ok)
+    XCTAssertEqual(apply(publicationPacket(.publicationQueryStatus(identity))), .ok)
+    XCTAssertEqual(events.suffix(2).first, NativelyPublicationEvents.status(identity,
+      revision: 1, phase: 4))
+    XCTAssertEqual(events.last, NativelyPublicationEvents.published(identity, revision: 1))
+
+    let successor = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 2, expectedPublishedGeneration: 1,
+      candidateRootId: 103)
+    let nextOpen = NativelyPublicationOpen(identity: successor, oldRootId: 102,
+      scopeKind: 0)
+    XCTAssertEqual(apply(publicationPacket(.publicationOpen(nextOpen))), .ok)
+    XCTAssertEqual(apply(publicationPacket(.publicationQueryStatus(successor))), .ok)
+    XCTAssertEqual(events.last, NativelyPublicationEvents.status(successor,
+      revision: 0, phase: 0))
+    XCTAssertTrue(host.registry[102] === candidate)
+    XCTAssertTrue(candidate.superview === boundary)
+
+    let abort = NativelyPublicationAbort(identity: successor, reason: 0)
+    XCTAssertEqual(apply(publicationPacket(.publicationAbort(abort))), .ok)
+    XCTAssertEqual(events.last, NativelyPublicationEvents.aborted(successor,
+      revision: 0, superseded: false))
+    XCTAssertEqual(apply(publicationPacket(.publicationQueryStatus(successor))), .ok)
+    XCTAssertEqual(Array(events.suffix(2)), [
+      NativelyPublicationEvents.status(successor, revision: 0, phase: 5),
+      NativelyPublicationEvents.aborted(successor, revision: 0, superseded: false),
+    ])
+    XCTAssertTrue(candidate.superview === boundary)
+
+    let unknown = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 99, expectedPublishedGeneration: 1,
+      candidateRootId: 199)
+    XCTAssertEqual(apply(publicationPacket(.publicationQueryStatus(unknown))), .ok)
+    XCTAssertEqual(events.last, NativelyPublicationEvents.status(unknown,
+      revision: 0, phase: 8))
+
+    host.reset()
+    XCTAssertEqual(apply(publicationPacket(.publicationOpen(open))),
+      .publicationStaleEpoch)
+    XCTAssertEqual(apply(publicationPacket(.publicationStage(stage))),
+      .publicationStaleEpoch)
+    XCTAssertEqual(apply(publicationPacket(.publicationPublish(publish))),
+      .publicationStaleEpoch)
+    XCTAssertEqual(apply(publicationPacket(.publicationAbort(abort))),
+      .publicationStaleEpoch)
+    XCTAssertEqual(apply(publicationPacket(.publicationQueryStatus(successor))),
+      .publicationStaleEpoch)
+  }
+
+  @MainActor
+  func testPublicationStagingCompartmentReceivesUIKitAppearanceAtRealBounds() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: scene)
+    let root = UIViewController()
+    window.rootViewController = root
+    window.makeKeyAndVisible()
+    root.loadViewIfNeeded()
+
+    let host = NativelyIosHost()
+    host.rootView = root.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      host.reset()
+      window.isHidden = true
+      previousKey?.makeKeyAndVisible()
+    }
+
+    let boundary = UIView(frame: root.view.bounds)
+    root.view.addSubview(boundary)
+    let compartment = UIView(frame: root.view.bounds)
+    compartment.isHidden = true
+    boundary.addSubview(compartment)
+
+    let owner = try NativelyPageNavigation(host: host, container: compartment,
+      epoch: host.navigationEpoch, navigator: 999)
+    let route = StagedAppearanceProbe()
+    owner.controller.setViewControllers([route], animated: false)
+    route.loadViewIfNeeded()
+    compartment.layoutIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+
+    XCTAssertEqual(route.view.safeAreaInsets, root.view.safeAreaInsets)
+
+    XCTAssertTrue(owner.controller.parent === root)
+    XCTAssertTrue(route.view.window === window)
+    XCTAssertEqual(route.view.bounds.size, compartment.bounds.size)
+    XCTAssertTrue(route.appeared,
+      "The actual staged navigation owner needs UIKit appearance preparation")
+  }
+
+  @MainActor
+  func testPublicationNoSlotThenZeroOldInsertionPreservesSiblingInScene() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+
+    let containing = UIViewController()
+    root.addChild(containing)
+    containing.view.frame = root.view.bounds
+    root.view.addSubview(containing.view)
+    containing.didMove(toParent: root)
+
+    let host = NativelyIosHost()
+    host.rootView = containing.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      sRetirementEvent = nil
+      host.reset()
+      containing.willMove(toParent: nil)
+      containing.view.removeFromSuperview()
+      containing.removeFromParent()
+    }
+    func apply(_ commands: [NativelyCommand]) {
+      let packet = buildBatchBuffer(commands: commands)
+      packet.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    }
+    func applyPublication(_ command: NativelyCommand) -> NativelyWireError {
+      publicationPacket(command).withUnsafeBytes { host.applyMutations(buffer: $0) }
+    }
+    func publish(_ identity: NativelyPublicationIdentity,
+                 _ mutations: [NativelyCommand]) -> NativelyPublicationPublish {
+      let packet = buildBatchBuffer(commands: mutations)
+      return NativelyPublicationPublish(identity: identity, stageRevision: 1,
+        mutationBytes: Data(packet.dropFirst(16)), mutations: mutations)
+    }
+    var publicationEvents: [Data] = []
+    host.eventDispatcher = retirementEventDispatcher
+    sRetirementEvent = { name, bytes in
+      if name == "publication" { publicationEvents.append(bytes) }
+    }
+
+    apply([
+      .createNode(id: 100, viewType: "UIView"),
+      .createNode(id: 101, viewType: "UIView"),
+      .createNode(id: 102, viewType: "UIButton"),
+      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 500),
+      .setFrame(id: 101, x: 0, y: 0, width: 320, height: 220),
+      .setFrame(id: 102, x: 0, y: 250, width: 100, height: 50),
+      .insertChild(parentId: 100, childId: 101, index: 0),
+      .insertChild(parentId: 100, childId: 102, index: 1),
+    ])
+    XCTAssertEqual(host.mountContentRoot(100), .ok)
+    let boundary = try XCTUnwrap(host.registry[100])
+    let old = try XCTUnwrap(host.registry[101])
+    let sibling = try XCTUnwrap(host.registry[102])
+
+    let removal = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 0)
+    XCTAssertEqual(applyPublication(.publicationOpen(NativelyPublicationOpen(identity: removal,
+      oldRootId: 101, scopeKind: 0))), .ok)
+    XCTAssertEqual(applyPublication(.publicationStage(NativelyPublicationStage(identity: removal,
+      revision: 1, requirements: [], mutations: []))), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(removal, revision: 1))
+    XCTAssertEqual(publicationEvents.last,
+      NativelyPublicationEvents.drawable(removal, revision: 1))
+    XCTAssertEqual(applyPublication(.publicationPublish(publish(removal, [
+      .removeChild(parentId: 100, childId: 101),
+      .deleteNode(id: 101),
+    ]))), .ok)
+    XCTAssertEqual(publicationEvents.last,
+      NativelyPublicationEvents.published(removal, revision: 1))
+    XCTAssertNil(host.registry[101])
+    XCTAssertNil(old.superview)
+    XCTAssertTrue(sibling.superview === boundary)
+
+    let insertion = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 2, expectedPublishedGeneration: 1,
+      candidateRootId: 103)
+    XCTAssertEqual(applyPublication(.publicationOpen(NativelyPublicationOpen(identity: insertion,
+      oldRootId: 0, scopeKind: 0))), .ok)
+    let staged: [NativelyCommand] = [
+      .createNode(id: 103, viewType: "UIView"),
+      .setFrame(id: 103, x: 0, y: 0, width: 320, height: 220),
+    ]
+    XCTAssertEqual(applyPublication(.publicationStage(NativelyPublicationStage(identity: insertion,
+      revision: 1, requirements: [], mutations: staged))), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(insertion, revision: 1))
+    XCTAssertEqual(publicationEvents.last,
+      NativelyPublicationEvents.drawable(insertion, revision: 1))
+    XCTAssertEqual(applyPublication(.publicationPublish(publish(insertion, staged + [
+      .insertChild(parentId: 100, childId: 103, index: 1),
+    ]))), .ok)
+    XCTAssertEqual(publicationEvents.last,
+      NativelyPublicationEvents.published(insertion, revision: 1))
+    XCTAssertTrue(host.registry[103]?.superview === boundary)
+    XCTAssertTrue(sibling.superview === boundary)
+    XCTAssertTrue(boundary.subviews.first === sibling)
+  }
+
+  @MainActor
+  func testPublicationStageKeepsRealCandidateUnpublishedThroughContentReady() throws {
+    let wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
+    UIApplication.shared.isIdleTimerDisabled = true
+    defer { UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled }
+
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+
+    let containingController = UIViewController()
+    root.addChild(containingController)
+    containingController.view.frame = root.view.bounds
+    containingController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    root.view.addSubview(containingController.view)
+    containingController.didMove(toParent: root)
+
+    let host = NativelyIosHost()
+    host.rootView = containingController.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      sRetirementEvent = nil
+      host.reset()
+      containingController.willMove(toParent: nil)
+      containingController.view.removeFromSuperview()
+      containingController.removeFromParent()
+    }
+
+    func apply(_ commands: [NativelyCommand]) {
+      let batch = buildBatchBuffer(commands: commands)
+      batch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    }
+
+    apply([
+      .createNode(id: 100, viewType: "UIView"),
+      .createNode(id: 101, viewType: "UIView"),
+      .createNode(id: 102, viewType: "UIButton"),
+      .createNode(id: 103, viewType: "UITextField"),
+      .createNode(id: 113, viewType: "UITextField"),
+      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 500),
+      .setFrame(id: 101, x: 0, y: 0, width: 320, height: 220),
+      .setFrame(id: 102, x: 0, y: 250, width: 100, height: 50),
+      .setFrame(id: 103, x: 0, y: 320, width: 200, height: 50),
+      .setFrame(id: 113, x: 20, y: 20, width: 200, height: 50),
+      .insertChild(parentId: 101, childId: 113, index: 0),
+      .insertChild(parentId: 100, childId: 101, index: 0),
+      .insertChild(parentId: 100, childId: 102, index: 1),
+      .insertChild(parentId: 100, childId: 103, index: 2),
+      .registerEvent(id: 102, eventType: "onPressed"),
+    ])
+    XCTAssertEqual(host.mountContentRoot(100), .ok)
+    let boundary = try XCTUnwrap(host.registry[100])
+    boundary.clipsToBounds = true
+    boundary.semanticContentAttribute = .forceRightToLeft
+    let old = try XCTUnwrap(host.registry[101])
+    let sibling = try XCTUnwrap(host.registry[102] as? UIButton)
+    let siblingEditor = try XCTUnwrap(host.registry[103] as? NativelyTextField)
+    let oldEditor = try XCTUnwrap(host.registry[113] as? NativelyTextField)
+    XCTAssertTrue(oldEditor.becomeFirstResponder())
+    let identity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 104)
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+      identity: identity, oldRootId: 101, scopeKind: 0)), .ok)
+
+    let firstMutations: [NativelyCommand] = [
+      .createNode(id: 104, viewType: "UIView"),
+      .createNode(id: 105, viewType: "UIView"),
+      .createNode(id: 106, viewType: "UIView"),
+      .createNode(id: 107, viewType: "UITextField"),
+      .createNode(id: 108, viewType: "UIButton"),
+      .createNode(id: 112, viewType: "UIScrollView"),
+      .setFrame(id: 104, x: 10, y: 15, width: 300, height: 200),
+      .setFrame(id: 105, x: 0, y: 0, width: 300, height: 200),
+      .setFrame(id: 106, x: 0, y: 0, width: 300, height: 200),
+      .setFrame(id: 107, x: 10, y: 10, width: 150, height: 50),
+      .setFrame(id: 108, x: 10, y: 80, width: 150, height: 50),
+      .setFrame(id: 112, x: 170, y: 80, width: 100, height: 100),
+      .insertChild(parentId: 104, childId: 105, index: 0),
+      .insertChild(parentId: 106, childId: 107, index: 0),
+      .insertChild(parentId: 106, childId: 108, index: 1),
+      .insertChild(parentId: 106, childId: 112, index: 2),
+      .registerEvent(id: 108, eventType: "onPressed"),
+      .setProperty(id: 108, name: "title", value: .stringValue("Candidate")),
+    ]
+    func stage(_ revision: UInt64, _ mutations: [NativelyCommand],
+               requirements: [NativelyPublicationRequirement] = []) -> NativelyPublicationStage {
+      NativelyPublicationStage(identity: identity, revision: revision,
+        requirements: requirements, mutations: mutations)
+    }
+    let first = stage(1, firstMutations)
+    let originalSubviews = boundary.subviews.count
+    XCTAssertEqual(host.stagePublication(stage(1, firstMutations + [
+      .insertChild(parentId: 999, childId: 107, index: 0)
+    ])), .invalidPublication)
+    XCTAssertNil(host.registry[104])
+    XCTAssertEqual(boundary.subviews.count, originalSubviews)
+    XCTAssertEqual(host.stagePublication(stage(2, firstMutations)), .invalidPublication)
+    XCTAssertEqual(boundary.subviews.count, originalSubviews)
+    XCTAssertNil(host.registry[104])
+    XCTAssertEqual(host.stagePublication(first), .ok)
+
+    let candidate = try XCTUnwrap(host.registry[104])
+    let navigatorView = try XCTUnwrap(host.registry[105])
+    let content = try XCTUnwrap(host.registry[106])
+    let candidateEditor = try XCTUnwrap(host.registry[107] as? NativelyTextField)
+    let candidateButton = try XCTUnwrap(host.registry[108] as? UIButton)
+    let candidateScroll = try XCTUnwrap(host.registry[112] as? UIScrollView)
+    let compartment = try XCTUnwrap(candidate.superview)
+    XCTAssertTrue(compartment.superview === boundary)
+    XCTAssertTrue(compartment.window === window)
+    XCTAssertTrue(compartment.isHidden)
+    XCTAssertFalse(compartment.isUserInteractionEnabled)
+    XCTAssertTrue(compartment.accessibilityElementsHidden)
+    XCTAssertFalse(compartment.accessibilityViewIsModal)
+    XCTAssertTrue(navigatorView.superview === candidate)
+    XCTAssertEqual(candidate.frame, CGRect(x: 10, y: 15, width: 300, height: 200))
+    XCTAssertNotEqual(candidate.frame, old.frame)
+    XCTAssertTrue(compartment.clipsToBounds)
+    XCTAssertEqual(candidate.effectiveUserInterfaceLayoutDirection, .rightToLeft)
+
+    let wrongEpoch = NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch + 1,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 104)
+    let wrongBoundary = NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch,
+      boundaryNodeId: 102, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 104)
+    let wrongPublication = NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch,
+      boundaryNodeId: 100, publicationId: 2, expectedPublishedGeneration: 0,
+      candidateRootId: 104)
+    let wrongBaseline = NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 1,
+      candidateRootId: 104)
+    let wrongCandidate = NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 109)
+    let wrongIdentities: [(NativelyPublicationIdentity, NativelyWireError)] = [
+      (wrongEpoch, .publicationStaleEpoch),
+      (wrongBoundary, .invalidPublication),
+      (wrongPublication, .invalidPublication),
+      (wrongBaseline, .invalidPublication),
+      (wrongCandidate, .invalidPublication),
+    ]
+    for (wrong, error) in wrongIdentities {
+      XCTAssertEqual(host.stagePublication(NativelyPublicationStage(identity: wrong,
+        revision: 2, requirements: [], mutations: [])), error)
+    }
+    XCTAssertEqual(host.stagePublication(stage(3, [])), .invalidPublication)
+    XCTAssertEqual(host.stagePublication(stage(2, [
+      .setFrame(id: 104, x: 0, y: 0, width: 321, height: 220)
+    ])), .publicationGeometryMismatch)
+    XCTAssertEqual(host.stagePublication(stage(2, [], requirements: [
+      NativelyPublicationRequirement(navigatorNodeId: 105, presentationId: 1,
+        contentRootId: 106, metricsGeneration: 1)
+    ])), .invalidPublication)
+    XCTAssertTrue(host.registry[104] === candidate)
+    XCTAssertTrue(candidate.superview === compartment)
+    XCTAssertEqual(boundary.subviews.filter { $0 === compartment }.count, 1)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertFalse(old.isHidden)
+    XCTAssertTrue(old.accessibilityElementsHidden)
+    XCTAssertTrue(sibling.superview === boundary)
+    XCTAssertFalse(sibling.accessibilityElementsHidden)
+    XCTAssertFalse(candidateEditor.becomeFirstResponder())
+    XCTAssertTrue(oldEditor.isFirstResponder)
+
+    XCTAssertEqual(host.stagePublication(first), .ok)
+    XCTAssertTrue(host.registry[104] === candidate)
+    XCTAssertTrue(candidate.superview === compartment)
+    XCTAssertEqual(boundary.subviews.filter { $0 === compartment }.count, 1)
+    XCTAssertEqual(host.stagePublication(stage(1, firstMutations + [
+      .setFrame(id: 104, x: 1, y: 0, width: 319, height: 220)
+    ])), .invalidPublication)
+    XCTAssertEqual(candidate.frame, CGRect(x: 10, y: 15, width: 300, height: 200))
+
+    let navIdentity = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 105, transaction: 1, revision: 0)
+    let route = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+      root: 106, presenter: 0, kind: 0)
+    let prepare = NativelyNavigationCommand(action: 1, identity: navIdentity,
+      edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: route)])
+    let metrics = expectation(description: "staged route actual metrics")
+    let updatedMetrics = expectation(description: "staged route updated metrics")
+    var measuredGeneration: UInt64 = 0
+    var measuredEnvironment: [UInt8] = []
+    var awaitingUpdatedMetrics = false
+    var unexpectedNavigationEvents: [UInt8] = []
+    var drawableEvents: [Data] = []
+    var applicationTapCount = 0
+    var runtimeFrameWork: (() -> Void)?
+    host.eventDispatcher = retirementEventDispatcher
+    sRetirementEvent = { name, bytes in
+      if name == "__natively_runtime_frame__" {
+        let work = runtimeFrameWork
+        runtimeFrameWork = nil
+        work?()
+        return
+      }
+      if name == "onPressed" {
+        applicationTapCount += 1
+        return
+      }
+      if name == "publication" {
+        drawableEvents.append(bytes)
+        return
+      }
+      guard name == "navigation", bytes.count > 2 else { return }
+      if bytes[2] == 2, bytes.count >= 231 {
+        measuredGeneration = (0..<8).reduce(UInt64(0)) {
+          $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+        }
+        measuredEnvironment = Array(bytes[55..<231])
+        if awaitingUpdatedMetrics { updatedMetrics.fulfill() }
+        else { metrics.fulfill() }
+      } else {
+        unexpectedNavigationEvents.append(bytes[2])
+      }
+    }
+    runtimeFrameWork = {
+      let ready = NativelyNavigationCommand(action: 2, identity: navIdentity,
+        presentation: 1, generation: measuredGeneration)
+      XCTAssertEqual(host.stagePublication(stage(3, [.navigation(ready)])), .ok)
+    }
+    XCTAssertEqual(host.stagePublication(stage(2, [.navigation(prepare)])), .ok)
+    let owner = try XCTUnwrap(host.pageNavigators[105])
+    XCTAssertTrue(owner.controller.parent === containingController)
+    XCTAssertTrue(owner.controller.view.superview === navigatorView)
+    wait(for: [metrics], timeout: 8)
+    XCTAssertTrue(unexpectedNavigationEvents.isEmpty)
+    XCTAssertGreaterThan(measuredGeneration, 0)
+    let actualRoute = try XCTUnwrap(owner.controller.topViewController)
+    func measuredDouble(_ offset: Int) -> Double {
+      let bits = (0..<8).reduce(UInt64(0)) {
+        $0 | UInt64(measuredEnvironment[offset + $1]) << ($1 * 8)
+      }
+      return Double(bitPattern: bits)
+    }
+    XCTAssertEqual(actualRoute.view.bounds.size, CGSize(width: 300, height: 200))
+    XCTAssertEqual(measuredEnvironment, host.sampleEnvironment(in: actualRoute.view).encode())
+    XCTAssertEqual(measuredDouble(8), Double(actualRoute.view.bounds.width))
+    XCTAssertEqual(measuredDouble(16), Double(actualRoute.view.bounds.height))
+    XCTAssertEqual(measuredDouble(64), Double(actualRoute.view.safeAreaInsets.left))
+    XCTAssertEqual(measuredDouble(72), Double(actualRoute.view.safeAreaInsets.top))
+    XCTAssertEqual(measuredDouble(80), Double(actualRoute.view.safeAreaInsets.right))
+    XCTAssertEqual(measuredDouble(88), Double(actualRoute.view.safeAreaInsets.bottom))
+    XCTAssertEqual(measuredEnvironment[132], 0)
+    XCTAssertEqual(actualRoute.view.effectiveUserInterfaceLayoutDirection, .rightToLeft)
+    XCTAssertTrue(host.registry[104] === candidate)
+    XCTAssertTrue(host.registry[106] === content)
+    XCTAssertTrue(host.pageNavigators[105] === owner)
+    XCTAssertTrue(content.superview === owner.controller.topViewController?.view)
+    XCTAssertTrue(owner.controller.topViewController?.view.window === window)
+    XCTAssertTrue(drawableEvents.isEmpty)
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 3))
+    let begin = NativelyNavigationCommand(action: 3, identity: navIdentity)
+    let acknowledge = NativelyNavigationCommand(action: 4, identity: navIdentity,
+      outcome: 0, actualRevision: 1)
+    XCTAssertEqual(host.stagePublication(stage(4, [.navigation(begin)])), .invalidPublication)
+    XCTAssertEqual(host.stagePublication(stage(4, [.navigation(acknowledge)])), .invalidPublication)
+    XCTAssertFalse(owner.acceptsControl(begin))
+    XCTAssertFalse(owner.acceptsControl(acknowledge))
+    XCTAssertTrue(unexpectedNavigationEvents.isEmpty)
+    XCTAssertEqual(host.stagePublication(stage(4, [], requirements: [
+      NativelyPublicationRequirement(navigatorNodeId: 105,
+        presentationId: 1, contentRootId: 106,
+        metricsGeneration: measuredGeneration)
+    ])), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(identity, revision: 4))
+    XCTAssertEqual(drawableEvents, [NativelyPublicationEvents.drawable(identity, revision: 4)])
+    XCTAssertTrue(oldEditor.isFirstResponder)
+    let focusedCanonical: [NativelyCommand] = [
+      .removeChild(parentId: 100, childId: 101),
+      .removeChild(parentId: 101, childId: 113),
+      .deleteNode(id: 113),
+      .deleteNode(id: 101),
+    ] + firstMutations + [
+      .insertChild(parentId: 100, childId: 104, index: 0),
+    ]
+    let focusedPacket = buildBatchBuffer(commands: focusedCanonical)
+    XCTAssertEqual(host.publishPublication(NativelyPublicationPublish(identity: identity,
+      stageRevision: 4, mutationBytes: Data(focusedPacket.dropFirst(16)),
+      mutations: focusedCanonical)),
+      .publicationPlatformUnavailable)
+    XCTAssertTrue(oldEditor.isFirstResponder)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(candidate.superview === compartment)
+    XCTAssertTrue(host.isPublicationDrawable(identity, revision: 4))
+    oldEditor.resignFirstResponder()
+    XCTAssertTrue(siblingEditor.becomeFirstResponder())
+    let firstDrawable = drawableEvents[0]
+    func eventUInt64(_ bytes: Data, at offset: Int) -> UInt64 {
+      (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[offset + $1]) << ($1 * 8) }
+    }
+    XCTAssertEqual(firstDrawable.count, 60)
+    XCTAssertEqual(Array(firstDrawable[0..<7]), [1, 0, 1, 53, 0, 0, 0])
+    XCTAssertEqual(eventUInt64(firstDrawable, at: 7), identity.sessionEpoch)
+    XCTAssertEqual(eventUInt64(firstDrawable, at: 15), identity.boundaryNodeId)
+    XCTAssertEqual(eventUInt64(firstDrawable, at: 23), identity.publicationId)
+    XCTAssertEqual(eventUInt64(firstDrawable, at: 31), identity.expectedPublishedGeneration)
+    XCTAssertEqual(eventUInt64(firstDrawable, at: 39), identity.candidateRootId)
+    XCTAssertEqual(eventUInt64(firstDrawable, at: 47), 4)
+    XCTAssertEqual(Array(firstDrawable[55..<60]), [2, 0, 0, 0, 0])
+    XCTAssertEqual(host.stagePublication(stage(4, [], requirements: [
+      NativelyPublicationRequirement(navigatorNodeId: 105,
+        presentationId: 1, contentRootId: 106,
+        metricsGeneration: measuredGeneration)
+    ])), .ok)
+    XCTAssertEqual(drawableEvents.count, 1)
+    XCTAssertFalse(host.isPublicationDrawable(wrongEpoch, revision: 4))
+    for wrongIdentity in [
+      NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch,
+        boundaryNodeId: identity.boundaryNodeId + 1,
+        publicationId: identity.publicationId,
+        expectedPublishedGeneration: identity.expectedPublishedGeneration,
+        candidateRootId: identity.candidateRootId),
+      NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch,
+        boundaryNodeId: identity.boundaryNodeId,
+        publicationId: identity.publicationId + 1,
+        expectedPublishedGeneration: identity.expectedPublishedGeneration,
+        candidateRootId: identity.candidateRootId),
+      NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch,
+        boundaryNodeId: identity.boundaryNodeId,
+        publicationId: identity.publicationId,
+        expectedPublishedGeneration: identity.expectedPublishedGeneration + 1,
+        candidateRootId: identity.candidateRootId),
+      NativelyPublicationIdentity(sessionEpoch: identity.sessionEpoch,
+        boundaryNodeId: identity.boundaryNodeId,
+        publicationId: identity.publicationId,
+        expectedPublishedGeneration: identity.expectedPublishedGeneration,
+        candidateRootId: identity.candidateRootId + 1),
+    ] {
+      XCTAssertFalse(host.isPublicationDrawable(wrongIdentity, revision: 4))
+    }
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 3))
+    let routeController = try XCTUnwrap(owner.controller.topViewController)
+    XCTAssertFalse(owner.edgePopGestureRecognizer?.isEnabled ?? true)
+    candidateButton.sendActions(for: .touchUpInside)
+    XCTAssertEqual(applicationTapCount, 0)
+    candidateScroll.contentSize = CGSize(width: 200, height: 300)
+    let stagedScrollHit = boundary.hitTest(CGPoint(x: 200, y: 120), with: nil)
+    XCTAssertFalse(stagedScrollHit === candidateScroll)
+    XCTAssertFalse(stagedScrollHit?.isDescendant(of: compartment) ?? false)
+    XCTAssertEqual(candidateScroll.contentOffset, .zero)
+    sibling.sendActions(for: .touchUpInside)
+    XCTAssertEqual(applicationTapCount, 1)
+
+    let originalGeneration = measuredGeneration
+    let originalRoute = routeController
+    awaitingUpdatedMetrics = true
+    boundary.frame.size.width = 300
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 4))
+    XCTAssertEqual(host.stagePublication(stage(5, [
+      .setFrame(id: 104, x: 10, y: 15, width: 280, height: 200),
+      .setFrame(id: 105, x: 0, y: 0, width: 280, height: 200),
+      .setFrame(id: 106, x: 0, y: 0, width: 280, height: 200),
+    ])), .ok)
+    containingController.view.layoutIfNeeded()
+    compartment.layoutIfNeeded()
+    owner.controller.view.layoutIfNeeded()
+    routeController.view.layoutIfNeeded()
+    wait(for: [updatedMetrics], timeout: 8)
+    XCTAssertTrue(unexpectedNavigationEvents.isEmpty)
+    XCTAssertGreaterThan(measuredGeneration, originalGeneration)
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 5))
+    XCTAssertEqual(candidate.frame, CGRect(x: 10, y: 15, width: 280, height: 200))
+    XCTAssertEqual(routeController.view.bounds.size, CGSize(width: 280, height: 200))
+    XCTAssertEqual(measuredEnvironment, host.sampleEnvironment(in: routeController.view).encode())
+    XCTAssertEqual(measuredDouble(8), Double(routeController.view.bounds.width))
+    XCTAssertEqual(measuredDouble(16), Double(routeController.view.bounds.height))
+    XCTAssertTrue(host.registry[104] === candidate)
+    XCTAssertTrue(host.registry[106] === content)
+    XCTAssertTrue(owner.controller.topViewController === originalRoute)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(siblingEditor.isFirstResponder)
+    XCTAssertEqual(host.stagePublication(stage(6, [], requirements: [
+      NativelyPublicationRequirement(navigatorNodeId: 105,
+        presentationId: 1, contentRootId: 106,
+        metricsGeneration: originalGeneration)
+    ])), .invalidPublication)
+    XCTAssertEqual(host.stagePublication(stage(6, [.navigation(
+      NativelyNavigationCommand(action: 2, identity: navIdentity,
+        presentation: 1, generation: measuredGeneration))])), .ok)
+    XCTAssertEqual(host.stagePublication(stage(7, [], requirements: [
+      NativelyPublicationRequirement(navigatorNodeId: 105,
+        presentationId: 1, contentRootId: 106,
+        metricsGeneration: measuredGeneration)
+    ])), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(identity, revision: 7))
+    XCTAssertEqual(drawableEvents, [
+      NativelyPublicationEvents.drawable(identity, revision: 4),
+      NativelyPublicationEvents.drawable(identity, revision: 7),
+    ])
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 4))
+    let drawableFrame = candidate.frame
+    candidate.frame.origin.x += 1
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 7))
+    XCTAssertEqual(host.publishPublication(NativelyPublicationPublish(identity: identity,
+      stageRevision: 7, mutationBytes: Data(), mutations: [])), .publicationNotDrawable)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(candidate.superview === compartment)
+    candidate.frame = drawableFrame
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 7))
+    XCTAssertEqual(host.stagePublication(stage(8, [], requirements: [
+      NativelyPublicationRequirement(navigatorNodeId: 105,
+        presentationId: 1, contentRootId: 107,
+        metricsGeneration: measuredGeneration)
+    ])), .invalidPublication)
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 7))
+    XCTAssertEqual(host.stagePublication(stage(8, [], requirements: [
+      NativelyPublicationRequirement(navigatorNodeId: 105,
+        presentationId: 1, contentRootId: 106,
+        metricsGeneration: measuredGeneration)
+    ])), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(identity, revision: 8))
+    XCTAssertEqual(drawableEvents.last,
+      NativelyPublicationEvents.drawable(identity, revision: 8))
+    XCTAssertFalse(candidateEditor.becomeFirstResponder())
+    XCTAssertTrue(siblingEditor.isFirstResponder)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(sibling.superview === boundary)
+    XCTAssertTrue(siblingEditor.becomeFirstResponder())
+
+    apply([
+      .createNode(id: 109, viewType: "UIView"),
+      .createNode(id: 110, viewType: "UIView"),
+      .createNode(id: 111, viewType: "UIView"),
+      .setFrame(id: 109, x: 200, y: 400, width: 110, height: 90),
+      .setFrame(id: 110, x: 0, y: 0, width: 110, height: 90),
+      .setFrame(id: 111, x: 0, y: 0, width: 110, height: 90),
+      .insertChild(parentId: 100, childId: 109, index: 3),
+    ])
+    let bContainer = try XCTUnwrap(host.registry[109])
+    let bFirstContent = try XCTUnwrap(host.registry[110])
+    let bSecondContent = try XCTUnwrap(host.registry[111])
+    let bOwner = try NativelyPageNavigation(host: host, container: bContainer,
+      epoch: host.navigationEpoch, navigator: 109)
+    var bActive: NativelyNavigationIdentity?
+    var bPresentation: UInt64 = 0
+    var bGeneration: UInt64 = 0
+    var bSettlements = 0
+    sRetirementEvent = { name, bytes in
+      if name == "__natively_runtime_frame__", let id = bActive,
+         bGeneration > 0 {
+        let generation = bGeneration
+        bGeneration = 0
+        do {
+          XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 2,
+            identity: id, presentation: bPresentation, generation: generation)))
+          XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 3,
+            identity: id)))
+        } catch { XCTFail("B preparation failed: \(error)") }
+        return
+      }
+      guard name == "navigation", bytes.count > 23 else { return }
+      let navigator = (0..<8).reduce(UInt64(0)) {
+        $0 | UInt64(bytes[15 + $1]) << ($1 * 8)
+      }
+      guard navigator == 109 else { return }
+      if bytes[2] == 2 {
+        bGeneration = (0..<8).reduce(UInt64(0)) {
+          $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+        }
+      } else if bytes[2] == 4 {
+        bSettlements += 1
+      }
+    }
+    func waitForB(_ expected: Int) {
+      let deadline = Date().addingTimeInterval(8)
+      while bSettlements < expected && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      XCTAssertEqual(bSettlements, expected)
+    }
+    let bFirst = NativelyNavigationPresentation(lifetime: 11, presentation: 11,
+      root: 110, presenter: 0, kind: 0)
+    let bSecond = NativelyNavigationPresentation(lifetime: 12, presentation: 12,
+      root: 111, presenter: 0, kind: 0)
+    let bInitialId = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 109, transaction: 1, revision: 0)
+    bActive = bInitialId
+    bPresentation = 11
+    try bOwner.prepare(NativelyNavigationCommand(action: 1, identity: bInitialId,
+      edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: bFirst)]))
+    waitForB(1)
+    XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 4,
+      identity: bInitialId, outcome: 0, actualRevision: 1)))
+    let bInitialController = try XCTUnwrap(bOwner.controller.topViewController)
+    XCTAssertTrue(bFirstContent.superview === bInitialController.view)
+
+    let bPushId = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 109, transaction: 3, revision: 1)
+    bActive = bPushId
+    bPresentation = 12
+    try bOwner.prepare(NativelyNavigationCommand(action: 1, identity: bPushId,
+      edits: [NativelyNavigationEdit(kind: 1, index: 1, incoming: bSecond)]))
+    waitForB(2)
+    XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 4,
+      identity: bPushId, outcome: 0, actualRevision: 2)))
+    XCTAssertTrue(bSecondContent.superview === bOwner.controller.topViewController?.view)
+
+    let bPopId = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 109, transaction: 5, revision: 2)
+    bActive = bPopId
+    try bOwner.prepare(NativelyNavigationCommand(action: 1, identity: bPopId,
+      edits: [NativelyNavigationEdit(kind: 0, index: 1, lifetime: 12,
+        oldPresentation: 12)]))
+    XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 3,
+      identity: bPopId)))
+    waitForB(3)
+    XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 4,
+      identity: bPopId, outcome: 0, actualRevision: 3)))
+    XCTAssertTrue(bOwner.controller.topViewController === bInitialController)
+    XCTAssertTrue(bOwner.controller.parent === containingController)
+    XCTAssertTrue(bContainer.superview === boundary)
+    XCTAssertTrue(host.registry[110] === bFirstContent)
+    XCTAssertTrue(host.registry[111] === bSecondContent)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(candidate.superview === compartment)
+    XCTAssertTrue(host.pageNavigators[105] === owner)
+
+    let candidateAfterResize = candidate.frame
+    boundary.removeFromSuperview()
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 8))
+    XCTAssertEqual(host.stagePublication(stage(9, [])), .publicationPlatformUnavailable)
+    XCTAssertTrue(host.registry[104] === candidate)
+    XCTAssertEqual(candidate.frame, candidateAfterResize)
+    containingController.view.addSubview(boundary)
+    XCTAssertEqual(host.stagePublication(stage(9, [], requirements: [
+      NativelyPublicationRequirement(navigatorNodeId: 105,
+        presentationId: 1, contentRootId: 106,
+        metricsGeneration: measuredGeneration)
+    ])), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(identity, revision: 9))
+    XCTAssertFalse(candidateEditor.becomeFirstResponder())
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(sibling.superview === boundary)
+    XCTAssertTrue(siblingEditor.becomeFirstResponder())
+
+    let canonical: [NativelyCommand] = [
+      .removeChild(parentId: 100, childId: 101),
+      .removeChild(parentId: 101, childId: 113),
+      .deleteNode(id: 113),
+      .deleteNode(id: 101),
+    ] + firstMutations.prefix(6) + [
+      .setFrame(id: 104, x: 10, y: 15, width: 280, height: 200),
+      .setFrame(id: 105, x: 0, y: 0, width: 280, height: 200),
+      .setFrame(id: 106, x: 0, y: 0, width: 280, height: 200),
+    ] + Array(firstMutations[9...]) + [
+      .insertChild(parentId: 100, childId: 104, index: 0),
+    ]
+    func publish(_ revision: UInt64, _ mutations: [NativelyCommand],
+                 identity selected: NativelyPublicationIdentity? = nil) -> NativelyPublicationPublish {
+      let packet = buildBatchBuffer(commands: mutations)
+      return NativelyPublicationPublish(identity: selected ?? identity,
+        stageRevision: revision, mutationBytes: Data(packet.dropFirst(16)),
+        mutations: mutations)
+    }
+    let request = publish(9, canonical)
+    let originalViews = boundary.subviews
+    XCTAssertEqual(host.publishPublication(publish(8, canonical)), .invalidPublication)
+    XCTAssertEqual(host.publishPublication(publish(9, canonical.dropLast())), .invalidPublication)
+    XCTAssertEqual(host.publishPublication(publish(9, canonical.filter {
+      if case .setFrame(let id, _, _, _, _) = $0 { return id != 104 }
+      return true
+    })), .invalidPublication)
+    XCTAssertEqual(host.publishPublication(publish(9, canonical, identity: wrongEpoch)),
+      .publicationStaleEpoch)
+    XCTAssertTrue(boundary.subviews.elementsEqual(originalViews, by: { $0 === $1 }))
+    XCTAssertTrue(host.registry[101] === old)
+    XCTAssertTrue(candidate.superview === compartment)
+    XCTAssertTrue(siblingEditor.isFirstResponder)
+
+    var orderedEvents: [String] = []
+    let frameObserver = NativeSequenceFrameObserver()
+    let stagedFrame = expectation(description: "UIKit frame before publication")
+    let publishedFrame = expectation(description: "UIKit frame after publication")
+    let publishedSettlement = expectation(description: "Published navigation settlement")
+    var publicationStarted = false
+    var observedPublishedFrame = false
+    var eligibleFrames = 0
+    var blankFrames = 0
+    frameObserver.onFrame = {
+      eligibleFrames += 1
+      let oldVisible = old.superview === boundary && old.window === window && !old.isHidden
+      let candidateVisible = candidate.superview === boundary &&
+        candidate.window === window && !candidate.isHidden &&
+        host.registry[104] === candidate &&
+        owner.controller.topViewController === routeController &&
+        content.superview === routeController.view
+      if !oldVisible && !candidateVisible { blankFrames += 1 }
+      if eligibleFrames == 1 { stagedFrame.fulfill() }
+      if publicationStarted && !observedPublishedFrame {
+        observedPublishedFrame = true
+        publishedFrame.fulfill()
+      }
+    }
+    frameObserver.start()
+    defer { frameObserver.stop() }
+    // Frame delivery belongs to UIKit, not an 80 ms wall-clock assumption.
+    wait(for: [stagedFrame], timeout: 8)
+    XCTAssertGreaterThan(eligibleFrames, 0)
+    XCTAssertEqual(blankFrames, 0)
+    var dropInitialPublished = true
+    sRetirementEvent = { name, bytes in
+      if name == "publication" && bytes.count > 55 {
+        if bytes[2] == 2 && dropInitialPublished {
+          dropInitialPublished = false
+          return
+        }
+        orderedEvents.append("publication-\(bytes[2])")
+        if bytes[2] == 2 {
+          XCTAssertTrue(candidate.superview === boundary)
+          XCTAssertNil(old.superview)
+          XCTAssertNil(compartment.superview)
+          XCTAssertFalse(host.isStagedPublicationNode(104))
+          XCTAssertTrue(host.pageNavigators[105] === owner)
+          if orderedEvents.filter({ $0 == "publication-2" }).count == 1 {
+            let publishedBounds = routeController.view.bounds
+            routeController.view.bounds.size.width -= 1
+            do {
+              XCTAssertFalse(try owner.control(begin),
+                "The staging appearance cannot prove a changed published layout")
+            } catch {
+              XCTFail("Stale-layout BEGIN failed unexpectedly: \(error)")
+            }
+            routeController.view.bounds = publishedBounds
+            apply([.navigation(begin)])
+          }
+        }
+      } else if name == "navigation" && bytes.count > 2 {
+        orderedEvents.append("navigation-\(bytes[2])")
+        if bytes[2] == 4 { publishedSettlement.fulfill() }
+      } else if name == "onPressed" {
+        applicationTapCount += 1
+      }
+    }
+    publicationStarted = true
+    XCTAssertEqual(host.publishPublication(request), .ok)
+    XCTAssertFalse(dropInitialPublished)
+    XCTAssertTrue(orderedEvents.isEmpty)
+    XCTAssertEqual(host.queryPublicationStatus(identity), .ok)
+    wait(for: [publishedFrame, publishedSettlement], timeout: 8)
+    XCTAssertGreaterThan(eligibleFrames, 1)
+    XCTAssertEqual(blankFrames, 0)
+    frameObserver.stop()
+    XCTAssertEqual(orderedEvents,
+      ["publication-5", "publication-2", "navigation-3", "navigation-4"])
+    XCTAssertTrue(host.registry[104] === candidate)
+    XCTAssertTrue(host.registry[105] === navigatorView)
+    XCTAssertTrue(host.registry[106] === content)
+    XCTAssertTrue(host.pageNavigators[105] === owner)
+    XCTAssertTrue(owner.controller.topViewController === routeController)
+    XCTAssertTrue(owner.controller.parent === containingController)
+    XCTAssertTrue(candidate.superview === boundary)
+    XCTAssertNil(old.superview)
+    XCTAssertNil(compartment.superview)
+    XCTAssertFalse(host.isStagedPublicationNode(104))
+    XCTAssertFalse(host.isPublicationHeldNode(101))
+    XCTAssertTrue(sibling.superview === boundary)
+    XCTAssertTrue(siblingEditor.isFirstResponder)
+    XCTAssertTrue(candidateButton.isDescendant(of: boundary))
+    XCTAssertTrue(candidate.isUserInteractionEnabled)
+    XCTAssertFalse(candidate.accessibilityElementsHidden)
+    XCTAssertEqual(candidateButton.title(for: .normal), "Candidate")
+    XCTAssertTrue(candidateEditor.becomeFirstResponder())
+    candidateEditor.resignFirstResponder()
+    candidateButton.sendActions(for: .touchUpInside)
+    XCTAssertEqual(applicationTapCount, 2)
+
+    XCTAssertEqual(host.publishPublication(request), .ok)
+    XCTAssertEqual(orderedEvents,
+      ["publication-5", "publication-2", "navigation-3", "navigation-4", "publication-2"])
+    XCTAssertTrue(orderedEvents.contains("navigation-4"))
+    apply([.navigation(acknowledge)])
+    XCTAssertTrue(orderedEvents.contains("navigation-5"))
+
+    apply([
+      .createNode(id: 114, viewType: "UIView"),
+      .setFrame(id: 114, x: 0, y: 0, width: 280, height: 200),
+    ])
+    let aDetailContent = try XCTUnwrap(host.registry[114])
+    let aDetail = NativelyNavigationPresentation(lifetime: 2, presentation: 2,
+      root: 114, presenter: 0, kind: 0)
+    var pendingOwner: NativelyPageNavigation?
+    var pendingIdentity: NativelyNavigationIdentity?
+    var pendingPresentation: UInt64 = 0
+    var pendingGeneration: UInt64 = 0
+    var postPublicationSettlements = 0
+    sRetirementEvent = { name, bytes in
+      if name == "__natively_runtime_frame__", let pendingOwner,
+         let pendingIdentity, pendingGeneration > 0 {
+        let generation = pendingGeneration
+        pendingGeneration = 0
+        do {
+          XCTAssertTrue(try pendingOwner.control(NativelyNavigationCommand(action: 2,
+            identity: pendingIdentity, presentation: pendingPresentation,
+            generation: generation)))
+          XCTAssertTrue(try pendingOwner.control(NativelyNavigationCommand(action: 3,
+            identity: pendingIdentity)))
+        } catch { XCTFail("Post-publication preparation failed: \(error)") }
+        return
+      }
+      guard name == "navigation", bytes.count > 55, let pendingIdentity else { return }
+      let navigator = (0..<8).reduce(UInt64(0)) {
+        $0 | UInt64(bytes[15 + $1]) << ($1 * 8)
+      }
+      guard navigator == pendingIdentity.navigator else { return }
+      if bytes[2] == 2 {
+        pendingGeneration = (0..<8).reduce(UInt64(0)) {
+          $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+        }
+      } else if bytes[2] == 4 {
+        postPublicationSettlements += 1
+      }
+    }
+    func waitForPostPublicationSettlement(_ expected: Int) {
+      let deadline = Date().addingTimeInterval(8)
+      while postPublicationSettlements < expected && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      XCTAssertEqual(postPublicationSettlements, expected)
+    }
+
+    let aPush = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 105, transaction: 3, revision: 1)
+    pendingOwner = owner
+    pendingIdentity = aPush
+    pendingPresentation = 2
+    try owner.prepare(NativelyNavigationCommand(action: 1, identity: aPush,
+      edits: [NativelyNavigationEdit(kind: 1, index: 1, incoming: aDetail)]))
+    waitForPostPublicationSettlement(1)
+    XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 4,
+      identity: aPush, outcome: 0, actualRevision: 2)))
+    XCTAssertTrue(aDetailContent.superview === owner.controller.topViewController?.view)
+
+    let aPop = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 105, transaction: 5, revision: 2)
+    pendingIdentity = aPop
+    try owner.prepare(NativelyNavigationCommand(action: 1, identity: aPop,
+      edits: [NativelyNavigationEdit(kind: 0, index: 1, lifetime: 2,
+        oldPresentation: 2)]))
+    XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3, identity: aPop)))
+    waitForPostPublicationSettlement(2)
+    XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 4,
+      identity: aPop, outcome: 0, actualRevision: 3)))
+    XCTAssertTrue(owner.controller.topViewController === routeController)
+
+    let bSecondPush = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 109, transaction: 7, revision: 3)
+    pendingOwner = bOwner
+    pendingIdentity = bSecondPush
+    pendingPresentation = 12
+    try bOwner.prepare(NativelyNavigationCommand(action: 1, identity: bSecondPush,
+      edits: [NativelyNavigationEdit(kind: 1, index: 1, incoming: bSecond)]))
+    waitForPostPublicationSettlement(3)
+    XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 4,
+      identity: bSecondPush, outcome: 0, actualRevision: 4)))
+    XCTAssertTrue(bSecondContent.superview === bOwner.controller.topViewController?.view)
+
+    let bSecondPop = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 109, transaction: 9, revision: 4)
+    pendingIdentity = bSecondPop
+    try bOwner.prepare(NativelyNavigationCommand(action: 1, identity: bSecondPop,
+      edits: [NativelyNavigationEdit(kind: 0, index: 1, lifetime: 12,
+        oldPresentation: 12)]))
+    XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 3,
+      identity: bSecondPop)))
+    waitForPostPublicationSettlement(4)
+    XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 4,
+      identity: bSecondPop, outcome: 0, actualRevision: 5)))
+    XCTAssertTrue(bOwner.controller.topViewController === bInitialController)
+    XCTAssertTrue(host.pageNavigators[105] === owner)
+    XCTAssertTrue(host.pageNavigators[109] === bOwner)
+
+    let retirement = NativelyNavigationCommand(action: 6,
+      identity: NativelyNavigationIdentity(epoch: host.navigationEpoch,
+        navigator: 105, transaction: 11, revision: 3))
+    XCTAssertTrue(try owner.control(retirement))
+    XCTAssertNil(host.pageNavigators[105])
+    apply([
+      .unregisterEvent(id: 108, eventType: "onPressed"),
+      .removeChild(parentId: 106, childId: 107),
+      .removeChild(parentId: 106, childId: 108),
+      .removeChild(parentId: 106, childId: 112),
+      .deleteNode(id: 107),
+      .deleteNode(id: 108),
+      .deleteNode(id: 112),
+      .deleteNode(id: 106),
+      .deleteNode(id: 114),
+      .removeChild(parentId: 104, childId: 105),
+      .deleteNode(id: 105),
+      .createNode(id: 115, viewType: "UILabel"),
+      .setFrame(id: 115, x: 20, y: 20, width: 200, height: 40),
+      .setProperty(id: 115, name: "text", value: .stringValue("A retired")),
+      .insertChild(parentId: 104, childId: 115, index: 0),
+    ])
+    XCTAssertTrue(host.registry[115]?.superview === candidate)
+    XCTAssertTrue(candidate.superview === boundary)
+
+    let nextIdentity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 2, expectedPublishedGeneration: 1,
+      candidateRootId: 120)
+    let staleBaseline = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 2, expectedPublishedGeneration: 0,
+      candidateRootId: 120)
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(identity: staleBaseline,
+      oldRootId: 104, scopeKind: 0)), .publicationBaselineMismatch)
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(identity: nextIdentity,
+      oldRootId: 104, scopeKind: 0)), .ok)
+
+    let nextMutations: [NativelyCommand] = [
+      .createNode(id: 120, viewType: "UIView"),
+      .createNode(id: 121, viewType: "UIView"),
+      .createNode(id: 122, viewType: "UIView"),
+      .setFrame(id: 120, x: 10, y: 15, width: 280, height: 200),
+      .setFrame(id: 121, x: 0, y: 0, width: 280, height: 200),
+      .setFrame(id: 122, x: 0, y: 0, width: 280, height: 200),
+      .insertChild(parentId: 120, childId: 121, index: 0),
+    ]
+    func nextStage(_ revision: UInt64, _ mutations: [NativelyCommand],
+                   requirements: [NativelyPublicationRequirement] = []) -> NativelyPublicationStage {
+      NativelyPublicationStage(identity: nextIdentity, revision: revision,
+        requirements: requirements, mutations: mutations)
+    }
+    XCTAssertEqual(host.stagePublication(nextStage(1, nextMutations)), .ok)
+    let nextCandidate = try XCTUnwrap(host.registry[120])
+    let nextNavigatorView = try XCTUnwrap(host.registry[121])
+    let nextContent = try XCTUnwrap(host.registry[122])
+    var nextMetricsGeneration: UInt64 = 0
+    var nextContentReady = false
+    let nextNavIdentity = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 121, transaction: 1, revision: 0)
+    sRetirementEvent = { name, bytes in
+      if name == "__natively_runtime_frame__", nextMetricsGeneration > 0,
+         !nextContentReady {
+        let ready = NativelyNavigationCommand(action: 2, identity: nextNavIdentity,
+          presentation: 1, generation: nextMetricsGeneration)
+        XCTAssertEqual(host.stagePublication(nextStage(3, [.navigation(ready)])), .ok)
+        nextContentReady = true
+        return
+      }
+      guard name == "navigation", bytes.count >= 231, bytes[2] == 2 else { return }
+      let navigator = (0..<8).reduce(UInt64(0)) {
+        $0 | UInt64(bytes[15 + $1]) << ($1 * 8)
+      }
+      guard navigator == 121 else { return }
+      nextMetricsGeneration = (0..<8).reduce(UInt64(0)) {
+        $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+      }
+    }
+    let nextRoute = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+      root: 122, presenter: 0, kind: 0)
+    let nextPrepare = NativelyNavigationCommand(action: 1, identity: nextNavIdentity,
+      edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: nextRoute)])
+    XCTAssertEqual(host.stagePublication(nextStage(2, [.navigation(nextPrepare)])), .ok)
+    let nextDeadline = Date().addingTimeInterval(8)
+    while !nextContentReady && Date() < nextDeadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+    }
+    XCTAssertGreaterThan(nextMetricsGeneration, 0)
+    XCTAssertTrue(nextContentReady)
+    let nextOwner = try XCTUnwrap(host.pageNavigators[121])
+    while nextOwner.controller.topViewController == nil && Date() < nextDeadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+    }
+    let nextController = try XCTUnwrap(nextOwner.controller.topViewController)
+    XCTAssertTrue(nextContent.superview === nextController.view)
+    let nextReady = NativelyNavigationCommand(action: 2, identity: nextNavIdentity,
+      presentation: 1, generation: nextMetricsGeneration)
+    let nextRequirement = NativelyPublicationRequirement(navigatorNodeId: 121,
+      presentationId: 1, contentRootId: 122, metricsGeneration: nextMetricsGeneration)
+    XCTAssertEqual(host.stagePublication(nextStage(4, [],
+      requirements: [nextRequirement])), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(nextIdentity, revision: 4))
+
+    let nextCanonical: [NativelyCommand] = [
+      .removeChild(parentId: 100, childId: 104),
+      .removeChild(parentId: 104, childId: 115),
+      .deleteNode(id: 115),
+      .deleteNode(id: 104),
+    ] + nextMutations + [
+      .navigation(nextPrepare),
+      .navigation(nextReady),
+      .insertChild(parentId: 100, childId: 120, index: 0),
+    ]
+    let nextPacket = buildBatchBuffer(commands: nextCanonical)
+    let nextPublish = NativelyPublicationPublish(identity: nextIdentity,
+      stageRevision: 4, mutationBytes: Data(nextPacket.dropFirst(16)),
+      mutations: nextCanonical)
+    XCTAssertEqual(host.publishPublication(nextPublish), .ok)
+    XCTAssertTrue(host.registry[120] === nextCandidate)
+    XCTAssertTrue(host.registry[121] === nextNavigatorView)
+    XCTAssertTrue(host.registry[122] === nextContent)
+    XCTAssertTrue(host.pageNavigators[121] === nextOwner)
+    XCTAssertNil(host.registry[104])
+    XCTAssertTrue(nextCandidate.superview === boundary)
+    XCTAssertTrue(sibling.superview === boundary)
+
+    apply([.navigation(NativelyNavigationCommand(action: 3,
+      identity: nextNavIdentity))])
+    XCTAssertTrue(try nextOwner.control(NativelyNavigationCommand(action: 4,
+      identity: nextNavIdentity, outcome: 0, actualRevision: 1)))
+
+    host.reset()
+    let eventCountAfterReset = orderedEvents.count
+    XCTAssertEqual(host.publishPublication(request), .publicationStaleEpoch)
+    XCTAssertEqual(orderedEvents.count, eventCountAfterReset)
+    XCTAssertFalse(host.isPublicationDrawable(identity, revision: 9))
+    XCTAssertNil(compartment.superview)
+    XCTAssertNil(owner.controller.parent)
+    XCTAssertEqual(host.stagePublication(first), .publicationStaleEpoch)
+  }
+
+  @MainActor
+  func testPublicationRecoveryStatusAbortReplayAndSuccessorInScene() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+
+    let host = NativelyIosHost()
+    host.rootView = root.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer { host.reset() }
+
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 100, viewType: "UIView"),
+      .createNode(id: 101, viewType: "UIView"),
+      .createNode(id: 200, viewType: "UIView"),
+      .createNode(id: 201, viewType: "UIView"),
+      .setFrame(id: 100, x: 0, y: 0, width: 300, height: 500),
+      .setFrame(id: 101, x: 0, y: 0, width: 300, height: 200),
+      .setFrame(id: 200, x: 0, y: 200, width: 300, height: 200),
+      .setFrame(id: 201, x: 0, y: 0, width: 300, height: 200),
+      .insertChild(parentId: 100, childId: 101, index: 0),
+      .insertChild(parentId: 100, childId: 200, index: 1),
+      .insertChild(parentId: 200, childId: 201, index: 0),
+    ])
+    batch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertEqual(host.mountContentRoot(100), .ok)
+    host.eventDispatcher = publicationRecoveryDispatcher
+    publicationRecoveryEvents.removeAll()
+    publicationRecoveryErrors.removeAll()
+    dropNextPublicationTerminal = false
+
+    let first = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100,
+      publicationId: 1,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 104
+    )
+    let open = NativelyPublicationOpen(identity: first, oldRootId: 101, scopeKind: 0)
+    XCTAssertEqual(host.openPublication(open), .ok)
+    XCTAssertEqual(host.queryPublicationStatus(first), .ok)
+    XCTAssertEqual(publicationRecoveryEvents.map { "\($0.0):\($0.1)" }, ["5:0"])
+
+    let abort = NativelyPublicationAbort(identity: first, reason: 1)
+    dropNextPublicationTerminal = true
+    XCTAssertEqual(host.abortPublication(abort), .ok)
+    XCTAssertEqual(publicationRecoveryEvents.map { "\($0.0):\($0.1)" }, ["5:0"])
+    XCTAssertEqual(host.queryPublicationStatus(first), .ok)
+    XCTAssertEqual(host.abortPublication(abort), .ok)
+    XCTAssertEqual(publicationRecoveryEvents.map { "\($0.0):\($0.1)" },
+      ["5:0", "5:6", "3:6", "3:6"])
+    XCTAssertEqual(host.abortPublication(NativelyPublicationAbort(identity: first, reason: 0)),
+      .invalidPublication)
+    XCTAssertTrue(host.registry[101]?.superview === host.registry[100])
+
+    let successor = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100,
+      publicationId: 2,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 105
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(identity: successor,
+      oldRootId: 101, scopeKind: 0)), .ok)
+    XCTAssertEqual(host.abortPublication(NativelyPublicationAbort(identity: successor, reason: 0)), .ok)
+    XCTAssertEqual(host.queryPublicationStatus(first), .ok)
+    XCTAssertEqual(Array(publicationRecoveryEvents.suffix(2)).map { "\($0.0):\($0.1)" },
+      ["5:6", "3:6"])
+
+    let unknown = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100,
+      publicationId: 99,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 199
+    )
+    XCTAssertEqual(host.queryPublicationStatus(unknown), .ok)
+    XCTAssertEqual(publicationRecoveryEvents.last?.0, 5)
+    XCTAssertEqual(publicationRecoveryEvents.last?.1, 8)
+
+    let sibling = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 200,
+      publicationId: 1,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 204
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(identity: sibling,
+      oldRootId: 201, scopeKind: 0)), .ok)
+    XCTAssertEqual(host.queryPublicationStatus(sibling), .ok)
+    XCTAssertEqual(publicationRecoveryEvents.last?.0, 5)
+    XCTAssertEqual(publicationRecoveryEvents.last?.1, 0)
+    XCTAssertEqual(host.abortPublication(NativelyPublicationAbort(identity: sibling, reason: 2)), .ok)
+    XCTAssertTrue(host.registry[201]?.superview === host.registry[200])
+
+    let third = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100,
+      publicationId: 3,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 106
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(identity: third,
+      oldRootId: 101, scopeKind: 0)), .ok)
+    let stage = NativelyPublicationStage(identity: third, revision: 1,
+      requirements: [], mutations: [
+        .createNode(id: 106, viewType: "UIView"),
+        .createNode(id: 107, viewType: "UIView"),
+        .createNode(id: 108, viewType: "UIView"),
+        .setFrame(id: 106, x: 0, y: 0, width: 300, height: 200),
+        .setFrame(id: 107, x: 0, y: 0, width: 300, height: 200),
+        .setFrame(id: 108, x: 0, y: 0, width: 300, height: 200),
+        .insertChild(parentId: 106, childId: 107, index: 0),
+        .insertChild(parentId: 107, childId: 108, index: 0),
+      ])
+    XCTAssertEqual(host.stagePublication(stage), .ok)
+    let dependent = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 107,
+      publicationId: 1,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 109
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(identity: dependent,
+      oldRootId: 108, scopeKind: 0)), .ok)
+    host.registry[106]?.removeFromSuperview()
+    XCTAssertEqual(host.queryPublicationStatus(third), .ok)
+    XCTAssertEqual(Array(publicationRecoveryEvents.suffix(2)).map { "\($0.0):\($0.1)" },
+      ["5:7", "4:7"])
+    XCTAssertEqual(publicationRecoveryErrors.last,
+      NativelyWireError.publicationStageFailed.rawValue)
+    XCTAssertEqual(host.queryPublicationStatus(dependent), .ok)
+    XCTAssertEqual(Array(publicationRecoveryEvents.suffix(2)).map { "\($0.0):\($0.1)" },
+      ["5:6", "3:6"])
+    XCTAssertEqual(host.queryPublicationStatus(third), .ok)
+    XCTAssertEqual(Array(publicationRecoveryEvents.suffix(2)).map { "\($0.0):\($0.1)" },
+      ["5:7", "4:7"])
+    XCTAssertTrue(host.registry[101]?.superview === host.registry[100])
+
+    let fourth = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100,
+      publicationId: 4,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 110
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(identity: fourth,
+      oldRootId: 101, scopeKind: 0)), .ok)
+    dropNextPublicationTerminal = true
+    XCTAssertEqual(host.faultPublication(fourth, error: .publicationStageFailed), .ok)
+    XCTAssertFalse(dropNextPublicationTerminal)
+    XCTAssertEqual(host.queryPublicationStatus(fourth), .ok)
+    XCTAssertEqual(Array(publicationRecoveryEvents.suffix(2)).map { "\($0.0):\($0.1)" },
+      ["5:7", "4:7"])
+    XCTAssertEqual(publicationRecoveryErrors.last,
+      NativelyWireError.publicationStageFailed.rawValue)
+
+    host.reset()
+    XCTAssertEqual(host.queryPublicationStatus(first), .publicationStaleEpoch)
+  }
+
+  @MainActor
+  func testPublicationOpenKeepsRealOldViewInertAndSiblingLiveInScene() throws {
+    let wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
+    UIApplication.shared.isIdleTimerDisabled = true
+    defer { UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled }
+
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+
+    let host = NativelyIosHost()
+    host.rootView = root.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      host.reset()
+    }
+
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 100, viewType: "UIView"),
+      .createNode(id: 101, viewType: "UIView"),
+      .createNode(id: 102, viewType: "UIButton"),
+      .createNode(id: 103, viewType: "UIButton"),
+      .createNode(id: 105, viewType: "UITextField"),
+      .createNode(id: 106, viewType: "UITextField"),
+      .setFrame(id: 100, x: 0, y: 0, width: 300, height: 500),
+      .setFrame(id: 101, x: 0, y: 0, width: 300, height: 200),
+      .setFrame(id: 102, x: 20, y: 20, width: 180, height: 80),
+      .setFrame(id: 103, x: 0, y: 220, width: 300, height: 100),
+      .setFrame(id: 105, x: 20, y: 110, width: 180, height: 50),
+      .setFrame(id: 106, x: 0, y: 340, width: 300, height: 50),
+      .insertChild(parentId: 101, childId: 102, index: 0),
+      .insertChild(parentId: 101, childId: 105, index: 1),
+      .insertChild(parentId: 100, childId: 101, index: 0),
+      .insertChild(parentId: 100, childId: 103, index: 1),
+      .insertChild(parentId: 100, childId: 106, index: 2),
+      .registerEvent(id: 102, eventType: "onPressed"),
+      .registerEvent(id: 103, eventType: "onPressed"),
+      .registerEvent(id: 105, eventType: "focusChange"),
+      .registerEvent(id: 106, eventType: "focusChange"),
+    ])
+    batch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertEqual(host.mountContentRoot(100), .ok)
+
+    let boundary = try XCTUnwrap(host.registry[100])
+    let old = try XCTUnwrap(host.registry[101])
+    let sibling = try XCTUnwrap(host.registry[103])
+    let oldEditor = try XCTUnwrap(host.registry[105] as? NativelyTextField)
+    let siblingEditor = try XCTUnwrap(host.registry[106] as? NativelyTextField)
+    let oldButton = try XCTUnwrap(host.registry[102] as? UIButton)
+    oldButton.accessibilityLabel = "Held A action"
+    oldButton.isAccessibilityElement = true
+    sibling.accessibilityLabel = "Live B action"
+    sibling.isAccessibilityElement = true
+    old.autoresizingMask = [.flexibleWidth]
+    let frame = old.frame
+    let index = try XCTUnwrap(boundary.subviews.firstIndex(of: old))
+    XCTAssertTrue(oldEditor.becomeFirstResponder())
+
+    sFlexEventCount = 0
+    sFlexEventRecords.removeAll()
+    host.eventDispatcher = flexEventDispatcher
+    XCTAssertEqual(host.triggerEvent(nodeId: 102, eventType: "onPressed"), 0)
+    XCTAssertEqual(sFlexEventCount, 1)
+
+    let identity = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100,
+      publicationId: 1,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 104
+    )
+    let open = NativelyPublicationOpen(identity: identity, oldRootId: 101, scopeKind: 0)
+    let wrongGeneration = NativelyPublicationIdentity(
+      sessionEpoch: identity.sessionEpoch,
+      boundaryNodeId: 100,
+      publicationId: 1,
+      expectedPublishedGeneration: 1,
+      candidateRootId: 104
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+      identity: wrongGeneration, oldRootId: 101, scopeKind: 0)), .publicationBaselineMismatch)
+    let wrongBoundary = NativelyPublicationIdentity(
+      sessionEpoch: identity.sessionEpoch,
+      boundaryNodeId: 103,
+      publicationId: 1,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 104
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+      identity: wrongBoundary, oldRootId: 101, scopeKind: 0)), .publicationScopeMismatch)
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+      identity: identity, oldRootId: 999, scopeKind: 0)), .publicationScopeMismatch)
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+      identity: identity, oldRootId: 101, scopeKind: 1)), .publicationScopeMismatch)
+    XCTAssertEqual(boundary.subviews.count, 3)
+    XCTAssertFalse(old.accessibilityElementsHidden)
+    XCTAssertEqual(host.openPublication(open), .ok)
+    let shield = try XCTUnwrap(boundary.subviews.first(where: { $0 !== old && $0 !== sibling && $0 !== siblingEditor }))
+    XCTAssertFalse(shield.accessibilityViewIsModal)
+    XCTAssertEqual(boundary.subviews.count, 4)
+    XCTAssertEqual(host.openPublication(open), .ok, "An exact duplicate must be inert")
+    XCTAssertEqual(boundary.subviews.count, 4)
+    XCTAssertTrue(shield.superview === boundary)
+    XCTAssertTrue(oldEditor.isFirstResponder,
+      "OPEN must not cancel an already accepted UIKit editing interaction")
+
+    XCTAssertTrue(host.registry[101] === old)
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertEqual(old.frame, frame)
+    XCTAssertEqual(boundary.subviews.firstIndex(of: old), index)
+    XCTAssertFalse(old.isHidden)
+    XCTAssertTrue(old.accessibilityElementsHidden)
+    XCTAssertTrue(oldButton.isAccessibilityElement)
+    XCTAssertTrue(sibling.isAccessibilityElement)
+    XCTAssertFalse(sibling.accessibilityElementsHidden)
+    XCTAssertFalse(boundary.accessibilityViewIsModal)
+    XCTAssertTrue(host.isPublicationHeldNode(102))
+    XCTAssertFalse(host.isPublicationHeldNode(103))
+    let oldFocusBeforeResign = sFlexEventRecords.filter {
+      $0.0 == 105 && $0.1 == "focusChange"
+    }.count
+    XCTAssertTrue(oldEditor.resignFirstResponder())
+    XCTAssertEqual(sFlexEventRecords.filter {
+      $0.0 == 105 && $0.1 == "focusChange"
+    }.count, oldFocusBeforeResign,
+      "A's native focus terminal event cannot reach old Dart authority")
+    XCTAssertFalse(oldEditor.becomeFirstResponder())
+    XCTAssertTrue(siblingEditor.becomeFirstResponder(), "B's focus must remain live")
+    XCTAssertTrue(sFlexEventRecords.contains { $0.0 == 106 && $0.1 == "focusChange" },
+      "B's native focus event must still reach Dart")
+    XCTAssertTrue(siblingEditor.resignFirstResponder())
+
+    let oldHit = boundary.hitTest(CGPoint(x: 40, y: 40), with: nil)
+    XCTAssertFalse(oldHit === old)
+    XCTAssertFalse(oldHit === host.registry[102])
+    XCTAssertTrue(boundary.hitTest(CGPoint(x: 40, y: 240), with: nil) === sibling)
+    let eventCountBeforeRetiredAction = sFlexEventCount
+    XCTAssertEqual(host.triggerEvent(nodeId: 102, eventType: "onPressed"), 0)
+    XCTAssertEqual(sFlexEventCount, eventCountBeforeRetiredAction,
+      "The retired callback must not regain Dart authority")
+    _ = oldButton.accessibilityActivate()
+    XCTAssertEqual(sFlexEventCount, eventCountBeforeRetiredAction,
+      "A native accessibility action cannot restore old Dart authority")
+    XCTAssertEqual(host.triggerEvent(nodeId: 103, eventType: "onPressed"), 0)
+    XCTAssertEqual(sFlexEventCount, eventCountBeforeRetiredAction + 1, "B remains live")
+
+    let staleBatches: [[NativelyCommand]] = [
+      [.setFrame(id: 102, x: 30, y: 30, width: 180, height: 80)],
+      [.setProperty(id: 105, name: "text", value: .stringValue("stale"))],
+      [.unregisterEvent(id: 102, eventType: "onPressed")],
+      [.removeChild(parentId: 100, childId: 101)],
+      [.moveChild(parentId: 100, childId: 101, newIndex: 1)],
+    ]
+    for commands in staleBatches {
+      let stale = buildBatchBuffer(commands: commands)
+      stale.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidPublication) }
+      XCTAssertTrue(old.superview === boundary)
+      XCTAssertEqual(old.frame, frame)
+      XCTAssertTrue(shield.superview === boundary)
+    }
+
+    let resize = buildBatchBuffer(commands: [
+      .setFrame(id: 100, x: 0, y: 0, width: 360, height: 500),
+      .setFrame(id: 103, x: 0, y: 220, width: 360, height: 100),
+    ])
+    resize.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    boundary.layoutIfNeeded()
+    XCTAssertTrue(host.registry[101] === old)
+    XCTAssertEqual(old.frame.width, 360)
+    XCTAssertEqual(shield.frame, boundary.bounds)
+    XCTAssertTrue(boundary.hitTest(CGPoint(x: 340, y: 40), with: nil) === shield)
+    XCTAssertTrue(boundary.hitTest(CGPoint(x: 340, y: 240), with: nil) === sibling)
+
+    let conflictingCandidate = NativelyPublicationIdentity(
+      sessionEpoch: identity.sessionEpoch,
+      boundaryNodeId: 100,
+      publicationId: 1,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 999
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+      identity: conflictingCandidate, oldRootId: 101, scopeKind: 0)), .invalidPublication)
+    XCTAssertEqual(boundary.subviews.count, 4)
+    XCTAssertTrue(shield.superview === boundary)
+
+    let wrongEpoch = NativelyPublicationIdentity(
+      sessionEpoch: identity.sessionEpoch + 1,
+      boundaryNodeId: 100,
+      publicationId: 2,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 104
+    )
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+      identity: wrongEpoch, oldRootId: 101, scopeKind: 0)), .publicationStaleEpoch)
+    XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+      identity: wrongGeneration, oldRootId: 101, scopeKind: 0)), .invalidPublication)
+    host.reset()
+    XCTAssertNil(old.superview)
+    XCTAssertNil(shield.superview)
+    XCTAssertFalse(host.isPublicationHeldNode(102))
+    XCTAssertEqual(host.openPublication(open), .publicationStaleEpoch)
+  }
+
+  @MainActor
+  func testPublicationOpenPreservesAcceptedTouchAndBlocksNewNativeInputInScene() throws {
+    guard ProcessInfo.processInfo.environment["NATIVELY_PUBLICATION_TOUCH_TEST"] == "1"
+      || UserDefaults.standard.bool(forKey: "NativelyPublicationTouchTest") else {
+      throw XCTSkip("Requires automated Simulator touch input")
+    }
+
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+
+    let host = NativelyIosHost()
+    host.rootView = root.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer { host.reset() }
+
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 200, viewType: "UIView"),
+      .createNode(id: 201, viewType: "UIView"),
+      .createNode(id: 202, viewType: "UIButton"),
+      .createNode(id: 203, viewType: "UIButton"),
+      .setFrame(id: 200, x: 0, y: 0, width: 360, height: 760),
+      .setFrame(id: 201, x: 0, y: 0, width: 360, height: 350),
+      .setFrame(id: 202, x: 20, y: 115, width: 200, height: 60),
+      .setFrame(id: 203, x: 20, y: 440, width: 200, height: 60),
+      .insertChild(parentId: 201, childId: 202, index: 0),
+      .insertChild(parentId: 200, childId: 201, index: 0),
+      .insertChild(parentId: 200, childId: 203, index: 1),
+      .registerEvent(id: 202, eventType: "onPressed"),
+      .registerEvent(id: 203, eventType: "onPressed"),
+    ])
+    batch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertEqual(host.mountContentRoot(200), .ok)
+
+    let boundary = try XCTUnwrap(host.registry[200])
+    let old = try XCTUnwrap(host.registry[201])
+    let oldButton = try XCTUnwrap(host.registry[202] as? UIButton)
+    let siblingButton = try XCTUnwrap(host.registry[203] as? UIButton)
+    boundary.backgroundColor = .white
+    old.backgroundColor = .systemMint
+    oldButton.setTitle("Old new tap blocked", for: .normal)
+    siblingButton.setTitle("B still live", for: .normal)
+
+    let accepted = UIButton(frame: CGRect(x: 20, y: 20, width: 200, height: 70))
+    accepted.setTitle("Drag here to OPEN", for: .normal)
+    accepted.backgroundColor = .systemBlue
+    old.addSubview(accepted)
+
+    let oldScroll = UIScrollView(frame: CGRect(x: 20, y: 190, width: 220, height: 130))
+    oldScroll.backgroundColor = .systemGray4
+    oldScroll.contentSize = CGSize(width: 220, height: 600)
+    old.addSubview(oldScroll)
+    let siblingScroll = UIScrollView(frame: CGRect(x: 20, y: 540, width: 220, height: 130))
+    siblingScroll.backgroundColor = .systemYellow
+    siblingScroll.contentSize = CGSize(width: 220, height: 600)
+    boundary.addSubview(siblingScroll)
+
+    let identity = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 200,
+      publicationId: 1,
+      expectedPublishedGeneration: 0,
+      candidateRootId: 204
+    )
+    let open = NativelyPublicationOpen(identity: identity, oldRootId: 201, scopeKind: 0)
+    let terminal = expectation(description: "accepted UIKit control touch ended after OPEN")
+    let siblingTap = expectation(description: "B button received a real new tap")
+    var opened = false
+    var nativeTerminalCount = 0
+
+    accepted.addAction(UIAction { _ in
+      guard !opened else { return }
+      opened = true
+      XCTAssertEqual(host.openPublication(open), .ok)
+    }, for: .touchDragInside)
+    accepted.addAction(UIAction { _ in
+      nativeTerminalCount += 1
+      XCTAssertEqual(host.triggerEvent(nodeId: 202, eventType: "onPressed"), 0)
+      terminal.fulfill()
+    }, for: .touchUpInside)
+    siblingButton.addAction(UIAction { _ in siblingTap.fulfill() }, for: .touchUpInside)
+
+    sFlexEventCount = 0
+    host.eventDispatcher = flexEventDispatcher
+    wait(for: [terminal], timeout: 90)
+    XCTAssertTrue(opened)
+    XCTAssertEqual(nativeTerminalCount, 1)
+    XCTAssertEqual(sFlexEventCount, 0, "Native completion cannot restore old Dart authority")
+    XCTAssertTrue(old.superview === boundary)
+    XCTAssertTrue(old.window === window)
+
+    wait(for: [siblingTap], timeout: 90)
+    RunLoop.main.run(until: Date().addingTimeInterval(1))
+    XCTAssertEqual(sFlexEventCount, 1, "Only B's real button tap may reach Dart")
+    XCTAssertEqual(oldScroll.contentOffset.y, 0, "New old-A drag must be blocked")
+    XCTAssertGreaterThan(siblingScroll.contentOffset.y, 0, "B's native scroll remains live")
+  }
+
+  @MainActor
+  func testPublicationOpenPreservesAcceptedNativeScrollInScene() throws {
+    guard UserDefaults.standard.bool(forKey: "NativelyPublicationScrollTest") else {
+      throw XCTSkip("Requires automated Simulator native scroll input")
+    }
+
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+
+    let host = NativelyIosHost()
+    host.rootView = root.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      acceptedScrollTerminal = nil
+      sRetirementEvent = nil
+      host.reset()
+    }
+
+    let batch = buildBatchBuffer(commands: [
+      .createNode(id: 300, viewType: "UIView"),
+      .createNode(id: 301, viewType: "UIView"),
+      .createNode(id: 302, viewType: "UIScrollView"),
+      .setFrame(id: 300, x: 0, y: 0, width: 360, height: 760),
+      .setFrame(id: 301, x: 0, y: 0, width: 360, height: 420),
+      .setFrame(id: 302, x: 20, y: 100, width: 300, height: 240),
+      .insertChild(parentId: 301, childId: 302, index: 0),
+      .insertChild(parentId: 300, childId: 301, index: 0),
+      .registerEvent(id: 302, eventType: "scroll"),
+    ])
+    batch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertEqual(host.mountContentRoot(300), .ok)
+
+    let old = try XCTUnwrap(host.registry[301])
+    let scroll = try XCTUnwrap(host.registry[302] as? NativelyScrollView)
+    old.backgroundColor = .systemMint
+    scroll.backgroundColor = .systemGray3
+    scroll.contentSize = CGSize(width: 300, height: 1200)
+
+    let identity = NativelyPublicationIdentity(
+      sessionEpoch: host.navigationEpoch, boundaryNodeId: 300,
+      publicationId: 1, expectedPublishedGeneration: 0, candidateRootId: 303)
+    let open = NativelyPublicationOpen(identity: identity, oldRootId: 301, scopeKind: 0)
+    var opened = false
+    sRetirementEvent = { name, _ in
+      guard name == "scroll", !opened, scroll.contentOffset.y > 1 else { return }
+      opened = true
+      XCTAssertEqual(host.openPublication(open), .ok)
+    }
+    host.eventDispatcher = retirementEventDispatcher
+
+    let terminal = expectation(description: "UIKit scroll pan ended after OPEN")
+    acceptedScrollTerminal = terminal
+    scroll.panGestureRecognizer.addTarget(self, action: #selector(observePublicationScrollPan(_:)))
+    defer { scroll.panGestureRecognizer.removeTarget(self,
+      action: #selector(observePublicationScrollPan(_:))) }
+
+    wait(for: [terminal], timeout: 90)
+    XCTAssertTrue(opened)
+    XCTAssertTrue(host.registry[301] === old)
+    XCTAssertGreaterThan(scroll.contentOffset.y, 1,
+      "The already accepted native drag must continue after OPEN")
+  }
+
+  @objc private func observePublicationScrollPan(_ recognizer: UIPanGestureRecognizer) {
+    if recognizer.state == .ended {
+      acceptedScrollTerminal?.fulfill()
+    }
+  }
+
+  func testSceneHasOneVisibleNativelyRootAndOneRuntimeOwner() throws {
+    let appDelegate = try XCTUnwrap(UIApplication.shared.delegate as? AppDelegate)
+    XCTAssertNotNil(appDelegate.engine, "The application delegate owns the single Dart engine")
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+      .filter { $0.activationState != .unattached }
+    XCTAssertFalse(scenes.isEmpty)
+    for scene in scenes {
+      let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+      let window = try XCTUnwrap(sceneDelegate.window)
+      let visible = scene.windows.filter {
+        !$0.isHidden && $0.alpha > 0 && $0.windowLevel == .normal
+      }
+      XCTAssertEqual(visible.count, 1,
+        "Each connected scene must have one visible application window")
+      XCTAssertTrue(visible.first === window)
+      XCTAssertTrue(scene.windows.first(where: \.isKeyWindow) === window)
+      let root = try XCTUnwrap(window.rootViewController as? NativelyViewController)
+      XCTAssertTrue(NativelyIosHost.shared.rootView === root.view)
+      XCTAssertTrue(NativelyIosHost.shared.presentationController === root)
+    }
+  }
+
+  func testSceneColdActivitySelectsOnlyOneBrowsingDelivery() {
+    let selected = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    selected.webpageURL = URL(string: "https://example.com/app/42")
+    let unrelated = NSUserActivity(activityType: "com.natively.unrelated")
+    let store = NativelyIngressStore(incarnation: 23)
+
+    SceneDelegate.captureColdActivities([selected, unrelated], into: store)
+
+    var fields = [UInt64](repeating: 0, count: 4)
+    var bytes = [UInt8](repeating: 0, count: 128)
+    let result = fields.withUnsafeMutableBytes { record in
+      bytes.withUnsafeMutableBufferPointer { buffer in
+        store.read(initial: true, epoch: 1, record: record.baseAddress,
+                   buffer: buffer.baseAddress, capacity: 128)
+      }
+    }
+    XCTAssertEqual(result, 0)
+    XCTAssertEqual(fields.prefix(3), [23, 1, 1])
+    XCTAssertEqual(String(bytes: bytes.prefix(Int(fields[3])), encoding: .utf8),
+                   "https://example.com/app/42")
+  }
+
+  func testSceneRejectsUnorderedMultipleColdBrowsingActivities() {
+    let first = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    first.webpageURL = URL(string: "https://example.com/a")
+    let second = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    second.webpageURL = URL(string: "https://example.com/b")
+    let store = NativelyIngressStore(incarnation: 24)
+
+    SceneDelegate.captureColdActivities([first, second], into: store)
+
+    var fields = [UInt64](repeating: 0, count: 4)
+    var bytes = [UInt8](repeating: 0, count: 1)
+    let result = fields.withUnsafeMutableBytes { record in
+      bytes.withUnsafeMutableBufferPointer { buffer in
+        store.read(initial: true, epoch: 1, record: record.baseAddress,
+                   buffer: buffer.baseAddress, capacity: 1)
+      }
+    }
+    XCTAssertEqual(result, -3)
+  }
+
+  func testScopedRetirementDismissesCommittedModalInScene() throws {
+    try verifyScopedOverlayRetirement(kind: 1)
+  }
+
+  func testScopedRetirementDismissesCommittedSheetInScene() throws {
+    try verifyScopedOverlayRetirement(kind: 2)
+  }
+
+  func testScopedRetirementWaitsForModalDismissalInScene() throws {
+    try verifyScopedOverlayRetirement(kind: 1, activeDismissal: true)
+  }
+
+  func testScopedRetirementWaitsForSheetDismissalInScene() throws {
+    try verifyScopedOverlayRetirement(kind: 2, activeDismissal: true)
+  }
+
+  func testScopedRetirementWaitsForProgrammaticPagePushInScene() throws {
+    try verifyScopedPageTransitionRetirement(pop: false)
+  }
+
+  func testScopedRetirementWaitsForProgrammaticPagePopInScene() throws {
+    try verifyScopedPageTransitionRetirement(pop: true)
+  }
+
+  func testSessionResetSupersedesActiveScopedPageTransitionInScene() throws {
+    try verifyScopedPageTransitionRetirement(pop: true, resetDuringTransition: true)
+  }
+
+  func testScopedRetirementWaitsForInteractivePageCancellationInScene() throws {
+    guard ProcessInfo.processInfo.environment["NATIVELY_RETIREMENT_SWIPE_TEST"] == "1"
+      || UserDefaults.standard.bool(forKey: "NativelyRetirementSwipeTest") else {
+      throw XCTSkip("Requires an external Simulator swipe")
+    }
+    try verifyScopedPageTransitionRetirement(pop: true, interactiveCancellation: true)
+  }
+
+  func testScopedRetirementWaitsForInteractivePageCommitInScene() throws {
+    guard ProcessInfo.processInfo.environment["NATIVELY_RETIREMENT_SWIPE_TEST"] == "1"
+      || UserDefaults.standard.bool(forKey: "NativelyRetirementSwipeTest") else {
+      throw XCTSkip("Requires an external Simulator swipe")
+    }
+    try verifyScopedPageTransitionRetirement(pop: true, interactiveCancellation: false)
+  }
+
+  func testPublicationOpenOverlapsInteractivePageBackCancellationInScene() throws {
+    guard UserDefaults.standard.bool(forKey: "NativelyPublicationBackTest") else {
+      throw XCTSkip("Requires automated Simulator interactive Back input")
+    }
+    try verifyScopedPageTransitionRetirement(
+      pop: true, interactiveCancellation: true, publicationOpenDuringInteraction: true)
+  }
+
+  func testPublicationOpenOverlapsInteractivePageBackCommitInScene() throws {
+    guard UserDefaults.standard.bool(forKey: "NativelyPublicationBackTest") else {
+      throw XCTSkip("Requires automated Simulator interactive Back input")
+    }
+    try verifyScopedPageTransitionRetirement(
+      pop: true, interactiveCancellation: false, publicationOpenDuringInteraction: true)
+  }
+
+  func testNestedNavigatorUsesItsRouteAsUIKitContainmentParent() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: scene)
+    let root = UIViewController()
+    window.rootViewController = root
+    window.makeKeyAndVisible()
+    root.loadViewIfNeeded()
+    let host = NativelyIosHost()
+    host.rootView = root.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      host.reset()
+      window.isHidden = true
+      previousKey?.makeKeyAndVisible()
+    }
+
+    let parent = try NativelyPageNavigation(host: host, container: root.view,
+      epoch: 1, navigator: 900)
+    let route = UIViewController()
+    parent.controller.setViewControllers([route], animated: false)
+    route.loadViewIfNeeded()
+    let appearanceDeadline = Date().addingTimeInterval(2)
+    while (route.view.window == nil || parent.controller.transitionCoordinator != nil) &&
+      Date() < appearanceDeadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+    }
+    XCTAssertNotNil(route.view.window)
+    XCTAssertNil(parent.controller.transitionCoordinator)
+    let container = UIView(frame: route.view.bounds)
+    container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    route.view.addSubview(container)
+
+    let child = try NativelyPageNavigation(host: host, container: container,
+      epoch: 1, navigator: 901)
+    XCTAssertTrue(child.controller.parent === route)
+    XCTAssertTrue(child.controller.view.superview === container)
+    XCTAssertTrue(host.pageNavigators[900] === parent)
+    XCTAssertTrue(host.pageNavigators[901] === child)
+  }
+
+  func testMountedNestedParentRetiresChildNativeOwnerFirst() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first { $0.title(for: .normal) == title }
+    }
+    func waitUntil(_ message: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, message)
+    }
+    waitUntil("Nested runtime mounted both Navigators") {
+      host.pageNavigators.count == 2 && button("Push child detail")?.window != nil
+    }
+    let applicationRoot = try XCTUnwrap(host.rootView)
+    let childButton = try XCTUnwrap(button("Push child detail"))
+    let owners = host.pageNavigators.values.filter {
+      childButton.isDescendant(of: $0.controller.view)
+    }
+    XCTAssertEqual(owners.count, 2)
+    let child = try XCTUnwrap(owners.first {
+      candidate in owners.contains { other in
+        other !== candidate && candidate.controller.view.isDescendant(of: other.controller.view)
+      }
+    })
+    let parent = try XCTUnwrap(owners.first { $0 !== child })
+    let childID = try XCTUnwrap(host.pageNavigators.first { $0.value === child }?.key)
+    let parentID = try XCTUnwrap(host.pageNavigators.first { $0.value === parent }?.key)
+    var releases: [UInt64] = []
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { node, name, bytes in
+      if name == "navigation", bytes.count > 2, bytes[2] == 8 { releases.append(node) }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+    childButton.sendActions(for: .touchUpInside)
+    waitUntil("Child detail committed") { button("Pop child detail")?.window != nil }
+    try XCTUnwrap(button("Push parent detail")).sendActions(for: .touchUpInside)
+    waitUntil("Parent detail committed") { button("Pop parent detail")?.window != nil }
+    try XCTUnwrap(button("Remove parent")).sendActions(for: .touchUpInside)
+    waitUntil("Descendant result order") {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .contains { $0.text == "Settlement order: child:null, parent:null" }
+    }
+    waitUntil("Both native owners released") {
+      releases.count == 2 && host.pageNavigators.isEmpty
+    }
+    XCTAssertEqual(releases, [childID, parentID])
+    XCTAssertNil(child.controller.parent)
+    XCTAssertNil(parent.controller.parent)
+    XCTAssertTrue(host.rootView === applicationRoot)
+    try XCTUnwrap(button("Recreate parent")).sendActions(for: .touchUpInside)
+    waitUntil("Fresh nested owners mounted") {
+      host.pageNavigators.count == 2 && button("Push child detail")?.window != nil
+    }
+    XCTAssertTrue(host.rootView === applicationRoot)
+    XCTAssertFalse(host.pageNavigators.keys.contains(childID))
+    XCTAssertFalse(host.pageNavigators.keys.contains(parentID))
+    try XCTUnwrap(button("Push child detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recreated child detail committed") { button("Pop child detail")?.window != nil }
+    try XCTUnwrap(button("Pop child detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recreated child returned home") { button("Push child detail")?.window != nil }
+    try XCTUnwrap(button("Push parent detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recreated parent detail committed") { button("Pop parent detail")?.window != nil }
+    try XCTUnwrap(button("Pop parent detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recreated parent returned home") { button("Push parent detail")?.window != nil }
+  }
+
+  func testMountedSiblingRetirementKeepsNativeEditorAndOwner() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first { $0.title(for: .normal) == title }
+    }
+    func waitUntil(_ message: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, message)
+    }
+    waitUntil("Sibling runtime mounted both Navigators") {
+      host.pageNavigators.count == 2 && button("Push B detail")?.window != nil
+    }
+    let applicationRoot = try XCTUnwrap(host.rootView)
+    let bButton = try XCTUnwrap(button("Push B detail"))
+    let b = try XCTUnwrap(host.pageNavigators.values.first {
+      bButton.isDescendant(of: $0.controller.view)
+    })
+    let bID = try XCTUnwrap(host.pageNavigators.first { $0.value === b }?.key)
+    bButton.sendActions(for: .touchUpInside)
+    waitUntil("B detail and editor committed") {
+      button("Pop B detail")?.window != nil && host.registry.values
+        .compactMap { $0 as? NativelyTextField }
+        .contains { $0.text?.hasPrefix("B retained") == true && $0.window != nil }
+    }
+    let editor = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyTextField }
+      .first { $0.text?.hasPrefix("B retained") == true && $0.window != nil })
+    XCTAssertTrue(editor.becomeFirstResponder())
+    editor.insertText("XYZ")
+    XCTAssertEqual(editor.text, "B retainedXYZ")
+    let editorID = try XCTUnwrap(host.registry.first { $0.value === editor }?.key)
+    var releases: [UInt64] = []
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { node, name, bytes in
+      if name == "navigation", bytes.count > 2, bytes[2] == 8 { releases.append(node) }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+    try XCTUnwrap(button("Remove A")).sendActions(for: .touchUpInside)
+    waitUntil("Only A releases after removal") {
+      releases.count == 1 && host.pageNavigators.count == 1
+    }
+    XCTAssertNotEqual(releases[0], bID)
+    XCTAssertTrue(host.pageNavigators[bID] === b)
+    XCTAssertTrue(host.registry[editorID] === editor)
+    XCTAssertTrue(editor.isFirstResponder)
+    XCTAssertEqual(editor.text, "B retainedXYZ")
+    XCTAssertTrue(host.rootView === applicationRoot)
+    try XCTUnwrap(button("Pop B detail")).sendActions(for: .touchUpInside)
+    waitUntil("B result settles after sibling retirement") {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .contains { $0.text?.contains("B result: done") == true }
+    }
+    XCTAssertTrue(host.pageNavigators[bID] === b)
+    XCTAssertTrue(host.rootView === applicationRoot)
+  }
+
+  func testMountedPublicationRecoversOneWithheldPublishedEvent() throws {
+    let wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
+    UIApplication.shared.isIdleTimerDisabled = true
+    defer { UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled }
+
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title && $0.window != nil }
+    }
+
+    func label(_ prefix: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .first { $0.text?.hasPrefix(prefix) == true && $0.window != nil }
+    }
+
+    func waitUntil(_ message: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, message)
+    }
+
+    func publishedIds() -> Set<UInt64>? {
+      let prefix = "Gate E published ids: "
+      guard let text = label(prefix)?.text else { return nil }
+      return Set(text.dropFirst(prefix.count).split(separator: ",").compactMap { UInt64($0) })
+    }
+
+    func captureCount() -> Int? {
+      let prefix = "Gate E capture count: "
+      guard let text = label(prefix)?.text else { return nil }
+      return Int(text.dropFirst(prefix.count))
+    }
+
+    waitUntil("Matched recovery fixture is mounted") {
+      button("Push A detail") != nil && button("Push B detail") != nil &&
+        button("Capture published snapshot") != nil
+    }
+    let bButton = try XCTUnwrap(button("Push B detail"))
+    let bOwner = try XCTUnwrap(host.pageNavigators.values.first {
+      bButton.isDescendant(of: $0.controller.view)
+    })
+    let bContainer = bOwner.controller.view
+
+    try XCTUnwrap(button("Remove A")).sendActions(for: .touchUpInside)
+    waitUntil("The retired A baseline is published") {
+      button("Recreate A") != nil && label("A retired") != nil
+    }
+    let oldLabel = try XCTUnwrap(label("A retired"))
+    let oldId = try XCTUnwrap(host.registry.first { $0.value === oldLabel }?.key)
+
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sWithheldRuntimePublished = nil
+    sWithholdNextRuntimePublished = true
+    var publicationTags: [UInt8] = []
+    var publicationEvents: [Data] = []
+    var navigationTags: [(UInt64, UInt8)] = []
+    sRuntimeRetirementEvent = { node, name, bytes in
+      guard bytes.count > 2 else { return }
+      if name == "publication" {
+        publicationTags.append(bytes[2])
+        publicationEvents.append(bytes)
+      }
+      if name == "navigation" { navigationTags.append((node, bytes[2])) }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+      sWithholdNextRuntimePublished = false
+      sWithheldRuntimePublished = nil
+    }
+
+    try XCTUnwrap(button("Recreate A")).sendActions(for: .touchUpInside)
+    waitUntil("Native publication succeeded and its first terminal was withheld") {
+      sWithheldRuntimePublished != nil && button("Push A detail") != nil
+    }
+    let candidate = try XCTUnwrap(button("Push A detail"))
+    let candidateId = try XCTUnwrap(host.registry.first { $0.value === candidate }?.key)
+    let aOwnerEntry = try XCTUnwrap(host.pageNavigators.first {
+      candidate.isDescendant(of: $0.value.controller.view)
+    })
+    let aOwnerId = aOwnerEntry.key
+    XCTAssertFalse(host.registry.values.contains { $0 === oldLabel })
+    XCTAssertTrue(host.pageNavigators.values.contains { $0 === bOwner })
+    XCTAssertTrue(bOwner.controller.view === bContainer)
+    XCTAssertEqual(publicationTags.filter { $0 == 2 }.count, 1)
+    XCTAssertEqual(navigationTags.filter { $0.0 == aOwnerId && $0.1 == 3 }.count, 0)
+
+    try XCTUnwrap(button("Capture published snapshot")).sendActions(for: .touchUpInside)
+    waitUntil("Dart published snapshot is inspectable before recovery") {
+      captureCount() == 1 && publishedIds()?.contains(oldId) == true
+    }
+    let before = try XCTUnwrap(publishedIds())
+    XCTAssertTrue(before.contains(oldId))
+    XCTAssertFalse(before.contains(candidateId),
+                   "Native PUBLISH cannot promote Dart without PUBLISHED")
+
+    try XCTUnwrap(button("Query publication status")).sendActions(for: .touchUpInside)
+    waitUntil("One STATUS and exact PUBLISHED replay reach Dart") {
+      publicationTags.filter { $0 == 5 }.count == 1 &&
+        publicationTags.filter { $0 == 2 }.count == 2 &&
+        navigationTags.filter { $0.0 == aOwnerId && $0.1 == 3 }.count == 1 &&
+        navigationTags.filter { $0.0 == aOwnerId && $0.1 == 4 }.count == 1
+    }
+    try XCTUnwrap(button("Capture published snapshot")).sendActions(for: .touchUpInside)
+    waitUntil("Dart snapshot promotes the recovered candidate") {
+      captureCount() == 2 && publishedIds()?.contains(candidateId) == true
+    }
+    let after = try XCTUnwrap(publishedIds())
+    XCTAssertFalse(after.contains(oldId))
+    XCTAssertTrue(after.contains(candidateId))
+    XCTAssertTrue(host.registry[candidateId] === candidate)
+    XCTAssertTrue(host.pageNavigators.values.contains { $0 === bOwner })
+
+    let withheld = try XCTUnwrap(sWithheldRuntimePublished)
+    XCTAssertEqual(publicationEvents.filter { $0.count == 60 && $0[2] == 2 }.last,
+                   withheld.1, "Status must replay the exact withheld PUBLISHED identity")
+    "publication".withCString { name in
+      withheld.1.withUnsafeBytes { bytes in
+        priorDispatcher?(withheld.0, name,
+                         bytes.bindMemory(to: UInt8.self).baseAddress,
+                         UInt64(withheld.1.count))
+      }
+    }
+    try XCTUnwrap(button("Capture published snapshot")).sendActions(for: .touchUpInside)
+    waitUntil("Duplicate terminal leaves the recovered snapshot unchanged") {
+      captureCount() == 3 && publishedIds() == after
+    }
+    XCTAssertEqual(publicationTags.filter { $0 == 5 }.count, 1)
+    XCTAssertEqual(navigationTags.filter { $0.0 == aOwnerId && $0.1 == 3 }.count, 1)
+    XCTAssertEqual(navigationTags.filter { $0.0 == aOwnerId && $0.1 == 4 }.count, 1)
+    XCTAssertTrue(host.registry[candidateId] === candidate)
+
+    candidate.sendActions(for: .touchUpInside)
+    waitUntil("Recovered A route can push") { button("Pop A detail") != nil }
+    try XCTUnwrap(button("Pop A detail")).sendActions(for: .touchUpInside)
+    waitUntil("Recovered A route result settles once") {
+      label("A result: done") != nil
+    }
+  }
+
+  func testMountedFocusedRetiredEditorReleasesNativeOwnership() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func waitUntil(_ message: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, message)
+    }
+    waitUntil("Sibling runtime mounted both Navigators") {
+      host.pageNavigators.count == 2 && button("Push A detail")?.window != nil
+    }
+    let aID: UInt64
+    do {
+      let aButton = try XCTUnwrap(button("Push A detail"))
+      let a = try XCTUnwrap(host.pageNavigators.values.first {
+        aButton.isDescendant(of: $0.controller.view)
+      })
+      aID = try XCTUnwrap(host.pageNavigators.first { $0.value === a }?.key)
+      aButton.sendActions(for: .touchUpInside)
+    }
+    waitUntil("A detail editor committed") {
+      button("Pop A detail")?.window != nil && host.registry.values
+        .compactMap { $0 as? NativelyTextField }
+        .contains { $0.text?.hasPrefix("A retained") == true && $0.window != nil }
+    }
+    weak var oldEditor: NativelyTextField?
+    var oldEditorID: UInt64 = 0
+    do {
+      let editor = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyTextField }
+        .first { $0.text?.hasPrefix("A retained") == true && $0.window != nil })
+      XCTAssertTrue(editor.becomeFirstResponder())
+      oldEditor = editor
+      oldEditorID = try XCTUnwrap(host.registry.first { $0.value === editor }?.key)
+    }
+    var releases: [UInt64] = []
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { node, name, bytes in
+      if name == "navigation", bytes.count > 2, bytes[2] == 8 { releases.append(node) }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+    try XCTUnwrap(button("Remove A")).sendActions(for: .touchUpInside)
+    waitUntil("A terminal release and owner detachment") {
+      releases == [aID] && host.pageNavigators[aID] == nil
+    }
+    waitUntil("Native A editor leaves the registry after terminal release") {
+      host.registry[oldEditorID] == nil
+    }
+    XCTAssertNil(oldEditor?.superview, "Retired editor must leave the native view tree")
+    XCTAssertNil(oldEditor?.window, "Retired editor must leave the application window")
+    XCTAssertFalse(oldEditor?.isFirstResponder ?? false,
+                   "Retired editor must release native input focus")
+    XCTAssertNil(oldEditor?.nodeId, "Retired editor must lose its native node binding")
+    XCTAssertNil(oldEditor?.host, "Retired editor must lose its host binding")
+    // UIKit may retain a detached field after focus. The same behavior occurs
+    // with a plain UITextField, so ARC deallocation is not a release boundary.
+    XCTAssertNotNil(button("Push B detail")?.window)
+  }
+
+  func testMountedRetirementInitialRouteAcceptsNativeHit() throws {
+    let host = NativelyIosHost.shared
+    let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      host.registry.values.contains {
+        ($0 as? UIButton)?.title(for: .normal) == "Push A detail" && $0.window != nil
+      }
+    }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
+
+    let button = try XCTUnwrap(host.registry.values.compactMap { $0 as? UIButton }
+      .first { $0.title(for: .normal) == "Push A detail" && $0.window != nil })
+    let window = try XCTUnwrap(button.window)
+    let center = button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: window)
+    let hit = window.hitTest(center, with: nil)
+    print("NATIVELY_A_INITIAL_HIT button=\(button) hit=\(String(describing: hit))")
+    XCTAssertTrue(hit === button || hit?.isDescendant(of: button) == true)
+  }
+
+  func testMountedRetiredEditorCanDeliverLateNativeInputAfterA2Mounts() throws {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title && $0.window != nil }
+    }
+
+    func label(_ text: String) -> Bool {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .contains { $0.window != nil && $0.text == text }
+    }
+
+    func waitUntil(_ description: String, timeout: TimeInterval = 5,
+                   _ condition: () -> Bool) {
+      let deadline = Date().addingTimeInterval(timeout)
+      while !condition() && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      XCTAssertTrue(condition(), description)
+    }
+
+    waitUntil("A and B mount") {
+      button("Push A detail") != nil && button("Push B detail") != nil &&
+        host.pageNavigators.count == 2
+    }
+    try XCTUnwrap(button("Push A detail")).sendActions(for: .touchUpInside)
+    waitUntil("A detail and its native editor commit") {
+      button("Pop A then retire") != nil && host.registry.values
+        .compactMap { $0 as? NativelyTextField }
+        .contains { $0.text == "A retained" && $0.window != nil } &&
+        label("A editor state: A retained; edits=0 submits=0")
+    }
+
+    let oldEditor = try XCTUnwrap(host.registry.values
+      .compactMap { $0 as? NativelyTextField }
+      .first { $0.text == "A retained" && $0.window != nil })
+    let oldEditorID = try XCTUnwrap(host.registry.first {
+      $0.value === oldEditor
+    }?.key)
+    let oldOwner = try XCTUnwrap(host.pageNavigators.values.first {
+      oldEditor.isDescendant(of: $0.controller.view)
+    })
+    let oldID = try XCTUnwrap(host.pageNavigators.first {
+      $0.value === oldOwner
+    }?.key)
+    let siblingButton = try XCTUnwrap(button("Push B detail"))
+    let sibling = try XCTUnwrap(host.pageNavigators.values.first {
+      siblingButton.isDescendant(of: $0.controller.view)
+    })
+    let siblingID = try XCTUnwrap(host.pageNavigators.first {
+      $0.value === sibling
+    }?.key)
+
+    XCTAssertTrue(oldEditor.becomeFirstResponder())
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    try XCTUnwrap(button("Pop A then retire")).sendActions(for: .touchUpInside)
+    waitUntil("Old A retires while UIKit holds its pop") {
+      button("Recreate A") != nil && host.pageNavigators[oldID] === oldOwner &&
+        oldOwner.controller.transitionCoordinator != nil
+    }
+    XCTAssertNotNil(oldEditor.window, "The old editor must remain attached before A2 mounts")
+
+    try XCTUnwrap(button("Recreate A")).sendActions(for: .touchUpInside)
+    waitUntil("A2 mounts while the old editor remains attached") {
+      host.pageNavigators.count == 3 && oldEditor.window != nil &&
+        host.registry[oldEditorID] === oldEditor
+    }
+    let replacement = try XCTUnwrap(host.pageNavigators.values.first {
+      $0 !== oldOwner && $0 !== sibling
+    })
+    let replacementID = try XCTUnwrap(host.pageNavigators.first {
+      $0.value === replacement
+    }?.key)
+    XCTAssertNotEqual(oldID, replacementID)
+    XCTAssertNotEqual(oldID, siblingID)
+    XCTAssertNotEqual(replacementID, siblingID)
+
+    var lateInput: [(UInt64, String, Data)] = []
+    var releases: [UInt64] = []
+    var ownersAtLateInput: (UInt64, UInt64, UInt64)?
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { node, name, bytes in
+      if node == oldEditorID && ["edit", "focusChange", "submit"].contains(name) {
+        lateInput.append((node, name, bytes))
+        if host.pageNavigators[oldID] === oldOwner &&
+            host.pageNavigators[replacementID] === replacement &&
+            host.pageNavigators[siblingID] === sibling {
+          ownersAtLateInput = (oldID, replacementID, siblingID)
+        }
+      }
+      if node == oldID && name == "navigation" && bytes.count > 2 && bytes[2] == 8 {
+        releases.append(node)
+      }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+
+    oldEditor.insertText("x")
+    waitUntil("The retained UIKit editor delivers a late native input event") {
+      !lateInput.isEmpty
+    }
+    XCTAssertTrue(host.pageNavigators[oldID] === oldOwner)
+    XCTAssertTrue(host.pageNavigators[replacementID] === replacement)
+    XCTAssertTrue(host.pageNavigators[siblingID] === sibling)
+    XCTAssertEqual(lateInput.first?.0, oldEditorID)
+    XCTAssertEqual(lateInput.first?.1, "edit")
+    XCTAssertEqual(ownersAtLateInput?.0, oldID)
+    XCTAssertEqual(ownersAtLateInput?.1, replacementID)
+    XCTAssertEqual(ownersAtLateInput?.2, siblingID)
+    XCTAssertTrue(label("A editor state: A retained; edits=0 submits=0"),
+                  "Old native input must not update its retired Dart controller or callbacks")
+
+    waitUntil("Old A releases after its UIKit transition") {
+      releases == [oldID] && host.pageNavigators[oldID] == nil
+    }
+    waitUntil("Old A disposes each route once") {
+      label("A disposed: root=1 detail=1; during lease=0") &&
+        label("A result: done; B result: pending")
+    }
+    XCTAssertNil(host.registry[oldEditorID])
+    XCTAssertNil(oldEditor.nodeId)
+    XCTAssertNil(oldEditor.host)
+    XCTAssertFalse(oldEditor.isFirstResponder)
+
+    try XCTUnwrap(button("Push A detail")).sendActions(for: .touchUpInside)
+    waitUntil("A2 editor remains independent") {
+      button("Pop A detail") != nil &&
+        label("A editor state: A retained; edits=0 submits=0") &&
+        replacement.controller.viewControllers.count == 2 &&
+        replacement.controller.transitionCoordinator == nil
+    }
+    try XCTUnwrap(button("Pop A detail")).sendActions(for: .touchUpInside)
+    waitUntil("A2 result settles once") {
+      label("A result: done; B result: pending")
+    }
+
+    try XCTUnwrap(button("Push B detail")).sendActions(for: .touchUpInside)
+    waitUntil("B editor remains independent") {
+      button("Pop B detail") != nil &&
+        label("B editor state: B retained; edits=0 submits=0") &&
+        sibling.controller.viewControllers.count == 2 &&
+        sibling.controller.transitionCoordinator == nil
+    }
+    try XCTUnwrap(button("Pop B detail")).sendActions(for: .touchUpInside)
+    waitUntil("B result settles once") {
+      label("A result: done; B result: done")
+    }
+    XCTAssertEqual(releases, [oldID])
+    XCTAssertTrue(host.pageNavigators[replacementID] === replacement)
+    XCTAssertTrue(host.pageNavigators[siblingID] === sibling)
+  }
+
+  func testMountedRetiredSheetTerminalAfterA2Mounts() throws {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title && $0.window != nil }
+    }
+
+    func label(_ text: String) -> Bool {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .contains { $0.window != nil && $0.text == text }
+    }
+
+    func waitUntil(_ description: String, timeout: TimeInterval = 5,
+                   _ condition: () -> Bool) {
+      let deadline = Date().addingTimeInterval(timeout)
+      while !condition() && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      if !condition() {
+        let visibleLabels = host.registry.values.compactMap { $0 as? UILabel }
+          .filter { $0.window != nil }.compactMap(\.text)
+        print("SHEET_OVERLAP_DIAGNOSTIC \(description): \(visibleLabels)")
+      }
+      XCTAssertTrue(condition(), description)
+    }
+
+    waitUntil("A home commits and B mounts") {
+      label("Home committed") && button("Open sheet") != nil &&
+        button("Push B detail") != nil && host.pageNavigators.count == 2
+    }
+    let oldButton = try XCTUnwrap(button("Open sheet"))
+    let oldOwner = try XCTUnwrap(host.pageNavigators.values.first {
+      oldButton.isDescendant(of: $0.controller.view)
+    })
+    let oldID = try XCTUnwrap(host.pageNavigators.first {
+      $0.value === oldOwner
+    }?.key)
+    let siblingButton = try XCTUnwrap(button("Push B detail"))
+    let sibling = try XCTUnwrap(host.pageNavigators.values.first {
+      siblingButton.isDescendant(of: $0.controller.view)
+    })
+    let siblingID = try XCTUnwrap(host.pageNavigators.first {
+      $0.value === sibling
+    }?.key)
+
+    try XCTUnwrap(button("Open sheet")).sendActions(for: .touchUpInside)
+    waitUntil("Old A sheet presents and settles") {
+      label("Overlay committed") && button("Sheet content") != nil &&
+        oldOwner.ownedRoots.count == 2 &&
+        oldOwner.controller.topViewController?.presentedViewController != nil &&
+        oldOwner.controller.topViewController?.presentedViewController?
+          .transitionCoordinator == nil
+    }
+    let oldOverlay = try XCTUnwrap(
+      oldOwner.controller.topViewController?.presentedViewController)
+
+    var releases: [UInt64] = []
+    var nativeEvents: [(UInt64, UInt8)] = []
+    var ownersAtTerminal: (UInt64, UInt64, UInt64)?
+    var replacementID: UInt64?
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { node, name, bytes in
+      guard name == "navigation", bytes.count > 2 else { return }
+      nativeEvents.append((node, bytes[2]))
+      guard node == oldID && bytes[2] == 8 else { return }
+      releases.append(node)
+      if let replacementID,
+         host.pageNavigators[replacementID] != nil,
+         host.pageNavigators[siblingID] === sibling {
+        ownersAtTerminal = (oldID, replacementID, siblingID)
+      }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+
+    try XCTUnwrap(button("Remove sheet scope")).sendActions(for: .touchUpInside)
+    waitUntil("Old sheet dismissal is active after logical retirement") {
+      button("Recreate sheet scope") != nil &&
+        host.pageNavigators[oldID] === oldOwner &&
+        oldOverlay.transitionCoordinator != nil && releases.isEmpty
+    }
+    try XCTUnwrap(button("Recreate sheet scope")).sendActions(for: .touchUpInside)
+    waitUntil("A2 mounts before old sheet terminal") {
+      host.pageNavigators.count == 3 &&
+        host.pageNavigators[oldID] === oldOwner &&
+        host.pageNavigators[siblingID] === sibling && releases.isEmpty
+    }
+    let replacement = try XCTUnwrap(host.pageNavigators.values.first {
+      $0 !== oldOwner && $0 !== sibling
+    })
+    replacementID = try XCTUnwrap(host.pageNavigators.first {
+      $0.value === replacement
+    }?.key)
+    XCTAssertNotEqual(oldID, replacementID)
+    XCTAssertNotEqual(oldID, siblingID)
+    XCTAssertNotEqual(replacementID, siblingID)
+    XCTAssertTrue(replacement.ownedRoots.count <= 1)
+    XCTAssertEqual(sibling.ownedRoots.count, 1)
+
+    waitUntil("Only old A releases at UIKit sheet terminal") {
+      releases == [oldID] && host.pageNavigators[oldID] == nil
+    }
+    XCTAssertEqual(ownersAtTerminal?.0, oldID)
+    XCTAssertEqual(ownersAtTerminal?.1, replacementID)
+    XCTAssertEqual(ownersAtTerminal?.2, siblingID)
+    waitUntil("Old A result and disposal settle once") {
+      label("Sheet result: null") &&
+        label("Sheet releases: 1 routes=2") &&
+        label("Sheet disposed: home=1 detail=1 during lease=0")
+    }
+    waitUntil("A2 initial route commits after the old terminal") {
+      // ownedRoots includes prepared routes; wait for this owner's acknowledged
+      // settlement (released event) before sending input to the initial page.
+      replacement.ownedRoots.count == 1 && button("Open sheet") != nil &&
+        nativeEvents.contains { $0.0 == replacementID && $0.1 == 5 } &&
+        replacement.controller.transitionCoordinator == nil
+    }
+    XCTAssertTrue(host.pageNavigators[replacementID!] === replacement)
+    XCTAssertTrue(host.pageNavigators[siblingID] === sibling)
+    XCTAssertEqual(replacement.ownedRoots.count, 1)
+    XCTAssertEqual(sibling.ownedRoots.count, 1)
+    XCTAssertTrue(label("B result: pending"))
+
+    try XCTUnwrap(button("Open sheet")).sendActions(for: .touchUpInside)
+    waitUntil("A2 sheet commits") {
+      button("Pop sheet") != nil &&
+        replacement.controller.topViewController?.presentedViewController != nil &&
+        replacement.controller.topViewController?.presentedViewController?
+          .transitionCoordinator == nil
+    }
+    try XCTUnwrap(button("Pop sheet")).sendActions(for: .touchUpInside)
+    waitUntil("A2 sheet result settles independently") {
+      label("Sheet result: done")
+    }
+
+    try XCTUnwrap(button("Push B detail")).sendActions(for: .touchUpInside)
+    waitUntil("B detail commits") {
+      button("Pop B detail") != nil &&
+        sibling.controller.viewControllers.count == 2 &&
+        sibling.controller.transitionCoordinator == nil
+    }
+    try XCTUnwrap(button("Pop B detail")).sendActions(for: .touchUpInside)
+    waitUntil("B result settles independently") {
+      label("B result: done")
+    }
+    XCTAssertEqual(releases, [oldID])
+    XCTAssertTrue(host.pageNavigators[replacementID!] === replacement)
+    XCTAssertTrue(host.pageNavigators[siblingID] === sibling)
+  }
+
+  func testMountedProgrammaticPageRetirementDisposesEachRouteOnce() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title && $0.window != nil }
+    }
+    func label(_ text: String) -> Bool {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .contains { $0.window != nil && $0.text?.hasPrefix(text) == true }
+    }
+    func waitUntil(_ message: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, message)
+    }
+
+    waitUntil("A and B are mounted") {
+      button("Push A then retire") != nil && button("Push B detail") != nil
+    }
+    button("Push A then retire")?.sendActions(for: .touchUpInside)
+    waitUntil("Programmatic push releases A after terminal settlement") {
+      button("Recreate A") != nil &&
+        label("A result: null; B result: pending") &&
+        label("A disposed: root=1 detail=1;")
+    }
+    XCTAssertNotNil(button("Push B detail"))
+
+    button("Recreate A")?.sendActions(for: .touchUpInside)
+    waitUntil("A replacement mounts") { button("Push A detail") != nil }
+    button("Push A detail")?.sendActions(for: .touchUpInside)
+    waitUntil("A replacement detail commits") {
+      button("Pop A then retire") != nil
+    }
+    button("Pop A then retire")?.sendActions(for: .touchUpInside)
+    waitUntil("Programmatic pop releases only the replacement A") {
+      button("Recreate A") != nil &&
+        label("A result: done; B result: pending") &&
+        label("A disposed: root=2 detail=2;")
+    }
+    XCTAssertNotNil(button("Push B detail"))
+  }
+
+  func testMountedRetirementRecreatesAWhileOldOwnerIsHeld() throws {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title && $0.window != nil }
+    }
+
+    func label(_ prefix: String) -> Bool {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .contains { $0.window != nil && $0.text?.hasPrefix(prefix) == true }
+    }
+
+    func waitUntil(_ description: String, timeout: TimeInterval = 30,
+                   _ condition: () -> Bool) {
+      let deadline = Date().addingTimeInterval(timeout)
+      while !condition() && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      if !condition() {
+        let visibleLabels = host.registry.values.compactMap { $0 as? UILabel }
+          .filter { $0.window != nil }.compactMap(\.text)
+        print("RETIREMENT_OVERLAP_DIAGNOSTIC \(description): \(visibleLabels)")
+      }
+      XCTAssertTrue(condition(), description)
+    }
+
+    waitUntil("Both sibling Navigators mount") {
+      host.pageNavigators.count == 2 && button("Push A then retire") != nil &&
+        button("Push B detail") != nil
+    }
+    let oldButton = try XCTUnwrap(button("Push A then retire"))
+    let oldOwner = try XCTUnwrap(host.pageNavigators.values.first {
+      oldButton.isDescendant(of: $0.controller.view)
+    })
+    let oldID = try XCTUnwrap(host.pageNavigators.first { $0.value === oldOwner }?.key)
+    let siblingButton = try XCTUnwrap(button("Push B detail"))
+    let sibling = try XCTUnwrap(host.pageNavigators.values.first {
+      siblingButton.isDescendant(of: $0.controller.view)
+    })
+    let siblingID = try XCTUnwrap(host.pageNavigators.first { $0.value === sibling }?.key)
+
+    var releases: [UInt64] = []
+    var replacementIDForObservation: UInt64?
+    var oldEventsAfterReplacement: [UInt8] = []
+    var oldMetricsAfterReplacement: [Data] = []
+    var oldMetricHadThreeNativeOwners = false
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { node, name, bytes in
+      guard name == "navigation", bytes.count > 2, node == oldID else { return }
+      if replacementIDForObservation != nil && releases.isEmpty {
+        oldEventsAfterReplacement.append(bytes[2])
+      }
+      if let replacementIDForObservation, releases.isEmpty && bytes[2] == 2 {
+        oldMetricsAfterReplacement.append(bytes)
+        oldMetricHadThreeNativeOwners = host.pageNavigators[oldID] === oldOwner &&
+          host.pageNavigators[replacementIDForObservation] != nil &&
+          host.pageNavigators[siblingID] === sibling
+      }
+      if bytes[2] == 8 { releases.append(node) }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    try XCTUnwrap(button("Push A then retire")).sendActions(for: .touchUpInside)
+    waitUntil("A retirement is scheduled", timeout: 2) {
+      button("A retirement scheduled") != nil
+    }
+    waitUntil("A disappears logically during its push", timeout: 5) {
+      button("Recreate A") != nil
+    }
+    guard button("Recreate A") != nil else { return }
+    XCTAssertTrue(releases.isEmpty, "Old A must still await native terminal release")
+    XCTAssertTrue(host.pageNavigators[oldID] === oldOwner)
+    XCTAssertNotNil(oldOwner.controller.topViewController?.transitionCoordinator)
+    guard releases.isEmpty,
+          host.pageNavigators[oldID] === oldOwner,
+          oldOwner.controller.topViewController?.transitionCoordinator != nil else { return }
+
+    try XCTUnwrap(button("Recreate A")).sendActions(for: .touchUpInside)
+    waitUntil("Replacement A mounts before old release", timeout: 5) {
+      host.pageNavigators.count == 3 &&
+        host.pageNavigators.values.contains { $0 !== oldOwner && $0 !== sibling }
+    }
+    let replacement = try XCTUnwrap(host.pageNavigators.values.first {
+      $0 !== oldOwner && $0 !== sibling
+    })
+    let replacementID = try XCTUnwrap(host.pageNavigators.first {
+      $0.value === replacement
+    }?.key)
+    XCTAssertNotEqual(replacementID, oldID)
+    XCTAssertNotEqual(replacementID, siblingID)
+    XCTAssertNotEqual(oldID, siblingID)
+    XCTAssertTrue(releases.isEmpty)
+    replacementIDForObservation = replacementID
+    let replacementBounds = replacement.controller.view.bounds
+    let siblingBounds = sibling.controller.view.bounds
+    let oldRoute = try XCTUnwrap(oldOwner.controller.topViewController)
+    let previousHeight = oldRoute.view.bounds.height
+    oldRoute.view.bounds.size.height -= 16
+    oldRoute.view.setNeedsLayout()
+    oldRoute.view.layoutIfNeeded()
+
+    waitUntil("Only the old A owner releases") {
+      releases == [oldID] && host.pageNavigators[oldID] == nil &&
+        host.pageNavigators[replacementID] === replacement
+    }
+    XCTAssertEqual(oldMetricsAfterReplacement.count, 1,
+      "UIKit route layout must emit one real old-A metrics callback after A2 mounts")
+    XCTAssertTrue(oldMetricHadThreeNativeOwners)
+    let oldMetrics = try XCTUnwrap(oldMetricsAfterReplacement.first)
+    func uint64(_ offset: Int) -> UInt64 {
+      (0..<8).reduce(UInt64(0)) { value, index in
+        value | UInt64(oldMetrics[offset + index]) << (index * 8)
+      }
+    }
+    XCTAssertEqual(uint64(15), oldID)
+    XCTAssertGreaterThan(uint64(23), 0, "Old metrics must retain its native transaction identity")
+    XCTAssertGreaterThan(uint64(39), 0, "Old metrics must name its presentation")
+    XCTAssertGreaterThan(uint64(47), 1, "The layout change must advance old route metrics")
+    XCTAssertGreaterThan(previousHeight, 16)
+    XCTAssertEqual(oldEventsAfterReplacement, [2, 4, 5, 8],
+      "Old push settlement and presentation release must precede exact scoped release after A2 mounts")
+    XCTAssertEqual(replacement.controller.view.bounds, replacementBounds)
+    XCTAssertEqual(sibling.controller.view.bounds, siblingBounds)
+    waitUntil("Old A routes dispose once and return null") {
+      label("A disposed: root=1 detail=1;") &&
+        label("A result: null; B result: pending")
+    }
+    XCTAssertTrue(host.pageNavigators[siblingID] === sibling)
+
+    try XCTUnwrap(button("Push A detail")).sendActions(for: .touchUpInside)
+    waitUntil("Replacement A detail commits") {
+      button("Pop A detail") != nil &&
+        replacement.controller.viewControllers.count == 2 &&
+        replacement.controller.transitionCoordinator == nil
+    }
+    try XCTUnwrap(button("Pop A detail")).sendActions(for: .touchUpInside)
+    waitUntil("Replacement A result settles independently", timeout: 5) {
+      label("A result: done; B result: pending")
+    }
+
+    try XCTUnwrap(button("Push B detail")).sendActions(for: .touchUpInside)
+    waitUntil("B detail remains usable") {
+      button("Pop B detail") != nil && sibling.controller.viewControllers.count == 2 &&
+        sibling.controller.transitionCoordinator == nil
+    }
+    try XCTUnwrap(button("Pop B detail")).sendActions(for: .touchUpInside)
+    waitUntil("B result settles independently", timeout: 5) {
+      label("A result: done; B result: done")
+    }
+    XCTAssertEqual(releases, [oldID])
+    XCTAssertTrue(host.pageNavigators[replacementID] === replacement)
+    XCTAssertTrue(host.pageNavigators[siblingID] === sibling)
+  }
+
+  private func verifyScopedPageTransitionRetirement(
+    pop: Bool, resetDuringTransition: Bool = false,
+    interactiveCancellation: Bool? = nil,
+    publicationOpenDuringInteraction: Bool = false
+  ) throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    let window = publicationOpenDuringInteraction
+      ? try XCTUnwrap(previousKey) : UIWindow(windowScene: scene)
+    let parent = publicationOpenDuringInteraction
+      ? try XCTUnwrap(window.rootViewController) : UIViewController()
+    if !publicationOpenDuringInteraction {
+      window.rootViewController = parent
+      window.backgroundColor = .systemBackground
+      window.makeKeyAndVisible()
+    }
+    parent.loadViewIfNeeded()
+    parent.view.backgroundColor = .systemBackground
+    let host = NativelyIosHost()
+    host.rootView = parent.view
+    XCTAssertEqual(host.setPresentationController(parent), .ok)
+    let owner = try NativelyPageNavigation(host: host, container: parent.view,
+      epoch: 1, navigator: 900)
+    defer {
+      scopedInteractiveBegin = nil
+      observedNavigation = nil
+      sRetirementEvent = nil
+      host.reset()
+      if !publicationOpenDuringInteraction {
+        window.isHidden = true
+        previousKey?.makeKeyAndVisible()
+      }
+    }
+
+    var tags: [UInt8] = []
+    var activeID: NativelyNavigationIdentity?
+    var activePresentation: UInt64 = 0
+    var measuredGeneration: UInt64?
+    host.eventDispatcher = retirementEventDispatcher
+    sRetirementEvent = { name, bytes in
+      if name == "navigation", bytes.count > 2 {
+        tags.append(bytes[2])
+        if bytes[2] == 2, bytes.count >= 55 {
+          measuredGeneration = (0..<8).reduce(UInt64(0)) {
+            $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+          }
+        }
+      } else if name == "__natively_runtime_frame__",
+                let id = activeID, let generation = measuredGeneration {
+        measuredGeneration = nil
+        do {
+          XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 2,
+            identity: id, presentation: activePresentation, generation: generation)))
+          XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3,
+            identity: id)))
+        } catch { XCTFail("Native preparation failed: \(error)") }
+      }
+    }
+    func waitFor(_ label: String, _ condition: () -> Bool) {
+      let deadline = Date().addingTimeInterval(8)
+      while !condition() && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      XCTAssertTrue(condition(), label)
+    }
+    func createRoot(_ presentation: NativelyNavigationPresentation) {
+      let batch = buildBatchBuffer(commands: [
+        .createNode(id: presentation.root, viewType: "UIView")
+      ])
+      batch.withUnsafeBytes { raw in
+        XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+      }
+      host.registry[presentation.root]?.backgroundColor =
+        presentation.root == 902 ? .systemMint : .systemBackground
+    }
+    func push(_ presentation: NativelyNavigationPresentation,
+              transaction: UInt64, revision: UInt64, index: UInt32) throws {
+      let id = NativelyNavigationIdentity(epoch: 1, navigator: 900,
+        transaction: transaction, revision: revision)
+      activeID = id
+      activePresentation = presentation.presentation
+      createRoot(presentation)
+      try owner.prepare(NativelyNavigationCommand(action: 1, identity: id,
+        edits: [NativelyNavigationEdit(kind: 1, index: index,
+          incoming: presentation)]))
+    }
+
+    let first = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+      root: 901, presenter: 0, kind: 0)
+    let second = NativelyNavigationPresentation(lifetime: 2, presentation: 2,
+      root: 902, presenter: 0, kind: 0)
+    try push(first, transaction: 1, revision: 0, index: 0)
+    waitFor("Initial page must settle", { tags.contains(4) || tags.contains(6) })
+    XCTAssertFalse(tags.contains(6))
+    XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 4,
+      identity: NativelyNavigationIdentity(epoch: 1, navigator: 900,
+        transaction: 1, revision: 0), outcome: 0, actualRevision: 1)))
+
+    if pop {
+      tags.removeAll()
+      try push(second, transaction: 3, revision: 1, index: 1)
+      waitFor("Second page must settle", { tags.contains(4) || tags.contains(6) })
+      XCTAssertFalse(tags.contains(6))
+      XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 4,
+        identity: NativelyNavigationIdentity(epoch: 1, navigator: 900,
+          transaction: 3, revision: 1), outcome: 0, actualRevision: 2)))
+      XCTAssertEqual(owner.controller.viewControllers.count, 2)
+    }
+
+    var publicationOpen: (() -> Void)?
+    if publicationOpenDuringInteraction {
+      let heldBranch = buildBatchBuffer(commands: [
+        .createNode(id: 910, viewType: "UIView"),
+        .createNode(id: 911, viewType: "UIView"),
+        .setFrame(id: 910, x: 150, y: 300, width: 120, height: 120),
+        .setFrame(id: 911, x: 0, y: 0, width: 120, height: 120),
+        .insertChild(parentId: 910, childId: 911, index: 0),
+        .insertChild(parentId: 902, childId: 910, index: 0),
+      ])
+      heldBranch.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+      let heldView = try XCTUnwrap(host.registry[911])
+      let heldBoundary = try XCTUnwrap(host.registry[910])
+      heldView.backgroundColor = .systemMint
+      publicationOpen = {
+        XCTAssertTrue(heldView.superview === heldBoundary)
+        XCTAssertNotNil(owner.controller.transitionCoordinator)
+        let identity = NativelyPublicationIdentity(
+          sessionEpoch: host.navigationEpoch, boundaryNodeId: 910,
+          publicationId: 1, expectedPublishedGeneration: 0,
+          candidateRootId: 912)
+        XCTAssertEqual(host.openPublication(NativelyPublicationOpen(
+          identity: identity, oldRootId: 911, scopeKind: 0)), .ok)
+        XCTAssertTrue(host.registry[911] === heldView)
+        XCTAssertTrue(host.isPublicationHeldNode(911))
+        XCTAssertNotNil(owner.controller.transitionCoordinator,
+          "OPEN must leave UIKit's accepted Back interaction active")
+      }
+    }
+
+    if let interactiveCancellation {
+      tags.removeAll()
+      try verifyScopedInteractivePageRetirement(
+        owner: owner, host: host, tags: { tags },
+        cancellation: interactiveCancellation, openDuringInteraction: publicationOpen
+      )
+      return
+    }
+
+    tags.removeAll()
+    let transaction: UInt64 = pop ? 5 : 3
+    let revision: UInt64 = pop ? 2 : 1
+    let id = NativelyNavigationIdentity(epoch: 1, navigator: 900,
+      transaction: transaction, revision: revision)
+    activeID = id
+    if pop {
+      try owner.prepare(NativelyNavigationCommand(action: 1, identity: id,
+        edits: [NativelyNavigationEdit(kind: 0, index: 1,
+          lifetime: 2, oldPresentation: 2)]))
+      XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3,
+        identity: id)))
+    } else {
+      try push(second, transaction: transaction, revision: revision, index: 1)
+    }
+    waitFor("UIKit must own the page transition", {
+      owner.controller.transitionCoordinator != nil || tags.contains(4) || tags.contains(6)
+    })
+    XCTAssertNotNil(owner.controller.transitionCoordinator,
+      "The overlap test must observe an active UIKit transition")
+    if resetDuringTransition {
+      host.reset()
+      XCTAssertNil(host.pageNavigators[900])
+      XCTAssertNil(owner.controller.parent)
+      XCTAssertNil(host.registry[901])
+      XCTAssertNil(host.registry[902])
+      RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+      XCTAssertFalse(tags.contains(8),
+        "Whole-session reset must not emit a stale scoped release")
+      return
+    }
+    let retire = NativelyNavigationCommand(action: 6,
+      identity: NativelyNavigationIdentity(epoch: 1, navigator: 900,
+        transaction: transaction + 2, revision: revision + 1))
+    XCTAssertFalse(owner.acceptsControl(retire),
+      "Retirement must wait for the accepted page transaction")
+    XCTAssertFalse(tags.contains(8))
+
+    waitFor("UIKit must settle the page transition", {
+      tags.contains(4) || tags.contains(6)
+    })
+    XCTAssertFalse(tags.contains(6))
+    XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+    XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 4,
+      identity: id, outcome: 0, actualRevision: revision + 1)))
+    XCTAssertTrue(try owner.control(retire))
+    waitFor("Native scope must release after settlement", { tags.contains(8) })
+    XCTAssertEqual(tags.filter { $0 == 8 }.count, 1)
+    XCTAssertNil(host.pageNavigators[900])
+    XCTAssertNil(owner.controller.parent)
+    XCTAssertNil(host.registry[901]?.superview)
+    XCTAssertNil(host.registry[902]?.superview)
+  }
+
+  private func verifyScopedInteractivePageRetirement(
+    owner: NativelyPageNavigation, host: NativelyIosHost,
+    tags: () -> [UInt8], cancellation: Bool,
+    openDuringInteraction: (() -> Void)? = nil
+  ) throws {
+    let gesture = try XCTUnwrap(owner.controller.view.gestureRecognizers?
+      .first { $0.name == "NativelyNoChromeEdgePop" }
+      ?? owner.controller.interactivePopGestureRecognizer)
+    XCTAssertTrue(gesture.isEnabled)
+    observedNavigation = owner.controller
+    interactiveOutcomes = []
+    var beganDuringInteraction = false
+    var checkedActiveRetirement = false
+    scopedInteractiveBegin = {
+      beganDuringInteraction = true
+    }
+    gesture.addTarget(self, action: #selector(observeInteractivePop(_:)))
+    defer { gesture.removeTarget(self, action: #selector(observeInteractivePop(_:))) }
+
+    print("NATIVELY_RETIREMENT_SWIPE_READY \(cancellation ? "cancel" : "commit")")
+    let expected = cancellation ? [1, 2] : [0]
+    let deadline = Date().addingTimeInterval(180)
+    while (interactiveOutcomes.isEmpty || !tags().contains(4)) && Date() < deadline {
+      if !checkedActiveRetirement, beganDuringInteraction, tags().contains(1),
+         owner.controller.transitionCoordinator?.isInteractive == true {
+        checkedActiveRetirement = true
+        openDuringInteraction?()
+        XCTAssertFalse(owner.acceptsControl(NativelyNavigationCommand(action: 6,
+          identity: NativelyNavigationIdentity(epoch: 1, navigator: 900,
+            transaction: 5, revision: 2))))
+      }
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertTrue(beganDuringInteraction, "External swipe must begin under UIKit ownership")
+    XCTAssertTrue(checkedActiveRetirement,
+      "Retirement must be checked after UIKit has started its interactive transaction")
+    XCTAssertEqual(interactiveOutcomes, [cancellation])
+    XCTAssertEqual(tags().filter { $0 == 1 }.count, 1)
+    XCTAssertEqual(tags().filter { $0 == 3 }.count, 1)
+    XCTAssertEqual(tags().filter { $0 == 4 }.count, 1)
+    XCTAssertFalse(tags().contains(8))
+    XCTAssertEqual(owner.controller.viewControllers.count, expected.count)
+    if openDuringInteraction != nil {
+      XCTAssertTrue(host.isPublicationHeldNode(911),
+        "The local hold must remain valid through UIKit's terminal Back outcome")
+    }
+    guard beganDuringInteraction, interactiveOutcomes == [cancellation] else { return }
+
+    let nativeTransaction: UInt64 = 2
+    let nativeIdentity = NativelyNavigationIdentity(epoch: 1, navigator: 900,
+      transaction: nativeTransaction, revision: 2)
+    XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 4,
+      identity: nativeIdentity, outcome: cancellation ? 1 : 0,
+      actualRevision: cancellation ? 2 : 3)))
+    let retire = NativelyNavigationCommand(action: 6,
+      identity: NativelyNavigationIdentity(epoch: 1, navigator: 900,
+        transaction: 5, revision: cancellation ? 2 : 3))
+    XCTAssertTrue(try owner.control(retire))
+    let releaseDeadline = Date().addingTimeInterval(8)
+    while !tags().contains(8) && Date() < releaseDeadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+    }
+    XCTAssertEqual(tags().filter { $0 == 8 }.count, 1)
+    XCTAssertNil(host.pageNavigators[900])
+    XCTAssertNil(owner.controller.parent)
+    XCTAssertNil(host.registry[901]?.superview)
+    XCTAssertNil(host.registry[902]?.superview)
+  }
+
+  private func verifyScopedOverlayRetirement(kind: UInt8,
+                                             activeDismissal: Bool = false) throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: scene)
+    let parent = UIViewController()
+    window.rootViewController = parent
+    window.makeKeyAndVisible()
+    parent.loadViewIfNeeded()
+    let host = NativelyIosHost()
+    host.rootView = parent.view
+    XCTAssertEqual(host.setPresentationController(parent), .ok)
+    let owner = try NativelyPageNavigation(host: host, container: parent.view,
+      epoch: 1, navigator: 900)
+    defer {
+      sRetirementEvent = nil
+      host.reset()
+      window.isHidden = true
+      previousKey?.makeKeyAndVisible()
+    }
+
+    var tags: [UInt8] = []
+    var activeID: NativelyNavigationIdentity?
+    var activePresentation: UInt64 = 0
+    var measuredGeneration: UInt64?
+    host.eventDispatcher = retirementEventDispatcher
+    sRetirementEvent = { name, bytes in
+      if name == "navigation", bytes.count > 2 {
+        tags.append(bytes[2])
+        if bytes[2] == 2, bytes.count >= 55 {
+          measuredGeneration = (0..<8).reduce(UInt64(0)) {
+            $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+          }
+        }
+      } else if name == "__natively_runtime_frame__",
+                let id = activeID, let generation = measuredGeneration {
+        measuredGeneration = nil
+        do {
+          XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 2,
+            identity: id, presentation: activePresentation, generation: generation)))
+          XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3,
+            identity: id)))
+        } catch { XCTFail("Native preparation failed: \(error)") }
+      }
+    }
+    func waitFor(_ label: String, _ condition: () -> Bool) {
+      let deadline = Date().addingTimeInterval(8)
+      while !condition() && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      XCTAssertTrue(condition(), label)
+    }
+    func commit(_ presentation: NativelyNavigationPresentation,
+                transaction: UInt64, revision: UInt64, index: UInt32) throws {
+      let id = NativelyNavigationIdentity(epoch: 1, navigator: 900,
+        transaction: transaction, revision: revision)
+      activeID = id
+      activePresentation = presentation.presentation
+      tags.removeAll()
+      let create = buildBatchBuffer(commands: [
+        .createNode(id: presentation.root, viewType: "UIView")
+      ])
+      create.withUnsafeBytes { raw in
+        XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
+      }
+      try owner.prepare(NativelyNavigationCommand(action: 1, identity: id,
+        edits: [NativelyNavigationEdit(kind: 1, index: index,
+          incoming: presentation)]))
+      waitFor("UIKit must settle the presentation", { tags.contains(4) || tags.contains(6) })
+      XCTAssertFalse(tags.contains(6), "Preparation must not fault")
+      XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 4,
+        identity: id, outcome: 0, actualRevision: revision + 1)))
+    }
+
+    try commit(NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+      root: 901, presenter: 0, kind: 0), transaction: 1, revision: 0, index: 0)
+    try commit(NativelyNavigationPresentation(lifetime: 2, presentation: 2,
+      root: 902, presenter: 1, kind: kind), transaction: 3, revision: 1, index: 1)
+    XCTAssertEqual(owner.ownedRoots, [901, 902])
+    XCTAssertNotNil(owner.controller.topViewController?.presentedViewController)
+
+    tags.removeAll()
+    if activeDismissal {
+      let id = NativelyNavigationIdentity(epoch: 1, navigator: 900,
+        transaction: 5, revision: 2)
+      let overlay = try XCTUnwrap(owner.controller.topViewController?.presentedViewController)
+      try owner.prepare(NativelyNavigationCommand(action: 1, identity: id,
+        edits: [NativelyNavigationEdit(kind: 0, index: 1,
+          lifetime: 2, oldPresentation: 2)]))
+      XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3,
+        identity: id)))
+      XCTAssertNotNil(overlay.transitionCoordinator,
+        "UIKit must own an active dismissal before retirement")
+      let premature = NativelyNavigationCommand(action: 6,
+        identity: NativelyNavigationIdentity(epoch: 1, navigator: 900,
+          transaction: 7, revision: 3))
+      XCTAssertFalse(owner.acceptsControl(premature))
+      XCTAssertFalse(tags.contains(8))
+      waitFor("UIKit dismissal must settle", { tags.contains(4) || tags.contains(6) })
+      XCTAssertFalse(tags.contains(6))
+      XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+      XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 4,
+        identity: id, outcome: 0, actualRevision: 3)))
+      XCTAssertNil(owner.controller.topViewController?.presentedViewController)
+      XCTAssertTrue(try owner.control(premature))
+    } else {
+      let retire = NativelyNavigationCommand(action: 6,
+        identity: NativelyNavigationIdentity(epoch: 1, navigator: 900,
+          transaction: 5, revision: 2))
+      XCTAssertTrue(try owner.control(retire))
+    }
+    waitFor("UIKit dismissal must finish before navigatorReleased", { tags.contains(8) })
+    XCTAssertEqual(tags.filter { $0 == 8 }.count, 1)
+    XCTAssertNil(host.pageNavigators[900])
+    XCTAssertNil(owner.controller.parent)
+    XCTAssertNil(host.registry[901]?.superview)
+    XCTAssertNil(host.registry[902]?.superview)
+  }
+  @objc private func observeInteractivePop(_ recognizer: UIGestureRecognizer) {
+    guard recognizer.state == .began else { return }
+    scopedInteractiveBegin?()
+    DispatchQueue.main.async { [weak self] in
+      guard let self, let coordinator = self.observedNavigation?.transitionCoordinator,
+            coordinator.isInteractive else { return }
+      coordinator.animate(alongsideTransition: nil) { context in
+        self.interactiveOutcomes.append(context.isCancelled)
+        print("NATIVELY_INTERACTIVE_OUTCOME cancelled=\(context.isCancelled)")
+      }
+    }
+  }
+
+  func testNativeOverlayApplicationRuntime() {
+    runNativeOverlayApplicationRuntime()
+  }
+
+  private func runNativeOverlayApplicationRuntime() {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func homeButton() -> UIButton? {
+      let initial = button("Push details")
+      let retained = button("Push again (done)")
+      return [initial, retained].compactMap { $0 }.first { $0.window != nil }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+    waitUntil("Initial route committed") {
+      homeButton() != nil &&
+        navigation(host.rootView?.window?.rootViewController)?.viewControllers.count == 1 &&
+        navigation(host.rootView?.window?.rootViewController)?
+          .topViewController?.presentedViewController == nil
+    }
+    guard let home = homeButton(),
+          let nav = navigation(host.rootView?.window?.rootViewController) else {
+      return XCTFail("Run with navigation_modal_main.dart or navigation_sheet_main.dart")
+    }
+    let original = nav.viewControllers.first
+    home.sendActions(for: .touchUpInside)
+    waitUntil("Native overlay presents prepared content") {
+      button("Pop details")?.window != nil &&
+        nav.topViewController?.presentedViewController != nil
+    }
+    guard let detail = button("Pop details"),
+          let overlay = nav.topViewController?.presentedViewController else {
+      return XCTFail("Missing native overlay")
+    }
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    XCTAssertTrue(nav.viewControllers.first === original)
+    XCTAssertTrue(detail.isDescendant(of: overlay.view))
+    detail.sendActions(for: .touchUpInside)
+    waitUntil("Native overlay dismisses and releases content") {
+      nav.topViewController?.presentedViewController == nil &&
+        button("Push again (done)") === home &&
+        !host.registry.values.contains { $0 === detail }
+    }
+    XCTAssertTrue(nav.viewControllers.first === original)
+    XCTAssertNil(detail.window)
+  }
+
+  func testPublicRouterPresentationApplicationRuntime() {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+
+    waitUntil("Public Router home committed") {
+      button("Present modal")?.window != nil &&
+        button("Present sheet")?.window != nil
+    }
+    guard let nav = navigation(host.rootView?.window?.rootViewController),
+          let modalButton = button("Present modal"),
+          let sheetButton = button("Present sheet") else {
+      return XCTFail("Run with lib/navigation_router_main.dart")
+    }
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    let home = nav.viewControllers.first
+
+    for (launch, expectedStyle) in [
+      (modalButton, UIModalPresentationStyle.fullScreen),
+      (sheetButton, UIModalPresentationStyle.pageSheet),
+    ] {
+      launch.sendActions(for: .touchUpInside)
+      waitUntil("Router overlay becomes visible") {
+        button("Dismiss with result")?.window != nil &&
+          nav.topViewController?.presentedViewController != nil
+      }
+      guard let overlay = nav.topViewController?.presentedViewController,
+            let dismiss = button("Dismiss with result") else {
+        return XCTFail("Missing public Router overlay")
+      }
+      XCTAssertEqual(overlay.modalPresentationStyle, expectedStyle)
+      XCTAssertTrue(dismiss.isDescendant(of: overlay.view))
+      XCTAssertTrue(nav.viewControllers.first === home)
+      dismiss.sendActions(for: .touchUpInside)
+      waitUntil("Router overlay settles once and reveals home") {
+        nav.topViewController?.presentedViewController == nil &&
+          button("Present modal") === modalButton &&
+          host.registry.values.contains {
+            ($0 as? UILabel)?.text == "Overlay result: done"
+          }
+      }
+      XCTAssertEqual(nav.viewControllers.count, 1)
+    }
+  }
+
+  func testPublicRouterPolicyApplicationRuntime() {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+
+    func visibleLabel(_ title: String) -> Bool {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .contains { $0.text == title && $0.window != nil }
+    }
+
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+
+    waitUntil("Policy home committed") {
+      button("Open protected account")?.window != nil
+    }
+    guard let nav = navigation(host.rootView?.window?.rootViewController),
+          let openAccount = button("Open protected account"),
+          let openPremium = button("Open async premium"),
+          let approvePremium = button("Approve async premium") else {
+      return XCTFail("Run with lib/navigation_policy_main.dart")
+    }
+    let homeController = nav.topViewController
+
+    openPremium.sendActions(for: .touchUpInside)
+    RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    XCTAssertTrue(nav.topViewController === homeController)
+    XCTAssertFalse(visibleLabel("Policy premium"))
+
+    approvePremium.sendActions(for: .touchUpInside)
+    waitUntil("Async guard admits native Premium and Buy sheet") {
+      nav.viewControllers.count == 2 &&
+        visibleLabel("You Need to Pay for Premium") &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let premiumController = nav.topViewController
+    button("Dismiss buy")?.sendActions(for: .touchUpInside)
+    waitUntil("Buy sheet releases retained Premium") {
+      nav.topViewController === premiumController &&
+        nav.topViewController?.presentedViewController == nil &&
+        button("Open buy from premium")?.window != nil
+    }
+    button("Open buy from premium")?.sendActions(for: .touchUpInside)
+    waitUntil("Retained Premium presents another native Buy sheet") {
+      nav.topViewController === premiumController &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    button("Dismiss buy")?.sendActions(for: .touchUpInside)
+    waitUntil("Retained Premium accepts input after second dismissal") {
+      nav.topViewController === premiumController &&
+        nav.topViewController?.presentedViewController == nil &&
+        button("Pop premium")?.window != nil
+    }
+    button("Pop premium")?.sendActions(for: .touchUpInside)
+    waitUntil("Premium releases back to retained Home") {
+      nav.viewControllers.count == 1 &&
+        nav.topViewController === homeController &&
+        openAccount.window != nil
+    }
+
+    openAccount.sendActions(for: .touchUpInside)
+    waitUntil("Guard redirects to native Login") {
+      nav.viewControllers.count == 2 && visibleLabel("Policy login")
+    }
+    XCTAssertFalse(visibleLabel("Policy account"))
+    nav.popViewController(animated: true)
+    waitUntil("UIKit Back dismisses redirected Login") {
+      nav.viewControllers.count == 1 &&
+        nav.topViewController === homeController &&
+        openAccount.window != nil &&
+        visibleLabel("Account result: none")
+    }
+
+    openAccount.sendActions(for: .touchUpInside)
+    waitUntil("Second redirect Login committed") {
+      nav.viewControllers.count == 2 && visibleLabel("Policy login")
+    }
+    let loginController = nav.topViewController
+    button("Sign in")?.sendActions(for: .touchUpInside)
+    waitUntil("Continuation replaces Login with Account") {
+      nav.viewControllers.count == 2 &&
+        nav.viewControllers.first === homeController &&
+        nav.topViewController !== loginController &&
+        visibleLabel("Policy account")
+    }
+    XCTAssertFalse(visibleLabel("Policy login"))
+
+    button("Complete account")?.sendActions(for: .touchUpInside)
+    waitUntil("Original typed caller receives Account result") {
+      nav.viewControllers.count == 1 &&
+        nav.topViewController === homeController &&
+        visibleLabel("Account result: approved")
+    }
+
+    openAccount.sendActions(for: .touchUpInside)
+    waitUntil("Direct Account navigation remains available") {
+      nav.viewControllers.count == 2 && visibleLabel("Policy account")
+    }
+    button("Sign out")?.sendActions(for: .touchUpInside)
+    waitUntil("Reactive refresh redirects Account to Login") {
+      visibleLabel("Policy login") && !visibleLabel("Policy account")
+    }
+  }
+
+  func testPublicRouterProductPopRetainsStoreActions() {
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+
+    waitUntil("Router Home is ready") { button("Go to product 100")?.window != nil }
+    guard let nav = navigation(host.rootView?.window?.rootViewController),
+          let go = button("Go to product 100") else {
+      return XCTFail("Run with lib/navigation_router_main.dart")
+    }
+
+    go.sendActions(for: .touchUpInside)
+    waitUntil("Product committed") {
+      nav.viewControllers.count == 2 && button("Pop with result")?.window != nil
+    }
+    guard let store = button("Go home"),
+          let storeController = nav.viewControllers.first,
+          let pop = button("Pop with result") else {
+      return XCTFail("Missing Store or Product content")
+    }
+
+    pop.sendActions(for: .touchUpInside)
+    waitUntil("Store restored") {
+      nav.viewControllers.count == 1 && nav.topViewController === storeController &&
+        button("Go home") === store && store.window != nil
+    }
+
+    button("Push product 100")?.sendActions(for: .touchUpInside)
+    waitUntil("Retained Store action pushes Product") {
+      nav.viewControllers.count == 2 && button("Pop with result")?.window != nil
+    }
+    button("Pop with result")?.sendActions(for: .touchUpInside)
+    waitUntil("Retained Store restored again") {
+      nav.viewControllers.count == 1 && button("Go home") === store
+    }
+    store.sendActions(for: .touchUpInside)
+    waitUntil("Retained Store action returns Home") {
+      nav.viewControllers.count == 1 && button("Go to product 100")?.window != nil
+    }
+  }
+
+  @MainActor
+  func testSheetContentTracksNativeDetentResize() throws {
+    try runSheetContentTracksNativeDetentResize()
+  }
+
+  @MainActor
+  private func runSheetContentTracksNativeDetentResize() throws {
+    let wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
+    UIApplication.shared.isIdleTimerDisabled = true
+    defer { UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled }
+
+    let host = NativelyIosHost.shared
+
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func homeButton() -> UIButton? {
+      let initial = button("Push details")
+      let retained = button("Push again (done)")
+      return [initial, retained].compactMap { $0 }.first { $0.window != nil }
+    }
+
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let navigation = controller as? UINavigationController { return navigation }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+
+    func waitUntil(_ label: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil
+      )
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, label)
+    }
+
+    waitUntil("Sheet example Home has no active presentation") {
+      guard let nav = navigation(host.rootView?.window?.rootViewController) else {
+        return false
+      }
+      return homeButton() != nil && nav.viewControllers.count == 1 &&
+        nav.topViewController?.presentedViewController == nil
+    }
+    let home = try XCTUnwrap(homeButton())
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    home.sendActions(for: .touchUpInside)
+
+    waitUntil("Sheet content presented") {
+      button("Pop details")?.window != nil &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let detail = try XCTUnwrap(button("Pop details"))
+    let sheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
+    let presentation = try XCTUnwrap(sheet.sheetPresentationController)
+
+    var content = detail as UIView
+    while let parent = content.superview, parent !== sheet.view { content = parent }
+    XCTAssertTrue(content.superview === sheet.view)
+
+    // Observe live UIKit and canonical content geometry without using pixels as
+    // layout authority. The display link is confined to this acceptance test.
+    var maxBottomGap: CGFloat = 0
+    var maximumRouteHeight: CGFloat = 0
+    var samples = 0
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      samples += 1
+      let gap = sheet.view.bounds.maxY - content.frame.maxY
+      maxBottomGap = max(maxBottomGap, gap)
+      maximumRouteHeight = max(maximumRouteHeight, sheet.view.bounds.height)
+    }
+    observer.start()
+    defer { observer.stop() }
+
+    let mediumHeight = sheet.view.bounds.height
+    presentation.animateChanges { presentation.selectedDetentIdentifier = .large }
+    waitUntil("UIKit expands sheet") {
+      sheet.view.bounds.height > mediumHeight + 50 &&
+        presentation.selectedDetentIdentifier == .large
+    }
+    let largeHeight = sheet.view.bounds.height
+    presentation.animateChanges { presentation.selectedDetentIdentifier = .medium }
+    waitUntil("UIKit contracts sheet") {
+      sheet.view.bounds.height < largeHeight - 50 &&
+        presentation.selectedDetentIdentifier == .medium
+    }
+
+    print("NATIVELY_SHEET_GEOMETRY samples=\(samples) maxBottomGap=\(maxBottomGap) " +
+      "maximumRouteHeight=\(maximumRouteHeight) route=\(sheet.view.bounds) content=\(content.frame) " +
+      "insets=\(sheet.view.safeAreaInsets)")
+    XCTAssertGreaterThan(samples, 0)
+    XCTAssertGreaterThan(maximumRouteHeight, mediumHeight + 50)
+    XCTAssertLessThanOrEqual(maxBottomGap, 1, "Route content must track UIKit detent changes")
+
+    detail.sendActions(for: .touchUpInside)
+    waitUntil("Sheet dismissal settles and retains Home input") {
+      nav.topViewController?.presentedViewController == nil &&
+        button("Push again (done)") === home &&
+        !host.registry.values.contains { $0 === detail }
+    }
+    XCTAssertNil(detail.window)
+  }
+
+  @MainActor
+  func testSheetSequenceDetentThenOverlay() throws {
+    try runSheetContentTracksNativeDetentResize()
+    runNativeOverlayApplicationRuntime()
+  }
+
+  @MainActor
+  func testSheetSequenceOverlayThenDetent() throws {
+    runNativeOverlayApplicationRuntime()
+    try runSheetContentTracksNativeDetentResize()
+  }
+
+  // Opt-in manual-input acceptance: real simulator/device swipes drive UIKit.
+  func testPublicNativeSwipeCommitAndCancellation() throws {
+    guard ProcessInfo.processInfo.environment["NATIVELY_MANUAL_SWIPE_TEST"] == "1" else {
+      throw XCTSkip("Requires real swipe input during the acceptance run")
+    }
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let nav = controller as? UINavigationController { return nav }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ message: String, timeout: TimeInterval = 30, _ condition: @escaping () -> Bool) {
+      XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)], timeout: timeout), .completed, message)
+    }
+    waitUntil("Initial public route") { button("Push details")?.window != nil }
+    let home = try XCTUnwrap(button("Push details"))
+    let nav = try XCTUnwrap(navigation(home.window?.rootViewController))
+    home.sendActions(for: .touchUpInside)
+    waitUntil("Public detail committed") {
+      button("Pop details")?.window != nil && nav.transitionCoordinator == nil &&
+        (nav.view.gestureRecognizers?.contains { $0.name == "NativelyNoChromeEdgePop" && $0.isEnabled } == true ||
+         nav.interactivePopGestureRecognizer?.isEnabled == true)
+    }
+    let detail = try XCTUnwrap(button("Pop details"))
+    let controllers = nav.viewControllers
+    let fallbackGesture = nav.view.gestureRecognizers?.first { $0.name == "NativelyNoChromeEdgePop" }
+    let gesture = try XCTUnwrap(fallbackGesture ?? nav.interactivePopGestureRecognizer)
+    interactiveOutcomes = []; observedNavigation = nav
+    var gestures = [gesture]
+    if fallbackGesture == nil, #available(iOS 26.0, *), let contentGesture = nav.interactiveContentPopGestureRecognizer {
+      gestures.append(contentGesture)
+    }
+    gestures.forEach { $0.addTarget(self, action: #selector(observeInteractivePop(_:))) }
+    defer {
+      gestures.forEach { $0.removeTarget(self, action: #selector(observeInteractivePop(_:))) }
+      observedNavigation = nil
+    }
+    print("NATIVELY_SWIPE_READY cancel first, then commit nav=\(nav.view.frame) gesture=\(String(describing: gesture.view?.frame)) window=\(String(describing: home.window?.bounds)) enabled=\(gesture.isEnabled) admitted=\(String(describing: gesture.delegate?.gestureRecognizerShouldBegin?(gesture)))")
+    waitUntil("A genuine UIKit cancellation", timeout: 180) { self.interactiveOutcomes.count == 1 }
+    guard interactiveOutcomes == [true] else {
+      return XCTFail("No verified native cancellation; do not proceed to commit assertions")
+    }
+    XCTAssertEqual(nav.viewControllers.count, 2)
+    XCTAssertTrue(nav.viewControllers.last === controllers.last)
+    XCTAssertTrue(button("Pop details") === detail)
+    XCTAssertTrue(button("Push details") === home)
+    XCTAssertNotNil(detail.window)
+    waitUntil("Cancellation acknowledged") { gesture.isEnabled && nav.transitionCoordinator == nil }
+    print("NATIVELY_SWIPE_CANCEL_VERIFIED now commit")
+    waitUntil("A genuine UIKit commit", timeout: 180) { self.interactiveOutcomes.count == 2 }
+    XCTAssertEqual(interactiveOutcomes, [true, false])
+    waitUntil("Native result adopted and detail released") {
+      nav.viewControllers.count == 1 && button("Push details") === home &&
+        !host.registry.values.contains { $0 === detail }
+    }
+    XCTAssertTrue(nav.viewControllers.first === controllers.first)
+    XCTAssertNil(detail.window)
+  }
+
+
+  func testSuffixRemovalApplicationRuntime() {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }.first { $0.title(for: .normal) == title }
+    }
+    func waitUntil(_ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
+    }
+    waitUntil { button("Push details")?.window != nil }
+    guard let home = button("Push details") else { return XCTFail("Missing home") }
+    home.sendActions(for: .touchUpInside)
+    waitUntil { button("Push third")?.window != nil }
+    guard let detail = button("Push third") else { return XCTFail("Missing detail") }
+    detail.sendActions(for: .touchUpInside)
+    waitUntil { button("Return home")?.window != nil }
+    guard let third = button("Return home") else { return XCTFail("Missing third route") }
+    third.sendActions(for: .touchUpInside)
+    waitUntil {
+      button("Push details") === home && home.window != nil &&
+        !host.registry.values.contains { $0 === detail || $0 === third }
+    }
+    XCTAssertNil(detail.window)
+    XCTAssertNil(third.window)
+  }
+
+  func testPublicNavigationApplicationRuntime() {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      for child in controller.children {
+        if let value = navigation(child) { return value }
+      }
+      return nil
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+    waitUntil("Public initial route becomes visible") {
+      guard let home = button("Push details"), home.window != nil,
+            let nav = navigation(host.rootView?.window?.rootViewController) else { return false }
+      return nav.viewControllers.count == 1 && nav.transitionCoordinator == nil
+    }
+    guard let home = button("Push details"),
+          let nav = navigation(host.rootView?.window?.rootViewController) else {
+      return XCTFail("Run with lib/navigation_public_main.dart")
+    }
+    XCTAssertGreaterThan(home.bounds.width, 0)
+    XCTAssertGreaterThan(home.bounds.height, 0)
+    let initialController = nav.viewControllers.first
+    if let window = home.window {
+      let point = home.convert(CGPoint(x: home.bounds.midX, y: home.bounds.midY), to: window)
+      XCTAssertTrue(window.hitTest(point, with: nil) === home,
+                    "Public route button must receive actual touches: \(String(describing: window.hitTest(point, with: nil)))")
+    }
+    home.sendActions(for: .touchUpInside)
+    waitUntil("Public FormScreen push presents a second native page") {
+      button("Submit")?.window != nil && nav.viewControllers.count == 2 &&
+        nav.transitionCoordinator == nil
+    }
+    guard let detail = button("Submit") else { return XCTFail("Missing FormScreen") }
+    let fallbackGesture = nav.view.gestureRecognizers?.first { $0.name == "NativelyNoChromeEdgePop" }
+    if let fallbackGesture {
+      XCTAssertTrue(fallbackGesture.isEnabled, "Committed public page must admit native edge-back")
+      XCTAssertEqual(nav.interactivePopGestureRecognizer?.isEnabled, false)
+    } else {
+      XCTAssertEqual(nav.interactivePopGestureRecognizer?.isEnabled, true)
+    }
+    if #available(iOS 26.0, *) {
+      XCTAssertEqual(nav.interactiveContentPopGestureRecognizer?.isEnabled, fallbackGesture == nil)
+    }
+    if fallbackGesture == nil, let gesture = nav.interactivePopGestureRecognizer {
+      XCTAssertEqual(gesture.delegate?.gestureRecognizerShouldBegin?(gesture), true)
+    }
+    XCTAssertTrue(host.registry.values.contains { $0 === home })
+    XCTAssertTrue(nav.viewControllers.first === initialController)
+    // The public example deliberately has no programmatic Pop control.
+    // UIKit owns the accepted native pop; the route must release without
+    // replacing the retained Home button or its logical Navigator lifetime.
+    XCTAssertNotNil(nav.popViewController(animated: true))
+    waitUntil("Native pop releases FormScreen and restores Home") {
+      button("Push details") === home && nav.viewControllers.count == 1 &&
+        nav.transitionCoordinator == nil &&
+        !host.registry.values.contains { $0 === detail }
+    }
+    XCTAssertTrue(nav.viewControllers.first === initialController)
+    XCTAssertNotNil(home.window)
+    XCTAssertNil(detail.window)
+
+    home.sendActions(for: .touchUpInside)
+    waitUntil("Public FormScreen can be pushed again") {
+      button("Submit")?.window != nil && nav.viewControllers.count == 2 &&
+        nav.transitionCoordinator == nil
+    }
+  }
+
+  func testWarmBrowsingActivityRetainsPresenterThroughQueryAndNativeBack() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .first { $0.text == text }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+
+    waitUntil("Router fixture Home is visible") {
+      button("Go to product 100")?.window != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+
+    func deliver(_ path: String) {
+      let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+      activity.webpageURL = URL(string:
+        "https://higher-baptist-returns-calculations.trycloudflare.com/app\(path)")
+      sceneDelegate.scene(scene, continue: activity)
+    }
+
+    deliver("/store/42?tag=one")
+    waitUntil("First browsing activity presents Store 42") {
+      label("Tag: one")?.window != nil && button("Go home")?.window != nil &&
+        nav.viewControllers.count == 1 && nav.transitionCoordinator == nil
+    }
+    let storeController = try XCTUnwrap(nav.viewControllers.first)
+    let goHome = try XCTUnwrap(button("Go home"))
+
+    deliver("/store/42?tag=two")
+    waitUntil("Query-only browsing activity updates the retained Store") {
+      label("Tag: two")?.window != nil &&
+        label("Tag: one") == nil &&
+        nav.viewControllers.first === storeController &&
+        button("Go home") === goHome &&
+        nav.transitionCoordinator == nil
+    }
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    XCTAssertTrue(goHome.window != nil)
+
+    deliver("/store/42/product/100?tag=two")
+    waitUntil("Linked Product presents above the retained Store") {
+      label("Product 100")?.window != nil &&
+        nav.viewControllers.count == 2 &&
+        nav.viewControllers.first === storeController &&
+        nav.transitionCoordinator == nil
+    }
+    XCTAssertNotNil(nav.popViewController(animated: true))
+    waitUntil("Native Back reveals the same linked Store and control") {
+      nav.viewControllers.count == 1 &&
+        nav.viewControllers.first === storeController &&
+        button("Go home") === goHome && goHome.window != nil &&
+        label("Tag: two")?.window != nil &&
+        nav.transitionCoordinator == nil
+    }
+    goHome.sendActions(for: .touchUpInside)
+    waitUntil("The retained Store control remains usable") {
+      button("Go to product 100")?.window != nil &&
+        nav.viewControllers.count == 1 && nav.transitionCoordinator == nil
+    }
+  }
+
+  func testWarmBrowsingActivityRetainsNativeEditorComposition() throws {
+    let host = NativelyIosHost.shared
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .first { $0.text == text }
+    }
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+
+    waitUntil("Router fixture navigation is available") {
+      navigation(host.rootView?.window?.rootViewController) != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    func deliver(_ path: String) {
+      let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+      activity.webpageURL = URL(string:
+        "https://higher-baptist-returns-calculations.trycloudflare.com/app\(path)")
+      sceneDelegate.scene(scene, continue: activity)
+    }
+
+    deliver("/")
+    waitUntil("Router Home is visible") {
+      button("Go to product 100")?.window != nil
+    }
+    deliver("/editor?tag=one")
+    waitUntil("Linked editor is visible") {
+      label("Editor tag: one")?.window != nil &&
+        host.registry.values.compactMap { $0 as? NativelyTextField }
+          .contains { $0.text == "Link editor" && $0.window != nil }
+    }
+    let editor = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyTextField }
+      .first { $0.text == "Link editor" && $0.window != nil })
+    let presenter = try XCTUnwrap(nav.viewControllers.first)
+    XCTAssertTrue(editor.becomeFirstResponder())
+    let insertion = try XCTUnwrap(editor.position(from: editor.beginningOfDocument, offset: 6))
+    editor.selectedTextRange = editor.textRange(from: insertion, to: insertion)
+    editor.setMarkedText("test", selectedRange: NSRange(location: 4, length: 0))
+    let composedText = editor.text
+    let marked = try XCTUnwrap(editor.markedTextRange)
+    let markedStart = editor.offset(from: editor.beginningOfDocument, to: marked.start)
+    let markedEnd = editor.offset(from: editor.beginningOfDocument, to: marked.end)
+    XCTAssertEqual(markedEnd - markedStart, 4)
+    let selected = try XCTUnwrap(editor.selectedTextRange)
+    let selectionStart = editor.offset(from: editor.beginningOfDocument, to: selected.start)
+    let selectionEnd = editor.offset(from: editor.beginningOfDocument, to: selected.end)
+
+    deliver("/editor?tag=two")
+    waitUntil("Warm query updates the retained editor") {
+      label("Editor tag: two")?.window != nil &&
+        nav.viewControllers.first === presenter &&
+        host.registry.values.contains { $0 === editor }
+    }
+    XCTAssertTrue(editor.isFirstResponder)
+    XCTAssertEqual(editor.text, composedText)
+    let retainedMarked = try XCTUnwrap(editor.markedTextRange)
+    XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: retainedMarked.start),
+                   markedStart)
+    XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: retainedMarked.end),
+                   markedEnd)
+    let retainedSelection = try XCTUnwrap(editor.selectedTextRange)
+    XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: retainedSelection.start),
+                   selectionStart)
+    XCTAssertEqual(editor.offset(from: editor.beginningOfDocument, to: retainedSelection.end),
+                   selectionEnd)
+
+    deliver("/store/42")
+    waitUntil("Link away releases the editor") {
+      label("Store 42")?.window != nil && editor.window == nil &&
+        !editor.isFirstResponder
+    }
+    deliver("/editor?tag=three")
+    waitUntil("Link back mounts a fresh editor") {
+      label("Editor tag: three")?.window != nil &&
+        host.registry.values.compactMap { $0 as? NativelyTextField }
+          .contains { $0 !== editor && $0.text == "Link editor" && $0.window != nil }
+    }
+    let freshEditor = try XCTUnwrap(host.registry.values.compactMap { $0 as? NativelyTextField }
+      .first { $0 !== editor && $0.text == "Link editor" && $0.window != nil })
+    XCTAssertFalse(freshEditor.isFirstResponder)
+    XCTAssertNil(freshEditor.markedTextRange)
+  }
+
+  func testBrowsingActivityGuardedNestedSheetUsesNativePresenter() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }
+        .first { $0.text == text }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+
+    waitUntil("Policy fixture Home is visible") {
+      button("Approve async premium")?.window != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    activity.webpageURL = URL(string:
+      "https://higher-baptist-returns-calculations.trycloudflare.com/app/premium/buy")
+
+    sceneDelegate.scene(scene, continue: activity)
+    XCTAssertEqual(nav.viewControllers.count, 1)
+    XCTAssertNil(button("Dismiss buy"))
+    button("Approve async premium")?.sendActions(for: .touchUpInside)
+
+    waitUntil("Guarded linked Premium and native sheet commit") {
+      label("You Need to Pay for Premium")?.window != nil &&
+        button("Dismiss buy")?.window != nil &&
+        nav.viewControllers.count == 1 &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let premiumController = nav.topViewController
+    let sheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
+    let dismiss = try XCTUnwrap(button("Dismiss buy"))
+    XCTAssertEqual(sheet.modalPresentationStyle, .pageSheet)
+    XCTAssertTrue(dismiss.isDescendant(of: sheet.view))
+    dismiss.sendActions(for: .touchUpInside)
+    waitUntil("Linked native sheet dismisses to retained Premium") {
+      nav.topViewController === premiumController &&
+      nav.topViewController?.presentedViewController == nil &&
+        button("Open buy from premium")?.window != nil &&
+        nav.viewControllers.count == 1
+    }
+  }
+
+  func testBrowsingActivityReplacesCommittedSheetWithPage() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, description)
+    }
+
+    waitUntil("Policy fixture navigation is available") {
+      navigation(host.rootView?.window?.rootViewController) != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    func deliver(_ path: String) {
+      let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+      activity.webpageURL = URL(string:
+        "https://higher-baptist-returns-calculations.trycloudflare.com/app\(path)")
+      sceneDelegate.scene(scene, continue: activity)
+    }
+
+    deliver("/")
+    waitUntil("Policy fixture Home is visible") {
+      button("Approve async premium")?.window != nil &&
+        nav.topViewController?.presentedViewController == nil
+    }
+
+    deliver("/premium/buy")
+    button("Approve async premium")?.sendActions(for: .touchUpInside)
+    waitUntil("Linked native sheet commits") {
+      button("Dismiss buy")?.window != nil &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let oldSheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
+
+    deliver("/")
+    waitUntil("Warm Home replaces the native sheet") {
+      nav.topViewController?.presentedViewController == nil &&
+        oldSheet.view.window == nil &&
+        nav.viewControllers.count == 1 &&
+        button("Approve async premium")?.window != nil
+    }
+  }
+
+  func testBrowsingActivityWaitsForActiveSheetDismissal() throws {
+    let host = NativelyIosHost.shared
+    func button(_ title: String) -> UIButton? {
+      host.registry.values.compactMap { $0 as? UIButton }
+        .first { $0.title(for: .normal) == title }
+    }
+    func navigation(_ controller: UIViewController?) -> UINavigationController? {
+      guard let controller else { return nil }
+      if let value = controller as? UINavigationController { return value }
+      return controller.children.compactMap { navigation($0) }.first
+    }
+    func waitUntil(_ description: String, _ condition: @escaping () -> Bool) {
+      let ready = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in condition() }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 8), .completed, description)
+    }
+
+    waitUntil("Policy fixture navigation is available") {
+      navigation(host.rootView?.window?.rootViewController) != nil
+    }
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }.first)
+    let sceneDelegate = try XCTUnwrap(scene.delegate as? SceneDelegate)
+    let nav = try XCTUnwrap(navigation(host.rootView?.window?.rootViewController))
+    func deliver(_ path: String) {
+      let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+      activity.webpageURL = URL(string:
+        "https://higher-baptist-returns-calculations.trycloudflare.com/app\(path)")
+      sceneDelegate.scene(scene, continue: activity)
+    }
+
+    deliver("/")
+    waitUntil("Policy Home is visible") {
+      button("Approve async premium")?.window != nil &&
+        nav.topViewController?.presentedViewController == nil
+    }
+    deliver("/premium/buy")
+    button("Approve async premium")?.sendActions(for: .touchUpInside)
+    waitUntil("Linked sheet commits") {
+      button("Dismiss buy")?.window != nil &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+    let sheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
+    let premium = nav.topViewController
+
+    var events: [UInt8] = []
+    var armed = true
+    var deliveredDuringDismissal = false
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { _, name, bytes in
+      guard name == "navigation", bytes.count > 2 else { return }
+      events.append(bytes[2])
+      guard armed, bytes[2] == 3 else { return }
+      armed = false
+      DispatchQueue.main.async {
+        deliveredDuringDismissal = sheet.transitionCoordinator != nil &&
+          nav.topViewController === premium &&
+          nav.topViewController?.presentedViewController === sheet &&
+          !events.contains(4)
+        if deliveredDuringDismissal { deliver("/") }
+      }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+
+    try XCTUnwrap(button("Dismiss buy")).sendActions(for: .touchUpInside)
+    waitUntil("UIKit sheet dismissal reaches its terminal event") {
+      events.contains(4) && nav.topViewController?.presentedViewController == nil
+    }
+    XCTAssertTrue(deliveredDuringDismissal,
+      "Warm callback must run while UIKit owns an active sheet dismissal")
+    guard deliveredDuringDismissal else { return }
+    waitUntil("Queued warm Home replaces retained Premium") {
+      nav.viewControllers.count == 1 &&
+        nav.topViewController !== premium &&
+        button("Approve async premium")?.window != nil &&
+        sheet.view.window == nil
+    }
+    XCTAssertEqual(events.filter { $0 == 4 }.count, 2)
+    XCTAssertEqual(events.filter { $0 == 5 }.count, 2)
+    XCTAssertEqual(events.filter { $0 == 3 || $0 == 4 || $0 == 5 },
+      [3, 4, 5, 3, 4, 5])
+    XCTAssertFalse(events.contains(6))
+
+    try XCTUnwrap(button("Open async premium")).sendActions(for: .touchUpInside)
+    waitUntil("Retained Home remains interactive after queued ingress") {
+      button("Dismiss buy")?.window != nil &&
+        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+    }
+  }
+
+  @MainActor
+  func testNavigationSheetSynchronousDartPreparation() {
+    guard #available(iOS 16.0, *) else {
+      return XCTFail("This rotation capability probe requires iOS 16 or later")
+    }
+    expectation(for: NSPredicate { _, _ in phase4CommitCount >= 1 }, evaluatedWith: nil)
+    waitForExpectations(timeout: 30)
+    let host = NativelyIosHost.shared
+    guard let originalRoot = host.rootView,
+          let root = host.registry[0],
+          let label = host.registry[1] as? UILabel,
+          let button = host.registry[2] as? UIButton,
+          let dispatcher = host.eventDispatcher,
+          let presenter = originalRoot.window?.rootViewController else {
+      return XCTFail("Requires the actual running Counter Dart session")
+    }
+    let destination = SheetPreparationProbe()
+    destination.modalPresentationStyle = .pageSheet
+    destination.sheetPresentationController?.detents = [.medium(), .large()]
+    destination.sheetPresentationController?.selectedDetentIdentifier = .large
+    destination.loadViewIfNeeded()
+    let unattachedBounds = destination.view.bounds
+    let initialCommits = phase4CommitCount
+    func flushPending() {
+      "__natively_runtime_frame__".withCString { dispatcher(0, $0, nil, 0) }
+    }
+    func checkContent() {
+      XCTAssertTrue(root.superview === destination.view)
+      XCTAssertEqual(root.bounds.size, destination.view.bounds.size)
+      XCTAssertEqual(label.text, "Count: 0")
+      XCTAssertEqual(button.frame.size, CGSize(width: 200, height: 50))
+      // Independent geometry derived from the Counter fixture's declared layout.
+      let expectedTop = (destination.view.bounds.height - (55 + label.frame.height + 10 + 50)) / 2 + 55
+      XCTAssertEqual(label.frame.minY, expectedTop, accuracy: 1)
+      XCTAssertEqual(button.frame.midX, destination.view.bounds.midX, accuracy: 1)
+      XCTAssertTrue(host.registry[1] === label)
+      XCTAssertTrue(host.registry[2] === button)
+    }
+    destination.prepare = {
+      XCTAssertNotNil(destination.presentationController?.containerView)
+      XCTAssertNotNil(destination.view.window)
+      XCTAssertNotEqual(destination.view.bounds.height, unattachedBounds.height)
+      // This test lends the single existing application viewport to the sheet.
+      // It does not implement route scoping or create a second app/session.
+      host.rootView = destination.view
+      destination.record("metrics-dispatch-returned")
+      XCTAssertEqual(phase4CommitCount, initialCommits,
+                     "Environment ingress must not commit inside event dispatch")
+      flushPending()
+      destination.record("ordinary-flush-returned")
+      XCTAssertGreaterThan(phase4CommitCount, initialCommits)
+      checkContent()
+    }
+    destination.inspectFrame = { checkContent() }
+    destination.updateMetrics = {
+      host.updateEnvironment()
+      flushPending()
+      checkContent()
+    }
+    let settled = expectation(description: "Genuine UIKit sheet settled")
+    presenter.present(destination, animated: true) { settled.fulfill() }
+    wait(for: [settled], timeout: 10)
+    XCTAssertTrue(destination.prepared)
+    XCTAssertTrue(destination.observedFrame)
+    checkContent()
+    let initialHeight = destination.view.bounds.height
+    let beforeDetent = phase4CommitCount
+    destination.sheetPresentationController?.animateChanges {
+      destination.sheetPresentationController?.selectedDetentIdentifier = .medium
+    }
+    expectation(for: NSPredicate { _, _ in
+      destination.view.bounds.height < initialHeight &&
+      root.bounds.size == destination.view.bounds.size && phase4CommitCount > beforeDetent
+    }, evaluatedWith: nil)
+    waitForExpectations(timeout: 10)
+    destination.record("detent-metrics-relayout-verified")
+    let beforeInset = phase4CommitCount
+    destination.additionalSafeAreaInsets.top = 12
+    destination.view.layoutIfNeeded()
+    XCTAssertEqual(host.lastEnvironmentSnapshot?.paddingTop, 12)
+    // Counter does not consume safe-area padding, so this environment update
+    // must not manufacture native mutations when its desired geometry is unchanged.
+    XCTAssertEqual(phase4CommitCount, beforeInset)
+    checkContent()
+    destination.record("inset-metrics-no-native-diff-verified")
+    let scene = destination.view.window!.windowScene!
+    let beforeRotation = phase4CommitCount
+    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { error in
+      XCTFail("Public scene rotation request failed: \(error)")
+    }
+    expectation(for: NSPredicate { _, _ in
+      scene.interfaceOrientation.isLandscape &&
+      root.bounds.size == destination.view.bounds.size && phase4CommitCount > beforeRotation
+    }, evaluatedWith: nil)
+    waitForExpectations(timeout: 10)
+    checkContent()
+    destination.record("rotation-metrics-relayout-verified")
+    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { error in
+      XCTFail("Public scene portrait restore failed: \(error)")
+    }
+    expectation(for: NSPredicate { _, _ in
+      scene.interfaceOrientation == .portrait && root.bounds.size == destination.view.bounds.size
+    }, evaluatedWith: nil)
+    waitForExpectations(timeout: 10)
+    print("NAVIGATION_BOUNDARY order=\(destination.events.joined(separator: " -> "))")
+    destination.displayLink?.invalidate()
+    destination.prepare = nil
+    destination.inspectFrame = nil
+    destination.updateMetrics = nil
+    let dismissed = expectation(description: "Sheet dismissed")
+    presenter.dismiss(animated: false) { dismissed.fulfill() }
+    wait(for: [dismissed], timeout: 5)
+    host.rootView = originalRoot
+    flushPending()
+  }
+
+  @MainActor
+  func testNavigationSheetPreparationCapability() {
+    // Capability evidence for ADR-0023, not an implementation of navigation.
+    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first!
+    let window = UIWindow(windowScene: scene)
+    let presenter = UIViewController()
+    window.rootViewController = presenter
+    window.makeKeyAndVisible()
+    presenter.loadViewIfNeeded()
+    window.layoutIfNeeded()
+    let destination = UIViewController()
+    destination.modalPresentationStyle = .pageSheet
+    destination.loadViewIfNeeded()
+    let sheet = destination.sheetPresentationController!
+    destination.view.layoutIfNeeded()
+    print("NAVIGATION_PREPARE before-present container=\(String(describing: sheet.containerView)) destination=\(destination.view.bounds)")
+    XCTAssertNil(sheet.containerView,
+      "Re-evaluate the capability audit if UIKit exposes a real container before present.")
+    XCTAssertNil(destination.view.window)
+    let presented = expectation(description: "Native sheet presentation settled")
+    presenter.present(destination, animated: true) { presented.fulfill() }
+    print("NAVIGATION_PREPARE after-present-call container=\(String(describing: sheet.containerView?.bounds)) destination=\(destination.view.bounds)")
+    wait(for: [presented], timeout: 5)
+    XCTAssertNotNil(sheet.containerView)
+    XCTAssertNotNil(destination.view.window)
+    print("NAVIGATION_PREPARE settled container=\(String(describing: sheet.containerView?.bounds)) destination=\(destination.view.bounds)")
+    let dismissed = expectation(description: "Probe sheet dismissed")
+    presenter.dismiss(animated: false) { dismissed.fulfill() }
+    wait(for: [dismissed], timeout: 5)
+    window.isHidden = true
+  }
+
   @MainActor
   func testTextOnlyCorrectionRetainsObservedNativeRanges() {
     let host = NativelyIosHost()
@@ -507,7 +5358,7 @@ final class RunnerTests: XCTestCase {
     // UNREGISTER_EVENT(2, "onPressed").
     let unregister = Data([
       0x4e, 0x41, 0x54, 0x56,
-      3, 0, 0, 0,
+      5, 0, 0, 0,
       1, 0, 0, 0,
       20, 0, 0, 0,
       9,
@@ -584,7 +5435,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testFlexNativeLayoutAcceptance() {
-    let host = NativelyIosHost.shared
+    let host = NativelyIosHost()
     host.reset()
     let platformRoot = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
     host.rootView = platformRoot
@@ -592,7 +5443,7 @@ final class RunnerTests: XCTestCase {
     // Binary wire batch produced by Dart Flex layout kernel:
     // Column(children: [Text, Row(children: [Text, Expanded]), Flexible, Button])
     let initialBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x03, 0x00, 0x00, 0x00, 0x1c, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x79, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x76, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x08, 0x00, 0x50, 0x72, 0x65, 0x66, 0x69, 0x78, 0x3a, 0x20, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x30, 0x07, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00
+      0x4e, 0x41, 0x54, 0x56, 0x05, 0x00, 0x00, 0x00, 0x1c, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x79, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x76, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x08, 0x00, 0x50, 0x72, 0x65, 0x66, 0x69, 0x78, 0x3a, 0x20, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x30, 0x07, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00
     ])
 
     initialBatch.withUnsafeBytes { raw in
@@ -635,7 +5486,7 @@ final class RunnerTests: XCTestCase {
 
     // Apply geometry-changing state update batch
     let updateBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x03, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0xba, 0x00, 0x00, 0x00, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x31, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x31
+      0x4e, 0x41, 0x54, 0x56, 0x05, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0xba, 0x00, 0x00, 0x00, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x31, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x31
     ])
     updateBatch.withUnsafeBytes { raw in
       XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
@@ -667,7 +5518,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testStackNativeLayoutAcceptance() {
-    let host = NativelyIosHost.shared
+    let host = NativelyIosHost()
     host.reset()
     let platformRoot = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
     host.rootView = platformRoot
@@ -679,7 +5530,7 @@ final class RunnerTests: XCTestCase {
     //   Positioned(right: 15, bottom: 20, width: 100, height: 44, Button('Action', onPressed)),
     // ])
     let initialBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x03, 0x00, 0x00, 0x00, 0x0f, 0x00, 0x00, 0x00, 0x93, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x69, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x67, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x6d, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x4f, 0x76, 0x65, 0x72, 0x6c, 0x61, 0x79, 0x3a, 0x20, 0x30, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00
+      0x4e, 0x41, 0x54, 0x56, 0x05, 0x00, 0x00, 0x00, 0x0f, 0x00, 0x00, 0x00, 0x93, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x69, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x67, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x6d, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x4f, 0x76, 0x65, 0x72, 0x6c, 0x61, 0x79, 0x3a, 0x20, 0x30, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00
     ])
 
     initialBatch.withUnsafeBytes { raw in
@@ -725,7 +5576,7 @@ final class RunnerTests: XCTestCase {
 
     // Apply update batch: move Positioned button and update text
     let updateBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x03, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x64, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6b, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x31
+      0x4e, 0x41, 0x54, 0x56, 0x05, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x64, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6b, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x31
     ])
     updateBatch.withUnsafeBytes { raw in
       XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
@@ -754,7 +5605,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testVisualBoxDecorationAndTransformAcceptance() {
-    let host = NativelyIosHost.shared
+    let host = NativelyIosHost()
     host.reset()
     let platformRoot = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
     host.rootView = platformRoot
@@ -1530,10 +6381,139 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.registry[5403] === editor)
   }
 
+  private func publicationPacket(_ command: NativelyCommand) -> Data {
+    var body = Data()
+    var action: UInt8 = 0
+
+    func append<T: FixedWidthInteger>(_ value: T) {
+      var bits = value.littleEndian
+      body.append(Data(bytes: &bits, count: MemoryLayout<T>.size))
+    }
+    func identity(_ value: NativelyPublicationIdentity) {
+      for part in [value.sessionEpoch, value.boundaryNodeId, value.publicationId,
+                   value.expectedPublishedGeneration, value.candidateRootId] {
+        append(part)
+      }
+    }
+    func mutations(_ commands: [NativelyCommand]) {
+      let packet = buildBatchBuffer(commands: commands)
+      append(UInt32(commands.count))
+      append(UInt32(packet.count - 16))
+      body.append(packet.dropFirst(16))
+    }
+
+    switch command {
+    case .publicationOpen(let open):
+      action = 1
+      identity(open.identity)
+      append(open.oldRootId)
+      body.append(open.scopeKind)
+    case .publicationStage(let stage):
+      action = 2
+      identity(stage.identity)
+      append(stage.revision)
+      append(UInt16(stage.requirements.count))
+      for requirement in stage.requirements {
+        for part in [requirement.navigatorNodeId, requirement.presentationId,
+                     requirement.contentRootId, requirement.metricsGeneration] {
+          append(part)
+        }
+      }
+      mutations(stage.mutations)
+    case .publicationPublish(let publish):
+      action = 3
+      identity(publish.identity)
+      append(publish.stageRevision)
+      mutations(publish.mutations)
+    case .publicationAbort(let abort):
+      action = 4
+      identity(abort.identity)
+      body.append(abort.reason)
+    case .publicationQueryStatus(let value):
+      action = 5
+      identity(value)
+    default:
+      fatalError("Expected a publication command")
+    }
+
+    var payload = Data([0x0d, action])
+    var length = UInt32(body.count).littleEndian
+    payload.append(Data(bytes: &length, count: 4))
+    payload.append(body)
+
+    var packet = Data()
+    let headerValues: [UInt32] = [0x5654414e, NativelyWireDecoder.abiVersion,
+                                  1, UInt32(payload.count)]
+    for value in headerValues {
+      var bits = value.littleEndian
+      packet.append(Data(bytes: &bits, count: 4))
+    }
+    packet.append(payload)
+    return packet
+  }
+
   private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
     var payload = Data()
     for cmd in commands {
       switch cmd {
+      case .publicationOpen, .publicationStage, .publicationPublish,
+           .publicationAbort, .publicationQueryStatus:
+        fatalError("Use a canonical ABI-v5 publication packet for external host tests")
+      case .navigation(let command):
+        // Test-only ABI-v4 encoding of the ordinary NAVIGATION record. The
+        // production encoder remains Dart's NativeNavigationCodec.
+        var body = Data()
+        for value in [command.identity.epoch, command.identity.navigator,
+                      command.identity.transaction, command.identity.revision] {
+          var bits = value.littleEndian
+          body.append(Data(bytes: &bits, count: 8))
+        }
+        switch command.action {
+        case 1:
+          var count = UInt16(command.edits.count).littleEndian
+          body.append(Data(bytes: &count, count: 2))
+          for edit in command.edits {
+            body.append(edit.kind)
+            var index = edit.index.littleEndian
+            body.append(Data(bytes: &index, count: 4))
+            if edit.kind == 0 {
+              for value in [edit.lifetime, edit.oldPresentation] {
+                var bits = value.littleEndian
+                body.append(Data(bytes: &bits, count: 8))
+              }
+            } else {
+              if edit.kind == 2 {
+                var old = edit.oldPresentation.littleEndian
+                body.append(Data(bytes: &old, count: 8))
+              }
+              guard let incoming = edit.incoming else { fatalError("Missing test presentation") }
+              for value in [incoming.lifetime, incoming.presentation,
+                            incoming.root, incoming.presenter] {
+                var bits = value.littleEndian
+                body.append(Data(bytes: &bits, count: 8))
+              }
+              body.append(incoming.kind)
+            }
+          }
+        case 2:
+          for value in [command.presentation, command.generation] {
+            var bits = value.littleEndian
+            body.append(Data(bytes: &bits, count: 8))
+          }
+        case 4:
+          body.append(command.outcome)
+          var revision = command.actualRevision.littleEndian
+          body.append(Data(bytes: &revision, count: 8))
+        case 3, 5, 6:
+          break
+        default:
+          fatalError("Unknown test navigation action")
+        }
+        payload.append(0x0C)
+        payload.append(command.action)
+        var length = UInt32(body.count).littleEndian
+        payload.append(Data(bytes: &length, count: 4))
+        payload.append(body)
       case .createNode(let id, let viewType):
         payload.append(0x01)
         var idLE = id.littleEndian
@@ -1749,8 +6729,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testScrollingAcceptance() {
-    NativelyIosHost.shared.reset()
-    let host = NativelyIosHost.shared
+    let host = NativelyIosHost()
     let root = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
     host.rootView = root
 
@@ -1819,8 +6798,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testEnsureVisibleUsesRealUIKitOffsetAndTemporaryRange() async {
-    NativelyIosHost.shared.reset()
-    let host = NativelyIosHost.shared
+    let host = NativelyIosHost()
     host.rootView = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 200))
     let setup = buildBatchBuffer(commands: [
       .createNode(id: 6100, viewType: "UIScrollView"),

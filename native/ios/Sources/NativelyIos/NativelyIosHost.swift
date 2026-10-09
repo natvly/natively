@@ -1,5 +1,8 @@
 import Foundation
 import CoreGraphics
+#if canImport(CoreText)
+import CoreText
+#endif
 #if canImport(QuartzCore)
 import QuartzCore
 #endif
@@ -67,6 +70,13 @@ public class NativelyLabel: UILabel {
 public class NativelyTextField: UITextField, UITextFieldDelegate {
     public var nodeId: UInt64?
     public weak var host: NativelyIosHost?
+
+    public override var canBecomeFirstResponder: Bool {
+        guard let nodeId else { return super.canBecomeFirstResponder }
+        return host?.isPublicationHeldNode(nodeId) != true &&
+            host?.isStagedPublicationNode(nodeId) != true && super.canBecomeFirstResponder
+    }
+
     public var isProgrammaticUpdate: Bool = false
     public var desiredSelectionBase: Int = -1
     public var desiredSelectionExtent: Int = -1
@@ -90,6 +100,10 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
     // Keep that transient lifecycle native instead of publishing it as focus.
     private var isSystemTextInteractionTransition = false
     private var suspendedSystemSelection: (base: Int32, extent: Int32)?
+
+    var ownsNativeEditingLifecycle: Bool {
+        isFirstResponder || isSystemTextInteractionTransition || suspendedSystemSelection != nil
+    }
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -427,6 +441,13 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
     }
     public var nodeId: UInt64?
     public weak var host: NativelyIosHost?
+
+    public override var canBecomeFirstResponder: Bool {
+        guard let nodeId else { return super.canBecomeFirstResponder }
+        return host?.isPublicationHeldNode(nodeId) != true &&
+            host?.isStagedPublicationNode(nodeId) != true && super.canBecomeFirstResponder
+    }
+
     public var isProgrammaticUpdate: Bool = false
     public var desiredSelectionBase: Int = -1
     public var desiredSelectionExtent: Int = -1
@@ -447,6 +468,10 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
     // Keep that transient lifecycle native instead of publishing it as focus.
     private var isSystemTextInteractionTransition = false
     private var suspendedSystemSelection: (base: Int32, extent: Int32)?
+
+    var ownsNativeEditingLifecycle: Bool {
+        isFirstResponder || isSystemTextInteractionTransition || suspendedSystemSelection != nil
+    }
 
     public override init(frame: CGRect, textContainer: NSTextContainer?) {
         super.init(frame: frame, textContainer: textContainer)
@@ -2319,6 +2344,31 @@ public struct EventKey: Hashable {
 /// - Clean event teardown: Events must be unregistered before their owning node is deleted.
 /// - Retained identity: Retained controls preserve their underlying UIKit object instance across updates.
 public final class NativelyIosHost {
+    #if canImport(UIKit)
+    var pageNavigators: [UInt64: NativelyPageNavigation] = [:]
+    private var retiredNavigators: [UInt64: (command: NativelyNavigationCommand, released: [UInt64])] = [:]
+
+    func rememberNavigatorRetirement(_ command: NativelyNavigationCommand, released: [UInt64]) {
+        retiredNavigators[command.identity.navigator] = (command, released)
+    }
+
+    func emitNavigatorReleased(_ identity: NativelyNavigationIdentity, released: [UInt64]) {
+        guard let data = try? NativelyNavigationEvents.navigatorReleased(identity, presentations: released) else { return }
+        "navigation".withCString { name in data.withUnsafeBytes { bytes in
+            eventDispatcher?(identity.navigator, name, bytes.bindMemory(to: UInt8.self).baseAddress, UInt64(bytes.count))
+        } }
+    }
+    #endif
+    private static let epochLock = NSLock()
+    private static var lastEpoch: UInt64 = 0
+    private static func allocateEpoch() -> UInt64 {
+        epochLock.lock()
+        defer { epochLock.unlock() }
+        guard lastEpoch < UInt64(Int64.max) else { return 0 }
+        lastEpoch += 1
+        return lastEpoch
+    }
+    public private(set) var navigationEpoch = NativelyIosHost.allocateEpoch()
     public static let shared = NativelyIosHost()
 
     private let runtimeFrameScheduler = NativelyRuntimeFrameScheduler()
@@ -2349,6 +2399,20 @@ public final class NativelyIosHost {
 
     private var recyclableViewDefaults: [ObjectIdentifier: RecyclableViewDefaults] = [:]
 
+    #if canImport(UIKit)
+    /// Supplied by the application host, never discovered through the responder chain.
+    public private(set) weak var presentationController: UIViewController?
+
+    public func setPresentationController(_ controller: UIViewController?) -> NativelyWireError {
+        guard Thread.isMainThread else { return .threadViolation }
+        guard pageNavigators.isEmpty || presentationController === controller else {
+            return .invalidNavigation
+        }
+        presentationController = controller
+        return .ok
+    }
+    #endif
+
     /// Externally owned platform container root view, held weakly.
     public weak var rootView: UIView? {
         didSet {
@@ -2378,6 +2442,13 @@ public final class NativelyIosHost {
                 textDirection: 1
             )
         }
+        return sampleEnvironment(in: rootView)
+    }
+
+    /// Samples a measured presentation container without changing the application
+    /// root or its deduplication cache. Keyboard geometry is converted into this
+    /// container's coordinates, including for a sheet smaller than the window.
+    func sampleEnvironment(in rootView: UIView) -> NativelyEnvironmentSnapshot {
         let bounds = rootView.bounds
         let width = Double(bounds.width)
         let height = Double(bounds.height)
@@ -2512,6 +2583,1049 @@ public final class NativelyIosHost {
     private var recognizers: [EventKey: NativelyTapGestureRecognizer] = [:]
     private var registeredEvents = Set<EventKey>()
     private var mountedContentRoot: UInt64?
+
+    #if canImport(UIKit)
+    /// A local admission barrier. UIKit keeps delivering an already accepted
+    /// touch to its original view; only later hit tests can select this view.
+    private final class PublicationHitShield: UIView {
+        weak var heldView: UIView?
+
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+            guard let heldView, heldView.superview === superview else { return false }
+            return heldView.point(inside: convert(point, to: heldView), with: event)
+        }
+    }
+    #endif
+
+    private struct PublicationHold {
+        let command: NativelyPublicationOpen
+        let oldView: UIView?
+        let boundaryView: UIView
+        let publishedIndex: Int
+        let shield: UIView?
+    }
+
+    private struct PublicationStageState {
+        let command: NativelyPublicationStage
+        let compartment: UIView?
+        let candidate: UIView?
+        let expectedFrame: CGRect?
+        let appliedMutations: [NativelyCommand]
+        var drawableEvidence: PublicationDrawableEvidence?
+    }
+
+    private struct PublicationDrawableEvidence {
+        let windowId: ObjectIdentifier
+        let boundaryFrame: CGRect
+        let boundaryBounds: CGRect
+        let boundarySafeArea: UIEdgeInsets
+        #if canImport(UIKit)
+        let boundaryTraits: UITraitCollection
+        #endif
+        let layoutDirection: UIUserInterfaceLayoutDirection
+        let clipsToBounds: Bool
+        #if canImport(UIKit)
+        let routeTraits: [UITraitCollection]
+        #endif
+    }
+
+    private var publicationHolds: [UInt64: PublicationHold] = [:]
+    private var publicationStages: [UInt64: PublicationStageState] = [:]
+    private struct PublicationTerminal {
+        let open: NativelyPublicationOpen
+        let revision: UInt64
+        let phase: UInt8
+        let error: Int32
+        let abort: NativelyPublicationAbort?
+    }
+
+    private struct PublicationKey: Hashable {
+        let boundary: UInt64
+        let publication: UInt64
+    }
+
+    private var publicationTerminals: [PublicationKey: PublicationTerminal] = [:]
+    private var publicationDependencies: [PublicationKey: PublicationKey] = [:]
+    private var stagedPublicationRequests: [PublicationKey: [UInt64: NativelyPublicationStage]] = [:]
+    private var pendingPublicationReleases: Set<UInt64> = []
+    private var stagedNodeOwners: [UInt64: UInt64] = [:]
+    private var lastPublicationIds: [UInt64: UInt64] = [:]
+    private var publishedGenerations: [UInt64: UInt64] = [:]
+    private var publishedRequests: [UInt64: [UInt64: NativelyPublicationPublish]] = [:]
+
+    private func publicationKey(_ identity: NativelyPublicationIdentity) -> PublicationKey {
+        PublicationKey(boundary: identity.boundaryNodeId, publication: identity.publicationId)
+    }
+
+    private func emitPublicationEvent(_ data: Data, boundary: UInt64) {
+        "publication".withCString { name in data.withUnsafeBytes { bytes in
+            eventDispatcher?(boundary, name, bytes.bindMemory(to: UInt8.self).baseAddress,
+                             UInt64(bytes.count))
+        } }
+    }
+
+    /// A native event may finish after logical retirement, but it cannot
+    /// regain application authority through the retired projection.
+    func isPublicationHeldNode(_ nodeId: UInt64) -> Bool {
+        var current: UInt64? = nodeId
+        while let id = current {
+            if publicationHolds.values.contains(where: { $0.command.oldRootId == id }) {
+                return true
+            }
+            current = nodeParents[id]
+        }
+        return false
+    }
+
+    func isStagedPublicationNode(_ nodeId: UInt64) -> Bool {
+        var current: UInt64? = nodeId
+        while let id = current {
+            if stagedNodeOwners[id] != nil { return true }
+            current = nodeParents[id]
+        }
+        return false
+    }
+
+    /// Gate A's local UIKit hold. The shield wins only new hit tests; it does
+    /// not disable an old view that UIKit has already chosen for a touch.
+    @discardableResult
+    public func openPublication(
+        _ command: NativelyPublicationOpen,
+        validateOnly: Bool = false
+    ) -> NativelyWireError {
+        #if canImport(UIKit)
+        guard Thread.isMainThread else { return .threadViolation }
+
+        let identity = command.identity
+        guard identity.sessionEpoch == navigationEpoch, navigationEpoch != 0 else {
+            return .publicationStaleEpoch
+        }
+        let key = publicationKey(identity)
+        if let terminal = publicationTerminals[key] {
+            return terminal.open == command ? .ok : .invalidPublication
+        }
+        if let existing = publicationHolds[identity.boundaryNodeId] {
+            if existing.command == command { return .ok }
+            let previousKey = publicationKey(existing.command.identity)
+            guard let terminal = publicationTerminals[previousKey],
+                  (5...7).contains(terminal.phase),
+                  command.oldRootId == existing.command.oldRootId,
+                  command.scopeKind == existing.command.scopeKind,
+                  !pendingPublicationReleases.contains(identity.boundaryNodeId) else {
+                return .invalidPublication
+            }
+        }
+        guard identity.publicationId > (lastPublicationIds[identity.boundaryNodeId] ?? 0) else {
+            return .invalidPublication
+        }
+        guard identity.expectedPublishedGeneration == (publishedGenerations[identity.boundaryNodeId] ?? 0) else {
+            return .publicationBaselineMismatch
+        }
+        guard command.scopeKind == 0, identity.boundaryNodeId != 0,
+              command.oldRootId != identity.candidateRootId,
+              let boundary = registry[identity.boundaryNodeId],
+              identity.candidateRootId == 0 || registry[identity.candidateRootId] == nil else {
+            return .publicationScopeMismatch
+        }
+        let old = command.oldRootId == 0 ? nil : registry[command.oldRootId]
+        let logicalIndex: Int
+        if let old {
+            guard nodeParents[command.oldRootId] == identity.boundaryNodeId,
+                  old.superview === boundary,
+                  let index = childrenMap[identity.boundaryNodeId]?.firstIndex(of: command.oldRootId),
+                  boundary.subviews.firstIndex(of: old) == index else {
+                return .publicationScopeMismatch
+            }
+            logicalIndex = index
+        } else {
+            guard command.oldRootId == 0, identity.candidateRootId != 0 else {
+                return .publicationScopeMismatch
+            }
+            logicalIndex = childrenMap[identity.boundaryNodeId]?.count ?? 0
+        }
+        guard let window = boundary.window,
+              let scene = window.windowScene,
+              scene.activationState == .foregroundActive,
+              boundary.bounds.width > 0, boundary.bounds.height > 0 else {
+            return .publicationPlatformUnavailable
+        }
+        if let old, old.bounds.width <= 0 || old.bounds.height <= 0 ||
+            old.isHidden || old.alpha < 0.01 {
+            return .publicationPlatformUnavailable
+        }
+
+        if validateOnly { return .ok }
+
+        if let existing = publicationHolds[identity.boundaryNodeId] {
+            publicationHolds[identity.boundaryNodeId] = PublicationHold(
+                command: command, oldView: existing.oldView,
+                boundaryView: existing.boundaryView, publishedIndex: existing.publishedIndex,
+                shield: existing.shield
+            )
+            lastPublicationIds[identity.boundaryNodeId] = identity.publicationId
+            if let ancestorBoundary = stagedNodeOwners[identity.boundaryNodeId],
+               let ancestor = publicationHolds[ancestorBoundary]?.command.identity {
+                publicationDependencies[key] = publicationKey(ancestor)
+            }
+            return .ok
+        }
+
+        var shield: PublicationHitShield?
+        if let old {
+            let hitShield = PublicationHitShield(frame: boundary.bounds)
+            hitShield.heldView = old
+            hitShield.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            hitShield.backgroundColor = .clear
+            hitShield.isUserInteractionEnabled = true
+            hitShield.isAccessibilityElement = false
+            hitShield.accessibilityElementsHidden = true
+            boundary.insertSubview(hitShield, aboveSubview: old)
+            old.accessibilityElementsHidden = true
+            shield = hitShield
+        }
+
+        publicationHolds[identity.boundaryNodeId] = PublicationHold(
+            command: command,
+            oldView: old,
+            boundaryView: boundary,
+            publishedIndex: logicalIndex,
+            shield: shield
+        )
+        lastPublicationIds[identity.boundaryNodeId] = identity.publicationId
+        if let ancestorBoundary = stagedNodeOwners[identity.boundaryNodeId],
+           let ancestor = publicationHolds[ancestorBoundary]?.command.identity {
+            publicationDependencies[key] = publicationKey(ancestor)
+        }
+        return .ok
+        #else
+        return .publicationPlatformUnavailable
+        #endif
+    }
+
+    /// Internal Gate B entry point. The external iOS transport still rejects
+    /// ABI-v5 packets until every publication gate is implemented.
+    @discardableResult
+    public func stagePublication(_ command: NativelyPublicationStage) -> NativelyWireError {
+        #if canImport(UIKit)
+        guard Thread.isMainThread else { return .threadViolation }
+
+        let identity = command.identity
+        guard identity.sessionEpoch == navigationEpoch, navigationEpoch != 0 else {
+            return .publicationStaleEpoch
+        }
+        let key = publicationKey(identity)
+        if let previous = stagedPublicationRequests[key]?[command.revision] {
+            return previous == command ? .ok : .invalidPublication
+        }
+        if publicationTerminals[key] != nil { return .invalidPublication }
+        guard let hold = publicationHolds[identity.boundaryNodeId],
+              hold.command.identity == identity else { return .invalidPublication }
+        guard identity.expectedPublishedGeneration ==
+                (publishedGenerations[identity.boundaryNodeId] ?? 0) else {
+            return .publicationBaselineMismatch
+        }
+
+        let prior = publicationStages[identity.boundaryNodeId]
+        if let prior, command.revision == prior.command.revision {
+            return command == prior.command ? .ok : .invalidPublication
+        }
+        guard command.revision == (prior?.command.revision ?? 0) + 1 else {
+            return .invalidPublication
+        }
+        var previousRequirement: (UInt64, UInt64)?
+        for requirement in command.requirements {
+            guard requirement.navigatorNodeId > 0,
+                  requirement.presentationId > 0,
+                  requirement.contentRootId > 0,
+                  requirement.metricsGeneration > 0,
+                  [requirement.navigatorNodeId, requirement.presentationId,
+                   requirement.contentRootId, requirement.metricsGeneration].allSatisfy({ $0 <= UInt64(Int64.max) }) else {
+                return .invalidPublication
+            }
+            let key = (requirement.navigatorNodeId, requirement.presentationId)
+            if let previousRequirement,
+               key.0 < previousRequirement.0 ||
+               (key.0 == previousRequirement.0 && key.1 <= previousRequirement.1) {
+                return .invalidPublication
+            }
+            previousRequirement = key
+        }
+        guard let window = hold.boundaryView.window,
+              let scene = window.windowScene,
+              scene.activationState == .foregroundActive,
+              hold.boundaryView.bounds.width > 0,
+              hold.boundaryView.bounds.height > 0,
+              let root = presentationController?.viewIfLoaded,
+              hold.boundaryView === root || hold.boundaryView.isDescendant(of: root) else {
+            return .publicationPlatformUnavailable
+        }
+        if let old = hold.oldView,
+           old.superview !== hold.boundaryView ||
+           hold.shield?.superview !== hold.boundaryView {
+            return .publicationPlatformUnavailable
+        }
+        if identity.candidateRootId == 0 {
+            guard hold.command.oldRootId != 0, command.requirements.isEmpty,
+                  command.mutations.isEmpty else { return .invalidPublication }
+            publicationStages[identity.boundaryNodeId] = PublicationStageState(
+                command: command, compartment: nil, candidate: nil,
+                expectedFrame: nil, appliedMutations: [], drawableEvidence: nil
+            )
+            stagedPublicationRequests[key, default: [:]][command.revision] = command
+            provePublicationDrawable(identity, revision: command.revision)
+            return .ok
+        }
+
+        let newIds = Set(command.mutations.compactMap { mutation -> UInt64? in
+            if case .createNode(let id, _) = mutation { return id }
+            return nil
+        })
+        if prior == nil {
+            guard command.mutations.contains(where: {
+                if case .createNode(let id, let type) = $0 {
+                    return id == identity.candidateRootId && type == "UIView"
+                }
+                return false
+            }) else { return .publicationScopeMismatch }
+        } else {
+            guard !newIds.contains(identity.candidateRootId),
+                  let priorCandidate = prior?.candidate,
+                  let priorCompartment = prior?.compartment,
+                  registry[identity.candidateRootId] === priorCandidate,
+                  priorCandidate.superview === priorCompartment,
+                  priorCompartment.superview === hold.boundaryView else {
+                return .publicationScopeMismatch
+            }
+        }
+
+        func staged(_ id: UInt64) -> Bool {
+            newIds.contains(id) || stagedNodeOwners[id] == identity.boundaryNodeId
+        }
+        for mutation in command.mutations {
+            let ids: [UInt64]
+            switch mutation {
+            case .createNode(let id, _), .deleteNode(let id), .setFrame(let id, _, _, _, _),
+                 .setProperty(let id, _, _), .registerEvent(let id, _),
+                 .unregisterEvent(let id, _):
+                ids = [id]
+            case .insertChild(let parent, let child, _),
+                 .moveChild(let parent, let child, _), .removeChild(let parent, let child):
+                ids = [parent, child]
+                if child == identity.candidateRootId { return .publicationScopeMismatch }
+            case .navigation(let navigation):
+                guard (1...2).contains(navigation.action) else {
+                    return .invalidPublication
+                }
+                ids = [navigation.identity.navigator]
+            case .publicationOpen, .publicationStage, .publicationPublish,
+                 .publicationAbort, .publicationQueryStatus:
+                return .invalidPublication
+            case .scrollTo, .ensureVisible:
+                return .invalidPublication
+            }
+            guard ids.allSatisfy(staged) else { return .invalidPublication }
+            if case .deleteNode(let id) = mutation, id == identity.candidateRootId {
+                return .invalidPublication
+            }
+            if case .setProperty(_, "isFocused", .boolValue(true)) = mutation {
+                return .invalidPublication
+            }
+        }
+        let navigationCommands = command.mutations.compactMap { mutation -> NativelyNavigationCommand? in
+            if case .navigation(let navigation) = mutation { return navigation }
+            return nil
+        }
+        guard navigationCommands.count <= 1 else { return .publicationStageFailed }
+        if navigationCommands.first?.action != 1, !navigationCommands.isEmpty,
+           command.mutations.count != 1 { return .publicationStageFailed }
+
+        let frame = command.mutations.reversed().compactMap { mutation -> CGRect? in
+            if case .setFrame(identity.candidateRootId, let x, let y, let width, let height) = mutation {
+                return CGRect(x: x, y: y, width: width, height: height)
+            }
+            return nil
+        }.first ?? prior?.expectedFrame
+        guard let frame, frame.width > 0, frame.height > 0,
+              frame.minX.isFinite, frame.minY.isFinite,
+              frame.width.isFinite, frame.height.isFinite,
+              frame.minX >= hold.boundaryView.bounds.minX,
+              frame.minY >= hold.boundaryView.bounds.minY,
+              frame.maxX <= hold.boundaryView.bounds.maxX,
+              frame.maxY <= hold.boundaryView.bounds.maxY else {
+            return .publicationGeometryMismatch
+        }
+
+        for requirement in command.requirements {
+            guard staged(requirement.navigatorNodeId),
+                  staged(requirement.contentRootId),
+                  pageNavigators[requirement.navigatorNodeId]?.matchesStagedRequirement(
+                    requirement, host: self, requireReadyContent: false
+                  ) == true else { return .invalidPublication }
+        }
+
+        let validation = applyDecodedMutations(command.mutations,
+                                               stagingBoundary: identity.boundaryNodeId,
+                                               validateOnly: true)
+        guard validation == .ok else { return validation }
+        let result = applyDecodedMutations(command.mutations,
+                                           stagingBoundary: identity.boundaryNodeId)
+        guard result == .ok, let candidate = registry[identity.candidateRootId] else {
+            return .publicationStageFailed
+        }
+
+        for id in newIds { stagedNodeOwners[id] = identity.boundaryNodeId }
+        for mutation in command.mutations {
+            if case .deleteNode(let id) = mutation { stagedNodeOwners.removeValue(forKey: id) }
+        }
+
+        let compartment = prior?.compartment ?? UIView(frame: hold.boundaryView.bounds)
+        if prior == nil {
+            compartment.isHidden = true
+            compartment.isUserInteractionEnabled = false
+            compartment.isAccessibilityElement = false
+            compartment.accessibilityElementsHidden = true
+            compartment.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            if let shield = hold.shield {
+                hold.boundaryView.insertSubview(compartment, aboveSubview: shield)
+            } else {
+                hold.boundaryView.addSubview(compartment)
+            }
+        }
+        compartment.clipsToBounds = hold.boundaryView.clipsToBounds
+        compartment.semanticContentAttribute = hold.boundaryView.semanticContentAttribute
+        compartment.frame = hold.boundaryView.bounds
+        if candidate.superview == nil { compartment.addSubview(candidate) }
+        candidate.frame = frame
+        // UIKit does not promise that a view's effective layout direction
+        // propagates to its descendants. Carry the route boundary's direction
+        // through Natively's structural views without overriding native leaves.
+        let direction: UISemanticContentAttribute =
+            hold.boundaryView.effectiveUserInterfaceLayoutDirection == .rightToLeft
+                ? .forceRightToLeft : .forceLeftToRight
+        for (id, view) in registry where stagedNodeOwners[id] == identity.boundaryNodeId &&
+            type(of: view) == UIView.self {
+            view.semanticContentAttribute = direction
+        }
+        for (id, navigator) in pageNavigators where stagedNodeOwners[id] == identity.boundaryNodeId {
+            navigator.alignStagedDirection(hold.boundaryView.effectiveUserInterfaceLayoutDirection)
+        }
+        compartment.layoutIfNeeded()
+
+        publicationStages[identity.boundaryNodeId] = PublicationStageState(
+            command: command, compartment: compartment, candidate: candidate,
+            expectedFrame: frame,
+            appliedMutations: (prior?.appliedMutations ?? []) + command.mutations,
+            drawableEvidence: nil
+        )
+        stagedPublicationRequests[key, default: [:]][command.revision] = command
+        provePublicationDrawable(identity, revision: command.revision)
+        return .ok
+        #else
+        return .publicationPlatformUnavailable
+        #endif
+    }
+
+    #if canImport(UIKit)
+    /// Readiness is local native evidence for one staged revision. It does not
+    /// change the published projection or start the contained route.
+    private func currentPublicationDrawableEvidence(
+        _ state: PublicationStageState,
+        resolveLayout: Bool
+    ) -> PublicationDrawableEvidence? {
+        let identity = state.command.identity
+        guard identity.sessionEpoch == navigationEpoch,
+              let hold = publicationHolds[identity.boundaryNodeId],
+              hold.command.identity == identity,
+              identity.expectedPublishedGeneration ==
+                (publishedGenerations[identity.boundaryNodeId] ?? 0),
+              let window = hold.boundaryView.window,
+              window.windowScene?.activationState == .foregroundActive,
+              let root = presentationController?.viewIfLoaded,
+              hold.boundaryView === root || hold.boundaryView.isDescendant(of: root),
+              hold.boundaryView.bounds.width > 0,
+              hold.boundaryView.bounds.height > 0 else { return nil }
+
+        if let old = hold.oldView {
+            guard old.superview === hold.boundaryView,
+                  !old.isHidden, old.alpha >= 0.01,
+                  hold.shield?.superview === hold.boundaryView,
+                  old.accessibilityElementsHidden else { return nil }
+        }
+        if identity.candidateRootId == 0 {
+            guard hold.oldView != nil, state.command.requirements.isEmpty,
+                  state.candidate == nil, state.compartment == nil else { return nil }
+            if resolveLayout { hold.boundaryView.layoutIfNeeded() }
+            guard !hold.boundaryView.layer.needsLayout() else { return nil }
+            return PublicationDrawableEvidence(
+                windowId: ObjectIdentifier(window),
+                boundaryFrame: hold.boundaryView.frame,
+                boundaryBounds: hold.boundaryView.bounds,
+                boundarySafeArea: hold.boundaryView.safeAreaInsets,
+                boundaryTraits: hold.boundaryView.traitCollection,
+                layoutDirection: hold.boundaryView.effectiveUserInterfaceLayoutDirection,
+                clipsToBounds: hold.boundaryView.clipsToBounds,
+                routeTraits: []
+            )
+        }
+
+        guard let compartment = state.compartment,
+              let candidate = state.candidate,
+              let expectedFrame = state.expectedFrame,
+              compartment.superview === hold.boundaryView,
+              compartment.window === window,
+              candidate.superview === compartment,
+              candidate.window === window,
+              registry[identity.candidateRootId] === candidate,
+              stagedNodeOwners[identity.candidateRootId] == identity.boundaryNodeId,
+              compartment.isHidden,
+              !compartment.isUserInteractionEnabled,
+              compartment.accessibilityElementsHidden,
+              !candidate.isFirstResponder else { return nil }
+
+        if resolveLayout {
+            hold.boundaryView.layoutIfNeeded()
+            compartment.layoutIfNeeded()
+            candidate.layoutIfNeeded()
+            for requirement in state.command.requirements {
+                pageNavigators[requirement.navigatorNodeId]?.controller.view.layoutIfNeeded()
+                pageNavigators[requirement.navigatorNodeId]?.controller
+                    .viewControllers.forEach { $0.view.layoutIfNeeded() }
+            }
+        }
+
+        let boundary = hold.boundaryView
+        guard boundary.bounds.width > 0, boundary.bounds.height > 0,
+              compartment.frame == boundary.bounds,
+              compartment.clipsToBounds == boundary.clipsToBounds,
+              candidate.frame == expectedFrame,
+              candidate.bounds.size == expectedFrame.size,
+              expectedFrame.width > 0, expectedFrame.height > 0,
+              expectedFrame.minX >= boundary.bounds.minX,
+              expectedFrame.minY >= boundary.bounds.minY,
+              expectedFrame.maxX <= boundary.bounds.maxX,
+              expectedFrame.maxY <= boundary.bounds.maxY,
+              candidate.effectiveUserInterfaceLayoutDirection ==
+                boundary.effectiveUserInterfaceLayoutDirection,
+              !boundary.layer.needsLayout(),
+              !compartment.layer.needsLayout(),
+              !candidate.layer.needsLayout() else { return nil }
+
+        var routeTraits: [UITraitCollection] = []
+        // The staged Navigator container can precede its route manifest.
+        // Readiness must cover the route content, not only the container.
+        let stagedNavigators = pageNavigators.keys.filter {
+            stagedNodeOwners[$0] == identity.boundaryNodeId
+        }
+        guard stagedNavigators.allSatisfy({ navigatorId in
+            state.command.requirements.contains { $0.navigatorNodeId == navigatorId }
+        }) else { return nil }
+        for requirement in state.command.requirements {
+            guard stagedNodeOwners[requirement.navigatorNodeId] == identity.boundaryNodeId,
+                  stagedNodeOwners[requirement.contentRootId] == identity.boundaryNodeId,
+                  let traits = pageNavigators[requirement.navigatorNodeId]?
+                    .stagedDrawableTraits(requirement, host: self) else { return nil }
+            routeTraits.append(traits)
+        }
+
+        return PublicationDrawableEvidence(
+            windowId: ObjectIdentifier(window),
+            boundaryFrame: boundary.frame,
+            boundaryBounds: boundary.bounds,
+            boundarySafeArea: boundary.safeAreaInsets,
+            boundaryTraits: boundary.traitCollection,
+            layoutDirection: boundary.effectiveUserInterfaceLayoutDirection,
+            clipsToBounds: boundary.clipsToBounds,
+            routeTraits: routeTraits
+        )
+    }
+
+    private func provePublicationDrawable(_ identity: NativelyPublicationIdentity, revision: UInt64) {
+        if publicationTerminals[publicationKey(identity)] != nil { return }
+        guard var stage = publicationStages[identity.boundaryNodeId],
+              stage.command.identity == identity,
+              stage.command.revision == revision,
+              stage.drawableEvidence == nil else { return }
+
+        if identity.candidateRootId != 0,
+           let hold = publicationHolds[identity.boundaryNodeId] {
+            guard let candidate = stage.candidate,
+                  let compartment = stage.compartment,
+                  registry[identity.candidateRootId] === candidate,
+                  candidate.superview === compartment,
+                  compartment.superview === hold.boundaryView else {
+                faultPublication(identity, error: .publicationStageFailed)
+                return
+            }
+        }
+
+        guard let evidence = currentPublicationDrawableEvidence(stage, resolveLayout: true) else {
+            return
+        }
+
+        stage.drawableEvidence = evidence
+        publicationStages[identity.boundaryNodeId] = stage
+        emitPublicationEvent(NativelyPublicationEvents.drawable(identity, revision: revision),
+                             boundary: identity.boundaryNodeId)
+    }
+
+    /// Any changed geometry, environment, route readiness or manifest makes an
+    /// earlier advisory event unusable. A new STAGE revision is then required.
+    func isPublicationDrawable(_ identity: NativelyPublicationIdentity, revision: UInt64) -> Bool {
+        guard Thread.isMainThread,
+              var stage = publicationStages[identity.boundaryNodeId],
+              stage.command.identity == identity,
+              stage.command.revision == revision,
+              let prior = stage.drawableEvidence else {
+            return false
+        }
+        guard let current = currentPublicationDrawableEvidence(stage, resolveLayout: false) else {
+            stage.drawableEvidence = nil
+            publicationStages[identity.boundaryNodeId] = stage
+            return false
+        }
+        let matches = current.windowId == prior.windowId &&
+            current.boundaryFrame == prior.boundaryFrame &&
+            current.boundaryBounds == prior.boundaryBounds &&
+            current.boundarySafeArea == prior.boundarySafeArea &&
+            current.boundaryTraits.isEqual(prior.boundaryTraits) &&
+            current.layoutDirection == prior.layoutDirection &&
+            current.clipsToBounds == prior.clipsToBounds &&
+            current.routeTraits.count == prior.routeTraits.count &&
+            zip(current.routeTraits, prior.routeTraits).allSatisfy { $0.0.isEqual($0.1) }
+        if !matches {
+            stage.drawableEvidence = nil
+            publicationStages[identity.boundaryNodeId] = stage
+        }
+        return matches
+    }
+    #endif
+
+    /// Gate D adopts only objects already proved by STAGE/DRAWABLE. The final
+    /// hierarchy change is the validated canonical mutation batch.
+    @discardableResult
+    public func publishPublication(_ command: NativelyPublicationPublish) -> NativelyWireError {
+        #if canImport(UIKit)
+        guard Thread.isMainThread else { return .threadViolation }
+
+        let identity = command.identity
+        let boundaryId = identity.boundaryNodeId
+        guard identity.sessionEpoch == navigationEpoch, navigationEpoch != 0 else {
+            return .publicationStaleEpoch
+        }
+        if let terminal = publicationTerminals[publicationKey(identity)], terminal.phase != 4 {
+            return .invalidPublication
+        }
+        if let completed = publishedRequests[boundaryId]?[identity.publicationId] {
+            guard completed == command else { return .invalidPublication }
+            emitPublicationPublished(command)
+            return .ok
+        }
+        guard let hold = publicationHolds[boundaryId],
+              let stage = publicationStages[boundaryId],
+              hold.command.identity == identity,
+              stage.command.identity == identity,
+              stage.command.revision == command.stageRevision else {
+            return .invalidPublication
+        }
+        guard identity.expectedPublishedGeneration == (publishedGenerations[boundaryId] ?? 0) else {
+            return .publicationBaselineMismatch
+        }
+        if let ancestor = publicationDependencies[publicationKey(identity)],
+           publicationTerminals[ancestor]?.phase != 4 {
+            return .publicationNotDrawable
+        }
+        guard stage.drawableEvidence != nil,
+              isPublicationDrawable(identity, revision: command.stageRevision) else {
+            return .publicationNotDrawable
+        }
+
+        let oldId = hold.command.oldRootId
+        let stagedIds = Set(stagedNodeOwners.compactMap { $0.value == boundaryId ? $0.key : nil })
+        guard registry[boundaryId] === hold.boundaryView,
+              (identity.candidateRootId == 0 && stagedIds.isEmpty && stage.candidate == nil) ||
+                (identity.candidateRootId != 0 && stagedIds.contains(identity.candidateRootId) &&
+                 registry[identity.candidateRootId] === stage.candidate &&
+                 nodeParents[identity.candidateRootId] == nil) else {
+            return .publicationScopeMismatch
+        }
+        if let old = hold.oldView {
+            guard registry[oldId] === old,
+                  nodeParents[oldId] == boundaryId,
+                  old.superview === hold.boundaryView,
+                  hold.shield?.superview === hold.boundaryView,
+                  hold.boundaryView.subviews.firstIndex(of: old) == hold.publishedIndex,
+                  childrenMap[boundaryId]?.firstIndex(of: oldId) == hold.publishedIndex else {
+                return .publicationScopeMismatch
+            }
+        } else {
+            guard oldId == 0,
+                  (childrenMap[boundaryId]?.count ?? 0) == hold.publishedIndex else {
+                return .publicationScopeMismatch
+            }
+        }
+
+        var oldIds = oldId == 0 ? Set<UInt64>() : Set<UInt64>([oldId])
+        for id in registry.keys {
+            var parent = nodeParents[id]
+            while let current = parent {
+                if current == oldId { oldIds.insert(id); break }
+                parent = nodeParents[current]
+            }
+        }
+        for id in oldIds {
+            guard let view = registry[id] else { return .publicationScopeMismatch }
+            if view.isFirstResponder ||
+                (view as? NativelyTextField)?.ownsNativeEditingLifecycle == true ||
+                (view as? NativelyTextView)?.ownsNativeEditingLifecycle == true {
+                return .publicationPlatformUnavailable
+            }
+        }
+        if let old = hold.oldView,
+           pageNavigators.values.contains(where: {
+               $0.blocksPublicationRemoval(of: oldIds, oldView: old)
+           }) {
+            return .publicationPlatformUnavailable
+        }
+
+        let expectedEvents = Set(registeredEvents.filter { stagedIds.contains($0.nodeId) })
+        var expectedFrames = Set<UInt64>()
+        var expectedProperties: [UInt64: Set<String>] = [:]
+        for mutation in stage.appliedMutations {
+            switch mutation {
+            case .setFrame(let id, _, _, _, _) where stagedIds.contains(id):
+                expectedFrames.insert(id)
+            case .setProperty(let id, let name, _) where stagedIds.contains(id):
+                expectedProperties[id, default: []].insert(name)
+            default:
+                break
+            }
+        }
+        var finalCreates = Set<UInt64>()
+        var finalEvents = Set<EventKey>()
+        var finalFrames = Set<UInt64>()
+        var finalProperties: [UInt64: Set<String>] = [:]
+        var finalInternalEdges = Set<UInt64>()
+        var rootInserts = 0
+        var oldRemoves = 0
+        var normalized: [NativelyCommand] = []
+
+        for mutation in command.mutations {
+            switch mutation {
+            case .createNode(let id, _):
+                guard stagedIds.contains(id), !finalCreates.contains(id),
+                      stage.appliedMutations.contains(mutation) else { return .invalidPublication }
+                finalCreates.insert(id)
+
+            case .setFrame(let id, _, _, _, _):
+                if stagedIds.contains(id) {
+                    let latest = stage.appliedMutations.last {
+                        if case .setFrame(let stagedId, _, _, _, _) = $0 { return stagedId == id }
+                        return false
+                    }
+                    guard latest == mutation,
+                          finalFrames.insert(id).inserted else {
+                        return .publicationGeometryMismatch
+                    }
+                } else {
+                    return .publicationScopeMismatch
+                }
+
+            case .setProperty(let id, let name, _):
+                if stagedIds.contains(id) {
+                    let latest = stage.appliedMutations.last {
+                        if case .setProperty(let stagedId, let stagedName, _) = $0 {
+                            return stagedId == id && stagedName == name
+                        }
+                        return false
+                    }
+                    guard latest == mutation,
+                          finalProperties[id, default: []].insert(name).inserted else {
+                        return .invalidPublication
+                    }
+                } else {
+                    return .publicationScopeMismatch
+                }
+
+            case .registerEvent(let id, let eventType):
+                let key = EventKey(nodeId: id, eventType: eventType)
+                guard stagedIds.contains(id), expectedEvents.contains(key),
+                      finalEvents.insert(key).inserted else { return .invalidPublication }
+
+            case .insertChild(let parent, let child, let index):
+                if child == identity.candidateRootId {
+                    rootInserts += 1
+                    guard parent == boundaryId, index == hold.publishedIndex,
+                          rootInserts == 1 else { return .publicationScopeMismatch }
+                    normalized.append(mutation)
+                } else {
+                    guard stagedIds.contains(parent), stagedIds.contains(child),
+                          nodeParents[child] == parent,
+                          childrenMap[parent]?.firstIndex(of: child) == index,
+                          finalInternalEdges.insert(child).inserted else {
+                        return .publicationScopeMismatch
+                    }
+                }
+
+            case .navigation:
+                guard stage.appliedMutations.contains(mutation) else { return .invalidPublication }
+
+            case .removeChild(let parent, let child):
+                if child == oldId {
+                    oldRemoves += 1
+                    guard parent == boundaryId, oldRemoves == 1 else {
+                        return .publicationScopeMismatch
+                    }
+                } else {
+                    guard oldIds.contains(parent), oldIds.contains(child) else {
+                        return .publicationScopeMismatch
+                    }
+                }
+                normalized.append(mutation)
+
+            case .unregisterEvent(let id, _), .deleteNode(let id):
+                guard oldIds.contains(id) else { return .publicationScopeMismatch }
+                normalized.append(mutation)
+
+            default:
+                return .invalidPublication
+            }
+        }
+
+        let expectedEdges = Set(stagedIds.filter { nodeParents[$0].map(stagedIds.contains) == true })
+        guard finalCreates == stagedIds,
+              finalEvents == expectedEvents,
+              finalFrames == expectedFrames,
+              finalProperties == expectedProperties,
+              finalInternalEdges == expectedEdges,
+              rootInserts == (identity.candidateRootId == 0 ? 0 : 1),
+              oldRemoves == (oldId == 0 ? 0 : 1),
+              (oldId == 0 || command.mutations.contains(where: { $0 == .deleteNode(id: oldId) })) else {
+            return .invalidPublication
+        }
+        let validation = applyDecodedMutations(normalized,
+                                               publishingBoundary: boundaryId,
+                                               validateOnly: true)
+        guard validation == .ok else { return validation }
+
+        // UIKit cannot run a display traversal between mutations in this
+        // synchronous main-thread batch. Keep the hold while old callbacks end.
+        let result = applyDecodedMutations(normalized, publishingBoundary: boundaryId)
+        precondition(result == .ok, "Validated publication changed during UIKit handoff")
+
+        stage.compartment?.removeFromSuperview()
+        hold.shield?.removeFromSuperview()
+        for id in stagedIds { stagedNodeOwners.removeValue(forKey: id) }
+        publicationStages.removeValue(forKey: boundaryId)
+        publicationHolds.removeValue(forKey: boundaryId)
+        publishedGenerations[boundaryId] = identity.publicationId
+        publishedRequests[boundaryId, default: [:]][identity.publicationId] = command
+        publicationTerminals[publicationKey(identity)] = PublicationTerminal(
+            open: hold.command, revision: command.stageRevision, phase: 4, error: 0, abort: nil
+        )
+        publicationDependencies.removeValue(forKey: publicationKey(identity))
+
+        emitPublicationPublished(command)
+        return .ok
+        #else
+        return .publicationPlatformUnavailable
+        #endif
+    }
+
+    private func emitPublicationPublished(_ command: NativelyPublicationPublish) {
+        emitPublicationEvent(NativelyPublicationEvents.published(command.identity,
+                                                                revision: command.stageRevision),
+                             boundary: command.identity.boundaryNodeId)
+    }
+
+    private func releaseTerminatedPublicationStage(_ boundaryId: UInt64) {
+        guard let stage = publicationStages[boundaryId] else { return }
+        let ids = Set(stagedNodeOwners.compactMap { $0.value == boundaryId ? $0.key : nil })
+
+        // Revocation precedes release. UIKit may still own an accepted editor
+        // or controller interaction, in which case the native objects stay
+        // leased until a later safe host entry point.
+        #if canImport(UIKit)
+        let blocksNavigationRemoval = stage.candidate.map { candidate in
+            pageNavigators.values.contains {
+                $0.blocksPublicationRemoval(of: ids, oldView: candidate)
+            }
+        } ?? false
+        #else
+        let blocksNavigationRemoval = false
+        #endif
+        if ids.contains(where: { registry[$0]?.isFirstResponder == true }) ||
+            blocksNavigationRemoval {
+            pendingPublicationReleases.insert(boundaryId)
+            return
+        }
+
+        let ordered = ids.sorted { left, right in
+            func depth(_ id: UInt64) -> Int {
+                var level = 0
+                var parent = nodeParents[id]
+                while let current = parent, ids.contains(current) {
+                    level += 1
+                    parent = nodeParents[current]
+                }
+                return level
+            }
+            return depth(left) > depth(right)
+        }
+        for id in ordered {
+            #if canImport(UIKit)
+            pageNavigators[id]?.close()
+            #endif
+            for key in Array(registeredEvents) where key.nodeId == id {
+                unregisterEvent(id, key.eventType)
+            }
+            cleanupNodeResources(id)
+            registry[id]?.removeFromSuperview()
+            registry.removeValue(forKey: id)
+            if let parent = nodeParents.removeValue(forKey: id) {
+                childrenMap[parent]?.removeAll(where: { $0 == id })
+            }
+            childrenMap.removeValue(forKey: id)
+            stagedNodeOwners.removeValue(forKey: id)
+        }
+        stage.compartment?.removeFromSuperview()
+        publicationStages.removeValue(forKey: boundaryId)
+        pendingPublicationReleases.remove(boundaryId)
+    }
+
+    private func terminatePublication(_ open: NativelyPublicationOpen, phase: UInt8,
+                                      error: Int32 = 0,
+                                      abort: NativelyPublicationAbort? = nil,
+                                      emit: Bool = true) {
+        let identity = open.identity
+        let key = publicationKey(identity)
+        let revision = publicationStages[identity.boundaryNodeId]?.command.revision ?? 0
+        publicationTerminals[key] = PublicationTerminal(
+            open: open, revision: revision, phase: phase, error: error, abort: abort
+        )
+
+        // A subordinate candidate has no independent authority once its
+        // unpublished ancestor becomes terminal.
+        for dependent in publicationDependencies.filter({ $0.value == key }).map(\.key) {
+            guard let child = publicationHolds[dependent.boundary]?.command,
+                  child.identity.publicationId == dependent.publication else { continue }
+            terminatePublication(child, phase: 6,
+                abort: NativelyPublicationAbort(identity: child.identity, reason: 1))
+        }
+
+        releaseTerminatedPublicationStage(identity.boundaryNodeId)
+        if emit {
+            let evidence = phase == 7
+                ? NativelyPublicationEvents.fault(identity, revision: revision, error: error)
+                : NativelyPublicationEvents.aborted(identity, revision: revision,
+                                                    superseded: phase == 6)
+            emitPublicationEvent(evidence, boundary: identity.boundaryNodeId)
+        }
+    }
+
+    @discardableResult
+    public func abortPublication(_ command: NativelyPublicationAbort) -> NativelyWireError {
+        guard Thread.isMainThread else { return .threadViolation }
+        let identity = command.identity
+        guard identity.sessionEpoch == navigationEpoch, navigationEpoch != 0 else {
+            return .publicationStaleEpoch
+        }
+        guard command.reason <= 2 else { return .invalidPublication }
+
+        let key = publicationKey(identity)
+        if let terminal = publicationTerminals[key] {
+            guard terminal.open.identity == identity, terminal.abort == command else {
+                return .invalidPublication
+            }
+            let data = NativelyPublicationEvents.aborted(identity, revision: terminal.revision,
+                                                         superseded: terminal.phase == 6)
+            emitPublicationEvent(data, boundary: identity.boundaryNodeId)
+            return .ok
+        }
+        guard let open = publicationHolds[identity.boundaryNodeId]?.command,
+              open.identity == identity else { return .invalidPublication }
+
+        terminatePublication(open, phase: command.reason == 1 ? 6 : 5, abort: command)
+        return .ok
+    }
+
+    /// Records an accepted pre-handoff native failure. Validation failures
+    /// remain synchronous errors, and a successful visibility handoff wins.
+    @discardableResult
+    func faultPublication(_ identity: NativelyPublicationIdentity,
+                          error: NativelyWireError) -> NativelyWireError {
+        guard Thread.isMainThread else { return .threadViolation }
+        guard identity.sessionEpoch == navigationEpoch, navigationEpoch != 0 else {
+            return .publicationStaleEpoch
+        }
+        guard error.rawValue < 0,
+              publicationTerminals[publicationKey(identity)] == nil,
+              let open = publicationHolds[identity.boundaryNodeId]?.command,
+              open.identity == identity else { return .invalidPublication }
+        terminatePublication(open, phase: 7, error: error.rawValue)
+        return .ok
+    }
+
+    @discardableResult
+    public func queryPublicationStatus(_ identity: NativelyPublicationIdentity) -> NativelyWireError {
+        guard Thread.isMainThread else { return .threadViolation }
+        guard identity.sessionEpoch == navigationEpoch, navigationEpoch != 0 else {
+            return .publicationStaleEpoch
+        }
+        let key = publicationKey(identity)
+        let live = publicationHolds[identity.boundaryNodeId]?.command
+        if publicationTerminals[key] == nil, let live, live.identity == identity,
+           identity.candidateRootId != 0,
+           let stage = publicationStages[identity.boundaryNodeId],
+           let hold = publicationHolds[identity.boundaryNodeId],
+           (registry[identity.candidateRootId] !== stage.candidate ||
+            stage.candidate?.superview !== stage.compartment ||
+            stage.compartment?.superview !== hold.boundaryView) {
+            terminatePublication(live, phase: 7,
+                                 error: NativelyWireError.publicationStageFailed.rawValue,
+                                 emit: false)
+        }
+        let terminal = publicationTerminals[key]
+        let exact = terminal?.open.identity == identity || live?.identity == identity
+        guard exact else {
+            emitPublicationEvent(NativelyPublicationEvents.status(identity, revision: 0, phase: 8),
+                                 boundary: identity.boundaryNodeId)
+            return .ok
+        }
+
+        if let terminal {
+            emitPublicationEvent(NativelyPublicationEvents.status(identity,
+                                 revision: terminal.revision, phase: terminal.phase),
+                                 boundary: identity.boundaryNodeId)
+            let evidence: Data
+            switch terminal.phase {
+            case 4:
+                evidence = NativelyPublicationEvents.published(identity,
+                                                               revision: terminal.revision)
+            case 7:
+                evidence = NativelyPublicationEvents.fault(identity,
+                                                           revision: terminal.revision,
+                                                           error: terminal.error)
+            default:
+                evidence = NativelyPublicationEvents.aborted(identity,
+                                                             revision: terminal.revision,
+                                                             superseded: terminal.phase == 6)
+            }
+            emitPublicationEvent(evidence, boundary: identity.boundaryNodeId)
+            return .ok
+        }
+
+        let stage = publicationStages[identity.boundaryNodeId]
+        let phase: UInt8 = stage?.drawableEvidence != nil ? 2 : (stage == nil ? 0 : 1)
+        let revision = stage?.command.revision ?? 0
+        emitPublicationEvent(NativelyPublicationEvents.status(identity,
+                             revision: revision, phase: phase),
+                             boundary: identity.boundaryNodeId)
+        if phase == 2 {
+            emitPublicationEvent(NativelyPublicationEvents.drawable(identity, revision: revision),
+                                 boundary: identity.boundaryNodeId)
+        }
+        return .ok
+    }
 
     private struct LabelStyle {
         var family: String?
@@ -3956,6 +5070,13 @@ public final class NativelyIosHost {
         guard nodeParents[nodeId] == nil else {
             return .invalidParent
         }
+        #if canImport(UIKit)
+        // Presentation ownership is not a logical node-parent edge. A staged
+        // or detached exit root remains reserved until navigation releases it.
+        guard !pageNavigators.values.contains(where: { $0.ownedRoots.contains(nodeId) }) else {
+            return .invalidParent
+        }
+        #endif
 
         if let previous = mountedContentRoot, previous != nodeId {
             registry[previous]?.removeFromSuperview()
@@ -3988,6 +5109,46 @@ public final class NativelyIosHost {
             return .truncatedBuffer
         }
 
+        if commands.count == 1 {
+            switch commands[0] {
+            case .publicationStage(let command): return stagePublication(command)
+            case .publicationPublish(let command): return publishPublication(command)
+            case .publicationAbort(let command): return abortPublication(command)
+            case .publicationQueryStatus(let identity): return queryPublicationStatus(identity)
+            default: break
+            }
+        }
+
+        if commands.contains(where: { command in
+            switch command {
+            case .publicationStage, .publicationPublish, .publicationAbort,
+                 .publicationQueryStatus: return true
+            default: return false
+            }
+        }) { return .invalidPublication }
+
+        return applyDecodedMutations(commands)
+    }
+
+    private func applyDecodedMutations(
+        _ commands: [NativelyCommand],
+        stagingBoundary: UInt64? = nil,
+        publishingBoundary: UInt64? = nil,
+        validateOnly: Bool = false
+    ) -> NativelyWireError {
+
+        let openings = commands.compactMap { command -> NativelyPublicationOpen? in
+            if case .publicationOpen(let open) = command { return open }
+            return nil
+        }
+
+        guard openings.count <= 1 else { return .invalidPublication }
+        if let open = openings.first {
+            guard case .publicationOpen = commands.first else { return .invalidPublication }
+            let result = openPublication(open, validateOnly: true)
+            guard result == .ok else { return result }
+        }
+
         // Shadow state for Phase A validation.
         var nodes = Set(registry.keys)
         var types = registry.mapValues { view -> String in
@@ -3999,16 +5160,182 @@ public final class NativelyIosHost {
             if view is UIScrollView { return "UIScrollView" }
             return "UIView"
         }
+
         var parents = nodeParents
         var children = childrenMap
         var shadowEvents = registeredEvents
+
+        let heldRoots = Set(publicationHolds.values.compactMap {
+            $0.command.identity.boundaryNodeId == publishingBoundary || $0.command.oldRootId == 0
+                ? nil : $0.command.oldRootId
+        }).union(openings.compactMap { $0.oldRootId == 0 ? nil : $0.oldRootId })
+
+        let heldCandidates = Set(publicationHolds.values.compactMap {
+            $0.command.identity.candidateRootId == 0 ? nil : $0.command.identity.candidateRootId
+        }).union(openings.compactMap { $0.identity.candidateRootId == 0 ? nil : $0.identity.candidateRootId })
+
+        let heldSlots = publicationHolds.values.filter {
+            $0.command.identity.boundaryNodeId != publishingBoundary && $0.command.oldRootId != 0
+        }.map {
+            (boundary: $0.command.identity.boundaryNodeId, old: $0.command.oldRootId,
+             index: $0.publishedIndex)
+        } + openings.compactMap { open -> (boundary: UInt64, old: UInt64, index: Int)? in
+            guard open.oldRootId != 0,
+                  let index = childrenMap[open.identity.boundaryNodeId]?.firstIndex(of: open.oldRootId)
+            else { return nil }
+            return (open.identity.boundaryNodeId, open.oldRootId, index)
+        }
+
+        func isInsideHeldBranch(_ id: UInt64) -> Bool {
+            var current: UInt64? = id
+            while let node = current {
+                if heldRoots.contains(node) { return true }
+                current = parents[node]
+            }
+            return false
+        }
+
+        func isInsidePublishingOldBranch(_ id: UInt64) -> Bool {
+            // PUBLISH has already checked that the old native owner has no
+            // active interaction. Its retained object can finish retirement
+            // after the canonical handoff removes this published branch.
+            guard let publishingBoundary,
+                  let oldRoot = publicationHolds[publishingBoundary]?.command.oldRootId,
+                  oldRoot != 0 else { return false }
+            var current: UInt64? = id
+            while let node = current {
+                if node == oldRoot { return true }
+                current = nodeParents[node]
+            }
+            return false
+        }
+
+        func containsHeldBranch(_ id: UInt64) -> Bool {
+            for old in heldRoots {
+                var current: UInt64? = old
+                while let node = current {
+                    if node == id { return true }
+                    current = parents[node]
+                }
+            }
+            return false
+        }
+
+        func preservesHeldSlots(_ parent: UInt64, _ nextChildren: [UInt64]) -> Bool {
+            heldSlots.allSatisfy { slot in
+                slot.boundary != parent ||
+                    (nextChildren.indices.contains(slot.index) && nextChildren[slot.index] == slot.old)
+            }
+        }
+
+        #if canImport(UIKit)
+        var navigationRoots = Set(pageNavigators.values.flatMap { $0.ownedRoots })
+        var navigationContainers = Set<UInt64>()
+        let navigatorIds = Set(pageNavigators.keys).union(commands.compactMap { command -> UInt64? in
+            if case .navigation(let value) = command { return value.identity.navigator }
+            return nil
+        })
+
+        for navigator in navigatorIds where registry[navigator] != nil {
+            var node: UInt64? = navigator
+            while let current = node, navigationContainers.insert(current).inserted { node = nodeParents[current] }
+        }
+
+        var navigationReady: [UInt64: Set<UInt64>] = [:]
+        var navigationTransitions = Set<UInt64>()
+        #endif
 
         // ---------------------------------------------------------------------
         // Phase A: Validate complete semantic batch against shadow state.
         // ---------------------------------------------------------------------
         for command in commands {
+            if stagingBoundary == nil {
+                let ids: [UInt64]
+                switch command {
+                case .publicationOpen, .publicationStage, .publicationPublish,
+                     .publicationAbort, .publicationQueryStatus:
+                    ids = []
+                case .navigation(let value): ids = [value.identity.navigator]
+                case .createNode(let id, _), .deleteNode(let id), .setFrame(let id, _, _, _, _),
+                     .setProperty(let id, _, _), .registerEvent(let id, _),
+                     .unregisterEvent(let id, _), .scrollTo(let id, _, _, _, _),
+                     .ensureVisible(let id, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
+                    ids = [id]
+                case .insertChild(let parent, let child, _),
+                     .moveChild(let parent, let child, _), .removeChild(let parent, let child):
+                    ids = [parent, child]
+                }
+                if ids.contains(where: {
+                    isStagedPublicationNode($0) && stagedNodeOwners[$0] != publishingBoundary
+                }) { return .invalidPublication }
+            }
+
             switch command {
+            case .publicationOpen:
+                break
+            case .publicationStage, .publicationPublish, .publicationAbort,
+                 .publicationQueryStatus:
+                return .invalidPublication
+            case .navigation(let command):
+                // OPEN removes application authority, not the old native
+                // owner's right to finish an already accepted transition.
+                guard command.action == 4 ||
+                        !isInsideHeldBranch(command.identity.navigator) else {
+                    return .invalidPublication
+                }
+
+                #if canImport(UIKit)
+                let owner = pageNavigators[command.identity.navigator]
+
+                do {
+                    if [1, 3, 4, 6].contains(command.action), !navigationTransitions.insert(command.identity.navigator).inserted { return .invalidNavigation }
+                    if command.action == 1 {
+                        if owner == nil {
+                            let navigator = command.identity.navigator
+                            guard let parent = presentationController, let parentView = parent.viewIfLoaded,
+                                  let container = registry[navigator], type(of: container) == UIView.self,
+                                  container.window != nil,
+                                  container === parentView || container.isDescendant(of: parentView) else { return .navigationUnavailable }
+                            guard command.identity.epoch == navigationEpoch, navigationEpoch != 0,
+                                  command.identity.transaction % 2 == 1,
+                                  (children[navigator] ?? []).isEmpty, container.subviews.isEmpty else { return .invalidNavigation }
+                            let desired = try command.project(committed: [], revision: 0, rootAvailable: { nodes.contains($0) })
+                            guard desired.dropLast().allSatisfy({ $0.kind == 0 }),
+                                  desired.allSatisfy({ route in
+                                !navigationContainers.contains(route.root) &&
+                                !navigationRoots.contains(route.root) && parents[route.root] == nil &&
+                                registry[route.root]?.superview == nil
+                            }) else { return .invalidNavigation }
+                            navigationRoots.formUnion(desired.map(\.root))
+                        } else if let desired = try owner!.projectPreparation(command, rootAvailable: { nodes.contains($0) },
+                            rootUnowned: { !navigationRoots.contains($0) && parents[$0] == nil && registry[$0]?.superview == nil }) {
+                            navigationRoots.formUnion(desired.map(\.root))
+                        }
+                    } else {
+                        guard let owner else {
+                            guard let prior = retiredNavigators[command.identity.navigator],
+                                  prior.command.identity == command.identity,
+                                  (command.action == 5 || (command.action == 6 && prior.command == command)) else { return .navigationUnavailable }
+                            continue
+                        }
+
+                        guard owner.acceptsControl(command, readyInBatch: navigationReady[command.identity.navigator] ?? []) else { return .invalidNavigation }
+                        if command.action == 2 {
+                            guard let root = owner.rootForPresentation(command.presentation), nodes.contains(root), parents[root] == nil else { return .invalidParent }
+                            navigationReady[command.identity.navigator, default: []].insert(command.presentation)
+                        }
+
+                        if command.action == 4 { navigationRoots.subtract(owner.releasableRoots(command) ?? []) }
+                    }
+                } catch let error as NativelyWireError { return error }
+                  catch { return .invalidNavigation }
+                #else
+                return .navigationUnavailable
+                #endif
             case .createNode(let id, let type):
+                guard !heldCandidates.contains(id) || stagingBoundary != nil || publishingBoundary != nil else {
+                    return .invalidPublication
+                }
                 guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
@@ -4020,6 +5347,11 @@ public final class NativelyIosHost {
                 children[id] = []
 
             case .deleteNode(let id):
+                guard !containsHeldBranch(id) else { return .invalidPublication }
+                #if canImport(UIKit)
+                guard (!navigationRoots.contains(id) && !navigationContainers.contains(id)) ||
+                        isInsidePublishingOldBranch(id) else { return .invalidParent }
+                #endif
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
@@ -4038,6 +5370,12 @@ public final class NativelyIosHost {
                 children.removeValue(forKey: id)
 
             case .insertChild(let parentId, let childId, let index):
+                guard !isInsideHeldBranch(parentId), !isInsideHeldBranch(childId) else {
+                    return .invalidPublication
+                }
+                #if canImport(UIKit)
+                guard !navigationRoots.contains(childId), !navigatorIds.contains(parentId) else { return .invalidParent }
+                #endif
                 guard parentId != childId else {
                     return .selfParenting
                 }
@@ -4053,10 +5391,18 @@ public final class NativelyIosHost {
                     return .invalidChildIndex
                 }
                 list.insert(childId, at: index)
+                guard preservesHeldSlots(parentId, list) else { return .invalidPublication }
                 children[parentId] = list
                 parents[childId] = parentId
 
             case .removeChild(let parentId, let childId):
+                guard !isInsideHeldBranch(parentId), !containsHeldBranch(childId) else {
+                    return .invalidPublication
+                }
+                #if canImport(UIKit)
+                guard !navigationContainers.contains(childId) ||
+                        isInsidePublishingOldBranch(childId) else { return .invalidParent }
+                #endif
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
@@ -4067,10 +5413,14 @@ public final class NativelyIosHost {
                     return .invalidParent
                 }
                 list.remove(at: index)
+                guard preservesHeldSlots(parentId, list) else { return .invalidPublication }
                 children[parentId] = list
                 parents.removeValue(forKey: childId)
 
             case .moveChild(let parentId, let childId, let newIndex):
+                guard !isInsideHeldBranch(parentId), !isInsideHeldBranch(childId) else {
+                    return .invalidPublication
+                }
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
@@ -4085,9 +5435,11 @@ public final class NativelyIosHost {
                     return .invalidChildIndex
                 }
                 list.insert(childId, at: newIndex)
+                guard preservesHeldSlots(parentId, list) else { return .invalidPublication }
                 children[parentId] = list
 
             case .setFrame(let id, _, _, let w, let h):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
@@ -4096,6 +5448,10 @@ public final class NativelyIosHost {
                 }
 
             case .setProperty(let id, let name, let value):
+                guard !isInsideHeldBranch(id),
+                      !heldSlots.contains(where: { $0.boundary == id }) else {
+                    return .invalidPublication
+                }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
@@ -4104,10 +5460,11 @@ public final class NativelyIosHost {
                 }
 
             case .registerEvent(let id, let eventType):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -4117,10 +5474,11 @@ public final class NativelyIosHost {
                 shadowEvents.insert(key)
 
             case .unregisterEvent(let id, let eventType):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -4130,6 +5488,7 @@ public final class NativelyIosHost {
                 shadowEvents.remove(key)
 
             case .scrollTo(let id, let offset, let animated, _, let curveId):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
@@ -4149,6 +5508,7 @@ public final class NativelyIosHost {
                 let insetLeft, let insetTop, let insetRight, let insetBottom,
                 let animated, _, let curveId
             ):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else { return .unknownNodeId }
                 guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
                     return .unsupportedViewType
@@ -4163,6 +5523,8 @@ public final class NativelyIosHost {
                 if animated && curveId > 4 { return .invalidPropertyType }
             }
         }
+
+        if validateOnly { return .ok }
 
         // ---------------------------------------------------------------------
         // Phase B: Apply mutations to live UIKit views (transaction committed).
@@ -4180,6 +5542,33 @@ public final class NativelyIosHost {
 
         for command in commands {
             switch command {
+            case .publicationOpen(let open):
+                let result = openPublication(open)
+                guard result == .ok else { return result }
+            case .publicationStage, .publicationPublish, .publicationAbort,
+                 .publicationQueryStatus:
+                return .invalidPublication
+            case .navigation(let command):
+                #if canImport(UIKit)
+                do {
+                    if let prior = retiredNavigators[command.identity.navigator],
+                       pageNavigators[command.identity.navigator] == nil {
+                        emitNavigatorReleased(prior.command.identity, released: prior.released)
+                        continue
+                    }
+                    let owner: NativelyPageNavigation
+                    if let existing = pageNavigators[command.identity.navigator] { owner = existing }
+                    else {
+                        guard let container = registry[command.identity.navigator] else { return .navigationFailed }
+                        owner = try NativelyPageNavigation(host: self, container: container,
+                            epoch: navigationEpoch, navigator: command.identity.navigator)
+                    }
+                    if command.action == 1 { try owner.prepare(command) }
+                    else if try !owner.control(command) { return .navigationFailed }
+                } catch { return .navigationFailed }
+                #else
+                return .navigationUnavailable
+                #endif
             case .createNode(let id, let type):
                 let view: UIView
                 if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type),
@@ -5903,7 +7292,7 @@ public final class NativelyIosHost {
             return
         }
 
-        if ["edit", "submit", "focusChange"].contains(eventType) {
+        if ["navigation", "edit", "submit", "focusChange"].contains(eventType) {
             return
         }
 
@@ -5944,7 +7333,7 @@ public final class NativelyIosHost {
             return
         }
 
-        if ["edit", "submit", "focusChange"].contains(eventType) {
+        if ["navigation", "edit", "submit", "focusChange"].contains(eventType) {
             return
         }
 
@@ -5977,7 +7366,8 @@ public final class NativelyIosHost {
 
     private func dispatch(nodeId: UInt64, eventType: String, payload: [UInt8]? = nil) {
         let key = EventKey(nodeId: nodeId, eventType: eventType)
-        guard registeredEvents.contains(key), let eventDispatcher else {
+        guard !isPublicationHeldNode(nodeId), !isStagedPublicationNode(nodeId),
+              registeredEvents.contains(key), let eventDispatcher else {
             return
         }
         eventType.withCString { cString in
@@ -6124,6 +7514,27 @@ public final class NativelyIosHost {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        navigationEpoch = 0
+        for stage in publicationStages.values {
+            stage.compartment?.removeFromSuperview()
+        }
+        publicationStages.removeAll()
+        stagedPublicationRequests.removeAll()
+        publicationTerminals.removeAll()
+        publicationDependencies.removeAll()
+        pendingPublicationReleases.removeAll()
+        stagedNodeOwners.removeAll()
+        for hold in publicationHolds.values {
+            hold.shield?.removeFromSuperview()
+        }
+        publicationHolds.removeAll()
+        lastPublicationIds.removeAll()
+        publishedGenerations.removeAll()
+        publishedRequests.removeAll()
+        #if canImport(UIKit)
+        Array(pageNavigators.values).forEach { $0.close() }
+        retiredNavigators.removeAll()
+        #endif
         runtimeFrameScheduler.cancel()
         // Snapshot keys before iterating to avoid mutating registeredEvents while iterating.
         for key in Array(registeredEvents) {
@@ -6152,6 +7563,7 @@ public final class NativelyIosHost {
         #else
         s_inMemoryPasteboard = nil
         #endif
+        navigationEpoch = Self.allocateEpoch()
     }
 }
 
@@ -6160,6 +7572,16 @@ public final class NativelyIosHost {
 @_cdecl("natively_ios_abi_version")
 public func natively_ios_abi_version() -> UInt32 {
     NativelyWireDecoder.abiVersion
+}
+
+@_cdecl("natively_ios_supports_scoped_retirement")
+public func natively_ios_supports_scoped_retirement() -> UInt32 {
+    1
+}
+
+@_cdecl("natively_ios_supports_zero_edit_navigation")
+public func natively_ios_supports_zero_edit_navigation() -> UInt32 {
+    1
 }
 
 @_cdecl("natively_ios_apply_mutations")
@@ -6192,6 +7614,12 @@ public func natively_ios_set_root_view(_ rootViewPtr: UnsafeMutableRawPointer?) 
 @_cdecl("natively_ios_mount_content_root")
 public func natively_ios_mount_content_root(_ nodeId: UInt64) -> Int32 {
     NativelyIosHost.shared.mountContentRoot(nodeId).rawValue
+}
+
+@_cdecl("natively_ios_navigation_epoch")
+public func natively_ios_navigation_epoch() -> UInt64 {
+    guard Thread.isMainThread else { return 0 }
+    return NativelyIosHost.shared.navigationEpoch
 }
 
 @_cdecl("natively_ios_reset")

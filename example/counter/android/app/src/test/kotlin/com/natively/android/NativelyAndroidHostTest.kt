@@ -51,6 +51,784 @@ class NativelyAndroidHostTest {
     private lateinit var host: NativelyAndroidHost
     private lateinit var rootContainer: NativelyViewGroup
 
+    private fun publicationOpenBatch(
+        epoch: Long = host.navigationEpoch,
+        publicationId: Long = 1L,
+        generation: Long = 0L,
+        oldRootId: Long = 2L,
+        candidateRootId: Long = 20L,
+        boundaryId: Long = 1L,
+    ): ByteBuffer = ByteBuffer.allocate(71).order(ByteOrder.LITTLE_ENDIAN).apply {
+        putInt(NativelyWireDecoder.MAGIC)
+        putInt(NativelyWireDecoder.ABI_VERSION)
+        putInt(1)
+        putInt(55)
+        put(0x0d)
+        put(1)
+        putInt(49)
+        putLong(epoch)
+        putLong(boundaryId)
+        putLong(publicationId)
+        putLong(generation)
+        putLong(candidateRootId)
+        putLong(oldRootId)
+        put(0)
+        flip()
+    }
+
+    private fun publicationStageBatch(
+        revision: Long,
+        mutations: List<NativelyCommand>,
+        publicationId: Long = 1L,
+        candidateRootId: Long = 20L,
+        epoch: Long = host.navigationEpoch,
+        boundaryId: Long = 1L,
+        generation: Long = 0L,
+        required: List<NativelyCommand.PublicationRequiredPresentation> = emptyList(),
+    ): ByteBuffer {
+        val nested = buildBatch(mutations)
+        val records = ByteArray(nested.remaining() - 16)
+        nested.position(16)
+        nested.get(records)
+        val bodyLength = 58 + 32 * required.size + records.size
+        return ByteBuffer.allocate(16 + 6 + bodyLength).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(NativelyWireDecoder.MAGIC)
+            putInt(NativelyWireDecoder.ABI_VERSION)
+            putInt(1)
+            putInt(6 + bodyLength)
+            put(0x0d)
+            put(2)
+            putInt(bodyLength)
+            putLong(epoch)
+            putLong(boundaryId)
+            putLong(publicationId)
+            putLong(generation)
+            putLong(candidateRootId)
+            putLong(revision)
+            putShort(required.size.toShort())
+            required.forEach {
+                putLong(it.navigatorNodeId)
+                putLong(it.presentationId)
+                putLong(it.contentRootId)
+                putLong(it.metricsGeneration)
+            }
+            putInt(mutations.size)
+            putInt(records.size)
+            put(records)
+            flip()
+        }
+    }
+
+    private fun publicationRecoveryBatch(
+        action: Int,
+        publicationId: Long = 1L,
+        generation: Long = 0L,
+        candidateRootId: Long = 20L,
+        epoch: Long = host.navigationEpoch,
+        reason: Int = 0,
+        boundaryId: Long = 1L,
+    ): ByteBuffer {
+        val bodyLength = if (action == 4) 41 else 40
+        return ByteBuffer.allocate(22 + bodyLength).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(NativelyWireDecoder.MAGIC)
+            putInt(NativelyWireDecoder.ABI_VERSION)
+            putInt(1)
+            putInt(6 + bodyLength)
+            put(0x0d)
+            put(action.toByte())
+            putInt(bodyLength)
+            putLong(epoch)
+            putLong(boundaryId)
+            putLong(publicationId)
+            putLong(generation)
+            putLong(candidateRootId)
+            if (action == 4) put(reason.toByte())
+            flip()
+        }
+    }
+
+    private fun publicationPublishBatch(
+        mutations: List<NativelyCommand>,
+        candidateRootId: Long,
+        epoch: Long,
+        publicationId: Long = 1L,
+        generation: Long = 0L,
+        boundaryId: Long = 1L,
+    ): ByteBuffer {
+        val nested = buildBatch(mutations)
+        val records = ByteArray(nested.remaining() - 16)
+        nested.position(16)
+        nested.get(records)
+        val bodyLength = 56 + records.size
+        return ByteBuffer.allocate(22 + bodyLength).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(NativelyWireDecoder.MAGIC)
+            putInt(NativelyWireDecoder.ABI_VERSION)
+            putInt(1)
+            putInt(6 + bodyLength)
+            put(0x0d)
+            put(3)
+            putInt(bodyLength)
+            putLong(epoch)
+            putLong(boundaryId)
+            putLong(publicationId)
+            putLong(generation)
+            putLong(candidateRootId)
+            putLong(1L)
+            putInt(mutations.size)
+            putInt(records.size)
+            put(records)
+            flip()
+        }
+    }
+
+    private fun publicationEventTagAndPhase(bytes: ByteArray): Pair<Int, Int> {
+        assertEquals(60, bytes.size)
+        return (bytes[2].toInt() and 0xff) to (bytes[55].toInt() and 0xff)
+    }
+
+    @Test
+    fun noSlotPublicationRemovesOnlyOldChildAndReplaysTerminal() {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+            .setup().visible().get()
+        val stageHost = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+        val root = NativelyViewGroup(activity)
+        stageHost.rootView = root
+        activity.setContentView(root)
+        val initial = listOf(
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.CreateNode(3L, "UIButton"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(3L, 0.0, 100.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+            NativelyCommand.InsertChild(1L, 3L, 1),
+        )
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(buildBatch(initial)))
+        assertEquals(NativelyWireError.OK, stageHost.mountContentRoot(1L))
+        val boundary = stageHost.registry[1L] as NativelyViewGroup
+        val old = stageHost.registry[2L]!!
+        val sibling = stageHost.registry[3L]!!
+        val exact = View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        boundary.measure(exact, exact)
+        boundary.layout(0, 0, 200, 200)
+
+        val events = mutableListOf<Pair<Int, Int>>()
+        stageHost.eventDispatcher = { _, type, payload ->
+            if (type == "publication" && payload != null) {
+                events.add(publicationEventTagAndPhase(payload))
+            }
+        }
+        val epoch = stageHost.navigationEpoch
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationOpenBatch(
+            epoch = epoch, candidateRootId = 0L)))
+        assertSame(old, boundary.getChildAt(0))
+        assertSame(sibling, boundary.getChildAt(1))
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationStageBatch(
+            1L, emptyList(), candidateRootId = 0L, epoch = epoch)))
+        assertTrue(events.contains(1 to 2))
+        assertEquals(2, boundary.childCount)
+
+        val final = listOf(
+            NativelyCommand.RemoveChild(1L, 2L),
+            NativelyCommand.DeleteNode(2L),
+        )
+        val publish = publicationPublishBatch(final, 0L, epoch)
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publish))
+        assertFalse(stageHost.registry.containsKey(2L))
+        assertSame(sibling, boundary.getChildAt(0))
+        assertEquals(1, boundary.childCount)
+        assertTrue(events.contains(2 to 4))
+        publish.rewind()
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publish))
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationRecoveryBatch(
+            action = 5, candidateRootId = 0L, epoch = epoch)))
+        assertTrue(events.contains(5 to 4))
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationOpenBatch(
+            epoch = epoch, publicationId = 2L, generation = 1L,
+            oldRootId = 3L, candidateRootId = 30L)))
+    }
+
+    @Test
+    fun zeroOldPublicationStagesAndInsertsWithoutAnOldView() {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+            .setup().visible().get()
+        val stageHost = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+        val root = NativelyViewGroup(activity)
+        stageHost.rootView = root
+        activity.setContentView(root)
+
+        val initial = listOf(
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(3L, "UIButton"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(3L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(1L, 3L, 0),
+        )
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(buildBatch(initial)))
+        assertEquals(NativelyWireError.OK, stageHost.mountContentRoot(1L))
+        val boundary = stageHost.registry[1L] as NativelyViewGroup
+        val sibling = stageHost.registry[3L]!!
+        val exact = View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        boundary.measure(exact, exact)
+        boundary.layout(0, 0, 200, 200)
+
+        val events = mutableListOf<Pair<Int, Int>>()
+        stageHost.eventDispatcher = { _, type, payload ->
+            if (type == "publication" && payload != null) {
+                events.add(publicationEventTagAndPhase(payload))
+            }
+        }
+        val epoch = stageHost.navigationEpoch
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationOpenBatch(
+            epoch = epoch, oldRootId = 0L, candidateRootId = 4L)))
+        assertSame(sibling, boundary.getChildAt(0))
+
+        val stageMutations = listOf(
+            NativelyCommand.CreateNode(4L, "UIView"),
+            NativelyCommand.SetFrame(4L, 0.0, 100.0, 200.0, 100.0),
+        )
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationStageBatch(
+            1L, stageMutations, candidateRootId = 4L, epoch = epoch)))
+        val candidate = stageHost.registry[4L]!!
+        assertSame(sibling, boundary.getChildAt(0))
+        assertFalse(candidate.parent === boundary)
+        boundary.measure(exact, exact)
+        boundary.layout(0, 0, 200, 200)
+        candidate.viewTreeObserver.dispatchOnPreDraw()
+        assertTrue(events.contains(1 to 2))
+
+        val publish = publicationPublishBatch(listOf(
+            NativelyCommand.CreateNode(4L, "UIView"),
+            NativelyCommand.SetFrame(4L, 0.0, 100.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(1L, 4L, 1),
+        ), 4L, epoch)
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publish))
+        assertSame(sibling, boundary.getChildAt(0))
+        assertSame(candidate, boundary.getChildAt(1))
+        assertTrue(events.contains(2 to 4))
+        publish.rewind()
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publish))
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationRecoveryBatch(
+            action = 5, candidateRootId = 4L, epoch = epoch)))
+        assertTrue(events.contains(5 to 4))
+    }
+
+    @Test
+    fun publicationAbortStatusReplayAndSuccessorKeepPublishedBaseline() {
+        val initial = listOf(
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(initial)))
+        assertEquals(NativelyWireError.OK, host.mountContentRoot(1L))
+        val old = host.registry[2L]
+        val boundary = host.registry[1L] as NativelyViewGroup
+        val events = mutableListOf<Pair<Int, Int>>()
+        var dropNextTerminal = false
+        host.eventDispatcher = { id, type, payload ->
+            if (id == 1L && type == "publication" && payload != null) {
+                val event = publicationEventTagAndPhase(payload)
+                if (dropNextTerminal && event.first == 3) {
+                    dropNextTerminal = false
+                } else {
+                    events.add(event)
+                }
+            }
+        }
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(publicationOpenBatch()))
+        assertEquals(NativelyWireError.OK,
+            host.applyMutations(publicationRecoveryBatch(action = 5)))
+        assertEquals(listOf(5 to 0), events)
+
+        events.clear()
+        dropNextTerminal = true
+        assertEquals(NativelyWireError.OK,
+            host.applyMutations(publicationRecoveryBatch(action = 4, reason = 1)))
+        assertTrue(events.isEmpty())
+        assertSame(old, boundary.getChildAt(0))
+
+        events.clear()
+        assertEquals(NativelyWireError.OK,
+            host.applyMutations(publicationRecoveryBatch(action = 5)))
+        assertEquals(listOf(5 to 6, 3 to 6), events)
+        assertEquals(NativelyWireError.OK,
+            host.applyMutations(publicationRecoveryBatch(action = 4, reason = 1)))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            host.applyMutations(publicationRecoveryBatch(action = 4, reason = 0)))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            host.applyMutations(publicationStageBatch(1L, emptyList())))
+
+        events.clear()
+        assertEquals(NativelyWireError.OK,
+            host.applyMutations(publicationRecoveryBatch(action = 5,
+                publicationId = 99L, candidateRootId = 99L)))
+        assertEquals(listOf(5 to 8), events)
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(publicationOpenBatch(
+            publicationId = 2L, generation = 0L, candidateRootId = 30L)))
+        assertEquals(NativelyWireError.OK,
+            host.applyMutations(publicationRecoveryBatch(action = 4,
+                publicationId = 2L, candidateRootId = 30L)))
+        events.clear()
+        assertEquals(NativelyWireError.OK,
+            host.applyMutations(publicationRecoveryBatch(action = 5,
+                publicationId = 2L, candidateRootId = 30L)))
+        assertEquals(listOf(5 to 5, 3 to 5), events)
+        assertEquals(NativelyWireError.PUBLICATION_BASELINE_MISMATCH,
+            host.applyMutations(publicationOpenBatch(
+                publicationId = 3L, generation = 1L, candidateRootId = 31L)))
+        assertEquals(NativelyWireError.PUBLICATION_STALE_EPOCH,
+            host.applyMutations(publicationRecoveryBatch(action = 5,
+                epoch = host.navigationEpoch + 1)))
+        assertSame(old, boundary.getChildAt(0))
+        host.reset()
+        assertEquals(NativelyWireError.PUBLICATION_STALE_EPOCH,
+            host.applyMutations(publicationRecoveryBatch(action = 5,
+                epoch = host.navigationEpoch - 1)))
+    }
+
+    @Test
+    fun publicationStatusRecordsRealPreHandoffCandidateLossAsFault() {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+            .setup().visible().get()
+        val stageHost = NativelyAndroidHost(contextProvider = { activity },
+            mainThreadChecker = { true })
+        val root = NativelyViewGroup(activity)
+        stageHost.rootView = root
+        stageHost.density = 2.0f
+        activity.setContentView(root)
+
+        val initial = listOf(
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+        )
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(buildBatch(initial)))
+        assertEquals(NativelyWireError.OK, stageHost.mountContentRoot(1L))
+        val old = stageHost.registry[2L]
+        val boundary = stageHost.registry[1L] as NativelyViewGroup
+        val events = mutableListOf<Pair<Int, Int>>()
+        var dropNextFault = true
+        stageHost.eventDispatcher = { id, type, payload ->
+            if (id == 1L && type == "publication" && payload != null) {
+                val event = publicationEventTagAndPhase(payload)
+                if (dropNextFault && event.first == 4) {
+                    dropNextFault = false
+                } else {
+                    events.add(event)
+                }
+            }
+        }
+
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(
+            publicationOpenBatch(epoch = stageHost.navigationEpoch)))
+        val stage = listOf(
+            NativelyCommand.CreateNode(20L, "UIView"),
+            NativelyCommand.SetFrame(20L, 0.0, 0.0, 200.0, 100.0),
+        )
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(
+            publicationStageBatch(1L, stage, epoch = stageHost.navigationEpoch)))
+        val candidate = stageHost.registry[20L]!!
+        (candidate.parent as android.view.ViewGroup).removeView(candidate)
+
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(
+            publicationRecoveryBatch(action = 5, epoch = stageHost.navigationEpoch)))
+        assertEquals(listOf(5 to 7), events)
+        assertFalse(dropNextFault)
+        assertSame(old, boundary.getChildAt(0))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION, stageHost.applyMutations(
+            publicationStageBatch(2L, emptyList(), epoch = stageHost.navigationEpoch)))
+        events.clear()
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(
+            publicationRecoveryBatch(action = 5, epoch = stageHost.navigationEpoch)))
+        assertEquals(listOf(5 to 7, 4 to 7), events)
+        stageHost.reset()
+    }
+
+    @Test
+    fun publicationAbortLeavesIndependentSiblingRequestOpen() {
+        val initial = listOf(
+            NativelyCommand.CreateNode(10L, "UIView"),
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.CreateNode(4L, "UIView"),
+            NativelyCommand.CreateNode(5L, "UIView"),
+            NativelyCommand.SetFrame(10L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(4L, 0.0, 100.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(5L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(10L, 1L, 0),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+            NativelyCommand.InsertChild(10L, 4L, 1),
+            NativelyCommand.InsertChild(4L, 5L, 0),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(initial)))
+        assertEquals(NativelyWireError.OK, host.mountContentRoot(10L))
+
+        val events = mutableListOf<Triple<Long, Int, Int>>()
+        host.eventDispatcher = { id, type, payload ->
+            if (type == "publication" && payload != null) {
+                val (tag, phase) = publicationEventTagAndPhase(payload)
+                events.add(Triple(id, tag, phase))
+            }
+        }
+        assertEquals(NativelyWireError.OK, host.applyMutations(publicationOpenBatch()))
+        assertEquals(NativelyWireError.OK, host.applyMutations(publicationOpenBatch(
+            boundaryId = 4L, oldRootId = 5L, candidateRootId = 40L)))
+        assertEquals(NativelyWireError.OK, host.applyMutations(publicationRecoveryBatch(
+            action = 4, reason = 1)))
+        assertEquals(NativelyWireError.OK, host.applyMutations(publicationRecoveryBatch(
+            action = 5, boundaryId = 4L, candidateRootId = 40L)))
+        assertEquals(Triple(4L, 5, 0), events.last())
+        assertSame(host.registry[5L], (host.registry[4L] as NativelyViewGroup).getChildAt(0))
+    }
+
+    @Test
+    fun publicationAncestorAbortInvalidatesStagedDependent() {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+            .setup().visible().get()
+        val stageHost = NativelyAndroidHost(contextProvider = { activity },
+            mainThreadChecker = { true })
+        val root = NativelyViewGroup(activity)
+        stageHost.rootView = root
+        stageHost.density = 2.0f
+        activity.setContentView(root)
+
+        val initial = listOf(
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+        )
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(buildBatch(initial)))
+        assertEquals(NativelyWireError.OK, stageHost.mountContentRoot(1L))
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(
+            publicationOpenBatch(epoch = stageHost.navigationEpoch)))
+
+        val nested = listOf(
+            NativelyCommand.CreateNode(20L, "UIView"),
+            NativelyCommand.CreateNode(21L, "UIView"),
+            NativelyCommand.CreateNode(22L, "UIView"),
+            NativelyCommand.SetFrame(20L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(21L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(22L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(20L, 21L, 0),
+            NativelyCommand.InsertChild(21L, 22L, 0),
+        )
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(
+            publicationStageBatch(1L, nested, epoch = stageHost.navigationEpoch)))
+        val events = mutableListOf<Triple<Long, Int, Int>>()
+        stageHost.eventDispatcher = { id, type, payload ->
+            if (type == "publication" && payload != null) {
+                val (tag, phase) = publicationEventTagAndPhase(payload)
+                events.add(Triple(id, tag, phase))
+            }
+        }
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationOpenBatch(
+            epoch = stageHost.navigationEpoch, boundaryId = 21L,
+            oldRootId = 22L, candidateRootId = 23L)))
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationRecoveryBatch(
+            action = 4, reason = 0, epoch = stageHost.navigationEpoch)))
+        assertTrue(events.contains(Triple(21L, 3, 6)))
+        events.clear()
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationRecoveryBatch(
+            action = 5, boundaryId = 21L, candidateRootId = 23L,
+            epoch = stageHost.navigationEpoch)))
+        assertEquals(listOf(Triple(21L, 5, 6), Triple(21L, 3, 6)), events)
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            stageHost.applyMutations(publicationStageBatch(1L, emptyList(),
+                boundaryId = 21L, candidateRootId = 23L,
+                epoch = stageHost.navigationEpoch)))
+        stageHost.reset()
+    }
+
+    @Test
+    fun publicationStageKeepsRealCandidateInertAndSiblingLive() {
+        val controller = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+            .setup().visible()
+        val activity = controller.get()
+        val stageHost = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+        val root = NativelyViewGroup(activity)
+        stageHost.rootView = root
+        stageHost.density = 2.0f
+        activity.setContentView(root)
+        val initial = listOf(
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.CreateNode(3L, "UIButton"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(3L, 0.0, 100.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+            NativelyCommand.InsertChild(1L, 3L, 1),
+            NativelyCommand.RegisterEvent(3L, "onTap"),
+        )
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(buildBatch(initial)))
+        assertEquals(NativelyWireError.OK, stageHost.mountContentRoot(1L))
+        val boundary = stageHost.registry[1L] as NativelyViewGroup
+        val old = stageHost.registry[2L]!!
+        val b = stageHost.registry[3L] as Button
+        val exact = View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY)
+        boundary.measure(exact, exact)
+        boundary.layout(0, 0, 400, 400)
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationOpenBatch(
+            epoch = stageHost.navigationEpoch)))
+
+        val invalidParentage = listOf(
+            NativelyCommand.CreateNode(20L, "UIView"),
+            NativelyCommand.CreateNode(22L, "UIView"),
+            NativelyCommand.SetFrame(20L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(22L, 20L, 0),
+        )
+        assertEquals(NativelyWireError.PUBLICATION_SCOPE_MISMATCH,
+            stageHost.applyMutations(publicationStageBatch(1L, invalidParentage,
+                epoch = stageHost.navigationEpoch)))
+        assertFalse(stageHost.registry.containsKey(20L))
+        assertFalse(stageHost.registry.containsKey(22L))
+        assertEquals(2, boundary.childCount)
+        assertSame(old, boundary.getChildAt(0))
+        assertSame(b, boundary.getChildAt(1))
+
+        val invalidFrame = listOf(
+            NativelyCommand.CreateNode(20L, "UIView"),
+            NativelyCommand.CreateNode(22L, "UIView"),
+            NativelyCommand.SetFrame(20L, 0.0, 0.0, Double.NaN, 100.0),
+        )
+        assertEquals(NativelyWireError.INVALID_GEOMETRY,
+            stageHost.applyMutations(publicationStageBatch(1L, invalidFrame,
+                epoch = stageHost.navigationEpoch)))
+        assertFalse(stageHost.registry.containsKey(20L))
+        assertFalse(stageHost.registry.containsKey(22L))
+        assertEquals(2, boundary.childCount)
+
+        val stage = listOf(
+            NativelyCommand.CreateNode(20L, "UIView"),
+            NativelyCommand.CreateNode(21L, "UIButton"),
+            NativelyCommand.SetFrame(20L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(21L, 0.0, 0.0, 100.0, 50.0),
+            NativelyCommand.InsertChild(20L, 21L, 0),
+            NativelyCommand.RegisterEvent(21L, "onTap"),
+        )
+        fun apply(revision: Long, commands: List<NativelyCommand> = stage,
+                  publicationId: Long = 1L) = stageHost.applyMutations(
+            publicationStageBatch(revision, commands, publicationId,
+                epoch = stageHost.navigationEpoch))
+        assertEquals(NativelyWireError.OK, apply(1L))
+        val candidate = stageHost.registry[20L] as NativelyViewGroup
+        val candidateButton = stageHost.registry[21L] as Button
+        assertSame(old, boundary.getChildAt(0))
+        assertSame(b, boundary.getChildAt(2))
+        assertEquals(View.VISIBLE, old.visibility)
+        assertEquals(View.INVISIBLE, (candidate.parent as View).visibility)
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
+            (candidate.parent as View).importantForAccessibility)
+        assertEquals(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS,
+            (candidate.parent as android.view.ViewGroup).descendantFocusability)
+        assertEquals(400, candidate.layoutParams.width)
+        assertEquals(200, candidate.layoutParams.height)
+        assertFalse(candidateButton.requestFocus())
+        val events = mutableListOf<Pair<Long, String>>()
+        stageHost.eventDispatcher = { id, type, _ -> events.add(id to type) }
+        candidateButton.performClick()
+        assertEquals(0, stageHost.triggerEvent(21L, "onTap"))
+        assertFalse(events.contains(21L to "onTap"))
+        b.performClick()
+        assertTrue(events.contains(3L to "onTap"))
+        assertEquals(NativelyWireError.OK, apply(1L))
+        assertSame(candidate, stageHost.registry[20L])
+        assertEquals(NativelyWireError.INVALID_PUBLICATION, apply(1L, emptyList()))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION, apply(3L, emptyList()))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION, apply(2L, emptyList(), 2L))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            stageHost.applyMutations(publicationStageBatch(2L, emptyList(),
+                candidateRootId = 22L, epoch = stageHost.navigationEpoch)))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            stageHost.applyMutations(publicationStageBatch(2L, emptyList(),
+                boundaryId = 2L, epoch = stageHost.navigationEpoch)))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            stageHost.applyMutations(publicationStageBatch(2L, emptyList(),
+                generation = 1L, epoch = stageHost.navigationEpoch)))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            stageHost.applyMutations(publicationStageBatch(1L, stage,
+                required = listOf(NativelyCommand.PublicationRequiredPresentation(
+                    20L, 1L, 21L, 1L)), epoch = stageHost.navigationEpoch)))
+        assertEquals(NativelyWireError.PUBLICATION_STALE_EPOCH,
+            stageHost.applyMutations(publicationStageBatch(2L, emptyList(),
+                epoch = stageHost.navigationEpoch + 1)))
+        assertEquals(NativelyWireError.OK, apply(2L, emptyList()))
+        assertSame(candidate, stageHost.registry[20L])
+        assertEquals(NativelyWireError.OK, apply(2L, emptyList()))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            stageHost.applyMutations(publicationStageBatch(2L, listOf(
+                NativelyCommand.SetProperty(21L, "text", NativelyValue.StringValue("changed"))),
+                epoch = stageHost.navigationEpoch)))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            stageHost.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(21L, "text", NativelyValue.StringValue("published"))))))
+        assertSame(old, boundary.getChildAt(0))
+
+        controller.pause().saveInstanceState(android.os.Bundle())
+        assertTrue(activity.supportFragmentManager.isStateSaved)
+        assertEquals(NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE, apply(3L, emptyList()))
+        val publishWhileSaved = ByteBuffer.allocate(78).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(NativelyWireDecoder.MAGIC)
+            putInt(NativelyWireDecoder.ABI_VERSION)
+            putInt(1)
+            putInt(62)
+            put(0x0d)
+            put(3)
+            putInt(56)
+            putLong(stageHost.navigationEpoch)
+            putLong(1L)
+            putLong(1L)
+            putLong(0L)
+            putLong(20L)
+            putLong(2L)
+            putInt(0)
+            putInt(0)
+            flip()
+        }
+        assertEquals(NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE,
+            stageHost.applyMutations(publishWhileSaved))
+        assertSame(candidate, stageHost.registry[20L])
+        assertEquals(View.VISIBLE, old.visibility)
+        b.performClick()
+        assertTrue(events.contains(3L to "onTap"))
+        stageHost.reset()
+        publishWhileSaved.rewind()
+        assertEquals(NativelyWireError.PUBLICATION_STALE_EPOCH,
+            stageHost.applyMutations(publishWhileSaved))
+    }
+
+    @Test
+    fun publicationOpenKeepsOldProjectionVisibleAndLocallyInert() {
+        val events = mutableListOf<Pair<Long, String>>()
+        host.eventDispatcher = { id, type, _ -> events.add(id to type) }
+        val initial = listOf(
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.CreateNode(3L, "UIButton"),
+            NativelyCommand.CreateNode(4L, "UIButton"),
+            NativelyCommand.CreateNode(5L, "UIScrollView"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(3L, 0.0, 100.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(4L, 0.0, 0.0, 200.0, 50.0),
+            NativelyCommand.SetFrame(5L, 0.0, 50.0, 200.0, 50.0),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+            NativelyCommand.InsertChild(1L, 3L, 1),
+            NativelyCommand.InsertChild(2L, 4L, 0),
+            NativelyCommand.InsertChild(2L, 5L, 1),
+            NativelyCommand.RegisterEvent(3L, "onTap"),
+            NativelyCommand.RegisterEvent(4L, "onTap"),
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(initial)))
+        assertEquals(NativelyWireError.OK, host.mountContentRoot(1L))
+
+        val boundary = host.registry[1L] as NativelyViewGroup
+        val old = host.registry[2L] as NativelyViewGroup
+        val b = host.registry[3L] as Button
+        val oldButton = host.registry[4L] as Button
+        val oldScroll = host.registry[5L] as NativelyScrollView
+        val oldFrame = old.layoutParams as NativelyViewGroup.LayoutParams
+        val publishedFrame = listOf(oldFrame.x, oldFrame.y, oldFrame.width, oldFrame.height)
+        val exact = View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY)
+        boundary.measure(exact, exact)
+        boundary.layout(0, 0, 400, 400)
+        var acceptedTouches = 0
+        oldButton.setOnTouchListener { _, _ -> acceptedTouches++; true }
+        val acceptedDown = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 20f, 20f, 0)
+        assertTrue(boundary.dispatchTouchEvent(acceptedDown))
+        acceptedDown.recycle()
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(publicationOpenBatch()))
+        val acceptedUp = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, 20f, 20f, 0)
+        assertTrue(boundary.dispatchTouchEvent(acceptedUp))
+        acceptedUp.recycle()
+        assertTrue(acceptedTouches >= 2)
+        assertSame(old, boundary.getChildAt(0))
+        assertSame(b, boundary.getChildAt(1))
+        assertEquals(View.VISIBLE, old.visibility)
+        assertEquals(publishedFrame, listOf(oldFrame.x, oldFrame.y, oldFrame.width, oldFrame.height))
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
+            old.importantForAccessibility)
+        assertEquals(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS, old.descendantFocusability)
+
+        assertTrue(oldButton.performClick())
+        assertFalse(events.contains(4L to "onTap"))
+        oldButton.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null)
+        assertFalse(events.contains(4L to "onTap"))
+        assertEquals(0, host.triggerEvent(4L, "onTap"))
+        assertFalse(oldButton.requestFocus())
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(4L, "text", NativelyValue.StringValue("stale edit"))
+            ))))
+        assertTrue(b.performClick())
+        assertTrue(events.contains(3L to "onTap"))
+
+        var oldTouches = 0
+        var oldScrollTouches = 0
+        var bTouches = 0
+        oldButton.setOnTouchListener { _, _ -> oldTouches++; true }
+        oldScroll.setOnTouchListener { _, _ -> oldScrollTouches++; true }
+        b.setOnTouchListener { _, _ -> bTouches++; true }
+        fun touch(y: Float, move: Boolean = false) {
+            val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 20f, y, 0)
+            val dragged = MotionEvent.obtain(0L, 5L, MotionEvent.ACTION_MOVE, 20f, y - 15f, 0)
+            val up = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, 20f, y, 0)
+            assertTrue(boundary.dispatchTouchEvent(down))
+            if (move) assertTrue(boundary.dispatchTouchEvent(dragged))
+            assertTrue(boundary.dispatchTouchEvent(up))
+            down.recycle()
+            dragged.recycle()
+            up.recycle()
+        }
+        touch(20f)
+        touch(120f, move = true)
+        touch(250f)
+        assertEquals(0, oldTouches)
+        assertEquals(0, oldScrollTouches)
+        assertTrue(bTouches > 0)
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(publicationOpenBatch()))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            host.applyMutations(publicationOpenBatch(candidateRootId = 21L)))
+        assertEquals(NativelyWireError.PUBLICATION_STALE_EPOCH,
+            host.applyMutations(publicationOpenBatch(epoch = host.navigationEpoch + 1)))
+        assertSame(old, boundary.getChildAt(0))
+        assertSame(b, boundary.getChildAt(1))
+
+        host.reset()
+    }
+
+    @Test
+    fun unavailableNavigationRejectsWholeBatchBeforeCreatingNodes() {
+        val creation = buildBatch(listOf(NativelyCommand.CreateNode(987L, "UIView")))
+        val ordinary = ByteArray(creation.remaining() - 16)
+        creation.position(16)
+        creation.get(ordinary)
+        val navigation = ByteBuffer.allocate(38).order(ByteOrder.LITTLE_ENDIAN)
+            .put(0x0c).put(3).putInt(32)
+            .putLong(1).putLong(2).putLong(3).putLong(0).array()
+        val batch = ByteBuffer.allocate(16 + ordinary.size + navigation.size)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(0x5654414E).putInt(NativelyWireDecoder.ABI_VERSION).putInt(2)
+            .putInt(ordinary.size + navigation.size).put(ordinary).put(navigation)
+        batch.flip()
+        assertEquals(NativelyWireError.NAVIGATION_UNAVAILABLE, host.applyMutations(batch))
+        assertNull(host.registry[987L])
+    }
+
     @Test
     fun formatterCorrectionPreservesEditableAndInputConnection() {
         host.applyMutations(buildBatch(listOf(
@@ -635,6 +1413,12 @@ class NativelyAndroidHostTest {
         val payload = ByteBuffer.allocate(8192).order(ByteOrder.LITTLE_ENDIAN)
         for (cmd in commands) {
             when (cmd) {
+                is NativelyCommand.Navigation -> error("Use literal navigation ABI fixtures")
+                is NativelyCommand.PublicationOpen -> error("Use literal publication ABI fixtures")
+                is NativelyCommand.PublicationStage -> error("Use literal publication ABI fixtures")
+                is NativelyCommand.PublicationPublish -> error("Use literal publication ABI fixtures")
+                is NativelyCommand.PublicationAbort -> error("Use literal publication ABI fixtures")
+                is NativelyCommand.PublicationQueryStatus -> error("Use literal publication ABI fixtures")
                 is NativelyCommand.CreateNode -> {
                     payload.put(0x01)
                     payload.putLong(cmd.id)
@@ -1207,6 +1991,26 @@ class NativelyAndroidHostTest {
         assertEquals(8.0, buf.getDouble(152), 0.001)
         assertEquals(16.0, buf.getDouble(160), 0.001)
         assertEquals(1.2, buf.getDouble(168), 0.001)
+    }
+
+    @Test
+    fun testPresentationMetricsDoNotReplaceApplicationRoot() {
+        host.reset()
+        host.density = 2.0f
+        rootContainer.layout(0, 0, 800, 1600)
+        host.rootView = rootContainer
+        val cached = host.lastEnvironmentSnapshot
+        val sheet = android.view.View(rootContainer.context)
+        rootContainer.addView(sheet)
+        sheet.layout(0, 1000, 800, 1600)
+
+        val metrics = host.sampleEnvironment(sheet)
+        assertEquals(400.0, metrics.logicalWidth, 0.001)
+        assertEquals(300.0, metrics.logicalHeight, 0.001)
+        assertEquals(1, metrics.orientation)
+        org.junit.Assert.assertSame(rootContainer, host.rootView)
+        assertEquals(cached, host.lastEnvironmentSnapshot)
+        assertEquals(800.0, host.sampleEnvironment().logicalHeight, 0.001)
     }
 
     @Test

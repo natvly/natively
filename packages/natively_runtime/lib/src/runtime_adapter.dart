@@ -32,6 +32,8 @@ class RuntimeSession {
   bool _pending = false;
   bool _eventLoopTurnPending = false;
   bool _closed = false;
+  bool _closing = false;
+  bool _cleanupComplete = false;
   int _scheduleGeneration = 0;
 
   void start() {
@@ -113,19 +115,39 @@ class RuntimeSession {
   }
 
   void close() {
-    if (_closed) return;
+    if (_closing || _cleanupComplete) return;
+    _closing = true;
+    final firstClose = !_closed;
     _closed = true;
     _pending = false;
     _eventLoopTurnPending = false;
     _scheduleGeneration++;
-    // Teardown must attempt every owned resource even if one destructor fails.
     final failures = <Object>[];
-    for (final release in [closeEvents, disposeTree, engine.reset, resetHost]) {
+    void attempt(void Function() release) {
       try {
         release();
       } catch (error) {
         failures.add(error);
       }
+    }
+
+    try {
+      if (firstClose) attempt(closeEvents);
+      // Native presentations must release their content before Element disposal.
+      // A failed reset leaves the stopped session's Dart resources retained;
+      // explicit close may retry reset, but cannot revive scheduled work.
+      var nativeReleased = false;
+      attempt(() {
+        resetHost();
+        nativeReleased = true;
+      });
+      if (nativeReleased) {
+        attempt(disposeTree);
+        attempt(engine.reset);
+        _cleanupComplete = true;
+      }
+    } finally {
+      _closing = false;
     }
     if (failures.isNotEmpty) {
       throw StateError('Runtime teardown failed: ${failures.join('; ')}');

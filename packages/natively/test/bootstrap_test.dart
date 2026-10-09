@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
@@ -5,8 +6,19 @@ import 'dart:typed_data';
 import 'package:natively/natively.dart';
 import 'package:natively/src/bootstrap.dart' show DefaultRuntimeAdapter;
 import 'package:natively/testing.dart';
+import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_ffi/natively_ffi.dart';
+import 'package:natively_foundation/natively_foundation.dart'
+    show AppLinkConfiguration;
+import 'package:natively_framework/natively_framework.dart'
+    show StatefulElement;
+import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_runtime/natively_runtime.dart';
+import 'package:natively_widgets/src/native_control.dart';
+import 'package:natively_widgets/src/navigation/mounted_host.dart';
+import 'package:natively_widgets/src/navigation/navigator.dart'
+    show NavigationIngressScope;
+import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:test/test.dart';
 
 final DynamicLibrary _processLib = DynamicLibrary.process();
@@ -20,6 +32,29 @@ final void Function(Pointer<Void>) _posixFree = _processLib
       'free',
     );
 
+class _MountObservedControl extends NativeControl {
+  const _MountObservedControl(this.onMounted);
+  final void Function() onMounted;
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+  @override
+  Map<String, NativeValue> get properties => const {};
+  @override
+  NativeControlElement createElement() => _MountObservedElement(this);
+}
+
+class _MountObservedElement extends NativeControlElement {
+  _MountObservedElement(super.widget);
+  @override
+  void mount(Element? parent, Object? slot) {
+    super.mount(parent, slot);
+    root.whenNativeNodeMounted(
+      nativeId,
+      (control as _MountObservedControl).onMounted,
+    );
+  }
+}
+
 class _FakeAdapter implements RuntimeAdapter {
   _FakeAdapter({
     this.failStart = false,
@@ -32,12 +67,15 @@ class _FakeAdapter implements RuntimeAdapter {
   @override
   final bool runsOnPlatformThread;
   final List<void Function()> scheduled = [];
+  void Function()? onSchedule;
+  void Function()? onRunScheduled;
   void Function()? reassembleHook;
   void Function()? restartHook;
 
   @override
   void schedule(void Function() callback) {
     if (failSchedule) throw StateError("injected scheduling failure");
+    onSchedule?.call();
     scheduled.add(callback);
   }
 
@@ -54,9 +92,234 @@ class _FakeAdapter implements RuntimeAdapter {
   void drain() {
     while (scheduled.isNotEmpty) {
       final cb = scheduled.removeAt(0);
+      onRunScheduled?.call();
       cb();
     }
   }
+}
+
+class _FakeIngressBridge {
+  NativeIngressDelivery? initial;
+  final List<NativeIngressDelivery> pending = [];
+  final List<NativeIngressDelivery> acknowledged = [];
+  void Function()? listener;
+  bool closed = false;
+
+  IngressBridgeBindings get bindings => (
+    readInitial: () => initial,
+    readNext: () => pending.isEmpty ? null : pending.removeAt(0),
+    bind: (callback) => listener = callback,
+    acknowledge: (delivery) {
+      if (identical(initial, delivery)) initial = null;
+      acknowledged.add(delivery);
+    },
+    close: () {
+      closed = true;
+      listener = null;
+    },
+  );
+
+  void deliver(NativeIngressDelivery delivery) {
+    pending.add(delivery);
+    listener?.call();
+  }
+}
+
+class _RecordingRouterDriver implements RouterDriver {
+  _RecordingRouterDriver(this.delegate);
+
+  final RouterDriver delegate;
+  final List<RouterIntent> intents = [];
+  final List<RouterSnapshot> resolvedSnapshots = [];
+  final List<RouterSnapshot> committed = [];
+
+  @override
+  Uri get defaultLocation => delegate.defaultLocation;
+
+  @override
+  FutureOr<RouterConfiguration> resolve(
+    RouterIntent intent,
+    RouterSnapshot snapshot,
+  ) {
+    intents.add(intent);
+    resolvedSnapshots.add(snapshot);
+    return delegate.resolve(intent, snapshot);
+  }
+
+  @override
+  Uri locationForName(
+    String name, {
+    Map<String, String> pathParameters = const {},
+    Map<String, List<String>> queryParameters = const {},
+  }) => delegate.locationForName(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+  );
+
+  @override
+  void didCommit(RouterSnapshot snapshot) {
+    committed.add(snapshot);
+    delegate.didCommit(snapshot);
+  }
+}
+
+class _MountedIngressFixture {
+  _MountedIngressFixture(
+    RouterDriver router, {
+    String? initialUri,
+    _MockBindings? hostBindings,
+  }) : bindings = hostBindings ?? _MockBindings(),
+       adapter = _FakeAdapter(),
+       ingress = _FakeIngressBridge() {
+    if (initialUri != null) {
+      ingress.initial = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: bindings.epoch + 1,
+        originalUri: initialUri,
+      );
+    }
+    setBootstrapTestOverrides(
+      bindings: bindings,
+      adapter: adapter,
+      ingressBridge: ingress.bindings,
+      linkConfiguration: AppLinkConfiguration.parse(
+        '{"version":1,"https":[{"origin":"https://example.test","pathPrefix":"/app"}]}',
+      ),
+    );
+    runApp(NativeApp.router(router: router));
+  }
+
+  final _MockBindings bindings;
+  final _FakeAdapter adapter;
+  final _FakeIngressBridge ingress;
+  final List<NativeNavigationPresentation> presentations = [];
+  final Set<int> settledTransactions = {};
+
+  List<NativeNavigationCommand> get commands => bindings.batches
+      .expand((batch) => batch.mutations)
+      .whereType<NavigationMutation>()
+      .map((mutation) => mutation.command)
+      .toList();
+
+  List<NativeNavigationCommand> get preparations => commands
+      .where(
+        (command) =>
+            command.action == NativeNavigationAction.prepare &&
+            command.identity.epoch == bindings.epoch,
+      )
+      .toList();
+
+  Future<void> pump() async {
+    await Future<void>.delayed(Duration.zero);
+    adapter.drain();
+  }
+
+  void deliverEvent(NativeNavigationEvent event) {
+    bindings.dispatchNativeEvent(
+      event.identity.navigatorId,
+      'navigation',
+      NativeNavigationCodec.encodeEvent(event),
+    );
+    adapter.drain();
+  }
+
+  Future<NativeNavigationCommand> settleNext({
+    NavigationOutcome outcome = NavigationOutcome.committed,
+  }) async {
+    await pump();
+    final prepare = preparations.firstWhere(
+      (command) =>
+          !settledTransactions.contains(command.identity.transactionId),
+    );
+    final next = List<NativeNavigationPresentation>.of(presentations);
+    final released = <int>[];
+
+    for (final edit in prepare.edits) {
+      if (edit.kind == NativeNavigationEditKind.remove) {
+        released.add(edit.presentationId);
+        next.removeAt(edit.index);
+      } else if (edit.kind == NativeNavigationEditKind.insert) {
+        next.insert(edit.index, edit.incoming!);
+      } else {
+        released.add(edit.presentationId);
+        next[edit.index] = edit.incoming!;
+      }
+      if (edit.incoming case final incoming?) {
+        deliverEvent(
+          NativeNavigationEvent.metrics(
+            prepare.identity,
+            incoming.presentationId,
+            1,
+            bindings.testEnvironment!,
+          ),
+        );
+      }
+    }
+
+    await pump();
+    expect(
+      commands.any(
+        (command) =>
+            command.identity == prepare.identity &&
+            command.action == NativeNavigationAction.begin,
+      ),
+      isTrue,
+    );
+    deliverEvent(NativeNavigationEvent.began(prepare.identity));
+    final committed = outcome == NavigationOutcome.committed;
+    deliverEvent(
+      NativeNavigationEvent.settled(
+        prepare.identity,
+        outcome,
+        prepare.identity.baseRevision + (committed ? 1 : 0),
+        outcome == NavigationOutcome.rolledBack ? -1 : 0,
+        committed ? next : presentations,
+      ),
+    );
+    deliverEvent(
+      NativeNavigationEvent.released(
+        prepare.identity,
+        committed
+            ? released
+            : [
+                for (final edit in prepare.edits)
+                  if (edit.incoming != null) edit.incoming!.presentationId,
+              ],
+      ),
+    );
+    await pump();
+
+    if (committed) {
+      presentations
+        ..clear()
+        ..addAll(next);
+    }
+    settledTransactions.add(prepare.identity.transactionId);
+    return prepare;
+  }
+}
+
+class _IngressRetainedPage extends StatefulWidget {
+  const _IngressRetainedPage(this.query, this.onState);
+
+  final String? query;
+  final void Function(State<_IngressRetainedPage>) onState;
+
+  @override
+  State<_IngressRetainedPage> createState() => _IngressRetainedPageState();
+}
+
+class _IngressRetainedPageState extends State<_IngressRetainedPage> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onState(this);
+  }
+
+  @override
+  Widget build(BuildContext context) => Text(widget.query ?? 'none');
 }
 
 class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
@@ -91,27 +354,52 @@ class _MockBindings implements NativelyFfiBindings {
   bool failCommit = false;
   bool failBridge = false;
   bool failMount = false;
+  bool failReset = false;
+  void Function()? onReset;
+  void Function()? onApply;
   bool dispatcherRegistered = false;
 
   final int abiVer;
   final int hostReady;
+  bool scopedRetirementSupported = true;
+  bool zeroEditNavigationSupported = true;
 
   int resetCount = 0;
+  int epoch = 40;
+  bool unavailableEpoch = false;
+  bool retainEpochOnReset = false;
   int mountCount = 0;
   int lastMountedNodeId = -1;
   int applyCount = 0;
+  final batches = <MutationBatch>[];
 
   @override
   int Function() get abiVersion =>
       () => abiVer;
 
   @override
+  int Function()? get supportsScopedRetirement =>
+      scopedRetirementSupported ? () => 1 : null;
+
+  @override
+  int Function()? get supportsZeroEditNavigation =>
+      zeroEditNavigationSupported ? () => 1 : null;
+
+  @override
   int Function()? get isHostReady =>
       () => hostReady;
 
   @override
-  void Function() get reset =>
-      () => resetCount++;
+  void Function() get reset => () {
+    resetCount++;
+    onReset?.call();
+    if (failReset) throw StateError('injected reset failure');
+    if (!retainEpochOnReset) epoch++;
+  };
+
+  @override
+  int Function() get navigationEpoch =>
+      () => unavailableEpoch ? 0 : epoch;
 
   @override
   int Function(int nodeId) get mountContentRoot => (nodeId) {
@@ -124,7 +412,13 @@ class _MockBindings implements NativelyFfiBindings {
   int Function(Pointer<Uint8> bytes, int length) get applyMutations =>
       (bytes, length) {
         if (failCommit) throw StateError("injected commit failure");
+        onApply?.call();
         applyCount++;
+        batches.add(
+          const BinaryMutationBatchDecoder().decode(
+            Uint8List.fromList(bytes.asTypedList(length)),
+          ),
+        );
         return 0;
       };
 
@@ -245,6 +539,54 @@ class _RecordingClipboardService implements ClipboardPlatformService {
   void setData(ClipboardData data) {}
 }
 
+class _NavigationIngressProbe extends NativeControl {
+  const _NavigationIngressProbe(this.receive);
+  final void Function(Object?) receive;
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+  @override
+  Map<String, NativeValue> get properties => const {};
+  @override
+  Map<String, Function> get callbacks => {'navigation': receive};
+}
+
+class _DisposalRoute<T> extends NativePageRoute<T> {
+  _DisposalRoute({required super.builder, super.settings});
+  final nextChanges = <Route<dynamic>?>[];
+  final poppedNext = <Route<dynamic>>[];
+  void Function()? onReveal;
+  @override
+  void didChangeNext(Route<dynamic>? nextRoute) {
+    expect(isActive, isTrue);
+    nextChanges.add(nextRoute);
+    super.didChangeNext(nextRoute);
+  }
+
+  @override
+  void didPopNext(Route<dynamic> nextRoute) {
+    expect(isCurrent, isTrue);
+    poppedNext.add(nextRoute);
+    super.didPopNext(nextRoute);
+    onReveal?.call();
+  }
+
+  int disposalCount = 0;
+  NavigatorState? ownerAtDisposal;
+  @override
+  void dispose() {
+    disposalCount++;
+    ownerAtDisposal = navigator;
+    super.dispose();
+  }
+}
+
+class _ContextCheck extends StatelessWidget {
+  const _ContextCheck(this.builder);
+  final Widget Function(BuildContext) builder;
+  @override
+  Widget build(BuildContext context) => builder(context);
+}
+
 class _TestWidget extends StatelessWidget {
   const _TestWidget({required this.title});
   final String title;
@@ -268,6 +610,204 @@ class _ButtonProbe extends StatelessWidget {
       child: Button(title: 'Probe', onPressed: onPressed),
     );
   }
+}
+
+class _ReplacementOrderRoot extends StatefulWidget {
+  const _ReplacementOrderRoot(this.trace);
+
+  final List<String> trace;
+
+  @override
+  StatefulElement createElement() => _ReplacementOrderElement(this);
+
+  @override
+  State<_ReplacementOrderRoot> createState() => _ReplacementOrderState();
+}
+
+class _ReplacementOrderElement extends StatefulElement {
+  _ReplacementOrderElement(super.widget);
+
+  List<String> get trace => (widget as _ReplacementOrderRoot).trace;
+
+  @override
+  void markNeedsBuild() {
+    trace.add('markNeedsBuild');
+    super.markNeedsBuild();
+  }
+
+  @override
+  void performRebuild() {
+    trace.add('performRebuild');
+    super.performRebuild();
+  }
+
+  @override
+  Element? updateChild(Element? child, Widget? newWidget, Object? newSlot) {
+    if (child?.widget is _ReplacementOld && newWidget is _ReplacementNew) {
+      trace.add('updateChild incompatible replacement');
+    }
+    return super.updateChild(child, newWidget, newSlot);
+  }
+}
+
+class _ReplacementOrderState extends State<_ReplacementOrderRoot> {
+  bool retired = false;
+
+  void retire() {
+    widget.trace.add('setState begins');
+    setState(() {
+      retired = true;
+      widget.trace.add('State mutated');
+    });
+    widget.trace.add('setState returns');
+  }
+
+  @override
+  Widget build(BuildContext context) => retired
+      ? _ReplacementNew(widget.trace)
+      : _ReplacementOld(widget.trace, retire);
+}
+
+class _ReplacementOld extends NativeControl {
+  const _ReplacementOld(this.trace, this.onPressed);
+
+  final List<String> trace;
+  final void Function() onPressed;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  Map<String, Function> get callbacks => {'onPressed': onPressed};
+
+  @override
+  NativeControlElement createElement() => _ReplacementOldElement(this);
+}
+
+class _ReplacementOldElement extends NativeControlElement {
+  _ReplacementOldElement(super.widget);
+
+  @override
+  void deactivate() {
+    (widget as _ReplacementOld).trace.add('old deactivated');
+    super.deactivate();
+  }
+}
+
+class _ReplacementNew extends NativeControl {
+  const _ReplacementNew(this.trace);
+
+  final List<String> trace;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  NativeControlElement createElement() => _ReplacementNewElement(this);
+}
+
+class _ReplacementNewElement extends NativeControlElement {
+  _ReplacementNewElement(super.widget);
+
+  @override
+  void mount(Element? parent, Object? slot) {
+    (widget as _ReplacementNew).trace.add('new mounted');
+    super.mount(parent, slot);
+  }
+}
+
+class _PublicationSiblingRoot extends StatefulWidget {
+  const _PublicationSiblingRoot(this.onReady);
+
+  final void Function(_PublicationSiblingState) onReady;
+
+  @override
+  State<_PublicationSiblingRoot> createState() => _PublicationSiblingState();
+}
+
+class _PublicationSiblingState extends State<_PublicationSiblingRoot> {
+  bool removeFirst = false;
+  bool removeSecond = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onReady(this);
+  }
+
+  void removeBoth() => setState(() {
+    removeFirst = true;
+    removeSecond = true;
+  });
+
+  @override
+  Widget build(BuildContext context) => _PublicationGroup(
+    child: Row(
+      textDirection: TextDirection.ltr,
+      children: [
+        SizedBox(
+          width: 196,
+          height: 852,
+          child: _PublicationGroup(
+            child: removeFirst ? null : const _PublicationLeaf(),
+          ),
+        ),
+        SizedBox(
+          width: 197,
+          height: 852,
+          child: _PublicationGroup(
+            child: removeSecond ? null : const _PublicationLeaf(),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _PublicationGroup extends NativeControl {
+  const _PublicationGroup({required super.child});
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+}
+
+class _PublicationLeaf extends NativeControl {
+  const _PublicationLeaf();
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+}
+
+Uint8List _publicationEvent(
+  NativePublicationIdentity identity,
+  int revision,
+  int tag,
+  int phase,
+) {
+  final data = ByteData(60);
+  data.setUint16(0, 1, Endian.little);
+  data.setUint8(2, tag);
+  data.setUint32(3, 53, Endian.little);
+  data.setUint64(7, identity.sessionEpoch, Endian.little);
+  data.setUint64(15, identity.boundaryNodeId.value, Endian.little);
+  data.setUint64(23, identity.publicationId, Endian.little);
+  data.setUint64(31, identity.expectedPublishedGeneration, Endian.little);
+  data.setUint64(39, identity.candidateRootId.value, Endian.little);
+  data.setUint64(47, revision, Endian.little);
+  data.setUint8(55, phase);
+  return data.buffer.asUint8List();
 }
 
 var _dynamicTitle = 'First';
@@ -306,12 +846,1476 @@ class _FailingState extends State<_FailingWidget> {
 }
 
 void main() {
+  for (final reverse in [false, true]) {
+    test(
+      'bootstrap promotes two pending no-slot publications: reverse=$reverse',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        late _PublicationSiblingState state;
+        runApp(_PublicationSiblingRoot((ready) => state = ready));
+        final session = activeSessionForTesting!;
+        adapter.drain();
+        final original = session.engine.committedSnapshot;
+        state.removeBoth();
+        adapter.drain();
+
+        final opens = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationOpenMutation>()
+            .toList();
+        final stages = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationStageMutation>()
+            .toList();
+        expect(opens, hasLength(2));
+        expect(stages, hasLength(2));
+        expect(
+          opens.map((open) => open.identity.boundaryNodeId).toSet(),
+          hasLength(2),
+        );
+        expect(session.engine.committedSnapshot, same(original));
+
+        for (final stage in stages) {
+          bindings.dispatchNativeEvent(
+            stage.identity.boundaryNodeId.value,
+            'publication',
+            _publicationEvent(stage.identity, stage.stageRevision, 1, 2),
+          );
+        }
+        adapter.drain();
+        final publishes = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationPublishMutation>()
+            .toList();
+        expect(publishes, hasLength(2));
+        final ordered = reverse ? publishes.reversed.toList() : publishes;
+
+        for (final (index, publish) in ordered.indexed) {
+          bindings.dispatchNativeEvent(
+            publish.identity.boundaryNodeId.value,
+            'publication',
+            _publicationEvent(publish.identity, publish.stageRevision, 2, 4),
+          );
+          final current = session.engine.committedSnapshot;
+          expect(
+            current[opens
+                .singleWhere((open) => open.identity == publish.identity)
+                .oldRootId],
+            isNull,
+          );
+          if (index == 0) {
+            final other = ordered.last.identity;
+            expect(
+              current[opens
+                  .singleWhere((open) => open.identity == other)
+                  .oldRootId],
+              isNotNull,
+            );
+            bindings.dispatchNativeEvent(
+              publish.identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(publish.identity, publish.stageRevision, 5, 4),
+            );
+            bindings.dispatchNativeEvent(
+              publish.identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(publish.identity, publish.stageRevision, 2, 4),
+            );
+            expect(session.engine.committedSnapshot, same(current));
+          }
+        }
+        final finalSnapshot = session.engine.committedSnapshot;
+        for (final open in opens) {
+          expect(finalSnapshot[open.oldRootId], isNull);
+        }
+      },
+    );
+  }
+
+  test('native callback defers incompatible replacement to one flush', () {
+    final trace = <String>[];
+    final bindings = _MockBindings()
+      ..onApply = () => trace.add('native commit');
+    final adapter = _FakeAdapter();
+    adapter.onSchedule = () => trace.add('requestFlush scheduled');
+    adapter.onRunScheduled = () => trace.add('scheduled callback begins');
+    setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+    runApp(_ReplacementOrderRoot(trace));
+    final session = activeSessionForTesting!;
+    final originalMaterializer =
+        session.engine.materializer! as IncrementalNativeTreeMaterializer;
+    session.engine.materializer = DelegateNativeTreeMaterializer(
+      originalMaterializer.materialise,
+      hasPendingNativeChanges: () =>
+          session.rootElement.hasPendingNativeChanges,
+      materialiseIncrementalCallback: (root, previous) {
+        trace.add('materialization');
+        return originalMaterializer.materialiseIncremental(
+          rootElement: root,
+          previous: previous,
+        );
+      },
+    );
+
+    NativeControlElement? old;
+    void find(Element element) {
+      if (element is NativeControlElement &&
+          element.widget is _ReplacementOld) {
+        old = element;
+      }
+      element.visitChildren(find);
+    }
+
+    find(session.rootElement);
+    final oldNodeId = old!.nativeId.value;
+    adapter.drain();
+    trace.clear();
+
+    trace.add('native callback begins');
+    bindings.dispatchNativeEvent(oldNodeId, 'onPressed', null);
+    trace.add('native callback unwound');
+    expect(trace, [
+      'native callback begins',
+      'setState begins',
+      'State mutated',
+      'markNeedsBuild',
+      'requestFlush scheduled',
+      'setState returns',
+      'native callback unwound',
+    ]);
+    expect(old!.mounted, isTrue);
+    expect(old!.parent, isNotNull);
+
+    adapter.drain();
+    expect(trace, [
+      'native callback begins',
+      'setState begins',
+      'State mutated',
+      'markNeedsBuild',
+      'requestFlush scheduled',
+      'setState returns',
+      'native callback unwound',
+      'scheduled callback begins',
+      'performRebuild',
+      'updateChild incompatible replacement',
+      'old deactivated',
+      'requestFlush scheduled',
+      'new mounted',
+      'materialization',
+      'native commit',
+      'scheduled callback begins',
+    ]);
+    expect(old!.mounted, isFalse);
+  });
+
+  test(
+    'navigation ingress decodes copied payload and rejects mismatched targets',
+    () {
+      final bindings = _MockBindings();
+      setBootstrapTestOverrides(bindings: bindings, adapter: _FakeAdapter());
+      final received = <Object?>[];
+      runApp(
+        SizedBox(
+          width: 100,
+          height: 100,
+          child: _NavigationIngressProbe(received.add),
+        ),
+      );
+      NativeControlElement? target;
+      void find(Element element) {
+        if (element is NativeControlElement &&
+            element.widget is _NavigationIngressProbe) {
+          target = element;
+        }
+        element.visitChildren(find);
+      }
+
+      find(activeSessionForTesting!.rootElement);
+      final node = target!.nativeId.value;
+      final event = NativeNavigationEvent.began(
+        NavigationTransactionIdentity(1, node, 1, 0),
+      );
+      bindings.dispatchNativeEvent(
+        node,
+        'navigation',
+        NativeNavigationCodec.encodeEvent(event),
+      );
+      expect(received.single, event);
+      final wrong = NativeNavigationEvent.began(
+        NavigationTransactionIdentity(1, node + 1, 1, 0),
+      );
+      bindings.dispatchNativeEvent(
+        node,
+        'navigation',
+        NativeNavigationCodec.encodeEvent(wrong),
+      );
+      expect(received.last, isA<FormatException>());
+      bindings.dispatchNativeEvent(node, 'navigation', null);
+      expect(received.last, isA<FormatException>());
+      expect(received.length, 3);
+    },
+  );
+
   tearDown(() {
     activeSessionForTesting?.close();
     clearBootstrapTestOverrides();
   });
 
   group('Natively canonical bootstrap (runApp)', () {
+    test('native malformed cold read reports once without Home', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      final ingress = _FakeIngressBridge();
+      final errors = <Object>[];
+
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        ingressBridge: (
+          readInitial: () =>
+              throw const FormatException('Invalid native ingress envelope.'),
+          readNext: ingress.bindings.readNext,
+          bind: ingress.bindings.bind,
+          acknowledge: ingress.bindings.acknowledge,
+          close: ingress.bindings.close,
+        ),
+        linkConfiguration: AppLinkConfiguration.parse(
+          '{"version":1,"https":[{"origin":"https://example.test","pathPrefix":"/app"}]}',
+        ),
+      );
+
+      runZonedGuarded(
+        () => runApp(
+          NativeApp.router(
+            router: Router(
+              defaultLocation: '/',
+              routes: [
+                NativeRoute<void>(
+                  path: '/',
+                  builder: (_, _) => const Text('Home'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        (error, _) => errors.add(error),
+      );
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+
+      expect(errors, hasLength(1));
+      expect(errors.single, isA<FormatException>());
+      expect(
+        bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<NavigationMutation>()
+            .where(
+              (mutation) =>
+                  mutation.command.action == NativeNavigationAction.prepare,
+            ),
+        isEmpty,
+      );
+    });
+
+    test('malformed cold URI reports once without preparing Home', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      final ingress = _FakeIngressBridge();
+      final errors = <Object>[];
+      final delivery = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: bindings.epoch + 1,
+        originalUri: 'https://example.test/app/%ZZ',
+      );
+      ingress.initial = delivery;
+
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        ingressBridge: ingress.bindings,
+        linkConfiguration: AppLinkConfiguration.parse(
+          '{"version":1,"https":[{"origin":"https://example.test","pathPrefix":"/app"}]}',
+        ),
+      );
+
+      runZonedGuarded(
+        () => runApp(
+          NativeApp.router(
+            router: Router(
+              defaultLocation: '/',
+              routes: [
+                NativeRoute<void>(
+                  path: '/',
+                  builder: (_, _) => const Text('Home'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        (error, _) => errors.add(error),
+      );
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+
+      expect(errors, hasLength(1));
+      expect(errors.single, isA<FormatException>());
+      expect(ingress.acknowledged, [same(delivery)]);
+      expect(
+        bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<NavigationMutation>()
+            .where(
+              (mutation) =>
+                  mutation.command.action == NativeNavigationAction.prepare,
+            ),
+        isEmpty,
+      );
+    });
+
+    for (final (name, path, asynchronous) in [
+      ('unmatched', '/missing', false),
+      ('asynchronous policy failure', '/protected', true),
+    ]) {
+      test('$name cold URI reports once without preparing Home', () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final ingress = _FakeIngressBridge();
+        final errors = <Object>[];
+        final delivery = NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 1,
+          sessionEpoch: bindings.epoch + 1,
+          originalUri: 'https://example.test/app$path',
+        );
+        ingress.initial = delivery;
+
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          ingressBridge: ingress.bindings,
+          linkConfiguration: AppLinkConfiguration.parse(
+            '{"version":1,"https":[{"origin":"https://example.test","pathPrefix":"/app"}]}',
+          ),
+        );
+
+        runZonedGuarded(
+          () => runApp(
+            NativeApp.router(
+              router: Router(
+                defaultLocation: '/',
+                routes: [
+                  NativeRoute<void>(
+                    path: '/',
+                    builder: (_, _) => const Text('Home'),
+                  ),
+                  if (asynchronous)
+                    NativeRoute<void>(
+                      path: '/protected',
+                      guard: (_) async => throw StateError('policy failed'),
+                      builder: (_, _) => const Text('Protected'),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          (error, _) => errors.add(error),
+        );
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+
+        expect(errors, hasLength(1));
+        expect(ingress.acknowledged, [same(delivery)]);
+        expect(
+          bindings.batches
+              .expand((batch) => batch.mutations)
+              .whereType<NavigationMutation>()
+              .where(
+                (mutation) =>
+                    mutation.command.action == NativeNavigationAction.prepare,
+              ),
+          isEmpty,
+        );
+      });
+    }
+
+    test('warm URI on imperative root reports once and preserves Home', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      final ingress = _FakeIngressBridge();
+      final errors = <Object>[];
+
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        ingressBridge: ingress.bindings,
+        linkConfiguration: AppLinkConfiguration.parse(
+          '{"version":1,"https":[{"origin":"https://example.test","pathPrefix":"/app"}]}',
+        ),
+      );
+
+      runZonedGuarded(
+        () => runApp(const NativeApp(home: Text('Home'))),
+        (error, _) => errors.add(error),
+      );
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+
+      final before = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .where(
+            (mutation) =>
+                mutation.command.action == NativeNavigationAction.prepare,
+          )
+          .length;
+      expect(before, 1);
+      expect(ingress.listener, isNotNull);
+
+      final delivery = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: bindings.epoch,
+        originalUri: 'https://example.test/app/store/42',
+      );
+      ingress.deliver(delivery);
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+
+      final after = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .where(
+            (mutation) =>
+                mutation.command.action == NativeNavigationAction.prepare,
+          )
+          .length;
+      expect(after, before);
+      expect(ingress.acknowledged, [same(delivery)]);
+
+      expect(errors, hasLength(1));
+      expect(errors.single, isA<StateError>());
+    });
+
+    test('warm native URI reaches a public driver as canonical go', () async {
+      final driver = _RecordingRouterDriver(
+        Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/store/:storeId',
+              builder: (_, _) => const Text('Store'),
+              routes: [
+                NativeRoute<void>(
+                  path: 'product/:productId',
+                  builder: (_, _) => const Text('Product'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      final fixture = _MountedIngressFixture(driver);
+      await fixture.settleNext();
+
+      final delivery = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: fixture.bindings.epoch,
+        originalUri: 'https://example.test/app/store/42/product/100?ref=link',
+      );
+      fixture.ingress.deliver(delivery);
+      await fixture.pump();
+
+      expect(driver.intents.last.kind, RouterIntentKind.go);
+      expect(
+        driver.intents.last.location.toString(),
+        '/store/42/product/100?ref=link',
+      );
+      final prepare = await fixture.settleNext();
+      expect(
+        prepare.edits.where((edit) => edit.incoming != null),
+        hasLength(2),
+      );
+      expect(fixture.presentations, hasLength(2));
+      expect(fixture.ingress.acknowledged, [same(delivery)]);
+    });
+
+    test(
+      'identical warm URL openings acknowledge twice without replay',
+      () async {
+        final driver = _RecordingRouterDriver(
+          Router(
+            defaultLocation: '/',
+            routes: [
+              NativeRoute<void>(
+                path: '/',
+                builder: (_, _) => const Text('Home'),
+              ),
+            ],
+          ),
+        );
+        final fixture = _MountedIngressFixture(driver);
+        await fixture.settleNext();
+        final preparationsBefore = fixture.preparations.length;
+        final first = NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 1,
+          sessionEpoch: fixture.bindings.epoch,
+          originalUri: 'https://example.test/app/',
+        );
+        final second = NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 2,
+          sessionEpoch: fixture.bindings.epoch,
+          originalUri: first.originalUri,
+        );
+
+        fixture.ingress.deliver(first);
+        // A second notification must not consume the same pending envelope twice.
+        fixture.ingress.listener!();
+        await fixture.pump();
+        fixture.ingress.deliver(second);
+        fixture.ingress.listener!();
+        await fixture.pump();
+
+        expect(first.originalUri, second.originalUri);
+        expect(first.sequence, isNot(second.sequence));
+        expect(driver.intents.map((intent) => intent.kind), [
+          RouterIntentKind.go,
+          RouterIntentKind.go,
+          RouterIntentKind.go,
+        ]);
+        expect(fixture.ingress.acknowledged, [same(first), same(second)]);
+        expect(fixture.preparations, hasLength(preparationsBefore));
+        expect(fixture.ingress.pending, isEmpty);
+      },
+    );
+
+    test('replayed warm envelope ID resolves only once', () async {
+      final driver = _RecordingRouterDriver(
+        Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/store/:storeId',
+              builder: (_, _) => const Text('Store'),
+            ),
+          ],
+        ),
+      );
+      final fixture = _MountedIngressFixture(driver);
+      await fixture.settleNext();
+      final delivery = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: fixture.bindings.epoch,
+        originalUri: 'https://example.test/app/store/42',
+      );
+
+      fixture.ingress.deliver(delivery);
+      await fixture.pump();
+      await fixture.settleNext();
+      final resolutionsAfterFirst = driver.intents.length;
+      final preparationsAfterFirst = fixture.preparations.length;
+      final presentation = fixture.presentations.last;
+
+      fixture.ingress.deliver(delivery);
+      await fixture.pump();
+
+      expect(driver.intents, hasLength(resolutionsAfterFirst));
+      expect(fixture.preparations, hasLength(preparationsAfterFirst));
+      expect(fixture.presentations.last, same(presentation));
+      expect(fixture.ingress.acknowledged, [same(delivery), same(delivery)]);
+    });
+
+    test('newer warm URI supersedes an asynchronous guarded URI', () async {
+      final slowGuard = Completer<String?>();
+      final driver = _RecordingRouterDriver(
+        Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/slow',
+              guard: (_) => slowGuard.future,
+              builder: (_, _) => const Text('Slow'),
+            ),
+            NativeRoute<void>(
+              path: '/fast',
+              builder: (_, _) => const Text('Fast'),
+            ),
+          ],
+        ),
+      );
+      final fixture = _MountedIngressFixture(driver);
+      await fixture.settleNext();
+      final first = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: fixture.bindings.epoch,
+        originalUri: 'https://example.test/app/slow',
+      );
+      final second = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 2,
+        sessionEpoch: fixture.bindings.epoch,
+        originalUri: 'https://example.test/app/fast',
+      );
+
+      fixture.ingress.deliver(first);
+      await fixture.pump();
+      expect(fixture.preparations, hasLength(1));
+
+      fixture.ingress.deliver(second);
+      await fixture.pump();
+      expect(driver.intents.last.location.path, '/fast');
+      expect(fixture.ingress.acknowledged, [same(first), same(second)]);
+
+      await fixture.settleNext();
+      final preparationsBeforeStaleCompletion = fixture.preparations.length;
+      slowGuard.complete(null);
+      await fixture.pump();
+
+      expect(
+        fixture.preparations,
+        hasLength(preparationsBeforeStaleCompletion),
+      );
+      expect(driver.committed.last.committedLocation?.path, '/fast');
+    });
+
+    test(
+      'invalid warm URI reports once and retains the committed page',
+      () async {
+        final driver = _RecordingRouterDriver(
+          Router(
+            defaultLocation: '/',
+            routes: [
+              NativeRoute<void>(
+                path: '/',
+                builder: (_, _) => const Text('Home'),
+              ),
+            ],
+          ),
+        );
+        final errors = <Object>[];
+        late _MountedIngressFixture fixture;
+        runZonedGuarded(
+          () => fixture = _MountedIngressFixture(driver),
+          (error, _) => errors.add(error),
+        );
+        await fixture.settleNext();
+        final original = fixture.presentations.single;
+        final delivery = NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 1,
+          sessionEpoch: fixture.bindings.epoch,
+          originalUri: 'https://example.test/app/%ZZ',
+        );
+
+        fixture.ingress.deliver(delivery);
+        await fixture.pump();
+
+        expect(errors, hasLength(1));
+        expect(errors.single, isA<FormatException>());
+        expect(fixture.ingress.acknowledged, [same(delivery)]);
+        expect(fixture.preparations, hasLength(1));
+        expect(fixture.presentations.single, same(original));
+        expect(driver.committed.last.committedLocation?.path, '/');
+      },
+    );
+
+    test('warm links retain a compatible parent State and presenter', () async {
+      final states = <State<_IngressRetainedPage>>[];
+      final driver = _RecordingRouterDriver(
+        Router(
+          defaultLocation: '/store/42/product/100',
+          routes: [
+            NativeRoute<void>(
+              path: '/store/:storeId',
+              builder: (_, _) => _IngressRetainedPage('store', states.add),
+              routes: [
+                NativeRoute<void>(
+                  path: 'product/:productId',
+                  builder: (_, state) =>
+                      Text(state.pathParameters['productId']!),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      final fixture = _MountedIngressFixture(driver);
+      await fixture.settleNext();
+      final originalParent = fixture.presentations.first;
+      final originalSuffix = fixture.presentations.last;
+      expect(states, hasLength(1));
+
+      final delivery = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: fixture.bindings.epoch,
+        originalUri: 'https://example.test/app/store/42/product/101',
+      );
+      fixture.ingress.deliver(delivery);
+      await fixture.pump();
+      final prepare = await fixture.settleNext();
+
+      expect(prepare.edits, isNotEmpty);
+      expect(prepare.edits.every((edit) => edit.index == 1), isTrue);
+      expect(fixture.presentations.first, same(originalParent));
+      expect(
+        fixture.presentations.last.presentationId,
+        isNot(originalSuffix.presentationId),
+      );
+      expect(states, hasLength(1));
+      expect(
+        driver.committed.last.committedLocation?.path,
+        '/store/42/product/101',
+      );
+      expect(fixture.ingress.acknowledged, [same(delivery)]);
+    });
+
+    test(
+      'hot reload retains cold ingress state and accepts a new warm URI',
+      () async {
+        final driver = _RecordingRouterDriver(
+          Router(
+            defaultLocation: '/',
+            routes: [
+              NativeRoute<void>(
+                path: '/',
+                builder: (_, _) => const Text('Home'),
+              ),
+              NativeRoute<void>(
+                path: '/store/:storeId',
+                builder: (_, state) => Text(state.pathParameters['storeId']!),
+              ),
+            ],
+          ),
+        );
+        final fixture = _MountedIngressFixture(
+          driver,
+          initialUri: 'https://example.test/app/store/42',
+        );
+        final cold = fixture.ingress.acknowledged.single;
+        await fixture.settleNext();
+        final originalRoot = activeSessionForTesting!.rootElement;
+        final originalPresenter = fixture.presentations.single;
+
+        fixture.adapter.reassembleHook!();
+        await fixture.pump();
+
+        expect(activeSessionForTesting!.rootElement, same(originalRoot));
+        expect(fixture.preparations, hasLength(1));
+        expect(fixture.presentations.single, same(originalPresenter));
+        expect(fixture.ingress.acknowledged, [same(cold)]);
+
+        final resolutionsBeforeReplay = driver.intents.length;
+        fixture.ingress.deliver(cold);
+        await fixture.pump();
+        expect(driver.intents, hasLength(resolutionsBeforeReplay));
+        expect(fixture.presentations.single, same(originalPresenter));
+
+        final warm = NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 2,
+          sessionEpoch: fixture.bindings.epoch,
+          originalUri: 'https://example.test/app/store/99',
+        );
+        fixture.ingress.deliver(warm);
+        await fixture.pump();
+        await fixture.settleNext();
+
+        expect(driver.committed.last.committedLocation?.path, '/store/99');
+        expect(fixture.ingress.acknowledged, [
+          same(cold),
+          same(cold),
+          same(warm),
+        ]);
+      },
+    );
+
+    test(
+      'hot restart rejects old ingress callback and accepts new delivery',
+      () async {
+        final router = Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/store/:storeId',
+              builder: (_, state) => Text(state.pathParameters['storeId']!),
+            ),
+          ],
+        );
+        final old = _MountedIngressFixture(
+          router,
+          initialUri: 'https://example.test/app/store/42',
+        );
+        await old.settleNext();
+        final oldCallback = old.ingress.listener!;
+        final oldEpoch = old.bindings.epoch;
+
+        old.adapter.restartHook!();
+        expect(old.ingress.closed, isTrue);
+        expect(activeSessionForTesting, isNull);
+        oldCallback();
+        await old.pump();
+        expect(old.bindings.epoch, greaterThan(oldEpoch));
+        expect(old.ingress.acknowledged, hasLength(1));
+
+        final fresh = _MountedIngressFixture(
+          router,
+          hostBindings: old.bindings,
+        );
+        await fresh.settleNext();
+        expect(fresh.presentations, hasLength(1));
+        expect(fresh.ingress.acknowledged, isEmpty);
+
+        final warm = NativeIngressDelivery(
+          hostIncarnation: 2,
+          sequence: 1,
+          sessionEpoch: fresh.bindings.epoch,
+          originalUri: 'https://example.test/app/store/99',
+        );
+        fresh.ingress.deliver(warm);
+        await fresh.pump();
+        await fresh.settleNext();
+
+        expect(fresh.ingress.acknowledged, [same(warm)]);
+        expect(fresh.presentations, hasLength(1));
+        expect(fresh.preparations.last.identity.epoch, greaterThan(oldEpoch));
+      },
+    );
+
+    test('retired ingress root ignores late guarded URI result', () async {
+      final pending = Completer<String?>();
+      final oldDriver = _RecordingRouterDriver(
+        Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/slow',
+              guard: (_) => pending.future,
+              builder: (_, _) => const Text('Slow'),
+            ),
+          ],
+        ),
+      );
+      final old = _MountedIngressFixture(oldDriver);
+      await old.settleNext();
+
+      final delivery = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: old.bindings.epoch,
+        originalUri: 'https://example.test/app/slow',
+      );
+      old.ingress.deliver(delivery);
+      await old.pump();
+      expect(old.ingress.acknowledged, [same(delivery)]);
+      expect(oldDriver.intents.last.location.path, '/slow');
+      expect(old.preparations, hasLength(1));
+
+      final oldEpoch = old.bindings.epoch;
+      final oldPrepareCount = old.commands
+          .where(
+            (command) =>
+                command.action == NativeNavigationAction.prepare &&
+                command.identity.epoch == oldEpoch,
+          )
+          .length;
+      old.adapter.restartHook!();
+      expect(old.ingress.closed, isTrue);
+
+      final freshDriver = _RecordingRouterDriver(
+        Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+          ],
+        ),
+      );
+      final fresh = _MountedIngressFixture(
+        freshDriver,
+        hostBindings: old.bindings,
+      );
+      await fresh.settleNext();
+      final freshPrepareCount = fresh.preparations.length;
+
+      pending.complete(null);
+      await old.pump();
+      await fresh.pump();
+
+      expect(
+        old.commands.where(
+          (command) =>
+              command.action == NativeNavigationAction.prepare &&
+              command.identity.epoch == oldEpoch,
+        ),
+        hasLength(oldPrepareCount),
+      );
+      expect(fresh.preparations, hasLength(freshPrepareCount));
+      expect(oldDriver.committed.last.committedLocation?.path, '/');
+      expect(freshDriver.committed.last.committedLocation?.path, '/');
+      expect(
+        freshDriver.intents.map((intent) => intent.location.path),
+        isNot(contains('/slow')),
+      );
+    });
+
+    test('warm URI waits for an accepted page transition', () async {
+      final driver = _RecordingRouterDriver(
+        Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/first',
+              builder: (_, _) => const Text('First'),
+            ),
+            NativeRoute<void>(
+              path: '/second',
+              builder: (_, _) => const Text('Second'),
+            ),
+          ],
+        ),
+      );
+      final fixture = _MountedIngressFixture(driver);
+      await fixture.settleNext();
+
+      final first = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 1,
+        sessionEpoch: fixture.bindings.epoch,
+        originalUri: 'https://example.test/app/first',
+      );
+      final second = NativeIngressDelivery(
+        hostIncarnation: 1,
+        sequence: 2,
+        sessionEpoch: fixture.bindings.epoch,
+        originalUri: 'https://example.test/app/second',
+      );
+
+      fixture.ingress.deliver(first);
+      await fixture.pump();
+      final activePrepare = fixture.preparations.last;
+      expect(fixture.preparations, hasLength(2));
+
+      fixture.ingress.deliver(second);
+      await fixture.pump();
+      expect(fixture.preparations, hasLength(2));
+      expect(fixture.ingress.acknowledged, [same(first), same(second)]);
+
+      await fixture.settleNext();
+      expect(driver.committed.last.committedLocation?.path, '/first');
+      expect(driver.resolvedSnapshots.last.committedLocation?.path, '/first');
+      final queuedPrepare = fixture.preparations.last;
+      expect(
+        queuedPrepare.identity.transactionId,
+        isNot(activePrepare.identity.transactionId),
+      );
+      await fixture.settleNext();
+      expect(driver.committed.last.committedLocation?.path, '/second');
+    });
+
+    for (final outcome in [
+      NavigationOutcome.cancelled,
+      NavigationOutcome.rolledBack,
+    ]) {
+      test('queued warm URI revalidates after ${outcome.name}', () async {
+        final errors = <Object>[];
+        await runZonedGuarded(() async {
+          final driver = _RecordingRouterDriver(
+            Router(
+              defaultLocation: '/',
+              routes: [
+                NativeRoute<void>(
+                  path: '/',
+                  builder: (_, _) => const Text('Home'),
+                ),
+                NativeRoute<void>(
+                  path: '/first',
+                  builder: (_, _) => const Text('First'),
+                ),
+                NativeRoute<void>(
+                  path: '/second',
+                  builder: (_, _) => const Text('Second'),
+                ),
+              ],
+            ),
+          );
+          final fixture = _MountedIngressFixture(driver);
+          await fixture.settleNext();
+          final original = fixture.presentations.single;
+
+          fixture.ingress.deliver(
+            NativeIngressDelivery(
+              hostIncarnation: 1,
+              sequence: 1,
+              sessionEpoch: fixture.bindings.epoch,
+              originalUri: 'https://example.test/app/first',
+            ),
+          );
+          await fixture.pump();
+          final interrupted = fixture.preparations.last;
+
+          fixture.ingress.deliver(
+            NativeIngressDelivery(
+              hostIncarnation: 1,
+              sequence: 2,
+              sessionEpoch: fixture.bindings.epoch,
+              originalUri: 'https://example.test/app/second',
+            ),
+          );
+          await fixture.pump();
+          expect(fixture.preparations, hasLength(2));
+
+          await fixture.settleNext(outcome: outcome);
+          expect(driver.committed.last.committedLocation?.path, '/');
+          expect(fixture.presentations.single, same(original));
+          expect(driver.resolvedSnapshots.last.committedLocation?.path, '/');
+          final resumed = fixture.preparations.last;
+          expect(
+            resumed.identity.transactionId,
+            isNot(interrupted.identity.transactionId),
+          );
+          expect(
+            resumed.identity.baseRevision,
+            interrupted.identity.baseRevision,
+          );
+          await fixture.settleNext();
+          expect(driver.committed.last.committedLocation?.path, '/second');
+        }, (error, _) => errors.add(error));
+        expect(errors, hasLength(1));
+        expect(errors.single, isA<NavigationFailure>());
+      });
+    }
+
+    test('newer warm URI supersedes a queued warm URI', () async {
+      final driver = _RecordingRouterDriver(
+        Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/first',
+              builder: (_, _) => const Text('First'),
+            ),
+            NativeRoute<void>(
+              path: '/second',
+              builder: (_, _) => const Text('Second'),
+            ),
+            NativeRoute<void>(
+              path: '/third',
+              builder: (_, _) => const Text('Third'),
+            ),
+          ],
+        ),
+      );
+      final fixture = _MountedIngressFixture(driver);
+      await fixture.settleNext();
+
+      for (final (sequence, path) in [
+        (1, '/first'),
+        (2, '/second'),
+        (3, '/third'),
+      ]) {
+        fixture.ingress.deliver(
+          NativeIngressDelivery(
+            hostIncarnation: 1,
+            sequence: sequence,
+            sessionEpoch: fixture.bindings.epoch,
+            originalUri: 'https://example.test/app$path',
+          ),
+        );
+        await fixture.pump();
+      }
+
+      expect(fixture.preparations, hasLength(2));
+      await fixture.settleNext();
+      expect(fixture.preparations, hasLength(3));
+      await fixture.settleNext();
+      expect(driver.committed.last.committedLocation?.path, '/third');
+      expect(
+        driver.intents.map((intent) => intent.location.path),
+        isNot(contains('/second')),
+      );
+    });
+
+    test(
+      'warm URI abandons redirected typed caller only after settlement',
+      () async {
+        late NavigatorState navigator;
+        final driver = _RecordingRouterDriver(
+          Router(
+            defaultLocation: '/',
+            routes: [
+              NativeRoute<void>(
+                path: '/',
+                builder: (context, _) {
+                  navigator = Navigator.of(context);
+                  return const Text('Home');
+                },
+              ),
+              NativeRoute<String>(
+                path: '/account',
+                guard: (_) => '/login',
+                builder: (_, _) => const Text('Account'),
+              ),
+              NativeRoute<void>(
+                path: '/login',
+                builder: (_, _) => const Text('Login'),
+              ),
+              NativeRoute<void>(
+                path: '/other',
+                builder: (_, _) => const Text('Other'),
+              ),
+            ],
+          ),
+        );
+        final fixture = _MountedIngressFixture(driver);
+        await fixture.settleNext();
+
+        final caller = navigator.pushPath<String>('/account');
+        var callerCompleted = false;
+        unawaited(caller.then((_) => callerCompleted = true));
+        await fixture.settleNext();
+        expect(driver.committed.last.committedLocation?.path, '/login');
+        expect(callerCompleted, isFalse);
+
+        final delivery = NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 1,
+          sessionEpoch: fixture.bindings.epoch,
+          originalUri: 'https://example.test/app/other',
+        );
+        fixture.ingress.deliver(delivery);
+        await fixture.pump();
+        expect(driver.intents.last.kind, RouterIntentKind.go);
+        expect(driver.intents.last.location.path, '/other');
+        expect(driver.committed.last.committedLocation?.path, '/login');
+        expect(callerCompleted, isFalse);
+        expect(fixture.ingress.acknowledged, [same(delivery)]);
+
+        final prepare = await fixture.settleNext();
+        expect(driver.committed.last.committedLocation?.path, '/other');
+        expect(await caller, isNull);
+        expect(callerCompleted, isTrue);
+        expect(
+          fixture.commands.where(
+            (command) =>
+                command.identity == prepare.identity &&
+                command.action == NativeNavigationAction.acknowledgeSettlement,
+          ),
+          hasLength(1),
+        );
+      },
+    );
+
+    test(
+      'query-only warm URI retains route State and native presenter',
+      () async {
+        final states = <State<_IngressRetainedPage>>[];
+        final driver = _RecordingRouterDriver(
+          Router(
+            defaultLocation: '/store/42?tag=first',
+            routes: [
+              NativeRoute<void>(
+                path: '/store/:storeId',
+                builder: (_, state) => _IngressRetainedPage(
+                  state.queryParameters['tag']?.single,
+                  states.add,
+                ),
+              ),
+            ],
+          ),
+        );
+        final fixture = _MountedIngressFixture(driver);
+        await fixture.settleNext();
+        final original = fixture.presentations.single;
+        expect(states, hasLength(1));
+
+        final delivery = NativeIngressDelivery(
+          hostIncarnation: 1,
+          sequence: 1,
+          sessionEpoch: fixture.bindings.epoch,
+          originalUri: 'https://example.test/app/store/42?tag=second',
+        );
+        fixture.ingress.deliver(delivery);
+        await fixture.pump();
+        expect(fixture.preparations, hasLength(2));
+        expect(fixture.preparations.last.edits, isEmpty);
+        expect(
+          driver.committed.last.committedLocation.toString(),
+          '/store/42?tag=first',
+        );
+        final prepare = await fixture.settleNext();
+
+        expect(driver.intents.last.location.toString(), '/store/42?tag=second');
+        expect(
+          driver.committed.last.committedLocation.toString(),
+          '/store/42?tag=second',
+        );
+        expect(
+          fixture.commands.where(
+            (command) =>
+                command.identity == prepare.identity &&
+                command.action == NativeNavigationAction.acknowledgeSettlement,
+          ),
+          hasLength(1),
+        );
+        expect(states, hasLength(1));
+        expect(states.single.widget.query, 'second');
+        expect(fixture.presentations.single, original);
+        expect(fixture.ingress.acknowledged, [same(delivery)]);
+      },
+    );
+
+    test('NativeApp home mounts one initial native page', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+      runApp(const NativeApp(home: Text('Home')));
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+
+      final preparations = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .map((mutation) => mutation.command)
+          .where((command) => command.action == NativeNavigationAction.prepare)
+          .toList();
+      expect(bindings.mountCount, 1);
+      expect(preparations, hasLength(1));
+      expect(
+        preparations.single.edits.single.incoming!.kind,
+        NavigationPresentation.page,
+      );
+    });
+
+    test('NativeApp.router starts at the driver default location', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      final router = Router(
+        defaultLocation: '/store/42',
+        routes: [
+          NativeRoute<void>(
+            path: '/store/:storeId',
+            builder: (_, state) => Text(state.pathParameters['storeId']!),
+          ),
+        ],
+      );
+
+      runApp(NativeApp.router(router: router));
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+
+      final preparations = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .map((mutation) => mutation.command)
+          .where((command) => command.action == NativeNavigationAction.prepare)
+          .toList();
+      expect(bindings.mountCount, 1);
+      expect(preparations, hasLength(1));
+      expect(
+        preparations.single.edits.single.incoming!.kind,
+        NavigationPresentation.page,
+      );
+    });
+
+    test(
+      'cold ingress waits for async guard before native preparation',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+        final decision = Completer<String?>();
+        final visited = <Uri>[];
+        Future<void>? startup;
+        final router = Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/store/:storeId',
+              guard: (state) {
+                visited.add(state.location);
+                return decision.future;
+              },
+              builder: (_, state) => Text(state.pathParameters['storeId']!),
+            ),
+          ],
+        );
+
+        List<NativeNavigationCommand> preparations() => bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<NavigationMutation>()
+            .map((mutation) => mutation.command)
+            .where(
+              (command) => command.action == NativeNavigationAction.prepare,
+            )
+            .toList();
+
+        runApp(
+          NavigationIngressScope(
+            initialLocation: Uri.parse('/store/42?tag=one'),
+            onRootReady: (_, operation) => startup = operation,
+            child: NativeApp.router(router: router),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+
+        expect(visited, [Uri.parse('/store/42?tag=one')]);
+        expect(preparations(), isEmpty);
+        expect(startup, isNotNull);
+
+        decision.complete(null);
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+
+        expect(preparations(), hasLength(1));
+      },
+    );
+
+    test('cold ingress rejects an imperative-only root before preparation', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+      expect(
+        () => runApp(
+          NavigationIngressScope(
+            initialLocation: Uri.parse('/store/42'),
+            onRootReady: (_, _) {},
+            child: const NativeApp(home: Text('Home')),
+          ),
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'An external location requires a RouterDriver.',
+          ),
+        ),
+      );
+
+      final preparations = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .where(
+            (mutation) =>
+                mutation.command.action == NativeNavigationAction.prepare,
+          );
+      expect(preparations, isEmpty);
+    });
+
+    test('unmatched cold ingress does not prepare default Home', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+
+      Future<void>? startup;
+      NavigatorState? navigator;
+      var rootReadyCalls = 0;
+      final router = Router(
+        defaultLocation: '/',
+        routes: [
+          NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        ],
+      );
+
+      runApp(
+        NavigationIngressScope(
+          initialLocation: Uri.parse('/missing'),
+          onRootReady: (root, operation) {
+            rootReadyCalls++;
+            navigator = root;
+            startup = operation;
+          },
+          child: NativeApp.router(router: router),
+        ),
+      );
+
+      expect(startup, isNotNull);
+      await expectLater(startup, throwsA(isA<ArgumentError>()));
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+      expect(rootReadyCalls, 1);
+      expect(navigator!.committedLocation, isNull);
+
+      final preparations = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .where(
+            (mutation) =>
+                mutation.command.action == NativeNavigationAction.prepare,
+          );
+      expect(preparations, isEmpty);
+    });
+
+    test(
+      'NativeApp.router reload retains its root and restart resolves again',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        final router = Router(
+          defaultLocation: '/store/42',
+          routes: [
+            NativeRoute<void>(
+              path: '/store/:storeId',
+              builder: (_, state) => Text(state.pathParameters['storeId']!),
+            ),
+          ],
+        );
+        List<NativeNavigationCommand> preparations() => bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<NavigationMutation>()
+            .map((mutation) => mutation.command)
+            .where(
+              (command) => command.action == NativeNavigationAction.prepare,
+            )
+            .toList();
+
+        runApp(NativeApp.router(router: router));
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        final oldRoot = activeSessionForTesting!.rootElement;
+        final oldPrepare = preparations().single;
+
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(activeSessionForTesting!.rootElement, same(oldRoot));
+        expect(preparations(), hasLength(1));
+
+        adapter.restartHook!();
+        expect(activeSessionForTesting, isNull);
+        runApp(NativeApp.router(router: router));
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        final newPrepare = preparations().last;
+        expect(activeSessionForTesting!.rootElement, isNot(same(oldRoot)));
+        expect(newPrepare.identity.epoch, isNot(oldPrepare.identity.epoch));
+        expect(
+          newPrepare.edits.single.incoming!.kind,
+          NavigationPresentation.page,
+        );
+      },
+    );
+
     test('session close releases injected clipboard platform service', () {
       final clipboardService = _RecordingClipboardService();
       setBootstrapTestOverrides(
@@ -504,6 +2508,676 @@ void main() {
       expect(activeSessionForTesting, isNull);
     });
 
+    test('public Navigator nearest/root/missing lookup', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      late NavigatorState outer;
+      NavigatorState? inner;
+      runApp(
+        _ContextCheck((context) {
+          expect(Navigator.maybeOf(context), isNull);
+          expect(Navigator.canPop(context), isFalse);
+          expect(() => Navigator.of(context), throwsStateError);
+          return Navigator(
+            initialRoute: '/entry',
+            onGenerateInitialRoutes: (state, name) {
+              expect(name, '/entry');
+              outer = state;
+              return [
+                NativePageRoute<void>(
+                  builder: (context) {
+                    expect(Navigator.of(context), same(outer));
+                    return Navigator(
+                      onGenerateInitialRoutes: (state, _) {
+                        inner = state;
+                        expect(Navigator.of(state.context), same(inner));
+                        expect(
+                          Navigator.of(state.context, rootNavigator: true),
+                          same(outer),
+                        );
+                        return [
+                          NativePageRoute<void>(
+                            builder: (context) {
+                              expect(Navigator.of(context), same(inner));
+                              expect(
+                                Navigator.of(context, rootNavigator: true),
+                                same(outer),
+                              );
+                              return const SizedBox();
+                            },
+                          ),
+                        ];
+                      },
+                    );
+                  },
+                ),
+              ];
+            },
+          );
+        }),
+      );
+      for (var index = 0; index < 2; index++) {
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        final prepare = bindings.batches
+            .expand((b) => b.mutations)
+            .whereType<NavigationMutation>()
+            .map((m) => m.command)
+            .lastWhere((c) => c.action == NativeNavigationAction.prepare);
+        final incoming = prepare.edits.single.incoming!;
+        bindings.dispatchNativeEvent(
+          prepare.identity.navigatorId,
+          'navigation',
+          NativeNavigationCodec.encodeEvent(
+            NativeNavigationEvent.metrics(
+              prepare.identity,
+              incoming.presentationId,
+              1,
+              bindings.testEnvironment!,
+            ),
+          ),
+        );
+        adapter.drain();
+      }
+      expect(inner, isNotNull);
+      expect(inner, isNot(same(outer)));
+    });
+
+    test('public Navigator scope, committed queries and typed results', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      late NavigatorState navigator;
+      late BuildContext homeContext;
+      final homeFocus = FocusNode();
+      var staleHomePresses = 0;
+      final home = _DisposalRoute<void>(
+        settings: const RouteSettings(name: 'home', arguments: 17),
+        builder: (context) {
+          homeContext = context;
+          return Column(
+            children: [
+              SizedBox(
+                width: 200,
+                height: 50,
+                child: TextField(focusNode: homeFocus),
+              ),
+              SizedBox(
+                width: 200,
+                height: 50,
+                child: Button(
+                  title: 'Home action',
+                  onPressed: () => staleHomePresses++,
+                ),
+              ),
+            ],
+          );
+        },
+      );
+      runApp(
+        Navigator(
+          onGenerateInitialRoutes: (state, name) {
+            navigator = state;
+            expect(name, '/');
+            expect(Navigator.of(state.context), same(state));
+            return [home];
+          },
+        ),
+      );
+      Future<void> pump() async {
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+      }
+
+      List<NativeNavigationCommand> commands() => bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .map((mutation) => mutation.command)
+          .toList();
+      void event(NativeNavigationEvent value) {
+        bindings.dispatchNativeEvent(
+          value.identity.navigatorId,
+          'navigation',
+          NativeNavigationCodec.encodeEvent(value),
+        );
+        adapter.drain();
+      }
+
+      Future<NativeNavigationPresentation> measurePush() async {
+        await pump();
+        final prepare = commands().lastWhere(
+          (c) => c.action == NativeNavigationAction.prepare,
+        );
+        final incoming = prepare.edits.single.incoming!;
+        event(
+          NativeNavigationEvent.metrics(
+            prepare.identity,
+            incoming.presentationId,
+            1,
+            const NativeEnvironmentSnapshot(
+              logicalWidth: 300,
+              logicalHeight: 600,
+              devicePixelRatio: 2,
+              paddingLeft: 0,
+              paddingTop: 0,
+              paddingRight: 0,
+              paddingBottom: 0,
+              viewPaddingLeft: 0,
+              viewPaddingTop: 0,
+              viewPaddingRight: 0,
+              viewPaddingBottom: 0,
+              viewInsetsLeft: 0,
+              viewInsetsTop: 0,
+              viewInsetsRight: 0,
+              viewInsetsBottom: 0,
+              orientation: 0,
+              textDirection: 1,
+            ),
+          ),
+        );
+        return incoming;
+      }
+
+      void settle(List<NativeNavigationPresentation> actual) {
+        final begin = commands().lastWhere(
+          (c) => c.action == NativeNavigationAction.begin,
+        );
+        event(NativeNavigationEvent.began(begin.identity));
+        final settlement = NativeNavigationEvent.settled(
+          begin.identity,
+          NavigationOutcome.committed,
+          begin.identity.baseRevision + 1,
+          0,
+          actual,
+        );
+        event(settlement);
+        event(settlement); // Duplicate ingress cannot duplicate lifecycle.
+      }
+
+      void release(List<int> exits) {
+        final ack = commands().lastWhere(
+          (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
+        );
+        event(NativeNavigationEvent.released(ack.identity, exits));
+      }
+
+      expect(home.isActive, isFalse);
+      expect(navigator.canPop(), isFalse);
+      final first = await measurePush();
+      expect(Navigator.of(homeContext), same(navigator));
+      expect(Navigator.of(homeContext, rootNavigator: true), same(navigator));
+      expect(home.isActive, isFalse);
+      settle([first]);
+      release([]);
+      await pump();
+      expect(home.isCurrent, isTrue);
+      expect(home.isFirst, isTrue);
+      expect(home.settings.arguments, 17);
+      final homeButtonNode = bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<CreateNodeMutation>()
+          .firstWhere((mutation) => mutation.viewType.value == 'UIButton')
+          .id
+          .value;
+      homeFocus.requestFocus();
+      expect(homeFocus.hasFocus, isTrue);
+      final detail = _DisposalRoute<String>(builder: (_) => const SizedBox());
+      final result = Navigator.push<String>(homeContext, detail);
+      expect(result, same(detail.popped));
+      final repeatedDetail = _DisposalRoute<String>(
+        builder: (_) => const SizedBox(),
+      );
+      expect(Navigator.push<String>(homeContext, repeatedDetail), same(result));
+      expect(repeatedDetail.isActive, isFalse);
+      var resultCount = 0;
+      final resultObserved = result.then((_) => resultCount++);
+      final second = await measurePush();
+      bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
+      expect(
+        staleHomePresses,
+        0,
+        reason:
+            'A source route with a push in progress cannot accept another action',
+      );
+      expect(home.nextChanges, [null]);
+      expect(detail.nextChanges, isEmpty);
+      expect(homeFocus.hasFocus, isTrue);
+      expect(navigator.canPop(), isFalse);
+      expect(detail.isActive, isFalse);
+      expect(home.isCurrent, isTrue);
+      settle([first, second]);
+      bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
+      expect(
+        staleHomePresses,
+        0,
+        reason: 'A settled route cannot deliver a queued stale native action',
+      );
+      release([]);
+      await pump();
+      expect(Navigator.canPop(homeContext), isTrue);
+      expect(detail.isCurrent, isTrue);
+      expect(detail.hasActiveRouteBelow, isTrue);
+      expect(home.nextChanges, [null, detail]);
+      expect(homeFocus.hasFocus, isFalse);
+      homeFocus.requestFocus();
+      expect(homeFocus.hasFocus, isFalse);
+      expect(detail.nextChanges, [null]);
+      expect(home.isCurrent, isFalse);
+      final pushed = commands()
+          .lastWhere(
+            (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
+          )
+          .identity;
+      final cancelled = NavigationTransactionIdentity(
+        pushed.epoch,
+        pushed.navigatorId,
+        2,
+        pushed.baseRevision + 1,
+      );
+      event(
+        NativeNavigationEvent.start(
+          cancelled,
+          second.lifetimeId,
+          second.presentationId,
+        ),
+      );
+      expect(detail.isCurrent, isTrue);
+      event(
+        NativeNavigationEvent.settled(
+          cancelled,
+          NavigationOutcome.cancelled,
+          cancelled.baseRevision,
+          0,
+          [first, second],
+        ),
+      );
+      release([]);
+      await pump();
+      expect(detail.disposalCount, 0);
+      expect(detail.navigator, same(navigator));
+      expect(detail.isCurrent, isTrue);
+      expect(resultCount, 0);
+      expect(home.poppedNext, isEmpty);
+      expect(home.nextChanges, [null, detail]);
+      expect(() => navigator.push(detail), throwsStateError);
+      final before = commands().length;
+      expect(() => navigator.pop<int>(42), throwsArgumentError);
+      await pump();
+      expect(commands().length, before);
+      Navigator.pop<String>(homeContext, 'done');
+      await pump();
+      expect(detail.isCurrent, isTrue);
+      settle([first]);
+      await pump();
+      expect(await result, 'done');
+      expect(home.poppedNext, [detail]);
+      expect(home.nextChanges, [null, detail]);
+      await resultObserved;
+      expect(detail.isActive, isFalse);
+      expect(
+        detail.navigator,
+        same(navigator),
+      ); // Native release still pending.
+      expect(detail.disposalCount, 0);
+      release([second.presentationId]);
+      await pump();
+      expect(detail.disposalCount, 1);
+      expect(detail.ownerAtDisposal, same(navigator));
+      release([second.presentationId]);
+      await pump();
+      expect(detail.disposalCount, 1);
+      expect(detail.navigator, isNull);
+      expect(home.isCurrent, isTrue);
+      expect(resultCount, 1);
+      expect(navigator.canPop(), isFalse);
+
+      final failed = _DisposalRoute<String>(builder: (_) => const SizedBox());
+      final failedResult = navigator.push(failed);
+      final failureObserved = expectLater(
+        failedResult,
+        throwsA(isA<NavigationFailure>()),
+      );
+      final staged = await measurePush();
+      final failedBegin = commands().lastWhere(
+        (c) => c.action == NativeNavigationAction.begin,
+      );
+      event(NativeNavigationEvent.began(failedBegin.identity));
+      event(
+        NativeNavigationEvent.settled(
+          failedBegin.identity,
+          NavigationOutcome.rolledBack,
+          failedBegin.identity.baseRevision,
+          -1,
+          [first],
+        ),
+      );
+      await pump();
+      await failureObserved;
+      expect(failed.disposalCount, 0);
+      expect(failed.navigator, same(navigator));
+      expect(home.isCurrent, isTrue);
+      release([staged.presentationId]);
+      await pump();
+      expect(failed.disposalCount, 1);
+      expect(failed.ownerAtDisposal, same(navigator));
+      expect(failed.navigator, isNull);
+      bindings.dispatchNativeEvent(homeButtonNode, 'onPressed', null);
+      expect(
+        staleHomePresses,
+        1,
+        reason: 'The retained route accepts actions after rollback releases',
+      );
+      release([staged.presentationId]);
+      await pump();
+      expect(failed.disposalCount, 1);
+
+      final exiting = _DisposalRoute<String>(builder: (_) => const SizedBox());
+      final exitingResult = navigator.push(exiting);
+      final exitingPresentation = await measurePush();
+      settle([first, exitingPresentation]);
+      release([]);
+      await pump();
+      final reentrant = _DisposalRoute<String>(
+        builder: (_) => const SizedBox(),
+      );
+      late Future<String?> reentrantResult;
+      var revealCount = 0;
+      home.onReveal = () {
+        revealCount++;
+        expect(home.isCurrent, isTrue);
+        expect(exiting.isActive, isFalse);
+        expect(exiting.disposalCount, 0);
+        reentrantResult = navigator.push(reentrant);
+      };
+      navigator.pop('revealed');
+      await pump();
+      final preparesBeforeReveal = commands()
+          .where((c) => c.action == NativeNavigationAction.prepare)
+          .length;
+      settle([first]);
+      await pump();
+      expect(await exitingResult, 'revealed');
+      expect(revealCount, 1);
+      expect(reentrant.isActive, isFalse);
+      expect(home.isCurrent, isTrue);
+      expect(
+        commands()
+            .where((c) => c.action == NativeNavigationAction.prepare)
+            .length,
+        preparesBeforeReveal,
+      );
+      release([exitingPresentation.presentationId]);
+      final reentrantPresentation = await measurePush();
+      expect(exiting.disposalCount, 1);
+      final reentrantPrepare = commands().lastWhere(
+        (c) => c.action == NativeNavigationAction.prepare,
+      );
+      final lastAck = commands().lastWhere(
+        (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
+      );
+      expect(
+        reentrantPrepare.identity.baseRevision,
+        lastAck.identity.baseRevision + 1,
+      );
+      settle([first, reentrantPresentation]);
+      release([]);
+      await pump();
+      expect(reentrant.isCurrent, isTrue);
+      home.onReveal = null;
+      navigator.pop('finished');
+      await pump();
+      settle([first]);
+      release([reentrantPresentation.presentationId]);
+      await pump();
+      expect(await reentrantResult, 'finished');
+      expect(reentrant.disposalCount, 1);
+    });
+
+    test(
+      'mounted navigation first route and push/pop use application runtime',
+      () async {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        late NavigationTransactions nav;
+        final diagnostics = <String>[];
+        var builds = 0;
+        runApp(
+          NavigationMountedHost(
+            onMounted: (value) => nav = value,
+            diagnostic: diagnostics.add,
+            content: (entry) {
+              builds++;
+              return const SizedBox(width: 40, height: 50);
+            },
+          ),
+        );
+        final session = activeSessionForTesting!;
+        Future<void> pump() async {
+          await Future<void>.delayed(Duration.zero);
+          adapter.drain();
+        }
+
+        void event(NativeNavigationEvent value) {
+          bindings.dispatchNativeEvent(
+            nav.navigatorId,
+            'navigation',
+            NativeNavigationCodec.encodeEvent(value),
+          );
+          adapter.drain();
+        }
+
+        List<NativeNavigationCommand> commands() => bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<NavigationMutation>()
+            .map((mutation) => mutation.command)
+            .toList();
+        final roots = <int, int>{};
+        void prepareContent() {
+          final tx = nav.active!;
+          final prepare = commands().lastWhere(
+            (command) => command.action == NativeNavigationAction.prepare,
+          );
+          expect(prepare.identity, tx.identity);
+          for (final edit in prepare.edits) {
+            final presentation = edit.incoming;
+            if (presentation != null) {
+              roots[presentation.presentationId] = presentation.rootNodeId;
+            }
+          }
+          for (final id in tx.incomingPresentationIds) {
+            event(
+              NativeNavigationEvent.metrics(
+                tx.identity,
+                id,
+                1,
+                const NativeEnvironmentSnapshot(
+                  logicalWidth: 300,
+                  logicalHeight: 600,
+                  devicePixelRatio: 2,
+                  paddingLeft: 0,
+                  paddingTop: 0,
+                  paddingRight: 0,
+                  paddingBottom: 0,
+                  viewPaddingLeft: 0,
+                  viewPaddingTop: 0,
+                  viewPaddingRight: 0,
+                  viewPaddingBottom: 0,
+                  viewInsetsLeft: 0,
+                  viewInsetsTop: 0,
+                  viewInsetsRight: 0,
+                  viewInsetsBottom: 0,
+                  orientation: 0,
+                  textDirection: 1,
+                ),
+              ),
+            );
+          }
+          expect(commands().last.action, NativeNavigationAction.begin);
+          event(NativeNavigationEvent.began(tx.identity));
+        }
+
+        void settle() {
+          final tx = nav.active!;
+          event(
+            NativeNavigationEvent.settled(
+              tx.identity,
+              NavigationOutcome.committed,
+              nav.revision + 1,
+              0,
+              [
+                for (final entry in tx.desired)
+                  NativeNavigationPresentation(
+                    lifetimeId: entry.lifetimeId,
+                    presentationId: entry.presentationId,
+                    rootNodeId: roots[entry.presentationId]!,
+                    presenterId: 0,
+                    kind: NavigationPresentation.page,
+                  ),
+              ],
+            ),
+          );
+          expect(
+            commands().last.action,
+            NativeNavigationAction.acknowledgeSettlement,
+          );
+        }
+
+        void release() {
+          final tx = nav.active!;
+          event(
+            NativeNavigationEvent.released(
+              tx.identity,
+              tx.releasePresentationIds,
+            ),
+          );
+        }
+
+        NavigationRouteSpec<String> route(String name) =>
+            NavigationRouteSpec<String>(
+              key: ValueKey(name),
+              compatibility: String,
+              presentation: NavigationPresentation.page,
+            );
+        final first = nav.push(route('home'));
+        await pump();
+        expect(builds, 0);
+        expect(nav.committed, isEmpty);
+        expect(session.engine.committedSnapshot.presentationRootIds.length, 1);
+        prepareContent();
+        expect(builds, 1);
+        expect(nav.committed, isEmpty);
+        settle();
+        release();
+        await first.committed;
+        final homeRoot = roots[nav.committed.single.presentationId]!;
+        final second = nav.push(route('details'));
+        await pump();
+        expect(nav.committed.length, 1);
+        prepareContent();
+        settle();
+        release();
+        await second.committed;
+        expect(nav.committed.length, 2);
+        expect(builds, 2);
+        final popped = nav.pop('done');
+        await pump();
+        prepareContent();
+        settle();
+        expect(nav.committed.length, 1);
+        expect(session.engine.committedSnapshot.presentationRootIds.length, 2);
+        release();
+        await popped;
+        expect(await second.result, 'done');
+        expect(session.engine.committedSnapshot.presentationRootIds, [
+          NativeNodeId(homeRoot),
+        ]);
+        expect(builds, 2);
+        expect(diagnostics, isEmpty);
+      },
+    );
+
+    test('native reset precedes Element disposal on session close', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      runApp(const _TestWidget(title: 'Owned content'));
+      final session = activeSessionForTesting!;
+      final root = session.rootElement;
+      var observedReset = false;
+      bindings.onReset = () {
+        observedReset = true;
+        expect(bindings.dispatcherRegistered, isFalse);
+        expect(root.mounted, isTrue);
+        expect(session.engine.committedSnapshot.isEmpty, isFalse);
+      };
+      session.close();
+      expect(observedReset, isTrue);
+      expect(root.mounted, isFalse);
+      expect(session.engine.committedSnapshot.isEmpty, isTrue);
+      expect(activeSessionForTesting, isNull);
+      session.close();
+      expect(bindings.resetCount, 2);
+      bindings.onReset = null;
+    });
+
+    test('failed native reset retains old tree until retry before new app', () {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      runApp(const _TestWidget(title: 'Old content'));
+      final session = activeSessionForTesting!;
+      final root = session.rootElement;
+      bindings.failReset = true;
+      expect(adapter.restartHook!, throwsStateError);
+      expect(root.mounted, isTrue);
+      expect(session.engine.committedSnapshot.isEmpty, isFalse);
+      expect(bindings.dispatcherRegistered, isFalse);
+      expect(activeSessionForTesting, same(session));
+      final commits = bindings.applyCount;
+      adapter.drain();
+      expect(bindings.applyCount, commits);
+      expect(
+        () => runApp(const _TestWidget(title: 'Too early')),
+        throwsStateError,
+      );
+      expect(root.mounted, isTrue);
+      expect(bindings.applyCount, commits);
+      bindings.failReset = false;
+      runApp(const _TestWidget(title: 'New content'));
+      expect(root.mounted, isFalse);
+      expect(session.engine.committedSnapshot.isEmpty, isTrue);
+      expect(activeSessionForTesting, isNot(same(session)));
+    });
+
+    for (final unavailable in [true, false]) {
+      test(
+        'reset requires fresh epoch before disposal (unavailable=$unavailable)',
+        () {
+          final bindings = _MockBindings();
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: _FakeAdapter(),
+          );
+          runApp(const _TestWidget(title: 'Owned content'));
+          final session = activeSessionForTesting!;
+          final root = session.rootElement;
+          bindings.unavailableEpoch = unavailable;
+          bindings.retainEpochOnReset = !unavailable;
+          expect(session.close, throwsStateError);
+          expect(root.mounted, isTrue);
+          expect(session.engine.committedSnapshot.isEmpty, isFalse);
+          expect(activeSessionForTesting, same(session));
+          bindings.unavailableEpoch = false;
+          bindings.retainEpochOnReset = false;
+          session.close();
+          expect(root.mounted, isFalse);
+          expect(activeSessionForTesting, isNull);
+        },
+      );
+    }
+
     test('hot restart clears session and resets host', () {
       final mockBindings = _MockBindings();
       final fakeAdapter = _FakeAdapter();
@@ -512,6 +3186,8 @@ void main() {
 
       runApp(const _TestWidget(title: 'First'));
       expect(activeSessionForTesting, isNotNull);
+      final oldRoot = activeSessionForTesting!.rootElement;
+      expect(oldRoot.navigationSessionEpoch, 41);
 
       // Trigger hot restart listener.
       expect(fakeAdapter.restartHook, isNotNull);
@@ -519,6 +3195,138 @@ void main() {
 
       expect(activeSessionForTesting, isNull);
       expect(mockBindings.resetCount, 2); // 1 initial + 1 on restart
+      runApp(const _TestWidget(title: 'New session'));
+      expect(activeSessionForTesting!.rootElement.navigationSessionEpoch, 43);
+      expect(identical(activeSessionForTesting!.rootElement, oldRoot), isFalse);
+    });
+
+    test('hot restart supersedes a pending scoped Navigator release', () async {
+      final bindings = _MockBindings();
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+      final oldRoute = _DisposalRoute<void>(builder: (_) => const SizedBox());
+      runApp(Navigator(onGenerateInitialRoutes: (_, _) => [oldRoute]));
+
+      Future<void> pump() async {
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+      }
+
+      List<NativeNavigationCommand> commands() => bindings.batches
+          .expand((batch) => batch.mutations)
+          .whereType<NavigationMutation>()
+          .map((mutation) => mutation.command)
+          .toList();
+
+      void deliver(NativeNavigationEvent event) {
+        bindings.dispatchNativeEvent(
+          event.identity.navigatorId,
+          'navigation',
+          NativeNavigationCodec.encodeEvent(event),
+        );
+        adapter.drain();
+      }
+
+      await pump();
+      final prepare = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      final incoming = prepare.edits.single.incoming!;
+      deliver(
+        NativeNavigationEvent.metrics(
+          prepare.identity,
+          incoming.presentationId,
+          1,
+          bindings.testEnvironment!,
+        ),
+      );
+      final begin = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.begin,
+      );
+      deliver(NativeNavigationEvent.began(begin.identity));
+      deliver(
+        NativeNavigationEvent.settled(
+          begin.identity,
+          NavigationOutcome.committed,
+          1,
+          0,
+          [incoming],
+        ),
+      );
+      deliver(NativeNavigationEvent.released(begin.identity, const []));
+      await pump();
+      expect(oldRoute.isActive, isTrue);
+
+      final oldSession = activeSessionForTesting!;
+      runApp(const SizedBox());
+      await pump();
+      final retirement = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.retireNavigator,
+      );
+      expect(oldRoute.isActive, isFalse);
+      expect(oldRoute.disposalCount, 0);
+      expect(
+        oldSession.engine.committedSnapshot[NativeNodeId(
+          retirement.identity.navigatorId,
+        )],
+        isNotNull,
+      );
+
+      adapter.restartHook!();
+      expect(bindings.dispatcherRegistered, isFalse);
+      expect(oldSession.rootElement.mounted, isFalse);
+      expect(oldRoute.disposalCount, 1);
+
+      final newRoute = _DisposalRoute<void>(builder: (_) => const SizedBox());
+      runApp(Navigator(onGenerateInitialRoutes: (_, _) => [newRoute]));
+      await pump();
+      final newSession = activeSessionForTesting!;
+      final newPrepare = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.prepare,
+      );
+      expect(newSession, isNot(same(oldSession)));
+      expect(newPrepare.identity.epoch, isNot(retirement.identity.epoch));
+      deliver(
+        NativeNavigationEvent.navigatorReleased(retirement.identity, const []),
+      );
+      expect(newSession.rootElement.mounted, isTrue);
+      expect(oldRoute.disposalCount, 1);
+      expect(newRoute.disposalCount, 0);
+      expect(
+        commands().where(
+          (command) =>
+              command.action == NativeNavigationAction.retireNavigator &&
+              command.identity.epoch == newPrepare.identity.epoch,
+        ),
+        isEmpty,
+      );
+
+      final newIncoming = newPrepare.edits.single.incoming!;
+      deliver(
+        NativeNavigationEvent.metrics(
+          newPrepare.identity,
+          newIncoming.presentationId,
+          1,
+          bindings.testEnvironment!,
+        ),
+      );
+      final newBegin = commands().lastWhere(
+        (command) => command.action == NativeNavigationAction.begin,
+      );
+      deliver(NativeNavigationEvent.began(newBegin.identity));
+      deliver(
+        NativeNavigationEvent.settled(
+          newBegin.identity,
+          NavigationOutcome.committed,
+          1,
+          0,
+          [newIncoming],
+        ),
+      );
+      deliver(NativeNavigationEvent.released(newBegin.identity, const []));
+      await pump();
+      expect(newRoute.isActive, isTrue);
+      expect(newRoute.disposalCount, 0);
     });
 
     test('hot reload (reassemble) triggers framework rebuild and flush', () {
@@ -530,6 +3338,8 @@ void main() {
       _dynamicTitle = 'Initial';
       runApp(const _ReloadableWidget());
       expect(mockBindings.applyCount, 1);
+      final root = activeSessionForTesting!.rootElement;
+      expect(root.navigationSessionEpoch, 41);
 
       // Simulate code change on reload.
       _dynamicTitle = 'UpdatedAfterReload';
@@ -540,7 +3350,62 @@ void main() {
 
       fakeAdapter.drain();
       expect(mockBindings.applyCount, 2);
+      runApp(const _TestWidget(title: 'Updated configuration'));
+      activeSessionForTesting!.updateEnvironment(
+        const MediaQueryData(size: Size(400, 800)),
+        TextDirection.ltr,
+      );
+      expect(identical(activeSessionForTesting!.rootElement, root), isTrue);
+      expect(root.navigationSessionEpoch, 41);
+      expect(mockBindings.resetCount, 1);
     });
+
+    test(
+      'native node readiness follows successful application root mounting',
+      () {
+        final bindings = _MockBindings();
+        setBootstrapTestOverrides(bindings: bindings, adapter: _FakeAdapter());
+        var ready = 0;
+        runApp(
+          _MountObservedControl(() {
+            expect(bindings.applyCount, 1);
+            expect(bindings.mountCount, 1);
+            ready++;
+          }),
+        );
+        expect(ready, 1);
+      },
+    );
+
+    test('failed application mount never notifies native node readiness', () {
+      final bindings = _MockBindings()..failMount = true;
+      setBootstrapTestOverrides(bindings: bindings, adapter: _FakeAdapter());
+      var ready = 0;
+      expect(
+        () => runApp(_MountObservedControl(() => ready++)),
+        throwsStateError,
+      );
+      expect(bindings.mountCount, 1);
+      expect(ready, 0);
+      expect(activeSessionForTesting, isNull);
+    });
+
+    test(
+      'unavailable native epoch fails before tree mounting or callback registration',
+      () {
+        final bindings = _MockBindings()..unavailableEpoch = true;
+        setBootstrapTestOverrides(bindings: bindings, adapter: _FakeAdapter());
+        expect(
+          () => runApp(const _TestWidget(title: 'No epoch')),
+          throwsStateError,
+        );
+        expect(bindings.resetCount, 1);
+        expect(bindings.applyCount, 0);
+        expect(bindings.mountCount, 0);
+        expect(bindings.dispatcherRegistered, isFalse);
+        expect(activeSessionForTesting, isNull);
+      },
+    );
 
     test('rejects incompatible ABI version with clear StateError', () {
       final mockBindings = _MockBindings(abiVer: 1);
@@ -558,6 +3423,51 @@ void main() {
           ),
         ),
       );
+    });
+
+    test(
+      'rejects an older ABI v4 host without retirement capability before reset',
+      () {
+        final mockBindings = _MockBindings()..scopedRetirementSupported = false;
+        setBootstrapTestOverrides(
+          bindings: mockBindings,
+          adapter: _FakeAdapter(),
+        );
+
+        expect(
+          () => runApp(const _TestWidget(title: 'Fail')),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('lacks scoped Navigator retirement support'),
+            ),
+          ),
+        );
+        expect(mockBindings.resetCount, 0);
+        expect(mockBindings.applyCount, 0);
+      },
+    );
+
+    test('rejects a host without zero-edit navigation before reset', () {
+      final mockBindings = _MockBindings()..zeroEditNavigationSupported = false;
+      setBootstrapTestOverrides(
+        bindings: mockBindings,
+        adapter: _FakeAdapter(),
+      );
+
+      expect(
+        () => runApp(const _TestWidget(title: 'Fail')),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('lacks zero-edit navigation transaction support'),
+          ),
+        ),
+      );
+      expect(mockBindings.resetCount, 0);
+      expect(mockBindings.applyCount, 0);
     });
 
     test('rejects unready host with clear StateError', () {

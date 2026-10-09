@@ -3,6 +3,7 @@ import 'dart:io';
 import '../assets/asset_sync.dart';
 import '../cache/runtime_cache.dart';
 import '../command_runner.dart';
+import '../links/link_sync.dart';
 import '../manifest/runtime_manifest.dart';
 import '../runtime/runtime_progress.dart';
 import '../terminal/runtime_progress_renderer.dart';
@@ -87,6 +88,8 @@ class RunCommand extends NativelyCommand {
       onProgress?.call('✓ Synced ${assetSync.assetCount} Natively $noun.');
     }
 
+    final linkDefine = syncNativelyLinks(projectDir);
+
     onProgress?.call('Resolving Natively runtime...');
     final runtimePath = await cache.ensureRuntime(
       manifest,
@@ -97,7 +100,7 @@ class RunCommand extends NativelyCommand {
     // Prepare platform files.
 
     final flutterBin = '$runtimePath/bin/flutter';
-    final args = ['run', ...extraArgs];
+    final args = ['run', ?linkDefine, ...extraArgs];
     if (device != null) {
       args.addAll(['-d', device]);
     }

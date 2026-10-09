@@ -5,6 +5,7 @@
 /// See `docs/MODULE_BOUNDARIES.md` and `ARCHITECTURE.md`.
 library;
 
+export 'src/app_link_configuration.dart';
 export 'src/clipboard.dart';
 export 'src/color.dart';
 export 'src/errors.dart';

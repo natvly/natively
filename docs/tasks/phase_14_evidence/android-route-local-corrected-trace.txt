@@ -1,0 +1,3 @@
+09-26 08:32:58.503 11225 11225 I NAVIGATION_RUNTIME: route bottom=2784 window bottom=2856 bars=72 overlap=0 reported=0.0
+09-26 08:34:19.972 11441 11441 I NAVIGATION_RUNTIME: route bottom=2784 window bottom=2856 bars=72 overlap=0 reported=0.0
+09-26 08:34:42.389 11561 11561 I NAVIGATION_RUNTIME: route bottom=2712 window bottom=2856 bars=144 overlap=0 reported=0.0

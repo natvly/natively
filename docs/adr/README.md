@@ -57,3 +57,20 @@ If a decision needs to change:
 - ADR-0017: Native-Backed Scrolling with Dart-Owned Structural Layout (accepted 2026-09-19)
 - ADR-0018: Lazy Viewport Virtualisation, Bounded Child Materialisation, and Cache Ranges (proposed; developer verification pending)
 - ADR-0022: Reconcile against observed native editing state (accepted 2026-09-25)
+
+- ADR-0023: Native navigation and routing (accepted 2026-09-26)
+- ADR-0024: iOS no-chrome interactive page pop (accepted 2026-10-01)
+- ADR-0025: Scoped Navigator retirement (accepted 2026-10-02)
+- ADR-0026: [Coherent Native Replacement Publication](0026-coherent-native-replacement-publication.md) (accepted by project-owner approval 2026-10-03; Android recreated-A coherent-handoff slice proven, broader rollout open)
+- ADR-0027: [Native Staging and Publication ABI for Coherent Replacement](0027-native-staging-and-publication-abi.md) (accepted by project-owner approval 2026-10-03; Android OPEN/STAGE/DRAWABLE/PUBLISH/PUBLISHED slice proven; iOS OPEN/STAGE/DRAWABLE passed, PUBLISH stopped; interaction-terminal rule narrowed by ADR-0028)
+- ADR-0028: [Platform-Native Terminal Outcomes During Coherent Publication](0028-platform-native-terminal-outcomes-during-publication.md) (accepted by explicit project-owner approval 2026-10-04; narrows only ADR-0027's ordinary structural-publication interaction-terminal rule)
+- ADR-0029: [NativeApp application API naming](0029-native-app-api-naming.md) (accepted by explicit project-owner approval 2026-10-05; amends ADR-0023 naming only)
+- ADR-0030: [Router location and public driver contract](0030-router-location-and-driver-contract.md) (accepted by explicit project-owner approval 2026-10-05; `NativeRoute.presentation` amendment approved 2026-10-06; authorises Phase 14C only)
+- ADR-0031: [Router policy and redirect continuation](0031-router-policy-and-redirect-continuation.md) (accepted by explicit project-owner architecture approval 2026-10-06; public nullable-string guard API, direct `NativeRouteState` parameter and reactive `refreshListenable` corrected/accepted 2026-10-06; automatic original-intent reevaluation and removal of public continuation plumbing approved 2026-10-07; Phase 14D COMPLETE by project-owner approval 2026-10-07)
+- ADR-0032: [Native URI ingress and deep-link delivery](0032-native-uri-ingress-and-deep-link-delivery.md) (accepted by explicit project-owner approval 2026-10-07; Phase 14E COMPLETE by project-owner approval 2026-10-08, subject to ADR-0033's N02 deferral)
+- ADR-0033: [Defer physical iOS Universal Link association proof](0033-deferred-physical-ios-universal-link-association.md) (accepted by explicit project-owner approval 2026-10-08; amends only ADR-0032's Phase 14E acceptance timing)
+- ADR-0034: [Configuration-only navigation transactions](0034-configuration-only-navigation-transactions.md) (accepted by explicit project-owner ADR/ABI approval 2026-10-08)
+
+## Proposed decisions awaiting review
+
+None for Phase 14E.

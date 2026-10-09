@@ -29,6 +29,7 @@ Public API documentation and marketing must not claim more support than this fil
 | BuildContext | experimental | In-memory lifecycle context subset (`widget`, `mounted`) (Phase 1) |
 | Key | experimental | `Key`, `LocalKey`, `ValueKey<T>` identity tests passing (Phase 1) |
 | inherited dependencies | experimental | `InheritedWidget`, `InheritedElement`, `InheritedModel`, `InheritedModelElement` with granular aspect tracking (Phase 10) |
+| Listenable / ChangeNotifier / ValueNotifier | experimental | Existing foundation notification primitives; `ChangeNotifier` is available from the canonical `package:natively` barrel for application-owned Router policy inputs. The pinned API classification is in `docs/API_FIDELITY.md`. |
 
 
 ## Geometry
@@ -566,3 +567,36 @@ Flutter pointer/gesture/editor-internal scroll knobs other than admitted `scroll
 smart-dash/smart-quote switches, handwriting/personalized-learning/inline-
 prediction switches, and custom obscuring characters. The exhaustive pinned
 baseline classification is in `docs/API_FIDELITY.md`.
+
+## Native navigation — accepted experimental Phase 14 subset
+
+| Feature | Status | Scope / remaining proof |
+|---|---|---|
+| Navigator / NavigatorState | experimental | Explicit `onGenerateInitialRoutes`; `initialRoute` passed only to that factory; nearest/root `of`/`maybeOf`; static/instance typed `push`, `pop`, `canPop`. Staged entries are excluded from committed queries. Rapid identical pending pushes share one result future, and repeated pops of the same departing top route are ignored. |
+| Route / RouteSettings | experimental | Settings metadata, navigator association, committed `didChangeNext`/`didPopNext` lifecycle hooks, typed `popped`, committed `isActive`/`isCurrent`/`isFirst`/`hasActiveRouteBelow`. Results settle once; native release precedes retirement and owner-invoked `dispose()` (overrides must call super). Scoped teardown uses the accepted ADR-0025 retirement lifecycle. |
+| NativePageRoute<T> | experimental | Natively-specific `builder` and optional `settings`; retained page content with native UIKit/FragmentManager transitions. No MaterialPageRoute/Flutter overlay promise. |
+| Native page, modal and sheet presentation / native Back | experimental | The existing `NavigationPresentation` values map to UIKit page/modal/sheet and Android FragmentManager/Material presentation. Native Back, interactive page cancellation/completion, Android predictive Back, and the exercised native sheet dismissal paths retain native interaction ownership. Accepted evidence and platform limits are recorded in the Phase 14 navigation and scoped-retirement records; no arbitrary Flutter transition or presentation styling is admitted. |
+| Scoped Navigator ownership and retirement | experimental | Logical removal disables old actions immediately; native-owned branches remain leased until exact terminal release. Results and State disposal occur once, with release-before-disposal and descendant/sibling isolation under ADR-0025. This is Element lifecycle behavior, with no public retirement API. It does not admit arbitrary nested-stack coordination. |
+| NavigationFailure | experimental | Existing Navigator failure type, exposed through the widgets barrel so application bootstrap can distinguish a superseded ingress request from other navigation errors without crossing package-internal boundaries. |
+| NativeApp / NativeApp.router | experimental | Application composition over the existing Navigator; `home` starts an imperative page, while `router` starts from the driver's `defaultLocation`. Both application entry points passed targeted real-host checks on iOS and Android; Phase 14C technical acceptance and project-owner completion approval are recorded. |
+| RouterDriver / Router / NativeRoute<T> / NativeRouteState / NavigationPage<T> | experimental | Phase 14C location matching, named generation, immutable decoded builder context, and public configuration/driver values. `NativeRoute.routes` holds nested route declarations. `NativeRoute.presentation` uses the existing `NavigationPresentation.page/modal/sheet` type, defaults to page, and requires a valid base presenter for overlays. `Route<T>` and `NativePageRoute<T>` retain their separate one-use meanings. Phase 14D nullable-string guards receiving `NativeRouteState`, redirects, async resolution, internal original-intent retry and Router-scoped `refreshListenable` are complete with project-owner approval dated 2026-10-07. A redirected typed push/replace retains a private unbound caller result until the intended destination commits; direct route results are unchanged. Unannotated `NativeRoute` declarations admit typed path/name requests under actual returned-value validation. Equivalent nested child spellings and direct incoming page-plus-terminal sheet/modal hierarchies are admitted under the existing presenter and lifecycle rules. `RouterContinuation`, `NavigatorState.redirectContinuation` and `resumeContinuation` are not public; application state notification or `reevaluateRoutes()` triggers retry. Phase 14E framework URI ingress is admitted under the existing Router and Navigator ownership model after project-owner completion approval on 2026-10-08. |
+| Framework URI ingress and link configuration | experimental | **ACCEPTED — EXPERIMENTAL** by project-owner approval on 2026-10-08. Cold and warm native callbacks pass through the host-owned delivery store, canonical URI mapping and existing RouterDriver/Navigator transaction lifecycle. The accepted subset covers the configured origin, path prefix, path and query mapping, delivery identity and acknowledgement, and configuration-only zero-edit preparation with native capability negotiation under ADR-0034. Normal physical-device iOS Universal Link association and OS selection on the future production sample application's domain remain **DEFERRED UNDER ADR-0033 — OWNER APPROVED** as N02; controlled scene callbacks do not establish that OS proof. |
+| Navigator path/name methods | experimental | `pushPath`/`pushNamed`, `goPath`/`goNamed`, and `replacePath`/`replaceNamed` use the existing Navigator transaction and result ownership. Pure Dart, mounted framework, targeted iOS/Android real-host Router paths and the permanent native gate are recorded; Phase 14C has project-owner completion approval dated 2026-10-06. |
+| Public navigation beyond this subset | planned | Later navigation surface remains outside the accepted Phase 14 scope. N02 physical production-domain iOS Universal Link association and normal OS selection remain deferred under accepted ADR-0033. |
+
+The complete baseline parameter/property classifications and intentional deviations
+are in [the Phase 14 API audit](tasks/phase_14_api_audit.md). Omitted parameters
+are unavailable at compile time, never silently accepted. Arbitrary mounted
+Navigator replacement/removal, full nested native stack coordination and focus
+handoff are not admitted by this subset. Nearest/root *scope lookup* is tested;
+that is not a claim of complete nested presentation support.
+
+Evidence: two pinned Flutter 3.47.2 behavior-oracle tests, corresponding real-engine
+Dart bootstrap tests, existing native adapter suites, and Android API 35 / iOS 26 simulator runtime
+first-route/push/pop using only public application APIs. Both verify a typed
+result, retained home content and released detail content, followed by a second
+push and native-origin back returning null. iOS uses UIKit programmatic pop for
+that case; this is not interactive swipe-cancellation evidence. The later
+Phase 14 acceptance record supplies the separate interaction and ingress
+evidence. Phase 14 completion was approved on 2026-10-08; the admitted subset
+does not claim complete Flutter Navigator or Router API compatibility.

@@ -27,7 +27,18 @@ enum class NativelyWireError(val code: Int) {
     MALFORMED_UTF8(-16),
     SELF_PARENTING(-17),
     ACTIVE_EVENT_REGISTRATIONS(-18),
-    HOST_NOT_READY(-19);
+    HOST_NOT_READY(-19),
+    INVALID_NAVIGATION(-20),
+    NAVIGATION_UNAVAILABLE(-21),
+    NAVIGATION_FAILED(-22),
+    INVALID_PUBLICATION(-23),
+    PUBLICATION_STALE_EPOCH(-24),
+    PUBLICATION_SCOPE_MISMATCH(-25),
+    PUBLICATION_BASELINE_MISMATCH(-26),
+    PUBLICATION_GEOMETRY_MISMATCH(-27),
+    PUBLICATION_PLATFORM_UNAVAILABLE(-28),
+    PUBLICATION_STAGE_FAILED(-29),
+    PUBLICATION_NOT_DRAWABLE(-30);
 
     companion object {
         fun fromCode(code: Int): NativelyWireError =
@@ -72,6 +83,64 @@ sealed class NativelyValue {
  * Decoded mutation commands matching docs/FFI_ABI.md record opcodes.
  */
 sealed class NativelyCommand {
+    data class PublicationOpen(
+        val sessionEpoch: Long,
+        val boundaryNodeId: Long,
+        val publicationId: Long,
+        val expectedPublishedGeneration: Long,
+        val candidateRootId: Long,
+        val oldRootId: Long,
+        val scopeKind: Int
+    ) : NativelyCommand()
+
+    data class PublicationRequiredPresentation(
+        val navigatorNodeId: Long,
+        val presentationId: Long,
+        val contentRootId: Long,
+        val metricsGeneration: Long
+    )
+
+    data class PublicationStage(
+        val sessionEpoch: Long,
+        val boundaryNodeId: Long,
+        val publicationId: Long,
+        val expectedPublishedGeneration: Long,
+        val candidateRootId: Long,
+        val stageRevision: Long,
+        val required: List<PublicationRequiredPresentation>,
+        val mutations: List<NativelyCommand>,
+        val mutationBytes: ByteArray
+    ) : NativelyCommand()
+
+    data class PublicationPublish(
+        val sessionEpoch: Long,
+        val boundaryNodeId: Long,
+        val publicationId: Long,
+        val expectedPublishedGeneration: Long,
+        val candidateRootId: Long,
+        val stageRevision: Long,
+        val mutations: List<NativelyCommand>,
+        val mutationBytes: ByteArray
+    ) : NativelyCommand()
+
+    data class PublicationAbort(
+        val sessionEpoch: Long,
+        val boundaryNodeId: Long,
+        val publicationId: Long,
+        val expectedPublishedGeneration: Long,
+        val candidateRootId: Long,
+        val reason: Int
+    ) : NativelyCommand()
+
+    data class PublicationQueryStatus(
+        val sessionEpoch: Long,
+        val boundaryNodeId: Long,
+        val publicationId: Long,
+        val expectedPublishedGeneration: Long,
+        val candidateRootId: Long
+    ) : NativelyCommand()
+
+    data class Navigation(val command: NativelyNavigationCommand) : NativelyCommand()
     data class CreateNode(val id: Long, val type: String) : NativelyCommand()
     data class DeleteNode(val id: Long) : NativelyCommand()
     data class InsertChild(val parentId: Long, val childId: Long, val index: Int) : NativelyCommand()
@@ -103,12 +172,12 @@ sealed class NativelyCommand {
 }
 
 /**
- * Canonical Little-Endian binary wire protocol decoder (ABI v3).
+ * Canonical Little-Endian binary wire protocol decoder (ABI v5).
  */
 class NativelyWireDecoder {
     companion object {
         const val MAGIC = 0x5654414E // 'NATV' in Little-Endian
-        const val ABI_VERSION = 3
+        const val ABI_VERSION = 5
         const val HEADER_SIZE = 16
 
         const val OPCODE_CREATE_NODE: Byte = 0x01
@@ -315,6 +384,164 @@ class NativelyWireDecoder {
                     )
                 }
 
+                0x0C.toByte() -> {
+                    if (le.remaining() < 5) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val action = le.get().toInt() and 0xff
+                    val length = le.int.toLong() and 0xffffffffL
+                    if (length > le.remaining()) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val body = le.slice().order(ByteOrder.LITTLE_ENDIAN)
+                    body.limit(length.toInt())
+                    commands.add(NativelyCommand.Navigation(decodeNavigation(action, body)))
+                    le.position(le.position() + length.toInt())
+                }
+                0x0D.toByte() -> {
+                    if (le.remaining() < 5) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val action = le.get().toInt() and 0xff
+                    val length = le.int.toLong() and 0xffffffffL
+                    if (le.remaining() < length) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    when (action) {
+                        1 -> {
+                            if (length != 49L) throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            val values = LongArray(6) { le.long }
+                            val scopeKind = le.get().toInt() and 0xff
+                            if (values.any { it < 0L } || values[0] == 0L || values[2] == 0L ||
+                                (values[4] == 0L && values[5] == 0L) ||
+                                values[4] == values[5] ||
+                                scopeKind !in 0..1 ||
+                                (scopeKind == 0 && values[1] == 0L) ||
+                                (scopeKind == 1 && values[1] != 0L)) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            commands.add(NativelyCommand.PublicationOpen(
+                                values[0], values[1], values[2], values[3], values[4], values[5], scopeKind
+                            ))
+                        }
+                        2 -> {
+                            if (length < 58L) throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            val body = le.slice().order(ByteOrder.LITTLE_ENDIAN)
+                            body.limit(length.toInt())
+                            val values = LongArray(6) { body.long }
+                            if (values.any { it < 0L } || values[0] == 0L || values[1] == 0L ||
+                                values[2] == 0L || values[5] == 0L) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            val requiredCount = body.short.toInt() and 0xffff
+                            if (length < 58L + requiredCount.toLong() * 32L) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            val required = ArrayList<NativelyCommand.PublicationRequiredPresentation>(requiredCount)
+                            var previousNavigator = 0L
+                            var previousPresentation = 0L
+                            repeat(requiredCount) {
+                                val navigator = body.long
+                                val presentation = body.long
+                                val contentRoot = body.long
+                                val generation = body.long
+                                if (navigator <= 0L || presentation <= 0L || contentRoot <= 0L ||
+                                    generation <= 0L || navigator < previousNavigator ||
+                                    (navigator == previousNavigator && presentation <= previousPresentation)) {
+                                    throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                                }
+                                required.add(NativelyCommand.PublicationRequiredPresentation(
+                                    navigator, presentation, contentRoot, generation
+                                ))
+                                previousNavigator = navigator
+                                previousPresentation = presentation
+                            }
+                            val mutationCount = body.int.toLong() and 0xffffffffL
+                            val mutationLength = body.int.toLong() and 0xffffffffL
+                            if (length != 58L + requiredCount.toLong() * 32L + mutationLength ||
+                                mutationCount > Int.MAX_VALUE || mutationLength > Int.MAX_VALUE) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            val nestedBytes = ByteArray(mutationLength.toInt())
+                            body.get(nestedBytes)
+                            val nestedPacket = ByteBuffer.allocate(HEADER_SIZE + nestedBytes.size)
+                                .order(ByteOrder.LITTLE_ENDIAN)
+                            nestedPacket.putInt(MAGIC)
+                            nestedPacket.putInt(ABI_VERSION)
+                            nestedPacket.putInt(mutationCount.toInt())
+                            nestedPacket.putInt(nestedBytes.size)
+                            nestedPacket.put(nestedBytes)
+                            nestedPacket.flip()
+                            val nested = decode(nestedPacket)
+                            if (nested.any { it is NativelyCommand.PublicationOpen ||
+                                    it is NativelyCommand.PublicationStage ||
+                                    it is NativelyCommand.PublicationPublish ||
+                                    it is NativelyCommand.PublicationAbort ||
+                                    it is NativelyCommand.PublicationQueryStatus }) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            commands.add(NativelyCommand.PublicationStage(
+                                values[0], values[1], values[2], values[3], values[4], values[5],
+                                required, nested, nestedBytes
+                            ))
+                            le.position(le.position() + length.toInt())
+                        }
+                        3 -> {
+                            if (length < 56L) throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            val body = le.slice().order(ByteOrder.LITTLE_ENDIAN)
+                            body.limit(length.toInt())
+                            val values = LongArray(6) { body.long }
+                            if (values.any { it < 0L } || values[0] == 0L || values[1] == 0L ||
+                                values[2] == 0L || values[5] == 0L) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            val mutationCount = body.int.toLong() and 0xffffffffL
+                            val mutationLength = body.int.toLong() and 0xffffffffL
+                            if (length != 56L + mutationLength ||
+                                mutationCount > Int.MAX_VALUE || mutationLength > Int.MAX_VALUE) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            val nestedBytes = ByteArray(mutationLength.toInt())
+                            body.get(nestedBytes)
+                            val nestedPacket = ByteBuffer.allocate(HEADER_SIZE + nestedBytes.size)
+                                .order(ByteOrder.LITTLE_ENDIAN)
+                            nestedPacket.putInt(MAGIC)
+                            nestedPacket.putInt(ABI_VERSION)
+                            nestedPacket.putInt(mutationCount.toInt())
+                            nestedPacket.putInt(nestedBytes.size)
+                            nestedPacket.put(nestedBytes)
+                            nestedPacket.flip()
+                            val nested = decode(nestedPacket)
+                            if (nested.any { it is NativelyCommand.PublicationOpen ||
+                                    it is NativelyCommand.PublicationStage ||
+                                    it is NativelyCommand.PublicationPublish ||
+                                    it is NativelyCommand.PublicationAbort ||
+                                    it is NativelyCommand.PublicationQueryStatus }) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            commands.add(NativelyCommand.PublicationPublish(
+                                values[0], values[1], values[2], values[3], values[4], values[5],
+                                nested, nestedBytes
+                            ))
+                            le.position(le.position() + length.toInt())
+                        }
+                        4 -> {
+                            if (length != 41L) throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            val values = LongArray(5) { le.long }
+                            val reason = le.get().toInt() and 0xff
+                            if (values.any { it < 0L } || values[0] == 0L || values[2] == 0L ||
+                                reason !in 0..2) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            commands.add(NativelyCommand.PublicationAbort(
+                                values[0], values[1], values[2], values[3], values[4], reason
+                            ))
+                        }
+                        5 -> {
+                            if (length != 40L) throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            val values = LongArray(5) { le.long }
+                            if (values.any { it < 0L } || values[0] == 0L || values[2] == 0L) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            commands.add(NativelyCommand.PublicationQueryStatus(
+                                values[0], values[1], values[2], values[3], values[4]
+                            ))
+                        }
+                        else -> throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                    }
+                }
                 else -> throw NativelyWireException(NativelyWireError.UNKNOWN_OPCODE)
             }
         }
@@ -477,4 +704,211 @@ class NativelyWireDecoder {
             else -> throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
         }
     }
+}
+
+/** Owned decoded values; no incoming direct ByteBuffer is retained. */
+/** Event payloads use the existing dispatcher; progress intentionally has no encoding. */
+object NativelyNavigationEvents {
+    private fun frame(identity: NativelyNavigationIdentity, tag: Int, size: Int,
+                      write: (ByteBuffer) -> Unit): ByteArray {
+        require(identity.epoch > 0 && identity.navigator > 0 && identity.transaction > 0 && identity.revision >= 0)
+        val buffer = ByteBuffer.allocate(39 + size).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putShort(1).put(tag.toByte()).putInt(32 + size)
+        buffer.putLong(identity.epoch).putLong(identity.navigator)
+            .putLong(identity.transaction).putLong(identity.revision)
+        write(buffer)
+        check(!buffer.hasRemaining())
+        return buffer.array()
+    }
+
+    fun began(id: NativelyNavigationIdentity) = frame(id, 3, 0) {}
+
+    fun start(id: NativelyNavigationIdentity, lifetime: Long, presentation: Long): ByteArray {
+        require(id.transaction % 2L == 0L && lifetime > 0 && presentation > 0)
+        return frame(id, 1, 16) { it.putLong(lifetime).putLong(presentation) }
+    }
+
+    fun status(id: NativelyNavigationIdentity, phase: Int): ByteArray {
+        require(phase in 0..5)
+        return frame(id, 7, 1) { it.put(phase.toByte()) }
+    }
+
+    fun fault(id: NativelyNavigationIdentity, error: Int): ByteArray {
+        require(error < 0)
+        return frame(id, 6, 4) { it.putInt(error) }
+    }
+
+    fun released(id: NativelyNavigationIdentity, presentations: List<Long>): ByteArray {
+        require(presentations.size <= 65535 && presentations.toSet().size == presentations.size)
+        require(presentations.all { it > 0 })
+        return frame(id, 5, 2 + presentations.size * 8) { buffer ->
+            buffer.putShort(presentations.size.toShort())
+            presentations.forEach { buffer.putLong(it) }
+        }
+    }
+
+    fun navigatorReleased(id: NativelyNavigationIdentity, presentations: List<Long>): ByteArray {
+        require(presentations.size <= 65535 && presentations.toSet().size == presentations.size)
+        require(presentations.all { it > 0 } && presentations == presentations.sorted())
+        return frame(id, 8, 2 + presentations.size * 8) { buffer ->
+            buffer.putShort(presentations.size.toShort())
+            presentations.forEach { buffer.putLong(it) }
+        }
+    }
+
+    fun metrics(id: NativelyNavigationIdentity, presentation: Long, generation: Long,
+                environment: NativelyEnvironmentSnapshot): ByteArray {
+        require(presentation > 0 && generation > 0)
+        val bytes = environment.encode()
+        val values = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        // NATE v2 puts its direction/orientation pair between the inset groups.
+        for (offset in (8..120 step 8) + (136..168 step 8)) {
+            val value = values.getDouble(offset)
+            require(value.isFinite() && value >= 0)
+        }
+        require(environment.logicalWidth > 0 && environment.logicalHeight > 0 &&
+            environment.devicePixelRatio > 0 && environment.textScaleFactor > 0)
+        require(environment.orientation in 0..1 && environment.textDirection in 0..1)
+        return frame(id, 2, 192) { it.putLong(presentation).putLong(generation).put(bytes) }
+    }
+
+    fun settled(id: NativelyNavigationIdentity, outcome: Int, revision: Long,
+                error: Int, projection: List<NativelyNavigationPresentation>): ByteArray {
+        require(outcome in 0..2)
+        require(outcome != 0 || id.revision < Long.MAX_VALUE)
+        require(revision == id.revision + if (outcome == 0) 1L else 0L)
+        require(if (outcome == 2) error < 0 else error == 0)
+        require(projection.size <= 65535 && (projection.isNotEmpty() || (outcome == 2 && id.revision == 0L)))
+        val lifetimes = mutableSetOf<Long>(); val presentations = mutableSetOf<Long>(); val roots = mutableSetOf<Long>()
+        projection.forEachIndexed { index, p ->
+            require(p.lifetime > 0 && p.presentation > 0 && p.root > 0 && p.kind in 0..2)
+            require(lifetimes.add(p.lifetime) && presentations.add(p.presentation) && roots.add(p.root))
+            require(if (p.kind == 0) p.presenter == 0L else
+                index > 0 && index == projection.lastIndex && p.presenter == projection[index - 1].presentation)
+        }
+        return frame(id, 4, 15 + projection.size * 33) { buffer ->
+            buffer.put(outcome.toByte()).putLong(revision).putInt(error).putShort(projection.size.toShort())
+            projection.forEach { p ->
+                buffer.putLong(p.lifetime).putLong(p.presentation).putLong(p.root)
+                    .putLong(p.presenter).put(p.kind.toByte())
+            }
+        }
+    }
+}
+
+data class NativelyNavigationIdentity(val epoch: Long, val navigator: Long, val transaction: Long, val revision: Long)
+data class NativelyNavigationPresentation(val lifetime: Long, val presentation: Long, val root: Long, val presenter: Long, val kind: Int)
+data class NativelyNavigationEdit(val kind: Int, val index: Long, val lifetime: Long = 0, val oldPresentation: Long = 0, val incoming: NativelyNavigationPresentation? = null)
+data class NativelyNavigationCommand(
+    val action: Int, val identity: NativelyNavigationIdentity,
+    val edits: List<NativelyNavigationEdit> = emptyList(),
+    val presentation: Long = 0, val generation: Long = 0,
+    val outcome: Int = 0, val actualRevision: Long = 0
+)
+
+/** Validates a decoded delta against committed ownership without mutating it. */
+fun NativelyNavigationCommand.project(
+    committed: List<NativelyNavigationPresentation>,
+    committedRevision: Long,
+    rootAvailable: (Long) -> Boolean,
+): List<NativelyNavigationPresentation> {
+    fun valid(condition: Boolean) {
+        if (!condition) throw NativelyWireException(NativelyWireError.INVALID_NAVIGATION)
+    }
+    valid(action == 1 && identity.revision == committedRevision)
+    val next = committed.toMutableList()
+    val oldLifetimes = committed.map { it.lifetime }.toSet()
+    val oldPresentations = committed.map { it.presentation }.toSet()
+    val oldRoots = committed.map { it.root }.toSet()
+    for (edit in edits) {
+        valid(edit.index >= 0 && edit.index <= next.size)
+        val index = edit.index.toInt()
+        when (edit.kind) {
+            0 -> {
+                valid(index < next.size)
+                val old = next[index]
+                valid(old.lifetime == edit.lifetime && old.presentation == edit.oldPresentation)
+                next.removeAt(index)
+            }
+            1 -> {
+                val incoming = edit.incoming ?: throw NativelyWireException(NativelyWireError.INVALID_NAVIGATION)
+                valid(incoming.lifetime !in oldLifetimes && incoming.presentation !in oldPresentations && incoming.root !in oldRoots)
+                next.add(index, incoming)
+            }
+            2 -> {
+                valid(index < next.size)
+                val old = next[index]
+                val incoming = edit.incoming ?: throw NativelyWireException(NativelyWireError.INVALID_NAVIGATION)
+                valid(old.presentation == edit.oldPresentation && old.lifetime == incoming.lifetime && old.root == incoming.root)
+                valid(incoming.presentation !in oldPresentations)
+                next[index] = incoming
+            }
+            else -> valid(false)
+        }
+    }
+    valid(next.isNotEmpty() && next.size <= 65535)
+    valid(next.map { it.lifetime }.toSet().size == next.size &&
+        next.map { it.presentation }.toSet().size == next.size &&
+        next.map { it.root }.toSet().size == next.size)
+    next.forEachIndexed { index, p ->
+        valid(p.lifetime > 0 && p.presentation > 0 && p.root > 0 && rootAvailable(p.root))
+        valid(p.kind in 0..2 && if (p.kind == 0) p.presenter == 0L else
+            index > 0 && index == next.lastIndex && p.presenter == next[index - 1].presentation)
+    }
+    return next.toList()
+}
+
+private fun decodeNavigation(action: Int, body: ByteBuffer): NativelyNavigationCommand {
+    fun valid(condition: Boolean) { if (!condition) throw NativelyWireException(NativelyWireError.INVALID_NAVIGATION) }
+    fun need(count: Int) { if (body.remaining() < count) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER) }
+    fun u8(): Int { need(1); return body.get().toInt() and 0xff }
+    fun u16(): Int { need(2); return body.short.toInt() and 0xffff }
+    fun u32(): Long { need(4); return body.int.toLong() and 0xffffffffL }
+    fun id(allowZero: Boolean = false): Long { need(8); val value = body.long; valid(if (allowZero) value >= 0 else value > 0); return value }
+    fun presentation(): NativelyNavigationPresentation {
+        val p = NativelyNavigationPresentation(id(), id(), id(), id(true), u8())
+        valid(p.kind in 0..2 && if (p.kind == 0) p.presenter == 0L else p.presenter > 0 && p.presenter != p.presentation)
+        return p
+    }
+    valid(action in 1..6)
+    val identity = NativelyNavigationIdentity(id(), id(), id(), id(true))
+    val result = when (action) {
+        1 -> {
+            valid(identity.transaction % 2L == 1L)
+            val count = u16(); need(count * 21)
+            val edits = ArrayList<NativelyNavigationEdit>()
+            var additions = false; var previousRemove = 0x100000000L; var previousAdd = -1L
+            val incoming = HashSet<Long>(); val outgoing = HashSet<Long>(); val lifetimes = HashSet<Long>(); val roots = HashSet<Long>()
+            repeat(count) {
+                val kind = u8(); valid(kind in 0..2); val index = u32()
+                if (kind == 0) {
+                    valid(!additions && index < previousRemove); previousRemove = index
+                    val lifetime = id(); val old = id(); valid(outgoing.add(old))
+                    edits.add(NativelyNavigationEdit(kind, index, lifetime, old))
+                } else {
+                    additions = true; valid(index > previousAdd); previousAdd = index
+                    val old = if (kind == 2) id() else 0L
+                    val p = presentation()
+                    valid(incoming.add(p.presentation) && lifetimes.add(p.lifetime) && roots.add(p.root))
+                    if (kind == 2) valid(old != p.presentation && outgoing.add(old))
+                    edits.add(NativelyNavigationEdit(kind, index, oldPresentation = old, incoming = p))
+                }
+            }
+            valid(incoming.intersect(outgoing).isEmpty())
+            NativelyNavigationCommand(action, identity, edits.toList())
+        }
+        2 -> NativelyNavigationCommand(action, identity, presentation = id(), generation = id())
+        4 -> {
+            val outcome = u8(); valid(outcome in 0..2); val revision = id(true)
+            valid(outcome != 0 || identity.revision < Long.MAX_VALUE)
+            valid(revision == identity.revision + if (outcome == 0) 1L else 0L)
+            NativelyNavigationCommand(action, identity, outcome = outcome, actualRevision = revision)
+        }
+        else -> {
+            if (action == 6) valid(identity.transaction % 2L == 1L)
+            NativelyNavigationCommand(action, identity)
+        }
+    }
+    valid(!body.hasRemaining())
+    return result
 }

@@ -94,6 +94,50 @@ void main() {
           contains('applicationId = "com.example.mycoolapp"'),
         );
         expect(androidBuild, isNot(contains('com.example.my_cool_app')));
+        expect(androidBuild, contains('proguardFiles("proguard-rules.pro")'));
+
+        // Debug acceptance activities must compile outside the source checkout.
+        const sharedProbePath =
+            '../../natively_sdk/tool/native_navigation_probe/shared';
+        expect(androidBuild, contains('java.srcDir("$sharedProbePath")'));
+        expect(
+          androidBuild,
+          isNot(contains('../../../../tool/native_navigation_probe/shared')),
+        );
+        final generatedSheet = File(
+          '${projectDir.path}/android/app/$sharedProbePath/com/natively/probe/ComposedSheet.java',
+        );
+        expect(generatedSheet.existsSync(), isTrue);
+        expect(
+          generatedSheet.readAsStringSync(),
+          contains('extends DialogFragment'),
+        );
+
+        final androidKeepRules = File(
+          '${projectDir.path}/android/app/proguard-rules.pro',
+        );
+        expect(androidKeepRules.existsSync(), isTrue);
+        expect(
+          androidKeepRules.readAsStringSync(),
+          contains('com.natively.android.NativelyAndroidBridge'),
+        );
+        final generatedIngressJni = File(
+          '${projectDir.path}/natively_sdk/native/android/src/main/cpp/natively_android_jni.cpp',
+        ).readAsStringSync();
+        expect(
+          generatedIngressJni,
+          contains(
+            'Java_com_example_mycoolapp_MainActivity_nativeIngressCapture',
+          ),
+        );
+        expect(
+          generatedIngressJni,
+          isNot(
+            contains(
+              'Java_com_natively_counter_MainActivity_nativeIngressCapture',
+            ),
+          ),
+        );
 
         final generatedAndroidPackage = Directory(
           '${projectDir.path}/android/app/src/main/kotlin/com/example/mycoolapp',
@@ -160,6 +204,8 @@ void main() {
         for (final source in [
           'NativelyTextStyleResolver.swift',
           'NativelyMeasurementHost.swift',
+          'NativelyNavigationTransaction.swift',
+          'NativelyPageNavigation.swift',
         ]) {
           expect(xcodeProject, contains('$source in Sources'));
           expect(

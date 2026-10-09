@@ -13,7 +13,10 @@ class NativeMaterializationResult {
     this.observedDiffBase,
     this.changeSet = NativeChangeSet.full,
     this.materializedNodeCount,
+    this.preCommitMutations = const [],
     this.additionalMutations = const [],
+    this.buildCommitBatch,
+    this.promoteSnapshotOnCommit = true,
     this.onCommitSuccess,
     this.onCommitFailure,
   });
@@ -37,9 +40,24 @@ class NativeMaterializationResult {
   /// materializer did not expose a precise count.
   final int? materializedNodeCount;
 
+  /// Mutations that must be applied before the ordinary tree diff in the
+  /// same native commit. Publication admission uses this ordering so the host
+  /// can close an old projection to new input before processing replacement
+  /// mutations. The materializer still owns their production and validation.
+  final List<NativeMutation> preCommitMutations;
+
   /// Imperative or out-of-band mutations produced during materialisation
   /// (e.g., programmatic scroll jumps or imperative commands queued by widgets/elements).
   final List<NativeMutation> additionalMutations;
+
+  /// Optionally encloses the canonical diff and supplemental mutations in a
+  /// native publication record. The engine still computes the ordinary diff
+  /// against the last published snapshot before invoking this builder.
+  final MutationBatch Function(MutationBatch ordinaryBatch)? buildCommitBatch;
+
+  /// Whether a successful host commit makes [snapshot] the published baseline.
+  /// OPEN/STAGE commits retain the old baseline; PUBLISH advances it.
+  final bool promoteSnapshotOnCommit;
 
   /// Invoked when the transaction committing these mutations succeeds.
   final void Function()? onCommitSuccess;

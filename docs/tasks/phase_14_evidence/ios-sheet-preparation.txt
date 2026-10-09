@@ -1,0 +1,9 @@
+Platform: iPhone 17 Pro simulator, iOS 26.3
+Result: targeted XCTest passed (1 test, 0 failures)
+Characterization only: this does not establish the required handshake.
+
+Test Case '-[RunnerTests.RunnerTests testNavigationSheetPreparationCapability]' started.
+NAVIGATION_PREPARE before-present container=nil destination=(0.0, 0.0, 402.0, 874.0)
+NAVIGATION_PREPARE after-present-call container=nil destination=(0.0, 0.0, 402.0, 874.0)
+NAVIGATION_PREPARE settled container=Optional((0.0, 0.0, 402.0, 874.0)) destination=(0.0, 0.0, 402.0, 812.0)
+Test Case '-[RunnerTests.RunnerTests testNavigationSheetPreparationCapability]' passed (0.787 seconds).

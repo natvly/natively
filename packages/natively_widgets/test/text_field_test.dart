@@ -9,9 +9,92 @@ import 'package:natively_framework/src/scheduler.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('route activity gates focus and autofill without recreating editor', () {
+    final scheduler = DeterministicScheduler();
+    final focus = FocusNode();
+    final controller = TextEditingController(text: 'retained');
+    NativeControlRoot build(bool active) => NativeControlRoot(
+      measurementService: _FlutterOracleTextMeasure(),
+      child: NavigationActivity(
+        active: active,
+        child: TextField(
+          controller: controller,
+          focusNode: focus,
+          autofocus: true,
+          autofillHints: const ['username'],
+        ),
+      ),
+    );
+    final root = build(false).createElement()
+      ..assignScheduler(scheduler)
+      ..mount(null, null);
+    final owner = LayoutOwner();
+    root.layoutNode.attach(owner);
+    root.layoutNode.layout(const BoxConstraints(maxWidth: 300, maxHeight: 500));
+    var snapshot = root.materialiseIncremental(
+      const NativeTreeSnapshot.empty(),
+    );
+    final id = _editorNode(snapshot).id;
+    expect(focus.hasFocus, isFalse);
+    focus.requestFocus();
+    expect(focus.hasFocus, isFalse);
+    expect(
+      _editorNode(snapshot).properties['autofillEnabled'],
+      const NativeBoolValue(false),
+    );
+    var firstActivation = true;
+    for (final active in [true, false, true]) {
+      root.update(build(active));
+      scheduler.flush();
+      owner.flushLayout();
+      snapshot = root.materialiseIncremental(snapshot);
+      expect(_editorNode(snapshot).id, id);
+      expect(
+        _editorNode(snapshot).properties['autofillEnabled'],
+        NativeBoolValue(active),
+      );
+      if (active && firstActivation) {
+        expect(focus.hasFocus, isTrue);
+        firstActivation = false;
+      }
+      if (!active) {
+        expect(focus.hasFocus, isFalse);
+        focus.requestFocus();
+        expect(focus.hasFocus, isFalse);
+        root.dispatchEvent(
+          NativeEventDescriptor(nodeId: id, eventType: 'focusChange'),
+          Uint8List.fromList([1]),
+        );
+        expect(
+          focus.hasFocus,
+          isFalse,
+          reason: 'late native focus cannot reactivate a covered route',
+        );
+        expect(
+          root.takePendingMutations().whereType<SetPropertyMutation>().any(
+            (mutation) =>
+                mutation.id == id &&
+                mutation.name == 'isFocused' &&
+                mutation.value == const NativeBoolValue(false),
+          ),
+          isTrue,
+        );
+      }
+    }
+    expect(focus.hasFocus, isFalse, reason: 'reveal does not replay autofocus');
+    expect(controller.text, 'retained');
+    focus.requestFocus();
+    expect(focus.hasFocus, isTrue);
+    root.deactivate();
+    root.unmount();
+    focus.dispose();
+    controller.dispose();
+  });
+
   test(
     'formatting a growing multiline proposal shrinks to accepted line count',
     () {

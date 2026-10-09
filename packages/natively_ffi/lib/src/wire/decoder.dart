@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'navigation_wire.dart';
 import 'protocol.dart';
 
 /// Safe bounds-checked binary wire decoder for [MutationBatch].
@@ -76,6 +77,276 @@ class BinaryMutationBatchDecoder {
       }
 
       switch (opcode) {
+        case NativeOpcode.publication:
+          _requireRemaining(bytes, offset, 5);
+          final action = byteData.getUint8(offset);
+          final length = byteData.getUint32(offset + 1, Endian.little);
+          _requireRemaining(bytes, offset + 5, length);
+          final body = offset + 5;
+          const maxId = 0x7FFFFFFFFFFFFFFF;
+          if (action == 1 && length == 49) {
+            final values = [
+              for (var index = 0; index < 6; index++)
+                byteData.getUint64(body + index * 8, Endian.little),
+            ];
+            final scopeKind = byteData.getUint8(body + 48);
+            if (values.any((value) => value > maxId) ||
+                values[0] == 0 ||
+                values[2] == 0 ||
+                values[4] == values[5] ||
+                (scopeKind != 0 && scopeKind != 1) ||
+                (scopeKind == 0 && values[1] == 0) ||
+                (scopeKind == 1 && values[1] != 0)) {
+              throw NativelyWireFormatException(
+                'Invalid PUBLICATION OPEN identity or scope',
+                body,
+              );
+            }
+            mutations.add(
+              PublicationOpenMutation(
+                identity: NativePublicationIdentity(
+                  sessionEpoch: values[0],
+                  boundaryNodeId: NativeNodeId(values[1]),
+                  publicationId: values[2],
+                  expectedPublishedGeneration: values[3],
+                  candidateRootId: NativeNodeId(values[4]),
+                ),
+                oldRootId: NativeNodeId(values[5]),
+                scopeKind: scopeKind,
+              ),
+            );
+          } else if (action == 2 && length >= 58) {
+            final values = [
+              for (var index = 0; index < 6; index++)
+                byteData.getUint64(body + index * 8, Endian.little),
+            ];
+            if (values.any((value) => value > maxId) ||
+                values[0] == 0 ||
+                values[1] == 0 ||
+                values[2] == 0 ||
+                values[5] == 0) {
+              throw NativelyWireFormatException(
+                'Invalid PUBLICATION STAGE identity',
+                body,
+              );
+            }
+            final requiredCount = byteData.getUint16(body + 48, Endian.little);
+            final fixedLength = 58 + requiredCount * 32;
+            if (length < fixedLength) {
+              throw NativelyWireFormatException(
+                'Truncated STAGE manifest',
+                body,
+              );
+            }
+            final required = <PublicationRequiredPresentation>[];
+            var cursor = body + 50;
+            var priorNavigator = 0;
+            var priorPresentation = 0;
+            for (var entry = 0; entry < requiredCount; entry++) {
+              final navigator = byteData.getUint64(cursor, Endian.little);
+              final presentation = byteData.getUint64(
+                cursor + 8,
+                Endian.little,
+              );
+              final contentRoot = byteData.getUint64(
+                cursor + 16,
+                Endian.little,
+              );
+              final generation = byteData.getUint64(cursor + 24, Endian.little);
+              if ([
+                    navigator,
+                    presentation,
+                    contentRoot,
+                    generation,
+                  ].any((value) => value == 0 || value > maxId) ||
+                  navigator < priorNavigator ||
+                  (navigator == priorNavigator &&
+                      presentation <= priorPresentation)) {
+                throw NativelyWireFormatException(
+                  'Invalid PUBLICATION STAGE manifest',
+                  cursor,
+                );
+              }
+              required.add(
+                PublicationRequiredPresentation(
+                  navigatorNodeId: NativeNodeId(navigator),
+                  presentationId: presentation,
+                  contentRootId: NativeNodeId(contentRoot),
+                  metricsGeneration: generation,
+                ),
+              );
+              priorNavigator = navigator;
+              priorPresentation = presentation;
+              cursor += 32;
+            }
+            final nestedCount = byteData.getUint32(cursor, Endian.little);
+            final nestedLength = byteData.getUint32(cursor + 4, Endian.little);
+            if (length != fixedLength + nestedLength) {
+              throw NativelyWireFormatException(
+                'Invalid PUBLICATION STAGE nested length',
+                cursor,
+              );
+            }
+            final nestedPacket = Uint8List(
+              nativelyWireHeaderLength + nestedLength,
+            );
+            final header = ByteData.sublistView(nestedPacket);
+            header.setUint32(0, nativelyWireMagic, Endian.little);
+            header.setUint32(4, nativelyWireAbiVersion, Endian.little);
+            header.setUint32(8, nestedCount, Endian.little);
+            header.setUint32(12, nestedLength, Endian.little);
+            nestedPacket.setRange(
+              nativelyWireHeaderLength,
+              nestedPacket.length,
+              bytes,
+              cursor + 8,
+            );
+            final nested = decode(nestedPacket).mutations;
+            if (nested.any(
+              (mutation) =>
+                  mutation is PublicationOpenMutation ||
+                  mutation is PublicationStageMutation ||
+                  mutation is PublicationPublishMutation ||
+                  mutation is PublicationAbortMutation ||
+                  mutation is PublicationQueryStatusMutation,
+            )) {
+              throw NativelyWireFormatException(
+                'Nested PUBLICATION is forbidden',
+                cursor + 8,
+              );
+            }
+            mutations.add(
+              PublicationStageMutation(
+                identity: NativePublicationIdentity(
+                  sessionEpoch: values[0],
+                  boundaryNodeId: NativeNodeId(values[1]),
+                  publicationId: values[2],
+                  expectedPublishedGeneration: values[3],
+                  candidateRootId: NativeNodeId(values[4]),
+                ),
+                stageRevision: values[5],
+                requiredPresentations: required,
+                mutations: nested,
+              ),
+            );
+          } else if (action == 3 && length >= 56) {
+            final values = [
+              for (var index = 0; index < 6; index++)
+                byteData.getUint64(body + index * 8, Endian.little),
+            ];
+            if (values.any((value) => value > maxId) ||
+                values[0] == 0 ||
+                values[1] == 0 ||
+                values[2] == 0 ||
+                values[5] == 0) {
+              throw NativelyWireFormatException(
+                'Invalid PUBLICATION PUBLISH identity',
+                body,
+              );
+            }
+            final nestedCount = byteData.getUint32(body + 48, Endian.little);
+            final nestedLength = byteData.getUint32(body + 52, Endian.little);
+            if (length != 56 + nestedLength) {
+              throw NativelyWireFormatException(
+                'Invalid PUBLICATION PUBLISH nested length',
+                body + 52,
+              );
+            }
+            final nestedPacket = Uint8List(
+              nativelyWireHeaderLength + nestedLength,
+            );
+            final header = ByteData.sublistView(nestedPacket);
+            header.setUint32(0, nativelyWireMagic, Endian.little);
+            header.setUint32(4, nativelyWireAbiVersion, Endian.little);
+            header.setUint32(8, nestedCount, Endian.little);
+            header.setUint32(12, nestedLength, Endian.little);
+            nestedPacket.setRange(
+              nativelyWireHeaderLength,
+              nestedPacket.length,
+              bytes,
+              body + 56,
+            );
+            final nested = decode(nestedPacket).mutations;
+            if (nested.any(
+              (mutation) =>
+                  mutation is PublicationOpenMutation ||
+                  mutation is PublicationStageMutation ||
+                  mutation is PublicationPublishMutation ||
+                  mutation is PublicationAbortMutation ||
+                  mutation is PublicationQueryStatusMutation,
+            )) {
+              throw NativelyWireFormatException(
+                'Nested PUBLICATION is forbidden',
+                body + 56,
+              );
+            }
+            mutations.add(
+              PublicationPublishMutation(
+                identity: NativePublicationIdentity(
+                  sessionEpoch: values[0],
+                  boundaryNodeId: NativeNodeId(values[1]),
+                  publicationId: values[2],
+                  expectedPublishedGeneration: values[3],
+                  candidateRootId: NativeNodeId(values[4]),
+                ),
+                stageRevision: values[5],
+                mutations: nested,
+              ),
+            );
+          } else if ((action == 4 && length == 41) ||
+              (action == 5 && length == 40)) {
+            final values = [
+              for (var index = 0; index < 5; index++)
+                byteData.getUint64(body + index * 8, Endian.little),
+            ];
+            if (values.any((value) => value > maxId) ||
+                values[0] == 0 ||
+                values[2] == 0) {
+              throw NativelyWireFormatException(
+                'Invalid PUBLICATION identity',
+                body,
+              );
+            }
+            final identity = NativePublicationIdentity(
+              sessionEpoch: values[0],
+              boundaryNodeId: NativeNodeId(values[1]),
+              publicationId: values[2],
+              expectedPublishedGeneration: values[3],
+              candidateRootId: NativeNodeId(values[4]),
+            );
+            if (action == 4) {
+              final reason = byteData.getUint8(body + 40);
+              if (reason > 2) {
+                throw NativelyWireFormatException(
+                  'Invalid PUBLICATION ABORT reason',
+                  body + 40,
+                );
+              }
+              mutations.add(
+                PublicationAbortMutation(identity: identity, reason: reason),
+              );
+            } else {
+              mutations.add(PublicationQueryStatusMutation(identity: identity));
+            }
+          } else {
+            throw NativelyWireFormatException(
+              'Unsupported or malformed PUBLICATION record',
+              offset,
+            );
+          }
+          offset += 5 + length;
+        case NativeOpcode.navigation:
+          _requireRemaining(bytes, offset, 5);
+          final length = byteData.getUint32(offset + 1, Endian.little);
+          _requireRemaining(bytes, offset + 5, length);
+          mutations.add(
+            NavigationMutation(
+              NativeNavigationCodec.decodeCommand(
+                Uint8List.sublistView(bytes, offset, offset + 5 + length),
+              ),
+            ),
+          );
+          offset += 5 + length;
         case NativeOpcode.createNode:
           _requireRemaining(bytes, offset, 8 + 2);
           final id = byteData.getUint64(offset, Endian.little);

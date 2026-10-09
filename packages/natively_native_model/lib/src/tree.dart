@@ -21,9 +21,11 @@ class NativeTreeSnapshot {
   factory NativeTreeSnapshot({
     NativeNodeId? rootId,
     Map<NativeNodeId, NativeNode>? nodes,
+    Set<NativeNodeId> presentationRootIds = const {},
   }) {
     final snapshot = NativeTreeSnapshot._persistent(
       rootId: rootId,
+      presentationRootIds: Set.unmodifiable(presentationRootIds),
       nodes: _PersistentNativeNodeMap.fromMap(nodes ?? const {}),
     );
     snapshot.validateInvariants();
@@ -31,15 +33,26 @@ class NativeTreeSnapshot {
   }
 
   /// Creates an empty native tree snapshot.
-  const NativeTreeSnapshot.empty() : rootId = null, nodes = const {};
+  const NativeTreeSnapshot.empty()
+    : rootId = null,
+      presentationRootIds = const {},
+      nodes = const {};
 
   NativeTreeSnapshot._persistent({
     required this.rootId,
+    required this.presentationRootIds,
     required _PersistentNativeNodeMap this.nodes,
   });
 
-  /// The root node identifier of this tree, or `null` if the tree is empty.
+  /// The application root identifier, or `null` if the snapshot is empty.
   final NativeNodeId? rootId;
+
+  /// Detached content roots reserved for native presentation containers.
+  ///
+  /// These share the application registry and diff pipeline. Their parent edge
+  /// is owned by navigation commands, never ordinary child mutations. Declaring
+  /// a root does not itself prepare a presentation or prove native release.
+  final Set<NativeNodeId> presentationRootIds;
 
   /// All native nodes contained in this snapshot, keyed by [NativeNodeId].
   ///
@@ -73,12 +86,13 @@ class NativeTreeSnapshot {
   /// costs `O(k log N + k*h)` where `h` is affected ancestor depth, rather than
   /// copying and validating all `N` nodes.
   ///
-  /// If [newRootId] changes the root, full validation is intentionally used
-  /// because a root replacement can alter reachability for the entire tree.
+  /// If [newRootId] changes the root or [presentationRootIds] is supplied, full
+  /// validation is used because the reachable subtrees may have changed.
   NativeTreeSnapshot update({
     Iterable<NativeNode>? upsertNodes,
     Iterable<NativeNodeId>? removeNodeIds,
     NativeNodeId? newRootId,
+    Set<NativeNodeId>? presentationRootIds,
   }) {
     final upserts = upsertNodes == null
         ? const <NativeNode>[]
@@ -87,7 +101,10 @@ class NativeTreeSnapshot {
         ? const <NativeNodeId>[]
         : List<NativeNodeId>.unmodifiable(removeNodeIds);
 
-    if (upserts.isEmpty && removals.isEmpty && newRootId == null) {
+    if (upserts.isEmpty &&
+        removals.isEmpty &&
+        newRootId == null &&
+        presentationRootIds == null) {
       return this;
     }
 
@@ -102,10 +119,13 @@ class NativeTreeSnapshot {
     final nextRootId = newRootId ?? (nextNodes.isEmpty ? null : rootId);
     final next = NativeTreeSnapshot._persistent(
       rootId: nextRootId,
+      presentationRootIds: presentationRootIds == null
+          ? this.presentationRootIds
+          : Set.unmodifiable(presentationRootIds),
       nodes: nextNodes,
     );
 
-    if (nextRootId != rootId) {
+    if (nextRootId != rootId || presentationRootIds != null) {
       next.validateInvariants();
     } else {
       _validateIncrementalUpdate(
@@ -126,8 +146,18 @@ class NativeTreeSnapshot {
   /// - all child IDs must reference nodes that exist in this snapshot
   /// - child [NativeNode.parentId] must match parent [NativeNode.id]
   /// - no cyclic relationships
-  /// - all nodes are reachable from the root
+  /// - all nodes are reachable from the application or declared presentation roots
   void validateInvariants() {
+    if (presentationRootIds.contains(rootId)) {
+      throw StateError('Application root cannot also be a presentation root.');
+    }
+    for (final id in presentationRootIds) {
+      if (!nodes.containsKey(id) || rootId == null) {
+        throw StateError(
+          'Presentation root $id requires an application root and a node.',
+        );
+      }
+    }
     if (rootId == null) {
       if (nodes.isNotEmpty) {
         throw StateError(
@@ -154,7 +184,7 @@ class NativeTreeSnapshot {
         );
       }
 
-      if (node.id == rootId) {
+      if (node.id == rootId || presentationRootIds.contains(node.id)) {
         if (node.parentId != null) {
           throw StateError(
             'Root node (${node.id}) must have null parentId, but had: ${node.parentId}',
@@ -201,7 +231,7 @@ class NativeTreeSnapshot {
     }
 
     for (final id in nodes.keys) {
-      if (id == rootId) continue;
+      if (id == rootId || presentationRootIds.contains(id)) continue;
       if (!incomingChildren.contains(id)) {
         throw StateError(
           'Non-root node $id is not present in its parent child list.',
@@ -223,6 +253,9 @@ class NativeTreeSnapshot {
     }
 
     traverse(rootId!);
+    for (final id in presentationRootIds) {
+      traverse(id);
+    }
 
     if (visited.length != nodes.length) {
       final disconnected = nodes.keys.toSet().difference(visited);
@@ -237,6 +270,10 @@ class NativeTreeSnapshot {
     if (identical(this, other)) return true;
     if (other is! NativeTreeSnapshot) return false;
     if (other.rootId != rootId) return false;
+    if (other.presentationRootIds.length != presentationRootIds.length ||
+        !other.presentationRootIds.containsAll(presentationRootIds)) {
+      return false;
+    }
     if (other.nodes.length != nodes.length) return false;
     for (final entry in nodes.entries) {
       if (other.nodes[entry.key] != entry.value) return false;
@@ -250,7 +287,11 @@ class NativeTreeSnapshot {
     for (final entry in nodes.entries) {
       nodesHash ^= Object.hash(entry.key, entry.value);
     }
-    return Object.hash(rootId, nodesHash);
+    return Object.hash(
+      rootId,
+      nodesHash,
+      Object.hashAllUnordered(presentationRootIds),
+    );
   }
 
   @override
@@ -279,6 +320,13 @@ void _validateIncrementalUpdate({
     );
   }
 
+  for (final id in removals) {
+    if (next.presentationRootIds.contains(id)) {
+      throw StateError(
+        'Presentation root $id must remain until its declaration is removed.',
+      );
+    }
+  }
   final removalIds = removals.toSet();
 
   for (final node in upserts) {
@@ -360,7 +408,7 @@ void _validateNodeRelationships(NativeNode node, NativeTreeSnapshot snapshot) {
   final rootId = snapshot.rootId;
   final nodes = snapshot.nodes;
 
-  if (node.id == rootId) {
+  if (node.id == rootId || snapshot.presentationRootIds.contains(node.id)) {
     if (node.parentId != null) {
       throw StateError(
         'Root node (${node.id}) must have null parentId, but had: ${node.parentId}',
@@ -425,7 +473,9 @@ void _validateReachableParentChain(
         'Cycle detected in NativeTreeSnapshot while validating node $startId at $current.',
       );
     }
-    if (current == rootId) return;
+    if (current == rootId || snapshot.presentationRootIds.contains(current)) {
+      return;
+    }
     final node = snapshot[current];
     if (node == null) {
       throw StateError(

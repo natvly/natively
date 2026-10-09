@@ -1,0 +1,31 @@
+--------- beginning of main
+09-26 02:41:28.557  6460  6460 I NAVIGATION_PROBE: dialog-class=androidx.activity.ComponentDialog
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE: modal-pre-draw bounds=1280x2856 insets=WindowInsets{
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     windowDecor=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     displayShape=DisplayShape{ spec=2047849127 displayWidth=1280 displayHeight=2856 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     forceConsumingTypes=
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     forceConsumingOpaqueCaptionBar=false
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     suppressScrimTypes=navigationBars
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     compatIgnoreVisibility=false
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     systemWindowInsetsConsumed=false
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     stableInsetsConsumed=false
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     displayCutoutConsumed=false
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     frameWidth=1280
+09-26 02:41:28.588  6460  6460 I NAVIGATION_PROBE:     frameHeight=2856} draws=0
+09-26 02:41:29.839  6460  6460 I NAVIGATION_PROBE: progress content=1280x2856 scale=1.0,1.0 translation=0.0,0.0 dismissals=0
+09-26 02:41:30.746  6460  6460 I NAVIGATION_PROBE: modal-onCancel
+09-26 02:41:30.746  6460  6460 I NAVIGATION_PROBE: modal-onDismiss

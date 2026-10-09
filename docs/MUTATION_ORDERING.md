@@ -101,3 +101,27 @@ This guarantees explicit, unambiguous native host reset behaviour without requir
 ## Transaction Semantics
 
 A `MutationBatch` is the semantic transaction boundary. Consumers must apply it atomically. If any mutation fails, the consumer must expose exactly the same host state it exposed before `consume(batch)` began. The engine advances its committed logical snapshot only after successful consumption.
+
+## Navigation commands (Phase 14 / ABI v4)
+
+Navigation is an additional command stage after the ordinary nine node-diff stages
+(and queued control commands), through the existing additional-mutation pipeline.
+Create the Navigator/route root registry nodes before preparing their containers.
+Content-ready follows the complete ordinary node/frame/property/attachment batch
+for the exact measured generation. Begin is permitted only when every incoming
+presentation is ready; a new pre-visible-frame metric invalidates readiness.
+
+Whole-batch validation includes navigation state and ownership before applying any
+node mutation. Transport success accepts commands only. Native events emitted on
+the commit stack use the existing deferred event queue; no nested engine flush.
+At terminal settlement Dart validates identity, actual revision and projection,
+adopts once, then queues acknowledgement. Native release proof precedes ordinary
+unmount/removal/delete mutations. Until release arrives, exits and the active
+transaction remain retained. A native committed pop produces acknowledgement and
+cleanup, never a second prepare/pop command. Native cancellation preserves stack,
+results, editing and mounted content.
+
+Pure byte decoders validate framing and record-local constraints. Installed native
+adapters must additionally validate shadow revisions/topology/owner edges and
+full-batch atomicity. Hosts without an adapter reject navigation in validation with
+-21, including batches that also contain otherwise valid ordinary node mutations.

@@ -1,0 +1,496 @@
+import 'dart:async';
+
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+RouterSnapshot get _empty =>
+    RouterSnapshot(revision: 0, entries: [], committedLocation: null);
+
+Future<RouterConfiguration> _resolve(Router router, String location) async =>
+    router.resolve(
+      RouterIntent(RouterIntentKind.go, Uri.parse(location)),
+      _empty,
+    );
+
+void main() {
+  test('unguarded route resolves synchronously', () {
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+      ],
+    );
+
+    expect(
+      router.resolve(RouterIntent(RouterIntentKind.go, Uri.parse('/')), _empty),
+      isA<RouterConfiguration>(),
+    );
+  });
+
+  test('sync and async null guards allow the same candidate', () async {
+    final visited = <String>[];
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/account',
+          guard: (_) {
+            visited.add('parent');
+            return null;
+          },
+          builder: (_, _) => const Text('Account'),
+          routes: [
+            NativeRoute<void>(
+              path: 'details',
+              guard: (_) async {
+                visited.add('child');
+                return null;
+              },
+              builder: (_, _) => const Text('Details'),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final resolved = await _resolve(router, '/account/details');
+    expect(visited, ['parent', 'child']);
+    expect(resolved.location.path, '/account/details');
+    expect(resolved.redirectedFrom, isNull);
+  });
+
+  test(
+    'policy admits page, modal and sheet under a valid page presenter',
+    () async {
+      for (final presentation in NavigationPresentation.values) {
+        final visited = <String>[];
+        final router = Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            NativeRoute<void>(
+              path: '/base',
+              builder: (_, _) => const Text('Base'),
+              routes: [
+                NativeRoute<void>(
+                  path: 'detail',
+                  presentation: presentation,
+                  guard: (state) {
+                    visited.add(state.location.path);
+                    return null;
+                  },
+                  builder: (_, _) => const Text('Detail'),
+                ),
+              ],
+            ),
+          ],
+        );
+
+        final resolved = await _resolve(router, '/base/detail');
+        expect(visited, ['/base/detail']);
+        expect(
+          resolved.hierarchy.first.presentation,
+          NavigationPresentation.page,
+        );
+        expect(resolved.hierarchy.last.presentation, presentation);
+      }
+    },
+  );
+
+  test('child-only guard does not require a parent guard', () async {
+    final visited = <String>[];
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/account',
+          builder: (_, _) => const Text('Account'),
+          routes: [
+            NativeRoute<void>(
+              path: 'details',
+              guard: (_) {
+                visited.add('child');
+                return '/login';
+              },
+              builder: (_, _) => const Text('Details'),
+            ),
+          ],
+        ),
+        NativeRoute<void>(
+          path: '/login',
+          builder: (_, _) => const Text('Login'),
+        ),
+      ],
+    );
+
+    final resolved = await _resolve(router, '/account/details');
+    expect(visited, ['child']);
+    expect(resolved.location.path, '/login');
+  });
+
+  test(
+    'nested sheet waits for its parent guard and retains its hierarchy',
+    () async {
+      final decision = Completer<String?>();
+      final router = Router(
+        defaultLocation: '/',
+        routes: [
+          NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+          NativeRoute<void>(
+            path: '/premium',
+            guard: (_) => decision.future,
+            builder: (_, _) => const Text('Premium'),
+            routes: [
+              NativeRoute<void>(
+                path: '/buy',
+                presentation: NavigationPresentation.sheet,
+                builder: (_, _) => const Text('Buy'),
+              ),
+            ],
+          ),
+        ],
+      );
+
+      var completed = false;
+      final result = _resolve(router, '/premium/buy');
+      unawaited(result.then((_) => completed = true));
+      await Future<void>.delayed(Duration.zero);
+      expect(completed, isFalse);
+
+      decision.complete(null);
+      final configuration = await result;
+      expect(configuration.hierarchy.map((page) => page.location.path), [
+        '/premium',
+        '/premium/buy',
+      ]);
+      expect(configuration.hierarchy.map((page) => page.presentation), [
+        NavigationPresentation.page,
+        NavigationPresentation.sheet,
+      ]);
+    },
+  );
+
+  test('parent redirect excludes its nested sheet', () async {
+    final decision = Completer<String?>();
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/premium',
+          guard: (_) => decision.future,
+          builder: (_, _) => const Text('Premium'),
+          routes: [
+            NativeRoute<void>(
+              path: '/buy',
+              presentation: NavigationPresentation.sheet,
+              builder: (_, _) => const Text('Buy'),
+            ),
+          ],
+        ),
+        NativeRoute<void>(
+          path: '/login',
+          builder: (_, _) => const Text('Login'),
+        ),
+      ],
+    );
+
+    final result = _resolve(router, '/premium/buy');
+    decision.complete('/login');
+    final configuration = await result;
+    expect(configuration.location.path, '/login');
+    expect(configuration.hierarchy.map((page) => page.location.path), [
+      '/login',
+    ]);
+  });
+
+  test(
+    'parent and child guards run root to leaf, redirect rematches root',
+    () async {
+      final visited = <String>[];
+      final router = Router(
+        defaultLocation: '/',
+        routes: [
+          NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+          NativeRoute<void>(
+            path: '/account',
+            guard: (state) {
+              visited.add('account');
+              return null;
+            },
+            builder: (_, _) => const Text('Account'),
+            routes: [
+              NativeRoute<void>(
+                path: 'settings',
+                guard: (state) async {
+                  visited.add('settings');
+                  return '/auth/login';
+                },
+                builder: (_, _) => const Text('Settings'),
+              ),
+            ],
+          ),
+          NativeRoute<void>(
+            path: '/auth',
+            guard: (state) {
+              visited.add('auth');
+              return null;
+            },
+            builder: (_, _) => const Text('Auth'),
+            routes: [
+              NativeRoute<void>(
+                path: 'login',
+                guard: (state) {
+                  visited.add('login');
+                  return null;
+                },
+                builder: (_, _) => const Text('Login'),
+              ),
+            ],
+          ),
+        ],
+      );
+
+      final result = await _resolve(router, '/account/settings');
+      expect(visited, ['account', 'settings', 'auth', 'login']);
+      expect(result.location.path, '/auth/login');
+      expect(result.hierarchy.map((page) => page.location.path), [
+        '/auth',
+        '/auth/login',
+      ]);
+      expect(result.redirectedFrom?.location.path, '/account/settings');
+      expect(result.redirectedFrom?.kind, RouterIntentKind.go);
+    },
+  );
+
+  test('parent redirect skips child and unrelated sibling guards', () async {
+    final visited = <String>[];
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/private',
+          guard: (_) {
+            visited.add('parent');
+            return '/login';
+          },
+          builder: (_, _) => const Text('Private'),
+          routes: [
+            NativeRoute<void>(
+              path: 'detail',
+              guard: (_) {
+                visited.add('child');
+                return null;
+              },
+              builder: (_, _) => const Text('Detail'),
+            ),
+          ],
+        ),
+        NativeRoute<void>(
+          path: '/sibling',
+          guard: (_) {
+            visited.add('sibling');
+            return null;
+          },
+          builder: (_, _) => const Text('Sibling'),
+        ),
+        NativeRoute<void>(
+          path: '/login',
+          guard: (_) {
+            visited.add('login');
+            return null;
+          },
+          builder: (_, _) => const Text('Login'),
+        ),
+      ],
+    );
+
+    final resolved = await _resolve(router, '/private/detail');
+    expect(visited, ['parent', 'login']);
+    expect(resolved.location.path, '/login');
+    expect(resolved.redirectedFrom?.location.path, '/private/detail');
+  });
+
+  test('async redirects retain repeated query values in their order', () async {
+    final visited = <String>[];
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/start',
+          guard: (_) async => '/middle?tag=one&tag=two',
+          builder: (_, _) => const Text('Start'),
+        ),
+        NativeRoute<void>(
+          path: '/middle',
+          guard: (state) {
+            visited.add(state.queryParameters['tag']!.join(','));
+            return '/end?tag=one&tag=two';
+          },
+          builder: (_, _) => const Text('Middle'),
+        ),
+        NativeRoute<void>(
+          path: '/end',
+          guard: (state) {
+            visited.add(state.queryParameters['tag']!.join(','));
+            return null;
+          },
+          builder: (_, _) => const Text('End'),
+        ),
+      ],
+    );
+
+    final resolved = await _resolve(router, '/start');
+    expect(visited, ['one,two', 'one,two']);
+    expect(resolved.location.queryParametersAll['tag'], ['one', 'two']);
+    expect(resolved.redirectedFrom?.location.path, '/start');
+  });
+
+  test('guard failures preserve their original error and stack', () async {
+    final failure = StateError('policy failed');
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/protected',
+          guard: (_) => throw failure,
+          builder: (_, _) => const Text('Protected'),
+        ),
+      ],
+    );
+
+    await expectLater(_resolve(router, '/protected'), throwsA(same(failure)));
+  });
+
+  test('canonical query permutations detect a redirect cycle', () async {
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/loop',
+          guard: (state) => '/loop?b=2&a=1',
+          builder: (_, _) => const Text('Loop'),
+        ),
+      ],
+    );
+
+    await expectLater(
+      _resolve(router, '/loop?a=1&b=2'),
+      throwsA(
+        isA<RouterPolicyException>().having(
+          (error) => error.reason,
+          'reason',
+          RouterPolicyFailureReason.redirectCycle,
+        ),
+      ),
+    );
+  });
+
+  test(
+    'self, two-route, and longer redirect cycles fail independently',
+    () async {
+      for (final chain in <List<String>>[
+        ['/a', '/a'],
+        ['/a', '/b', '/a'],
+        ['/a', '/b', '/c', '/a'],
+      ]) {
+        final redirects = <String, String>{
+          for (var i = 0; i < chain.length - 1; i++) chain[i]: chain[i + 1],
+        };
+        final router = Router(
+          defaultLocation: '/',
+          routes: [
+            NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+            for (final path in redirects.keys)
+              NativeRoute<void>(
+                path: path,
+                guard: (_) => redirects[path],
+                builder: (_, _) => const Text('Redirecting'),
+              ),
+          ],
+        );
+
+        await expectLater(
+          _resolve(router, '/a'),
+          throwsA(
+            isA<RouterPolicyException>().having(
+              (error) => error.reason,
+              'reason',
+              RouterPolicyFailureReason.redirectCycle,
+            ),
+          ),
+          reason: chain.join(' -> '),
+        );
+      }
+    },
+  );
+
+  test('changing query reaches independent redirect limit', () async {
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/loop',
+          guard: (state) {
+            final next = int.parse(state.queryParameters['n']!.single) + 1;
+            return '/loop?n=$next';
+          },
+          builder: (_, _) => const Text('Loop'),
+        ),
+      ],
+    );
+
+    await expectLater(
+      _resolve(router, '/loop?n=0'),
+      throwsA(
+        isA<RouterPolicyException>().having(
+          (error) => error.reason,
+          'reason',
+          RouterPolicyFailureReason.redirectLimit,
+        ),
+      ),
+    );
+  });
+
+  test('malformed and unmatched redirect have distinct reasons', () async {
+    Router withRedirect(String target) => Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+        NativeRoute<void>(
+          path: '/protected',
+          guard: (_) => target,
+          builder: (_, _) => const Text('Protected'),
+        ),
+      ],
+    );
+
+    await expectLater(
+      _resolve(withRedirect('relative'), '/protected'),
+      throwsA(
+        isA<RouterPolicyException>().having(
+          (error) => error.reason,
+          'reason',
+          RouterPolicyFailureReason.invalidRedirect,
+        ),
+      ),
+    );
+    await expectLater(
+      _resolve(withRedirect('/missing'), '/protected'),
+      throwsA(
+        isA<RouterPolicyException>().having(
+          (error) => error.reason,
+          'reason',
+          RouterPolicyFailureReason.unmatchedRedirect,
+        ),
+      ),
+    );
+  });
+}

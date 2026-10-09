@@ -123,9 +123,12 @@ void main(List<String> args) {
   // 5. Verify Toolchain Reproducibility (pinned CI Dart SDK, consistent constraints, oracle & substrate)
   _checkToolchainReproducibility(repoRoot, violations);
 
+  // 6. Keep ordinary Android page motion under FragmentManager ownership.
+  _checkAndroidPageMotionOwnership(repoRoot, violations);
+
   if (violations.isEmpty) {
     stdout.writeln('SUCCESS: Repository hygiene and integrity checks passed.');
-    stdout.writeln('All 5 hygiene suites passed with 0 violations.\n');
+    stdout.writeln('All 6 hygiene suites passed with 0 violations.\n');
     exit(0);
   } else {
     stderr.writeln(
@@ -135,6 +138,54 @@ void main(List<String> args) {
       stderr.writeln(v);
     }
     exit(1);
+  }
+}
+
+void _checkAndroidPageMotionOwnership(
+  Directory repoRoot,
+  List<HygieneViolation> violations,
+) {
+  const path =
+      'native/android/src/main/kotlin/com/natively/android/NativelyPageNavigation.kt';
+  final source = File('${repoRoot.path}/$path').readAsStringSync();
+  final pageTransition = RegExp(
+    r'if \(committed\.isNotEmpty\(\) && route\.kind == 0\) \{([^}]*)\}',
+  ).firstMatch(source);
+  final pageBody = pageTransition?.group(1) ?? '';
+
+  if (!pageBody.contains(
+    'setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)',
+  )) {
+    violations.add(
+      HygieneViolation(
+        check: 'Android page motion ownership',
+        target: path,
+        details:
+            'Later page pushes must declare AndroidX Fragment OPEN semantics.',
+      ),
+    );
+  }
+
+  const authoredMotion = [
+    'Slide(',
+    'Fade(',
+    'ObjectAnimator',
+    'setCustomAnimations(',
+    'translationX',
+    'translationY',
+    'scaleX',
+    'scaleY',
+  ];
+  if (authoredMotion.any(pageBody.contains) ||
+      source.contains('Slide(Gravity.END)')) {
+    violations.add(
+      HygieneViolation(
+        check: 'Android page motion ownership',
+        target: path,
+        details:
+            'Ordinary page motion must not select a Natively-authored visual effect.',
+      ),
+    );
   }
 }
 

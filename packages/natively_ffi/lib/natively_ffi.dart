@@ -18,6 +18,8 @@ export 'src/transport/bindings.dart'
 export 'src/transport/ffi_clipboard_service.dart' show FfiClipboardService;
 export 'src/transport/ffi_consumer.dart' show FfiMutationConsumer;
 export 'src/transport/ffi_event_bridge.dart' show FfiEventBridge;
+export 'src/transport/ffi_ingress_bridge.dart'
+    show FfiIngressBridge, NativeIngressDelivery;
 export 'src/transport/ffi_measurement_transport.dart'
     show FfiMeasurementTransport;
 export 'src/wire/decoder.dart' show BinaryMutationBatchDecoder;
@@ -32,6 +34,7 @@ export 'src/wire/measurement_encoder.dart'
         NativeMeasurementSpan,
         NativelyMeasurementEncoder;
 export 'src/wire/measurement_protocol.dart' show NativelyMeasurementProtocol;
+export 'src/wire/navigation_wire.dart' show NativeNavigationCodec;
 export 'src/wire/protocol.dart'
     show
         NativeHostErrorCode,
@@ -42,3 +45,4 @@ export 'src/wire/protocol.dart'
         nativelyWireAbiVersion,
         nativelyWireHeaderLength,
         nativelyWireMagic;
+export 'src/wire/publication_wire.dart' show NativePublicationCodec;

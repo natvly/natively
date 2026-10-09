@@ -305,3 +305,20 @@ Semantic wrappers may affect native accessibility materialisation and require de
 - PlatformObject never owns Dart Element lifecycle.
 - A missing NativeNode for a layout-only widget is valid.
 - Native hierarchy flattening may not change observable semantics.
+
+## Native presentation roots
+
+ADR-0023's presentation boundary uses the existing `NativeTreeSnapshot` registry.
+`rootId` still identifies the single application root. `presentationRootIds`
+explicitly declares content roots whose parent edge belongs to a native navigation
+presentation rather than an ordinary native view. These nodes have null `parentId`
+and cannot appear in an ordinary parent's children. Every other node must remain
+reachable through ordinary children from either the application root or a declared
+presentation root. Missing roots, cycles and undeclared detached nodes remain errors.
+
+Declaration is snapshot metadata, not a prepare command or proof of native release.
+Navigation retains outgoing content until native release; only then may normal
+snapshot removal produce deletion mutations. The existing differ creates and
+updates each subtree normally without inventing application-to-route child edges.
+The materializer must populate these declarations from its presentation boundaries;
+there is still one element tree, registry, materializer and mutation pipeline.

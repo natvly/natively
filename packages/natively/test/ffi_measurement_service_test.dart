@@ -7,6 +7,14 @@ import 'package:test/test.dart';
 
 class _NoopBindings implements NativelyFfiBindings {
   @override
+  int Function()? get supportsScopedRetirement =>
+      () => 1;
+
+  @override
+  int Function()? get supportsZeroEditNavigation =>
+      () => 1;
+
+  @override
   int Function() get abiVersion =>
       () => 1;
 
@@ -27,6 +35,10 @@ class _NoopBindings implements NativelyFfiBindings {
 
   @override
   void Function() get reset => () {};
+
+  @override
+  int Function() get navigationEpoch =>
+      () => 1;
 
   @override
   Pointer<Void> Function(int nodeId) get getView =>

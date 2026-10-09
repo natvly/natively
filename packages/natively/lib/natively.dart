@@ -6,6 +6,7 @@ library;
 
 export 'package:natively_foundation/natively_foundation.dart'
     show
+        ChangeNotifier,
         Clipboard,
         ClipboardData,
         ClipboardPlatformService,
@@ -118,6 +119,25 @@ export 'package:natively_widgets/natively_widgets.dart'
         MediaQueryData,
         MemoryImage,
         NetworkImage,
+        Navigator,
+        NavigatorState,
+        Route,
+        RouteSettings,
+        NativePageRoute,
+        NativeRoute,
+        NativeRouteState,
+        NavigationPresentation,
+        NavigationPage,
+        Router,
+        RouterConfiguration,
+        RouterDriver,
+        RouterEntry,
+        RouterIntent,
+        RouterIntentKind,
+        RouterPolicyException,
+        RouterPolicyFailureReason,
+        RouterSnapshot,
+        RouteGuard,
         Orientation,
         Padding,
         Positioned,
@@ -154,3 +174,4 @@ export 'package:natively_widgets/natively_widgets.dart'
 
 export 'src/bootstrap.dart' show runApp;
 export 'src/ffi_measurement_service.dart' show FfiMeasurementService;
+export 'src/native_app.dart' show NativeApp;

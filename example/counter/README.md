@@ -29,3 +29,31 @@ The test (`RunnerTests.swift`) proves:
 - Same `UILabel`, `UIButton`, and root `UIView` instances are retained in place (zero object recreation).
 - Event unregistration stops action dispatch.
 - Reset lifecycle cleanly clears registry, hierarchy, recognizers, and dispatcher.
+
+## Experimental public navigation example
+
+`lib/navigation_public_main.dart` uses the public Natively API: an explicit
+initial route and `Navigator.of(context).push` with `NativePageRoute<String>`.
+It opens the scrollable `FormScreen`; swipe back to return home. App code does
+not manage transaction identities or commit acknowledgements.
+
+With the configured Flutter Zero runtime and an Android device/emulator:
+
+```sh
+cd example/counter
+natively run -t lib/navigation_public_main.dart
+```
+
+Tap **Push details**, then use the native back gesture (or Android system back)
+to leave the form. The broader Navigator milestone remains pending; see
+[the API audit](../../docs/tasks/phase_14_api_audit.md).
+
+For the public navigation/editor acceptance example:
+
+```sh
+natively run -t lib/navigation_editor_main.dart
+```
+
+Use **Focus editor**, **Cover editor**, then **Reveal editor** (or native back).
+This example uses public Navigator, route, controller and focus APIs only.
+Coverage, IME, autofill and interactive-cancellation acceptance is still in progress.

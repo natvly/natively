@@ -35,10 +35,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            proguardFiles("proguard-rules.pro")
         }
     }
 
     sourceSets {
+        getByName("debug").java.srcDir("../../../../tool/native_navigation_probe/shared")
         getByName("main") {
             java.srcDirs(
                 "src/main/kotlin",
@@ -82,6 +84,11 @@ flutter {
 }
 
 dependencies {
+    // ADR-0023: the production host uses FragmentActivity/FragmentManager.
+    implementation("androidx.activity:activity:1.10.1")
+    implementation("androidx.fragment:fragment:1.9.1")
+    implementation("androidx.transition:transition:1.5.1")
+    implementation("com.google.android.material:material:1.13.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     androidTestImplementation("androidx.test:runner:1.6.2")

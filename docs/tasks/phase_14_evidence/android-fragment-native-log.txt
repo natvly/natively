@@ -1,0 +1,116 @@
+09-26 03:00:49.256  6755  6755 I NAVIGATION_PROBE: fragment-settled count=1
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE: fragment-pre-draw 1280x2856 insets=WindowInsets{
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     windowDecor=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     displayShape=DisplayShape{ spec=2047849127 displayWidth=1280 displayHeight=2856 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     forceConsumingTypes=
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     forceConsumingOpaqueCaptionBar=false
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     suppressScrimTypes=navigationBars
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     compatIgnoreVisibility=false
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     systemWindowInsetsConsumed=false
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     stableInsetsConsumed=false
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     displayCutoutConsumed=false
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     frameWidth=1280
+09-26 03:00:49.275  6755  6755 I NAVIGATION_PROBE:     frameHeight=2856}
+09-26 03:00:50.290  6755  6755 I NAVIGATION_PROBE: fragment-start fragment-modal
+09-26 03:00:50.293  6755  6755 I NAVIGATION_PROBE: fragment-settled count=1
+09-26 03:00:50.306  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0
+09-26 03:00:50.356  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0
+09-26 03:00:50.371  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.006546868
+09-26 03:00:50.394  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.018719276
+09-26 03:00:50.405  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.038364388
+09-26 03:00:50.423  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.057116333
+09-26 03:00:50.451  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.07918338
+09-26 03:00:50.479  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.1204601
+09-26 03:00:50.499  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.14006425
+09-26 03:00:50.535  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.17373501
+09-26 03:00:50.582  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.21512513
+09-26 03:00:50.608  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.23113403
+09-26 03:00:50.622  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.24467175
+09-26 03:00:50.645  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.25720552
+09-26 03:00:50.662  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.2753314
+09-26 03:00:50.691  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.3081276
+09-26 03:00:50.712  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.32746467
+09-26 03:00:50.743  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.3579799
+09-26 03:00:50.782  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.39035183
+09-26 03:00:50.818  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.41199425
+09-26 03:00:50.846  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.4389109
+09-26 03:00:50.865  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.4491956
+09-26 03:00:50.894  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.47880197
+09-26 03:00:50.934  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.49716812
+09-26 03:00:50.972  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.50899786
+09-26 03:00:51.149  6755  6755 I NAVIGATION_PROBE: fragment-held translationY=733.1669
+09-26 03:00:51.171  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.50899786
+09-26 03:00:51.189  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.50305533
+09-26 03:00:51.204  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.49091923
+09-26 03:00:51.221  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.4711386
+09-26 03:00:51.245  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.4522413
+09-26 03:00:51.256  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.4287259
+09-26 03:00:51.301  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.38994747
+09-26 03:00:51.329  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.36898997
+09-26 03:00:51.346  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.33695847
+09-26 03:00:51.373  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.30401117
+09-26 03:00:51.395  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.29267055
+09-26 03:00:51.425  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.26128185
+09-26 03:00:51.461  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.23776028
+09-26 03:00:51.485  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.22185421
+09-26 03:00:51.517  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.19497076
+09-26 03:00:51.540  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.17779762
+09-26 03:00:51.574  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.1369561
+09-26 03:00:51.590  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.12302689
+09-26 03:00:51.613  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.11067913
+09-26 03:00:51.644  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.07833524
+09-26 03:00:51.680  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.05876408
+09-26 03:00:51.701  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.053981967
+09-26 03:00:51.712  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.04914112
+09-26 03:00:51.747  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.026079902
+09-26 03:00:51.782  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.010410253
+09-26 03:00:51.800  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0
+09-26 03:00:51.839  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0
+09-26 03:00:51.855  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0
+09-26 03:00:51.862  6755  6755 I NAVIGATION_PROBE: fragment-cancel
+09-26 03:00:51.862  6755  6755 I NAVIGATION_PROBE: fragment-settled count=2
+09-26 03:00:52.506  6755  6755 I NAVIGATION_PROBE: fragment-start fragment-modal
+09-26 03:00:52.507  6755  6755 I NAVIGATION_PROBE: fragment-settled count=1
+09-26 03:00:52.522  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0
+09-26 03:00:52.539  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0
+09-26 03:00:52.572  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0
+09-26 03:00:52.588  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.0059424853
+09-26 03:00:52.605  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.018078612
+09-26 03:00:52.622  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.03785923
+09-26 03:00:52.645  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.056756627
+09-26 03:00:52.658  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.080272175
+09-26 03:00:52.683  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.10098873
+09-26 03:00:52.719  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.14490221
+09-26 03:00:52.744  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.17468925
+09-26 03:00:52.767  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.19224298
+09-26 03:00:52.780  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.2060478
+09-26 03:00:52.834  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.237251
+09-26 03:00:52.848  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.24967444
+09-26 03:00:52.864  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.2610484
+09-26 03:00:52.892  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.29238573
+09-26 03:00:52.921  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.3181384
+09-26 03:00:52.944  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.33320826
+09-26 03:00:52.979  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.35516572
+09-26 03:00:53.008  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.3703833
+09-26 03:00:53.051  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.39435405
+09-26 03:00:53.062  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.40254197
+09-26 03:00:53.090  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.4170202
+09-26 03:00:53.119  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.4302074
+09-26 03:00:53.141  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.45442337
+09-26 03:00:53.164  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.4709312
+09-26 03:00:53.199  6755  6755 I NAVIGATION_PROBE: fragment-progress 0.49308622
+09-26 03:00:53.234  6755  6755 I NAVIGATION_PROBE: fragment-commit fragment-modal

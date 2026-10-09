@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:typed_data';
@@ -8,8 +9,20 @@ import 'package:natively_ffi/natively_ffi.dart';
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart'
+    show
+        NativeChangeSet,
+        NativeMutation,
+        NativeNavigationEvent,
+        NativeNode,
+        NativeNodeId,
+        NativePublicationIdentity,
+        MutationBatch,
+        PublicationStageMutation,
+        PublicationPublishMutation;
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/natively_widgets.dart' as native_environment;
 
 import 'ffi_measurement_service.dart';
 import 'hot_restart_stub.dart' if (dart.library.ui) 'hot_restart_real.dart';
@@ -28,6 +41,17 @@ Size? _testViewportSizeOverride;
 IntrinsicMeasurementService? _testMeasurementServiceOverride;
 NativeEnvironmentSnapshot? _testEnvironmentSnapshotOverride;
 ClipboardPlatformService? _testClipboardServiceOverride;
+IngressBridgeBindings? _testIngressBridgeOverride;
+AppLinkConfiguration? _testLinkConfigurationOverride;
+
+/// Test-only transport functions for the existing native ingress bridge.
+typedef IngressBridgeBindings = ({
+  NativeIngressDelivery? Function() readInitial,
+  NativeIngressDelivery? Function() readNext,
+  void Function(void Function()) bind,
+  void Function(NativeIngressDelivery) acknowledge,
+  void Function() close,
+});
 
 /// For testing only: injects mock bindings and adapter.
 void setBootstrapTestOverrides({
@@ -37,6 +61,8 @@ void setBootstrapTestOverrides({
   IntrinsicMeasurementService? measurementService,
   NativeEnvironmentSnapshot? environmentSnapshot,
   ClipboardPlatformService? clipboardService,
+  IngressBridgeBindings? ingressBridge,
+  AppLinkConfiguration? linkConfiguration,
 }) {
   _testBindingsOverride = bindings;
   _testAdapterOverride = adapter;
@@ -44,6 +70,8 @@ void setBootstrapTestOverrides({
   _testMeasurementServiceOverride = measurementService;
   _testEnvironmentSnapshotOverride = environmentSnapshot;
   _testClipboardServiceOverride = clipboardService;
+  _testIngressBridgeOverride = ingressBridge;
+  _testLinkConfigurationOverride = linkConfiguration;
 }
 
 /// For testing only: clears test overrides.
@@ -54,6 +82,8 @@ void clearBootstrapTestOverrides() {
   _testMeasurementServiceOverride = null;
   _testEnvironmentSnapshotOverride = null;
   _testClipboardServiceOverride = null;
+  _testIngressBridgeOverride = null;
+  _testLinkConfigurationOverride = null;
   Clipboard.reset();
 }
 
@@ -114,57 +144,169 @@ class _NativelyRootScope extends StatelessWidget {
     required this.child,
     required this.mediaQueryData,
     required this.textDirection,
+    this.ingress,
   });
 
   final Widget child;
   final MediaQueryData mediaQueryData;
   final TextDirection textDirection;
+  final _AppLinkIngress? ingress;
 
   @override
   Widget build(BuildContext context) {
+    final app = ingress == null
+        ? child
+        : NavigationIngressScope(
+            initialLocation: ingress!.initialLocation,
+            initialError: ingress!.initialError,
+            initialErrorStack: ingress!.initialErrorStack,
+            onRootReady: ingress!.onRootReady,
+            child: child,
+          );
     return Directionality(
       textDirection: textDirection,
-      child: MediaQuery(data: mediaQueryData, child: child),
+      child: MediaQuery(data: mediaQueryData, child: app),
     );
   }
 }
 
-/// Converts a NATE v2 [NativeEnvironmentSnapshot] into [MediaQueryData].
-MediaQueryData snapshotToMediaQueryData(NativeEnvironmentSnapshot snapshot) {
-  return MediaQueryData(
-    size: Size(snapshot.logicalWidth, snapshot.logicalHeight),
-    devicePixelRatio: snapshot.devicePixelRatio,
-    textScaleFactor: snapshot.textScaleFactor,
-    padding: EdgeInsets.fromLTRB(
-      snapshot.paddingLeft,
-      snapshot.paddingTop,
-      snapshot.paddingRight,
-      snapshot.paddingBottom,
-    ),
-    viewPadding: EdgeInsets.fromLTRB(
-      snapshot.viewPaddingLeft,
-      snapshot.viewPaddingTop,
-      snapshot.viewPaddingRight,
-      snapshot.viewPaddingBottom,
-    ),
-    viewInsets: EdgeInsets.fromLTRB(
-      snapshot.viewInsetsLeft,
-      snapshot.viewInsetsTop,
-      snapshot.viewInsetsRight,
-      snapshot.viewInsetsBottom,
-    ),
-    systemGestureInsets: EdgeInsets.fromLTRB(
-      snapshot.systemGestureInsetsLeft,
-      snapshot.systemGestureInsetsTop,
-      snapshot.systemGestureInsetsRight,
-      snapshot.systemGestureInsetsBottom,
-    ),
-  );
+/// Session-owned ingress delivery. Native retains URI identity; the existing
+/// root Navigator alone resolves policy and commits routes.
+class _AppLinkIngress {
+  _AppLinkIngress(this.bridge, this.configuration, this.errorZone) {
+    try {
+      initialDelivery = bridge.readInitial();
+    } on FormatException catch (error, stack) {
+      // A native rejection has no delivery identity to acknowledge. Keep the
+      // startup route empty and report through the application's error Zone.
+      initialError = error;
+      initialErrorStack = stack;
+      return;
+    }
+    final original = initialDelivery;
+    if (original != null) {
+      try {
+        initialLocation = configuration.map(original.originalUri);
+      } catch (error, stack) {
+        initialError = error;
+        initialErrorStack = stack;
+      }
+    }
+  }
+
+  final IngressBridgeBindings bridge;
+  final AppLinkConfiguration configuration;
+  final Zone errorZone;
+
+  NativeIngressDelivery? initialDelivery;
+  Uri? initialLocation;
+  Object? initialError;
+  StackTrace? initialErrorStack;
+  NavigatorState? _root;
+  bool _closed = false;
+  bool _drainScheduled = false;
+  final Map<int, int> _highestAcceptedSequenceByHost = {};
+
+  void onRootReady(NavigatorState navigator, Future<void> startup) {
+    if (_closed || _root != null) return;
+    _root = navigator;
+
+    final cold = initialDelivery;
+    if (cold != null) {
+      bridge.acknowledge(cold);
+      _remember(cold);
+      initialDelivery = null;
+      initialLocation = null;
+      initialError = null;
+      initialErrorStack = null;
+    }
+
+    bridge.bind(_scheduleDrain);
+    _scheduleDrain();
+    unawaited(
+      startup.then<void>(
+        (_) {},
+        onError: (Object error, StackTrace stack) => _report(error, stack),
+      ),
+    );
+  }
+
+  void _scheduleDrain() {
+    if (_closed || _drainScheduled) return;
+    _drainScheduled = true;
+    scheduleMicrotask(() {
+      _drainScheduled = false;
+      if (_closed) return;
+      try {
+        _drain();
+      } catch (error, stack) {
+        _report(error, stack);
+      }
+    });
+  }
+
+  void _drain() {
+    final navigator = _root;
+    if (navigator == null) return;
+
+    while (!_closed) {
+      final delivery = bridge.readNext();
+      if (delivery == null) return;
+
+      try {
+        if (_alreadyAccepted(delivery)) continue;
+        _remember(delivery);
+        final location = configuration.map(delivery.originalUri);
+        final operation = navigator.goPath(location.toString());
+        unawaited(
+          operation.then<void>(
+            (_) {},
+            onError: (Object error, StackTrace stack) => _report(error, stack),
+          ),
+        );
+      } catch (error, stack) {
+        _report(error, stack);
+      } finally {
+        bridge.acknowledge(delivery);
+      }
+    }
+  }
+
+  bool _alreadyAccepted(NativeIngressDelivery delivery) {
+    final highest = _highestAcceptedSequenceByHost[delivery.hostIncarnation];
+    return highest != null && delivery.sequence <= highest;
+  }
+
+  void _remember(NativeIngressDelivery delivery) {
+    // The native store reads pending deliveries in sequence order for each
+    // host. A replay may be acknowledged again, but cannot resolve twice.
+    _highestAcceptedSequenceByHost[delivery.hostIncarnation] =
+        delivery.sequence;
+  }
+
+  void _report(Object error, StackTrace stack) {
+    if (error is NavigationFailure &&
+        error.message == 'Router intent was superseded') {
+      return;
+    }
+    errorZone.handleUncaughtError(error, stack);
+  }
+
+  void close() {
+    if (_closed) return;
+    _closed = true;
+    _root = null;
+    bridge.close();
+  }
 }
+
+/// Converts native application metrics using the shared widget-side mapping.
+MediaQueryData snapshotToMediaQueryData(NativeEnvironmentSnapshot snapshot) =>
+    native_environment.snapshotToMediaQueryData(snapshot);
 
 /// Encapsulates an active application runtime session.
 class NativelySession {
-  NativelySession({
+  NativelySession._({
     required this.bindings,
     required this.consumer,
     required this.engine,
@@ -173,6 +315,7 @@ class NativelySession {
     required this.runtimeSession,
     required this.eventBridge,
     required this.measurementService,
+    this._ingress,
     required Widget initialApp,
     required MediaQueryData initialMediaQuery,
     required TextDirection initialTextDirection,
@@ -190,6 +333,7 @@ class NativelySession {
   final RuntimeSession runtimeSession;
   final FfiEventBridge eventBridge;
   final IntrinsicMeasurementService measurementService;
+  final _AppLinkIngress? _ingress;
   final MeasurementCache? measurementCache;
   final MetricsReportFn? reportMetrics;
   bool _isClosed = false;
@@ -213,10 +357,12 @@ class NativelySession {
     rootElement.update(
       NativeControlRoot(
         measurementService: measurementService,
+        navigationSessionEpoch: rootElement.navigationSessionEpoch,
         textScaleFactor: _currentMediaQueryData.textScaleFactor,
         child: _NativelyRootScope(
           mediaQueryData: _currentMediaQueryData,
           textDirection: _currentTextDirection,
+          ingress: _ingress,
           child: _currentApp,
         ),
       ),
@@ -263,10 +409,12 @@ class NativelySession {
     rootElement.update(
       NativeControlRoot(
         measurementService: measurementService,
+        navigationSessionEpoch: rootElement.navigationSessionEpoch,
         textScaleFactor: _currentMediaQueryData.textScaleFactor,
         child: _NativelyRootScope(
           mediaQueryData: _currentMediaQueryData,
           textDirection: _currentTextDirection,
+          ingress: _ingress,
           child: _currentApp,
         ),
       ),
@@ -285,12 +433,12 @@ class NativelySession {
 
   /// Closes the session and resets native host and engine state.
   void close() {
-    if (_isClosed) return;
     _isClosed = true;
-    if (identical(_activeSession, this)) _activeSession = null;
+    _ingress?.close();
     measurementCache?.clear();
     Clipboard.reset();
     runtimeSession.close();
+    if (identical(_activeSession, this)) _activeSession = null;
   }
 }
 
@@ -326,6 +474,9 @@ void _runApp(Widget app) {
     return;
   }
 
+  // Finish a failed teardown before allowing another application to mount.
+  _activeSession?.close();
+
   // 2. Resolve bindings: use test override if supplied, else platform bindings.
   if (_testBindingsOverride == null && !Platform.isIOS && !Platform.isAndroid) {
     throw UnsupportedError(
@@ -353,6 +504,20 @@ void _runApp(Widget app) {
     );
   }
 
+  if (bindings.supportsScopedRetirement?.call() != 1) {
+    throw StateError(
+      'Native host ABI v4 lacks scoped Navigator retirement support. '
+      'Rebuild the native host with its matching Natively source distribution.',
+    );
+  }
+
+  if (bindings.supportsZeroEditNavigation?.call() != 1) {
+    throw StateError(
+      'Native host lacks zero-edit navigation transaction support. '
+      'Rebuild the native host with its matching Natively source distribution.',
+    );
+  }
+
   // 4. Verify host readiness if host supports readiness reporting.
   if (bindings.isHostReady?.call() != 1) {
     throw StateError(
@@ -361,7 +526,53 @@ void _runApp(Widget app) {
   }
 
   // 5. Reset host state before initial mount.
-  bindings.reset();
+  var lastNativeEpoch = bindings.navigationEpoch();
+  void resetHost() {
+    bindings.reset();
+    final nextEpoch = bindings.navigationEpoch();
+    if (nextEpoch <= 0 || nextEpoch <= lastNativeEpoch) {
+      throw StateError(
+        'Native reset did not publish a fresh navigation epoch.',
+      );
+    }
+    lastNativeEpoch = nextEpoch;
+  }
+
+  resetHost();
+  final navigationEpoch = lastNativeEpoch;
+
+  // The CLI supplies the same validated source used for OS associations.
+  const encodedLinks = String.fromEnvironment('NATIVELY_LINKS_BASE64');
+  _AppLinkIngress? ingress;
+  if (_testIngressBridgeOverride != null) {
+    final configuration = _testLinkConfigurationOverride;
+    if (configuration == null) {
+      throw StateError('Test ingress requires a link configuration.');
+    }
+    ingress = _AppLinkIngress(
+      _testIngressBridgeOverride!,
+      configuration,
+      Zone.current,
+    );
+  } else if (encodedLinks.isNotEmpty && _testBindingsOverride == null) {
+    final configuration = AppLinkConfiguration.parse(
+      utf8.decode(base64.decode(encodedLinks)),
+    );
+    final nativeBridge = FfiIngressBridge.fromPlatform(navigationEpoch);
+    final bridge = (
+      readInitial: nativeBridge.readInitial,
+      readNext: nativeBridge.readNext,
+      bind: nativeBridge.bind,
+      acknowledge: nativeBridge.acknowledge,
+      close: nativeBridge.close,
+    );
+    try {
+      ingress = _AppLinkIngress(bridge, configuration, Zone.current);
+    } catch (_) {
+      nativeBridge.close();
+      rethrow;
+    }
+  }
 
   // 5b. Query initial environment snapshot synchronously from native host.
   final NativeEnvironmentSnapshot? initialEnv =
@@ -445,16 +656,28 @@ void _runApp(Widget app) {
   final rootWidget = _NativelyRootScope(
     mediaQueryData: initialMediaQuery,
     textDirection: initialTextDirection,
+    ingress: ingress,
     child: app,
   );
   final root = NativeControlRoot(
     child: rootWidget,
+    navigationSessionEpoch: navigationEpoch,
     measurementService: measurementService,
     textScaleFactor: initialMediaQuery.textScaleFactor,
   ).createElement();
   engine.rootElement = root;
   FfiEventBridge? pendingBridge;
   RuntimeSession? pendingRuntime;
+  final pendingPublished =
+      <
+        NativePublicationIdentity,
+        ({
+          int revision,
+          NativeNode boundary,
+          Map<NativeNodeId, NativeNode> candidateNodes,
+          Set<NativeNodeId> candidatePresentationRoots,
+        })
+      >{};
   var mounted = false;
   NativelySession? sessionRef;
   try {
@@ -469,16 +692,154 @@ void _runApp(Widget app) {
       hasPendingNativeChanges: () => root.hasPendingNativeChanges,
       materialiseIncrementalCallback: (_, previous) {
         final observations = root.captureNativeObservations(previous);
-        final snapshot = root.materialiseIncremental(previous);
+        final desired = root.materialiseIncremental(previous);
+        final publication = root.resolvePublicationBoundaries(
+          previous,
+          desired,
+        );
+        final open = publication?.opens.firstOrNull;
+        if (open != null) {
+          return NativeMaterializationResult(
+            snapshot: previous,
+            observedDiffBase: previous,
+            preCommitMutations: [open],
+            promoteSnapshotOnCommit: false,
+            onCommitSuccess: () => root.confirmPublicationOpen(open),
+          );
+        }
+
+        final retiredAcknowledgements = root
+            .stageRetiredNavigationAcknowledgements();
+        if (retiredAcknowledgements.isNotEmpty) {
+          return NativeMaterializationResult(
+            snapshot: previous,
+            observedDiffBase: previous,
+            additionalMutations: retiredAcknowledgements,
+            promoteSnapshotOnCommit: false,
+            onCommitSuccess: root.acknowledgePendingMutations,
+            onCommitFailure: root.rollbackPendingMutations,
+          );
+        }
+
+        for (final request
+            in publication?.candidates ??
+                const <
+                  ({
+                    NativePublicationIdentity identity,
+                    Set<NativeNodeId> candidateIds,
+                  })
+                >[]) {
+          final identity = request.identity;
+          if (root.isPublicationCandidateTerminalFor(identity) ||
+              root.isPublicationPublishPendingFor(identity)) {
+            continue;
+          }
+          final candidate = root.publicationCandidateSnapshot(
+            desired,
+            request.candidateIds,
+            identity: identity,
+          );
+          final staged = root.stagedPublicationSnapshotFor(identity);
+          final stageDiff = const NativeDiffer().diff(
+            previous: staged,
+            next: candidate,
+          );
+          final stageMutations = staged.isEmpty
+              ? const <NativeMutation>[]
+              : root.stagePublicationMutations(
+                  request.candidateIds,
+                  deferContentReady: stageDiff.isNotEmpty,
+                );
+          final requirements = root.currentPublicationRequirements(
+            identity: identity,
+          );
+          final priorRequirements = root.publicationRequirementsFor(identity);
+          final requirementsChanged =
+              requirements.length != priorRequirements.length ||
+              List.generate(
+                requirements.length,
+                (index) => requirements[index] == priorRequirements[index],
+              ).any((equal) => !equal);
+
+          if (!root.hasPublicationStageFor(identity) ||
+              stageDiff.isNotEmpty ||
+              stageMutations.isNotEmpty ||
+              requirementsChanged) {
+            final stage = PublicationStageMutation(
+              identity: identity,
+              stageRevision: root.nextPublicationStageRevisionFor(identity),
+              requiredPresentations: requirements,
+              mutations: [...stageDiff.mutations, ...stageMutations],
+            );
+            return NativeMaterializationResult(
+              snapshot: previous,
+              observedDiffBase: previous,
+              preCommitMutations: [stage],
+              promoteSnapshotOnCommit: false,
+              onCommitSuccess: () {
+                root.confirmPublicationStage(stage, candidate);
+                root.acknowledgePendingMutations();
+              },
+              onCommitFailure: root.rollbackPendingMutations,
+            );
+          }
+
+          if (root.isPublicationCandidateDrawableFor(identity) &&
+              !root.publicationWaitsForRetainedNavigation(identity)) {
+            final revision = root.nextPublicationStageRevisionFor(identity) - 1;
+            final target = root.publicationScopedSnapshot(
+              identity,
+              previous,
+              desired,
+            );
+            return NativeMaterializationResult(
+              snapshot: target,
+              observedDiffBase: previous,
+              changeSet: NativeChangeSet.full,
+              promoteSnapshotOnCommit: false,
+              buildCommitBatch: (canonical) {
+                return MutationBatch([
+                  PublicationPublishMutation(
+                    identity: identity,
+                    stageRevision: revision,
+                    mutations: canonical.mutations,
+                  ),
+                ]);
+              },
+              onCommitSuccess: () {
+                root.confirmPublicationPublishSubmitted(identity, revision);
+                pendingPublished[identity] = (
+                  revision: revision,
+                  boundary: target[identity.boundaryNodeId]!,
+                  candidateNodes: {
+                    for (final id in request.candidateIds) id: target[id]!,
+                  },
+                  candidatePresentationRoots: target.presentationRootIds
+                      .intersection(request.candidateIds),
+                );
+              },
+              onCommitFailure: () {
+                root.rejectPublicationPublishSubmission(identity, revision);
+                pendingPublished.remove(identity);
+              },
+            );
+          }
+        }
+
+        final snapshot = publication?.published ?? desired;
         return NativeMaterializationResult(
           snapshot: snapshot,
           observedDiffBase: observations.snapshot,
-          changeSet: root.changeSet,
+          changeSet: publication == null
+              ? root.changeSet
+              : NativeChangeSet.full,
           materializedNodeCount: root.materializedNodeCount,
-          additionalMutations: root.stagePendingMutations(),
+          additionalMutations: root.stagePendingMutations(
+            excludedNodeIds: publication?.excludedIds ?? const {},
+          ),
           onCommitSuccess: () {
             observations.acknowledge();
-            root.acknowledgePendingMutations();
+            root.acknowledgePendingMutations(snapshot: snapshot);
           },
           onCommitFailure: root.rollbackPendingMutations,
         );
@@ -517,10 +878,96 @@ void _runApp(Widget app) {
           return;
         }
 
-        engine.registerEventCallback(
-          descriptor,
-          (payload) => root.dispatchEvent(descriptor, payload),
-        );
+        if (descriptor.eventType == 'publication') {
+          engine.registerEventCallback(descriptor, (eventPayload) {
+            if (eventPayload is! Uint8List) return;
+
+            try {
+              final event = NativePublicationCodec.decodeEvent(
+                eventPayload,
+                expectedBoundaryId: descriptor.nodeId.value,
+              );
+              if (event.identity.sessionEpoch != navigationEpoch) return;
+              if (event.tag == 1) {
+                root.observePublicationDrawable(
+                  event.identity,
+                  event.stageRevision,
+                );
+                return;
+              }
+              if (event.tag == 5) {
+                root.observePublicationStatus(event.identity, event.phase);
+                return;
+              }
+              if (event.tag == 3 || event.tag == 4) {
+                if (root.observePublicationTerminal(
+                  event.identity,
+                  event.stageRevision,
+                  event.phase,
+                )) {
+                  pendingPublished.remove(event.identity);
+                }
+                return;
+              }
+
+              if (event.tag != 2) return;
+              final pending = pendingPublished[event.identity];
+              if (pending == null ||
+                  pending.revision != event.stageRevision ||
+                  !root.matchesPublicationPublished(
+                    event.identity,
+                    event.stageRevision,
+                  )) {
+                return;
+              }
+              final baseline = engine.committedSnapshot;
+              final promoted = root.publicationScopedSnapshotFromProjection(
+                event.identity,
+                baseline,
+                targetBoundary: pending.boundary,
+                candidateNodes: pending.candidateNodes,
+                candidatePresentationRoots: pending.candidatePresentationRoots,
+              );
+              if (!engine.promotePublishedSnapshot(baseline, promoted)) return;
+              root.confirmPublicationPublished(
+                event.identity,
+                event.stageRevision,
+                promoted,
+              );
+              pendingPublished.remove(event.identity);
+            } on FormatException {
+              // Stale or malformed evidence cannot promote Dart state.
+            }
+          });
+          engine.dispatchEvent(descriptor, payload);
+          return;
+        }
+
+        engine.registerEventCallback(descriptor, (payload) {
+          if (descriptor.eventType == 'navigation') {
+            // Decode inside the engine event guard, after any active commit.
+            // A malformed proof must reach the owning Navigator as a failure,
+            // never masquerade as a successful or absent terminal event.
+            Object navigationPayload;
+            try {
+              if (payload is! Uint8List) {
+                throw const FormatException('Missing navigation payload');
+              }
+              navigationPayload = NativeNavigationCodec.decodeEvent(
+                payload,
+                expectedNavigatorId: descriptor.nodeId.value,
+              );
+              if (navigationPayload is NativeNavigationEvent) {
+                root.observeStagedRouteMetrics(navigationPayload);
+              }
+            } on FormatException catch (error) {
+              navigationPayload = error;
+            }
+            root.dispatchEvent(descriptor, navigationPayload);
+            return;
+          }
+          root.dispatchEvent(descriptor, payload);
+        });
         engine.dispatchEvent(descriptor, payload);
 
         // NativeCallable.isolateLocal enters Dart synchronously from the
@@ -566,10 +1013,19 @@ void _runApp(Widget app) {
         teardown(root);
       },
       closeEvents: () {
+        // The runtime restart hook enters here without NativelySession.close.
+        // A failed host reset must still prevent updates to the stopped app.
+        final active = _activeSession;
+        if (active?.runtimeSession == runtimeSession) active!._isClosed = true;
         // Lifecycle hooks and the FFI event bridge are independently owned
         // teardown resources. Always attempt both so a lifecycle cleanup
         // failure cannot leave a callable native event dispatcher installed.
         final failures = <Object>[];
+        try {
+          ingress?.close();
+        } catch (error) {
+          failures.add(error);
+        }
         if (adapter is DefaultRuntimeAdapter) {
           try {
             adapter.removeLifecycleHooks();
@@ -588,7 +1044,7 @@ void _runApp(Widget app) {
           );
         }
       },
-      resetHost: bindings.reset,
+      resetHost: resetHost,
       afterFlush: afterFlush,
     );
 
@@ -596,7 +1052,7 @@ void _runApp(Widget app) {
     engine.dirtyQueue.onWorkScheduled = runtimeSession.requestFlush;
     layoutOwner.onNeedsLayout = runtimeSession.requestFlush;
 
-    final session = sessionRef = NativelySession(
+    final session = sessionRef = NativelySession._(
       bindings: bindings,
       consumer: consumer,
       engine: engine,
@@ -605,6 +1061,7 @@ void _runApp(Widget app) {
       runtimeSession: runtimeSession,
       eventBridge: eventBridge,
       measurementService: measurementService,
+      ingress: ingress,
       initialApp: app,
       initialMediaQuery: initialMediaQuery,
       initialTextDirection: initialTextDirection,
@@ -625,14 +1082,17 @@ void _runApp(Widget app) {
       );
     }
 
+    root.didMountNativeContentRoot();
     afterFlush();
     _activeSession = session;
   } catch (_) {
+    ingress?.close();
     try {
       if (pendingRuntime != null) {
         pendingRuntime.close();
       } else {
         pendingBridge?.close();
+        resetHost();
         if (mounted) {
           void dispose(Element element) {
             element.deactivate();
@@ -643,7 +1103,6 @@ void _runApp(Widget app) {
           dispose(root);
         }
         engine.reset();
-        bindings.reset();
       }
     } finally {
       if (clipboardServiceInstalled) {

@@ -1,38 +1,48 @@
 # AGENTS.md
 
-This file defines mandatory operating rules for AI coding agents working on Natively.
-
-These rules are part of the architecture.
+This file defines mandatory operating rules for AI coding agents working
+on Natively. These rules are part of the architecture.
 
 ## Required reading order
 
 Before modifying framework code, read:
 
-1. `README.md`
-2. `ARCHITECTURE.md`
-3. `QUALITY_BAR.md`
-4. `docs/MODULE_BOUNDARIES.md`
-5. `docs/NODE_MODEL.md`
-5. `docs/RECONCILIATION.md`
-6. `docs/LAYOUT.md`
-7. `docs/FFI_ABI.md`
-8. `docs/NATIVE_HOSTS.md`
-9. `docs/TESTING.md`
-10. `docs/COMPATIBILITY.md`
-11. `docs/SUPPORTED_SURFACE.md`
-12. every ADR relevant to the task
+1.  `README.md`
+2.  `NATIVELY_CONTEXT.md`
+3.  `ARCHITECTURE.md`
+4.  `QUALITY_BAR.md`
+5.  `docs/MODULE_BOUNDARIES.md`
+6.  `docs/NODE_MODEL.md`
+7.  `docs/RECONCILIATION.md`
+8.  `docs/LAYOUT.md`
+9.  `docs/FFI_ABI.md`
+10. `docs/NATIVE_HOSTS.md`
+11. `docs/TESTING.md`
+12. `docs/COMPATIBILITY.md`
+13. `docs/SUPPORTED_SURFACE.md`
+14. every ADR relevant to the task
 
 For a scoped task, also read the task specification before editing code.
 
+`NATIVELY_CONTEXT.md` preserves project history, architectural intent,
+lessons from completed work, and stop conditions from work under review.
+It is required context, but it does not override normative architecture
+documents or accepted ADRs.
+
 ## Pre-implementation hard gate
 
-Before creating production framework code, read `docs/PRE_IMPLEMENTATION_GATE.md`.
+Before creating production framework code, read
+`docs/PRE_IMPLEMENTATION_GATE.md`.
 
-The Flutter Zero spike under `spikes/flutter_zero/` MUST be completed first.
+The Flutter Zero spike under `spikes/flutter_zero/` MUST be completed
+first.
 
-If `spikes/flutter_zero/RESULTS.md` does not contain `GATE: PASSED` or `GATE: PASSED WITH ACCEPTED LIMITATIONS`, do not implement production Natively framework code.
+If `spikes/flutter_zero/RESULTS.md` does not contain `GATE: PASSED` or
+`GATE: PASSED WITH ACCEPTED LIMITATIONS`, do not implement production
+Natively framework code.
 
-The spike is disposable evidence. Do not treat its implementation as production architecture.
+The spike is disposable evidence. Do not treat its implementation as
+production architecture.
 
 ## Prime directive
 
@@ -40,38 +50,122 @@ Do not optimise for the screenshot.
 
 Optimise for the framework contract.
 
-A patch that visually fixes one example while violating layout, reconciliation, ABI, module, or lifecycle invariants is incorrect.
+A patch that visually fixes one example while violating layout,
+reconciliation, ABI, module, lifecycle, ownership, or native-platform
+invariants is incorrect.
+
+### Native ownership directive
+
+**Do not fight the platform.**
+
+Natively keeps Dart and Flutter-style ergonomics while using real UIKit
+and Android UI.
+
+Flutter-compatible public semantics do not require reproducing Flutter's
+internal implementation.
+
+When UIKit or Android legitimately owns an active interaction, Natively
+MUST NOT continuously replay stale Dart state over that interaction.
+
+When Natively and the platform disagree, first determine whether
+Natively is trying to own something it should not own.
+
+Before adding a guard, queue, epoch, state machine, reconciliation path,
+replay rule, or other synchronisation mechanism, determine:
+
+-   what observable requirement forces the mechanism to exist;
+-   whether that requirement is imposed by UIKit/Android;
+-   whether it is required by Natively's public compatibility contract;
+-   or whether it exists only because of another Natively abstraction.
+
+Prefer correcting ownership over adding synchronisation machinery.
+
+## Required architecture investigation order
+
+This investigation is **task-scoped, not open-ended research**. Its purpose
+is to answer the specific contract, ownership, or mapping question that can
+change the implementation. It is not a requirement to survey every mature
+framework before every feature.
+
+Before designing or changing a substantial framework mechanism:
+
+1.  Verify the UIKit/Android behaviour and documented contract relevant to
+    the exact change. Prefer primary platform documentation.
+2.  Consult mature-framework precedent only where it can clarify that
+    boundary, ownership model, or public-semantic mapping. Flutter, React
+    Native, Kotlin/Compose, or another framework may be relevant; do not
+    inspect all of them by default.
+3.  If documentation and existing verified evidence still leave a material
+    uncertainty that could change the architecture, run a narrow empirical
+    probe that answers that specific question.
+4.  Identify ownership explicitly: Dart, Natively, UIKit, Android, or
+    another native component.
+5.  Design the minimum Natively abstraction required.
+6.  Implement once the contract, ownership boundary, and minimum mapping are
+    clear enough to proceed safely.
+7.  Validate intended Flutter semantics and actual native behaviour
+    independently.
+
+Research stops when the implementation-relevant question is answered. Do
+not keep expanding the survey merely because more frameworks, documents, or
+edge cases could be investigated.
+
+If an accepted Natively specification or recent reproducible evidence
+already establishes the relevant platform contract and the task does not
+change that ownership boundary, reuse that evidence rather than repeating
+the investigation.
+
+Do not use implementation iterations as a substitute for the necessary
+research, but do not use research as a substitute for implementation once
+the necessary question is resolved.
+
+A disposable empirical probe is evidence, not production architecture.
+
+If empirical evidence contradicts the current architecture, question the
+architecture before working around the platform.
 
 ## Before adding anything
 
 Before creating a new:
 
-- class
-- interface
-- package
-- service
-- bridge
-- transport
-- abstraction
-- widget
-- layout primitive
-- native view type
-- mutation opcode
+-   class
+-   interface
+-   package
+-   service
+-   bridge
+-   transport
+-   abstraction
+-   widget
+-   layout primitive
+-   native view type
+-   mutation opcode
 
-you MUST search the repository for an existing abstraction that already owns that responsibility.
+you MUST search the repository for an existing abstraction that already
+owns that responsibility.
 
 The task report must include:
 
-```text
+``` text
 Existing abstractions inspected:
 - ...
 - ...
-
 Reason a new abstraction is necessary:
 - ...
 ```
 
 If an existing abstraction can be extended cleanly, do that instead.
+
+For synchronisation or lifecycle work, the report must additionally
+include:
+
+``` text
+Ownership analysis:
+- Dart owns:
+- Natively owns:
+- Native platform owns:
+Platform requirement being satisfied:
+Why existing ownership is insufficient:
+```
 
 ## Architecture changes
 
@@ -79,43 +173,61 @@ An AI agent MUST NOT silently change architecture.
 
 The following require a new or updated ADR before implementation:
 
-- dependency direction
-- package boundaries
-- layout ownership
-- runtime threading model
-- ABI shape
-- native measurement ownership
-- reconciliation identity rules
-- mutation semantics
-- plugin loading model
-- runtime foundation
-- public compatibility promises
-- new third-party framework dependency
+-   dependency direction
+-   package boundaries
+-   layout ownership
+-   runtime threading model
+-   ABI shape
+-   native measurement ownership
+-   reconciliation identity rules
+-   mutation semantics
+-   plugin loading model
+-   runtime foundation
+-   public compatibility promises
+-   native interaction ownership boundaries
+-   navigation ownership/reconciliation model
+-   new third-party framework dependency
 
-The agent may draft an ADR, but it must not treat its own ADR as automatic approval.
+The agent may draft an ADR, but it must not treat its own ADR as
+automatic approval.
 
 ## Forbidden shortcuts
 
 Never:
 
-- make layout depend on FFI
-- make layout depend on UIKit, Android Views, Swift, Kotlin, JNI, or platform channels
-- implement Row/Column/Flex semantics with UIKit Auto Layout or Android LinearLayout
-- add Yoga unless an approved ADR reverses ADR-0001
-- use a second rendering path for development mode
-- make the development bridge interpret widgets differently from the FFI path
-- add public widgets that silently ignore parameters
-- expose a public widget before conformance tests exist
-- claim "matches Flutter" without a conformance test
-- hide invalid layout behind fallback sizes
-- return arbitrary default geometry when constraints are invalid
-- swallow layout exceptions to keep an example running
-- combine Element identity, layout state, native view state, and transport state in one object
-- pass ephemeral pointers to asynchronous callbacks
-- create a second text-measurement algorithm in Dart when native text measurement is required
-- copy proprietary third-party implementation code
-- infer proprietary behaviour from reverse engineering and reproduce it
-- introduce a new dependency merely because it makes a single task easier
+-   make layout depend on FFI
+-   make layout depend on UIKit, Android Views, Swift, Kotlin, JNI, or
+    platform channels
+-   implement Row/Column/Flex semantics with UIKit Auto Layout or
+    Android LinearLayout
+-   add Yoga unless an approved ADR reverses ADR-0001
+-   use a second rendering path for development mode
+-   make the development bridge interpret widgets differently from the
+    FFI path
+-   add public widgets that silently ignore parameters
+-   expose a public widget before conformance tests exist
+-   claim "matches Flutter" without a conformance test
+-   hide invalid layout behind fallback sizes
+-   return arbitrary default geometry when constraints are invalid
+-   swallow layout exceptions to keep an example running
+-   combine Element identity, layout state, native view state, and
+    transport state in one object
+-   pass ephemeral pointers to asynchronous callbacks
+-   create a second text-measurement algorithm in Dart when native text
+    measurement is required
+-   copy proprietary third-party implementation code
+-   infer proprietary behaviour from reverse engineering and reproduce
+    it
+-   introduce a new dependency merely because it makes a single task
+    easier
+-   simulate a native interaction already correctly owned by UIKit or
+    Android merely to make Dart authoritative
+-   preserve a framework mechanism solely because existing tests encode
+    it
+-   add another state machine as the default response to a
+    synchronisation problem
+-   turn an exploratory platform probe into production architecture
+    without reevaluation
 
 ## Layout rules
 
@@ -123,7 +235,7 @@ The authoritative specification is `docs/LAYOUT.md`.
 
 The short form is:
 
-```text
+``` text
 Constraints go down.
 Sizes go up.
 Parents set positions.
@@ -131,9 +243,11 @@ Native leaf measurement provides intrinsic information only.
 Native layout systems do not own Natively structural layout.
 ```
 
-Every successful child size must satisfy the constraints given to that child.
+Every successful child size must satisfy the constraints given to that
+child.
 
-Unbounded constraints must be handled intentionally. They must never accidentally turn into zero, a magic constant, or the device size.
+Unbounded constraints must be handled intentionally. They must never
+accidentally turn into zero, a magic constant, or the device size.
 
 ## Reconciliation rules
 
@@ -141,15 +255,20 @@ The authoritative specification is `docs/RECONCILIATION.md`.
 
 Important invariants:
 
-- Widgets are immutable configuration.
-- Elements persist identity.
-- Compatible widget updates replace `element.widget` before rebuilding.
-- State persists across compatible updates.
-- State sees the latest widget before `didUpdateWidget` and rebuild.
-- Native identity is preserved when semantic identity is preserved.
-- Rebuild, relayout, and native synchronisation are separate invalidation domains.
-- `setState` marks work. It does not directly mutate native views.
+-   Widgets are immutable configuration.
+-   Elements persist identity.
+-   Compatible widget updates replace `element.widget` before
+    rebuilding.
+-   State persists across compatible updates.
+-   State sees the latest widget before `didUpdateWidget` and rebuild.
+-   Native identity is preserved when semantic identity is preserved.
+-   Rebuild, relayout, and native synchronisation are separate
+    invalidation domains.
+-   `setState` marks work. It does not directly mutate native views.
 
+Reconciliation does not imply that Dart owns every transient native
+interaction. Where a native subsystem legitimately owns an interaction,
+reconciliation MUST respect that ownership boundary.
 
 ## Runtime/tooling rules
 
@@ -157,20 +276,27 @@ Flutter Zero is Natively's initial runtime/tooling substrate.
 
 AI agents MUST:
 
-- access Flutter Zero-specific behaviour through the runtime adapter
-- keep framework/layout/native-model packages independent of Flutter Zero internals
-- treat hot reload as framework reassembly, not application reset
-- preserve compatible State and native identity during hot reload
-- treat hot restart as a full Dart application reset plus Natively native-host reset
-- add lifecycle tests when changing reload/restart behaviour
+-   access Flutter Zero-specific behaviour through the runtime adapter
+-   keep framework/layout/native-model packages independent of Flutter
+    Zero internals
+-   treat hot reload as framework reassembly, not application reset
+-   preserve compatible State and native identity during hot reload
+-   treat hot restart as a full Dart application reset plus Natively
+    native-host reset
+-   add lifecycle tests when changing reload/restart behaviour
 
 AI agents MUST NOT:
 
-- import Flutter Zero engine/runtime internals throughout framework packages
-- put Natively layout semantics into the runtime adapter
-- recreate Flutter build/device/debug tooling inside Natively without an approved ADR
-- assume Dart hot reload reloads Swift, Kotlin, Objective-C, Java, C, or C++ code
+-   import Flutter Zero engine/runtime internals throughout framework
+    packages
+-   put Natively layout semantics into the runtime adapter
+-   recreate Flutter build/device/debug tooling inside Natively without
+    an approved ADR
+-   assume Dart hot reload reloads Swift, Kotlin, Objective-C, Java, C,
+    or C++ code
 
+Flutter Zero is infrastructure. Its available mechanisms do not
+automatically define Natively's framework semantics.
 
 ## Native boundary rules
 
@@ -182,57 +308,150 @@ Platform-neutral mutations are produced before transport selection.
 
 Correct:
 
-```text
+``` text
 Framework -> MutationBatch -> FFI transport -> native host
                            -> Dev transport
 ```
 
 Incorrect:
 
-```text
+``` text
 Framework -> FFI renderer
 Framework -> Dev renderer with different behaviour
 ```
+
+Transport ownership and native interaction ownership are separate
+concerns. A platform-neutral mutation model does not require Natively to
+emulate transient interactions that UIKit or Android should own.
+
+## Phase 13 ownership lesson
+
+The Phase 13 text-input work established a reusable architectural
+lesson.
+
+During native iOS text-selection interactions, including behaviour
+around the native Look Up UI, replaying Dart selection while UIKit
+legitimately owned the interaction could interfere with native
+selection/highlight behaviour.
+
+The correct lesson is not "build a better replay mechanism."
+
+The rule is:
+
+> Do not replay state while the native platform legitimately owns the
+> interaction.
+
+Apply this lesson beyond text input whenever native focus, selection,
+gestures, navigation, presentation, animation, or another
+platform-managed interaction temporarily becomes authoritative.
+
+## Phase 14 navigation stop condition
+
+Phase 14 navigation is under architectural review.
+
+Do NOT blindly continue Phase 14 from the last implementation state
+merely because the current tests pass or because existing mechanisms
+already depend on one another.
+
+Before extending major navigation coordination machinery, audit each
+mechanism and answer:
+
+1.  What exact observable requirement does it satisfy?
+2.  Is that requirement imposed by UIKit/Android?
+3.  Is it required by Natively's Flutter-compatibility contract?
+4.  Or does it exist because of another Natively mechanism?
+5.  How does the native platform represent the lifecycle?
+6.  Which mature-framework precedent, if any, materially clarifies the
+    equivalent lifecycle?
+7.  Who owns state at each stage?
+8.  Can corrected ownership remove or simplify the mechanism?
+9.  If a material uncertainty remains, what focused empirical probe would
+    distinguish competing explanations?
+10. Which tests encode required behaviour and which merely encode the
+    current implementation?
+
+Classify each major mechanism as:
+
+-   **keep** --- demonstrably necessary;
+-   **simplify** --- necessary problem, excessive abstraction;
+-   **replace** --- real requirement, incorrect current ownership/model;
+-   **remove** --- compensates for Natively-created complexity.
+
+Existing concepts such as command queues, session epochs, route metrics,
+content/preparation gating, rollback/restore, acknowledgement,
+settlement, ownership transitions, and page-back guards are
+implementation under review, not architectural truth.
+
+The historical green test counts at the Phase 14 stop point
+(approximately 507 Dart, 13 iOS, and 91 Android tests) are evidence of
+coverage, not proof that the architecture is correct.
+
+### Page-back guard
+
+Empirical evidence showed that simply removing protection could permit
+another pop while a blocked gesture was still active. Do not ignore that
+evidence.
+
+However, do not automatically respond by making the guard more
+sophisticated.
+
+First determine how the native platform models the lifecycle, consult only
+the mature-framework precedent needed to clarify that boundary, identify
+who owns the gesture at each point, and determine whether the guard expresses
+a genuine platform invariant or repairs Natively-created coordination
+complexity.
 
 ## Task execution process
 
 For every non-trivial task:
 
-1. Read the relevant specs.
-2. Search for existing abstractions.
-3. If the task adds, changes, or completes a Flutter-like public API, perform the mandatory API-fidelity audit from `docs/API_FIDELITY.md` before implementation.
-4. State the module that owns the change.
-5. Write or update tests first when practical.
-6. Implement the smallest complete semantic slice.
-7. Run unit tests.
-8. Run invariant/property tests if layout or reconciliation changed.
-9. Run conformance tests if public semantics changed.
-10. Run ABI/native integration tests if the native boundary changed.
-11. Repeat the API-fidelity audit before claiming the public surface or phase complete; every baseline parameter/property must be classified.
-12. Update `docs/SUPPORTED_SURFACE.md` only after tests pass.
-13. Update an ADR if architecture changed.
-14. Report remaining deferred and not-admitted behaviour explicitly and separately.
+1.  Read the relevant specs.
+2.  Read the relevant history/stop conditions in `NATIVELY_CONTEXT.md`.
+3.  Search for existing abstractions.
+4.  For lifecycle/native-interaction work, perform the required
+    architecture investigation and ownership analysis.
+5.  If the task adds, changes, or completes a Flutter-like public API,
+    perform the mandatory API-fidelity audit from `docs/API_FIDELITY.md`
+    before implementation.
+6.  State the module that owns the change.
+7.  Write or update tests first when practical.
+8.  Implement the smallest complete semantic slice.
+9.  Run unit tests.
+10. Run invariant/property tests if layout or reconciliation changed.
+11. Run conformance tests if public semantics changed.
+12. Run ABI/native integration tests if the native boundary changed.
+13. Repeat the API-fidelity audit before claiming the public surface or
+    phase complete; every baseline parameter/property must be
+    classified.
+14. Update `docs/SUPPORTED_SURFACE.md` only after tests pass.
+15. Update an ADR if architecture changed.
+16. Report remaining deferred and not-admitted behaviour explicitly and
+    separately.
 
 ## Definition of done
 
 A task is not done because:
 
-- the example compiles
-- the screenshot looks correct
-- one platform works
-- a unit test written from the implementation passes
-- the API exists
-- the AI believes the behaviour is equivalent to Flutter
+-   the example compiles
+-   the screenshot looks correct
+-   one platform works
+-   a unit test written from the implementation passes
+-   the API exists
+-   the AI believes the behaviour is equivalent to Flutter
+-   all current tests are green
 
-A task is done only when it satisfies `docs/DEFINITION_OF_DONE.md`.
+A task is done only when it satisfies `docs/DEFINITION_OF_DONE.md`,
+respects the ownership model, and does not introduce unexamined
+framework-created complexity.
 
 ## Tests must be independent
 
-Expected values must not be produced by the same implementation under test.
+Expected values must not be produced by the same implementation under
+test.
 
 Bad:
 
-```dart
+``` dart
 expect(actualWidth, RenderText.measureTextWidth(input));
 ```
 
@@ -240,11 +459,21 @@ when `actualWidth` also uses `RenderText.measureTextWidth`.
 
 Prefer:
 
-- externally recorded conformance fixtures
-- manually reasoned invariants
-- independent native measurement results
-- Flutter oracle output for behaviour Natively claims to match
-- property tests
+-   externally recorded conformance fixtures
+-   manually reasoned invariants
+-   independent native measurement results
+-   Flutter oracle output for behaviour Natively claims to match
+-   property tests
+
+Different evidence answers different questions:
+
+-   Flutter oracle tests establish intended public semantics.
+-   Native tests establish UIKit/Android behaviour.
+-   Focused probes answer uncertain architectural questions.
+-   Natively tests protect requirements once those requirements are
+    understood.
+
+Do not mistake any one category for proof of the others.
 
 ## Comments
 
@@ -252,7 +481,7 @@ Comments must describe contracts or non-obvious reasoning.
 
 Do not write comments such as:
 
-```text
+``` text
 Exactly matches Flutter.
 ```
 
@@ -262,87 +491,157 @@ unless a linked conformance test proves the claim.
 
 A public API must be one of:
 
-- `supported`
-- `experimental`
-- `unsupported`
+-   `supported`
+-   `experimental`
+-   `unsupported`
 
 The authoritative status is recorded in `docs/SUPPORTED_SURFACE.md`.
 
-Unsupported parameters must fail loudly during development. They must not be silently ignored.
+Unsupported parameters must fail loudly during development. They must
+not be silently ignored.
 
 ## Scope control
 
 Prefer one complete vertical slice over ten partial APIs.
 
-For example, implementing `Text` completely is better than adding `Text`, `RichText`, `SelectableText`, `EditableText`, and `TextField` with approximate semantics.
+For example, implementing `Text` completely is better than adding
+`Text`, `RichText`, `SelectableText`, `EditableText`, and `TextField`
+with approximate semantics.
+
+For architecture work, prefer one correctly understood ownership
+boundary over several layers of compensating coordination machinery.
 
 ## Clean-room rule
 
 Natively may study:
 
-- public standards
-- official Dart and Flutter documentation
-- open-source software under compatible licences
-- observable behaviour
-- public API documentation
+-   public standards
+-   official Dart and Flutter documentation
+-   open-source software under compatible licences
+-   observable behaviour
+-   public API documentation
 
-Natively must not copy proprietary source or implementation details obtained through unauthorised reverse engineering.
+Natively must not copy proprietary source or implementation details
+obtained through unauthorised reverse engineering.
 
 When in doubt, stop and document the uncertainty.
 
+Studying mature frameworks means studying legally available
+documentation, compatible open-source implementations, public APIs, and
+observable behaviour. It does not weaken this clean-room rule.
 
 ## Additional required specifications
 
 Read these whenever the task touches the relevant domain:
 
-- `docs/RUNTIME_LIFECYCLE.md` for events, scheduling, reentrancy, reload/restart
-- `docs/PLATFORM_CAPABILITIES.md` before introducing a public UI capability
-- `docs/TEXT_INPUT.md` before text editing/focus/IME work
-- `docs/ANIMATIONS.md` before animation work
-- `docs/COMPATIBILITY_BASELINE.md` before Flutter conformance work
-- `docs/LICENSE_DECISION.md` before publishing/licensing/contribution setup
-
+-   `docs/RUNTIME_LIFECYCLE.md` for events, scheduling, reentrancy,
+    reload/restart
+-   `docs/PLATFORM_CAPABILITIES.md` before introducing a public UI
+    capability
+-   `docs/TEXT_INPUT.md` before text editing/focus/IME work
+-   `docs/ANIMATIONS.md` before animation work
+-   `docs/COMPATIBILITY_BASELINE.md` before Flutter conformance work
+-   `docs/LICENSE_DECISION.md` before publishing/licensing/contribution
+    setup
 
 ## API fidelity rules
 
-Read `docs/API_FIDELITY.md` before adding or documenting any Flutter-like public API.
+Read `docs/API_FIDELITY.md` before adding or documenting any
+Flutter-like public API.
 
-If compatibility is claimed, verify the actual API against the pinned Flutter baseline.
+If compatibility is claimed, verify the actual API against the pinned
+Flutter baseline.
 
-For every Flutter-like class or constructor touched by a task, audit the complete pinned-baseline public surface rather than only the parameters requested in the prompt. Every constructor parameter and relevant public property must be recorded as one of:
+For every Flutter-like class or constructor touched by a task, audit the
+complete pinned-baseline public surface rather than only the parameters
+requested in the prompt. Every constructor parameter and relevant public
+property must be recorded as one of:
 
-- **admitted now** — implemented with a verified native/platform mapping,
-- **deferred** — a concrete native implementation path exists but belongs to an explicitly named later subsystem/phase, or
-- **not admitted** — no approved native mapping exists, or matching Flutter semantics would require Natively-owned emulation/custom rendering or interaction.
+-   **admitted now** --- implemented with a verified native/platform
+    mapping,
+-   **deferred** --- a concrete native implementation path exists but
+    belongs to an explicitly named later subsystem/phase, or
+-   **not admitted** --- no approved native mapping exists, or matching
+    Flutter semantics would require Natively-owned emulation/custom
+    rendering or interaction.
 
-A phase must not be marked complete while unaudited Flutter parameters remain. Missing from Natively is never evidence by itself that a Flutter API is unsupported.
+A phase must not be marked complete while unaudited Flutter parameters
+remain. Missing from Natively is never evidence by itself that a Flutter
+API is unsupported.
 
 Never invent Flutter-looking convenience parameters from memory.
 
-Never use architectural pseudocode as evidence of the desired public Dart API.
+Never use architectural pseudocode as evidence of the desired public
+Dart API.
 
 For compatibility-sensitive tasks, the final task report must state:
 
-```text
+``` text
 Flutter API verified:
 Flutter baseline:
 Intentional deviations:
 ```
 
-
 ## Research document authority
 
 Documents under `docs/research/` are informational background only.
 
-They may explain history, alternatives, and reasoning, but they are not normative.
+They may explain history, alternatives, and reasoning, but they are not
+normative.
 
-If research conflicts with:
+`NATIVELY_CONTEXT.md` is also historical/architectural context rather
+than a substitute for accepted normative specifications. It is required
+reading because it records lessons and stop conditions that must inform
+investigation.
 
-1. `AGENTS.md`
-2. `ARCHITECTURE.md`
-3. an accepted ADR
-4. a normative domain specification under `docs/`
+If research or historical context conflicts with:
+
+1.  `AGENTS.md`
+2.  `ARCHITECTURE.md`
+3.  an accepted ADR
+4.  a normative domain specification under `docs/`
 
 the higher-authority document wins.
 
-Do not implement exploratory research ideas merely because they appear in a research report.
+Do not implement exploratory research ideas merely because they appear
+in a research report or historical context document.
+
+## Human-readable source formatting
+
+Code must be formatted for human scanning, not merely formatter validity.
+
+Use vertical whitespace to separate semantically distinct groups within classes and
+functions.
+
+For Dart classes, prefer grouping such as:
+
+- constructor(s)
+- immutable/public fields
+- private backing state
+- computed/public getters
+- related state/query helpers
+- lifecycle or mutation methods
+- larger behavioral methods
+
+Leave one blank line between semantic groups.
+
+Do not place long runs of unrelated fields, getters, state variables, and methods
+directly adjacent merely because `dart format` permits it.
+
+Within large methods, use blank lines to separate logical stages of the algorithm,
+for example:
+
+1. establish inputs/state
+2. compute retained/removed entries
+3. build mutations
+4. validate
+5. return/commit
+
+Avoid excessive blank lines: whitespace must communicate structure.
+
+`dart format` is the mechanical baseline, not the full readability standard.
+After formatting, review source visually and preserve meaningful single blank lines
+between semantic sections.
+
+When editing existing code, match or improve its surrounding visual organization
+rather than compressing declarations together.

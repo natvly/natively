@@ -58,10 +58,21 @@ The canonical Android host consists of:
 ```text
 NativelyAndroidBridge (Kotlin object / JNI bridge)
   ├── NativelyAndroidHost (View registry, two-phase commit, hierarchy state)
-  ├── NativelyWireDecoder (canonical binary ABI v3 Little-Endian decoder)
+  ├── NativelyWireDecoder (canonical binary ABI v5 Little-Endian decoder)
   ├── NativelyDensity (deterministic logical-to-device coordinate conversion)
   └── NativelyViewGroup (Dart-owned geometry layout container)
 ```
+
+Both hosts accept ABI-v5 publication records through their normal external
+decoders. The iOS decoder sends all five PUBLICATION actions to its existing
+production handler; its event dispatcher returns the accepted publication
+evidence. The shared Dart recovery path retains one canonical published snapshot
+while independent sibling boundaries progress separately. Matched
+Dart-v5/iOS-v5 Gate E acceptance passed on the exercised iOS 26.0 Simulator,
+including real application publication, lost-PUBLISHED recovery and
+application-facing accessibility. The normal matched A/B navigation flow also
+passed on the connected iPhone 14 Pro Max. Phase 14B completed with
+project-owner approval on 2026-10-05; Phase 14C has not started.
 
 ### Component Mapping (Phase 5 Vertical Slice)
 
@@ -155,7 +166,24 @@ When Natively chooses native navigation controllers, the host owns platform tran
 
 Dart still owns declarative application navigation state.
 
-A dedicated navigation spec should be created before this feature is implemented.
+ADR-0023 defines route transactions; ADR-0025 defines removal of one mounted
+Navigator scope. The navigation ABI's `retireNavigator` request names one
+`(sessionEpoch, navigatorNodeId)` lifetime and a fresh request ID without
+changing the committed route revision. The terminal `navigatorReleased` event
+certifies release of that scope's remaining presentations and deregistration
+of its native owner. Per-route `released` events remain transaction evidence.
+The host must not interpret disappearance from a Dart snapshot as authority to
+remove a Navigator or its route content.
+
+iOS contains each scope in a `UINavigationController`; retirement waits for
+accepted UIKit interactions and dismissals to finish before removing only that
+controller and its presented chain. Android contains each scope in an owner
+Fragment with a child `FragmentManager` for pages and full-screen modals. The
+Activity's primary-navigation Fragment is derived from committed presentation
+ownership. Material `BottomSheetBehavior` remains the sheet movement and
+terminal-hidden owner. A saved FragmentManager state defers scoped removal;
+`commitAllowingStateLoss` is not part of this protocol. Native release proof
+precedes deletion of leased Dart route-content roots and `Route.dispose()`.
 
 ## Native lazy lists
 

@@ -720,7 +720,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             }
         guard tx.before.isEmpty || tx.before.last?.kind == 0 || replacingOverlay else { return }
         let actual = controller.viewControllers.compactMap { ($0 as? NativelyRouteViewController)?.presentation }
-        guard controller.topViewController?.presentedViewController == nil else { fault(); return }
+        // UIKit's lookup may return an ancestor's presentation, including a
+        // retiring sibling's sheet. Only this owner's overlay blocks its page
+        // settlement. Controller identity keeps the check scoped to its routes.
+        let presented = controller.topViewController?.presentedViewController
+        guard !routes.values.contains(where: { $0 === presented }) else { fault(); return }
         let outcome: UInt8 = actual == tx.desired ? 0 : 1
         gestureTrace("didShow navigator=\(navigator) transaction=\(tx.identity.transaction) outcome=\(outcome) inputEnded=\(edgeInputEnded) retiring=\(retirement != nil) owners=\(host.pageNavigators.keys.sorted()) coordinatorInteractive=\(controller.transitionCoordinator?.isInteractive.description ?? "nil")")
         do {

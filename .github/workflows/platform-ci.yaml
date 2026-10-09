@@ -97,11 +97,17 @@ jobs:
           xcrun simctl list devices
 
       - name: Run iOS native acceptance
+        env:
+          NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results
         run: |
-          xcodebuild test \
-            -workspace "$NATIVELY_ACCEPTANCE_APP/ios/Runner.xcworkspace" \
-            -scheme Runner \
-            -destination "platform=iOS Simulator,id=$NATIVELY_IOS_SIMULATOR"          
+          python3 tool/test_generated_ios.py
+
+      - name: Upload iOS acceptance results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-acceptance-results
+          path: ${{ runner.temp }}/ios-acceptance-results/
 
   android:
     name: Android Native Acceptance
@@ -117,6 +123,8 @@ jobs:
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /opt/ghc
           sudo rm -rf /usr/local/share/boost
+          # Android acceptance does not use these preinstalled Linux toolchains.
+          sudo rm -rf /usr/share/swift /usr/local/share/powershell /usr/share/miniconda
           sudo rm -rf "$AGENT_TOOLSDIRECTORY"
           df -h
 
@@ -137,6 +145,11 @@ jobs:
       - name: Cold managed-runtime and generated Android build acceptance
         run: ./tool/accept_generated.sh android
 
+      - name: Report disk usage after generated acceptance
+        run: |
+          df -h "$RUNNER_TEMP"
+          du -sh "$NATIVELY_HOME" "$NATIVELY_ACCEPTANCE_APP" "$HOME/.gradle" "$ANDROID_HOME"
+
       - name: Enable KVM acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -149,16 +162,14 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: aosp_atd
+          # Predictive-back tests require SystemUI, which ATD images omit.
+          target: google_apis
+          profile: pixel_2
+          # API 24+ enforces a 6 GiB minimum, regardless of a smaller disk-size.
+          disk-size: 6G
           disable-animations: true
           working-directory: ${{ env.NATIVELY_ACCEPTANCE_APP }}/android
-          script: >-
-            trap 'adb logcat -d > "$RUNNER_TEMP/android-acceptance-logcat.txt"' EXIT;
-            ./gradlew connectedDebugAndroidTest --no-daemon;
-            dart "$GITHUB_WORKSPACE/tool/smoke_launch_generated.dart"
-            --app "$NATIVELY_ACCEPTANCE_APP"
-            --cli "$GITHUB_WORKSPACE/bin/natively"
-            --device emulator-5554
+          script: bash "$GITHUB_WORKSPACE/tool/test_generated_android.sh"
 
       - name: Upload Android acceptance results
         if: always()

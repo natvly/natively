@@ -1154,7 +1154,9 @@ class CounterAcceptanceTest {
                 val jumpErr = host.applyMutations(buildBatch(jumpBatch))
                 assertEquals(NativelyWireError.OK, jumpErr)
 
-                val expectedPx = (300.0 * density).toInt()
+                // Native pixel offsets round to the nearest pixel, including
+                // fractional densities such as the Pixel 2 profile's 2.625.
+                val expectedPx = Math.round(300.0 * density).toInt()
                 assertEquals(expectedPx, scrollView.scrollY)
 
             // 3. Real MotionEvent physical drag gesture (native scrolling without Dart driving frames)

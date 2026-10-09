@@ -143,13 +143,22 @@ class NavigationRuntimeProbeTest {
                     assertEquals("Physical window rotation", rotation == 1, window.width > window.height)
                     val saved = host.currentWindowInsets
                     val old = android.graphics.Rect(view.left, view.top, view.right, view.bottom)
+                    // layout() uses parent coordinates; the oracle uses window coordinates.
+                    // A non-edge-to-edge Activity's content parent starts below the status bar.
+                    val parentPoint = IntArray(2)
+                    val windowPoint = IntArray(2)
+                    (view.parent as android.view.View).getLocationOnScreen(parentPoint)
+                    window.getLocationOnScreen(windowPoint)
+                    val originX = parentPoint[0] - windowPoint[0]
+                    val originY = parentPoint[1] - windowPoint[1]
                     val physical = android.graphics.Insets.of(100, 200, 300, 400)
                     val synthetic = android.view.WindowInsets.Builder()
                         .setInsets(android.view.WindowInsets.Type.systemBars(), physical)
                         .setInsets(android.view.WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, 500))
                         .setInsets(android.view.WindowInsets.Type.systemGestures(), physical).build()
                     try {
-                        view.layout(10, 20, window.width - 30, window.height - 40)
+                        view.layout(10 - originX, 20 - originY,
+                            window.width - 30 - originX, window.height - 40 - originY)
                         host.onWindowInsetsChanged(synthetic)
                         val partial = host.sampleEnvironment()
                         val d = host.density.toDouble()
@@ -160,7 +169,8 @@ class NavigationRuntimeProbeTest {
                         assertEquals(460.0, partial.viewInsetsBottom * d, 0.01)
                         assertEquals(90.0, partial.systemGestureInsetsLeft * d, 0.01)
                         assertEquals(0.0, partial.paddingBottom, 0.01)
-                        view.layout(100, 200, window.width - 300, window.height - 400)
+                        view.layout(100 - originX, 200 - originY,
+                            window.width - 300 - originX, window.height - 400 - originY)
                         val excluded = host.sampleEnvironment()
                         assertEquals(0.0, excluded.viewPaddingLeft, 0.01)
                         assertEquals(0.0, excluded.viewPaddingTop, 0.01)

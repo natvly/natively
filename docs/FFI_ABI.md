@@ -619,3 +619,18 @@ set after Dart acknowledgement. Fault carries no guessed successful projection.
 A status query reports the phase and replays cached settlement/release evidence
 when available; it is explicit recovery, not polling or permission to resend begin.
 Progress stays native and has no command/event in this protocol.
+
+
+## Root environment NATE v3 (Phase 15A, approved 2026-10-09)
+
+Root `get_environment` output and `__natively_environment__` events require the
+192-byte NATE v3 layout in [ADR-0016](adr/0016-environment-viewport-insets-and-directionality.md#phase-15a-amendment--accepted-2026-10-09).
+C function signatures, main-thread execution and callback-frame byte lifetimes
+remain unchanged. Root queries reserve 192 bytes and reject a legacy v2 header;
+all bytes are decoded before returning from borrowed ingress. Geometry offsets
+and fail-closed checks remain unchanged. New offsets are 176 brightness u32,
+180 preferences u32, 184 availability u32 and 188 reserved zero u32; only the
+approved enum/bit values and canonical unavailable encodings are valid.
+
+This root amendment does not change mutation v5. Route metrics still contain
+exactly 176-byte NATE v2; route encoders/decoders and golden bytes stay unchanged.

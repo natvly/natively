@@ -1,0 +1,21 @@
+List of devices attached
+emulator-5556          device product:sdk_gphone16k_arm64 model:sdk_gphone16k_arm64 device:emu64a16k transport_id:17
+
+emulator-5556
+emu avd name
+Pixel_9_Pro
+OK
+shell getprop sys.boot_completed
+1
+shell getprop ro.build.version.sdk
+36
+shell getprop ro.build.fingerprint
+google/sdk_gphone16k_arm64/emu64a16k:16/BE2A.250530.026.F3/13894323:user/dev-keys
+shell wm size
+Physical size: 1280x2856
+shell wm density
+Physical density: 480
+shell uptime
+ 23:30:35 up 8 min,  0 users,  load average: 1.60, 1.65, 1.18
+shell settings get secure show_ime_with_hard_keyboard
+0

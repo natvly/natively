@@ -1,0 +1,28 @@
+Failed to tap "Focus visible" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x600002140f50>.
+Sparse tree of matches:
+→Application, pid: 14715, label: 'Counter'
+  ↳Window (Main)
+    ↳Other
+    ⋅ ↳Other
+    ⋅   ↳Other
+    ⋅     ↳Other
+    ⋅       ↳Other
+    ⋅         ↳Other
+    ⋅           ↳Other
+    ⋅             ↳ScrollView
+    ⋅               ↳Other
+    ⋅                 ↳Button, label: 'Focus visible'
+    ↳Other
+      ↳Other
+        ↳Other
+          ↳Other
+            ↳Other
+              ↳Other
+                ↳Other
+                  ↳Other
+                    ↳Other
+                      ↳Other
+                        ↳Other
+                          ↳ScrollView
+                            ↳Other
+                              ↳Button, label: 'Focus visible'

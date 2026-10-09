@@ -1,0 +1,10 @@
+THEME_DEMO initial-light system=light selected=light count=0
+UI tap Increment bounds [72,864][1208,1008]
+THEME_DEMO system-dark system=dark selected=dark count=1
+THEME_DEMO system-light system=light selected=light count=1
+UI tap Light bounds [451,537][830,681]
+THEME_DEMO explicit-light-os-dark system=dark selected=light count=1
+UI tap Dark bounds [829,537][1208,681]
+THEME_DEMO explicit-dark-os-light system=light selected=dark count=1
+UI tap System bounds [72,537][451,681]
+THEME_DEMO return-system-light system=light selected=light count=1

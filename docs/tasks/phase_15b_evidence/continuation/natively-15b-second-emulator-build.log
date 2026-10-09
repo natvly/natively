@@ -1,0 +1,42 @@
+Syncing Natively assets...
+✓ Synced 1 Natively asset.
+Resolving Natively runtime...
+✓ Using verified cached runtime (0.1.0-851a7be53b09c99a7ca52a5f32e5b627592ba1de)
+Launching application via managed runtime...
+Resolving dependencies...
+Downloading packages...
+! natively 0.1.0 from path ../../packages/natively (overridden)
+! natively_engine 0.1.0 from path ../../packages/natively_engine (overridden)
+! natively_ffi 0.1.0 from path ../../packages/natively_ffi (overridden)
+! natively_foundation 0.1.0 from path ../../packages/natively_foundation (overridden)
+! natively_framework 0.1.0 from path ../../packages/natively_framework (overridden)
+! natively_geometry 0.1.0 from path ../../packages/natively_geometry (overridden)
+! natively_layout 0.1.0 from path ../../packages/natively_layout (overridden)
+! natively_native_model 0.1.0 from path ../../packages/natively_native_model (overridden)
+! natively_runtime 0.1.0 from path ../../packages/natively_runtime (overridden)
+! natively_widgets 0.1.0 from path ../../packages/natively_widgets (overridden)
+Got dependencies!
+Launching lib/scaffold_demo.dart on sdk gphone16k arm64 in debug mode...
+Running Gradle task 'assembleDebug'...                              3.7s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...        1,653ms
+D/FlutterJNI(28669): Beginning load of flutter...
+D/FlutterJNI(28669): flutter (null) was loaded normally!
+D/CompatChangeReporter(28669): Compat change id reported: 376561342; UID 10230; state: ENABLED
+Syncing files to device sdk gphone16k arm64...                      12ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on sdk gphone16k arm64 is available at: http://127.0.0.1:62700/s_oKxJ9eW-o=/
+The Flutter DevTools debugger and profiler on sdk gphone16k arm64 is available at: http://127.0.0.1:62700/s_oKxJ9eW-o=/devtools/?uri=ws://127.0.0.1:62700/s_oKxJ9eW-o=/ws
+D/InsetsController(28669): hide(ime())
+I/ImeTracker(28669): com.natively.counter:1a8506a6: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/atively.counter(28669): Compiler allocated 4551KB to compile void android.view.ViewRootImpl.performTraversals(long)
+D/ProfileInstaller(28669): Installing profile for com.natively.counter
+Lost connection to device.

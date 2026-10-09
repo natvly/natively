@@ -1,0 +1,102 @@
+Target: Pixel_9_Pro / API 36 arm64 / emulator-5554
+Selected test never emitted a test-status/assertion record.
+10-09 15:18:25.712   673   736 I ActivityManager: Force stopping com.natively.counter appid=10220 user=-1: deletePackageX
+10-09 15:19:15.357   673   764 I ActivityManager: Force stopping com.natively.counter appid=10220 user=0: pkg removed
+10-09 15:19:15.444   673   736 I ActivityManager: Force stopping com.natively.counter.test appid=10221 user=-1: deletePackageX
+10-09 15:19:15.967   673   764 I ActivityManager: Force stopping com.natively.counter.test appid=10221 user=0: pkg removed
+10-09 15:21:03.417   673  2005 W ActivityManager: Unable to find instrumentation target package: com.natively.counter
+10-09 15:21:04.209   673  8146 I ActivityManager: Failure reporting to instrumentation watcher: comp=ComponentInfo{com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner} results=Bundle[{id=ActivityManagerService, Error=Unable to find instrumentation target package: com.natively.counter}]
+10-09 15:25:32.008   673   736 I ActivityManager: Force stopping com.natively.counter.test appid=10222 user=-1: installPackageLI
+10-09 15:25:32.540   673   764 I ActivityManager: Force stopping com.natively.counter.test appid=10222 user=0: pkg removed
+10-09 15:25:33.740   673  1050 I ActivityManager: Force stopping com.natively.counter appid=10224 user=0: start instr
+10-09 15:25:34.538   673   737 I ActivityManager: Start proc 8843:com.natively.counter/u0a224 for added application com.natively.counter
+10-09 15:25:53.084   673   736 I ActivityManager: Extending process start timeout by 11577ms for ProcessRecord{94562c1 8843:com.natively.counter/u0a224}
+10-09 15:26:22.762   673  8914 E ActivityManager: ANR in com.natively.counter
+10-09 15:26:22.762   673  8914 E ActivityManager: Reason: Process ProcessRecord{94562c1 8843:com.natively.counter/u0a224} failed to complete startup
+10-09 15:26:22.762   673  8914 E ActivityManager:   71% 8843/com.natively.counter: 41% user + 30% kernel / faults: 536 minor
+10-09 15:26:23.305   673   738 I ActivityManager: Process PhantomProcessRecord {b073921 8927:8843:com.natively.counter/u0a224} died
+10-09 15:26:23.773   673  8914 I ActivityManager: Killing 8843:com.natively.counter/u0a224 (adj 0): bg anr
+10-09 15:26:23.955   673  8914 D ActivityManager: Completed ANR of com.natively.counter in 18104ms, latency 1116ms
+10-09 15:26:28.279   673  2001 W ActivityManager: Crash of app com.natively.counter running instrumentation ComponentInfo{com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner}
+10-09 15:26:28.282   673  2001 I ActivityManager: Force stopping com.natively.counter appid=10224 user=0: finished inst
+
+Direct warmed retry:
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+
+Continuation 2026-10-09: cold boot same Pixel_9_Pro API 36 arm64 emulator-5554.
+Installed package and runner confirmed from APK/PackageManager.
+All-buffer timestamped capture began before controlled reproduction; full raw log retained at /tmp/natively-theme-android-continuation-reproduction-logcat.txt.
+Normal launch wait timed out (86069ms) but later reached Activity and engine startup. SIGQUIT main thread waits in IActivityManager.attachApplication before app code.
+Original historical startup cause remains unknown; new system-wide delays and attach failure implicate target/services. No native-library loading error observed.
+10-09 15:54:09.583  4371  4371 I NativelyThemeAcceptance: CONTROLLED_INSTRUMENTATION_START existing_1507_APKs
+10-09 15:54:09.974   679  2359 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: start instr
+10-09 15:54:10.798   679  2582 I ActivityManager: Start proc 4393:com.natively.counter/u0a213 for added application com.natively.counter
+10-09 15:54:13.180  4393  4431 I TestRunner: run started: 1 tests
+10-09 15:54:13.224  4393  4431 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored
+10-09 15:54:13.235   679  1609 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: finished inst
+10-09 15:54:13.247   679  1609 I ActivityManager: Killing 4393:com.natively.counter/u0a213 (adj 0): stop com.natively.counter due to finished inst
+10-09 15:54:13.275   679  2583 V ActivityManager: Got obituary of 4393:com.natively.counter
+10-09 15:55:40.026  5236  5236 I NativelyThemeAcceptance: NORMAL_LAUNCH_COMPARISON
+10-09 15:56:04.374   679   708 I ActivityManager: Start proc 5270:com.natively.counter/u0a213 for next-top-activity {com.natively.counter/com.natively.counter.MainActivity}
+10-09 15:56:14.988  1482  1571 W Looper  : Slow delivery took 35708ms android.bg app=com.google.android.gms.persistent main=false group=FOREGROUND h=android.database.sqlite.SQLiteConnectionPool$IdleConnectionHandler c=null m=0
+10-09 15:56:50.572  5270  5412 D nativeloader: Load /data/app/~~RWnTsf9h9UPR14SNbNHHKw==/com.natively.counter-gOLE49XeuIu59p2ubXCC6g==/base.apk!/lib/arm64-v8a/libflutter.so using class loader ns clns-9 (caller=/data/app/~~RWnTsf9h9UPR14SNbNHHKw==/com.natively.counter-gOLE49XeuIu59p2ubXCC6g==/base.apk): ok
+10-09 15:56:50.824  5270  5270 D nativeloader: Load /data/app/~~RWnTsf9h9UPR14SNbNHHKw==/com.natively.counter-gOLE49XeuIu59p2ubXCC6g==/base.apk!/lib/arm64-v8a/libnatively_android.so using class loader ns clns-9 (caller=/data/app/~~RWnTsf9h9UPR14SNbNHHKw==/com.natively.counter-gOLE49XeuIu59p2ubXCC6g==/base.apk!classes6.dex): ok
+10-09 15:57:47.285   679   699 W Looper  : Slow dispatch took 9733ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@579657b m=0
+10-09 15:57:56.886  5270  5270 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+10-09 15:58:32.757  5270  5270 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+10-09 15:58:33.930   679  2383 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: from pid 5596
+10-09 15:58:34.521   679  2383 I ActivityManager: Killing 5270:com.natively.counter/u0a213 (adj 0): stop com.natively.counter due to from pid 5596
+10-09 15:58:36.419   679  5508 E ActivityManager: ANR in com.google.android.apps.messaging
+10-09 15:58:36.419   679  5508 E ActivityManager:   33% 5270/com.natively.counter: 26% user + 7.5% kernel / faults: 259 minor
+10-09 15:58:36.838   679  2049 V ActivityManager: Got obituary of 5270:com.natively.counter
+10-09 15:58:36.904   679  5508 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+10-09 15:58:36.904   679  5508 E ActivityManager:   33% 5270/com.natively.counter: 26% user + 7.5% kernel / faults: 259 minor
+10-09 16:00:52.449   679  5968 E ActivityManager: ANR in com.google.android.gms
+10-09 16:00:53.560   679   707 I ActivityManager: Force stopping com.natively.counter appid=10213 user=-1: installPackageLI
+10-09 16:00:53.765   679   732 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: pkg removed
+10-09 16:00:54.639   679   707 I ActivityManager: Force stopping com.natively.counter.test appid=10214 user=-1: installPackageLI
+10-09 16:00:54.673   679   732 I ActivityManager: Force stopping com.natively.counter.test appid=10214 user=0: pkg removed
+10-09 16:00:54.830  6365  6365 I NativelyThemeAcceptance: CORRECTED_SETUP_INSTRUMENTATION_START
+10-09 16:00:55.188   679  1102 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: start instr
+10-09 16:00:55.209   679   708 I ActivityManager: Start proc 6428:com.natively.counter/u0a213 for added application com.natively.counter
+10-09 16:00:56.225  6428  6483 I TestRunner: run started: 1 tests
+10-09 16:00:57.437  6428  6428 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+10-09 16:00:57.746  6428  6428 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+10-09 16:01:01.909  6428  6483 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+10-09 16:01:02.309   679  1102 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: finished inst
+10-09 16:01:02.319   679  1102 I ActivityManager: Killing 6428:com.natively.counter/u0a213 (adj 0): stop com.natively.counter due to finished inst
+10-09 16:01:02.406   679  2352 V ActivityManager: Got obituary of 6428:com.natively.counter
+10-09 16:02:47.936   679   707 I ActivityManager: Force stopping com.natively.counter.test appid=10214 user=-1: installPackageLI
+10-09 16:02:47.993   679   732 I ActivityManager: Force stopping com.natively.counter.test appid=10214 user=0: pkg removed
+10-09 16:02:48.156  9880  9880 I NativelyThemeAcceptance: FINAL_METRIC_IDENTITY_ASSERTIONS_START
+10-09 16:02:48.357   679  1963 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: start instr
+10-09 16:02:48.364   679   708 I ActivityManager: Start proc 9903:com.natively.counter/u0a213 for added application com.natively.counter
+10-09 16:02:48.960  9903  9924 I TestRunner: run started: 1 tests
+10-09 16:02:49.389  9903  9903 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+10-09 16:02:50.636  9903  9903 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+10-09 16:02:55.177  9903  9924 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored
+10-09 16:02:55.246   679  2564 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: finished inst
+10-09 16:02:55.249   679  2564 I ActivityManager: Killing 9903:com.natively.counter/u0a213 (adj 0): stop com.natively.counter due to finished inst
+10-09 16:02:55.338   679  2358 V ActivityManager: Got obituary of 9903:com.natively.counter
+10-09 16:04:48.768   679   707 I ActivityManager: Force stopping com.natively.counter.test appid=10214 user=-1: installPackageLI
+10-09 16:04:50.739   679   732 I ActivityManager: Force stopping com.natively.counter.test appid=10214 user=0: pkg removed
+10-09 16:05:01.414 10308 10308 I NativelyThemeAcceptance: FINAL_OBSERVABLE_BACKGROUND_AND_METRIC_ASSERTIONS_START
+10-09 16:05:24.544   679  2046 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: start instr
+10-09 16:05:26.775   679   708 I ActivityManager: Start proc 10369:com.natively.counter/u0a213 for added application com.natively.counter
+10-09 16:05:42.408   679   707 W ActivityManager: Process ProcessRecord{adae742 10369:com.natively.counter/u0a213} failed to attach
+10-09 16:05:42.412   679   707 I ActivityManager: Force stopping com.natively.counter appid=10213 user=0: finished inst
+10-09 16:05:42.599   679   707 I ActivityManager: Killing 10369:com.natively.counter/u0a213 (adj -10000): stop com.natively.counter due to finished inst
+
+Recovery: second non-destructive cold boot of ONLY emulator-5554, same Pixel_9_Pro API 36 arm64-v8a. No wipe/delete, SDK/dependency/AVD configuration change or production startup modification.
+Launch: emulator -avd Pixel_9_Pro -port 5554 -no-snapshot-load -no-snapshot-save -no-boot-anim
+All-buffer capture began before runner; raw capture: /tmp/natively-theme-android-continuation-recovery-logcat.txt. Complete output is in android_acceptance.txt. No build/install rerun because APK inputs and installed packages were unchanged.
+10-09 16:11:11.625  3827  3844 I TestRunner: run started: 1 tests
+10-09 16:11:11.626  3827  3844 I TestRunner: started: themeFoundationMountedControlsAndSystemCallbacks(com.natively.android.CounterAcceptanceTest)
+10-09 16:11:34.719  3827  3827 D nativeloader: Load /data/app/~~Z2ZHKw_GxMvG-Gibuh9Z8g==/com.natively.counter-XVjQDLqyB5Rim9LTUGHXCQ==/base.apk!/lib/arm64-v8a/libnatively_android.so using class loader ns clns-9 (caller=/data/app/~~Z2ZHKw_GxMvG-Gibuh9Z8g==/com.natively.counter-XVjQDLqyB5Rim9LTUGHXCQ==/base.apk!classes6.dex): ok
+10-09 16:11:34.918  3827  3827 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+10-09 16:11:35.679  3827  3827 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+10-09 16:11:38.547  3827  3844 I TestRunner: finished: themeFoundationMountedControlsAndSystemCallbacks(com.natively.android.CounterAcceptanceTest)
+10-09 16:11:40.218  3827  3844 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+Final selected case PASS: 1 executed, 0 failed, 0 ignored. No timeout increase or injected environment events.
+Separate user crash report: qemu-system-aarch64 PID 4156, parent Android Studio, 16:07:15 +0100; previously identified Pixel_10_Pro emulator-5556. Thread 66 aborts via std::__throw_bad_function_call in grpc::internal::CallbackWithSuccessTag::Proceed, not a Natively application stack. This target was not used for acceptance and was not terminated by this task. It does not establish the cause of the earlier emulator-5554 process-attachment delays.

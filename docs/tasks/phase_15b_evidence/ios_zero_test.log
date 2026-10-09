@@ -1,0 +1,9 @@
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" "-only-testing:RunnerTests/RunnerTests/testScaffoldDemoMountedKeyboardGeometryAndIdentity" -resultBundlePath /tmp/natively-15b-ios-mounted.xcresult
+	/tmp/natively-15b-ios-mounted.xcresult
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1346:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1518:15: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1595:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:3457:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:3716:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+	/tmp/natively-15b-ios-mounted.xcresult
+** TEST SUCCEEDED **

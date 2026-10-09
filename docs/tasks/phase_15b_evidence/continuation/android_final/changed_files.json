@@ -1,0 +1,342 @@
+{
+  "task": "Phase 15B bounded Android responsiveness and final sheet acceptance",
+  "comparison": "current-task starting snapshot, not Git HEAD",
+  "snapshot_sha256": "ff4c2221567ea24bc6a58750da5d38bf44255e6acb30a4302b77205c9a193b8e",
+  "manifest_self_excluded": true,
+  "acceptance": "BLOCKED",
+  "production_source_changed": false,
+  "public_api_abi_dependencies_sdk_changed": false,
+  "removed_files": [],
+  "preserved_earlier_manifests": [
+    {
+      "path": "docs/tasks/phase_15b_evidence/changed_files.json",
+      "sha256": "2c207bcc59725e78387d59a989baf9b16167380d18d1fd7fc8985a6937e688c5"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/changed_files.json",
+      "sha256": "495a82323c3ccfe8f973da040ceb8aee237c7e80ae09dc655f18ebb59a2df5e8"
+    }
+  ],
+  "changes": [
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/README.md",
+      "kind": "modified",
+      "category": "authored_or_evidence",
+      "before_sha256": "68fcaafc10982925e30c450627ee17f47e92fd885b7ef3afa086444ef67d597d",
+      "after_sha256": "b5a8c2400b01b1da04b4f2ca043ce72c6da54316cfcaa0413d8d5e6d687517c1",
+      "after_bytes": 10909
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_anr.md",
+      "kind": "modified",
+      "category": "authored_or_evidence",
+      "before_sha256": "7b76b6abc2594111059f816a42f17b0187c22fc35cde441530fa6d63a5b891e7",
+      "after_sha256": "d1fd26793048dcd423d0381747cfcfdbfd7504db763dcc405ed9476c12b6feca",
+      "after_bytes": 5791
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/README.md",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "1d212314fe2de8e2647bb0f20bd80131ab8a42c201636716a5f4fb643179fcd8",
+      "after_bytes": 12815
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/cli-launch.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "1489f1b96c1b9d46baee5ceec8f4616d247e3d10f774239eb28c96014b5fbe5c",
+      "after_bytes": 5376
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/final-exit-info.txt",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "95e6de86ad9d91dbe1c4157d7e091e757eea1b00ca6ab7f2c2f240a308b91cd7",
+      "after_bytes": 1683
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-01.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "915156591efd6509a12f4092ebff781bd002ade4494510c8b4fe58eea1423dcb",
+      "after_bytes": 10184
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-02.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "669aa674a3e9e25dd5eb3be6d9c7291090b4f8d072d2f6f5630ed6cc28875cff",
+      "after_bytes": 9832
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-03.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "d5a928aadba5d9159b371a58bf060f75b12b7ecc265c46b8314e55d31f8e900f",
+      "after_bytes": 10183
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-04.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "d56a550f833177a5d5f25fc0d82210fdce114ec3cd68fa90e2a62fa41ac58c59",
+      "after_bytes": 10553
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-05.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "d43524e4fae66c44cffd70d6961731b2ffdc2bb337b7299e19c833b54aa35ade",
+      "after_bytes": 10552
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-06.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "3dfc933f5bb868734ce5f4ad03f87125041c0cb8f5918b19594d2860b7bbdae8",
+      "after_bytes": 5879
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-07.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "a206a38d05fb833096413e0e0089dd058a4ded92d892b1bfd6bf3333998dbdc2",
+      "after_bytes": 9822
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-08.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "9a87ccd6fba68143d5168cc11b1a4cae9fdeb27360593d9afd8547c83454e483",
+      "after_bytes": 5872
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-09.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "f3e85e57586ecd14c776992eae11a0b781cbb561debb31d3b8e08e6087aae44d",
+      "after_bytes": 10541
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-complete-log.txt.gz",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "c334d2d2a3fe21454450b4ed8b75ab6d23d1092953c58d8b640170f04d6f6fe3",
+      "after_bytes": 926741
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-keyboard.png",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "c7fddc95b406a13f33dcc67d5a88ef4819e2d5e2dd3d06075c7ae84c82adecd7",
+      "after_bytes": 245962
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/pixel10-health-excerpts.txt",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "b3fab877536b427162703732f437db0d25a5be8dac2153751120ac6d01bd81b6",
+      "after_bytes": 29675
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/pixel9-emulator.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "25250b9dd26553dc531cc3febdb33d677a4b715fc8bf1ed272136e2ca2587048",
+      "after_bytes": 10442
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/restored-cli.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "2e1737eda8690aa66b4cae86e4e411576b2e978849f42cfa31c2f0c6b1d7d91c",
+      "after_bytes": 3120
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/restored-public-ui.xml",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "2c4d39a794f955c5bca26967deb3249b02caba4f2499cc80b033e0fbb5a1c7cd",
+      "after_bytes": 10150
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-final-complete-log.txt.gz",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "a35fc6b4ade87efc1d3aefc2bff34263504a3e7a9c9f367ea00952b8fa9ea2c8",
+      "after_bytes": 1208834
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-first-complete-log.txt.gz",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "c9d29f4f624b58cc1fdf82ab12caf77caf8085782500fac92c59fe8373024703",
+      "after_bytes": 1060602
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-hide-native.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "1451010947ecc361045e5f05ff52fd9dab0230aa930e365876d94dc68f9e6b60",
+      "after_bytes": 14471
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-hide-test.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "f032745e0e68791bcdee74320bd997de31e7b54796562379e034843a2808de4c",
+      "after_bytes": 2228
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-initial-native.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "957b31060f2c12a410e3d08bacaedc91981951e4d035db73b0240e19f2fd78cb",
+      "after_bytes": 4249
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-initial-test.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "91fc7eccc72734a1ffb61e7a26afac4fcff1ae1e2c09f75f859d5aed01f59300",
+      "after_bytes": 1871
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-visible-native.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "ca2fd178c8e7421e678d3431194018365b016a1f235e79a2baa73ec0835a74fe",
+      "after_bytes": 9241
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-visible-test.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "0a0d961b0d34a1e985e55497d87559a6f1dbd5408448f773a2a670173671e4d6",
+      "after_bytes": 5150
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/target-health.txt",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "b027952932eca3b55b89e62cb156e937aab7dc9b607a48ee2819550dd84dcdb8",
+      "after_bytes": 584
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/test-build-hide.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "791f0ee0bf1efe443ab3cb3fa44325d46558a8a3a6bd1787cb302ee5563c92c6",
+      "after_bytes": 4838
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/test-build-initial.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "316defddcc21de5f1ca79a0223dd77668c431ce4af1eb24c27962eed42d0d56f",
+      "after_bytes": 4871
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/test-build-visible.log",
+      "kind": "created",
+      "category": "authored_or_evidence",
+      "before_sha256": null,
+      "after_sha256": "791f0ee0bf1efe443ab3cb3fa44325d46558a8a3a6bd1787cb302ee5563c92c6",
+      "after_bytes": 4838
+    },
+    {
+      "path": "docs/tasks/phase_15b_scaffold_preimplementation.md",
+      "kind": "modified",
+      "category": "authored_or_evidence",
+      "before_sha256": "a86c0635e67268fd234c96b8e4b890558ede540b96b43a74efaac66477062644",
+      "after_sha256": "26c777f1bbbb6b342e229ba0138d102f5c5ccf333533791e15f98803cfe24761",
+      "after_bytes": 76833
+    },
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/arm64-v8a/configure_fingerprint.bin",
+      "kind": "modified",
+      "category": "generated_build_metadata",
+      "before_sha256": "7f6f64138b00c9e79e4da42410736c32e6c10cd2c2705b7f338ab4d8a7dca44a",
+      "after_sha256": "a0374d93703973838691edf63d505f307ef69915c8c84e8f08402a160f8aeade",
+      "after_bytes": 2034
+    },
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/armeabi-v7a/configure_fingerprint.bin",
+      "kind": "modified",
+      "category": "generated_build_metadata",
+      "before_sha256": "00c64dd0cc51026abaa272997180bce1665016e20b0e2d512a1104fba926d96d",
+      "after_sha256": "d653a71fb651376a4b3fd3598a29e994a57e4b20be863efd55b06fcc674d78f0",
+      "after_bytes": 2058
+    },
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/x86_64/configure_fingerprint.bin",
+      "kind": "modified",
+      "category": "generated_build_metadata",
+      "before_sha256": "819af67f078fc21469b016f1f919433eecaa1a0898521e4e8590e1f907fe1762",
+      "after_sha256": "e79d8311a9210bdf5c1da21fa99bf73d9df8b010d8d59109783fec203e950ade",
+      "after_bytes": 1997
+    },
+    {
+      "path": "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "kind": "modified",
+      "category": "authored_or_evidence",
+      "before_sha256": "93782881c1e5d30d0c5f9072ae72078bf514a63067aeb830f5bbc04c3d89b376",
+      "after_sha256": "32fe7aa3cfe855e2464a6586a58e30611ce0a0f4c7cbea212c37997fb44b653f",
+      "after_bytes": 118831
+    },
+    {
+      "path": "example/counter/ios/Flutter/Generated.xcconfig",
+      "kind": "modified",
+      "category": "generated_build_metadata",
+      "before_sha256": "4efdc5758e44c94b387513cf0dad2df6e254277b2c8346a558bf8e0b1e454c99",
+      "after_sha256": "5cbb756f58a906c1872c45942256f49d31b770cea4380abc704dfd75ed282dd9",
+      "after_bytes": 1719
+    },
+    {
+      "path": "example/counter/ios/Flutter/ephemeral/flutter_native_integration.env",
+      "kind": "modified",
+      "category": "generated_build_metadata",
+      "before_sha256": "6a8d8b137ac63d75748ce9c408234e6366eacebeb8e28615723aebe8a85a4f90",
+      "after_sha256": "8f3903bfc9a822b749968f8b3a8bfc0e0b65bd2780b234644bf0432f493a2d09",
+      "after_bytes": 1569
+    },
+    {
+      "path": "example/counter/ios/Flutter/flutter_export_environment.sh",
+      "kind": "modified",
+      "category": "generated_build_metadata",
+      "before_sha256": "346e2a46ee7d5804d5d0d72464e352b86bba0c0c61012014883c80a723ce9e06",
+      "after_sha256": "e2bbc0d49631370cef97b79f73ce3b9596c60cbf8ed01945e7265897fdd8d665",
+      "after_bytes": 1767
+    }
+  ]
+}

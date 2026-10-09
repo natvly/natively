@@ -84,16 +84,16 @@ Public API documentation and marketing must not claim more support than this fil
 | gradients / shadows / decoration images | experimental | Clamp LinearGradient/RadialGradient/full-turn SweepGradient; normal BoxShadow; DecorationImage with Network/Asset/File/Memory ImageProviders (Phase 9) |
 | Transform | experimental | Transform.rotate, Transform.translate, Transform.scale with finite 2D matrix storage and proxy layout (Phase 9) |
 | Clipping | experimental | ClipRect, ClipRRect, ClipOval, Container decoration clipping, Stack.clipBehavior; arbitrary ClipPath deferred (Phase 9) |
-| Apple Liquid Glass | unsupported | Strictly deferred to Phase 15 |
+| Apple Liquid Glass | unsupported | Deferred to Phase 15 Stage 3 |
 
 ## Environment and display
 
 | Feature | Status | Requirement |
 |---|---|---|
-| live root viewport metrics | experimental | Phase 10; synchronous query on startup + dynamic native events via exact-size 176-byte binary NATE v2 wire format |
+| live root viewport metrics | experimental | Phase 15A; existing synchronous root query/events use exact-size 192-byte NATE v3; route metrics retain exact-size 176-byte NATE v2; mutation v5 unchanged |
 | SafeArea / system insets | experimental | Phase 10; Dart-owned subtree response to iOS safeAreaInsets / Android WindowInsets (padding, viewPadding, viewInsets); Android system gesture insets exposed separately |
 | edge-to-edge root window | experimental | Phase 10; full drawable root viewport on iOS/Android |
-| text scale | experimental | Phase 10; native platform scale propagates through MediaQuery and participates in intrinsic text measurement/cache identity and live Text font geometry |
+| text scale | experimental | Native scalar scale propagates through MediaQuery and text measurement/cache/live font geometry. Approved limitation: Android linear scaling, including API 34+; iOS reference-font scalar, not per-role preferred typography |
 | inherited directionality | experimental | Phase 10; ambient TextDirection propagation via Directionality, granular invalidation |
 | device / viewport orientation | experimental | Phase 10; portrait/landscape state derived from viewport plus rotation/resize propagation |
 | preferred/supported orientation policy | planned | Phase 10; public orientation-lock API only after lifecycle/policy contract is specified |
@@ -364,7 +364,7 @@ Tests:
 
 ## Phase 10: Environment, Viewport, Insets, Orientation, and Directionality
 
-Phase 10 establishes Natively's environment observation and propagation architecture (ADR-0016).
+Phase 10 establishes Natively's environment observation and propagation architecture (ADR-0016). The v2 root description below is historical: Phase 15A extends the existing root query/events to v3 (192 bytes), while route metrics remain v2 (176 bytes).
 
 Semantics implemented:
 - **Pure Dart structural layout and dependency ownership**: Native UIKit and Android hosts observe and report environmental metrics (viewport dimensions, safe area insets, device pixel ratio, text direction). Dart owns structural layout, dependency propagation, SafeArea calculation, directional geometry resolution, and resulting native frames. No native layout managers or Auto Layout systems take responsibility for layout.
@@ -400,7 +400,7 @@ Semantics implemented:
 - **Explicitly unsupported / deferred surface**:
   - Native text-input editing controls, focus, selection, composing ranges, and IME command/state ownership remain deferred to Phase 13. Environment-level keyboard occlusion (`viewInsets`) is supported in Phase 10 and is independent of the future text-input control API.
   - System orientation locking / preferred orientations API deferred.
-  - Platform brightness / Liquid Glass / full theming deferred to Phase 15.
+  - Platform brightness is now experimental in Phase 15A Stage 1. Liquid Glass and the full styling catalogue remain deferred to Phase 15 Stage 3.
 
 Tests / verification:
 - This Phase 10 surface includes targeted coverage for NATE v2 validation, InheritedModel aspect shadowing, SafeArea descendant MediaQuery freshness, text-scale measurement invalidation, directionality, and native environment encoding.
@@ -600,3 +600,69 @@ that case; this is not interactive swipe-cancellation evidence. The later
 Phase 14 acceptance record supplies the separate interaction and ingress
 evidence. Phase 14 completion was approved on 2026-10-08; the admitted subset
 does not claim complete Flutter Navigator or Router API compatibility.
+
+
+## Phase 15A: Stage 1 theme foundation
+
+Stage 1's approved minimum subset is complete and experimental. The complete
+Flutter 3.47.2 / Dart 3.13.2 audit, native mappings, finite matrix and independent
+Dart/UIKit/Android evidence are recorded in the
+[Stage 1 record](tasks/phase_15a_theme_foundation_preimplementation.md#11-stage-1-implementation-and-acceptance--2026-10-09).
+Phase 15 and Stages 2/3 are not complete.
+
+| API / contract | Status | Scope and limits |
+| --- | --- | --- |
+| `Brightness`, `ThemeMode` | experimental | `dark/light`; `system/light/dark`. Application palette selection follows the pinned selection/fallback semantics; no OS-global appearance override. |
+| `ThemeData` | experimental | Required brightness; nullable backgroundColor, accentColor, existing TextStyle. Equality/hash and four-field copyWith; null copy arguments retain tokens. Fresh replacement removes overrides. No Flutter Material ThemeData equivalence. |
+| `Theme` | experimental | Virtual nearest replacement scope; whole `of` and four granular lookups (brightnessOf/backgroundColorOf/accentColorOf/textStyleOf). Existing inherited dependency owner; no native wrapper. |
+| `NativeApp`, `NativeApp.router` theme configuration | experimental | Nullable theme/darkTheme; themeMode defaults to system. Missing darkTheme falls back to theme; missing selected data supplies brightness and null tokens. Theme sits above the existing Navigator. |
+| `MediaQuery` appearance preferences | experimental | platformBrightness, highContrast, disableAnimations fields/copy and Of/maybeOf helpers. Root v3 observations pass through native route-v2 scopes; explicitly constructed data fully overrides. Existing copies/inset transforms preserve provenance. |
+| Native default restoration / theme invalidation | experimental | Explicit builders supply existing TextStyle/BoxDecoration properties. Colour-only compatible updates keep metrics/frame/native identity; metric changes use existing measurement/layout. Text colour removal resolves current native defaults; same decoration composition can retain its wrapper when colour becomes null. |
+
+Owner-approved naming correction (2026-10-09): the existing scope/data are now
+`Theme` / `ThemeData`; no old-name aliases or Material semantics are added.
+Historical Stage 1 evidence retains its original names. The approved first Scaffold
+slice is complete and experimental; see the Phase 15B subset below.
+
+Defaults remain native-owned for omitted colour tokens; omitted TextStyle retains
+the existing measured 14-point/system-font contract. Accent is lookup-only until
+explicitly supplied to an already admitted property. Shape/spacing/component
+properties keep their existing contracts; no global catalogue is introduced.
+
+UIKit reports system traits, accessibility contrast and Reduce Motion using the
+existing root environment owner. Android reports configuration brightness,
+API 34+ contrast and animator availability; API 24–25 motion uses the approved
+public setting fallback. Unavailable contrast is false with availability absent;
+unavailable brightness has a light compatibility fallback. Availability remains
+internal. Scalar text scaling retains the limitations in the environment table.
+
+Flutter Material Theme/ThemeData/ColorScheme/TextTheme/IconTheme catalogues,
+automatic/default text inheritance, animated theme interpolation, automatic
+button tint, adaptive controls, Material 3 Expressive and Liquid Glass remain
+unadmitted by this slice. The first Scaffold composition slice is admitted below;
+further chrome/insets composition remains Stage 2;
+control/catalogue decisions remain Stage 3. Their full per-member admission and
+deferral classifications are in the Stage 1 audit; no ignored parameters are exposed.
+
+## Phase 15B: approved first Scaffold slice
+
+The bounded first slice is complete and **experimental**, using the retained Dart
+and independent UIKit evidence plus the overall Android public-demo pass in
+[Section 14](tasks/phase_15b_scaffold_preimplementation.md#14-approved-android-clipped-viewport-correction).
+All Stage 2 and Phase 15 are not complete. The historical API 37 ANR remains
+separately unresolved; current native acceptance is simulator/API 36 evidence.
+
+| API / contract | Status | Scope and limits |
+| --- | --- | --- |
+| `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true). All omitted fields default to null. |
+| Body / slot media | experimental | Body-only Scaffold retains residual safe-area information. Present slots consume only their accounted edges; SafeArea and automatic scroll padding retain existing policies. Appearance provenance and existing media transforms are preserved. |
+| Keyboard / layout | experimental | Resize excludes residual bottom viewInset once. The generic bottomNavigationBar moves above it; this is an intentional Natively policy. Focused-field reveal uses existing presentation-space and native scroll owners. Colour-only changes and compatible updates preserve native identity. |
+| Background | experimental | Explicit colour, then ambient Theme background token, then no override; no Material scaffoldBackgroundColor/default styling. |
+
+`appBar` intentionally takes `Widget?` rather than Flutter's PreferredSizeWidget.
+Neither slot promises a native bar, tab owner or Material component. The complete
+Flutter 3.47.2 / Dart 3.13.2 constructor/member classification remains in
+[Section 3](tasks/phase_15b_scaffold_preimplementation.md#3-verified-references-and-pinned-api-audit).
+ScaffoldState lookup/imperative helpers and drawers are not admitted; native
+chrome, overlays/FAB placement, body extension and related individually audited
+members remain later Stage 2. Stage 3 adaptive controls remain outside this subset.

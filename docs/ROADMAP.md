@@ -1599,7 +1599,12 @@ and the native host to pop/dismiss the same route twice.
 
 ## Phase 15: Theme and Adaptive Design Systems
 
-**Status: PLANNED; component names and signatures remain proposals.**
+**Status: IN PROGRESS.** The approved minimum theme foundation and first
+experimental Scaffold slice have completed acceptance. Remaining Stage 2 and
+Stage 3 capabilities remain proposals requiring separate approval. See the
+[theme record](tasks/phase_15a_theme_foundation_preimplementation.md),
+[rotation correction](tasks/phase_15_ios_rotation.md) and
+[final Scaffold acceptance](tasks/phase_15b_scaffold_preimplementation.md#14-approved-android-clipped-viewport-correction).
 
 One phase owns the theme foundation, optional Scaffold, Material 3 Expressive on
 Android and iOS Liquid Glass. Implement in internal stages so the common contracts
@@ -1628,7 +1633,7 @@ without requiring Scaffold. Scaffold does not own routing or a second page stack
 
 Define:
 
-- body, top-bar and bottom-bar slots
+- body, `appBar` and `bottomNavigationBar` generic application-widget slots
 - floating-action placement and page-level overlay coordination
 - safe-area consumption and keyboard-avoidance policies
 - body extension behind translucent bars and explicit content insets
@@ -1804,7 +1809,7 @@ class SettingsScreen extends Composable {
   @override
   Widget content() {
     return Scaffold(
-      topBar: TopAppBar(
+      appBar: TopAppBar(
         title: Text('Settings'),
       ),
       content: LazyColumn(

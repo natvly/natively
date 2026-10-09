@@ -1,0 +1,34 @@
+Test Case '-[RunnerTests.RunnerTests testThemeDemoRotationGeometryAndIdentity]' started.
+ROTATION_CALLBACK 183793.3786510417 will size=(874.0, 402.0) bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0) duration=0.3
+ROTATION_ENV 183793.38459612505 874.0x402.0 bytes=192
+ROTATION_CALLBACK 183793.3879106667 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 183793.3890296667 alongside bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 183793.4005866667 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 183793.7180572917 complete bounds=(0.0, 0.0, 874.0, 402.0)
+ROTATION_ENDPOINT light bounds=(0.0, 0.0, 874.0, 402.0) background=(0.0, 0.0, 874.0, 402.0) title=(86.0, 44.0, 702.0, 22.0) registry=["0:ObjectIdentifier(0x000000010450ceb0)", "10:ObjectIdentifier(0x00000001046134e0)", "11:ObjectIdentifier(0x0000000104613940)", "12:ObjectIdentifier(0x0000000104614110)", "13:ObjectIdentifier(0x0000000104614830)", "14:ObjectIdentifier(0x0000000104614500)", "1:ObjectIdentifier(0x000000010450edb0)", "2:ObjectIdentifier(0x0000000104906c00)", "3:ObjectIdentifier(0x000000010460e110)", "4:ObjectIdentifier(0x000000010460d820)", "5:ObjectIdentifier(0x000000010460f520)", "6:ObjectIdentifier(0x00000001046105f0)", "7:ObjectIdentifier(0x0000000104610dc0)", "8:ObjectIdentifier(0x0000000104612060)", "9:ObjectIdentifier(0x0000000104612d10)"]
+ROTATION_CALLBACK 183793.74731637505 will size=(402.0, 874.0) bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0) duration=0.3
+ROTATION_ENV 183793.7480134167 402.0x874.0 bytes=192
+ROTATION_CALLBACK 183793.75085870837 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 183793.75190412503 alongside bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 183793.76724375004 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 183794.0842197917 complete bounds=(0.0, 0.0, 402.0, 874.0)
+ROTATION_ENDPOINT light bounds=(0.0, 0.0, 402.0, 874.0) background=(0.0, 0.0, 402.0, 874.0) title=(24.0, 86.0, 354.0, 22.0) registry=["0:ObjectIdentifier(0x000000010450ceb0)", "10:ObjectIdentifier(0x00000001046134e0)", "11:ObjectIdentifier(0x0000000104613940)", "12:ObjectIdentifier(0x0000000104614110)", "13:ObjectIdentifier(0x0000000104614830)", "14:ObjectIdentifier(0x0000000104614500)", "1:ObjectIdentifier(0x000000010450edb0)", "2:ObjectIdentifier(0x0000000104906c00)", "3:ObjectIdentifier(0x000000010460e110)", "4:ObjectIdentifier(0x000000010460d820)", "5:ObjectIdentifier(0x000000010460f520)", "6:ObjectIdentifier(0x00000001046105f0)", "7:ObjectIdentifier(0x0000000104610dc0)", "8:ObjectIdentifier(0x0000000104612060)", "9:ObjectIdentifier(0x0000000104612d10)"]
+ROTATION_CALLBACK 183794.12690045836 will size=(874.0, 402.0) bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0) duration=0.3
+ROTATION_ENV 183794.12773337503 874.0x402.0 bytes=192
+ROTATION_CALLBACK 183794.13018220838 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 183794.13122833337 alongside bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 183794.13387687504 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 183794.46753875003 complete bounds=(0.0, 0.0, 874.0, 402.0)
+ROTATION_ENDPOINT dark bounds=(0.0, 0.0, 874.0, 402.0) background=(0.0, 0.0, 874.0, 402.0) title=(86.0, 44.0, 702.0, 22.0) registry=["0:ObjectIdentifier(0x000000010450ceb0)", "10:ObjectIdentifier(0x00000001046134e0)", "11:ObjectIdentifier(0x0000000104613940)", "12:ObjectIdentifier(0x0000000104614110)", "13:ObjectIdentifier(0x0000000104614830)", "14:ObjectIdentifier(0x0000000104614500)", "1:ObjectIdentifier(0x000000010450edb0)", "2:ObjectIdentifier(0x0000000104906c00)", "3:ObjectIdentifier(0x000000010460e110)", "4:ObjectIdentifier(0x000000010460d820)", "5:ObjectIdentifier(0x000000010460f520)", "6:ObjectIdentifier(0x00000001046105f0)", "7:ObjectIdentifier(0x0000000104610dc0)", "8:ObjectIdentifier(0x0000000104612060)", "9:ObjectIdentifier(0x0000000104612d10)"]
+ROTATION_CALLBACK 183794.49371075004 will size=(402.0, 874.0) bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0) duration=0.3
+ROTATION_ENV 183794.49444400004 402.0x874.0 bytes=192
+ROTATION_CALLBACK 183794.49702037504 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 183794.4978732917 alongside bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 183794.50056137505 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 183794.81746525003 complete bounds=(0.0, 0.0, 402.0, 874.0)
+ROTATION_ENDPOINT dark bounds=(0.0, 0.0, 402.0, 874.0) background=(0.0, 0.0, 402.0, 874.0) title=(24.0, 86.0, 354.0, 22.0) registry=["0:ObjectIdentifier(0x000000010450ceb0)", "10:ObjectIdentifier(0x00000001046134e0)", "11:ObjectIdentifier(0x0000000104613940)", "12:ObjectIdentifier(0x0000000104614110)", "13:ObjectIdentifier(0x0000000104614830)", "14:ObjectIdentifier(0x0000000104614500)", "1:ObjectIdentifier(0x000000010450edb0)", "2:ObjectIdentifier(0x0000000104906c00)", "3:ObjectIdentifier(0x000000010460e110)", "4:ObjectIdentifier(0x000000010460d820)", "5:ObjectIdentifier(0x000000010460f520)", "6:ObjectIdentifier(0x00000001046105f0)", "7:ObjectIdentifier(0x0000000104610dc0)", "8:ObjectIdentifier(0x0000000104612060)", "9:ObjectIdentifier(0x0000000104612d10)"]
+Test Case '-[RunnerTests.RunnerTests testThemeDemoRotationGeometryAndIdentity]' passed (1.543 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.543 (1.543) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.543 (1.544) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.543 (1.545) seconds
+** TEST SUCCEEDED **

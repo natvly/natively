@@ -1,0 +1,18 @@
+Building for debugging...
+[1 / 1]
+Build complete! (0.61 secs)
+Test Suite 'Selected tests' started at 2026-10-09 22:24:02.075.
+Test Suite 'NativelyIosTests.xctest' started at 2026-10-09 22:24:02.086.
+Test Suite 'NativelyIosTests' started at 2026-10-09 22:24:02.086.
+Test Case '-[NativelyIosTests.NativelyIosTests testEnsureVisibleUsesNativeOffsetAndOnlyMovesWhenObscured]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testEnsureVisibleUsesNativeOffsetAndOnlyMovesWhenObscured]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testScrollingReverseAndRtlMapping]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testScrollingReverseAndRtlMapping]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testUserScrollCancelsEnsureVisibleIntentAndKeyboardDismissBehaviorMapsToNative]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testUserScrollCancelsEnsureVisibleIntentAndKeyboardDismissBehaviorMapsToNative]' passed (0.000 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-10-09 22:24:02.093.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-10-09 22:24:02.093.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'Selected tests' passed at 2026-10-09 22:24:02.093.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.018) seconds

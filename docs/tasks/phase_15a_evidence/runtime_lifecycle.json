@@ -1,0 +1,65 @@
+{
+  "platform": "iPhone 17 Pro simulator, iOS 26.0; Flutter Zero 0.1.0 runtime",
+  "entrypoint": "example/counter/lib/theme_acceptance.dart",
+  "procedure": "Start with white; increment Counter to 1; edit acceptanceBackground to blue; real hot reload; set OS dark and real hot restart; query existing VM extension. Source restored to white after run.",
+  "initial": {
+    "isolate": "isolates/2708301373437219",
+    "result": {
+      "views": {
+        "1": 4316197712,
+        "2": 4316154400,
+        "3": 4313866656
+      },
+      "state": 3462868,
+      "count": 1,
+      "background": 4294967295,
+      "brightness": "light",
+      "contrast": true,
+      "motion": false,
+      "epoch": 2
+    }
+  },
+  "hot_reload": {
+    "isolate": "isolates/2708301373437219",
+    "result": {
+      "views": {
+        "1": 4316197712,
+        "2": 4316154400,
+        "3": 4313866656
+      },
+      "state": 3462868,
+      "count": 1,
+      "background": 4278190335,
+      "brightness": "light",
+      "contrast": true,
+      "motion": false,
+      "epoch": 2
+    }
+  },
+  "hot_restart": {
+    "isolate": "isolates/8877459093896727",
+    "result": {
+      "views": {
+        "1": 4337976960,
+        "2": 4317519008,
+        "3": 4317520336
+      },
+      "state": 223156419,
+      "count": 0,
+      "background": 4278190335,
+      "brightness": "dark",
+      "contrast": false,
+      "motion": false,
+      "epoch": 4
+    }
+  },
+  "assertions": {
+    "reload_same_ui_view_addresses": true,
+    "reload_same_counter_state_and_count": true,
+    "reload_new_token": true,
+    "restart_new_isolate_and_session": true,
+    "restart_counter_count_zero": true,
+    "restart_fresh_system_dark_sample": true
+  },
+  "limits": "Token value observed in Dart; actual native colour application independently verified by mounted UIKit case. UIView addresses queried through existing natively_ios_get_view."
+}

@@ -1,0 +1,67 @@
+Diagnostic SIGQUIT: normal launch PID 5270, 2026-10-09 15:56:49 +0100.
+Source: bugreport FS/data/anr/trace_00; complete main-thread section below.
+
+----- pid 5270 at 2026-10-09 15:56:47.723263485+0100 -----
+Cmd line: <pre-initialized>
+Build fingerprint: 'google/sdk_gphone16k_arm64/emu64a16k:16/BE2A.250530.026.F3/13894323:user/dev-keys'
+ABI: 'arm64'
+Build type: optimized
+Debug Store: 3,0,233122::;;
+suspend all histogram:	Sum: 788us 99% C.I. 0.123us-386.400us Avg: 46.352us Max: 391us
+"main" prio=5 tid=1 Native
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x72a74000 self=0xb4007ce18cee4010
+  | sysTid=5270 nice=0 cgrp=top-app sched=0/0 handle=0x7ce412829090
+  | state=S schedstat=( 5162896264 22435510003 107 ) utm=290 stm=225 core=1 HZ=100
+  | stack=0x7fffcfd00000-0x7fffcfd02000 stackSize=8176KB
+  | held mutexes=
+  native: #00 pc 000d3148  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+8) (BuildId: 2445fc73ede03b9536eef49355aff375)
+  native: #01 pc 0007be38  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+152) (BuildId: 2445fc73ede03b9536eef49355aff375)
+  native: #02 pc 00064034  /system/lib64/libbinder.so (android::IPCThreadState::transact+1640) (BuildId: 6feb4110d56114ae5f35c2b4f7dd713b)
+  native: #03 pc 00079534  /system/lib64/libbinder.so (android::BpBinder::transact+268) (BuildId: 6feb4110d56114ae5f35c2b4f7dd713b)
+  native: #04 pc 001dfbc0  /system/lib64/libandroid_runtime.so (android_os_BinderProxy_transact+152) (BuildId: d2709c129e71fb74eab7847fbed936ba)
+  native: #05 pc 0033f500  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+144) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #06 pc 00328194  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+612) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #07 pc 006793d4  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+1580) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #08 pc 005c84f4  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+868) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #09 pc 00317a88  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+8) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #10 pc 00242ff8  /system/framework/framework.jar (offset 1284000) (android.os.BinderProxy.transact)
+  native: #11 pc 00317488  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+412) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #12 pc 006795bc  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2068) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #13 pc 005c8c40  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+2736) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #14 pc 00317a88  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+8) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #15 pc 0024c070  /system/framework/framework.jar (offset 4000) (android.app.IActivityManager$Stub$Proxy.attachApplication)
+  native: #16 pc 00317488  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+412) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #17 pc 006795bc  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2068) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #18 pc 005c8c40  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+2736) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #19 pc 00317a88  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+8) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #20 pc 001ef204  /system/framework/framework.jar (offset 4000) (android.app.ActivityThread.attach)
+  native: #21 pc 00317488  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+412) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #22 pc 006795bc  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2068) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #23 pc 005c84f4  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+868) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #24 pc 00317a88  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+8) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #25 pc 001f5a4c  /system/framework/framework.jar (offset 4000) (android.app.ActivityThread.main)
+  native: #26 pc 002d763c  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +332) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #27 pc 002d6e70  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+888) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #28 pc 0033f638  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+88) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #29 pc 00328460  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+640) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #30 pc 003224a0  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<8>+544) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #31 pc 005c5af8  /apex/com.android.art/lib64/libart.so (art::Method_invoke +32) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #32 pc 0033f500  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+144) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #33 pc 00328194  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+612) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #34 pc 006793d4  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+1580) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #35 pc 005c84f4  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+868) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #36 pc 00317a88  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+8) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #37 pc 00288864  /system/framework/framework.jar (offset 2454000) (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run)
+  native: #38 pc 002d763c  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +332) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #39 pc 002d6e70  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+888) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  native: #40 pc 0033f638  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+88) (BuildId: b229f9d1b6196afaae086f29f029f907)
+  at android.os.BinderProxy.transactNative(Native method)
+  at android.os.BinderProxy.transact(BinderProxy.java:592)
+  at android.app.IActivityManager$Stub$Proxy.attachApplication(IActivityManager.java:6304)
+  at android.app.ActivityThread.attach(ActivityThread.java:8743)
+  at android.app.ActivityThread.main(ActivityThread.java:9054)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+DumpLatencyMs: 1752.24
+

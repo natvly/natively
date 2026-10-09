@@ -164,9 +164,18 @@ Android root pan/resize policy. Phase 10 reports software-keyboard occlusion
 through `MediaQuery.viewInsets`; Phase 11 native scroll hosts own the actual
 physical offset. Phase 13 joins those contracts:
 
-- a focused `TextField` subscribes to environment inset changes;
-- on focus, and again when `viewInsets` changes, it asks the nearest compatible
-  Natively scrollable to reveal its layout rectangle;
+- a focused `TextField` subscribes to environment inset changes and uses the
+  existing native-root geometry notification after layout;
+- on focus, or a changed effective viewport rectangle/boundary occlusion, it asks
+  the nearest compatible Natively scrollable to reveal its layout rectangle.
+  Deferred requests coalesce; unchanged geometry and unrelated rebuilds do not
+  repeat a reveal. A moved viewport origin counts even when dimensions and
+  nearest residual viewInsets remain unchanged;
+- geometry and original occlusion are resolved in the nearest measured
+  NavigationPresentationRoot, or NativeControlRoot for root content. Consumed
+  descendant media is not reconstructed. An already resized viewport receives no
+  second keyboard exclusion; a non-resized viewport uses its actual intersection
+  with the boundary's unobscured rectangle;
 - the requested rectangle includes `TextField.scrollPadding`, which defaults to
   `EdgeInsets.all(20.0)` like the Flutter baseline;
 - `SingleChildScrollView` and lazy `ListView`/`GridView` emit the canonical

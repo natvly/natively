@@ -1,0 +1,21 @@
+
+com.natively.android.CounterAcceptanceTest:
+Error in scaffoldPublicDemoMountedInspection(com.natively.android.CounterAcceptanceTest):
+java.lang.AssertionError: Final editor reachable after release/deceleration
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection(CounterAcceptanceTest.kt:213)
+
+
+Time: 17.381
+There was 1 failure:
+1) scaffoldPublicDemoMountedInspection(com.natively.android.CounterAcceptanceTest)
+java.lang.AssertionError: Final editor reachable after release/deceleration
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection(CounterAcceptanceTest.kt:213)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

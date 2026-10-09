@@ -1,0 +1,305 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -parallel-testing-enabled NO -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" "-only-testing:ControlTests/ControlTests/testNativelyScaffoldManualReturn()" -derivedDataPath /tmp/natively-15b-control-build -resultBundlePath /tmp/natively-15b-manual-route-fixed-before-range.xcresult
+
+Writing result bundle at path:
+	/tmp/natively-15b-manual-route-fixed-before-range.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -o /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+
+SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-15b-control-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-15b-control-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-15b-control-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ ControlTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/tool/ios_navigation_control/ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/tool/ios_navigation_control/ControlTests.swift (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-SwiftPerFileCompile ControlTests.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-15b-control-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-15b-control-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-15b-control-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-15b-control-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-15b-control-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-15b-control-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Ld /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests normal (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/natively-15b-control-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/natively-15b-control-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -filelist /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -framework Foundation -o /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests
+
+ExtractAppIntentsMetadata (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ControlTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk --xcode-version 27A266a --platform-family iOS --deployment-target 18.0 --bundle-identifier com.natively.uikitcontrol.tests --output /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --dependency-file /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat --stringsdata-file /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList --metadata-file-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyMetadataFileList --static-metadata-file-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-10-09 22:02:05.345 appintentsmetadataprocessor[68417:10377938] Starting appintentsmetadataprocessor export
+2026-10-09 22:02:05.347 appintentsmetadataprocessor[68417:10377938] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --scan-folder /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --scan-folder /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/PlugIns --scan-folder /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/SystemExtensions --scan-folder /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+PruneExplicitPrecompiledModules /tmp/natively-15b-control-build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-15b-control-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-15b-control-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-10-09 22:02:06.804324+0100 ControlTests-Runner[68418:10378052] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-09 22:02:07.391.
+Test Suite 'ControlTests.xctest' started at 2026-10-09 22:02:07.392.
+Test Suite 'ControlTests' started at 2026-10-09 22:02:07.392.
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldManualReturn]' started.
+    t =     0.00s Start Test at 2026-10-09 22:02:07.393
+    t =     0.02s Set Up
+    t =     0.03s Open com.natively.example.counter
+    t =     0.03s     Activate com.natively.example.counter
+    t =     0.03s         Wait for com.natively.example.counter to idle
+    t =     0.08s Checking existence of `"scaffold-native-inspection" ScrollView`
+    t =     0.12s Waiting 30.0s for "Natively Scaffold demo" StaticText to exist
+    t =     1.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Natively Scaffold demo" StaticText`
+    t =     1.14s         Checking existence of `"Natively Scaffold demo" StaticText`
+    t =     1.17s Tap "Resize: on" Button
+    t =     1.17s     Wait for com.natively.example.counter to idle
+    t =     1.18s     Find the "Resize: on" Button
+    t =     1.19s     Check for interrupting elements affecting "Resize: on" Button
+    t =     1.21s     Synthesize event
+    t =     1.51s     Wait for com.natively.example.counter to idle
+    t =     1.51s Tap "Focus final" Button
+    t =     1.51s     Wait for com.natively.example.counter to idle
+    t =     1.52s     Find the "Focus final" Button
+    t =     1.54s     Check for interrupting elements affecting "Focus final" Button
+    t =     1.56s     Synthesize event
+    t =     1.85s     Wait for com.natively.example.counter to idle
+    t =     1.95s Waiting 10.0s for Keyboard (First Match) to exist
+    t =     2.99s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =     2.99s         Checking existence of `Keyboard (First Match)`
+    t =     3.01s Type 'manual' into Application 'com.natively.example.counter'
+    t =     3.01s     Wait for com.natively.example.counter to idle
+    t =     3.02s     Find the Application 'com.natively.example.counter'
+    t =     3.04s     Check for interrupting elements affecting "Counter" Application
+    t =     3.06s     Synthesize event
+    t =     3.07s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =     3.38s     Wait for com.natively.example.counter to idle
+    t =     3.39s Find the Application 'com.natively.example.counter'
+    t =     3.52s Added attachment named 'manual-initial'
+    t =     3.52s Find the ScrollView (First Match)
+    t =     3.56s Find the "Final editor" TextField
+    t =     3.59s Find the Keyboard (First Match)
+    t =     3.61s Find the "scaffold-native-inspection" ScrollView
+SCAFFOLD_MANUAL initial viewport=(0.0, 0.0, 402.0, 874.0) field=(0.0, 461.0, 402.0, 48.0) keyboard=(4.666666666666657, 573.0, 393.0, 243.0) native=Optional({"content":1395,"decelerating":false,"dragging":false,"editorRetained":true,"extra":365,"field":"{{0, 461}, {402, 48}}","focus":true,"offset":521,"preparedMax":156,"rootInset":345,"scrollRetained":true,"text":"manual","viewport":"{{0, 0}, {402, 874}}"})
+    t =     3.66s Find the "scaffold-native-inspection" ScrollView
+    t =     3.71s Find the Keyboard (First Match)
+    t =     3.73s Find the "scaffold-native-inspection" ScrollView
+    t =     3.78s Find the "scaffold-native-inspection" ScrollView
+    t =     3.83s Find the "scaffold-native-inspection" ScrollView
+    t =     3.88s Press "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 143.2) for 0.1 seconds, then drag to "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 458.4) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =     3.88s     Wait for com.natively.example.counter to idle
+    t =     3.88s     Find the "scaffold-native-inspection" ScrollView
+    t =     3.93s     Check for interrupting elements affecting "scaffold-native-inspection" ScrollView
+    t =     3.95s     Synthesize event
+    t =     3.95s         Find the "scaffold-native-inspection" ScrollView
+    t =     4.00s         Find the "scaffold-native-inspection" ScrollView
+    t =     4.05s         Find the "scaffold-native-inspection" ScrollView
+    t =     4.10s         Find the "scaffold-native-inspection" ScrollView
+    t =     4.15s         Find the "scaffold-native-inspection" ScrollView
+    t =     6.00s     Wait for com.natively.example.counter to idle
+    t =     6.01s Find the "scaffold-native-inspection" ScrollView
+    t =     6.06s Find the Keyboard (First Match)
+    t =     6.08s Find the "scaffold-native-inspection" ScrollView
+    t =     6.13s Find the "scaffold-native-inspection" ScrollView
+    t =     6.18s Find the "scaffold-native-inspection" ScrollView
+    t =     6.22s Press "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 143.2) for 0.1 seconds, then drag to "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 458.4) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =     6.22s     Wait for com.natively.example.counter to idle
+    t =     6.23s     Find the "scaffold-native-inspection" ScrollView
+    t =     6.27s     Check for interrupting elements affecting "scaffold-native-inspection" ScrollView
+    t =     6.30s     Synthesize event
+    t =     6.30s         Find the "scaffold-native-inspection" ScrollView
+    t =     6.35s         Find the "scaffold-native-inspection" ScrollView
+    t =     6.40s         Find the "scaffold-native-inspection" ScrollView
+    t =     6.44s         Find the "scaffold-native-inspection" ScrollView
+    t =     6.49s         Find the "scaffold-native-inspection" ScrollView
+    t =     8.34s     Wait for com.natively.example.counter to idle
+    t =     8.35s Find the Application 'com.natively.example.counter'
+    t =     8.48s Added attachment named 'manual-away'
+    t =     8.48s Find the "scaffold-native-inspection" ScrollView
+    t =     8.53s Find the "Final editor" TextField
+    t =     8.55s Find the Keyboard (First Match)
+    t =     8.57s Find the "scaffold-native-inspection" ScrollView
+SCAFFOLD_MANUAL away viewport=(0.0, 0.0, 402.0, 874.0) field=(0.0, 982.0, 402.0, 48.0) keyboard=(4.666666666666657, 573.0, 393.0, 243.0) native=Optional({"content":1395,"decelerating":false,"dragging":false,"editorRetained":true,"extra":365,"field":"{{0, 982}, {402, 48}}","focus":true,"offset":0,"preparedMax":156,"rootInset":345,"scrollRetained":true,"text":"manual","viewport":"{{0, 0}, {402, 874}}"})
+    t =     8.61s Find the "Final editor" TextField
+    t =     8.64s Find the Application 'com.natively.example.counter'
+    t =     8.76s Added attachment named 'manual-away-settled'
+    t =     8.76s Find the "scaffold-native-inspection" ScrollView
+    t =     8.80s Find the "Final editor" TextField
+    t =     8.83s Find the Keyboard (First Match)
+    t =     8.85s Find the "scaffold-native-inspection" ScrollView
+SCAFFOLD_MANUAL away-settled viewport=(0.0, 0.0, 402.0, 874.0) field=(0.0, 982.0, 402.0, 48.0) keyboard=(4.666666666666657, 573.0, 393.0, 243.0) native=Optional({"content":1395,"decelerating":false,"dragging":false,"editorRetained":true,"extra":365,"field":"{{0, 982}, {402, 48}}","focus":true,"offset":0,"preparedMax":156,"rootInset":345,"scrollRetained":true,"text":"manual","viewport":"{{0, 0}, {402, 874}}"})
+    t =     8.90s Find the "Final editor" TextField
+    t =     8.93s Find the "scaffold-native-inspection" ScrollView
+    t =     8.98s Find the Keyboard (First Match)
+    t =     9.00s Find the "scaffold-native-inspection" ScrollView
+    t =     9.04s Find the "scaffold-native-inspection" ScrollView
+    t =     9.09s Find the "scaffold-native-inspection" ScrollView
+    t =     9.14s Press "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 458.4) for 0.1 seconds, then drag to "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 143.2) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =     9.14s     Wait for com.natively.example.counter to idle
+    t =     9.14s     Find the "scaffold-native-inspection" ScrollView
+    t =     9.19s     Check for interrupting elements affecting "scaffold-native-inspection" ScrollView
+    t =     9.21s     Synthesize event
+    t =     9.21s         Find the "scaffold-native-inspection" ScrollView
+    t =     9.26s         Find the "scaffold-native-inspection" ScrollView
+    t =     9.31s         Find the "scaffold-native-inspection" ScrollView
+    t =     9.36s         Find the "scaffold-native-inspection" ScrollView
+    t =     9.41s         Find the "scaffold-native-inspection" ScrollView
+    t =    11.25s     Wait for com.natively.example.counter to idle
+    t =    11.26s Find the "scaffold-native-inspection" ScrollView
+    t =    11.31s Find the Keyboard (First Match)
+    t =    11.33s Find the "scaffold-native-inspection" ScrollView
+    t =    11.37s Find the "scaffold-native-inspection" ScrollView
+    t =    11.42s Find the "scaffold-native-inspection" ScrollView
+    t =    11.47s Press "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 458.4) for 0.1 seconds, then drag to "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 143.2) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    11.47s     Wait for com.natively.example.counter to idle
+    t =    11.47s     Find the "scaffold-native-inspection" ScrollView
+    t =    11.52s     Check for interrupting elements affecting "scaffold-native-inspection" ScrollView
+    t =    11.55s     Synthesize event
+    t =    11.55s         Find the "scaffold-native-inspection" ScrollView
+    t =    11.60s         Find the "scaffold-native-inspection" ScrollView
+    t =    11.65s         Find the "scaffold-native-inspection" ScrollView
+    t =    11.70s         Find the "scaffold-native-inspection" ScrollView
+    t =    11.75s         Find the "scaffold-native-inspection" ScrollView
+    t =    13.60s     Wait for com.natively.example.counter to idle
+    t =    13.60s Find the "scaffold-native-inspection" ScrollView
+    t =    13.65s Find the Keyboard (First Match)
+    t =    13.67s Find the "scaffold-native-inspection" ScrollView
+    t =    13.72s Find the "scaffold-native-inspection" ScrollView
+    t =    13.76s Find the "scaffold-native-inspection" ScrollView
+    t =    13.81s Press "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 458.4) for 0.1 seconds, then drag to "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 143.2) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    13.81s     Wait for com.natively.example.counter to idle
+    t =    13.82s     Find the "scaffold-native-inspection" ScrollView
+    t =    13.86s     Check for interrupting elements affecting "scaffold-native-inspection" ScrollView
+    t =    13.89s     Synthesize event
+    t =    13.89s         Find the "scaffold-native-inspection" ScrollView
+    t =    13.94s         Find the "scaffold-native-inspection" ScrollView
+    t =    13.98s         Find the "scaffold-native-inspection" ScrollView
+    t =    14.03s         Find the "scaffold-native-inspection" ScrollView
+    t =    14.08s         Find the "scaffold-native-inspection" ScrollView
+    t =    15.93s     Wait for com.natively.example.counter to idle
+    t =    15.95s Find the "scaffold-native-inspection" ScrollView
+    t =    16.00s Find the Keyboard (First Match)
+    t =    16.02s Find the "scaffold-native-inspection" ScrollView
+    t =    16.06s Find the "scaffold-native-inspection" ScrollView
+    t =    16.11s Find the "scaffold-native-inspection" ScrollView
+    t =    16.16s Press "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 458.4) for 0.1 seconds, then drag to "scaffold-native-inspection" ScrollView[0.00, 0.00] -> (201.0, 143.2) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    16.16s     Wait for com.natively.example.counter to idle
+    t =    16.16s     Find the "scaffold-native-inspection" ScrollView
+    t =    16.21s     Check for interrupting elements affecting "scaffold-native-inspection" ScrollView
+    t =    16.23s     Synthesize event
+    t =    16.24s         Find the "scaffold-native-inspection" ScrollView
+    t =    16.28s         Find the "scaffold-native-inspection" ScrollView
+    t =    16.33s         Find the "scaffold-native-inspection" ScrollView
+    t =    16.38s         Find the "scaffold-native-inspection" ScrollView
+    t =    16.43s         Find the "scaffold-native-inspection" ScrollView
+    t =    18.28s     Wait for com.natively.example.counter to idle
+    t =    18.28s Find the Application 'com.natively.example.counter'
+    t =    18.42s Added attachment named 'manual-returned'
+    t =    18.42s Find the "scaffold-native-inspection" ScrollView
+    t =    18.46s Find the "Final editor" TextField
+    t =    18.49s Find the Keyboard (First Match)
+    t =    18.51s Find the "scaffold-native-inspection" ScrollView
+SCAFFOLD_MANUAL returned viewport=(0.0, 0.0, 402.0, 874.0) field=(0.0, 826.0, 402.0, 48.0) keyboard=(4.666666666666657, 573.0, 393.0, 243.0) native=Optional({"content":1395,"decelerating":false,"dragging":false,"editorRetained":true,"extra":365,"field":"{{0, 826}, {402, 48}}","focus":true,"offset":156,"preparedMax":156,"rootInset":345,"scrollRetained":true,"text":"manual","viewport":"{{0, 0}, {402, 874}}"})
+    t =    18.55s Find the "Final editor" TextField
+    t =    18.58s Find the Keyboard (First Match)
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:87: error: -[ControlTests.ControlTests testNativelyScaffoldManualReturn] : XCTAssertLessThanOrEqual failed: ("874.0") is greater than ("574.0") - The field must be reachable after release, outside elastic overscroll
+    t =    18.60s Find the "Final editor" TextField
+    t =    18.63s Type '
+' into Application 'com.natively.example.counter'
+    t =    18.63s     Wait for com.natively.example.counter to idle
+    t =    18.63s     Find the Application 'com.natively.example.counter'
+    t =    18.65s     Check for interrupting elements affecting "Counter" Application
+    t =    18.67s     Synthesize event
+    t =    18.67s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    18.91s     Wait for com.natively.example.counter to idle
+    t =    18.91s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    19.96s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    19.96s         Checking existence of `Keyboard (First Match)`
+    t =    20.00s Swipe down "scaffold-native-inspection" ScrollView
+    t =    20.00s     Wait for com.natively.example.counter to idle
+    t =    20.00s     Find the "scaffold-native-inspection" ScrollView
+    t =    20.02s     Check for interrupting elements affecting "scaffold-native-inspection" ScrollView
+    t =    20.04s     Synthesize event
+    t =    20.47s     Wait for com.natively.example.counter to idle
+    t =    20.47s Swipe down "scaffold-native-inspection" ScrollView
+    t =    20.47s     Wait for com.natively.example.counter to idle
+    t =    20.48s     Find the "scaffold-native-inspection" ScrollView
+    t =    20.50s     Check for interrupting elements affecting "scaffold-native-inspection" ScrollView
+    t =    20.52s     Synthesize event
+    t =    20.96s     Wait for com.natively.example.counter to idle
+    t =    20.96s Tap "Increment" Button
+    t =    20.96s     Wait for com.natively.example.counter to idle
+    t =    20.96s     Find the "Increment" Button
+    t =    20.98s     Check for interrupting elements affecting "Increment" Button
+    t =    21.00s     Synthesize event
+    t =    21.29s     Wait for com.natively.example.counter to idle
+    t =    21.30s Tear Down
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldManualReturn]' failed (21.423 seconds).
+Test Suite 'ControlTests' failed at 2026-10-09 22:02:28.815.
+	 Executed 1 test, with 1 failure (0 unexpected) in 21.423 (21.424) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-10-09 22:02:28.816.
+	 Executed 1 test, with 1 failure (0 unexpected) in 21.423 (21.424) seconds
+Test Suite 'Selected tests' failed at 2026-10-09 22:02:28.817.
+	 Executed 1 test, with 1 failure (0 unexpected) in 21.423 (21.425) seconds
+2026-10-09 22:02:48.649 xcodebuild[68398:10377732] [MT] IDETestOperationsObserverDebug: 43.282 elapsed -- Testing started completed.
+2026-10-09 22:02:48.649 xcodebuild[68398:10377732] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-09 22:02:48.649 xcodebuild[68398:10377732] [MT] IDETestOperationsObserverDebug: 43.282 sec, +43.282 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-15b-manual-route-fixed-before-range.xcresult
+
+Failing tests:
+	ControlTests.testNativelyScaffoldManualReturn()
+
+** TEST FAILED **
+
+Testing started

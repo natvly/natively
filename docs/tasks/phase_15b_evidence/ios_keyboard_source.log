@@ -1,0 +1,23 @@
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:RunnerTests/RunnerTests/testScaffoldDemoMountedKeyboardGeometryAndIdentity" -resultBundlePath /tmp/natively-15b-ios-keyboard-source.xcresult
+	/tmp/natively-15b-ios-keyboard-source.xcresult
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1425:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1597:15: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1674:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:3536:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:3795:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+Test Suite 'Selected tests' started at 2026-10-09 20:07:06.756.
+Test Suite 'RunnerTests.xctest' started at 2026-10-09 20:07:06.757.
+Test Suite 'RunnerTests' started at 2026-10-09 20:07:06.757.
+Test Case '-[RunnerTests.RunnerTests testScaffoldDemoMountedKeyboardGeometryAndIdentity]' started.
+SCAFFOLD_NOTIFICATION frame=Optional((0.0, 529.0, 402.0, 345.0)) focused=true rootI=345.0
+SCAFFOLD_MOUNTED keyboard=(0.0, 529.0, 402.0, 345.0) root=(0.0, 0.0, 402.0, 874.0) rootI=345.0 bottom=(0.0, 792.0, 402.0, 48.0) viewport=(0.0, 118.0, 402.0, 674.0) offset=(0.0, 0.0) ids=19,4,23
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:284: error: -[RunnerTests.RunnerTests testScaffoldDemoMountedKeyboardGeometryAndIdentity] : XCTAssertLessThanOrEqual failed: ("840.0") is greater than ("530.0")
+Test Case '-[RunnerTests.RunnerTests testScaffoldDemoMountedKeyboardGeometryAndIdentity]' failed (0.883 seconds).
+Test Suite 'RunnerTests' failed at 2026-10-09 20:07:07.640.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.883 (0.884) seconds
+Test Suite 'RunnerTests.xctest' failed at 2026-10-09 20:07:07.641.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.883 (0.884) seconds
+Test Suite 'Selected tests' failed at 2026-10-09 20:07:07.641.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.883 (0.885) seconds
+	/tmp/natively-15b-ios-keyboard-source.xcresult
+** TEST FAILED **

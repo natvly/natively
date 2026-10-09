@@ -1,0 +1,23 @@
+Syncing Natively assets...
+✓ Synced 0 Natively assets.
+Resolving Natively runtime...
+✓ Using verified cached runtime (0.1.0-851a7be53b09c99a7ca52a5f32e5b627592ba1de)
+Building ios via managed runtime...
+Resolving dependencies...
+Downloading packages...
+! natively 0.1.0 from path natively_sdk/packages/natively (overridden)
+! natively_engine 0.1.0 from path natively_sdk/packages/natively_engine (overridden)
+! natively_ffi 0.1.0 from path natively_sdk/packages/natively_ffi (overridden)
+! natively_foundation 0.1.0 from path natively_sdk/packages/natively_foundation (overridden)
+! natively_framework 0.1.0 from path natively_sdk/packages/natively_framework (overridden)
+! natively_geometry 0.1.0 from path natively_sdk/packages/natively_geometry (overridden)
+! natively_layout 0.1.0 from path natively_sdk/packages/natively_layout (overridden)
+! natively_native_model 0.1.0 from path natively_sdk/packages/natively_native_model (overridden)
+! natively_runtime 0.1.0 from path natively_sdk/packages/natively_runtime (overridden)
+! natively_widgets 0.1.0 from path natively_sdk/packages/natively_widgets (overridden)
+Got dependencies!
+Upgrading analysis_options.yaml to exclude build and platform directories.
+Building com.example.phase15bootstrapdelivery for simulator (ios)...
+Running Xcode build...                                          
+Xcode build done.                                           16.0s
+✓ Built build/ios/iphonesimulator/Runner.app

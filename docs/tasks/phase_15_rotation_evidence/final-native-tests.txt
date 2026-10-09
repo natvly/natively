@@ -1,0 +1,56 @@
+Test Case '-[RunnerTests.RunnerTests testBackgroundDecorationPaintsBelowNativeChildContent]' started.
+Test Case '-[RunnerTests.RunnerTests testBackgroundDecorationPaintsBelowNativeChildContent]' passed (0.005 seconds).
+Test Case '-[RunnerTests.RunnerTests testContainerPaddingTextNativeFrameAcceptance]' started.
+Test Case '-[RunnerTests.RunnerTests testContainerPaddingTextNativeFrameAcceptance]' passed (0.003 seconds).
+Test Case '-[RunnerTests.RunnerTests testPhase10EnvironmentSnapshotAndLifecycleAcceptance]' started.
+Test Case '-[RunnerTests.RunnerTests testPhase10EnvironmentSnapshotAndLifecycleAcceptance]' passed (0.006 seconds).
+Test Case '-[RunnerTests.RunnerTests testThemeDemoRotationGeometryAndIdentity]' started.
+ROTATION_CALLBACK 184358.3793237084 will size=(874.0, 402.0) bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0) duration=0.3
+ROTATION_OWNER presentation=true root=true
+ROTATION_ENV 184358.38609120838 874.0x402.0 bytes=192
+ROTATION_CALLBACK 184358.38912420836 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_FLUSH_BEGIN 184358.39051545836 commits=4
+ROTATION_CALLBACK 184358.39163125004 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_ROUTE_ENV 184358.3922295417 874.0x402.0 bytes=176
+ROTATION_FLUSH_BEGIN 184358.3926594167 commits=5
+ROTATION_CALLBACK 184358.3962386667 alongside bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 184358.71755158337 complete bounds=(0.0, 0.0, 874.0, 402.0)
+ROTATION_ENDPOINT light bounds=(0.0, 0.0, 874.0, 402.0) background=(0.0, 0.0, 874.0, 402.0) title=(86.0, 44.0, 702.0, 22.0) registry=["0:ObjectIdentifier(0x0000000103f08cd0)", "10:ObjectIdentifier(0x0000000103e1ed10)", "11:ObjectIdentifier(0x0000000103e1f170)", "12:ObjectIdentifier(0x0000000103e1f940)", "13:ObjectIdentifier(0x0000000103e20060)", "14:ObjectIdentifier(0x0000000103e1fd30)", "1:ObjectIdentifier(0x0000000103f07d30)", "2:ObjectIdentifier(0x0000000104204b20)", "3:ObjectIdentifier(0x0000000103e1ab10)", "4:ObjectIdentifier(0x0000000103e1b6a0)", "5:ObjectIdentifier(0x0000000103e1b9d0)", "6:ObjectIdentifier(0x0000000103e1bd00)", "7:ObjectIdentifier(0x0000000103e1c4d0)", "8:ObjectIdentifier(0x0000000103e1d770)", "9:ObjectIdentifier(0x0000000103e1e540)"]
+ROTATION_CALLBACK 184358.74820787503 will size=(402.0, 874.0) bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0) duration=0.3
+ROTATION_OWNER presentation=true root=true
+ROTATION_ENV 184358.74901787503 402.0x874.0 bytes=192
+ROTATION_CALLBACK 184358.75207325004 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_FLUSH_BEGIN 184358.7530911667 commits=6
+ROTATION_CALLBACK 184358.75393879172 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_ROUTE_ENV 184358.75447404172 402.0x874.0 bytes=176
+ROTATION_FLUSH_BEGIN 184358.7547805417 commits=7
+ROTATION_CALLBACK 184358.7573581667 alongside bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 184359.08510587504 complete bounds=(0.0, 0.0, 402.0, 874.0)
+ROTATION_ENDPOINT light bounds=(0.0, 0.0, 402.0, 874.0) background=(0.0, 0.0, 402.0, 874.0) title=(24.0, 86.0, 354.0, 22.0) registry=["0:ObjectIdentifier(0x0000000103f08cd0)", "10:ObjectIdentifier(0x0000000103e1ed10)", "11:ObjectIdentifier(0x0000000103e1f170)", "12:ObjectIdentifier(0x0000000103e1f940)", "13:ObjectIdentifier(0x0000000103e20060)", "14:ObjectIdentifier(0x0000000103e1fd30)", "1:ObjectIdentifier(0x0000000103f07d30)", "2:ObjectIdentifier(0x0000000104204b20)", "3:ObjectIdentifier(0x0000000103e1ab10)", "4:ObjectIdentifier(0x0000000103e1b6a0)", "5:ObjectIdentifier(0x0000000103e1b9d0)", "6:ObjectIdentifier(0x0000000103e1bd00)", "7:ObjectIdentifier(0x0000000103e1c4d0)", "8:ObjectIdentifier(0x0000000103e1d770)", "9:ObjectIdentifier(0x0000000103e1e540)"]
+ROTATION_CALLBACK 184359.12922258337 will size=(874.0, 402.0) bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0) duration=0.3
+ROTATION_OWNER presentation=true root=true
+ROTATION_ENV 184359.12997862505 874.0x402.0 bytes=192
+ROTATION_CALLBACK 184359.13286237503 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_FLUSH_BEGIN 184359.13416487505 commits=9
+ROTATION_CALLBACK 184359.13508912505 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_ROUTE_ENV 184359.13573220838 874.0x402.0 bytes=176
+ROTATION_FLUSH_BEGIN 184359.13609620839 commits=10
+ROTATION_CALLBACK 184359.13856195836 alongside bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 184359.46867141672 complete bounds=(0.0, 0.0, 874.0, 402.0)
+ROTATION_ENDPOINT dark bounds=(0.0, 0.0, 874.0, 402.0) background=(0.0, 0.0, 874.0, 402.0) title=(86.0, 44.0, 702.0, 22.0) registry=["0:ObjectIdentifier(0x0000000103f08cd0)", "10:ObjectIdentifier(0x0000000103e1ed10)", "11:ObjectIdentifier(0x0000000103e1f170)", "12:ObjectIdentifier(0x0000000103e1f940)", "13:ObjectIdentifier(0x0000000103e20060)", "14:ObjectIdentifier(0x0000000103e1fd30)", "1:ObjectIdentifier(0x0000000103f07d30)", "2:ObjectIdentifier(0x0000000104204b20)", "3:ObjectIdentifier(0x0000000103e1ab10)", "4:ObjectIdentifier(0x0000000103e1b6a0)", "5:ObjectIdentifier(0x0000000103e1b9d0)", "6:ObjectIdentifier(0x0000000103e1bd00)", "7:ObjectIdentifier(0x0000000103e1c4d0)", "8:ObjectIdentifier(0x0000000103e1d770)", "9:ObjectIdentifier(0x0000000103e1e540)"]
+ROTATION_CALLBACK 184359.51600775003 will size=(402.0, 874.0) bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0) duration=0.3
+ROTATION_OWNER presentation=true root=true
+ROTATION_ENV 184359.51693158338 402.0x874.0 bytes=192
+ROTATION_CALLBACK 184359.52046258337 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_FLUSH_BEGIN 184359.52162187503 commits=11
+ROTATION_CALLBACK 184359.52250187504 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_ROUTE_ENV 184359.52310445838 402.0x874.0 bytes=176
+ROTATION_FLUSH_BEGIN 184359.52342712504 commits=12
+ROTATION_CALLBACK 184359.5252799167 alongside bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 184359.8509442917 complete bounds=(0.0, 0.0, 402.0, 874.0)
+ROTATION_ENDPOINT dark bounds=(0.0, 0.0, 402.0, 874.0) background=(0.0, 0.0, 402.0, 874.0) title=(24.0, 86.0, 354.0, 22.0) registry=["0:ObjectIdentifier(0x0000000103f08cd0)", "10:ObjectIdentifier(0x0000000103e1ed10)", "11:ObjectIdentifier(0x0000000103e1f170)", "12:ObjectIdentifier(0x0000000103e1f940)", "13:ObjectIdentifier(0x0000000103e20060)", "14:ObjectIdentifier(0x0000000103e1fd30)", "1:ObjectIdentifier(0x0000000103f07d30)", "2:ObjectIdentifier(0x0000000104204b20)", "3:ObjectIdentifier(0x0000000103e1ab10)", "4:ObjectIdentifier(0x0000000103e1b6a0)", "5:ObjectIdentifier(0x0000000103e1b9d0)", "6:ObjectIdentifier(0x0000000103e1bd00)", "7:ObjectIdentifier(0x0000000103e1c4d0)", "8:ObjectIdentifier(0x0000000103e1d770)", "9:ObjectIdentifier(0x0000000103e1e540)"]
+Test Case '-[RunnerTests.RunnerTests testThemeDemoRotationGeometryAndIdentity]' passed (1.574 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.588 (1.590) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.588 (1.590) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.588 (1.591) seconds
+** TEST SUCCEEDED **

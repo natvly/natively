@@ -1,0 +1,83 @@
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.CounterAcceptanceTest:
+INSTRUMENTATION_STATUS: test=scaffoldPublicDemoMountedInspection
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Sheet retains focus after keyboard hide
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$lambda$47(CounterAcceptanceTest.kt:456)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda56.invoke(D8$$SyntheticClass:0)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$main$lambda$2(CounterAcceptanceTest.kt:51)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda85.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2616)
+	at android.os.Handler.handleCallback(Handler.java:995)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+INSTRUMENTATION_STATUS: stream=
+Error in scaffoldPublicDemoMountedInspection(com.natively.android.CounterAcceptanceTest):
+java.lang.AssertionError: Sheet retains focus after keyboard hide
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$lambda$47(CounterAcceptanceTest.kt:456)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda56.invoke(D8$$SyntheticClass:0)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$main$lambda$2(CounterAcceptanceTest.kt:51)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda85.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2616)
+	at android.os.Handler.handleCallback(Handler.java:995)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+INSTRUMENTATION_STATUS: test=scaffoldPublicDemoMountedInspection
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 32.907
+There was 1 failure:
+1) scaffoldPublicDemoMountedInspection(com.natively.android.CounterAcceptanceTest)
+java.lang.AssertionError: Sheet retains focus after keyboard hide
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$lambda$47(CounterAcceptanceTest.kt:456)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda56.invoke(D8$$SyntheticClass:0)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$main$lambda$2(CounterAcceptanceTest.kt:51)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda85.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2616)
+	at android.os.Handler.handleCallback(Handler.java:995)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,10 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] NativelyIos
+[5 / 15] NativelyIos
+[8 / 18] NativelyIos
+[12 / 13] NativelyIos-product
+[12 / 13] NativelyIosTests-product
+[16 / 16] NativelyIos-product
+Build complete! (6.35 secs)
+warning: No matching test cases were run

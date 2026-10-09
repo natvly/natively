@@ -1,0 +1,20 @@
+10-09 22:51:58.050  3864  3864 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:09.074   678   698 I ActivityTaskManager: Displayed com.natively.counter/.MainActivity for user 0: +28s765ms
+10-09 22:52:09.520   678   702 I Choreographer: Skipped 42 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:09.802  1017  1288 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:12.340   678   702 I Choreographer: Skipped 91 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:12.472  1017  1288 I Choreographer: Skipped 158 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:16.369   678   703 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:18.243  1017  1288 I Choreographer: Skipped 345 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:19.615  1017  1017 I Choreographer: Skipped 45 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:20.026   678   702 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:23.230  1017  1017 I Choreographer: Skipped 52 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:28.334  3864  3864 I input_focus: ViewRootImpl focus=true direction=0 for com.natively.counter/com.natively.counter.MainActivity
+10-09 22:52:28.379   678   818 I InputDispatcher: 8e32625 com.natively.counter/com.natively.counter.MainActivity spent 13532ms processing TouchModeEvent(inTouchMode=false)
+10-09 22:52:28.379   678   818 I InputDispatcher: 8e32625 com.natively.counter/com.natively.counter.MainActivity spent 13532ms processing FocusEvent(hasFocus=true, direction=UNDEFINED)
+10-09 22:52:28.417  3864  3864 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:30.156  3864  3864 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:32.639  1017  1017 I Choreographer: Skipped 44 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:34.757  1017  1017 I Choreographer: Skipped 113 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:35.635  1017  1017 I Choreographer: Skipped 49 frames!  The application may be doing too much work on its main thread.
+10-09 22:52:40.006  3864  3864 I Choreographer: Skipped 106 frames!  The application may be doing too much work on its main thread.

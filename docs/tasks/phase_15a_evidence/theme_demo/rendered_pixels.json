@@ -1,0 +1,242 @@
+[
+  {
+    "image": "android-explicit-dark-os-light.png",
+    "size": [
+      1280,
+      2856
+    ],
+    "backgroundRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextPixels": 20478,
+    "localBackgroundPixels": 173686,
+    "localTextPixels": 4236
+  },
+  {
+    "image": "android-explicit-light-os-dark.png",
+    "size": [
+      1280,
+      2856
+    ],
+    "backgroundRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextPixels": 20478,
+    "localBackgroundPixels": 173686,
+    "localTextPixels": 4236
+  },
+  {
+    "image": "android-initial-light.png",
+    "size": [
+      1280,
+      2856
+    ],
+    "backgroundRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextPixels": 20703,
+    "localBackgroundPixels": 173686,
+    "localTextPixels": 4236
+  },
+  {
+    "image": "android-return-system-light.png",
+    "size": [
+      1280,
+      2856
+    ],
+    "backgroundRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextPixels": 20569,
+    "localBackgroundPixels": 173686,
+    "localTextPixels": 4236
+  },
+  {
+    "image": "android-system-dark.png",
+    "size": [
+      1280,
+      2856
+    ],
+    "backgroundRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextPixels": 20387,
+    "localBackgroundPixels": 173686,
+    "localTextPixels": 4236
+  },
+  {
+    "image": "android-system-light.png",
+    "size": [
+      1280,
+      2856
+    ],
+    "backgroundRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextPixels": 20569,
+    "localBackgroundPixels": 173686,
+    "localTextPixels": 4236
+  },
+  {
+    "image": "ios-explicit-dark-os-light.png",
+    "size": [
+      1206,
+      2622
+    ],
+    "backgroundRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextPixels": 19419,
+    "localBackgroundPixels": 165329,
+    "localTextPixels": 3943
+  },
+  {
+    "image": "ios-explicit-light-os-dark.png",
+    "size": [
+      1206,
+      2622
+    ],
+    "backgroundRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextPixels": 19419,
+    "localBackgroundPixels": 165329,
+    "localTextPixels": 3943
+  },
+  {
+    "image": "ios-initial-light.png",
+    "size": [
+      1206,
+      2622
+    ],
+    "backgroundRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextPixels": 19663,
+    "localBackgroundPixels": 165329,
+    "localTextPixels": 3943
+  },
+  {
+    "image": "ios-return-system-light.png",
+    "size": [
+      1206,
+      2622
+    ],
+    "backgroundRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextPixels": 19527,
+    "localBackgroundPixels": 165329,
+    "localTextPixels": 3943
+  },
+  {
+    "image": "ios-system-dark.png",
+    "size": [
+      1206,
+      2622
+    ],
+    "backgroundRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextPixels": 19311,
+    "localBackgroundPixels": 165329,
+    "localTextPixels": 3943
+  },
+  {
+    "image": "ios-system-light.png",
+    "size": [
+      1206,
+      2622
+    ],
+    "backgroundRgb": [
+      240,
+      245,
+      255
+    ],
+    "mainTextRgb": [
+      24,
+      43,
+      73
+    ],
+    "mainTextPixels": 19527,
+    "localBackgroundPixels": 165329,
+    "localTextPixels": 3943
+  }
+]

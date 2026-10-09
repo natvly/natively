@@ -1,0 +1,41 @@
+Syncing Natively assets...
+✓ Synced 1 Natively asset.
+Resolving Natively runtime...
+✓ Using verified cached runtime (0.1.0-851a7be53b09c99a7ca52a5f32e5b627592ba1de)
+Launching application via managed runtime...
+Resolving dependencies...
+Downloading packages...
+! natively 0.1.0 from path ../../packages/natively (overridden)
+! natively_engine 0.1.0 from path ../../packages/natively_engine (overridden)
+! natively_ffi 0.1.0 from path ../../packages/natively_ffi (overridden)
+! natively_foundation 0.1.0 from path ../../packages/natively_foundation (overridden)
+! natively_framework 0.1.0 from path ../../packages/natively_framework (overridden)
+! natively_geometry 0.1.0 from path ../../packages/natively_geometry (overridden)
+! natively_layout 0.1.0 from path ../../packages/natively_layout (overridden)
+! natively_native_model 0.1.0 from path ../../packages/natively_native_model (overridden)
+! natively_runtime 0.1.0 from path ../../packages/natively_runtime (overridden)
+! natively_widgets 0.1.0 from path ../../packages/natively_widgets (overridden)
+Got dependencies!
+Launching lib/scaffold_demo.dart on sdk gphone16k arm64 in debug mode...
+Running Gradle task 'assembleDebug'...                             13.1s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          598ms
+D/FlutterJNI(29356): Beginning load of flutter...
+D/FlutterJNI(29356): flutter (null) was loaded normally!
+D/InsetsController(29356): hide(ime())
+I/ImeTracker(29356): com.natively.counter:a85ad326: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+Syncing files to device sdk gphone16k arm64...                       8ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on sdk gphone16k arm64 is available at: http://127.0.0.1:62947/TWHP9ltYdK0=/
+The Flutter DevTools debugger and profiler on sdk gphone16k arm64 is available at: http://127.0.0.1:62947/TWHP9ltYdK0=/devtools/?uri=ws://127.0.0.1:62947/TWHP9ltYdK0=/ws
+I/atively.counter(29356): Compiler allocated 4551KB to compile void android.view.ViewRootImpl.performTraversals(long)
+D/ProfileInstaller(29356): Installing profile for com.natively.counter
+Lost connection to device.

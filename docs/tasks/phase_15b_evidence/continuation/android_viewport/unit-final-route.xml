@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.NativelyRouteFragmentTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-09T22:53:27.127Z" hostname="Bins-MBP" time="4.522">
+  <properties/>
+  <testcase name="fragmentManagerRemovalRetainsRegistryContentUntilRelease" classname="com.natively.android.NativelyRouteFragmentTest" time="4.42"/>
+  <testcase name="measuredContentMustMatchLatestGenerationBeforeEntry" classname="com.natively.android.NativelyRouteFragmentTest" time="0.015"/>
+  <testcase name="nativeViewportTracksRegistryContainerWithoutChangingContentFrames" classname="com.natively.android.NativelyRouteFragmentTest" time="0.012"/>
+  <testcase name="allIncomingFragmentsMustAttachCurrentContentBeforeTransactionBegins" classname="com.natively.android.NativelyRouteFragmentTest" time="0.01"/>
+  <testcase name="clippedViewportPublishesVisibleBoundsOriginAndSettledImeChanges" classname="com.natively.android.NativelyRouteFragmentTest" time="0.064"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

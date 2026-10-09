@@ -1,0 +1,68 @@
+00:00 +0: loading test/list_view_test.dart
+00:00 +0: test/list_view_test.dart: ListView - Bounded Materialisation and Laziness native end-range samples do not replay the base content offset
+00:00 +1: test/list_view_test.dart: ListView - Bounded Materialisation and Laziness native end-range samples do not replay the base content offset
+00:00 +2: test/list_view_test.dart: ListView - Bounded Materialisation and Laziness native end-range samples do not replay the base content offset
+00:00 +3: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +4: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +5: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +6: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +7: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +8: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +9: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +10: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +11: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +12: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +13: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +14: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +15: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +16: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +17: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +18: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:00 +19: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +20: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +21: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +22: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +23: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +24: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +25: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +26: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +27: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +28: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +29: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +30: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +31: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +32: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +33: test/list_view_test.dart: ListView - Validation rejects negative itemCount
+00:00 +34: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=true
+00:00 +35: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=true
+00:00 +36: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=true
+00:00 +37: test/list_view_test.dart: ListView - Scrollbar Random Access slow uncovered thumb movement grows a predictive corridor instead of stepping
+00:00 +38: test/list_view_test.dart: ListView - Scrollbar Random Access slow uncovered thumb movement grows a predictive corridor instead of stepping
+00:00 +39: test/scaffold_visibility_test.dart: presentation boundary uses its original local occlusion / resize=true
+00:00 +40: test/scaffold_visibility_test.dart: presentation boundary uses its original local occlusion / resize=true
+00:00 +41: test/list_view_test.dart: ListViewportStrategy - Sparse Variable Extents million-item sparse measurements support direct offset lookup
+00:00 +42: test/scaffold_visibility_test.dart: presentation boundary uses its original local occlusion / resize=false
+00:00 +43: test/scroll_view_test.dart: ScrollController initial state and attachment lifecycle
+00:00 +44: test/scroll_view_test.dart: ScrollController attaching a zero-offset controller queues native synchronisation
+00:00 +45: test/scroll_view_test.dart: ScrollController failed staged scroll command preserves callbacks across retry
+00:00 +46: test/scroll_view_test.dart: ScrollController jumpTo rolls back on failed commit and converges on retry
+00:00 +47: test/scroll_view_test.dart: ScrollController animateTo transaction failure: command remains retryable without duplication
+00:00 +48: test/scroll_view_test.dart: ScrollController jumpTo clamps within [0.0, maxScrollExtent]
+00:00 +49: test/scroll_view_test.dart: ScrollController listeners receive scroll updates
+00:00 +50: test/scroll_view_test.dart: SingleChildScrollView construction and default properties
+00:00 +51: test/scroll_view_test.dart: SingleChildScrollView layout produces correct content extent for vertical scrolling
+00:00 +52: test/scroll_view_test.dart: SingleChildScrollView overflowing TextFields remain children of a scrollable native host
+00:00 +53: test/scroll_view_test.dart: SingleChildScrollView layout produces correct content extent for horizontal scrolling
+00:00 +54: test/scroll_view_test.dart: SingleChildScrollView padding insets child and contributes to content extent
+00:00 +55: test/scroll_view_test.dart: SingleChildScrollView Directionality RTL property is reflected in horizontal scrolling
+00:00 +56: test/scroll_view_test.dart: SingleChildScrollView native identity is retained across content extent changes
+00:00 +57: test/scroll_view_test.dart: SingleChildScrollView SingleChildScrollView event subscription reflects controller presence
+00:00 +58: test/scroll_view_test.dart: SingleChildScrollView EdgeInsetsDirectional re-resolves correctly on ambient Directionality change
+00:00 +59: test/scroll_view_test.dart: SingleChildScrollView content extent shrinking below current offset clamps controller.offset
+00:00 +60: test/scroll_view_test.dart: ScrollController.animateTo precondition validations
+00:00 +61: test/scroll_view_test.dart: ScrollController.animateTo queues single native animation command and clamps target
+00:00 +62: test/scroll_view_test.dart: ScrollController.animateTo dynamic event subscription and future completion on animationEnd
+00:00 +63: test/scroll_view_test.dart: ScrollController.animateTo replacement: new animateTo cancels and supersedes previous
+00:00 +64: test/scroll_view_test.dart: ScrollController.animateTo jumpTo during animation cancels native animation
+00:00 +65: test/scroll_view_test.dart: ScrollController.animateTo dispose during animation cleans up safely
+00:00 +66: All tests passed!

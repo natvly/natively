@@ -1,0 +1,197 @@
+Target: Pixel_9_Pro, emulator-5554, API 36, arm64-v8a
+Selector: exactly one method; counts below are separate runs, not disjoint tests.
+Command for each run: /Users/binemmanuel/Library/Android/sdk/platform-tools/adb -s emulator-5554 shell am instrument -w -r -e class 'com.natively.android.CounterAcceptanceTest#themeFoundationMountedControlsAndSystemCallbacks' com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner
+
+Controlled reproduction; original 15:07 test APK; setup SecurityException
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.CounterAcceptanceTest:
+INSTRUMENTATION_STATUS: test=themeFoundationMountedControlsAndSystemCallbacks
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.SecurityException: Settings key: <contrast_level> is not readable. From S+, settings keys annotated with @hide are restricted to system_server and system apps only, unless they are annotated with @Readable.
+	at android.provider.Settings$NameValueCache.getStringForUser(Settings.java:3649)
+	at android.provider.Settings$Secure.getStringForUser(Settings.java:7219)
+	at android.provider.Settings$Secure.getString(Settings.java:7185)
+	at com.natively.android.CounterAcceptanceTest.themeFoundationMountedControlsAndSystemCallbacks(CounterAcceptanceTest.kt:41)
+
+INSTRUMENTATION_STATUS: stream=
+Error in themeFoundationMountedControlsAndSystemCallbacks(com.natively.android.CounterAcceptanceTest):
+java.lang.SecurityException: Settings key: <contrast_level> is not readable. From S+, settings keys annotated with @hide are restricted to system_server and system apps only, unless they are annotated with @Readable.
+	at android.provider.Settings$NameValueCache.getStringForUser(Settings.java:3649)
+	at android.provider.Settings$Secure.getStringForUser(Settings.java:7219)
+	at android.provider.Settings$Secure.getString(Settings.java:7185)
+	at com.natively.android.CounterAcceptanceTest.themeFoundationMountedControlsAndSystemCallbacks(CounterAcceptanceTest.kt:41)
+
+INSTRUMENTATION_STATUS: test=themeFoundationMountedControlsAndSystemCallbacks
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.044
+There was 1 failure:
+1) themeFoundationMountedControlsAndSystemCallbacks(com.natively.android.CounterAcceptanceTest)
+java.lang.SecurityException: Settings key: <contrast_level> is not readable. From S+, settings keys annotated with @hide are restricted to system_server and system apps only, unless they are annotated with @Readable.
+	at android.provider.Settings$NameValueCache.getStringForUser(Settings.java:3649)
+	at android.provider.Settings$Secure.getStringForUser(Settings.java:7219)
+	at android.provider.Settings$Secure.getString(Settings.java:7185)
+	at com.natively.android.CounterAcceptanceTest.themeFoundationMountedControlsAndSystemCallbacks(CounterAcceptanceTest.kt:41)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
+
+
+Corrected setup; original assertion set plus fresh callbacks/initial preferences; PASS
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.CounterAcceptanceTest:
+INSTRUMENTATION_STATUS: test=themeFoundationMountedControlsAndSystemCallbacks
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=themeFoundationMountedControlsAndSystemCallbacks
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 5.684
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+Additional metrics/identity checks; incorrect null-drawable assertion; FAIL
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.CounterAcceptanceTest:
+INSTRUMENTATION_STATUS: test=themeFoundationMountedControlsAndSystemCallbacks
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected null, but was:<com.natively.android.NativelyBoxDecorationDrawable@4c57378>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.natively.android.CounterAcceptanceTest.themeFoundationMountedControlsAndSystemCallbacks$lambda$2(CounterAcceptanceTest.kt:136)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda40.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2616)
+	at android.os.Handler.handleCallback(Handler.java:995)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+INSTRUMENTATION_STATUS: stream=
+Error in themeFoundationMountedControlsAndSystemCallbacks(com.natively.android.CounterAcceptanceTest):
+java.lang.AssertionError: expected null, but was:<com.natively.android.NativelyBoxDecorationDrawable@4c57378>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.natively.android.CounterAcceptanceTest.themeFoundationMountedControlsAndSystemCallbacks$lambda$2(CounterAcceptanceTest.kt:136)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda40.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2616)
+	at android.os.Handler.handleCallback(Handler.java:995)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+INSTRUMENTATION_STATUS: test=themeFoundationMountedControlsAndSystemCallbacks
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 6.218
+There was 1 failure:
+1) themeFoundationMountedControlsAndSystemCallbacks(com.natively.android.CounterAcceptanceTest)
+java.lang.AssertionError: expected null, but was:<com.natively.android.NativelyBoxDecorationDrawable@4c57378>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.natively.android.CounterAcceptanceTest.themeFoundationMountedControlsAndSystemCallbacks$lambda$2(CounterAcceptanceTest.kt:136)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda40.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2616)
+	at android.os.Handler.handleCallback(Handler.java:995)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
+
+
+Corrected observable background assertion; process failed to attach before selected method
+INSTRUMENTATION_RESULT: longMsg=Process ProcessRecord{adae742 10369:com.natively.counter/u0a213} failed to attach
+INSTRUMENTATION_RESULT: shortMsg=failed to attach
+INSTRUMENTATION_CODE: 0
+
+
+Non-destructive second cold boot of same target; unchanged installed APKs; final strengthened case PASS
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.CounterAcceptanceTest:
+INSTRUMENTATION_STATUS: test=themeFoundationMountedControlsAndSystemCallbacks
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.CounterAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=themeFoundationMountedControlsAndSystemCallbacks
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 28.593
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+All-buffer TestRunner: 2026-10-09 16:11:11.626 started selected method; 16:11:40.218 run finished: 1 tests, 0 failed, 0 ignored. Runner Time: 28.593 seconds.
+Verified final settings: night custom_bedtime; global animator_duration_scale absent (null); secure contrast_level absent (null); system font_scale 1.0. Original values restored, including after prior assertion failure.
+Entrypoint: existing Counter lib/main.dart, explicit Gradle -Ptarget=lib/main.dart; native acceptance tree is mounted by this Kotlin method. theme_acceptance.dart is an earlier iOS-specific reload/restart fixture, not the Android entrypoint.

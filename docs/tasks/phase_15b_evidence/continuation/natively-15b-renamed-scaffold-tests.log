@@ -1,0 +1,43 @@
+00:00 +0: loading test/scaffold_test.dart
+00:00 +0: test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +1: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +2: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +3: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +4: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +5: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +6: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +7: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +8: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +9: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +10: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +11: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +12: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +13: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +14: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +15: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +16: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +17: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +18: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +19: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +20: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +21: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +22: test/scaffold_test.dart: one slot (false, true) retains only the unconsumed edge
+00:00 +23: test/scaffold_test.dart: overflow follows existing flex positions, with zero body
+[Natively.Layout] A Natively Flex overflowed by 10.0 logical pixels on the bottom. direction=vertical, available=100.0, required=110.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +24: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=true
+00:00 +25: test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=true
+00:00 +26: test/scaffold_test.dart: nested safe / null or explicit list padding: false false false
+00:00 +27: test/scaffold_test.dart: nested safe / null or explicit list padding: false false false
+00:00 +28: test/scaffold_visibility_test.dart: presentation boundary uses its original local occlusion / resize=true
+00:00 +29: test/scaffold_test.dart: nested safe / null or explicit list padding: false false true
+00:00 +30: test/scaffold_test.dart: nested safe / null or explicit list padding: false false true
+00:00 +31: test/scaffold_test.dart: nested safe / null or explicit list padding: false true false
+00:00 +32: test/scaffold_test.dart: nested safe / null or explicit list padding: false true true
+00:00 +33: test/scaffold_test.dart: nested safe / null or explicit list padding: true false false
+00:00 +34: test/scaffold_test.dart: nested safe / null or explicit list padding: true false true
+00:00 +35: test/scaffold_test.dart: nested safe / null or explicit list padding: true true false
+00:00 +36: test/scaffold_test.dart: nested safe / null or explicit list padding: true true true
+00:00 +37: test/scaffold_test.dart: actual ancestor SafeArea consumes its geometry and media once
+00:00 +38: test/scaffold_test.dart: compatible body, decoration and State survive slot/theme changes
+00:00 +39: test/scaffold_test.dart: Scaffold color updates do not measure text or emit frame changes
+00:00 +40: All tests passed!

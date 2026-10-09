@@ -1,0 +1,26 @@
+"name","name","tid","run_seconds"
+"/vendor/bin/hw/android.hardware.graphics.composer3-service.ranchu","binder:454_1",500,30.564000
+"[NULL]","swapper",0,18.154000
+"com.natively.counter","atively.counter",4640,7.125000
+"com.natively.counter","Jit thread pool",4647,5.346000
+"/system/bin/surfaceflinger","RenderEngine",602,4.740000
+"system_server","binder:678_19",2482,3.540000
+"system_server","TaskSnapshotPer",961,2.842000
+"com.google.android.apps.messaging","Profile Saver",18217,2.636000
+"/vendor/bin/hw/android.hardware.graphics.allocator-service.ranchu","binder:521_2",627,2.622000
+"/system/bin/surfaceflinger","surfaceflinger",497,2.326000
+"com.android.systemui","RenderThread",1349,2.183000
+"system_server","ConnectivitySer",878,2.145000
+"/system/bin/logd","logd.reader.per",4706,2.117000
+"/system/bin/surfaceflinger","binder:497_4",817,2.116000
+"/system/bin/surfaceflinger","binder:497_3",630,2.079000
+"com.google.android.apps.nexuslauncher","s.nexuslauncher",1159,1.819000
+"/system/bin/surfaceflinger","binder:497_2",593,1.711000
+"/apex/com.android.art/bin/artd","binder:3595_6",14070,1.647000
+"/apex/com.android.art/bin/artd","artd",3595,1.626000
+"/vendor/bin/hw/android.hardware.graphics.composer3-service.ranchu","_thread",610,1.566000
+"com.google.android.apps.messaging","CronetInit",18426,1.494000
+"/system/bin/traced_probes","traced_probes",538,1.274000
+"/system/bin/surfaceflinger","TimerDispatch",618,1.086000
+"dumpsys","dumpsys",4669,1.073000
+"/system/bin/surfaceflinger","binder:497_1",592,1.034000

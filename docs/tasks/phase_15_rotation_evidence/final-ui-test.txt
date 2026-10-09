@@ -1,0 +1,12 @@
+Test Case '-[ControlTests.ControlTests testNativelyThemeRotation]' started.
+    t =     5.56s Tap "Light" Button
+    t =     6.16s Tap "Increment" Button
+    t =     8.97s Tap "Dark" Button
+    t =     9.58s Tap "Increment" Button
+    t =    12.44s Tap "Increment" Button
+    t =    14.13s Tap "Light" Button
+Test Case '-[ControlTests.ControlTests testNativelyThemeRotation]' passed (16.145 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.145 (16.146) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.145 (16.147) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.145 (16.148) seconds
+** TEST SUCCEEDED **

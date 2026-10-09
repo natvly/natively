@@ -1,0 +1,30 @@
+{
+  "before": {
+    "samples": 88,
+    "max_background_root_display_size_difference": 470.35041117854416,
+    "distinct_root_model_sizes": [
+      [
+        402,
+        874
+      ],
+      [
+        874,
+        402
+      ]
+    ]
+  },
+  "after": {
+    "samples": 88,
+    "max_background_root_display_size_difference": 0,
+    "distinct_root_model_sizes": [
+      [
+        402,
+        874
+      ],
+      [
+        874,
+        402
+      ]
+    ]
+  }
+}

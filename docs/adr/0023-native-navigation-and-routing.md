@@ -260,6 +260,29 @@ constraints and supplies its inherited environment. Global device dimensions are
 not a fallback for an unmeasured sheet. Initial presentation is staged until real
 container bounds are available; it must not introduce a second render traversal.
 
+#### Android clipped content viewport clarification — owner approved 2026-10-09
+
+The project owner explicitly approved this bounded clarification for Phase 15B.
+An Android route's effective content viewport is the intersection of its actual
+native bounds, ancestor clipping and containing window. A collapsed Material
+sheet may have a legitimate off-window raw tail. Report the positive measured
+visible width/height through the existing route metrics, with system/IME edge
+regions intersected once against that viewport. Ordinary clipping is not IME
+obstruction. Preserve the viewport's origin relative to the raw route through
+the existing native content-root coordinate mapping; Dart child frames remain
+relative to that content root. Fully clipped/unmeasured containers do not publish
+zero or guessed metrics or qualify as content-ready.
+
+Material still owns the raw container, position, state, gestures, animation and
+dismissal. Natively owns viewport measurement/conversion and ordinary scheduled
+content layout. Changed visible geometry/insets use the existing pre-draw
+publication, equality deduplication and idle pending-work flush, including after
+entry release. This does not add Dart sheet animation, change transaction/back/
+retirement/identity ownership, or modify route NATE v2 or mutation ABI v5.
+Unclipped routes retain their previous bounds and zero additional origin.
+
+[Approved scope and evidence](../tasks/phase_15b_scaffold_preimplementation.md#14-approved-android-clipped-viewport-correction).
+
 #### Preparation and measurement handshake
 
 Use the following transaction-correlated ordering for each incoming or replaced

@@ -1,0 +1,3 @@
+00:00 +0: loading test/scaffold_test.dart
+00:00 +0: Scaffold color updates do not measure text or emit frame changes
+00:00 +1: All tests passed!

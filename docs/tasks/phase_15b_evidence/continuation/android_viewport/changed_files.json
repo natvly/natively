@@ -1,0 +1,237 @@
+{
+  "scope": "Owner-approved Phase 15B Android clipped-sheet viewport correction; comparison against task starting snapshot, not HEAD",
+  "branch": "phase/15-theme-adaptive-design",
+  "snapshot_files": 2018,
+  "snapshot_sha256": "c9954283a6435774b3e8692166ceca1499e0b89108607f06bf1bff84a52cc904",
+  "modified_authored_files": [
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "before_sha256": "cafe683a1bc9ebd564d2720792303f500bdec0a873986dac33efc0808149915e",
+      "after_sha256": "7d64b86d6c7ad9962924ca558c8f65b871e6037085c9b6cbf05a2384ceb182a3"
+    },
+    {
+      "path": "docs/API_FIDELITY.md",
+      "before_sha256": "4b3abf31a662818e61d9bfbd28d535fa5679fbea00705aeb473812c6c1ab65f3",
+      "after_sha256": "74c0ad7625545c78ff39e379de64ae6c34c13f1e2d61925e5a9d7c81e29c7a46"
+    },
+    {
+      "path": "docs/tasks/phase_15b_scaffold_preimplementation.md",
+      "before_sha256": "26c777f1bbbb6b342e229ba0138d102f5c5ccf333533791e15f98803cfe24761",
+      "after_sha256": "b8e4c87383d889f0f37f501a863a1b917756f1f1af7044e23189b202eaf51d3d"
+    },
+    {
+      "path": "docs/adr/0023-native-navigation-and-routing.md",
+      "before_sha256": "d8967d19465da9e527845f74a02af8b8a069ccd0f80528aa0d243ff229463417",
+      "after_sha256": "08bdbc85e9f9cc5b41ff7f873696a071ab3b157bf8ecb33e9a65e72019faadbf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/README.md",
+      "before_sha256": "b5a8c2400b01b1da04b4f2ca043ce72c6da54316cfcaa0413d8d5e6d687517c1",
+      "after_sha256": "3fcc02f86fbe53ec7ddd103afc73bfee11f4c9c806bb4ee6012d33b31b717eeb"
+    },
+    {
+      "path": "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyRouteFragmentTest.kt",
+      "before_sha256": "30176a58173e1eb83ee5c941accab682902922462d43d28eb4c33eeb77faf6b5",
+      "after_sha256": "add40e06ca33c122b39e2a4bfbc70242d9f87f7fa2f9686823a221be608c332b"
+    },
+    {
+      "path": "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+      "before_sha256": "23484a2539c1f3daafe349e2518f47fedc3f45c7d53e1e0ac748c5e444443cc9",
+      "after_sha256": "6a67cf717e589b3ea2e2445d74ebc7460046c02f6acceaf401115a3fd3e25040"
+    },
+    {
+      "path": "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "before_sha256": "32fe7aa3cfe855e2464a6586a58e30611ce0a0f4c7cbea212c37997fb44b653f",
+      "after_sha256": "82a34697a6e53dac0c7ff9c12e0b287d9ebd8db90ac80beeeb042613b9dc58bd"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyViewGroup.kt",
+      "before_sha256": "446b275fb1b73b7d29c02f99c5f231657e33563e29d9263423f1c4829877ea37",
+      "after_sha256": "91de9eb629c0089448605de76ccdc7eaa68ea5c4faeb5a5cd4ad43b41ad57c2b"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyRouteFragment.kt",
+      "before_sha256": "c7dc761e1c9fcc9938ab9a66670033e3edfda7f16401c8b2b261e96668b6d0c1",
+      "after_sha256": "2f8a028e346e4079bb41caab6e3bf20e06b00484681a58c2a3137c4ad36b1786"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "before_sha256": "e7ba0f59186a148200c107ecbcd826522ba22f0ba98e5aa6b1c718c748522415",
+      "after_sha256": "01970d68220e39fb737e7c2098eadfb405d7b088231330847d87297f995bcaa9"
+    }
+  ],
+  "generated_build_fingerprints": [
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/armeabi-v7a/configure_fingerprint.bin",
+      "before_sha256": "d653a71fb651376a4b3fd3598a29e994a57e4b20be863efd55b06fcc674d78f0",
+      "after_sha256": "5279ed44aa2fe630bf23e44b5727e0e3abf28adc969f758d6dadb29896fe3d55"
+    },
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/arm64-v8a/configure_fingerprint.bin",
+      "before_sha256": "a0374d93703973838691edf63d505f307ef69915c8c84e8f08402a160f8aeade",
+      "after_sha256": "353d5483e86c8fdba0c62dca41173db6f4f17552c9517e1b7aa00036addf2e3c"
+    },
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/x86_64/configure_fingerprint.bin",
+      "before_sha256": "e79d8311a9210bdf5c1da21fa99bf73d9df8b010d8d59109783fec203e950ade",
+      "after_sha256": "6cf5f9fd7fe6f62d6a52a82fd1de15a83ec1889540e756de87d3573088ab9529"
+    }
+  ],
+  "new_focused_evidence_files": [
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/README.md",
+      "sha256": "8b63328f1f29080b8e4fdbf23043b5449e2eafd31a9e3ee7947be3b6fc3dbb67",
+      "bytes": 8777
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/current-anr-events.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/instrument-build-final.log",
+      "sha256": "8bcb2c1b3902627052a7d96687be8634c1f9d12b0001c2a5acd3a7745ad10c90",
+      "bytes": 4849
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/instrument-build-first.log",
+      "sha256": "718a6b74ee2d114480df1ac9a48ce10187cbec744c86e5c785a14b91a82c2248",
+      "bytes": 5907
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-demo-build.log",
+      "sha256": "63b06f43d948e875a962e9144d7998fcfce89388970d85d13445cb66a3a40788",
+      "bytes": 3059
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-demo-restored.log",
+      "sha256": "f9151fecbe17b9017ba921fd0f5f976ef2ec5e9a346aca61fdc7b3ac6659fa9e",
+      "bytes": 2250
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-done-focus-failure-native.log",
+      "sha256": "b6efe39b3312f04737a9dacecad3c517e3caf01e638489783cab1a7e4c24ac5b",
+      "bytes": 28633
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-done-focus-failure.log",
+      "sha256": "00223ef1834103b0779351dda590d01234f9ce14e5e49007adeddcfb0c698903",
+      "bytes": 4886
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-done-sheet-keyboard.png",
+      "sha256": "9ed428df3a17222e9b20f99a5e6196eec20d91a87867586867c919ef79c32c48",
+      "bytes": 244866
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-final-geometry.log",
+      "sha256": "8c9ba7d8d99ce7b6fd844ba415abe81d48b9d42ce2e340422430461283f4d24a",
+      "bytes": 6194
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-final-native.log",
+      "sha256": "f30b583d9d5ce5ab6f5194ffa17adf313676cc02342ac4c3a0644e260718019b",
+      "bytes": 26925
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-final.log",
+      "sha256": "3c0c61ba9cc08d7e528b0d966d8966743d7f6108ac33ba4d3dfceb4bb16444f0",
+      "bytes": 763
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-root-keyboard.png",
+      "sha256": "0cba32b6c1f31f142d1bc6c8cf1a1bfa6efb5525197a670f33ad56176bb5deff",
+      "bytes": 110869
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-sheet-keyboard.png",
+      "sha256": "f688003da07e55aca0de996a7046855af12a9fb613dde2e5334bc04b570722ca",
+      "bytes": 245108
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-after-fixture-gap.log",
+      "sha256": "c0cd2d7a64bf015081678898e19ab8e19ef8dbcecec9a5189040962328187197",
+      "bytes": 3694
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-after-fixture-gap.xml",
+      "sha256": "13397c3c83e5cb9ff4b315a311cd00df452a2e79f2d692ce5a45a7290b1b08b6",
+      "bytes": 3268
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-attached-ancestor-fixture.log",
+      "sha256": "dee5a7dbe38f0a0f59c7ec6273ad2d609fe87ab96c9ff6431342818f8458b701",
+      "bytes": 3732
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-attached-fixture.log",
+      "sha256": "74ab2de6bb74851155a428a58d5201f05a6a846e501a8e0b07a3814879330dbc",
+      "bytes": 3701
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-before.log",
+      "sha256": "7721e0abd72a3d500aaa8144213d2749609bd55cd27f12b89f6630d702982ec4",
+      "bytes": 4245
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-final-host.xml",
+      "sha256": "ced208c54f58cb703a8e9fc457f7577b267c3dbc2b54e9373cca1013c06933fa",
+      "bytes": 606
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-final-route.xml",
+      "sha256": "fd88aa905ef2c17b605bcb4dd711be2c1b3f32cad8233ddd9fab9e5acec5fa87",
+      "bytes": 1100
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-final.log",
+      "sha256": "8f342bbe00af2227cdb60e91033e3d129ad52ee835ea3d6764bef3d2307a7a4e",
+      "bytes": 3261
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-fixture-check.log",
+      "sha256": "dc9056f99e5f727ff6289b43c9ed5c88b3d28fa57859ed2f5818edd8d4e49db3",
+      "bytes": 3701
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-fixture-source.log",
+      "sha256": "80202a24986869e93ed82670a6505b0768bdafcff27de43a43f29dcac1df5ad6",
+      "bytes": 3701
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-flush-before.log",
+      "sha256": "c3488462092a60847c03e508db64257e768529dd371b1561f3e74a15ddf60179",
+      "bytes": 3732
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-flush-before.xml",
+      "sha256": "f8ccb9dbfa4ef4f55c8a996936baf37c5c60271618bb396b4b4bd24a4f4b4c6d",
+      "bytes": 2711
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-unattached-fixture.log",
+      "sha256": "dc1cea70753842e9a182df143a2861fd14641642e8e6b7f88862b928906b3049",
+      "bytes": 3711
+    }
+  ],
+  "preserved_previous_manifests": [
+    {
+      "path": "docs/tasks/phase_15b_evidence/changed_files.json",
+      "sha256": "2c207bcc59725e78387d59a989baf9b16167380d18d1fd7fc8985a6937e688c5",
+      "unchanged": true
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/changed_files.json",
+      "sha256": "495a82323c3ccfe8f973da040ceb8aee237c7e80ae09dc655f18ebb59a2df5e8",
+      "unchanged": true
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/changed_files.json",
+      "sha256": "122dc0d149d0a92b6e6e43e97c2a8a800cfcefac45db077fb81028f73ca8cd72",
+      "unchanged": true
+    }
+  ],
+  "missing_baseline_files": [],
+  "preservation": "Every other starting-snapshot file retains its SHA256. Existing staged state is untouched; no stage, commit, push, reset, discard or deletion performed.",
+  "manifest_self_hash": "Omitted to avoid recursion"
+}

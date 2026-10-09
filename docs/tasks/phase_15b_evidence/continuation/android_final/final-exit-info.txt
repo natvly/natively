@@ -1,0 +1,20 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 01:00:00.000
+  package: com.natively.counter
+    Historical Process Exit for uid=10213
+        ApplicationExitInfo #0:
+          timestamp=2026-10-09 23:32:32.170 pid=5551 realUid=10213 packageUid=10213 definingUid=10213 user=0
+          process=com.natively.counter reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=0.00 rss=0.00 description=stop com.natively.counter due to finished inst state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-10-09 23:30:40.392 pid=5298 realUid=10213 packageUid=10213 definingUid=10213 user=0
+          process=com.natively.counter reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=0.00 rss=0.00 description=stop com.natively.counter due to finished inst state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-10-09 23:28:31.459 pid=4908 realUid=10213 packageUid=10213 definingUid=10213 user=0
+          process=com.natively.counter reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=125 pss=0.00 rss=0.00 description=stop com.natively.counter due to finished inst state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-10-09 23:27:59.074 pid=4260 realUid=10213 packageUid=10213 definingUid=10213 user=0
+          process=com.natively.counter reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.natively.counter due to start instr state=empty trace=null

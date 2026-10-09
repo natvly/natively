@@ -1,0 +1,111 @@
+Drop box contents: 59 entries
+Max entries: 1000
+Low priority rate limit period: 2000 ms
+Low priority tags: {data_app_wtf, keymaster, system_server_wtf, system_app_strictmode, system_app_wtf, system_server_strictmode, data_app_strictmode, netstats}
+Searching for: data_app_anr
+
+========================================
+2026-10-09 22:49:14 data_app_anr (compressed text, 25176 bytes)
+SystemUptimeMs: 6283905
+Process: com.natively.counter
+PID: 2160
+UID: 10230
+Frozen: false
+Timestamp: 2026-10-09 22:49:10.442+0100
+Flags: 0x20a9be46
+Package: com.natively.counter v1 (0.1.0)
+Foreground: Yes
+Process-Runtime: 56404
+Activity: com.natively.counter/.MainActivity
+ErrorId: 2a98f328-dea4-477f-9673-153c2c492e83
+Build: google/sdk_gphone16k_arm64/emu64a16k:17/CP41.260831.007/16416850:user/dev-keys
+PageSize: 16384
+DefaultScreen-State: ON
+Keyguard-Locked: false
+Loading-Progress: 1.0
+Dropped-Count: 0
+
+----- Output from /proc/pressure/memory -----
+some avg10=0.00 avg60=0.00 avg300=0.00 total=843976
+full avg10=0.00 avg60=0.00 avg300=0.00 total=231594
+----- End output from /proc/pressure/memory -----
+----- Output from /proc/pressure/cpu -----
+some avg10=86.29 avg60=71.65 avg300=57.65 total=2335653907
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+----- End output from /proc/pressure/cpu -----
+----- Output from /proc/pressure/io -----
+some avg10=14.60 avg60=16.10 avg300=9.14 total=265012009
+full avg10=0.46 avg60=0.61 avg300=0.44 total=33049880
+----- End output from /proc/pressure/io -----
+
+CPU usage from 132901ms to -1ms ago (2026-10-09 22:46:57.591 to 2026-10-09 22:49:10.493):
+  40% 454/android.hardware.graphics.composer3-service.ranchu: 1.5% user + 38% kernel
+  39% 678/system_server: 20% user + 18% kernel / faults: 17688 minor 4 major
+  27% 497/surfaceflinger: 4.1% user + 23% kernel / faults: 18 minor
+  11% 7150/com.google.android.gms: 7.3% user + 3.7% kernel / faults: 2141 minor
+  8.6% 1017/com.android.systemui: 4.8% user + 3.8% kernel / faults: 1169 minor 2 major
+  5.9% 31711/kworker/u16:2-kvfree_rcu_reclaim: 0% user + 5.9% kernel
+  1.6% 7078/com.google.android.apps.wellbeing: 0.8% user + 0.7% kernel / faults: 3544 minor 1281 major
+  4.9% 448/android.hardware.sensors-service.multihal: 0.9% user + 3.9% kernel
+  4.2% 1112/com.android.networkstack.process: 2.3% user + 1.9% kernel / faults: 881 minor
+  4% 1124/com.android.phone: 2.7% user + 1.3% kernel / faults: 1073 minor
+52% TOTAL: 8.7% user + 13% kernel + 2.2% iowait + 25% irq + 1.9% softirq
+Data File: /data/anr/anr_2026-10-09-22-49-10-496
+Subject: 3dac016 com.natively.counter/com.natively.counter.MainActivity is not responding. Waited 15083ms for FocusEvent(hasFocus=true, direction=UNDEFINED)
+Timeout: 15083
+TimeoutStart: 6264921
+RssHwmKb: 206064
+RssKb: 206064
+RssAnonKb: 101136
+RssShmemKb: 5136
+VmSwapKb: 0
+BaseFsVerity: false
+
+
+--- CriticalEventLog ---
+capacity: 20
+events <
+  timestamp_ms: 6189371
+  install_packages <
+  >
+>
+events <
+  timestamp_ms: 6248907
+  native_crash <
+    pid: 15979
+    process: "com.google.android.bluetooth"
+    process_class: 2
+    uid: 1002
+  >
+>
+timestamp_ms: 6280158
+window_ms: 300000
+
+----- dumping pid: 2160 at 6280228
+
+----- pid 2160 at 2026-10-09 22:49:10.848414180+0100 -----
+Cmd line: com.natively.counter
+Build fingerprint: 'google/sdk_gphone16k_arm64/emu64a16k:17/CP41.260831.007/16416850:user/dev-keys'
+ABI: 'arm64'
+Build type: optimized
+Debug Store: 3,4,6280513::ID:0,C:P,T:6252455,N:LooperMsg,D:code=110;trgt=android.app.ActivityThread$H;elapsed=14206||ID:1,C:E,T:6252455||ID:1,C:S,T:6238249,N:BindApp||ID:0,C:P,T:6237483,N:SchBindApp;;
+suspend all histogram:	Sum: 28.683ms 99% C.I. 0.003ms-22.832ms Avg: 1.247ms Max: 25.114ms
+DALVIK THREADS (23):
+"main" prio=5 tid=1 Native
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x72ebbf60 self=0xb400754006035be0
+  | sysTid=2160 nice=-10 cgrp=top-app sched=0/0 handle=0x7542598c5048
+  | state=R schedstat=( 9782774405 25915888044 607 ) utm=847 stm=130 core=0 HZ=100
+  | stack=0x7fffc7d7c000-0x7fffc7d7e000 stackSize=8176KB
+  | held mutexes=
+  native: #00 pc 0000ada0  [anon:dart-code] (???)
+  at android.os.MessageQueue.nativePollOnce(Native method)
+  at android.os.MessageQueue.nextLegacy(MessageQueue.java:870)
+  at android.os.MessageQueue.next(MessageQueue.java:772)
+  at android.os.Looper.loopOnce(Looper.java:221)
+  at android.os.Looper.loop(Looper.java:390)
+  at android.app.ActivityThread.main(ActivityThread.java:9884)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:906)
+DumpLatencyMs: 0.551833
+

@@ -1,0 +1,52 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "modelName" : "iPhone 17 Pro",
+        "osBuildNumber" : "23A343",
+        "osVersion" : "26.0",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Control · Built with macOS 27.0.1",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1791572398.714,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "runtimeWarnings" : [
+
+  ],
+  "skippedTests" : 0,
+  "startTime" : 1791572320.692,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertLessThanOrEqual failed: (\"840.0\") is greater than (\"574.0\")",
+      "targetName" : "ControlTests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "ControlTests/testNativelyScaffoldDemo()",
+      "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testNativelyScaffoldDemo",
+      "testName" : "testNativelyScaffoldDemo()"
+    }
+  ],
+  "title" : "Test - Control",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}

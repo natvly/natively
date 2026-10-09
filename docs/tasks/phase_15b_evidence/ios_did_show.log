@@ -1,0 +1,22 @@
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:RunnerTests/RunnerTests/testScaffoldDemoMountedKeyboardGeometryAndIdentity" -resultBundlePath /tmp/natively-15b-ios-mounted-observation.xcresult
+	/tmp/natively-15b-ios-mounted-observation.xcresult
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1423:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1595:15: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:1672:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:3534:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:3793:11: warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+Test Suite 'Selected tests' started at 2026-10-09 20:03:33.480.
+Test Suite 'RunnerTests.xctest' started at 2026-10-09 20:03:33.480.
+Test Suite 'RunnerTests' started at 2026-10-09 20:03:33.480.
+Test Case '-[RunnerTests.RunnerTests testScaffoldDemoMountedKeyboardGeometryAndIdentity]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:218: error: -[RunnerTests.RunnerTests testScaffoldDemoMountedKeyboardGeometryAndIdentity] : XCTAssertTrue failed - Genuine UIKit keyboard shown
+/Users/binemmanuel/Projects/natively (antigravity)/example/counter/ios/RunnerTests/RunnerTests.swift:257: error: -[RunnerTests.RunnerTests testScaffoldDemoMountedKeyboardGeometryAndIdentity] : XCTUnwrap failed: expected non-nil value of type "CGRect"
+Test Case '-[RunnerTests.RunnerTests testScaffoldDemoMountedKeyboardGeometryAndIdentity]' failed (15.619 seconds).
+Test Suite 'RunnerTests' failed at 2026-10-09 20:03:49.100.
+	 Executed 1 test, with 2 failures (0 unexpected) in 15.619 (15.619) seconds
+Test Suite 'RunnerTests.xctest' failed at 2026-10-09 20:03:49.100.
+	 Executed 1 test, with 2 failures (0 unexpected) in 15.619 (15.620) seconds
+Test Suite 'Selected tests' failed at 2026-10-09 20:03:49.100.
+	 Executed 1 test, with 2 failures (0 unexpected) in 15.619 (15.620) seconds
+	/tmp/natively-15b-ios-mounted-observation.xcresult
+** TEST FAILED **

@@ -1,0 +1,534 @@
+{
+  "date": "2026-10-09",
+  "branch": "phase/15-theme-adaptive-design",
+  "comparison": "SHA256 against /tmp/natively-phase15-continuation-baseline.json; existing tracked and untracked work preserved; concurrent owner edits cannot be independently attributed",
+  "status": "BLOCKED: Android public sheet checkpoint unverified; ANR confirmed with system contention, exclusive cause unresolved; no surface promotion",
+  "modified_existing": [
+    {
+      "path": "docs/API_FIDELITY.md",
+      "before_sha256": "e8262cd253f78da8a15ca105da40ca9bbbb8b0d368f1542318d6d04058487678",
+      "after_sha256": "4b3abf31a662818e61d9bfbd28d535fa5679fbea00705aeb473812c6c1ab65f3"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "before_sha256": "3fa3179549824892dacef00dbc7c095c47eaf667c340657ba9049d4c4fc07ebc",
+      "after_sha256": "b03de4c0b1786e7eeb184afa29a93fa3695488876f1e724b98c4313ea9d210fa"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_rotation.md",
+      "before_sha256": "0725df8066bbec12e47042568419e47804e8e762aec8109909bf7524f5c67203",
+      "after_sha256": "30c5d7e19cdb4b4658413c56fcea35b0b129f7b162e0f403721799626628cbe4"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/README.md",
+      "before_sha256": "e3e53687948cc16eeca79ead82118a4477728636608c3dae6db8bd4a40dcb8fd",
+      "after_sha256": "f2b4420df88fb70c536d6b3b2ec6d2e94ea95cd571a0f1775cf2e1f55a400517"
+    },
+    {
+      "path": "docs/tasks/phase_15b_scaffold_preimplementation.md",
+      "before_sha256": "246eef5c62ce0db9576b8d8ab5d2d7c7bd9d21d89a20d3aa37c47e5cd7e5a0f3",
+      "after_sha256": "a86c0635e67268fd234c96b8e4b890558ede540b96b43a74efaac66477062644"
+    },
+    {
+      "path": "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "before_sha256": "1fbbc62a5f856e8979a4c04742f0e47c0c6a519de8ac41921987029fbab03024",
+      "after_sha256": "93782881c1e5d30d0c5f9072ae72078bf514a63067aeb830f5bbc04c3d89b376"
+    },
+    {
+      "path": "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+      "before_sha256": "a4bbcbee3a3e46c191cbba9eecaa584d9e33d5017682981029b91c40af7f9e1e",
+      "after_sha256": "23484a2539c1f3daafe349e2518f47fedc3f45c7d53e1e0ac748c5e444443cc9"
+    },
+    {
+      "path": "example/counter/ios/RunnerTests/RunnerTests.swift",
+      "before_sha256": "dc9bd2a2ed920759a0dcae5b46d1c1a7bad6f225f22b98f28855d469a90f6b6c",
+      "after_sha256": "2cf038e3cd2b9b0411c811d4b4b1b05b9975eab64ad5bfbd6f014a2ae651ecd4"
+    },
+    {
+      "path": "example/counter/lib/scaffold_demo.dart",
+      "before_sha256": "c132fd40bfe84ba081c520a0e18d42072632f81796b80f39672cf8672d8d3e86",
+      "after_sha256": "d2a10cfcf33e1b3d728980f8d400b9a03a4155ec554ce223055cc59b3c0afd06"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyScrollView.kt",
+      "before_sha256": "2e37a2fc60734dafa10a1743669e91f80d862ebe87b2ba0350a1f70796b6431e",
+      "after_sha256": "2175c147b2ba4bbee367d2a28a5017a5b0ba6f43f350de0663038087bf3c9575"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "before_sha256": "d5043de161c4b7fd2c9bda869966f0430aedff7b72f363868c78a589136a154c",
+      "after_sha256": "e066cf198d7f0d705818bb2b967a8eef2f32b144cfcb57c656e3737b14b451a1"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+      "before_sha256": "b8c20bfad109a38ee7c3feebfad4ba3f4c41868a1ed5efc2932c26a8627e44f0",
+      "after_sha256": "34b4c162027b18f06896ab7ef64d0d12d7649b6444d4f29294e9cb938b5260b3"
+    },
+    {
+      "path": "packages/natively_cli/test/create_test.dart",
+      "before_sha256": "266267a69306aeab0952849faf2d9c68990df6e033272e6f6e72183a48aab045",
+      "after_sha256": "7dddd9a8f4b34d29bc9a118acc4739fd33ee231c3d98267ca08f3d2bf8413edb"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/lazy_viewport.dart",
+      "before_sha256": "31a7c9c7b9e84517d365354c31c94c9e57c0d58065ecbe309fac0954c2236e34",
+      "after_sha256": "71bbe2da4c21921decc974960109d369da15db252781a26f3cebefdbad9f0bea"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/scaffold.dart",
+      "before_sha256": "74fa470c90891453bf37a847917a1151a635d6c59f12228957a5796b0d2e6198",
+      "after_sha256": "124bbdd9413abb2186094782ce0b3c63ec2a2d2d747545521f89142d1f5c3f18"
+    },
+    {
+      "path": "packages/natively_widgets/test/list_view_test.dart",
+      "before_sha256": "78503596715bba7a54163f264fc2a7fb51d082d17f08ca1bc73a8700e414d56e",
+      "after_sha256": "9a2aabac6ee4ed937441af78f28fd1bf6681e77de4d68a53d83f05156b5fd6db"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_test.dart",
+      "before_sha256": "ce5a99c5f381d4e9a6e7c1a08c967ea540119231cfd2a031523e168662f96c62",
+      "after_sha256": "78af44b45a6184d2f9b6bd2c0ab54d9863ae19a61ea8e377ac323cb289da35ed"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_visibility_test.dart",
+      "before_sha256": "5ff935f58427c185dccbde68b6e6d9873a326d12731dee8391eeb50e7c74d1c5",
+      "after_sha256": "63545a196c0d174c345885824a8856c5822206e776ecaaa26c018bc4ad04348e"
+    },
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "before_sha256": "9c031ad4614fd88fd25d61ffcb9223b83922b5e6fac17a1a2c0530ebbeaf7cb2",
+      "after_sha256": "a9fe4d1f139a7c0f6fa1af78d91787d670e07c13921b52d6eb60f1daaee1a56f"
+    }
+  ],
+  "created": [
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/README.md",
+      "sha256": "68fcaafc10982925e30c450627ee17f47e92fd885b7ef3afa086444ef67d597d",
+      "bytes": 10391
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/full-ios-residual-padding-summary.json",
+      "sha256": "029bfc795aedd7e49f43f828388f5999aab83204e6d7466ca6d1b4ea6ccf133a",
+      "bytes": 997
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/ios-manual-native-samples.json",
+      "sha256": "115e7de86b3da38002e151a60e3f30f08b06205447ef0541dbcf1e5e99b35beb",
+      "bytes": 573183
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/ios-manual-selection-summary.json",
+      "sha256": "69a51c964f58aa244bfe09f0ed0f1ae69e9089d5783a43c45469ba20c49ff99a",
+      "bytes": 995
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/ios-manual-selection-ui-summary.json",
+      "sha256": "acb1ff813675eb92bf4d9acebff91044d38795fc8dac4b7a4dbab8d66495e96f",
+      "bytes": 997
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/native-range-before-summary.json",
+      "sha256": "db6d0119f4feba370c17a4678b3f51d15cd729cb2156c99057ef7f3a03650dfb",
+      "bytes": 1534
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-docked-before.log",
+      "sha256": "92f392fbf3d01cf3da7f1adf361466806ea6c1602ebc324649b133568dc118f9",
+      "bytes": 854
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-native-docked-before.log",
+      "sha256": "15bfa4799b808a2aaebdc0cb1bbe4237227d7ea6c2d80149301608919003a209",
+      "bytes": 49974
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-range-regressions.log",
+      "sha256": "e9879a72f2c2077c68c9c3f2c964ad9207bad8f04477de874e9ad0d26d31b9e9",
+      "bytes": 3581
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-range-unit-after.log",
+      "sha256": "ca214a487d06d3aa127fb1902ea21ec2529adbf2254881b0d0cfafa3411fb04a",
+      "bytes": 3317
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-range-unit-before.log",
+      "sha256": "30649df048fa7e364982f0169c2476135895e63cf1ada5a6d04f6a853818c092",
+      "bytes": 4107
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-continuation-analysis.log",
+      "sha256": "9360e54fd49663127769d5059c1bafe6b6886112df98f485fb88bb38f5a436cd",
+      "bytes": 70
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-continuation-architecture.log",
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "bytes": 298
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-continuation-format.log",
+      "sha256": "9d32a85b37c7405335ad87f2890627198fad7dfd2496f243b8bdf7ea5eff025b",
+      "bytes": 341
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-continuation-hygiene.log",
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "bytes": 341
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-create-root-test.log",
+      "sha256": "46a91e4de6093b65ad06b40d5981de3b11fb536a24f9bdb2ff5ba43083dce89f",
+      "bytes": 189
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-create-test.log",
+      "sha256": "96e05de75fa9a3d5d1af184e49ae5a1f9eca9ad28d0c9c701e9dad89bacd250f",
+      "bytes": 167
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-dart-range-after-ack.log",
+      "sha256": "0ec6743b7995251d4cc2c4acaf97a14a818eca38d84516ddccc6316c17c9acff",
+      "bytes": 8097
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-full-ios-after.log",
+      "sha256": "320d48b33d453106f464c4eaa9a9eba7d3f8225db69f0fc6e23f0082e6efc334",
+      "bytes": 76381
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-full-ios-residual-padding.log",
+      "sha256": "cde6f7a7a4f53fa70942f6296ba1a269c1cd4212e682f4ed982fe283d64b24ad",
+      "bytes": 105787
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-full-ios-scoped.log",
+      "sha256": "c03e87cb1778764acb98834018a9fe08a822a717f6c117f99d11a0cb07a3021f",
+      "bytes": 105951
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-generated-build.log",
+      "sha256": "517ca52c90e7eb2fe1346f8674c236a50cae21d93f8ae5131ccd03531f28224f",
+      "bytes": 1460
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-generated.log",
+      "sha256": "84b4483bc3d006a048a34521f401960b052ea38aae03b4b2058a890699ff050d",
+      "bytes": 77
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-ios-manual-selection-ui.log",
+      "sha256": "d409ab9eb39e97edfbc095238e0d5bea562dd72dd5bda38f416c9948f3020aee",
+      "bytes": 49972
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-ios-manual-selection.log",
+      "sha256": "64479c71d1d90e99d42c92e03256b11979fdfadc286c577ea216356fad667ee7",
+      "bytes": 469017
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-ios-range-stub-executed.log",
+      "sha256": "fccb3ee40bcfd244b4101d7ba473f1efe7f57234f13d532a977def1b605dd0d8",
+      "bytes": 1432
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-ios-range-stub.log",
+      "sha256": "56347e0319ac5581717291092288a183ac0b852bbf06a2d95fd5ead0cdcb6c5b",
+      "bytes": 289
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-manual-route-fixed-before-range.log",
+      "sha256": "96d930e304302219eaa665572e365174af0803b04ece0de1d40ea4d0c08f1166",
+      "bytes": 44039
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-manual-route-fixed-before-range.mov",
+      "sha256": "457a587d85b3171bed77ab7cfbbc22f63a9350b9508f8d001690106164acda15",
+      "bytes": 5218815
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-manual-selection-after.mov",
+      "sha256": "85444ccdeebc51a8da319fde0f820d917d87a3ebff8a834cd9094b6a5eb6d688",
+      "bytes": 7732706
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-manual-settled.log",
+      "sha256": "be60b0371ea88a4c47f92ab214e2d492cfa65e7829f23a4bbd015553fd90496f",
+      "bytes": 45120
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-native-range-before.log",
+      "sha256": "7244c8ec075c7291f1e500bfb3f5c12743d1c54b8bf1c9125d4673fc3728ec72",
+      "bytes": 212228
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-range-after-native.log",
+      "sha256": "52e18c57bfc7526c531494a2d3a0c1cea3ed5bb0cbe5cb3d3f783314b3535b30",
+      "bytes": 469361
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-renamed-scaffold-tests.log",
+      "sha256": "4f81ed07d63030dccf1307bf626c3ea43897f8081bdf4175d2e68720edf979f2",
+      "bytes": 4481
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-restored-ime-setting.log",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-rotation-regression.log",
+      "sha256": "4fecf91d1861b3ea795a2c7edf9e56fa5225e4a33507db0d8b0633eb943cb060",
+      "bytes": 459214
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-route-local-after.log",
+      "sha256": "9b2aea8ad2ff31d5bd4bdce302f13d9eced734c53bb3daec2a41be5f815547fb",
+      "bytes": 298538
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-route-sheet-attached.log",
+      "sha256": "6e849bc004b497e1b810423c3a07c332e8d3db2cce9fb681920bf9ec7f513930",
+      "bytes": 447364
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-route-sheet-measured.log",
+      "sha256": "54a43615d8d75bab94f6812d7559e4cb786d20f52ac8f2d6d1523d2daff0e700",
+      "bytes": 290848
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-after-build.log",
+      "sha256": "571b455106fdfd01ac5814fd0e597d9bbb1dce44df3d68688c6e0be063e28dd3",
+      "bytes": 2392
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-after-native.log",
+      "sha256": "5bafcf1700d43d27c2d9f0f5a5ce55d925073df32186c6492da8b2f9d018e6c9",
+      "bytes": 3259
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-after.log",
+      "sha256": "5464f99ecece4d40e07ceb9520b4332d8c8a406941a240d595ada339c8e41b0b",
+      "bytes": 75
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-after.mp4",
+      "sha256": "37f276fa65ef7146eedfe1700727d3106d49dad74ed3fe46052fceeace135779",
+      "bytes": 1672827
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-before-native.log",
+      "sha256": "fc2f255915baaae3b61bbee9cf68632e8a5af5ca8ff4675816046e84f2fde19c",
+      "bytes": 1651
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-before.log",
+      "sha256": "f038a515551145e6c9e088e64f5173ee2f8b98645093efe2213ed25f5f52bab9",
+      "bytes": 854
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-before.mp4",
+      "sha256": "ff31a5cc06d4d1b5c81db0c4fd7ca5be58de030a3f03c8fddca5188b84e228f5",
+      "bytes": 1500962
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-emulator-build.log",
+      "sha256": "6af07f9dd9ea70c455e3e38777418e12dee63e277842ea915a20fb7ed949ef09",
+      "bytes": 2487
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-final-public-launch.log",
+      "sha256": "dcfb981dd8756cffe93b32aaa61d68b102537a1560dccf95a17c203884d1b9c3",
+      "bytes": 1475
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-full-harness-build.log",
+      "sha256": "bb0ec466884246e3323577641a7eed3f6ab988bed1336fdb3d541aa1901b8908",
+      "bytes": 4974
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-full-harness-corrected.log",
+      "sha256": "bf300f4bc148297dba19e806ef2c7013b9212848ed3d35b16d934c5eafa50b8b",
+      "bytes": 4916
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-full-native.log",
+      "sha256": "2fe7c5d062556b4b43e89aaa1443c7047bda4b920b76c8094d39407f878f0087",
+      "bytes": 6735
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-full.log",
+      "sha256": "2cb5a82f12cec51cd7222216b5fcb5874e1bd7cfe521e02ca0c144675d5efaf3",
+      "bytes": 2996
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-final-check.log",
+      "sha256": "bfd7eb6cc45dcfc90228fee66790bc6ac238657b3ccf9b182068a67deb00a5d4",
+      "bytes": 3545
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-final-native.log",
+      "sha256": "aaeb7edf372e2fe7b60a9b4d41691621aaec223a51e447e0b156aa66e0162069",
+      "bytes": 12205
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-final.mp4",
+      "sha256": "c52dcf3376f02b2657af56e4b04aca77f6a8cdb0fc7da4ef133d7eea94b85750",
+      "bytes": 109668
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-harness-final.log",
+      "sha256": "27199d7da7dbf0e95bc01371296cd9fa28d376dddf3dabf88df0ade3e0afd802",
+      "bytes": 4927
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-intersection-harness.log",
+      "sha256": "c9e9c235dfd1853c1b6f1107402f11fde3ce48c876446f36ab7547d47bd9d47c",
+      "bytes": 4916
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-intersection-native.log",
+      "sha256": "aaeb7edf372e2fe7b60a9b4d41691621aaec223a51e447e0b156aa66e0162069",
+      "bytes": 12205
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-intersection-reconnected.log",
+      "sha256": "ae73be07b2a28fe9c4d994b488a568d410f2f0c82902afd1b9fe3eea65c989bf",
+      "bytes": 1982
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-intersection.log",
+      "sha256": "1d9c7ed3992b7aa6c3c60758e1290c506fd803327b691b961903afee4199e635",
+      "bytes": 44
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-recovered.mp4",
+      "sha256": "c44e2503039057bf18fa5deb21ded3333af8d43ef1e6eb2b827435ee9d87c1af",
+      "bytes": 99225
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-settled-native.log",
+      "sha256": "c8610bb743d06e343674c7a6477aada4f7931c50acbdd6040edabbae4113dc5c",
+      "bytes": 10655
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-settled.log",
+      "sha256": "0ec4d6befa95cdf630a0e0ab283477ce48c2af8a9f1b99960d7d23407dbc9814",
+      "bytes": 3164
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-work-count.log",
+      "sha256": "a7a81833b864c7588beb281e4797744f9162d0ccb94d5fb79a5b3eb19a851195",
+      "bytes": 145
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/range-after-native-summary.json",
+      "sha256": "c0742b88d2cef7dfdbf43ecf96c77a2efa72d0b7302a6eaee8d55ee80e45cf04",
+      "bytes": 994
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/rotation-regression-summary.json",
+      "sha256": "6c7cbdc224ebb9a53069f465e43d9d998328de5a15e8b1951054e1c30a4ab3fa",
+      "bytes": 995
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/route-sheet-measured-summary.json",
+      "sha256": "639abf9e4c09c58b448f7bf656022cd25a1b5f07dc18616aa624b32e1cbae13c",
+      "bytes": 995
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-normal-launch-excerpts.txt",
+      "sha256": "6013d7273b07672aeeb40908de74858e8abf7acd44656b9cb80de30947f02e43",
+      "bytes": 2719
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-report.txt",
+      "sha256": "599aeb34b73672a91f21f83093b7f81dfeb4e074c57efd587c06cd2402f6d8f1",
+      "bytes": 4619
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-system-excerpts.txt",
+      "sha256": "195ecaa18b611f69410e24199abcc1cb92c4b8821a7697b18ff4f62d263b5274",
+      "bytes": 68691
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-trace-stats.csv",
+      "sha256": "de1fcdb42e4ff69e9230519c2fa643034be9786a3bcf72ea1e6febb651359e0b",
+      "bytes": 26
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_anr.md",
+      "sha256": "7b76b6abc2594111059f816a42f17b0187c22fc35cde441530fa6d63a5b891e7",
+      "bytes": 4234
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-anr-cold-launch.pftrace",
+      "sha256": "37b07ec9fa28d72495e265fa3890727c165e7317b248f988ced6845be958bb04",
+      "bytes": 3518108
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-anr-cold-launch.txt",
+      "sha256": "e5c492a9848eacb01bce8e73873c6bebc33c57fde72d58144d2f8cb18653d1c7",
+      "bytes": 176
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-anr-cold-main-states.csv",
+      "sha256": "9720b30956fb8285d0598d29a078640cc8e5fe0a9b765931982c20e01f61e9ad",
+      "bytes": 1279
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-anr-cold-top-threads.csv",
+      "sha256": "fbb826222b7896be33e5a9d23c36325598830bb039ea656fc7c3512c0cac016e",
+      "bytes": 1516
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-post-reboot-excerpts.txt",
+      "sha256": "838cc25e9d692a7dc409185eec1b48a95b94fe57e80a76f069ee8a56d18eb7e9",
+      "bytes": 4658
+    }
+  ],
+  "boundary_checks": [
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "sha256": "cafe683a1bc9ebd564d2720792303f500bdec0a873986dac33efc0808149915e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/FFI_ABI.md",
+      "sha256": "d824f7644ed3d73701e40701b7de7b828dbfbbe694aa937905e8416f2023c2cb",
+      "unchanged": true
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/environment_wire.dart",
+      "sha256": "d6be81b5d2b26e9d85e9fe0631c96ea46744fec1f99fb28b4b792502f64489c8",
+      "unchanged": true
+    },
+    {
+      "path": "packages/natively_ffi/test/fixtures/environment_root_v3.hex",
+      "sha256": "ec6e81f2c4f17d9a83d339e876f81ef3f35480700674f334e317d497dbf10ba8",
+      "unchanged": true
+    },
+    {
+      "path": "example/counter/lib/theme_demo.dart",
+      "sha256": "976dea435acaf357ec6ced2f2f960083a986deb976ec2a3cca69a26b02a293cf",
+      "unchanged": true
+    },
+    {
+      "path": "example/counter/ios/Runner/AppDelegate.swift",
+      "sha256": "d1a63569e412a9a6b4d8eb747dbe155b8bf2b8fce126fe074c4ed10939f4bbd0",
+      "unchanged": true
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelySheetFragment.kt",
+      "sha256": "737051638aee3abd082bd09f992c8068e484eba613838720d083bb19a1e57e04",
+      "unchanged": true
+    }
+  ],
+  "excluded": [
+    "this manifest self-hash",
+    "ignored generated/build/cache files"
+  ],
+  "original_manifest_preserved": "../changed_files.json",
+  "original_manifest_sha256": "2c207bcc59725e78387d59a989baf9b16167380d18d1fd7fc8985a6937e688c5",
+  "original_manifest_unchanged_from_continuation": true
+}

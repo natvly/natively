@@ -1,0 +1,101 @@
+Application, 0x10345aaf0, pid: 14715, label: 'Counter' <App element pid: 14715>
+  Window (Main), 0x10345b130, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4374728992.4>
+    Other, 0x10345b4f0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4375812208.5>
+      Other, 0x10345b610, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4375813680.6>
+        Other, 0x10345b250, {{-402.0, -874.0}, {1206.0, 2622.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup' <AX element pid: 14715, elementOrHash.elementID: 4376187504.172>
+        Other, 0x10345b370, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4375807440.7>
+          Other, 0x10345b730, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4375821600.8>
+            Other, 0x10345b850, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4375822352.9>
+              Other, 0x10345b970, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4375813216.10>
+                Other, 0x10345ba90, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4374767040.11>
+                  Other, 0x10345bbb0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4369453728.13>
+                    Other, 0x10345bcd0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4375850768.15>
+                      Other, 0x10345bdf0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4374757632.16>
+                        Other, 0x10345bf10, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4397762144.53>
+                          StaticText, 0x10345c030, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot' <AX element pid: 14715, elementOrHash.elementID: 4373741024.58>
+                          ScrollView, 0x10345c150, {{0.0, 142.0}, {402.0, 650.0}} <AX element pid: 14715, elementOrHash.elementID: 4471261696.54>
+                            Other, 0x10345c270, {{0.0, 142.0}, {402.0, 968.0}} <AX element pid: 14715, elementOrHash.elementID: 4397762560.55>
+                              StaticText, 0x10345c390, {{0.0, 142.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo' <AX element pid: 14715, elementOrHash.elementID: 4375874592.20>
+                              StaticText, 0x10345c4b0, {{0.0, 170.0}, {402.0, 26.0}}, label: 'Count: 1 / dark' <AX element pid: 14715, elementOrHash.elementID: 4375875408.21>
+                              Button, 0x10345c5d0, {{0.0, 196.0}, {201.0, 38.0}}, label: 'Increment' <AX element pid: 14715, elementOrHash.elementID: 4375877072.22>
+                                StaticText, 0x10345c6f0, {{66.0, 206.0}, {69.0, 18.0}}, label: 'Increment' <AX element pid: 14715, elementOrHash.elementID: 4375940944.37>
+                              Button, 0x10345c810, {{201.0, 196.0}, {201.0, 38.0}}, label: 'Without Scaffold' <AX element pid: 14715, elementOrHash.elementID: 4375882688.23>
+                                StaticText, 0x10345c930, {{244.0, 206.0}, {115.0, 18.0}}, label: 'Without Scaffold' <AX element pid: 14715, elementOrHash.elementID: 4375944640.38>
+                              Button, 0x10345ca50, {{0.0, 234.0}, {134.0, 38.0}}, label: 'Top: on' <AX element pid: 14715, elementOrHash.elementID: 4375886224.24>
+                                StaticText, 0x10345cb70, {{41.7, 244.0}, {51.0, 18.0}}, label: 'Top: on' <AX element pid: 14715, elementOrHash.elementID: 4375945472.39>
+                              Button, 0x10345cc90, {{134.0, 234.0}, {134.0, 38.0}}, label: 'Bottom: on' <AX element pid: 14715, elementOrHash.elementID: 4375888736.25>
+                                StaticText, 0x10345cdb0, {{163.0, 244.0}, {76.0, 18.0}}, label: 'Bottom: on' <AX element pid: 14715, elementOrHash.elementID: 4375946304.40>
+                              Button, 0x10345d0f0, {{268.0, 234.0}, {134.0, 38.0}}, label: 'Height: 80' <AX element pid: 14715, elementOrHash.elementID: 4375890736.26>
+                                StaticText, 0x10345d210, {{298.7, 244.0}, {73.0, 18.0}}, label: 'Height: 80' <AX element pid: 14715, elementOrHash.elementID: 4375947744.41>
+                              Button, 0x10345d330, {{0.0, 272.0}, {134.0, 38.0}}, label: 'SafeArea: on' <AX element pid: 14715, elementOrHash.elementID: 4375892736.27>
+                                StaticText, 0x10345d450, {{23.0, 282.0}, {88.0, 18.0}}, label: 'SafeArea: on' <AX element pid: 14715, elementOrHash.elementID: 4375949792.42>
+                              Button, 0x10345d570, {{134.0, 272.0}, {134.0, 38.0}}, label: 'Resize: on' <AX element pid: 14715, elementOrHash.elementID: 4375876224.28>
+                                StaticText, 0x10345d690, {{165.7, 282.0}, {71.0, 18.0}}, label: 'Resize: on' <AX element pid: 14715, elementOrHash.elementID: 4375952624.43>
+                              Button, 0x10345f4b0, {{268.0, 272.0}, {134.0, 38.0}}, label: 'Change theme' <AX element pid: 14715, elementOrHash.elementID: 4375881840.29>
+                                StaticText, 0x10345f5d0, {{284.7, 282.0}, {101.0, 18.0}}, label: 'Change theme' <AX element pid: 14715, elementOrHash.elementID: 4375954368.44>
+                              Button, 0x10345f6f0, {{0.0, 310.0}, {134.0, 38.0}}, label: 'Focus visible' <AX element pid: 14715, elementOrHash.elementID: 4375898416.30>
+                                StaticText, 0x10345f810, {{22.7, 320.0}, {89.0, 18.0}}, label: 'Focus visible' <AX element pid: 14715, elementOrHash.elementID: 4375957008.45>
+                              Button, 0x10345fa20, {{134.0, 310.0}, {134.0, 38.0}}, label: 'Focus final' <AX element pid: 14715, elementOrHash.elementID: 4375900416.31>
+                                StaticText, 0x10345fb40, {{163.7, 320.0}, {75.0, 18.0}}, label: 'Focus final' <AX element pid: 14715, elementOrHash.elementID: 4375958752.46>
+                              Button, 0x10345fc60, {{268.0, 310.0}, {134.0, 38.0}}, label: 'Hide keyboard' <AX element pid: 14715, elementOrHash.elementID: 4375902416.32>
+                                StaticText, 0x10345fd80, {{285.0, 320.0}, {100.0, 18.0}}, label: 'Hide keyboard' <AX element pid: 14715, elementOrHash.elementID: 4375960800.47>
+                              Button, 0x10345fea0, {{0.0, 348.0}, {402.0, 38.0}}, label: 'Open sheet' <AX element pid: 14715, elementOrHash.elementID: 4375904416.33>
+                                StaticText, 0x10345ffc0, {{161.0, 358.0}, {80.0, 18.0}}, label: 'Open sheet' <AX element pid: 14715, elementOrHash.elementID: 4375962848.48>
+                              TextField, 0x1034600e0, {{0.0, 386.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained <AX element pid: 14715, elementOrHash.elementID: 4471171584.56>
+                              StaticText, 0x103460200, {{0.0, 1034.0}, {402.0, 28.0}}, label: 'Final editor below' <AX element pid: 14715, elementOrHash.elementID: 4375919984.35>
+                              TextField, 0x103460320, {{0.0, 1062.0}, {402.0, 48.0}}, placeholderValue: 'Final editor', value: last <AX element pid: 14715, elementOrHash.elementID: 4471237120.57>
+                          StaticText, 0x103460440, {{0.0, 792.0}, {402.0, 48.0}}, label: 'Generic bottom slot' <AX element pid: 14715, elementOrHash.elementID: 4376082176.59>
+                Other, 0x103460560, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4374784848.12>
+                  Other, 0x103460680, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4374709648.14>
+    Other, 0x1034607a0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4375877824.169>
+      Other, 0x1034608c0, {{-402.0, -874.0}, {1206.0, 2622.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup' <AX element pid: 14715, elementOrHash.elementID: 4373801184.170>
+      Other, 0x1034609e0, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373816592.171>
+        Other, 0x103460b00, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373794688.173>
+          Other, 0x103460c20, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373795408.175>
+            Other, 0x103460d40, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4376183312.177>
+              Other, 0x103460e60, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4375925296.179>
+                Other, 0x103460f80, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4374803440.182>
+                  StaticText, 0x1034610a0, {{3.1, 408.5}, {395.8, 55.1}}, label: 'Generic top slot' <AX element pid: 14715, elementOrHash.elementID: 4376312976.217>
+                  ScrollView, 0x1034611c0, {{3.1, 463.6}, {395.8, 326.6}} <AX element pid: 14715, elementOrHash.elementID: 4388430336.185>
+                    Other, 0x1034612e0, {{3.1, 463.6}, {395.8, 953.1}} <AX element pid: 14715, elementOrHash.elementID: 4375074656.187>
+                      StaticText, 0x103461400, {{3.1, 463.6}, {395.8, 27.6}}, label: 'Scaffold sheet demo' <AX element pid: 14715, elementOrHash.elementID: 4374880448.188>
+                      StaticText, 0x103c59150, {{3.1, 491.2}, {395.8, 25.6}}, label: 'Count: 0 / dark' <AX element pid: 14715, elementOrHash.elementID: 4375215616.189>
+                      Button, 0x103c563d0, {{3.1, 516.8}, {197.9, 37.4}}, label: 'Increment' <AX element pid: 14715, elementOrHash.elementID: 4375077184.190>
+                        StaticText, 0x103c57030, {{68.1, 526.6}, {67.9, 17.7}}, label: 'Increment' <AX element pid: 14715, elementOrHash.elementID: 4375291088.205>
+                      Button, 0x103c5d280, {{201.0, 516.8}, {197.9, 37.4}}, label: 'Without Scaffold' <AX element pid: 14715, elementOrHash.elementID: 4375239088.191>
+                        StaticText, 0x103c567f0, {{243.3, 526.6}, {113.2, 17.7}}, label: 'Without Scaffold' <AX element pid: 14715, elementOrHash.elementID: 4375293136.206>
+                      Button, 0x103c2c750, {{3.1, 554.2}, {131.9, 37.4}}, label: 'Top: on' <AX element pid: 14715, elementOrHash.elementID: 4375243520.192>
+                        StaticText, 0x103c4a770, {{44.1, 564.0}, {50.2, 17.7}}, label: 'Top: on' <AX element pid: 14715, elementOrHash.elementID: 4375295184.207>
+                      Button, 0x103c56c10, {{135.0, 554.2}, {131.9, 37.4}}, label: 'Bottom: on' <AX element pid: 14715, elementOrHash.elementID: 4375247952.193>
+                        StaticText, 0x103c114b0, {{163.6, 564.0}, {74.8, 17.7}}, label: 'Bottom: on' <AX element pid: 14715, elementOrHash.elementID: 4375297232.208>
+                      Button, 0x103c55fb0, {{267.0, 554.2}, {131.9, 37.4}}, label: 'Height: 56' <AX element pid: 14715, elementOrHash.elementID: 4375252384.194>
+                        StaticText, 0x103c50f10, {{297.5, 564.0}, {70.9, 17.7}}, label: 'Height: 56' <AX element pid: 14715, elementOrHash.elementID: 4375299280.209>
+                      Button, 0x103c25840, {{3.1, 591.6}, {131.9, 37.4}}, label: 'SafeArea: off' <AX element pid: 14715, elementOrHash.elementID: 4375256816.195>
+                        StaticText, 0x103c62980, {{25.4, 601.5}, {87.6, 17.7}}, label: 'SafeArea: off' <AX element pid: 14715, elementOrHash.elementID: 4375301328.210>
+                      Button, 0x103c62aa0, {{135.0, 591.6}, {131.9, 37.4}}, label: 'Resize: on' <AX element pid: 14715, elementOrHash.elementID: 4375261248.196>
+                        StaticText, 0x103c62bc0, {{166.2, 601.5}, {69.9, 17.7}}, label: 'Resize: on' <AX element pid: 14715, elementOrHash.elementID: 4375303376.211>
+                      Button, 0x103c62ce0, {{267.0, 591.6}, {131.9, 37.4}}, label: 'Change theme' <AX element pid: 14715, elementOrHash.elementID: 4375265680.197>
+                        StaticText, 0x103c62e00, {{283.4, 601.5}, {99.4, 17.7}}, label: 'Change theme' <AX element pid: 14715, elementOrHash.elementID: 4375305424.212>
+                      Button, 0x103c62f20, {{3.1, 629.0}, {131.9, 37.4}}, label: 'Focus visible' <AX element pid: 14715, elementOrHash.elementID: 4374959360.198>
+                        StaticText, 0x103c63040, {{25.4, 638.9}, {87.6, 17.7}}, label: 'Focus visible' <AX element pid: 14715, elementOrHash.elementID: 4375307472.213>
+                      Button, 0x103c63160, {{135.0, 629.0}, {131.9, 37.4}}, label: 'Focus final' <AX element pid: 14715, elementOrHash.elementID: 4375224544.199>
+                        StaticText, 0x103c63280, {{164.2, 638.9}, {73.8, 17.7}}, label: 'Focus final' <AX element pid: 14715, elementOrHash.elementID: 4375309520.214>
+                      Button, 0x103c633a0, {{267.0, 629.0}, {131.9, 37.4}}, label: 'Hide keyboard' <AX element pid: 14715, elementOrHash.elementID: 4375083424.200>
+                        StaticText, 0x103c634c0, {{283.7, 638.9}, {98.5, 17.7}}, label: 'Hide keyboard' <AX element pid: 14715, elementOrHash.elementID: 4375311568.215>
+                      Button, 0x103c635e0, {{3.1, 666.4}, {395.8, 37.4}}, label: 'Dismiss sheet' <AX element pid: 14715, elementOrHash.elementID: 4375091920.201>
+                        StaticText, 0x103c63700, {{153.7, 676.3}, {94.5, 17.7}}, label: 'Dismiss sheet' <AX element pid: 14715, elementOrHash.elementID: 4375313616.216>
+                      TextField, 0x103c63820, {{3.1, 703.9}, {395.8, 47.3}}, placeholderValue: 'Visible editor' <AX element pid: 14715, elementOrHash.elementID: 4387658752.202>
+                      StaticText, 0x103c63940, {{3.1, 1341.9}, {395.8, 27.6}}, label: 'Final editor below' <AX element pid: 14715, elementOrHash.elementID: 4375266960.203>
+                      TextField, 0x103c63a60, {{3.1, 1369.4}, {395.8, 47.3}}, placeholderValue: 'Final editor' <AX element pid: 14715, elementOrHash.elementID: 4388014592.204>
+                  StaticText, 0x103c63b80, {{3.1, 790.2}, {395.8, 47.3}}, label: 'Generic bottom slot' <AX element pid: 14715, elementOrHash.elementID: 4373859360.218>
+        Other, 0x103c63ca0, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373849616.174>
+          Other, 0x103c63dc0, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373851296.176>
+            Other, 0x103c63ee0, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373853328.178>
+              Other, 0x103c64000, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373853744.180>
+                Other, 0x103c64120, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373854160.183>
+                  Other, 0x103c64240, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373856096.186>
+              Other, 0x103c64360, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373857968.181>
+                Other, 0x103c64480, {{3.1, 408.5}, {395.8, 462.4}} <AX element pid: 14715, elementOrHash.elementID: 4373860272.184>
+  Window, 0x103c645a0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4387922944.60>
+    Other, 0x103c646c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4374912752.62>
+      Other, 0x103c647e0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14715, elementOrHash.elementID: 4374936576.64>

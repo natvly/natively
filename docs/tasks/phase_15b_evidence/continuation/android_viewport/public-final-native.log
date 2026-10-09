@@ -1,0 +1,187 @@
+--------- beginning of main
+10-09 23:55:32.621  7231  7231 I atively.counter: Late-enabling -Xcheck:jni
+10-09 23:55:32.631  7231  7231 I atively.counter: Using CollectorTypeCMC GC.
+10-09 23:55:32.639  7231  7231 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+--------- beginning of system
+10-09 23:55:32.666  7231  7231 W ActivityThread: Package uses different ABI(s) than its instrumentation: package[com.natively.counter]: arm64-v8a, null instrumentation[com.natively.counter.test]: null, null
+10-09 23:55:32.668  7231  7231 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+10-09 23:55:32.668  7231  7231 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+10-09 23:55:32.925  7231  7231 D nativeloader: Configuring clns-9 for other apk /data/app/~~UQ0U-bfNLESytHTd-jYyrQ==/com.natively.counter.test-NcK7hkZTtPKMIKtYq9UWog==/base.apk:/data/app/~~Se3r-lM7jYeV7hqEVGLghg==/com.natively.counter-AqsSkEGnZ-flm7NujxkgUA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~UQ0U-bfNLESytHTd-jYyrQ==/com.natively.counter.test-NcK7hkZTtPKMIKtYq9UWog==/lib/arm64:/data/app/~~Se3r-lM7jYeV7hqEVGLghg==/com.natively.counter-AqsSkEGnZ-flm7NujxkgUA==/lib/arm64:/data/app/~~UQ0U-bfNLESytHTd-jYyrQ==/com.natively.counter.test-NcK7hkZTtPKMIKtYq9UWog==/base.apk!/lib/arm64-v8a:/data/app/~~Se3r-lM7jYeV7hqEVGLghg==/com.natively.counter-AqsSkEGnZ-flm7NujxkgUA==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.natively.counter
+10-09 23:55:32.930  7231  7231 I atively.counter: AssetManager2(0xb4007d3dffc9c678) locale list changing from [] to [en-US]
+10-09 23:55:32.933  7231  7231 V GraphicsEnvironment: Currently set values for:
+10-09 23:55:32.933  7231  7231 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+10-09 23:55:32.933  7231  7231 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+10-09 23:55:32.933  7231  7231 V GraphicsEnvironment: com.natively.counter is not listed in per-application setting
+10-09 23:55:32.933  7231  7231 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+10-09 23:55:32.933  7231  7231 V GraphicsEnvironment: com.natively.counter is not listed in ANGLE allowlist or settings, returning default
+10-09 23:55:32.933  7231  7231 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+10-09 23:55:33.062  7231  7231 I atively.counter: AssetManager2(0xb4007d3dffc9e5b8) locale list changing from [] to [en-US]
+10-09 23:55:33.067  7231  7231 I AndroidJUnitRunner: newApplication com.natively.counter.Application
+10-09 23:55:33.086  7231  7231 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=188]
+10-09 23:55:33.086  7231  7231 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+10-09 23:55:33.117  7231  7231 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+10-09 23:55:33.119  7231  7275 D AndroidJUnitRunner: onStart is called.
+10-09 23:55:33.122  7231  7277 I ResourceExtractor: Found extracted resources res_timestamp-1-1791586419526
+10-09 23:55:33.123  7231  7276 D FlutterJNI: Beginning load of flutter...
+10-09 23:55:33.132  7231  7276 D nativeloader: Load /data/app/~~Se3r-lM7jYeV7hqEVGLghg==/com.natively.counter-AqsSkEGnZ-flm7NujxkgUA==/base.apk!/lib/arm64-v8a/libflutter.so using class loader ns clns-9 (caller=/data/app/~~Se3r-lM7jYeV7hqEVGLghg==/com.natively.counter-AqsSkEGnZ-flm7NujxkgUA==/base.apk): ok
+10-09 23:55:33.133  7231  7276 D FlutterJNI: flutter (null) was loaded normally!
+10-09 23:55:33.143  7231  7275 I InstrConnection: Could not send broadcast or register receiver (isolatedProcess?)
+10-09 23:55:33.167  7231  7275 I TestRunner: run started: 1 tests
+10-09 23:55:33.168  7231  7275 I TestRunner: started: scaffoldPublicDemoMountedInspection(com.natively.android.CounterAcceptanceTest)
+10-09 23:55:33.205  7231  7231 I atively.counter: AssetManager2(0xb4007d3dffc9df78) locale list changing from [] to [en-US]
+10-09 23:55:33.205  7231  7280 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+10-09 23:55:33.264  7231  7231 D nativeloader: Load /data/app/~~Se3r-lM7jYeV7hqEVGLghg==/com.natively.counter-AqsSkEGnZ-flm7NujxkgUA==/base.apk!/lib/arm64-v8a/libnatively_android.so using class loader ns clns-9 (caller=/data/app/~~Se3r-lM7jYeV7hqEVGLghg==/com.natively.counter-AqsSkEGnZ-flm7NujxkgUA==/base.apk!classes6.dex): ok
+10-09 23:55:33.264  7231  7231 I NativelyAndroid: [NativelyAndroid] JNI_OnLoad, JavaVM: 0xb4007d3dbfcb1250
+10-09 23:55:33.265  7231  7231 I atively.counter: Thread[1,tid=7231,Native,Thread*=0xb4007d3e7fc8c010,peer=0x72a60000,"main"] recursive attempt to load library "/data/app/~~Se3r-lM7jYeV7hqEVGLghg==/com.natively.counter-AqsSkEGnZ-flm7NujxkgUA==/base.apk!/lib/arm64-v8a/libnatively_android.so"
+10-09 23:55:33.290  7231  7280 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+10-09 23:55:33.290  7231  7280 I EGL_emulation: Opening libGLESv2_emulation.so
+10-09 23:55:33.293  7231  7231 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+10-09 23:55:33.296  7231  7280 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+10-09 23:55:33.297  7231  7280 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+10-09 23:55:33.297  7231  7231 D LifecycleMonitor: Lifecycle status change: com.natively.counter.MainActivity@6b38f28 in: PRE_ON_CREATE
+10-09 23:55:33.304  7231  7231 I NativelyMainActivity: onCreate: Initializing Natively Android Host
+10-09 23:55:33.385  7231  7231 D CompatChangeReporter: Compat change id reported: 377864165; UID 10213; state: ENABLED
+10-09 23:55:33.391  7231  7231 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+10-09 23:55:33.409  7231  7231 D LifecycleMonitor: Lifecycle status change: com.natively.counter.MainActivity@6b38f28 in: CREATED
+10-09 23:55:33.411  7231  7231 D LifecycleMonitor: Lifecycle status change: com.natively.counter.MainActivity@6b38f28 in: STARTED
+10-09 23:55:33.416  7231  7231 D LifecycleMonitor: Lifecycle status change: com.natively.counter.MainActivity@6b38f28 in: RESUMED
+10-09 23:55:33.453  7231  7231 W HWUI    : Unknown dataspace 0
+10-09 23:55:33.802  7231  7231 I NativelyMainActivity: Starting Flutter Engine after rootLayout measurement: 1280x2856
+10-09 23:55:33.805  7231  7231 I atively.counter: AssetManager2(0xb4007d3dffca4378) locale list changing from [] to [en-US]
+10-09 23:55:33.815  7231  7231 W atively.counter: type=1400 audit(0.0:86): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=18945 scontext=u:r:untrusted_app:s0:c213,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.natively.counter
+10-09 23:55:33.998  7231  7292 I flutter : The Dart VM service is listening on http://127.0.0.1:46391/tDgLYkB4470=/
+10-09 23:55:34.670  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@9aa705c
+10-09 23:55:34.908  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.909  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.911  7231  7231 D CompatChangeReporter: Compat change id reported: 376561342; UID 10213; state: ENABLED
+10-09 23:55:34.911  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.912  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.912  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.912  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.912  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.920  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.921  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.922  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.925  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:55:34.988  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:55:34.988  7231  7231 I ImeTracker: com.natively.counter:f6724a16: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+10-09 23:55:35.046  7231  7235 I atively.counter: Compiler allocated 5111KB to compile void android.view.ViewRootImpl.performTraversals()
+10-09 23:55:35.091  7231  7275 I UiAutomation: Initialized for user 0 on display 0
+10-09 23:55:35.717  7231  7231 I ImeTracker: com.natively.counter:15493969: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_CLOSE_CURRENT_SESSION fromUser false
+10-09 23:55:35.717  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:55:35.717  7231  7231 I ImeTracker: com.natively.counter:15493969: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+10-09 23:55:35.737  7231  7235 I atively.counter: Compiler allocated 9995KB to compile com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+10-09 23:55:36.982  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"slots-56","route":"[0,0][1280,2856]","rawRoute":"[0,0][1280,2856]","contentRoot":"[0,0][1280,2856]","window":"[0,0][1280,2856]","ime":0,"localOverlap":0,"sampledOverlap":0,"viewport":"[0,324][1280,2640]","top":"[0,156][1280,324]","bottom":"[0,2640][1280,2784]","offset":0,"extra":0}
+10-09 23:55:37.346  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"slots-80","route":"[0,0][1280,2856]","rawRoute":"[0,0][1280,2856]","contentRoot":"[0,0][1280,2856]","window":"[0,0][1280,2856]","ime":0,"localOverlap":0,"sampledOverlap":0,"viewport":"[0,396][1280,2640]","top":"[0,156][1280,396]","bottom":"[0,2640][1280,2784]","offset":0,"extra":0}
+10-09 23:55:38.242  7231  7231 I ImeTracker: com.natively.counter:dfe29e66: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+10-09 23:55:38.242  7231  7231 D InsetsController: show(ime(), fromIme=false)
+10-09 23:55:38.242  7231  7231 D InsetsController: Setting requestedVisibleTypes to -1 (was -9)
+10-09 23:55:38.501  7231  7307 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.natively.counter
+10-09 23:55:38.739  7231  7309 D ProfileInstaller: Installing profile for com.natively.counter
+10-09 23:55:38.868  7231  7231 I ImeTracker: com.natively.counter:dfe29e66: onShown
+10-09 23:55:39.300  7231  7275 I SCAFFOLD_NATIVE: Keyboard screenshot: /storage/emulated/0/Android/data/com.natively.counter/files/scaffold-root-keyboard.png
+10-09 23:55:39.558  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"initial","offset":504,"baseContent":968,"extra":308,"preparedMax":196,"viewport":"[0,396][1280,2712]","field":"[0,1644][1280,1788]","keyboardTop":1848,"rootInset":336,"focus":true,"text":"manual","selectionStart":6,"selectionEnd":6,"editorRetained":true,"scrollRetained":true}
+10-09 23:55:39.560  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"resize-false","route":"[0,0][1280,2856]","rawRoute":"[0,0][1280,2856]","contentRoot":"[0,0][1280,2856]","window":"[0,0][1280,2856]","ime":1008,"localOverlap":1008,"sampledOverlap":336,"viewport":"[0,396][1280,2712]","top":"[0,156][1280,396]","bottom":"[0,2712][1280,2856]","offset":504,"extra":308}
+10-09 23:55:42.818  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"away","offset":0,"baseContent":968,"extra":308,"preparedMax":196,"viewport":"[0,396][1280,2712]","field":"[0,3156][1280,3300]","keyboardTop":1848,"rootInset":336,"focus":true,"text":"manual","selectionStart":6,"selectionEnd":6,"editorRetained":true,"scrollRetained":true}
+10-09 23:55:49.770  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"returned","offset":504,"baseContent":968,"extra":308,"preparedMax":196,"viewport":"[0,396][1280,2712]","field":"[0,1644][1280,1788]","keyboardTop":1848,"rootInset":336,"focus":true,"text":"manual","selectionStart":6,"selectionEnd":6,"editorRetained":true,"scrollRetained":true}
+10-09 23:55:49.792  7231  7231 I ImeTracker: com.natively.counter:aab14efb: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+10-09 23:55:49.794  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:55:49.794  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@23e151a
+10-09 23:55:49.795  7231  7231 D InsetsController: Setting requestedVisibleTypes to -9 (was -1)
+10-09 23:55:49.796  7231  7231 D CompatChangeReporter: Compat change id reported: 395521150; UID 10213; state: ENABLED
+10-09 23:55:49.811  7231  7231 W RemoteInputConnectionImpl: requestCursorUpdates on inactive InputConnection
+10-09 23:55:49.832  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"hidden","offset":196,"baseContent":968,"extra":0,"preparedMax":220,"viewport":"[0,396][1280,2640]","field":"[0,2568][1280,2712]","keyboardTop":2856,"rootInset":0,"focus":false,"text":"manual","selectionStart":6,"selectionEnd":6,"editorRetained":true,"scrollRetained":true}
+10-09 23:55:50.046  7231  7231 I ImeTracker: system_server:d3be8b4e: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+10-09 23:55:50.058  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@23e151a
+10-09 23:55:52.931  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"keyboard-hidden","route":"[0,0][1280,2856]","rawRoute":"[0,0][1280,2856]","contentRoot":"[0,0][1280,2856]","window":"[0,0][1280,2856]","ime":0,"localOverlap":0,"sampledOverlap":0,"viewport":"[0,396][1280,2640]","top":"[0,156][1280,396]","bottom":"[0,2640][1280,2784]","offset":0,"extra":0}
+10-09 23:55:53.467  7231  7231 I AssistStructure: Flattened final assist data: 2700 bytes, containing 1 windows, 20 views
+10-09 23:55:53.470  7231  7231 I ImeTracker: com.natively.counter:446a1c35: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+10-09 23:55:53.470  7231  7231 D InsetsController: show(ime(), fromIme=false)
+10-09 23:55:53.471  7231  7231 D InsetsController: Setting requestedVisibleTypes to -1 (was -9)
+10-09 23:55:53.827  7231  7231 I ImeTracker: com.natively.counter:446a1c35: onShown
+10-09 23:55:54.282  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"resize-true-visible","route":"[0,0][1280,2856]","rawRoute":"[0,0][1280,2856]","contentRoot":"[0,0][1280,2856]","window":"[0,0][1280,2856]","ime":1008,"localOverlap":1008,"sampledOverlap":336,"viewport":"[0,396][1280,1704]","top":"[0,156][1280,396]","bottom":"[0,1704][1280,1848]","offset":0,"extra":0}
+10-09 23:55:54.939  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"theme-retained","route":"[0,0][1280,2856]","rawRoute":"[0,0][1280,2856]","contentRoot":"[0,0][1280,2856]","window":"[0,0][1280,2856]","ime":1008,"localOverlap":1008,"sampledOverlap":336,"viewport":"[0,396][1280,1704]","top":"[0,156][1280,396]","bottom":"[0,1704][1280,1848]","offset":0,"extra":0}
+10-09 23:55:55.100  7231  7231 I ImeTracker: com.natively.counter:6a54d5c4: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+10-09 23:55:55.100  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:55:55.100  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@23e151a
+10-09 23:55:55.100  7231  7231 D InsetsController: Setting requestedVisibleTypes to -9 (was -1)
+10-09 23:55:55.127  7231  7231 I ImeTracker: com.natively.counter:d1c78c22: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+10-09 23:55:55.128  7231  7231 D InsetsController: show(ime(), fromIme=false)
+10-09 23:55:55.131  7231  7231 D InsetsController: Setting requestedVisibleTypes to -1 (was -9)
+10-09 23:55:55.131  7231  7231 I ImeTracker: com.natively.counter:6a54d5c4: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+10-09 23:55:55.173  7231  7231 W RemoteInputConnectionImpl: requestCursorUpdates on inactive InputConnection
+10-09 23:55:55.191  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@23e151a
+10-09 23:55:55.477  7231  7231 I ImeTracker: com.natively.counter:d1c78c22: onShown
+10-09 23:55:55.757  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"resize-true-final","offset":532,"baseContent":968,"extra":0,"preparedMax":532,"viewport":"[0,396][1280,1704]","field":"[0,1560][1280,1704]","keyboardTop":1848,"rootInset":336,"focus":true,"text":"manual","selectionStart":6,"selectionEnd":6,"editorRetained":true,"scrollRetained":true}
+10-09 23:55:55.803  7231  7231 I ImeTracker: com.natively.counter:4f208a0e: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+10-09 23:55:55.803  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:55:55.803  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@23e151a
+10-09 23:55:55.803  7231  7231 D InsetsController: Setting requestedVisibleTypes to -9 (was -1)
+10-09 23:55:55.833  7231  7231 W RemoteInputConnectionImpl: requestCursorUpdates on inactive InputConnection
+10-09 23:55:56.066  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@23e151a
+10-09 23:55:56.067  7231  7231 I ImeTracker: system_server:d8e73eb9: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+10-09 23:56:00.769  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@9aa705c
+10-09 23:56:00.826  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.826  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.826  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.826  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.826  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.827  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.827  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.827  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.827  7231  7231 W HWUI    : Image decoding logging dropped!
+10-09 23:56:00.931  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:56:00.933  7231  7231 I ImeTracker: com.natively.counter:3f3dcac9: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+10-09 23:56:01.668  7231  7231 I SCAFFOLD_NATIVE: Sheet measured=Rect(0, 720 - 1280, 3576) parent=Rect(0, 0 - 1280, 2856) fragment=NativelyRouteFragment
+10-09 23:56:02.422  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"sheet-hidden","route":"[0,720][1280,2856]","rawRoute":"[0,720][1280,3576]","contentRoot":"[0,720][1280,2856]","window":"[0,0][1280,2856]","ime":0,"localOverlap":0,"sampledOverlap":0,"viewport":"[0,888][1280,2640]","top":"[0,720][1280,888]","bottom":"[0,2640][1280,2784]","offset":0,"extra":0}
+10-09 23:56:02.610  7231  7231 I AssistStructure: Flattened final assist data: 5184 bytes, containing 2 windows, 40 views
+10-09 23:56:02.613  7231  7231 I ImeTracker: com.natively.counter:9a3ef041: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+10-09 23:56:02.613  7231  7231 D InsetsController: show(ime(), fromIme=false)
+10-09 23:56:02.613  7231  7231 D InsetsController: Setting requestedVisibleTypes to -1 (was -9)
+10-09 23:56:02.963  7231  7236 I atively.counter: Background concurrent mark compact GC freed 3093KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 3742KB/7484KB, paused 2.022ms,1.827ms total 116.786ms
+10-09 23:56:03.239  7231  7231 I ImeTracker: com.natively.counter:9a3ef041: onShown
+10-09 23:56:03.912  7231  7275 I SCAFFOLD_NATIVE: Keyboard screenshot: /storage/emulated/0/Android/data/com.natively.counter/files/scaffold-sheet-keyboard.png
+10-09 23:56:03.913  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"sheet-keyboard","route":"[0,720][1280,2856]","rawRoute":"[0,720][1280,3576]","contentRoot":"[0,720][1280,2856]","window":"[0,0][1280,2856]","ime":1008,"localOverlap":1008,"sampledOverlap":336,"viewport":"[0,888][1280,1704]","top":"[0,720][1280,888]","bottom":"[0,1704][1280,1848]","offset":40,"extra":0}
+10-09 23:56:03.913  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"sheet-visible-region","rawRoute":"[0,720][1280,3576]","contentViewport":"[0,720][1280,2856]","visibleRoute":"[0,720][1280,2856]","dialogRoot":"[0,0][1280,2856]","keyboardTop":1848,"field":"[0,1500][1280,1644]","visibleField":"[0,1500][1280,1644]","materialState":4,"bottomAboveKeyboard":true,"editorRetained":true,"scrollRetained":true}
+10-09 23:56:04.136  7231  7231 I SCAFFOLD_NATIVE: Sheet editing retained: text=sheet selection=5/5 focus=true
+10-09 23:56:04.263  7231  7231 I ImeTracker: com.natively.counter:1fe9da2d: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser true
+10-09 23:56:04.264  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@e1889a1
+10-09 23:56:04.267  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:56:04.268  7231  7231 D InsetsController: Setting requestedVisibleTypes to -9 (was -1)
+10-09 23:56:04.298  7231  7231 I SCAFFOLD_NATIVE: {"checkpoint":"sheet-hidden-again","route":"[0,720][1280,2856]","rawRoute":"[0,720][1280,3576]","contentRoot":"[0,720][1280,2856]","window":"[0,0][1280,2856]","ime":0,"localOverlap":0,"sampledOverlap":0,"viewport":"[0,888][1280,2640]","top":"[0,720][1280,888]","bottom":"[0,2640][1280,2784]","offset":40,"extra":0}
+10-09 23:56:04.300  7231  7231 I SCAFFOLD_NATIVE: Sheet hide: exact views retained, text/selection retained, extra=0
+10-09 23:56:04.808  7231  7231 I ImeTracker: system_server:37ae2d2c: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+10-09 23:56:05.097  7231  7231 I ImeTracker: com.natively.counter:302d0b43: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+10-09 23:56:05.097  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:56:05.097  7231  7231 I ImeTracker: com.natively.counter:302d0b43: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+10-09 23:56:05.291  7231  7231 I flutter : [Natively.Layout] A Natively Flex overflowed by 58.0 logical pixels on the bottom. direction=vertical, available=70.0, required=128.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+10-09 23:56:05.329  7231  7231 I flutter : [Natively.Layout] A Natively Flex overflowed by 101.7 logical pixels on the bottom. direction=vertical, available=26.3, required=128.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+10-09 23:56:05.378  7231  7231 I flutter : [Natively.Layout] A Natively Flex overflowed by 104.0 logical pixels on the bottom. direction=vertical, available=7.7, required=111.7. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+10-09 23:56:05.410  7231  7231 I flutter : [Natively.Layout] A Natively Flex overflowed by 104.0 logical pixels on the bottom. direction=vertical, available=2.7, required=106.7. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+10-09 23:56:05.460  7231  7231 I flutter : [Natively.Layout] A Natively Flex overflowed by 104.0 logical pixels on the bottom. direction=vertical, available=0.3, required=104.3. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+10-09 23:56:05.539  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=com.natively.android.NativelySheetFragment$installBackCallback$callback$1@4bf75e2
+10-09 23:56:05.655  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.activity.OnBackPressedDispatcher$Api34Impl$createOnBackAnimationCallback$1@9aa705c
+10-09 23:56:05.686  7231  7231 D InsetsController: hide(ime(), fromIme=false)
+10-09 23:56:05.686  7231  7231 I ImeTracker: com.natively.counter:c19c7756: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+10-09 23:56:05.710  7231  7231 W RemoteInputConnectionImpl: requestCursorUpdates on inactive InputConnection
+10-09 23:56:06.150  7231  7275 I SCAFFOLD_NATIVE: Parent returned: exact views/text/selection retained; increment=2/dark
+10-09 23:56:06.179  7231  7275 I TestRunner: finished: scaffoldPublicDemoMountedInspection(com.natively.android.CounterAcceptanceTest)
+10-09 23:56:06.185  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.186  7231  7231 D LifecycleMonitor: Lifecycle status change: com.natively.counter.MainActivity@6b38f28 in: PAUSED
+10-09 23:56:06.213  7231  7236 W atively.counter: Cleared Reference was only reachable from finalizer (only reported once)
+10-09 23:56:06.242  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.292  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.351  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.404  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.455  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.507  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.560  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.610  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.661  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.712  7231  7275 I MonitoringInstr: Unstopped activity count: 1
+10-09 23:56:06.743  7231  7231 D VRI[MainActivity]: visibilityChanged oldVisibility=true newVisibility=false
+10-09 23:56:06.752  7231  7231 I AutofillManager: onInvisibleForAutofill(): expiringResponse
+10-09 23:56:06.753  7231  7231 D LifecycleMonitor: Lifecycle status change: com.natively.counter.MainActivity@6b38f28 in: STOPPED
+10-09 23:56:06.760  7231  7231 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.app.Activity$$ExternalSyntheticLambda0@f1cea85
+10-09 23:56:06.761  7231  7231 D LifecycleMonitor: Lifecycle status change: com.natively.counter.MainActivity@6b38f28 in: DESTROYED
+10-09 23:56:06.763  7231  7275 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

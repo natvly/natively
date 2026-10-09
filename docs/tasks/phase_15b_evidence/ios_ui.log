@@ -1,0 +1,1052 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" "-only-testing:ControlTests/ControlTests/testNativelyScaffoldDemo" -resultBundlePath /tmp/natively-15b-ios-ui.xcresult
+
+Writing result bundle at path:
+	/tmp/natively-15b-ios-ui.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 26d3a48ae0dcbeea4136ccfcdc6474d6
+Build description path: /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/XCBuildData/26d3a48ae0dcbeea4136ccfcdc6474d6.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -o /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+
+Ld /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/__preview.dylib normal (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -F/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -install_name @rpath/Control.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_dependency_info.dat -o /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/__preview.dylib
+
+ProcessInfoPlistFile /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Info.plist /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-infoPlistUtility /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist -producttype com.apple.product-type.application -genpkginfo /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Info.plist
+
+SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib normal (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -F/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -filelist /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.LinkFileList -install_name @rpath/Control.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework Foundation -o /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-ExecutorLinkFileList-normal-arm64.txt (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    construct-stub-executor-link-file-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Control' from project 'Control')
+
+Ld /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Control normal (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -F/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-ExecutorLinkFileList-normal-arm64.txt /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib -o /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Control
+
+CopySwiftLibs /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib --scan-folder /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --scan-folder /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/PlugIns --scan-folder /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/SystemExtensions --scan-folder /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Control --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk --xcode-version 27A266a --platform-family iOS --deployment-target 18.0 --bundle-identifier com.natively.uikitcontrol --output /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/Control.app/Control --dependency-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_dependency_info.dat --stringsdata-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList --metadata-file-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.DependencyMetadataFileList --static-metadata-file-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.DependencyStaticMetadataFileList --swift-const-vals-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-10-09 19:58:41.712 appintentsmetadataprocessor[14592:10016404] Starting appintentsmetadataprocessor export
+2026-10-09 19:58:41.714 appintentsmetadataprocessor[14592:10016404] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+ProcessInfoPlistFile /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-infoPlistUtility /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist
+
+SwiftCompile normal arm64 Compiling\ ControlTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/tool/ios_navigation_control/ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/tool/ios_navigation_control/ControlTests.swift (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-SwiftPerFileCompile ControlTests.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+SwiftDriverJobDiscovery normal arm64 Compiling ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests normal (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -filelist /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -framework Foundation -o /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests
+
+CopySwiftLibs /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --scan-folder /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --scan-folder /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/PlugIns --scan-folder /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/SystemExtensions --scan-folder /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ControlTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk --xcode-version 27A266a --platform-family iOS --deployment-target 18.0 --bundle-identifier com.natively.uikitcontrol.tests --output /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --dependency-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat --stringsdata-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList --metadata-file-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyMetadataFileList --static-metadata-file-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-10-09 19:58:42.791 appintentsmetadataprocessor[14679:10016624] Starting appintentsmetadataprocessor export
+2026-10-09 19:58:42.792 appintentsmetadataprocessor[14679:10016624] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-10-09 19:58:44.836877+0100 ControlTests-Runner[14693:10016822] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-09 19:58:45.573.
+Test Suite 'ControlTests.xctest' started at 2026-10-09 19:58:45.573.
+Test Suite 'ControlTests' started at 2026-10-09 19:58:45.574.
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldDemo]' started.
+    t =     0.00s Start Test at 2026-10-09 19:58:45.574
+    t =     0.14s Set Up
+    t =     0.14s Open com.natively.example.counter
+    t =     0.14s     Launch com.natively.example.counter
+    t =     0.14s         Terminate com.natively.example.counter:13952
+    t =     1.31s         Setting up automation session
+    t =     1.86s         Wait for com.natively.example.counter to idle
+    t =     3.28s Waiting 30.0s for "Natively Scaffold demo" StaticText to exist
+    t =     4.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Natively Scaffold demo" StaticText`
+    t =     4.34s         Checking existence of `"Natively Scaffold demo" StaticText`
+    t =     4.39s Waiting 10.0s for "Without Scaffold" Button to exist
+    t =     5.43s     Checking `Expect predicate `existsNoRetry == 1` for object "Without Scaffold" Button`
+    t =     5.43s         Checking existence of `"Without Scaffold" Button`
+    t =     5.45s Tap "Without Scaffold" Button
+    t =     5.45s     Wait for com.natively.example.counter to idle
+    t =     5.45s     Find the "Without Scaffold" Button
+    t =     5.46s     Check for interrupting elements affecting "Without Scaffold" Button
+    t =     5.50s     Synthesize event
+    t =     5.90s     Wait for com.natively.example.counter to idle
+    t =     5.90s Waiting 10.0s for "Body-only Scaffold" Button to exist
+    t =     6.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Body-only Scaffold" Button`
+    t =     6.95s         Checking existence of `"Body-only Scaffold" Button`
+    t =     6.96s Waiting 10.0s for "Body-only Scaffold" Button to exist
+    t =     8.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Body-only Scaffold" Button`
+    t =     8.00s         Checking existence of `"Body-only Scaffold" Button`
+    t =     8.02s Tap "Body-only Scaffold" Button
+    t =     8.02s     Wait for com.natively.example.counter to idle
+    t =     8.02s     Find the "Body-only Scaffold" Button
+    t =     8.04s     Check for interrupting elements affecting "Body-only Scaffold" Button
+    t =     8.05s     Synthesize event
+    t =     8.35s     Wait for com.natively.example.counter to idle
+    t =     8.36s Waiting 10.0s for "Increment" Button to exist
+    t =     9.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Increment" Button`
+    t =     9.41s         Checking existence of `"Increment" Button`
+    t =     9.42s Tap "Increment" Button
+    t =     9.42s     Wait for com.natively.example.counter to idle
+    t =     9.42s     Find the "Increment" Button
+    t =     9.44s     Check for interrupting elements affecting "Increment" Button
+    t =     9.45s     Synthesize event
+    t =     9.75s     Wait for com.natively.example.counter to idle
+    t =     9.75s Waiting 10.0s for "Count: 1 / light" StaticText to exist
+    t =    10.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Count: 1 / light" StaticText`
+    t =    10.79s         Checking existence of `"Count: 1 / light" StaticText`
+    t =    10.81s Find the ScrollView (First Match)
+    t =    10.81s Find the "Natively Scaffold demo" StaticText
+    t =    10.83s Find the Application 'com.natively.example.counter'
+    t =    10.94s Added attachment named 'scaffold-body-only'
+    t =    10.94s Requesting snapshot of accessibility hierarchy for app with pid 14715
+    t =    11.03s Requesting snapshot of accessibility hierarchy for app with pid 14715
+SCAFFOLD_UI body-only Attributes: Application, 0x10342a960, pid: 14715, label: 'Counter'
+Element subtree:
+ →Application, 0x10342a960, pid: 14715, label: 'Counter'
+    Window (Main), 0x1034279f0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x103427db0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x103427ed0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x103427b10, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x103427c30, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10342daf0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10342d8b0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10342d9d0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x103427ff0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x103428110, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x10342dc10, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x10342dd30, {{0.0, 0.0}, {402.0, 874.0}}
+                            ScrollView, 0x10342de50, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x10342df70, {{0.0, 0.0}, {402.0, 1064.0}}
+                                StaticText, 0x10342e090, {{0.0, 62.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x10342e1b0, {{0.0, 90.0}, {402.0, 26.0}}, label: 'Count: 1 / light'
+                                Button, 0x10342e2d0, {{0.0, 116.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x10342e3f0, {{66.0, 126.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x10342e510, {{201.0, 116.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x10342e630, {{244.0, 126.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x10342e750, {{0.0, 154.0}, {134.0, 38.0}}, label: 'Top: off'
+                                  StaticText, 0x10342e870, {{40.7, 164.0}, {53.0, 18.0}}, label: 'Top: off'
+                                Button, 0x10342e990, {{134.0, 154.0}, {134.0, 38.0}}, label: 'Bottom: off'
+                                  StaticText, 0x10342eab0, {{162.0, 164.0}, {78.0, 18.0}}, label: 'Bottom: off'
+                                Button, 0x10342ebd0, {{268.0, 154.0}, {134.0, 38.0}}, label: 'Height: 56'
+                                  StaticText, 0x10342ecf0, {{299.0, 164.0}, {72.0, 18.0}}, label: 'Height: 56'
+                                Button, 0x10342ee10, {{0.0, 192.0}, {134.0, 38.0}}, label: 'SafeArea: off'
+                                  StaticText, 0x10342ef30, {{22.7, 202.0}, {89.0, 18.0}}, label: 'SafeArea: off'
+                                Button, 0x10342f050, {{134.0, 192.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x10342f170, {{165.7, 202.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x10342f290, {{268.0, 192.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x10342f3b0, {{284.7, 202.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x10342f4d0, {{0.0, 230.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x10342f5f0, {{22.7, 240.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x10342f710, {{134.0, 230.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x10342f830, {{163.7, 240.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x103b2ac60, {{268.0, 230.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x103b2a2c0, {{285.0, 240.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x103b2c320, {{0.0, 268.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x103b2c440, {{161.0, 278.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x103b2c560, {{0.0, 306.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor'
+                                StaticText, 0x103b2c680, {{0.0, 954.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x103b2c7a0, {{0.0, 982.0}, {402.0, 48.0}}, placeholderValue: 'Final editor'
+                  Other, 0x103b2c8c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x103b2c9e0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10342a960, pid: 14715, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x10342fb70, pid: 14715, label: 'Counter'
+  }
+
+    t =    11.04s Waiting 10.0s for "Top: off" Button to exist
+    t =    12.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =    12.08s         Checking existence of `"Top: off" Button`
+    t =    12.10s Tap "Top: off" Button
+    t =    12.10s     Wait for com.natively.example.counter to idle
+    t =    12.10s     Find the "Top: off" Button
+    t =    12.12s     Check for interrupting elements affecting "Top: off" Button
+    t =    12.14s     Synthesize event
+    t =    12.43s     Wait for com.natively.example.counter to idle
+    t =    12.74s Waiting 10.0s for "Bottom: off" Button to exist
+    t =    13.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =    13.78s         Checking existence of `"Bottom: off" Button`
+    t =    13.79s Tap "Bottom: off" Button
+    t =    13.79s     Wait for com.natively.example.counter to idle
+    t =    13.80s     Find the "Bottom: off" Button
+    t =    13.81s     Check for interrupting elements affecting "Bottom: off" Button
+    t =    13.83s     Synthesize event
+    t =    14.12s     Wait for com.natively.example.counter to idle
+    t =    14.44s Waiting 10.0s for "Generic bottom slot" StaticText to exist
+    t =    15.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Generic bottom slot" StaticText`
+    t =    15.48s         Checking existence of `"Generic bottom slot" StaticText`
+    t =    15.50s Find the "Generic top slot" StaticText
+    t =    15.51s Find the "Generic top slot" StaticText
+    t =    15.53s Find the "Generic bottom slot" StaticText
+    t =    15.54s Find the ScrollView (First Match)
+    t =    15.55s Find the "Generic top slot" StaticText
+    t =    15.57s Find the ScrollView (First Match)
+    t =    15.58s Find the "Generic bottom slot" StaticText
+    t =    15.59s Find the "Generic bottom slot" StaticText
+    t =    15.61s Waiting 10.0s for "Height: 56" Button to exist
+    t =    16.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Height: 56" Button`
+    t =    16.65s         Checking existence of `"Height: 56" Button`
+    t =    16.67s Tap "Height: 56" Button
+    t =    16.67s     Wait for com.natively.example.counter to idle
+    t =    16.67s     Find the "Height: 56" Button
+    t =    16.68s     Check for interrupting elements affecting "Height: 56" Button
+    t =    16.70s     Synthesize event
+    t =    16.99s     Wait for com.natively.example.counter to idle
+    t =    17.00s Waiting 10.0s for "Height: 80" Button to exist
+    t =    18.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Height: 80" Button`
+    t =    18.03s         Checking existence of `"Height: 80" Button`
+    t =    18.05s Find the "Generic top slot" StaticText
+    t =    18.07s Waiting 10.0s for "SafeArea: off" Button to exist
+    t =    19.10s     Checking `Expect predicate `existsNoRetry == 1` for object "SafeArea: off" Button`
+    t =    19.11s         Checking existence of `"SafeArea: off" Button`
+    t =    19.12s Tap "SafeArea: off" Button
+    t =    19.12s     Wait for com.natively.example.counter to idle
+    t =    19.13s     Find the "SafeArea: off" Button
+    t =    19.14s     Check for interrupting elements affecting "SafeArea: off" Button
+    t =    19.16s     Synthesize event
+    t =    19.46s     Wait for com.natively.example.counter to idle
+    t =    19.76s Waiting 10.0s for "SafeArea: on" Button to exist
+    t =    20.80s     Checking `Expect predicate `existsNoRetry == 1` for object "SafeArea: on" Button`
+    t =    20.80s         Checking existence of `"SafeArea: on" Button`
+    t =    20.82s Find the ScrollView (First Match)
+    t =    20.83s Find the "Generic top slot" StaticText
+    t =    20.85s Waiting 10.0s for "Focus visible" Button to exist
+    t =    21.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    21.88s         Checking existence of `"Focus visible" Button`
+    t =    21.90s Tap "Focus visible" Button
+    t =    21.90s     Wait for com.natively.example.counter to idle
+    t =    21.90s     Find the "Focus visible" Button
+    t =    21.91s     Check for interrupting elements affecting "Focus visible" Button
+    t =    21.93s     Synthesize event
+    t =    22.22s     Wait for com.natively.example.counter to idle
+    t =    22.30s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    23.33s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    23.33s         Checking existence of `Keyboard (First Match)`
+    t =    23.34s Type 'retained' into "Visible editor" TextField
+    t =    23.34s     Wait for com.natively.example.counter to idle
+    t =    23.35s     Find the "Visible editor" TextField
+    t =    23.38s     Check for interrupting elements affecting "Visible editor" TextField
+    t =    23.40s     Synthesize event
+    t =    23.74s     Wait for com.natively.example.counter to idle
+    t =    23.88s Find the Application 'com.natively.example.counter'
+    t =    24.00s Added attachment named 'scaffold-resize-keyboard'
+    t =    24.01s Requesting snapshot of accessibility hierarchy for app with pid 14715
+    t =    24.21s Requesting snapshot of accessibility hierarchy for app with pid 14715
+SCAFFOLD_UI resize-keyboard Attributes: Application, 0x10342a960, pid: 14715, label: 'Counter'
+Element subtree:
+ →Application, 0x10342a960, pid: 14715, label: 'Counter'
+    Window (Main), 0x10342e440, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10342f010, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10342f130, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10342eec0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10342e020, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10342f6d0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10342f7f0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10342f250, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10342f370, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x10342f490, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x10342f5b0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x103444250, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x103444370, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x103444490, {{0.0, 142.0}, {402.0, 650.0}}
+                              Other, 0x1034445b0, {{0.0, 142.0}, {402.0, 968.0}}
+                                StaticText, 0x1034446d0, {{0.0, 142.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x1034447f0, {{0.0, 170.0}, {402.0, 26.0}}, label: 'Count: 1 / light'
+                                Button, 0x103444910, {{0.0, 196.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x103444a30, {{66.0, 206.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x103444b50, {{201.0, 196.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x103444cd0, {{244.0, 206.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x103444df0, {{0.0, 234.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x103444f10, {{41.7, 244.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x103445030, {{134.0, 234.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x103445150, {{163.0, 244.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x103445270, {{268.0, 234.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x103445390, {{298.7, 244.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x1034454b0, {{0.0, 272.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x1034455d0, {{23.0, 282.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x1034456f0, {{134.0, 272.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x103445810, {{165.7, 282.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x103445930, {{268.0, 272.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x103445a50, {{284.7, 282.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x103445b70, {{0.0, 310.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x103445c90, {{22.7, 320.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x103445db0, {{134.0, 310.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x103445ed0, {{163.7, 320.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x103445ff0, {{268.0, 310.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x103a1b8f0, {{285.0, 320.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x104314f40, {{0.0, 348.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x104319150, {{161.0, 358.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x104319270, {{0.0, 386.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained, Keyboard Focused
+                                StaticText, 0x104319390, {{0.0, 1034.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x1043194b0, {{0.0, 1062.0}, {402.0, 48.0}}, placeholderValue: 'Final editor'
+                            StaticText, 0x1043195d0, {{0.0, 792.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x1043197f0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x104319910, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x104319a30, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x104319b50, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104319c70, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104319d90, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x104319eb0, {{4.7, 529.0}, {393.0, 345.0}}, identifier: 'inputView'
+    Window, 0x104319fd0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10431a0f0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10431a210, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x10431a330, {{0.0, 529.0}, {402.0, 345.0}}
+            Other, 0x10431a450, {{0.0, 529.0}, {402.0, 345.0}}
+              Other, 0x10431a570, {{0.0, 529.0}, {402.0, 345.0}}
+                Other, 0x10431a690, {{0.0, 529.0}, {402.0, 345.0}}
+                  Other, 0x10431a7b0, {{0.0, 529.0}, {402.0, 345.0}}
+                    Other, 0x10431a8d0, {{0.0, 529.0}, {402.0, 345.0}}
+                      Other, 0x10431a9f0, {{0.0, 529.0}, {402.0, 345.0}}
+                        Other, 0x10431ab10, {{0.0, 529.0}, {402.0, 345.0}}
+                      Other, 0x10431ac30, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x10431ad50, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x10431ae70, {{4.7, 529.0}, {393.0, 44.0}}
+              Other, 0x10431af90, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x10431b0b0, {{4.7, -71.0}, {393.0, 1244.0}}
+                  ScrollView, 0x10431b1d0, {{4.7, 529.0}, {393.0, 44.0}}
+                Other, 0x10431b2f0, {{4.7, 529.0}, {393.0, 44.0}}
+                  Other, 0x10431b410, {{4.7, 529.0}, {393.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x10431b530, {{4.7, 529.0}, {393.0, 44.0}}
+                      Other, 0x10431b650, {{4.7, 529.0}, {393.0, 44.0}}
+                        Other, 0x10431b770, {{4.7, 529.0}, {131.0, 44.0}}, label: '“r”'
+                        Other, 0x10431b890, {{135.7, 529.0}, {131.0, 44.0}}, label: 'right'
+                        Other, 0x10431b9b0, {{266.7, 529.0}, {131.0, 44.0}}, label: 'really'
+          Other, 0x10431bad0, {{0.0, 573.0}, {402.0, 301.0}}
+            Button, 0x10431bbf0, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x10431bd10, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x10431be30, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x10431bf50, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x10431c070, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x10431c190, {{325.4, 805.4}, {0.0, 0.0}}
+          Other, 0x10431c2b0, {{4.7, 573.0}, {393.0, 243.0}}
+            Keyboard, 0x10431c3d0, {{4.7, 573.0}, {393.0, 243.0}}
+              Other, 0x10431c4f0, {{4.7, 573.0}, {393.0, 243.0}}
+                Other, 0x10431c610, {{4.7, 573.0}, {393.0, 243.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x10431c730, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10431c850, {{6.7, 580.0}, {39.0, 56.0}}, label: 'q'
+                  Key, 0x10431c970, {{45.7, 580.0}, {39.0, 56.0}}, label: 'w'
+                  Key, 0x10431ca90, {{84.7, 580.0}, {39.0, 56.0}}, label: 'e'
+                  Key, 0x10431cbb0, {{123.7, 580.0}, {39.3, 56.0}}, label: 'r'
+                  Key, 0x10431ccd0, {{163.0, 580.0}, {39.0, 56.0}}, label: 't'
+                  Key, 0x10431cdf0, {{202.0, 580.0}, {39.0, 56.0}}, label: 'y'
+                  Key, 0x10431cf10, {{241.0, 580.0}, {39.3, 56.0}}, label: 'u'
+                  Key, 0x10431d030, {{280.3, 580.0}, {39.0, 56.0}}, label: 'i'
+                  Key, 0x10431d150, {{319.3, 580.0}, {39.0, 56.0}}, label: 'o'
+                  Key, 0x10431d270, {{358.3, 580.0}, {39.3, 56.0}}, label: 'p'
+                  Key, 0x10431d390, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x10431d4b0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10431d5d0, {{26.0, 636.0}, {39.0, 56.0}}, label: 'a'
+                  Key, 0x10431d6f0, {{65.0, 636.0}, {39.3, 56.0}}, label: 's'
+                  Key, 0x10431d810, {{104.3, 636.0}, {39.0, 56.0}}, label: 'd'
+                  Key, 0x10431d930, {{143.3, 636.0}, {39.0, 56.0}}, label: 'f'
+                  Key, 0x10431da50, {{182.3, 636.0}, {39.3, 56.0}}, label: 'g'
+                  Key, 0x10431db70, {{221.7, 636.0}, {39.0, 56.0}}, label: 'h'
+                  Key, 0x10431dc90, {{260.7, 636.0}, {39.0, 56.0}}, label: 'j'
+                  Key, 0x10431ddb0, {{299.7, 636.0}, {39.3, 56.0}}, label: 'k'
+                  Key, 0x10431ded0, {{339.0, 636.0}, {39.0, 56.0}}, label: 'l'
+                  Key, 0x10431dff0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x10431e110, {{6.7, 692.0}, {50.7, 56.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x10431e230, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10431e350, {{65.0, 692.0}, {39.3, 56.0}}, label: 'z'
+                  Key, 0x10431e470, {{104.3, 692.0}, {39.0, 56.0}}, label: 'x'
+                  Key, 0x10431e6e0, {{143.3, 692.0}, {39.0, 56.0}}, label: 'c'
+                  Key, 0x10431e800, {{182.3, 692.0}, {39.3, 56.0}}, label: 'v'
+                  Key, 0x10431e920, {{221.7, 692.0}, {39.0, 56.0}}, label: 'b'
+                  Key, 0x10431ea40, {{260.7, 692.0}, {39.0, 56.0}}, label: 'n'
+                  Key, 0x10431eb60, {{299.7, 692.0}, {39.3, 56.0}}, label: 'm'
+                  Key, 0x10431ec80, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x10431eda0, {{346.7, 692.0}, {51.0, 56.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x10431eec0, {{6.7, 748.0}, {97.7, 56.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x10431efe0, {{104.3, 748.0}, {195.3, 56.0}}, identifier: 'space', label: ' '
+                  Button, 0x10431f100, {{299.7, 748.0}, {98.0, 56.0}}, identifier: 'Done', label: 'done'
+Path to element:
+ →Application, 0x10342a960, pid: 14715, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x103c49ff0, pid: 14715, label: 'Counter'
+  }
+
+    t =    24.25s Find the "Generic bottom slot" StaticText
+    t =    24.27s Find the Keyboard (First Match)
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:50: error: -[ControlTests.ControlTests testNativelyScaffoldDemo] : XCTAssertLessThanOrEqual failed: ("840.0") is greater than ("574.0")
+    t =    24.30s Find the ScrollView (First Match)
+    t =    24.31s Find the "Generic bottom slot" StaticText
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:51: error: -[ControlTests.ControlTests testNativelyScaffoldDemo] : XCTAssertEqualWithAccuracy failed: ("573.0") is not equal to ("792.0") +/- ("1.0")
+    t =    24.34s Type '
+' into "Visible editor" TextField
+    t =    24.34s     Wait for com.natively.example.counter to idle
+    t =    24.35s     Find the "Visible editor" TextField
+    t =    24.37s     Check for interrupting elements affecting "Visible editor" TextField
+    t =    24.39s     Synthesize event
+    t =    24.62s     Wait for com.natively.example.counter to idle
+    t =    24.62s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    25.65s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    25.65s         Checking existence of `Keyboard (First Match)`
+    t =    25.67s Waiting 10.0s for "Resize: on" Button to exist
+    t =    26.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Resize: on" Button`
+    t =    26.70s         Checking existence of `"Resize: on" Button`
+    t =    26.71s Tap "Resize: on" Button
+    t =    26.71s     Wait for com.natively.example.counter to idle
+    t =    26.72s     Find the "Resize: on" Button
+    t =    26.73s     Check for interrupting elements affecting "Resize: on" Button
+    t =    26.75s     Synthesize event
+    t =    27.05s     Wait for com.natively.example.counter to idle
+    t =    27.35s Waiting 10.0s for "Focus visible" Button to exist
+    t =    28.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    28.40s         Checking existence of `"Focus visible" Button`
+    t =    28.41s Tap "Focus visible" Button
+    t =    28.41s     Wait for com.natively.example.counter to idle
+    t =    28.42s     Find the "Focus visible" Button
+    t =    28.43s     Check for interrupting elements affecting "Focus visible" Button
+    t =    28.45s     Synthesize event
+    t =    28.75s     Wait for com.natively.example.counter to idle
+    t =    28.75s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    29.79s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    29.80s         Checking existence of `Keyboard (First Match)`
+    t =    29.81s Find the "Generic bottom slot" StaticText
+    t =    29.83s Find the Application 'com.natively.example.counter'
+    t =    29.94s Added attachment named 'scaffold-no-resize-keyboard'
+    t =    29.95s Requesting snapshot of accessibility hierarchy for app with pid 14715
+    t =    30.13s Requesting snapshot of accessibility hierarchy for app with pid 14715
+SCAFFOLD_UI no-resize-keyboard Attributes: Application, 0x10342e440, pid: 14715, label: 'Counter'
+Element subtree:
+ →Application, 0x10342e440, pid: 14715, label: 'Counter'
+    Window (Main), 0x10342e020, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10342f740, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1034451f0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10344bf70, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10344a610, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x103445790, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x103445310, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x103445430, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x103445550, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x103445670, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x1034458b0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x1034459d0, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x103445af0, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x103445c10, {{0.0, 142.0}, {402.0, 650.0}}
+                              Other, 0x103445d30, {{0.0, 142.0}, {402.0, 968.0}}
+                                StaticText, 0x103445e50, {{0.0, 142.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x103445f70, {{0.0, 170.0}, {402.0, 26.0}}, label: 'Count: 1 / light'
+                                Button, 0x10344ce70, {{0.0, 196.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x10344cf90, {{66.0, 206.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x10344d0b0, {{201.0, 196.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x10344d1d0, {{244.0, 206.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x10344d2f0, {{0.0, 234.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x10344d410, {{41.7, 244.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x10344d530, {{134.0, 234.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x10344d650, {{163.0, 244.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x10344d770, {{268.0, 234.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x10344d890, {{298.7, 244.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x10344d9b0, {{0.0, 272.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x10344dad0, {{23.0, 282.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x10344dbf0, {{134.0, 272.0}, {134.0, 38.0}}, label: 'Resize: off'
+                                  StaticText, 0x10344dd10, {{165.0, 282.0}, {72.0, 18.0}}, label: 'Resize: off'
+                                Button, 0x10344de30, {{268.0, 272.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x10344df50, {{284.7, 282.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x10344e070, {{0.0, 310.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x10344e190, {{22.7, 320.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x10344e2b0, {{134.0, 310.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x10344e3d0, {{163.7, 320.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x10344e4f0, {{268.0, 310.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x10344e610, {{285.0, 320.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x10344e730, {{0.0, 348.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x10344e850, {{161.0, 358.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x10344e970, {{0.0, 386.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained, Keyboard Focused
+                                StaticText, 0x10344ea90, {{0.0, 1034.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x10344ebb0, {{0.0, 1062.0}, {402.0, 48.0}}, placeholderValue: 'Final editor'
+                            StaticText, 0x10344ecd0, {{0.0, 792.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x10344edf0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10344ef10, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x10344f030, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10344f150, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10344f270, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x10344f390, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10344f4b0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10344f5d0, {{0.0, 874.0}, {402.0, 321.0}}
+          Other, 0x10344f6f0, {{0.0, 874.0}, {402.0, 78.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x10344f810, {{0.0, 874.0}, {402.0, 78.0}}
+              Other, 0x10344f930, {{0.0, 874.0}, {402.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x10344fa50, {{0.0, 274.0}, {402.0, 1244.0}}
+                  ScrollView, 0x10344fb70, {{0.0, 874.0}, {402.0, 44.0}}
+                Other, 0x10344fc90, {{0.0, 874.0}, {402.0, 44.0}}
+                  Other, 0x10344fdb0, {{0.0, 874.0}, {402.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x10344fed0, {{0.0, 874.0}, {402.0, 44.0}}
+                      Other, 0x10344fff0, {{0.0, 874.0}, {402.0, 44.0}}
+                        Other, 0x103450110, {{0.0, 874.0}, {134.0, 44.0}}, label: '“retained”'
+                        Other, 0x103450230, {{134.0, 874.0}, {134.0, 44.0}}, label: 'retainer'
+                        Other, 0x103450350, {{268.0, 874.0}, {134.0, 44.0}}, label: 'retainers'
+          Other, 0x103c591f0, {{0.0, 874.0}, {402.0, 321.0}}
+            Other, 0x103c58bb0, {{0.0, 874.0}, {402.0, 321.0}}
+              Other, 0x103c4a350, {{0.0, 874.0}, {402.0, 321.0}}
+                Other, 0x103c4a770, {{0.0, 874.0}, {402.0, 321.0}}
+                  Other, 0x103c114b0, {{0.0, 874.0}, {402.0, 321.0}}
+                    Other, 0x103c2c750, {{0.0, 874.0}, {402.0, 321.0}}
+                      Other, 0x103c55fb0, {{0.0, 874.0}, {402.0, 321.0}}
+                        Other, 0x103c563d0, {{0.0, 874.0}, {402.0, 321.0}}
+                          Other, 0x103c567f0, {{0.0, 874.0}, {402.0, 243.0}}
+                      Other, 0x103c56c10, {{0.0, 874.0}, {402.0, 321.0}}
+                        Other, 0x103c57030, {{0.0, 874.0}, {402.0, 243.0}}
+          Other, 0x103c50f10, {{0.0, 952.0}, {402.0, 243.0}}
+            Keyboard, 0x103c25840, {{0.0, 952.0}, {402.0, 243.0}}
+              Other, 0x103c59610, {{0.0, 952.0}, {402.0, 243.0}}
+                Other, 0x103c59730, {{0.0, 952.0}, {402.0, 243.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x103c59850, {{0.0, 952.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103c59970, {{2.0, 959.0}, {40.0, 56.0}}, label: 'q'
+                  Key, 0x103c59a90, {{42.0, 959.0}, {40.0, 56.0}}, label: 'w'
+                  Key, 0x103c59bb0, {{82.0, 959.0}, {40.0, 56.0}}, label: 'e'
+                  Key, 0x103c59cd0, {{122.0, 959.0}, {40.0, 56.0}}, label: 'r'
+                  Key, 0x103c59df0, {{162.0, 959.0}, {40.0, 56.0}}, label: 't'
+                  Key, 0x103c59f10, {{202.0, 959.0}, {40.0, 56.0}}, label: 'y'
+                  Key, 0x103c5a030, {{242.0, 959.0}, {40.0, 56.0}}, label: 'u'
+                  Key, 0x103c5a150, {{282.0, 959.0}, {40.0, 56.0}}, label: 'i'
+                  Key, 0x103c5a270, {{322.0, 959.0}, {40.0, 56.0}}, label: 'o'
+                  Key, 0x103c5a390, {{362.0, 959.0}, {40.0, 56.0}}, label: 'p'
+                  Key, 0x103c5a4b0, {{0.0, 952.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x103c5a5d0, {{0.0, 952.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103c5a6f0, {{22.0, 1015.0}, {40.0, 56.0}}, label: 'a'
+                  Key, 0x103c5a810, {{62.0, 1015.0}, {40.0, 56.0}}, label: 's'
+                  Key, 0x103c5a930, {{102.0, 1015.0}, {40.0, 56.0}}, label: 'd'
+                  Key, 0x103c5aa50, {{142.0, 1015.0}, {40.0, 56.0}}, label: 'f'
+                  Key, 0x103c5ab70, {{182.0, 1015.0}, {40.0, 56.0}}, label: 'g'
+                  Key, 0x103c5ac90, {{222.0, 1015.0}, {40.0, 56.0}}, label: 'h'
+                  Key, 0x103c5adb0, {{262.0, 1015.0}, {40.0, 56.0}}, label: 'j'
+                  Key, 0x103c5aed0, {{302.0, 1015.0}, {40.0, 56.0}}, label: 'k'
+                  Key, 0x103c5aff0, {{342.0, 1015.0}, {40.0, 56.0}}, label: 'l'
+                  Key, 0x103c5b110, {{0.0, 952.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x103c5b230, {{2.0, 1071.0}, {52.0, 56.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x103c5b350, {{0.0, 952.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103c5b470, {{62.0, 1071.0}, {40.0, 56.0}}, label: 'z'
+                  Key, 0x103c5b590, {{102.0, 1071.0}, {40.0, 56.0}}, label: 'x'
+                  Key, 0x103c5b800, {{142.0, 1071.0}, {40.0, 56.0}}, label: 'c'
+                  Key, 0x103c5b920, {{182.0, 1071.0}, {40.0, 56.0}}, label: 'v'
+                  Key, 0x103c5ba40, {{222.0, 1071.0}, {40.0, 56.0}}, label: 'b'
+                  Key, 0x103c5bb60, {{262.0, 1071.0}, {40.0, 56.0}}, label: 'n'
+                  Key, 0x103c5bc80, {{302.0, 1071.0}, {40.0, 56.0}}, label: 'm'
+                  Key, 0x103c5bda0, {{0.0, 952.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x103c5bec0, {{350.0, 1071.0}, {52.0, 56.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x103c5bfe0, {{2.0, 1127.0}, {100.0, 56.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x103c5c100, {{102.0, 1127.0}, {200.0, 56.0}}, identifier: 'space', label: ' '
+                  Button, 0x103c5c220, {{302.0, 1127.0}, {100.0, 56.0}}, identifier: 'Done', label: 'done'
+Path to element:
+ →Application, 0x10342e440, pid: 14715, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x103446db0, pid: 14715, label: 'Counter'
+  }
+
+    t =    30.17s Type '
+' into "Visible editor" TextField
+    t =    30.17s     Wait for com.natively.example.counter to idle
+    t =    30.17s     Find the "Visible editor" TextField
+    t =    30.19s     Check for interrupting elements affecting "Visible editor" TextField
+    t =    30.21s     Synthesize event
+    t =    30.44s     Wait for com.natively.example.counter to idle
+    t =    30.65s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    31.68s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    31.68s         Checking existence of `Keyboard (First Match)`
+    t =    31.70s Waiting 10.0s for "Change theme" Button to exist
+    t =    32.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Change theme" Button`
+    t =    32.74s         Checking existence of `"Change theme" Button`
+    t =    32.76s Tap "Change theme" Button
+    t =    32.76s     Wait for com.natively.example.counter to idle
+    t =    32.76s     Find the "Change theme" Button
+    t =    32.77s     Check for interrupting elements affecting "Change theme" Button
+    t =    32.79s     Synthesize event
+    t =    33.09s     Wait for com.natively.example.counter to idle
+    t =    33.10s Waiting 10.0s for "Count: 1 / dark" StaticText to exist
+    t =    34.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Count: 1 / dark" StaticText`
+    t =    34.14s         Checking existence of `"Count: 1 / dark" StaticText`
+    t =    34.16s Find the "Visible editor" TextField
+    t =    34.17s Waiting 10.0s for "Resize: off" Button to exist
+    t =    35.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Resize: off" Button`
+    t =    35.20s         Checking existence of `"Resize: off" Button`
+    t =    35.22s Tap "Resize: off" Button
+    t =    35.22s     Wait for com.natively.example.counter to idle
+    t =    35.23s     Find the "Resize: off" Button
+    t =    35.24s     Check for interrupting elements affecting "Resize: off" Button
+    t =    35.26s     Synthesize event
+    t =    35.56s     Wait for com.natively.example.counter to idle
+    t =    35.87s Waiting 10.0s for "Focus final" Button to exist
+    t =    36.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus final" Button`
+    t =    36.90s         Checking existence of `"Focus final" Button`
+    t =    36.92s Tap "Focus final" Button
+    t =    36.92s     Wait for com.natively.example.counter to idle
+    t =    36.92s     Find the "Focus final" Button
+    t =    36.93s     Check for interrupting elements affecting "Focus final" Button
+    t =    36.95s     Synthesize event
+    t =    37.25s     Wait for com.natively.example.counter to idle
+    t =    37.25s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    38.29s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    38.29s         Checking existence of `Keyboard (First Match)`
+    t =    38.30s Waiting 10.0s for "Final editor" TextField to exist
+    t =    39.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Final editor" TextField`
+    t =    39.33s         Checking existence of `"Final editor" TextField`
+    t =    39.36s Type 'last' into "Final editor" TextField
+    t =    39.36s     Wait for com.natively.example.counter to idle
+    t =    39.36s     Find the "Final editor" TextField
+    t =    39.39s     Check for interrupting elements affecting "Final editor" TextField
+    t =    39.41s     Synthesize event
+    t =    39.69s     Wait for com.natively.example.counter to idle
+    t =    39.86s Find the "Final editor" TextField
+    t =    39.89s Find the Keyboard (First Match)
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:70: error: -[ControlTests.ControlTests testNativelyScaffoldDemo] : XCTAssertLessThanOrEqual failed: ("792.0") is greater than ("574.0")
+    t =    39.90s Find the Application 'com.natively.example.counter'
+    t =    40.02s Added attachment named 'scaffold-final-editor'
+    t =    40.02s Requesting snapshot of accessibility hierarchy for app with pid 14715
+    t =    40.18s Requesting snapshot of accessibility hierarchy for app with pid 14715
+SCAFFOLD_UI final-editor Attributes: Application, 0x10342e440, pid: 14715, label: 'Counter'
+Element subtree:
+ →Application, 0x10342e440, pid: 14715, label: 'Counter'
+    Window (Main), 0x10342e020, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10343c4f0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10342f740, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10344a610, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10344bf70, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10344e1d0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10344dd50, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10344de70, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10344df90, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x10344e0b0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x10344e2f0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x10344e410, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x10344e530, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x10344e650, {{0.0, 142.0}, {402.0, 650.0}}
+                              Other, 0x10344e770, {{0.0, -176.0}, {402.0, 968.0}}
+                                StaticText, 0x10344e890, {{0.0, -176.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x10344e9b0, {{0.0, -148.0}, {402.0, 26.0}}, label: 'Count: 1 / dark'
+                                Button, 0x10344ead0, {{0.0, -122.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x10344ebf0, {{66.0, -112.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x10344ed10, {{201.0, -122.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x10344ee30, {{244.0, -112.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x10344ef50, {{0.0, -84.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x10344f070, {{41.7, -74.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x10344f190, {{134.0, -84.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x10344f2b0, {{163.0, -74.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x10344f3d0, {{268.0, -84.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x10344f4f0, {{298.7, -74.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x10344f610, {{0.0, -46.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x10344f730, {{23.0, -36.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x10431eea0, {{134.0, -46.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x1043275b0, {{165.7, -36.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x10431ea80, {{268.0, -46.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x10431d3f0, {{284.7, -36.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x10431d510, {{0.0, -8.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x10431d630, {{22.7, 2.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x10431d750, {{134.0, -8.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x10431d870, {{163.7, 2.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x10431d990, {{268.0, -8.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x10431dab0, {{285.0, 2.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x10431dbd0, {{0.0, 30.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x10431dcf0, {{161.0, 40.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x10431de10, {{0.0, 68.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained
+                                StaticText, 0x10431df30, {{0.0, 716.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x10431e050, {{0.0, 744.0}, {402.0, 48.0}}, placeholderValue: 'Final editor', value: last, Keyboard Focused
+                            StaticText, 0x10431e170, {{0.0, 792.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x10431e290, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10431e3b0, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x10431e4d0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10431e5f0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10431e710, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104328470, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x104328590, {{4.7, 529.0}, {393.0, 345.0}}, identifier: 'inputView'
+    Window, 0x1043286b0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1043287d0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1043288f0, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x104328a10, {{0.0, 529.0}, {402.0, 345.0}}
+            Other, 0x104328b30, {{0.0, 529.0}, {402.0, 345.0}}
+              Other, 0x104328c50, {{0.0, 529.0}, {402.0, 345.0}}
+                Other, 0x104328d70, {{0.0, 529.0}, {402.0, 345.0}}
+                  Other, 0x104328e90, {{0.0, 529.0}, {402.0, 345.0}}
+                    Other, 0x104328fb0, {{0.0, 529.0}, {402.0, 345.0}}
+                      Other, 0x1043290d0, {{0.0, 529.0}, {402.0, 345.0}}
+                        Other, 0x1043291f0, {{0.0, 529.0}, {402.0, 345.0}}
+                          Other, 0x104329310, {{0.0, 529.0}, {402.0, 243.0}}
+                      Other, 0x104329430, {{0.0, 529.0}, {402.0, 345.0}}
+                        Other, 0x104329550, {{0.0, 529.0}, {402.0, 243.0}}
+          Other, 0x104329670, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x104329790, {{4.7, 529.0}, {393.0, 44.0}}
+              Other, 0x1043298b0, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x1043299d0, {{4.7, -71.0}, {393.0, 1244.0}}
+                  ScrollView, 0x104329af0, {{4.7, 529.0}, {393.0, 44.0}}
+                Other, 0x104329c10, {{4.7, 529.0}, {393.0, 44.0}}
+                  Other, 0x104329d30, {{4.7, 529.0}, {393.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x104329e50, {{4.7, 529.0}, {393.0, 44.0}}
+                      Other, 0x104329f70, {{4.7, 529.0}, {393.0, 44.0}}
+                        Other, 0x10432a090, {{4.7, 529.0}, {131.0, 44.0}}, label: '“l”'
+                        Other, 0x10432a1b0, {{135.7, 529.0}, {131.0, 44.0}}, label: 'like'
+                        Other, 0x10432a2d0, {{266.7, 529.0}, {131.0, 44.0}}, label: 'let'
+          Other, 0x10432a3f0, {{0.0, 573.0}, {402.0, 301.0}}
+            Button, 0x10432a510, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x10432a630, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x10432a750, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x10432a870, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x10432a990, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x10432aab0, {{325.4, 805.4}, {0.0, 0.0}}
+          Other, 0x10432abd0, {{4.7, 573.0}, {393.0, 243.0}}
+            Keyboard, 0x10432acf0, {{4.7, 573.0}, {393.0, 243.0}}
+              Other, 0x10432ae10, {{4.7, 573.0}, {393.0, 243.0}}
+                Other, 0x10432af30, {{4.7, 573.0}, {393.0, 243.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x10432b050, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10432b170, {{6.7, 580.0}, {39.0, 56.0}}, label: 'q'
+                  Key, 0x10432b290, {{45.7, 580.0}, {39.0, 56.0}}, label: 'w'
+                  Key, 0x10432b3b0, {{84.7, 580.0}, {39.0, 56.0}}, label: 'e'
+                  Key, 0x10432b4d0, {{123.7, 580.0}, {39.3, 56.0}}, label: 'r'
+                  Key, 0x10432b5f0, {{163.0, 580.0}, {39.0, 56.0}}, label: 't'
+                  Key, 0x10432b710, {{202.0, 580.0}, {39.0, 56.0}}, label: 'y'
+                  Key, 0x10432b830, {{241.0, 580.0}, {39.3, 56.0}}, label: 'u'
+                  Key, 0x10432b950, {{280.3, 580.0}, {39.0, 56.0}}, label: 'i'
+                  Key, 0x10432ba70, {{319.3, 580.0}, {39.0, 56.0}}, label: 'o'
+                  Key, 0x10432bb90, {{358.3, 580.0}, {39.3, 56.0}}, label: 'p'
+                  Key, 0x10432bcb0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x10432bdd0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10432bef0, {{26.0, 636.0}, {39.0, 56.0}}, label: 'a'
+                  Key, 0x10432c010, {{65.0, 636.0}, {39.3, 56.0}}, label: 's'
+                  Key, 0x10432c130, {{104.3, 636.0}, {39.0, 56.0}}, label: 'd'
+                  Key, 0x10432c250, {{143.3, 636.0}, {39.0, 56.0}}, label: 'f'
+                  Key, 0x10432c370, {{182.3, 636.0}, {39.3, 56.0}}, label: 'g'
+                  Key, 0x10432c490, {{221.7, 636.0}, {39.0, 56.0}}, label: 'h'
+                  Key, 0x10432c5b0, {{260.7, 636.0}, {39.0, 56.0}}, label: 'j'
+                  Key, 0x10432c6d0, {{299.7, 636.0}, {39.3, 56.0}}, label: 'k'
+                  Key, 0x10432c7f0, {{339.0, 636.0}, {39.0, 56.0}}, label: 'l'
+                  Key, 0x10432c910, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x10432ca30, {{6.7, 692.0}, {50.7, 56.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x10432cb50, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10432cc70, {{65.0, 692.0}, {39.3, 56.0}}, label: 'z'
+                  Key, 0x10432cd90, {{104.3, 692.0}, {39.0, 56.0}}, label: 'x'
+                  Key, 0x10432d000, {{143.3, 692.0}, {39.0, 56.0}}, label: 'c'
+                  Key, 0x10432d120, {{182.3, 692.0}, {39.3, 56.0}}, label: 'v'
+                  Key, 0x10432d240, {{221.7, 692.0}, {39.0, 56.0}}, label: 'b'
+                  Key, 0x10432d360, {{260.7, 692.0}, {39.0, 56.0}}, label: 'n'
+                  Key, 0x10432d480, {{299.7, 692.0}, {39.3, 56.0}}, label: 'm'
+                  Key, 0x10432d5a0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x10432d6c0, {{346.7, 692.0}, {51.0, 56.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x10432d7e0, {{6.7, 748.0}, {97.7, 56.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x10432d900, {{104.3, 748.0}, {195.3, 56.0}}, identifier: 'space', label: ' '
+                  Button, 0x10432da20, {{299.7, 748.0}, {98.0, 56.0}}, identifier: 'Done', label: 'done'
+Path to element:
+ →Application, 0x10342e440, pid: 14715, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x103b44e00, pid: 14715, label: 'Counter'
+  }
+
+    t =    40.22s Type '
+' into "Final editor" TextField
+    t =    40.22s     Wait for com.natively.example.counter to idle
+    t =    40.23s     Find the "Final editor" TextField
+    t =    40.25s     Check for interrupting elements affecting "Final editor" TextField
+    t =    40.27s     Synthesize event
+    t =    40.50s     Wait for com.natively.example.counter to idle
+    t =    40.50s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    41.52s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    41.52s         Checking existence of `Keyboard (First Match)`
+    t =    41.53s Swipe down ScrollView (First Match)
+    t =    41.53s     Wait for com.natively.example.counter to idle
+    t =    41.54s     Find the ScrollView (First Match)
+    t =    41.55s     Check for interrupting elements affecting ScrollView
+    t =    41.56s     Synthesize event
+    t =    41.98s     Wait for com.natively.example.counter to idle
+    t =    42.56s Swipe down ScrollView (First Match)
+    t =    42.56s     Wait for com.natively.example.counter to idle
+    t =    42.56s     Find the ScrollView (First Match)
+    t =    42.57s     Check for interrupting elements affecting ScrollView
+    t =    42.59s     Synthesize event
+    t =    43.00s     Wait for com.natively.example.counter to idle
+    t =    43.51s Waiting 10.0s for "Open sheet" Button to exist
+    t =    44.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Open sheet" Button`
+    t =    44.53s         Checking existence of `"Open sheet" Button`
+    t =    44.55s Tap "Open sheet" Button
+    t =    44.55s     Wait for com.natively.example.counter to idle
+    t =    44.55s     Find the "Open sheet" Button
+    t =    44.56s     Check for interrupting elements affecting "Open sheet" Button
+    t =    44.58s     Synthesize event
+    t =    44.87s     Wait for com.natively.example.counter to idle
+    t =    45.27s Waiting 15.0s for "Scaffold sheet demo" StaticText to exist
+    t =    46.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Scaffold sheet demo" StaticText`
+    t =    46.30s         Checking existence of `"Scaffold sheet demo" StaticText`
+    t =    46.33s Find the ScrollView (First Match)
+    t =    46.34s Find the Application 'com.natively.example.counter'
+    t =    46.45s Added attachment named 'scaffold-sheet'
+    t =    46.45s Requesting snapshot of accessibility hierarchy for app with pid 14715
+    t =    46.62s Requesting snapshot of accessibility hierarchy for app with pid 14715
+SCAFFOLD_UI sheet Attributes: Application, 0x103453a30, pid: 14715, label: 'Counter'
+Element subtree:
+ →Application, 0x103453a30, pid: 14715, label: 'Counter'
+    Window (Main), 0x10344f6d0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10344bf70, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10342f740, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10344a610, {{-402.0, -874.0}, {1206.0, 2622.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup'
+          Other, 0x10342e020, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x103454250, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x103454370, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x103454490, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1034545b0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x1034546d0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1034547f0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x103454910, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x103454a30, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x103454b50, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x103454c70, {{0.0, 142.0}, {402.0, 650.0}}
+                              Other, 0x103454d90, {{0.0, 142.0}, {402.0, 968.0}}
+                                StaticText, 0x103454eb0, {{0.0, 142.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x103454fd0, {{0.0, 170.0}, {402.0, 26.0}}, label: 'Count: 1 / dark'
+                                Button, 0x1034550f0, {{0.0, 196.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x103455210, {{66.0, 206.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x103455330, {{201.0, 196.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x103455450, {{244.0, 206.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x103455570, {{0.0, 234.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x103455690, {{41.7, 244.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x1034557b0, {{134.0, 234.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x1034558d0, {{163.0, 244.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x1034559f0, {{268.0, 234.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x103455b10, {{298.7, 244.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x103455c30, {{0.0, 272.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x103455d50, {{23.0, 282.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x103455e70, {{134.0, 272.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x103455f90, {{165.7, 282.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x1034560b0, {{268.0, 272.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x1034561d0, {{284.7, 282.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x1034562f0, {{0.0, 310.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x103456410, {{22.7, 320.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x103456530, {{134.0, 310.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x103456650, {{163.7, 320.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x103456770, {{268.0, 310.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x103456890, {{285.0, 320.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x1034569b0, {{0.0, 348.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x103456ad0, {{161.0, 358.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x103456bf0, {{0.0, 386.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained
+                                StaticText, 0x103456d10, {{0.0, 1034.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x103456e30, {{0.0, 1062.0}, {402.0, 48.0}}, placeholderValue: 'Final editor', value: last
+                            StaticText, 0x103456f50, {{0.0, 792.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x103457070, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x103457190, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1034572b0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1034573d0, {{-402.0, -874.0}, {1206.0, 2622.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup'
+        Other, 0x1034574f0, {{3.1, 408.5}, {395.8, 462.4}}
+          Other, 0x103457610, {{3.1, 408.5}, {395.8, 462.4}}
+            Other, 0x103457730, {{3.1, 408.5}, {395.8, 462.4}}
+              Other, 0x103457850, {{3.1, 408.5}, {395.8, 462.4}}
+                Other, 0x103457970, {{3.1, 408.5}, {395.8, 462.4}}
+                  Other, 0x103457a90, {{3.1, 408.5}, {395.8, 462.4}}
+                    ScrollView, 0x103457bb0, {{3.1, 408.5}, {395.8, 462.4}}
+                      Other, 0x103457cd0, {{3.1, 408.5}, {395.8, 986.6}}
+                        StaticText, 0x103457df0, {{3.1, 408.5}, {395.8, 27.6}}, label: 'Scaffold sheet demo'
+                        StaticText, 0x103457f10, {{3.1, 436.0}, {395.8, 25.6}}, label: 'Count: 0 / dark'
+                        Button, 0x103458030, {{3.1, 461.6}, {197.9, 37.4}}, label: 'Increment'
+                          StaticText, 0x103458150, {{68.1, 471.5}, {67.9, 17.7}}, label: 'Increment'
+                        Button, 0x103458270, {{201.0, 461.6}, {197.9, 37.4}}, label: 'Without Scaffold'
+                          StaticText, 0x103458390, {{243.3, 471.5}, {113.2, 17.7}}, label: 'Without Scaffold'
+                        Button, 0x1034584b0, {{3.1, 499.1}, {131.9, 37.4}}, label: 'Top: off'
+                          StaticText, 0x1034585d0, {{43.1, 508.9}, {52.2, 17.7}}, label: 'Top: off'
+                        Button, 0x1034586f0, {{135.0, 499.1}, {131.9, 37.4}}, label: 'Bottom: off'
+                          StaticText, 0x103458810, {{162.6, 508.9}, {76.8, 17.7}}, label: 'Bottom: off'
+                        Button, 0x103458930, {{267.0, 499.1}, {131.9, 37.4}}, label: 'Height: 56'
+                          StaticText, 0x103458a50, {{297.5, 508.9}, {70.9, 17.7}}, label: 'Height: 56'
+                        Button, 0x103458b70, {{3.1, 536.5}, {131.9, 37.4}}, label: 'SafeArea: off'
+                          StaticText, 0x103458c90, {{25.4, 546.3}, {87.6, 17.7}}, label: 'SafeArea: off'
+                        Button, 0x103458db0, {{135.0, 536.5}, {131.9, 37.4}}, label: 'Resize: on'
+                          StaticText, 0x103458ed0, {{166.2, 546.3}, {69.9, 17.7}}, label: 'Resize: on'
+                        Button, 0x103458ff0, {{267.0, 536.5}, {131.9, 37.4}}, label: 'Change theme'
+                          StaticText, 0x103459110, {{283.4, 546.3}, {99.4, 17.7}}, label: 'Change theme'
+                        Button, 0x103459230, {{3.1, 573.9}, {131.9, 37.4}}, label: 'Focus visible'
+                          StaticText, 0x103459350, {{25.4, 583.7}, {87.6, 17.7}}, label: 'Focus visible'
+                        Button, 0x103459470, {{135.0, 573.9}, {131.9, 37.4}}, label: 'Focus final'
+                          StaticText, 0x103459590, {{164.2, 583.7}, {73.8, 17.7}}, label: 'Focus final'
+                        Button, 0x1034596b0, {{267.0, 573.9}, {131.9, 37.4}}, label: 'Hide keyboard'
+                          StaticText, 0x1034597d0, {{283.7, 583.7}, {98.5, 17.7}}, label: 'Hide keyboard'
+                        Button, 0x1034598f0, {{3.1, 611.3}, {395.8, 37.4}}, label: 'Dismiss sheet'
+                          StaticText, 0x103459a10, {{153.7, 621.1}, {94.5, 17.7}}, label: 'Dismiss sheet'
+                        TextField, 0x103459b30, {{3.1, 648.7}, {395.8, 47.3}}, placeholderValue: 'Visible editor'
+                        StaticText, 0x103459c50, {{3.1, 1286.7}, {395.8, 27.6}}, label: 'Final editor below'
+                        TextField, 0x103459d70, {{3.1, 1314.3}, {395.8, 47.3}}, placeholderValue: 'Final editor'
+          Other, 0x103459e90, {{3.1, 408.5}, {395.8, 462.4}}
+            Other, 0x103459fb0, {{3.1, 408.5}, {395.8, 462.4}}
+              Other, 0x10345a0d0, {{3.1, 408.5}, {395.8, 462.4}}
+                Other, 0x10345a1f0, {{3.1, 408.5}, {395.8, 462.4}}
+                  Other, 0x10345a310, {{3.1, 408.5}, {395.8, 462.4}}
+                    Other, 0x10345a430, {{3.1, 408.5}, {395.8, 462.4}}
+                Other, 0x10345a550, {{3.1, 408.5}, {395.8, 462.4}}
+                  Other, 0x10345a670, {{3.1, 408.5}, {395.8, 462.4}}
+    Window, 0x10345a790, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10345a8b0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10345a9d0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x103453a30, pid: 14715, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x10345aaf0, pid: 14715, label: 'Counter'
+  }
+
+    t =    46.65s Waiting 10.0s for "Top: off" Button to exist
+    t =    47.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =    47.67s         Checking existence of `"Top: off" Button`
+    t =    47.70s Tap "Top: off" Button
+    t =    47.70s     Wait for com.natively.example.counter to idle
+    t =    47.71s     Find the "Top: off" Button
+    t =    47.73s     Check for interrupting elements affecting "Top: off" Button
+    t =    47.75s     Synthesize event
+    t =    48.05s     Wait for com.natively.example.counter to idle
+    t =    48.76s Waiting 10.0s for "Bottom: off" Button to exist
+    t =    49.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =    49.80s         Checking existence of `"Bottom: off" Button`
+    t =    49.82s Tap "Bottom: off" Button
+    t =    49.82s     Wait for com.natively.example.counter to idle
+    t =    49.83s     Find the "Bottom: off" Button
+    t =    49.85s     Check for interrupting elements affecting "Bottom: off" Button
+    t =    49.87s     Synthesize event
+    t =    50.16s     Wait for com.natively.example.counter to idle
+    t =    50.87s Waiting 10.0s for "Focus visible" Button to exist
+    t =    51.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    51.91s         Checking existence of `"Focus visible" Button`
+    t =    51.93s Tap "Focus visible" Button
+    t =    51.93s     Wait for com.natively.example.counter to idle
+    t =    51.94s     Find the "Focus visible" Button
+    t =    51.96s Requesting snapshot of accessibility hierarchy for app with pid 14715
+<unknown>:0: error: -[ControlTests.ControlTests testNativelyScaffoldDemo] : Failed to tap "Focus visible" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x600002140f50>.
+Sparse tree of matches:
+→Application, pid: 14715, label: 'Counter'
+  ↳Window (Main)
+    ↳Other
+    ⋅ ↳Other
+    ⋅   ↳Other
+    ⋅     ↳Other
+    ⋅       ↳Other
+    ⋅         ↳Other
+    ⋅           ↳Other
+    ⋅             ↳ScrollView
+    ⋅               ↳Other
+    ⋅                 ↳Button, label: 'Focus visible'
+    ↳Other
+      ↳Other
+        ↳Other
+          ↳Other
+            ↳Other
+              ↳Other
+                ↳Other
+                  ↳Other
+                    ↳Other
+                      ↳Other
+                        ↳Other
+                          ↳ScrollView
+                            ↳Other
+                              ↳Button, label: 'Focus visible'
+    t =    52.00s Tear Down
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldDemo]' failed (52.332 seconds).
+Test Suite 'ControlTests' failed at 2026-10-09 19:59:37.906.
+	 Executed 1 test, with 4 failures (0 unexpected) in 52.332 (52.333) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-10-09 19:59:37.907.
+	 Executed 1 test, with 4 failures (0 unexpected) in 52.332 (52.333) seconds
+Test Suite 'Selected tests' failed at 2026-10-09 19:59:37.907.
+	 Executed 1 test, with 4 failures (0 unexpected) in 52.332 (52.334) seconds
+2026-10-09 19:59:58.712 xcodebuild[14403:10015913] [MT] IDETestOperationsObserverDebug: 75.911 elapsed -- Testing started completed.
+2026-10-09 19:59:58.712 xcodebuild[14403:10015913] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-09 19:59:58.712 xcodebuild[14403:10015913] [MT] IDETestOperationsObserverDebug: 75.911 sec, +75.911 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-15b-ios-ui.xcresult
+
+Failing tests:
+	ControlTests.testNativelyScaffoldDemo()
+	ControlTests.testNativelyScaffoldDemo()
+	ControlTests.testNativelyScaffoldDemo()
+	ControlTests.testNativelyScaffoldDemo()
+
+** TEST FAILED **
+
+Testing started

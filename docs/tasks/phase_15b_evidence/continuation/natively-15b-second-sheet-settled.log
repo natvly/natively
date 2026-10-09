@@ -1,0 +1,53 @@
+
+com.natively.android.CounterAcceptanceTest:
+Error in scaffoldPublicDemoMountedInspection(com.natively.android.CounterAcceptanceTest):
+java.lang.AssertionError: sheet-hidden bottom content expected:<2784> but was:<3504>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$geometry$lambda$12(CounterAcceptanceTest.kt:210)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda8.invoke(D8$$SyntheticClass:0)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$main$lambda$2(CounterAcceptanceTest.kt:51)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda77.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2721)
+	at android.os.Handler.handleCallback(Handler.java:1080)
+	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+	at android.os.Handler.dispatchMessage(Handler.java:126)
+	at android.os.Looper.loopOnce(Looper.java:285)
+	at android.os.Looper.loop(Looper.java:390)
+	at android.app.ActivityThread.main(ActivityThread.java:9884)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:906)
+
+
+Time: 35.835
+There was 1 failure:
+1) scaffoldPublicDemoMountedInspection(com.natively.android.CounterAcceptanceTest)
+java.lang.AssertionError: sheet-hidden bottom content expected:<2784> but was:<3504>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$geometry$lambda$12(CounterAcceptanceTest.kt:210)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda8.invoke(D8$$SyntheticClass:0)
+	at com.natively.android.CounterAcceptanceTest.scaffoldPublicDemoMountedInspection$main$lambda$2(CounterAcceptanceTest.kt:51)
+	at com.natively.android.CounterAcceptanceTest$$ExternalSyntheticLambda77.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:520)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2721)
+	at android.os.Handler.handleCallback(Handler.java:1080)
+	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+	at android.os.Handler.dispatchMessage(Handler.java:126)
+	at android.os.Looper.loopOnce(Looper.java:285)
+	at android.os.Looper.loop(Looper.java:390)
+	at android.app.ActivityThread.main(ActivityThread.java:9884)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:906)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

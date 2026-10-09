@@ -102,3 +102,38 @@ Core Constraints:
 - Rotations, insets, system gesture regions, and text-scale changes propagate through the environment model. Aspect-specific consumers rebuild only for the values they registered; widgets that intentionally transform a full descendant `MediaQuery` (such as `SafeArea`) preserve correctness of that complete child snapshot.
 - Native view identities (`NativeNodeId`) are fully preserved across rotation and orientation changes.
 - Directional layouts switch seamlessly between LTR and RTL without recreating underlying native platform views.
+
+
+## Phase 15A amendment — accepted 2026-10-09
+
+Explicit project-owner approval accepts Section 5 of
+[the Phase 15A record](../tasks/phase_15a_theme_foundation_preimplementation.md).
+The initial substrate gate remains passed with accepted limitations.
+
+- Application-root query/events use exact **192-byte NATE v3**: existing offsets
+  8–175 unchanged; version 3 at offset 4; brightness u32 at 176 (dark=0,
+  light=1); preferences u32 at 180 (highContrast=bit0, disableAnimations=bit1);
+  availability u32 at 184 (brightness=bit0, contrast=bit1, motion=bit2);
+  reserved u32 at 188 is zero. All integers are little endian.
+- Unknown bits, invalid enums, mismatched length/version and nonzero reserved
+  fields fail closed. Unavailable observations have canonical zero encodings.
+  Preserve all existing geometry validation. Unavailable brightness maps to the
+  public light fallback; contrast/motion map to false, without claiming support.
+- Existing root query/event ownership is unchanged. Legacy root v2 must fail the
+  new contract clearly. Route metrics remain exact 176-byte **NATE v2** and
+  mutation **ABI v5 is unchanged**. Context-specific root encoding is separate
+  from the existing route encoder, not a second environment channel.
+- Native v2 MediaQuery scopes provide geometry/scale, leaving appearance aspects
+  to ancestors. Root v3 supplies all three appearance aspects even where native
+  availability is absent. Aspect presence and availability remain distinct
+  internal provenance. Whole lookup registers inherited appearance dependencies.
+  Explicit MediaQueryData is a complete local override, including defaults.
+  Copy/inset transformations preserve provenance; explicit copy fields acquire
+  their corresponding aspect. No Router/Navigator change is authorised.
+- Existing native host observation owns registration, deduplication and disposal;
+  root changes use existing scheduling. Native platforms retain transient
+  interaction ownership. No new scheduler, dependency graph or native view owner.
+
+The owner also approved the minimum NativeTheme/NativeThemeData public slice and
+existing linear text scaling limitations. This amendment authorises work, not an
+acceptance claim. See the linked record for exact API inventory and finite gates.

@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "B812FEC8-F50D-4ABF-8491-E6095EBBD14C.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "rotation-presentation-samples_0_CF66A389-A8BD-49F5-AF42-CEEF84B2B572.json",
+        "timestamp" : 1791577699.528
+      }
+    ],
+    "testIdentifier" : "RunnerTests/testThemeDemoRotationGeometryAndIdentity()",
+    "testIdentifierURL" : "test://com.apple.xcode/Runner/RunnerTests/RunnerTests/testThemeDemoRotationGeometryAndIdentity"
+  }
+]

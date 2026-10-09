@@ -1,0 +1,72 @@
+Syncing Natively assets...
+✓ Synced 1 Natively asset.
+Resolving Natively runtime...
+✓ Using verified cached runtime (0.1.0-851a7be53b09c99a7ca52a5f32e5b627592ba1de)
+Launching application via managed runtime...
+Resolving dependencies...
+Downloading packages...
+! natively 0.1.0 from path ../../packages/natively (overridden)
+! natively_engine 0.1.0 from path ../../packages/natively_engine (overridden)
+! natively_ffi 0.1.0 from path ../../packages/natively_ffi (overridden)
+! natively_foundation 0.1.0 from path ../../packages/natively_foundation (overridden)
+! natively_framework 0.1.0 from path ../../packages/natively_framework (overridden)
+! natively_geometry 0.1.0 from path ../../packages/natively_geometry (overridden)
+! natively_layout 0.1.0 from path ../../packages/natively_layout (overridden)
+! natively_native_model 0.1.0 from path ../../packages/natively_native_model (overridden)
+! natively_runtime 0.1.0 from path ../../packages/natively_runtime (overridden)
+! natively_widgets 0.1.0 from path ../../packages/natively_widgets (overridden)
+Got dependencies!
+Launching lib/scaffold_demo.dart on sdk gphone16k arm64 in debug mode...
+Running Gradle task 'assembleDebug'...                              3.3s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          822ms
+D/FlutterJNI( 4260): Beginning load of flutter...
+D/FlutterJNI( 4260): flutter (null) was loaded normally!
+Syncing files to device sdk gphone16k arm64...                  
+I/atively.counter( 4260): Compiler allocated 5111KB to compile void android.view.ViewRootImpl.performTraversals()
+Syncing files to device sdk gphone16k arm64...                      10ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on sdk gphone16k arm64 is available at: http://127.0.0.1:54796/5tAqG64o4w0=/
+The Flutter DevTools debugger and profiler on sdk gphone16k arm64 is available at: http://127.0.0.1:54796/5tAqG64o4w0=/devtools/?uri=ws://127.0.0.1:54796/5tAqG64o4w0=/ws
+D/ProfileInstaller( 4260): Installing profile for com.natively.counter
+I/atively.counter( 4260): Compiler allocated 9995KB to compile com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+W/HWUI    ( 4260): Image decoding logging dropped!
+W/HWUI    ( 4260): Image decoding logging dropped!
+W/HWUI    ( 4260): Image decoding logging dropped!
+W/HWUI    ( 4260): Image decoding logging dropped!
+I/AssistStructure( 4260): Flattened final assist data: 2672 bytes, containing 1 windows, 20 views
+I/ImeTracker( 4260): com.natively.counter:67bba023: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InsetsController( 4260): show(ime(), fromIme=false)
+D/InsetsController( 4260): Setting requestedVisibleTypes to -1 (was -9)
+W/InteractionJankMonitor( 4260): Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.natively.counter
+I/ImeTracker( 4260): com.natively.counter:67bba023: onShown
+I/ImeTracker( 4260): com.natively.counter:e08e8dad: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InsetsController( 4260): hide(ime(), fromIme=false)
+W/WindowOnBackDispatcher( 4260): sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@6786228
+D/InsetsController( 4260): Setting requestedVisibleTypes to -9 (was -1)
+D/CompatChangeReporter( 4260): Compat change id reported: 395521150; UID 10213; state: ENABLED
+I/ImeTracker( 4260): com.natively.counter:37ffb2b4: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InsetsController( 4260): show(ime(), fromIme=false)
+D/InsetsController( 4260): Setting requestedVisibleTypes to -1 (was -9)
+I/ImeTracker( 4260): com.natively.counter:e08e8dad: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+W/RemoteInputConnectionImpl( 4260): requestCursorUpdates on inactive InputConnection
+W/WindowOnBackDispatcher( 4260): sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@6786228
+I/ImeTracker( 4260): com.natively.counter:37ffb2b4: onShown
+I/ImeTracker( 4260): com.natively.counter:6d33b03b: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InsetsController( 4260): hide(ime(), fromIme=false)
+W/WindowOnBackDispatcher( 4260): sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@6786228
+D/InsetsController( 4260): Setting requestedVisibleTypes to -9 (was -1)
+W/RemoteInputConnectionImpl( 4260): requestCursorUpdates on inactive InputConnection
+I/ImeTracker( 4260): system_server:17954f9f: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+W/WindowOnBackDispatcher( 4260): sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@6786228
+D/ActivityThread( 4260): Package [com.natively.counter.test] reported as REPLACED, but missing application info. Assuming REMOVED.
+D/ActivityThread( 4260): Package [com.natively.counter.test] reported as REPLACED, but missing application info. Assuming REMOVED.
+Lost connection to device.

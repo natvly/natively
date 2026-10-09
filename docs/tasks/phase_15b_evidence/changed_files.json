@@ -1,0 +1,406 @@
+{
+  "date": "2026-10-09",
+  "branch": "phase/15-theme-adaptive-design",
+  "comparison": "SHA256 against start-of-task snapshot; pre-existing untracked Stage 1 files included; does not distinguish concurrent owner edits",
+  "modified_existing": [
+    {
+      "path": "docs/API_FIDELITY.md",
+      "before_sha256": "e9e969f1567153bf2dfe748f33370a7f98354667677a36f1df2168d35737656b",
+      "after_sha256": "e8262cd253f78da8a15ca105da40ca9bbbb8b0d368f1542318d6d04058487678"
+    },
+    {
+      "path": "docs/LAYOUT.md",
+      "before_sha256": "4f97705183f81feab6d101a9bacec2e48b2da82312733dfe71181a763df3c5f7",
+      "after_sha256": "573694ab4ff81255a99177e0b174694c51bc4609eb75b58ff03e33634a1b9a8f"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "before_sha256": "497156b4937f15f045d4f1a8c7eec7c4a909680a2a775fb634b289158cf13f84",
+      "after_sha256": "cafe683a1bc9ebd564d2720792303f500bdec0a873986dac33efc0808149915e"
+    },
+    {
+      "path": "docs/TEXT_INPUT.md",
+      "before_sha256": "bd55f6986848d9050b21b007a25d6c9c48e6ba7ca38c50c8cdedd13bf4d1b568",
+      "after_sha256": "45e76bbbfa1ca0478ab19f7f1c2bbba140c1b2772affb1a9043506fbe2b0d693"
+    },
+    {
+      "path": "docs/tasks/phase_15b_scaffold_preimplementation.md",
+      "before_sha256": "95040e47fa4a6bdc0b1aab36146d7c085bf2efd40a581cf4e7a58ef26882276a",
+      "after_sha256": "246eef5c62ce0db9576b8d8ab5d2d7c7bd9d21d89a20d3aa37c47e5cd7e5a0f3"
+    },
+    {
+      "path": "example/counter/README.md",
+      "before_sha256": "1bda83582781bb245d396f941ca2a7cdc40ebd2175567b91a812b3793bfde601",
+      "after_sha256": "d402cb213dde4cc43903c610d41bb2df28d7799a4a98d60104dd3266b2f88728"
+    },
+    {
+      "path": "example/counter/ios/RunnerTests/RunnerTests.swift",
+      "before_sha256": "95c8ee68024015b814133f96983ca21bfce2ce8bad8c0755dfae29fdf71a3148",
+      "after_sha256": "81e9f205b04e1efda398dea11fb7600ebcbdf3376f5c2e64ea56f4393c3dca3c"
+    },
+    {
+      "path": "example/counter/lib/theme_acceptance.dart",
+      "before_sha256": "2cc4274a73a481f80a113c6626331dd0ac48bed19b43f6090350c3aa7777a13b",
+      "after_sha256": "1e2a9459cda6c84ba1fc3a15d9626f0988ac97eb5ffc119b0f252d28c4a1eca1"
+    },
+    {
+      "path": "example/counter/lib/theme_demo.dart",
+      "before_sha256": "72968623f27007c287662af5c0aeb9df839a1fd8f75e997e183fa204e7f5213d",
+      "after_sha256": "976dea435acaf357ec6ced2f2f960083a986deb976ec2a3cca69a26b02a293cf"
+    },
+    {
+      "path": "packages/natively/lib/natively.dart",
+      "before_sha256": "cfbd767cee299ff1eea178ac4a1a9fd5fd0c6706bfea3d80af1a51692ce1de58",
+      "after_sha256": "ab2370849c3c5b707af4f3d2b2db9b88c39e3ffcdf4fae14f0f35f13bab261b5"
+    },
+    {
+      "path": "packages/natively/lib/src/native_app.dart",
+      "before_sha256": "ee576fa3088588f8cf223cd07a64f233c0524b6d0f2de7a2d64b8e1b2a29fd67",
+      "after_sha256": "65aced79eb31e070d59ab6221eecbf7354bd89849f0e5dd67155ccb890c0f95c"
+    },
+    {
+      "path": "packages/natively/test/bootstrap_test.dart",
+      "before_sha256": "6b1662af4b4b9b62ea1f6eddbbf9781dcb793f35979df6cf4a433b6a90d36546",
+      "after_sha256": "0d8e3c4ca7661c97da230cc8fe36473e4b139a40560c7a810f72cbe56347b6ba"
+    },
+    {
+      "path": "packages/natively/test/native_theme_selection_test.dart",
+      "before_sha256": "4445383f95d2b3afe668880394cc35a541c7cea0b08c5fd53d5df5f3795ede0d",
+      "after_sha256": "33ef0dcfd998fdd24d18b8cbc9551431773f7a08e8521a9fcacd782a105e842e"
+    },
+    {
+      "path": "packages/natively_widgets/lib/natively_widgets.dart",
+      "before_sha256": "0bad859bb50451eb8e7a189512027f76501bfabfadadd7473189c341cb51ed04",
+      "after_sha256": "dc3466da94b311eac42e3a8147c41e5203ba2eb3730c0185772be59c838c1fe0"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/lazy_viewport.dart",
+      "before_sha256": "dc82f495dec478b667cb60e35aba5e2487245446639f711af2c597bb2a0f428d",
+      "after_sha256": "31a7c9c7b9e84517d365354c31c94c9e57c0d58065ecbe309fac0954c2236e34"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_control.dart",
+      "before_sha256": "08df7189b234c85c7914ebdb320c6e80d9c3aac0a94eafad063086dac1dae5bf",
+      "after_sha256": "eb12d05c49bfdb06554b788e6e7cbcbffc00ed20d4489d465bea4a6f37355f09"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_theme.dart",
+      "before_sha256": "f69d825747a48bd99e871e2793cafbf3a15e233342d959eee9526589a1f17005",
+      "after_sha256": "1b9b407265085ab3339d2484027c33f77a7080651d123bf0ad9891f2ccce0780"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/scroll_visibility.dart",
+      "before_sha256": "63a3547d92cd0e5e1e44f2df4bfd983f44a35b25184c6d170042177ac006c3df",
+      "after_sha256": "9f604fae4d0411f98f28eaa3be3f8e1d103c6ba5afe3c3725189eafa1b541ec2"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/single_child_scroll_view.dart",
+      "before_sha256": "fdf3da41afbf458e66301c7ad5832bba17c1f543909d50aa8db37d7d4f81e7a0",
+      "after_sha256": "5add212d0754fbd1322e9efb1b9ba3e2effd4940acd5256a43237f6e7658111a"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_field.dart",
+      "before_sha256": "67582fe89b04c5c44661e19b9a2d74f1ea4c5b688eca883e545d82955818eb9b",
+      "after_sha256": "1603fd8aee7ec701d92985dc6915696cb4de46205fc743673fa7047781fa6d66"
+    },
+    {
+      "path": "packages/natively_widgets/test/native_theme_test.dart",
+      "before_sha256": "7d9eeba2d50e2b0e88735346bb5e1e0b6e88c7ab19b67e448389d63c38a8ac0a",
+      "after_sha256": "2fa38982eee89b145c8a2dc6c177b4cb12fb359acd5d1dcf1f543e92be792ad8"
+    },
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "before_sha256": "f1a789419e70a502fe2924288dbafac188d3189aa9b4127c3debcb3e244ff43e",
+      "after_sha256": "0c3740229d2fe7f57c4187a9331325144e56aa2cc5868018ff7517a1bcf63882"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "docs/tasks/phase_15b_evidence/README.md",
+      "sha256": "e3e53687948cc16eeca79ead82118a4477728636608c3dae6db8bd4a40dcb8fd"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_did_show.log",
+      "sha256": "6116ea24000df1826ab6dd9f5a86e1e1835a804b26af5e93d6bc7b3a095891dd"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_did_show_summary.json",
+      "sha256": "aba0b68a1fec4fe83caee7b6afd8f7579a215301fec51225ef6b5dc261afd1e2"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_keyboard_source.log",
+      "sha256": "fba211863fc46218764347e5f77f4917991c18df74d27bc6c028da7c0b8d03d6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_keyboard_source_summary.json",
+      "sha256": "b5cd4d89fe8be4fb0810e180bcf2d647649ea82260b604dc991b2ac1be643f46"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_launch.png",
+      "sha256": "948f41eb2a122cb90fa0b3c586b62bcf70b31fc76187617ea058534f8ac21903"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui.log",
+      "sha256": "4792b487679297a7ea417642a24b0f18a321ce0295795c806259b1e2d5707f51"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/00AF5365-C6FB-4949-AB8E-9AAC6796BF0A",
+      "sha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/065AD78C-F804-48C9-9458-0D59DD2D4A61",
+      "sha256": "15204aedce18c97291b555ea7854b79c01b4ebaddd684086727f5dbe8033ceaf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/0A33240C-2A72-483F-8F80-7D3FA4D3BDBA",
+      "sha256": "ded0f7bac59cd3a327fa04d0b2628013cd15da559144a414ec25d71aa32fbf74"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/0A530D70-BED4-4B53-9EF3-CB00C50BE118",
+      "sha256": "84f04000260a3ec319486bfeca46492f4e02dbe653e114ece3f09830bc82de03"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/11C72663-6E63-461D-B6D6-B6E3B2E080B2.png",
+      "sha256": "34c12053a87b728abaab943b626c984f3071600cd946257ffc2efa9eea93b3f9"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/1384D386-A376-4B1B-9339-58AE2C2FE861",
+      "sha256": "ded0f7bac59cd3a327fa04d0b2628013cd15da559144a414ec25d71aa32fbf74"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/163F6477-D311-4FBD-9721-DA703430E2F4",
+      "sha256": "85c155ba5afaa343a9db29e514fbe7a8ab37977912db4fa5ca506737c06d05a0"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/164F80D5-3FDA-4DEF-9701-973F8AE4C16F.png",
+      "sha256": "58eb17c4872035e8aaf2674df33d1aed54674c699e89e195f4206ce25c7bb7de"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/1D486CDE-71ED-4EF2-882C-368DCFECA513",
+      "sha256": "bc09109eb7c31b3398061d410f8f71569337c1e00c0a8263437bc982ea3b7b20"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/200FB946-93B8-4135-9560-5A239DD723CD.txt",
+      "sha256": "a105b149d7daec272083a5302a28e3e5cb96efe3325062ebd1d67c6e819e1b6a"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/2747E082-AA9C-4FA0-8710-C07E99B15CC5",
+      "sha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/3CFD6B10-7737-4FE9-9F1E-3F39AA0112DA",
+      "sha256": "098bb0e0149045c86e5ba5a782743569657be345d55032c3417e717e98f91c6f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/3ED9BDB9-136F-4D1B-83E3-1E6B913B5354",
+      "sha256": "2a7d39dfd729f1dc69ba0e643234a87f6c32ff285a8ef2c1181c6aecefe766c7"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/401EB00B-7045-4776-B3C1-AB6946480B6A",
+      "sha256": "f1cb3d71bdde6ad701d37e953f7812dbf6423eec5888b342a27c810eb8e7799f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/44C9209E-0CD2-41C9-A7CB-469B93D93E9C",
+      "sha256": "9937a513ed1589f9984b24c6f57952a700e6f2bddce32a3a0972ce7b7ee3ec43"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/45D9C6F1-2DB2-4313-BBB1-3563C8045472",
+      "sha256": "6c73578f0ea225d138c4d6b10a8f5b8d68a2c5c00528620137d9d3e10cefafab"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/4E9EF0E1-6572-4732-8C3E-6E92B726B6EA",
+      "sha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/675E4BEE-9D69-4758-83E4-CC6EDC235600",
+      "sha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/6FA28FAB-BCE1-4E5F-9783-C4143A982E38",
+      "sha256": "4659fe3580ae096e9dea106fad2ca0bed7b2d72dd9d47ebd3e821148201a7b1f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/77B54589-95AA-458F-9675-C3E7B2D1627D.mp4",
+      "sha256": "89346d73afe33893926c5bbd73e59fbe47ac82006ee31fbf37bb8172d3ef927f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/7B43A322-5030-47A1-AA78-9C96358916CA",
+      "sha256": "bfa77607d766b9145ad2040a6738475c6735d7c15299b50242339b162d4fe1ff"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/82D7C31C-CC47-4B70-B29D-1470280E1F1F",
+      "sha256": "36055a9670a50c80a0dbb9e7952c52c08f1021e885eae456da8d83b2f56519e8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/84CB059E-9289-45D1-80F6-D3532346CA7A",
+      "sha256": "bc09109eb7c31b3398061d410f8f71569337c1e00c0a8263437bc982ea3b7b20"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/853AC9DD-26A0-4735-875E-634D3D58628D.png",
+      "sha256": "e4c663a1edc0762f8949315060f73864be1f8498ea3dda7c0809755a396db06f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/86C8C777-654C-41FD-B895-E65B8041C381.txt",
+      "sha256": "a287f9ab6d79187623cf0b795e2eb805d2726d23d3d36c2555348f2b0ed16a6c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/8F069930-628B-4E7F-897D-F209EBDF532B",
+      "sha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/9071DCA6-A323-40FC-80C8-6C21E2A8E88A",
+      "sha256": "6b4400e6d35c1254bd8edc1f154fe888e6d2de454c74f0ecfad974a619e036a8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/90F8C7FE-5CB6-4303-86A5-85743A6654A5.png",
+      "sha256": "825a4e48e3a410928a0434da718d97d630234112b55706365825fa382cd196c3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/91B448FE-7662-4EAB-BA44-9A974AC8B473",
+      "sha256": "33fe7d24c3bd88b300e0fabb543c7f781e6ede74dfea46ce6059088f4c6af794"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/96D2433C-D73E-4AC4-A5C9-7BA961409DF4",
+      "sha256": "4d6bac939090682ffff36c31682ed8bd485d1f7bebbef2aa5861c94a9529e65d"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/97258659-A47E-44A1-93C9-3CE8EAE9AB19",
+      "sha256": "ded0f7bac59cd3a327fa04d0b2628013cd15da559144a414ec25d71aa32fbf74"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/99D80C1F-9EDB-4CC4-A47B-BED8274393A0",
+      "sha256": "4e0d9c7fa0d79b0f74396ad54c161a2aa07851f8bee426aa677ac9aa5645b7de"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/9ABA6F82-6991-41C0-9720-B1C3156A8C7B",
+      "sha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/9C5248CF-1883-4FF0-923B-7E90CC61D5F7",
+      "sha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/A00055DC-753B-4E83-B08B-FB54D2BA5F33",
+      "sha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/AB02BC5C-C892-4718-84CB-386A54532BD4",
+      "sha256": "f1cb3d71bdde6ad701d37e953f7812dbf6423eec5888b342a27c810eb8e7799f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/AF90AA59-D651-4FB4-A562-E07D54909EA8.png",
+      "sha256": "f63a4f436f2d4e26f6dd0e318b4e4327c308e38d822b684cab54bc4a48c49610"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/B71DCCC4-F11C-4C9F-A60F-F498B9C90532",
+      "sha256": "87f1d61d23aed986db9192ef7fd868a9f9836943a87badb4515e6c75883b8f05"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/C134C006-4D50-4EBF-92E6-ADB1FA4691D5",
+      "sha256": "15204aedce18c97291b555ea7854b79c01b4ebaddd684086727f5dbe8033ceaf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/C44301C3-5953-4A59-B112-FBA6F35BA213",
+      "sha256": "15204aedce18c97291b555ea7854b79c01b4ebaddd684086727f5dbe8033ceaf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/C4DD44FC-3693-4B3F-8872-173AE9218D33",
+      "sha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/C95337CB-1A8C-47AA-B6F4-022FEC9221AD",
+      "sha256": "2e7ab816ccbd143ac81e708022c762ae044a01ce264037ea9dad3d732baa85ab"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/D102BB09-DAA2-4F61-AFBC-99DBE4380AB4",
+      "sha256": "bc09109eb7c31b3398061d410f8f71569337c1e00c0a8263437bc982ea3b7b20"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/D8C6BC94-766E-4E4A-8749-193D255066BE",
+      "sha256": "2a3017cc0fafc3f6c5d6ec0b93ec84b7a44862ea2c46077b0c7fa1dddf37d2b3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/E55135ED-90DF-4F14-A75D-0E09760179E5",
+      "sha256": "87f1d61d23aed986db9192ef7fd868a9f9836943a87badb4515e6c75883b8f05"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/E691687D-597B-47A4-9B78-3FBA87FE3DA0",
+      "sha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/F1C00AAD-82C1-4BC7-9FAF-9BBAA6858FB0",
+      "sha256": "15204aedce18c97291b555ea7854b79c01b4ebaddd684086727f5dbe8033ceaf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/F715CD14-46EF-46EB-8E4F-D83324BD27B8",
+      "sha256": "a4c79fed3a1477718cea62784cd66bf829a0d8462ed98d144f9244c3deb47ae0"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/F82CFD2C-4357-4AA3-9EDA-1C26FF1F1D3A",
+      "sha256": "bfa77607d766b9145ad2040a6738475c6735d7c15299b50242339b162d4fe1ff"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/FA7747B8-62EF-49A7-BC8D-2344036DB702",
+      "sha256": "7219b437079edabd11feaf3023bc345286e70b9953fee32be87ac15cf8bf88c7"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/FC7DBF17-9DD6-48CF-BBEA-2F5CED427718",
+      "sha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/FE0CC8EE-FDDC-475C-8D3B-6D88058BF2C4",
+      "sha256": "3bc3f083b8bd6883d3b4c4a74c4c9703e9ec4d90eb359101f44d400d0a202f49"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/manifest.json",
+      "sha256": "3f0fcff183137d4e9da8a77b5d1c2fc2b4f84ca470bfbc56486d3a186070c2b5"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_summary.json",
+      "sha256": "0f4bd21ea5f09e1b8e5fb5ffed2b05ba63ac4906aac560612ab611a411069420"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_zero_test.log",
+      "sha256": "803ace8fd59770978b3b147e52b49bc9c1466d7c35499fa10df19f20c84f7eb4"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_zero_test_summary.json",
+      "sha256": "06a12099681683e04347dca8c9712299e26ef2a9e604ef38fd4e7769a99d34d8"
+    },
+    {
+      "path": "example/counter/lib/scaffold_demo.dart",
+      "sha256": "a682f30ba3e7eedc6c9dae6bf3ac1401a03bc1e390ef608feef05ca3bc7ce970"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/scaffold.dart",
+      "sha256": "74fa470c90891453bf37a847917a1151a635d6c59f12228957a5796b0d2e6198"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_test.dart",
+      "sha256": "ce5a99c5f381d4e9a6e7c1a08c967ea540119231cfd2a031523e168662f96c62"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_visibility_test.dart",
+      "sha256": "5ff935f58427c185dccbde68b6e6d9873a326d12731dee8391eeb50e7c74d1c5"
+    }
+  ],
+  "generated_run_artifacts": [
+    {
+      "path": "example/counter/ios/Flutter/flutter_export_environment.sh",
+      "before_sha256": "088de7b0d22bb28023bce35a57c0acd5ccdbec457ebcb0ba256b6fe899667d1c",
+      "after_sha256": "346e2a46ee7d5804d5d0d72464e352b86bba0c0c61012014883c80a723ce9e06"
+    },
+    {
+      "path": "example/counter/ios/Flutter/Generated.xcconfig",
+      "before_sha256": "cc21e55e24b9885a95cc61e31fd92f8fe936e6e88c680f3fce93be0f1922fa20",
+      "after_sha256": "4efdc5758e44c94b387513cf0dad2df6e254277b2c8346a558bf8e0b1e454c99"
+    },
+    {
+      "path": "example/counter/ios/Flutter/ephemeral/flutter_native_integration.env",
+      "before_sha256": "ef4d2fda9592c5595601dc3ea19f28a9803799f2c35cb17b5999cc3077e09135",
+      "after_sha256": "6a8d8b137ac63d75748ce9c408234e6366eacebeb8e28615723aebe8a85a4f90"
+    }
+  ],
+  "missing_baseline_paths": [],
+  "protected_contract_or_production_native_changes": []
+}

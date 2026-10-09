@@ -246,3 +246,17 @@ Native hosts should expose debug-only introspection:
 - registered events
 
 This makes cross-layer bugs diagnosable without leaking these internals into the public API.
+
+
+### Phase 15A root appearance contract (approved 2026-10-09)
+
+The existing root environment owner samples appearance/contrast/motion and emits
+NATE v3 through the same initial query/event. UIKit traits and accessibility
+notifications, Android configuration/contrast/animator-setting callbacks use
+existing lifecycle disposal and deduplication. Unsupported native observations
+retain availability provenance and documented public fallbacks. Only admitted
+unoverridden properties re-resolve current native defaults; explicit colours stay
+fixed. Restore semantic UIKit colours and current Android ColorStateList, without
+resetting font metrics, active interaction state or compatible platform objects.
+The exact mappings/versions and linear-scaling limitations are specified in the
+[approved Phase 15A record](tasks/phase_15a_theme_foundation_preimplementation.md).

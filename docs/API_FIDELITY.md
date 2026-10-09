@@ -914,3 +914,71 @@ platform configuration; the zero-argument actual-platform helper is admitted.
 No unlisted TextField/TextFormField constructor parameter changes classification.
 Invalid length values fail validation; the reusable limiter also rejects them
 in release mode with ArgumentError. Counter presentation remains out of scope.
+
+
+## Phase 15A approved implementation contract — Stage 1 accepted experimentally
+
+Approval: explicit project owner, 2026-10-09. The complete pinned Flutter
+3.47.2 / Dart 3.13.2 inventory and intentional deviations are in
+[Phase 15A Sections 3 and 7](tasks/phase_15a_theme_foundation_preimplementation.md).
+Approved: NativeTheme(key,data,child), NativeThemeData(brightness,
+backgroundColor,accentColor,textStyle), copy/equality and four granular lookups;
+ThemeMode(system,light,dark), Brightness(dark,light); NativeApp/home and router
+constructors gain theme,darkTheme,themeMode. MediaQuery gains platformBrightness,
+highContrast,disableAnimations constructor/copy fields and Of/maybeOf helpers.
+Existing fields and transforms retain their contracts. The finite Stage 1 matrix
+has passed across its designated Dart, UIKit and Android layers; the implemented
+subset is recorded as experimental in [SUPPORTED_SURFACE](SUPPORTED_SURFACE.md).
+Exact evidence and limits are recorded in [Section 11](tasks/phase_15a_theme_foundation_preimplementation.md#11-stage-1-implementation-and-acceptance--2026-10-09).
+
+This native slice uses explicit builder consumption and existing native properties.
+No Material Theme/ThemeData alias, DefaultTextStyle/TextStyle.inherit, automatic
+text inheritance, OS-global appearance override, animation or shape/component
+catalogue is admitted. Scalar typography remains an intentional documented
+Android nonlinear/iOS reference-font deviation. Constructor defaults, fallback,
+local replacement and null removal follow the approved task contract.
+
+
+## Phase 15B approved bounded contract — first slice complete
+
+Owner approval on 2026-10-09 admits implementation of the exact six-argument
+Scaffold constructor and deliberate generic-slot policies in
+[Sections 3–5](tasks/phase_15b_scaffold_preimplementation.md). The full pinned
+constructor/public-member inventory remains the admission audit; omitted members
+are classified there, not silently ignored. The first slice is implemented in
+Dart. The continuation fixes the reproduced iOS keyboard/range defects and the
+independently reproduced Android range defect. Android genuine manual return
+passes on the owner-selected Pixel 10 Pro/API 37. The subsequent owner-approved
+Android clipped-content viewport and settled-route flush corrections close the
+remaining geometry/hide failures on Pixel 9 Pro/API 36: seven affected unit tests
+and one overall public-demo instrumentation test pass. See
+[final first-slice evidence](tasks/phase_15b_scaffold_preimplementation.md#14-approved-android-clipped-viewport-correction).
+The exact six-entry experimental constructor is promoted in SUPPORTED_SURFACE;
+all Stage 2/Phase 15 are not complete. Earlier failed results remain historical.
+
+The owner also explicitly approves the mechanical names `Theme` and `ThemeData`
+(previously NativeTheme / NativeThemeData). This supersedes the earlier instruction
+to retain NativeThemeData. No old-name aliases, Material defaults, new parameters,
+interpolation or automatic text-style inheritance are added. The original Stage 1
+record above describes historical names/evidence; its native token/inheritance
+contract is unchanged. Affected analysis and selection/bootstrap/theme regressions
+verify active callers without repeating the Stage 1 native acceptance programme.
+
+The subsequent explicit owner naming direction keeps Flutter-facing names even
+where behaviour differs: `Scaffold.appBar` and `Scaffold.bottomNavigationBar`
+replace the earlier `topBar` / `bottomBar` names without aliases. The pinned
+3.47.2 constructor was rechecked at Flutter commit
+`d3b14c876900e553bc736ca19295fc09e3853e8e` (Scaffold source blob
+`efe8ff9d1a32c8ddc97303605a39d84104f4b1cf`). `appBar` intentionally admits
+`Widget?`, rather than Flutter's `PreferredSizeWidget?`; both slots remain generic
+application widgets. The existing complete constructor/member inventory in the
+task record still classifies every omitted member. The approved generic bottom
+slot keyboard policy remains a documented deviation. These names do not admit
+Material defaults, native bars, tabs or navigation ownership.
+
+Before promotion, the complete pinned constructor/member inventory in Section 3
+was rechecked against `git show 3.47.2:packages/flutter/lib/src/material/scaffold.dart`.
+Every omitted parameter and relevant public member retains its recorded
+deferred/not-admitted classification. The correction adds no public parameters,
+changes no default and adds no Material compatibility promise. The generic slot,
+stateless/no ScaffoldState and native/token-default deviations remain explicit.

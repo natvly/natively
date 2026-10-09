@@ -467,3 +467,26 @@ Phase 2 implements the pure Dart constraints-based layout kernel:
 5. **Intrinsic Measurement Boundary**: Platform-neutral `IntrinsicMeasurementService` and `FakeIntrinsicMeasurementService` for deterministic text/leaf measurement tests without native host code. Fake measurements are keyed by the complete `MeasurementRequest` and fail loudly when no result or handler is registered; no character-width heuristic is used.
 6. **Layout Primitives**: `SizedBoxLayoutNode`, `PaddingLayoutNode`, `AlignLayoutNode`, and `CenterLayoutNode`.
 7. **Framework Adapter (`natively_widgets`)**: `SingleChildLayoutWidget` and `SingleChildLayoutElement` linking `Element` lifecycle to `LayoutNode` without polluting `Element` with layout geometry.
+
+## Optional Scaffold composition — approved Phase 15B first slice
+
+Owner approval: 2026-10-09. Implementation and native acceptance are recorded
+separately in [the Phase 15B task](tasks/phase_15b_scaffold_preimplementation.md).
+`natively_widgets` composes existing DecoratedBox, Padding, SafeArea, Column and
+Expanded; it introduces no layout primitive or native chrome owner.
+
+Incoming finite constraints determine the composition size. A body-only Scaffold
+applies no safe padding. Effective resize defaults true: exclude only ambient
+`viewInsets.bottom` from the whole column and apply existing `removeViewInsets`
+to bottom descendant media. Do not reconstruct independent P/V/I fields or recover
+ancestor-consumed regions. `appBar` consumes top/left/right padding through SafeArea;
+`bottomNavigationBar` consumes bottom/left/right padding. Only present bars remove their
+accounted top/bottom body padding through existing `removePadding`. Residual side
+information remains available to explicit body consumers. Appearance provenance
+and other media fields survive each existing transform.
+
+The generic bottom slot sits above the represented keyboard when resizing, and
+at the original bottom otherwise. This is a Natively policy, not native bar or
+Flutter bottomNavigationBar support. Flex overflow/unbounded-constraint behaviour
+remains explicit. No device/media-size fallback, blanket body safe padding,
+floating keyboard geometry, body extension or overlay ownership is admitted.

@@ -1,0 +1,1107 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -parallel-testing-enabled NO -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" "-only-testing:ControlTests/ControlTests/testNativelyScaffoldDemo()" -derivedDataPath /tmp/natively-15b-control-build -resultBundlePath /tmp/natively-15b-full-ios-residual-padding.xcresult
+
+Writing result bundle at path:
+	/tmp/natively-15b-full-ios-residual-padding.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -o /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+
+SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-15b-control-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-15b-control-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-15b-control-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ ControlTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/tool/ios_navigation_control/ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/tool/ios_navigation_control/ControlTests.swift (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-SwiftPerFileCompile ControlTests.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-15b-control-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-15b-control-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-15b-control-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-15b-control-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-15b-control-build/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-15b-control-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-15b-control-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-15b-control-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Ld /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests normal (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/natively-15b-control-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/natively-15b-control-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -filelist /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -framework Foundation -o /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests
+
+ExtractAppIntentsMetadata (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ControlTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk --xcode-version 27A266a --platform-family iOS --deployment-target 18.0 --bundle-identifier com.natively.uikitcontrol.tests --output /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --dependency-file /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat --stringsdata-file /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList --metadata-file-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyMetadataFileList --static-metadata-file-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-10-09 22:11:53.030 appintentsmetadataprocessor[74216:10415600] Starting appintentsmetadataprocessor export
+2026-10-09 22:11:53.033 appintentsmetadataprocessor[74216:10415600] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --scan-folder /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --scan-folder /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/PlugIns --scan-folder /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/SystemExtensions --scan-folder /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/natively-15b-control-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/natively-15b-control-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+PruneExplicitPrecompiledModules /tmp/natively-15b-control-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-15b-control-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-15b-control-build/SDKExplicitPrecompiledModules
+
+2026-10-09 22:11:54.042726+0100 ControlTests-Runner[74218:10415723] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-09 22:11:54.583.
+Test Suite 'ControlTests.xctest' started at 2026-10-09 22:11:54.584.
+Test Suite 'ControlTests' started at 2026-10-09 22:11:54.584.
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldDemo]' started.
+    t =     0.00s Start Test at 2026-10-09 22:11:54.585
+    t =     0.02s Set Up
+    t =     0.03s Open com.natively.example.counter
+    t =     0.03s     Launch com.natively.example.counter
+    t =     0.03s         Terminate com.natively.example.counter:73246
+    t =     1.17s         Setting up automation session
+    t =     1.74s         Wait for com.natively.example.counter to idle
+    t =     3.14s Waiting 30.0s for "Natively Scaffold demo" StaticText to exist
+    t =     4.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Natively Scaffold demo" StaticText`
+    t =     4.19s         Checking existence of `"Natively Scaffold demo" StaticText`
+    t =     4.24s Waiting 10.0s for "Without Scaffold" Button to exist
+    t =     5.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Without Scaffold" Button`
+    t =     5.28s         Checking existence of `"Without Scaffold" Button`
+    t =     5.29s Get all elements bound by index for: Elements matching predicate '"Without Scaffold" IN identifiers'
+    t =     5.30s Find the "Without Scaffold" Button
+    t =     5.34s Tap "Without Scaffold" Button
+    t =     5.34s     Wait for com.natively.example.counter to idle
+    t =     5.34s     Find the "Without Scaffold" Button
+    t =     5.35s     Check for interrupting elements affecting "Without Scaffold" Button
+    t =     5.37s     Synthesize event
+    t =     5.66s     Wait for com.natively.example.counter to idle
+    t =     5.67s Waiting 10.0s for "Body-only Scaffold" Button to exist
+    t =     6.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Body-only Scaffold" Button`
+    t =     6.73s         Checking existence of `"Body-only Scaffold" Button`
+    t =     6.75s Waiting 10.0s for "Body-only Scaffold" Button to exist
+    t =     7.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Body-only Scaffold" Button`
+    t =     7.79s         Checking existence of `"Body-only Scaffold" Button`
+    t =     7.81s Get all elements bound by index for: Elements matching predicate '"Body-only Scaffold" IN identifiers'
+    t =     7.83s Find the "Body-only Scaffold" Button
+    t =     7.85s Tap "Body-only Scaffold" Button
+    t =     7.85s     Wait for com.natively.example.counter to idle
+    t =     7.86s     Find the "Body-only Scaffold" Button
+    t =     7.87s     Check for interrupting elements affecting "Body-only Scaffold" Button
+    t =     7.89s     Synthesize event
+    t =     8.18s     Wait for com.natively.example.counter to idle
+    t =     8.19s Waiting 10.0s for "Increment" Button to exist
+    t =     9.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Increment" Button`
+    t =     9.24s         Checking existence of `"Increment" Button`
+    t =     9.25s Get all elements bound by index for: Elements matching predicate '"Increment" IN identifiers'
+    t =     9.27s Find the "Increment" Button
+    t =     9.29s Tap "Increment" Button
+    t =     9.29s     Wait for com.natively.example.counter to idle
+    t =     9.30s     Find the "Increment" Button
+    t =     9.31s     Check for interrupting elements affecting "Increment" Button
+    t =     9.33s     Synthesize event
+    t =     9.63s     Wait for com.natively.example.counter to idle
+    t =     9.63s Waiting 10.0s for "Count: 1 / light" StaticText to exist
+    t =    10.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Count: 1 / light" StaticText`
+    t =    10.68s         Checking existence of `"Count: 1 / light" StaticText`
+    t =    10.69s Find the ScrollView (First Match)
+    t =    10.71s Find the "Natively Scaffold demo" StaticText
+    t =    10.72s Find the Application 'com.natively.example.counter'
+    t =    10.83s Added attachment named 'scaffold-body-only'
+    t =    10.83s Requesting snapshot of accessibility hierarchy for app with pid 74241
+    t =    10.91s Requesting snapshot of accessibility hierarchy for app with pid 74241
+SCAFFOLD_UI body-only Attributes: Application, 0x102810810, pid: 74241, label: 'Counter'
+Element subtree:
+ →Application, 0x102810810, pid: 74241, label: 'Counter'
+    Window (Main), 0x102817bd0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102815530, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102814780, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1028151c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x102814e40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x102814ad0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1028158b0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x102815c00, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x102815f50, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x102816860, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x102816be0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x102816f60, {{0.0, 0.0}, {402.0, 874.0}}
+                            ScrollView, 0x1028172c0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x102817640, {{0.0, 0.0}, {402.0, 1064.0}}
+                                StaticText, 0x102818bb0, {{0.0, 62.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x102818f40, {{0.0, 90.0}, {402.0, 26.0}}, label: 'Count: 1 / light'
+                                Button, 0x102819290, {{0.0, 116.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x102819600, {{66.0, 126.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x102819960, {{201.0, 116.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x102819cc0, {{244.0, 126.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x10281a030, {{0.0, 154.0}, {134.0, 38.0}}, label: 'Top: off'
+                                  StaticText, 0x10281a390, {{40.7, 164.0}, {53.0, 18.0}}, label: 'Top: off'
+                                Button, 0x10281a700, {{134.0, 154.0}, {134.0, 38.0}}, label: 'Bottom: off'
+                                  StaticText, 0x10281ac50, {{162.0, 164.0}, {78.0, 18.0}}, label: 'Bottom: off'
+                                Button, 0x10281afc0, {{268.0, 154.0}, {134.0, 38.0}}, label: 'Height: 56'
+                                  StaticText, 0x10281b340, {{299.0, 164.0}, {72.0, 18.0}}, label: 'Height: 56'
+                                Button, 0x10281b6c0, {{0.0, 192.0}, {134.0, 38.0}}, label: 'SafeArea: off'
+                                  StaticText, 0x10281ba10, {{22.7, 202.0}, {89.0, 18.0}}, label: 'SafeArea: off'
+                                Button, 0x10281bd90, {{134.0, 192.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x10281c110, {{165.7, 202.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x10281c460, {{268.0, 192.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x10281c7f0, {{284.7, 202.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x10281cb40, {{0.0, 230.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x10281cea0, {{22.7, 240.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x10281d220, {{134.0, 230.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x10281d580, {{163.7, 240.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x10281d8e0, {{268.0, 230.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x10281dc40, {{285.0, 240.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x10281df90, {{0.0, 268.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x10281e320, {{161.0, 278.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x10281e690, {{0.0, 306.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor'
+                                StaticText, 0x10251ed60, {{0.0, 954.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x102530cc0, {{0.0, 982.0}, {402.0, 48.0}}, placeholderValue: 'Final editor'
+                  Other, 0x10252ebc0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10252e7a0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x102810810, pid: 74241, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x102628110, pid: 74241, label: 'Counter'
+  }
+
+    t =    10.93s Waiting 10.0s for "Top: off" Button to exist
+    t =    11.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =    11.97s         Checking existence of `"Top: off" Button`
+    t =    11.99s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    12.00s Find the "Top: off" Button
+    t =    12.03s Tap "Top: off" Button
+    t =    12.03s     Wait for com.natively.example.counter to idle
+    t =    12.04s     Find the "Top: off" Button
+    t =    12.06s     Check for interrupting elements affecting "Top: off" Button
+    t =    12.08s     Synthesize event
+    t =    12.37s     Wait for com.natively.example.counter to idle
+    t =    12.68s Waiting 10.0s for "Bottom: off" Button to exist
+    t =    13.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =    13.72s         Checking existence of `"Bottom: off" Button`
+    t =    13.74s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    13.77s Find the "Bottom: off" Button
+    t =    13.79s Tap "Bottom: off" Button
+    t =    13.79s     Wait for com.natively.example.counter to idle
+    t =    13.79s     Find the "Bottom: off" Button
+    t =    13.81s     Check for interrupting elements affecting "Bottom: off" Button
+    t =    13.83s     Synthesize event
+    t =    14.12s     Wait for com.natively.example.counter to idle
+    t =    14.43s Waiting 10.0s for "Generic bottom slot" StaticText to exist
+    t =    15.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Generic bottom slot" StaticText`
+    t =    15.47s         Checking existence of `"Generic bottom slot" StaticText`
+    t =    15.49s Find the "Generic top slot" StaticText
+    t =    15.51s Find the "Generic top slot" StaticText
+    t =    15.52s Find the "Generic bottom slot" StaticText
+    t =    15.53s Find the ScrollView (First Match)
+    t =    15.55s Find the "Generic top slot" StaticText
+    t =    15.56s Find the ScrollView (First Match)
+    t =    15.57s Find the "Generic bottom slot" StaticText
+    t =    15.59s Waiting 10.0s for "Height: 56" Button to exist
+    t =    16.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Height: 56" Button`
+    t =    16.63s         Checking existence of `"Height: 56" Button`
+    t =    16.65s Get all elements bound by index for: Elements matching predicate '"Height: 56" IN identifiers'
+    t =    16.67s Find the "Height: 56" Button
+    t =    16.69s Tap "Height: 56" Button
+    t =    16.69s     Wait for com.natively.example.counter to idle
+    t =    16.70s     Find the "Height: 56" Button
+    t =    16.71s     Check for interrupting elements affecting "Height: 56" Button
+    t =    16.73s     Synthesize event
+    t =    17.02s     Wait for com.natively.example.counter to idle
+    t =    17.33s Waiting 10.0s for "Height: 80" Button to exist
+    t =    18.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Height: 80" Button`
+    t =    18.37s         Checking existence of `"Height: 80" Button`
+    t =    18.40s Find the "Generic top slot" StaticText
+    t =    18.41s Waiting 10.0s for "SafeArea: off" Button to exist
+    t =    19.45s     Checking `Expect predicate `existsNoRetry == 1` for object "SafeArea: off" Button`
+    t =    19.45s         Checking existence of `"SafeArea: off" Button`
+    t =    19.46s Get all elements bound by index for: Elements matching predicate '"SafeArea: off" IN identifiers'
+    t =    19.48s Find the "SafeArea: off" Button
+    t =    19.50s Tap "SafeArea: off" Button
+    t =    19.50s     Wait for com.natively.example.counter to idle
+    t =    19.50s     Find the "SafeArea: off" Button
+    t =    19.52s     Check for interrupting elements affecting "SafeArea: off" Button
+    t =    19.53s     Synthesize event
+    t =    19.82s     Wait for com.natively.example.counter to idle
+    t =    20.13s Waiting 10.0s for "SafeArea: on" Button to exist
+    t =    21.17s     Checking `Expect predicate `existsNoRetry == 1` for object "SafeArea: on" Button`
+    t =    21.17s         Checking existence of `"SafeArea: on" Button`
+    t =    21.18s Find the ScrollView (First Match)
+    t =    21.19s Find the "Generic top slot" StaticText
+    t =    21.21s Waiting 10.0s for "Focus visible" Button to exist
+    t =    22.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    22.26s         Checking existence of `"Focus visible" Button`
+    t =    22.28s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    22.29s Find the "Focus visible" Button
+    t =    22.32s Tap "Focus visible" Button
+    t =    22.32s     Wait for com.natively.example.counter to idle
+    t =    22.32s     Find the "Focus visible" Button
+    t =    22.34s     Check for interrupting elements affecting "Focus visible" Button
+    t =    22.35s     Synthesize event
+    t =    22.64s     Wait for com.natively.example.counter to idle
+    t =    22.71s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    23.74s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    23.74s         Checking existence of `Keyboard (First Match)`
+    t =    23.76s Type 'retained' into "Visible editor" TextField
+    t =    23.76s     Wait for com.natively.example.counter to idle
+    t =    23.76s     Find the "Visible editor" TextField
+    t =    23.79s     Check for interrupting elements affecting "Visible editor" TextField
+    t =    23.82s     Synthesize event
+    t =    24.16s     Wait for com.natively.example.counter to idle
+    t =    24.16s Find the Application 'com.natively.example.counter'
+    t =    24.29s Added attachment named 'scaffold-resize-keyboard'
+    t =    24.29s Requesting snapshot of accessibility hierarchy for app with pid 74241
+    t =    24.48s Requesting snapshot of accessibility hierarchy for app with pid 74241
+SCAFFOLD_UI resize-keyboard Attributes: Application, 0x102660010, pid: 74241, label: 'Counter'
+Element subtree:
+ →Application, 0x102660010, pid: 74241, label: 'Counter'
+    Window (Main), 0x1026606d0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102661f10, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102661af0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x102662330, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x102662750, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1026616d0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1026612b0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x102660e90, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x102660a70, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x102658f00, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x102658ae0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x102662b70, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x102662c90, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x102662db0, {{0.0, 142.0}, {402.0, 339.0}}
+                              Other, 0x102662ed0, {{0.0, 142.0}, {402.0, 968.0}}
+                                StaticText, 0x102662ff0, {{0.0, 142.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x102663110, {{0.0, 170.0}, {402.0, 26.0}}, label: 'Count: 1 / light'
+                                Button, 0x102663230, {{0.0, 196.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x102663350, {{66.0, 206.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x102663470, {{201.0, 196.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x102663590, {{244.0, 206.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x1026636b0, {{0.0, 234.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x1026637d0, {{41.7, 244.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x1026638f0, {{134.0, 234.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x102663a10, {{163.0, 244.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x102663b30, {{268.0, 234.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x102663c50, {{298.7, 244.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x102663d70, {{0.0, 272.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x102663e90, {{23.0, 282.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x102663fb0, {{134.0, 272.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x1026640d0, {{165.7, 282.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x1026641f0, {{268.0, 272.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x102664310, {{284.7, 282.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x102664430, {{0.0, 310.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x102664550, {{22.7, 320.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x102664670, {{134.0, 310.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x102664790, {{163.7, 320.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x1026648b0, {{268.0, 310.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x1026649d0, {{285.0, 320.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x102664af0, {{0.0, 348.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x102664c10, {{161.0, 358.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x102664d30, {{0.0, 386.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained, Keyboard Focused
+                                StaticText, 0x102664e50, {{0.0, 1034.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x102664f70, {{0.0, 1062.0}, {402.0, 48.0}}, placeholderValue: 'Final editor'
+                            StaticText, 0x102665090, {{0.0, 481.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x1026651b0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x1026652d0, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1026653f0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102665510, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102665630, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102665750, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x102665870, {{4.7, 529.0}, {393.0, 345.0}}, identifier: 'inputView'
+    Window, 0x102665990, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102665ab0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102665bd0, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x102665cf0, {{0.0, 529.0}, {402.0, 345.0}}
+            Other, 0x102665e10, {{0.0, 529.0}, {402.0, 345.0}}
+              Other, 0x102665f30, {{0.0, 529.0}, {402.0, 345.0}}
+                Other, 0x102666050, {{0.0, 529.0}, {402.0, 345.0}}
+                  Other, 0x102666170, {{0.0, 529.0}, {402.0, 345.0}}
+                    Other, 0x102666290, {{0.0, 529.0}, {402.0, 345.0}}
+                      Other, 0x1026663b0, {{0.0, 529.0}, {402.0, 345.0}}
+                        Other, 0x1026664d0, {{0.0, 529.0}, {402.0, 345.0}}
+                      Other, 0x1026665f0, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x102666710, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x102666830, {{4.7, 529.0}, {393.0, 44.0}}
+              Other, 0x102666950, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x102666a70, {{4.7, -71.0}, {393.0, 1244.0}}
+                  ScrollView, 0x102666b90, {{4.7, 529.0}, {393.0, 44.0}}
+                Other, 0x102666cb0, {{4.7, 529.0}, {393.0, 44.0}}
+                  Other, 0x102666dd0, {{4.7, 529.0}, {393.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x102666ef0, {{4.7, 529.0}, {393.0, 44.0}}
+                      Other, 0x102667010, {{4.7, 529.0}, {393.0, 44.0}}
+                        Other, 0x102667130, {{4.7, 529.0}, {131.0, 44.0}}, label: '“r”'
+                        Other, 0x102667250, {{135.7, 529.0}, {131.0, 44.0}}, label: 'right'
+                        Other, 0x102667370, {{266.7, 529.0}, {131.0, 44.0}}, label: 'really'
+          Other, 0x102667490, {{0.0, 573.0}, {402.0, 301.0}}
+            Button, 0x1026675b0, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x1026676d0, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x1026677f0, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x102667910, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x102667a30, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x102667b50, {{325.4, 805.4}, {0.0, 0.0}}
+          Other, 0x102667c70, {{4.7, 573.0}, {393.0, 243.0}}
+            Keyboard, 0x102667d90, {{4.7, 573.0}, {393.0, 243.0}}
+              Other, 0x102667eb0, {{4.7, 573.0}, {393.0, 243.0}}
+                Other, 0x102667fd0, {{4.7, 573.0}, {393.0, 243.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x1026680f0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x102668210, {{6.7, 580.0}, {39.0, 56.0}}, label: 'q'
+                  Key, 0x102668330, {{45.7, 580.0}, {39.0, 56.0}}, label: 'w'
+                  Key, 0x102668450, {{84.7, 580.0}, {39.0, 56.0}}, label: 'e'
+                  Key, 0x102668570, {{123.7, 580.0}, {39.3, 56.0}}, label: 'r'
+                  Key, 0x102668690, {{163.0, 580.0}, {39.0, 56.0}}, label: 't'
+                  Key, 0x1026687b0, {{202.0, 580.0}, {39.0, 56.0}}, label: 'y'
+                  Key, 0x1026688d0, {{241.0, 580.0}, {39.3, 56.0}}, label: 'u'
+                  Key, 0x1026689f0, {{280.3, 580.0}, {39.0, 56.0}}, label: 'i'
+                  Key, 0x102668b10, {{319.3, 580.0}, {39.0, 56.0}}, label: 'o'
+                  Key, 0x102668c30, {{358.3, 580.0}, {39.3, 56.0}}, label: 'p'
+                  Key, 0x102668d50, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x102668e70, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x102668f90, {{26.0, 636.0}, {39.0, 56.0}}, label: 'a'
+                  Key, 0x1026690b0, {{65.0, 636.0}, {39.3, 56.0}}, label: 's'
+                  Key, 0x1026691e0, {{104.3, 636.0}, {39.0, 56.0}}, label: 'd'
+                  Key, 0x102669300, {{143.3, 636.0}, {39.0, 56.0}}, label: 'f'
+                  Key, 0x102669420, {{182.3, 636.0}, {39.3, 56.0}}, label: 'g'
+                  Key, 0x102669540, {{221.7, 636.0}, {39.0, 56.0}}, label: 'h'
+                  Key, 0x102669660, {{260.7, 636.0}, {39.0, 56.0}}, label: 'j'
+                  Key, 0x102669780, {{299.7, 636.0}, {39.3, 56.0}}, label: 'k'
+                  Key, 0x1026698a0, {{339.0, 636.0}, {39.0, 56.0}}, label: 'l'
+                  Key, 0x1026699c0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x102669ae0, {{6.7, 692.0}, {50.7, 56.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x102669c00, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x102669d20, {{65.0, 692.0}, {39.3, 56.0}}, label: 'z'
+                  Key, 0x102669e40, {{104.3, 692.0}, {39.0, 56.0}}, label: 'x'
+                  Key, 0x10266a0b0, {{143.3, 692.0}, {39.0, 56.0}}, label: 'c'
+                  Key, 0x10266a1d0, {{182.3, 692.0}, {39.3, 56.0}}, label: 'v'
+                  Key, 0x10266a2f0, {{221.7, 692.0}, {39.0, 56.0}}, label: 'b'
+                  Key, 0x10266a410, {{260.7, 692.0}, {39.0, 56.0}}, label: 'n'
+                  Key, 0x10266a530, {{299.7, 692.0}, {39.3, 56.0}}, label: 'm'
+                  Key, 0x10266a650, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x102827b80, {{346.7, 692.0}, {51.0, 56.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x102810810, {{6.7, 748.0}, {97.7, 56.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x102817bd0, {{104.3, 748.0}, {195.3, 56.0}}, identifier: 'space', label: ' '
+                  Button, 0x102815530, {{299.7, 748.0}, {98.0, 56.0}}, identifier: 'Done', label: 'done'
+Path to element:
+ →Application, 0x102660010, pid: 74241, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x102814ad0, pid: 74241, label: 'Counter'
+  }
+
+    t =    24.53s Find the "Generic bottom slot" StaticText
+    t =    24.55s Find the Keyboard (First Match)
+    t =    24.56s Find the ScrollView (First Match)
+    t =    24.59s Find the "Generic bottom slot" StaticText
+    t =    24.61s Type '
+' into "Visible editor" TextField
+    t =    24.61s     Wait for com.natively.example.counter to idle
+    t =    24.62s     Find the "Visible editor" TextField
+    t =    24.64s     Check for interrupting elements affecting "Visible editor" TextField
+    t =    24.66s     Synthesize event
+    t =    24.89s     Wait for com.natively.example.counter to idle
+    t =    24.89s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    25.93s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    25.94s         Checking existence of `Keyboard (First Match)`
+    t =    25.95s Waiting 10.0s for "Resize: on" Button to exist
+    t =    27.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Resize: on" Button`
+    t =    27.01s         Checking existence of `"Resize: on" Button`
+    t =    27.03s Get all elements bound by index for: Elements matching predicate '"Resize: on" IN identifiers'
+    t =    27.05s Find the "Resize: on" Button
+    t =    27.08s Tap "Resize: on" Button
+    t =    27.08s     Wait for com.natively.example.counter to idle
+    t =    27.08s     Find the "Resize: on" Button
+    t =    27.10s     Check for interrupting elements affecting "Resize: on" Button
+    t =    27.12s     Synthesize event
+    t =    27.43s     Wait for com.natively.example.counter to idle
+    t =    27.73s Waiting 10.0s for "Focus visible" Button to exist
+    t =    28.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    28.77s         Checking existence of `"Focus visible" Button`
+    t =    28.79s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    28.80s Find the "Focus visible" Button
+    t =    28.83s Tap "Focus visible" Button
+    t =    28.83s     Wait for com.natively.example.counter to idle
+    t =    28.84s     Find the "Focus visible" Button
+    t =    28.85s     Check for interrupting elements affecting "Focus visible" Button
+    t =    28.87s     Synthesize event
+    t =    29.17s     Wait for com.natively.example.counter to idle
+    t =    29.42s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    30.46s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    30.46s         Checking existence of `Keyboard (First Match)`
+    t =    30.48s Find the "Generic bottom slot" StaticText
+    t =    30.52s Find the Application 'com.natively.example.counter'
+    t =    30.53s Find the ScrollView (First Match)
+    t =    30.56s Find the "Generic bottom slot" StaticText
+    t =    30.59s Find the Application 'com.natively.example.counter'
+    t =    30.71s Added attachment named 'scaffold-no-resize-keyboard'
+    t =    30.71s Requesting snapshot of accessibility hierarchy for app with pid 74241
+    t =    30.89s Requesting snapshot of accessibility hierarchy for app with pid 74241
+SCAFFOLD_UI no-resize-keyboard Attributes: Application, 0x10266eeb0, pid: 74241, label: 'Counter'
+Element subtree:
+ →Application, 0x10266eeb0, pid: 74241, label: 'Counter'
+    Window (Main), 0x102661af0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102662750, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1026616d0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x102662330, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x102661f10, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1026612b0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x102660e90, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x102660a70, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x102658f00, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x102658ae0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x102675d20, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x102663830, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x102663950, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x102663a70, {{0.0, 142.0}, {402.0, 684.0}}
+                              Other, 0x102663b90, {{0.0, 142.0}, {402.0, 968.0}}
+                                StaticText, 0x102663cb0, {{0.0, 142.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x102663dd0, {{0.0, 170.0}, {402.0, 26.0}}, label: 'Count: 1 / light'
+                                Button, 0x102663ef0, {{0.0, 196.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x102664010, {{66.0, 206.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x102664130, {{201.0, 196.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x102664250, {{244.0, 206.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x102664370, {{0.0, 234.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x102664490, {{41.7, 244.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x1026645b0, {{134.0, 234.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x1026646d0, {{163.0, 244.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x1026647f0, {{268.0, 234.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x102664910, {{298.7, 244.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x102664a30, {{0.0, 272.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x102664b50, {{23.0, 282.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x102664c70, {{134.0, 272.0}, {134.0, 38.0}}, label: 'Resize: off'
+                                  StaticText, 0x102664d90, {{165.0, 282.0}, {72.0, 18.0}}, label: 'Resize: off'
+                                Button, 0x102664eb0, {{268.0, 272.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x102664fd0, {{284.7, 282.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x1026650f0, {{0.0, 310.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x102665210, {{22.7, 320.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x102665330, {{134.0, 310.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x102665450, {{163.7, 320.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x102665570, {{268.0, 310.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x102665690, {{285.0, 320.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x1026657b0, {{0.0, 348.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x1026658d0, {{161.0, 358.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x1026659f0, {{0.0, 386.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained, Keyboard Focused
+                                StaticText, 0x102665b10, {{0.0, 1034.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x102665c30, {{0.0, 1062.0}, {402.0, 48.0}}, placeholderValue: 'Final editor'
+                            StaticText, 0x102665d50, {{0.0, 826.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x102665e70, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x102665f90, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x1026660b0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1026661d0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1026662f0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102666410, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x102666530, {{4.7, 529.0}, {393.0, 345.0}}, identifier: 'inputView'
+    Window, 0x102666650, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102666770, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102666890, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x1026669b0, {{0.0, 529.0}, {402.0, 345.0}}
+            Other, 0x102666ad0, {{0.0, 529.0}, {402.0, 345.0}}
+              Other, 0x102666bf0, {{0.0, 529.0}, {402.0, 345.0}}
+                Other, 0x102666d10, {{0.0, 529.0}, {402.0, 345.0}}
+                  Other, 0x102666e30, {{0.0, 529.0}, {402.0, 345.0}}
+                    Other, 0x102666f50, {{0.0, 529.0}, {402.0, 345.0}}
+                      Other, 0x102667070, {{0.0, 529.0}, {402.0, 345.0}}
+                        Other, 0x102667190, {{0.0, 529.0}, {402.0, 345.0}}
+                          Other, 0x1026672b0, {{0.0, 529.0}, {402.0, 243.0}}
+                      Other, 0x1026673d0, {{0.0, 529.0}, {402.0, 345.0}}
+                        Other, 0x1026674f0, {{0.0, 529.0}, {402.0, 243.0}}
+          Other, 0x102667610, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x102667730, {{4.7, 529.0}, {393.0, 44.0}}
+              Other, 0x102667850, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x102667970, {{4.7, -71.0}, {393.0, 1244.0}}
+                  ScrollView, 0x102667a90, {{4.7, 529.0}, {393.0, 44.0}}
+                Other, 0x102667bb0, {{4.7, 529.0}, {393.0, 44.0}}
+                  Other, 0x102667cd0, {{4.7, 529.0}, {393.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x102667df0, {{4.7, 529.0}, {393.0, 44.0}}
+                      Other, 0x102667f10, {{4.7, 529.0}, {393.0, 44.0}}
+                        Other, 0x102562660, {{4.7, 529.0}, {131.0, 44.0}}, label: '“retained”'
+                        Other, 0x102565700, {{135.7, 529.0}, {131.0, 44.0}}, label: 'retainer'
+                        Other, 0x102565250, {{266.7, 529.0}, {131.0, 44.0}}, label: 'retainers'
+          Other, 0x102567000, {{0.0, 573.0}, {402.0, 301.0}}
+            Button, 0x1025674f0, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x10256bcb0, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x10256b670, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x10256b250, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x10256ae30, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x10256aa10, {{325.4, 805.4}, {0.0, 0.0}}
+          Other, 0x10256a5f0, {{4.7, 573.0}, {393.0, 243.0}}
+            Keyboard, 0x102566580, {{4.7, 573.0}, {393.0, 243.0}}
+              Other, 0x102569770, {{4.7, 573.0}, {393.0, 243.0}}
+                Other, 0x102569b90, {{4.7, 573.0}, {393.0, 243.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x102569fb0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x102560040, {{6.7, 580.0}, {39.0, 56.0}}, label: 'q'
+                  Key, 0x1025645b0, {{45.7, 580.0}, {39.0, 56.0}}, label: 'w'
+                  Key, 0x102530cc0, {{84.7, 580.0}, {39.0, 56.0}}, label: 'e'
+                  Key, 0x10256c0d0, {{123.7, 580.0}, {39.3, 56.0}}, label: 'r'
+                  Key, 0x10256c1f0, {{163.0, 580.0}, {39.0, 56.0}}, label: 't'
+                  Key, 0x10256c310, {{202.0, 580.0}, {39.0, 56.0}}, label: 'y'
+                  Key, 0x10256c430, {{241.0, 580.0}, {39.3, 56.0}}, label: 'u'
+                  Key, 0x10256c550, {{280.3, 580.0}, {39.0, 56.0}}, label: 'i'
+                  Key, 0x10256c670, {{319.3, 580.0}, {39.0, 56.0}}, label: 'o'
+                  Key, 0x10256c790, {{358.3, 580.0}, {39.3, 56.0}}, label: 'p'
+                  Key, 0x10256c8b0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x10256c9d0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10256caf0, {{26.0, 636.0}, {39.0, 56.0}}, label: 'a'
+                  Key, 0x10256cc10, {{65.0, 636.0}, {39.3, 56.0}}, label: 's'
+                  Key, 0x10256cd30, {{104.3, 636.0}, {39.0, 56.0}}, label: 'd'
+                  Key, 0x10256ce50, {{143.3, 636.0}, {39.0, 56.0}}, label: 'f'
+                  Key, 0x10256cf70, {{182.3, 636.0}, {39.3, 56.0}}, label: 'g'
+                  Key, 0x10256d090, {{221.7, 636.0}, {39.0, 56.0}}, label: 'h'
+                  Key, 0x10256d1b0, {{260.7, 636.0}, {39.0, 56.0}}, label: 'j'
+                  Key, 0x10256d2d0, {{299.7, 636.0}, {39.3, 56.0}}, label: 'k'
+                  Key, 0x10256d3f0, {{339.0, 636.0}, {39.0, 56.0}}, label: 'l'
+                  Key, 0x10256d510, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x10256d630, {{6.7, 692.0}, {50.7, 56.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x10256d750, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10256d870, {{65.0, 692.0}, {39.3, 56.0}}, label: 'z'
+                  Key, 0x10256d990, {{104.3, 692.0}, {39.0, 56.0}}, label: 'x'
+                  Key, 0x10256dc00, {{143.3, 692.0}, {39.0, 56.0}}, label: 'c'
+                  Key, 0x10256dd20, {{182.3, 692.0}, {39.3, 56.0}}, label: 'v'
+                  Key, 0x10256de40, {{221.7, 692.0}, {39.0, 56.0}}, label: 'b'
+                  Key, 0x10256df60, {{260.7, 692.0}, {39.0, 56.0}}, label: 'n'
+                  Key, 0x10256e080, {{299.7, 692.0}, {39.3, 56.0}}, label: 'm'
+                  Key, 0x10256e1a0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x10256e2c0, {{346.7, 692.0}, {51.0, 56.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x10256e3e0, {{6.7, 748.0}, {97.7, 56.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x10256e500, {{104.3, 748.0}, {195.3, 56.0}}, identifier: 'space', label: ' '
+                  Button, 0x10256e620, {{299.7, 748.0}, {98.0, 56.0}}, identifier: 'Done', label: 'done'
+Path to element:
+ →Application, 0x10266eeb0, pid: 74241, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x1026688b0, pid: 74241, label: 'Counter'
+  }
+
+    t =    30.93s Type '
+' into "Visible editor" TextField
+    t =    30.94s     Wait for com.natively.example.counter to idle
+    t =    30.94s     Find the "Visible editor" TextField
+    t =    30.96s     Check for interrupting elements affecting "Visible editor" TextField
+    t =    30.99s     Synthesize event
+    t =    31.21s     Wait for com.natively.example.counter to idle
+    t =    31.21s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    32.25s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    32.25s         Checking existence of `Keyboard (First Match)`
+    t =    32.27s Waiting 10.0s for "Change theme" Button to exist
+    t =    33.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Change theme" Button`
+    t =    33.31s         Checking existence of `"Change theme" Button`
+    t =    33.32s Get all elements bound by index for: Elements matching predicate '"Change theme" IN identifiers'
+    t =    33.34s Find the "Change theme" Button
+    t =    33.37s Tap "Change theme" Button
+    t =    33.37s     Wait for com.natively.example.counter to idle
+    t =    33.37s     Find the "Change theme" Button
+    t =    33.39s     Check for interrupting elements affecting "Change theme" Button
+    t =    33.40s     Synthesize event
+    t =    33.70s     Wait for com.natively.example.counter to idle
+    t =    33.70s Waiting 10.0s for "Count: 1 / dark" StaticText to exist
+    t =    34.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Count: 1 / dark" StaticText`
+    t =    34.74s         Checking existence of `"Count: 1 / dark" StaticText`
+    t =    34.76s Find the "Visible editor" TextField
+    t =    34.77s Waiting 10.0s for "Resize: off" Button to exist
+    t =    35.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Resize: off" Button`
+    t =    35.88s         Checking existence of `"Resize: off" Button`
+    t =    35.96s Get all elements bound by index for: Elements matching predicate '"Resize: off" IN identifiers'
+    t =    36.02s Find the "Resize: off" Button
+    t =    36.05s Tap "Resize: off" Button
+    t =    36.05s     Wait for com.natively.example.counter to idle
+    t =    36.05s     Find the "Resize: off" Button
+    t =    36.08s     Check for interrupting elements affecting "Resize: off" Button
+    t =    36.10s     Synthesize event
+    t =    36.41s     Wait for com.natively.example.counter to idle
+    t =    36.72s Waiting 10.0s for "Focus final" Button to exist
+    t =    37.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus final" Button`
+    t =    37.77s         Checking existence of `"Focus final" Button`
+    t =    37.80s Get all elements bound by index for: Elements matching predicate '"Focus final" IN identifiers'
+    t =    37.82s Find the "Focus final" Button
+    t =    37.86s Tap "Focus final" Button
+    t =    37.86s     Wait for com.natively.example.counter to idle
+    t =    37.86s     Find the "Focus final" Button
+    t =    37.88s     Check for interrupting elements affecting "Focus final" Button
+    t =    37.90s     Synthesize event
+    t =    38.23s     Wait for com.natively.example.counter to idle
+    t =    38.47s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    39.51s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    39.51s         Checking existence of `Keyboard (First Match)`
+    t =    39.52s Waiting 10.0s for "Final editor" TextField to exist
+    t =    40.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Final editor" TextField`
+    t =    40.55s         Checking existence of `"Final editor" TextField`
+    t =    40.58s Type 'last' into "Final editor" TextField
+    t =    40.58s     Wait for com.natively.example.counter to idle
+    t =    40.58s     Find the "Final editor" TextField
+    t =    40.61s     Check for interrupting elements affecting "Final editor" TextField
+    t =    40.64s     Synthesize event
+    t =    40.91s     Wait for com.natively.example.counter to idle
+    t =    40.92s Find the "Final editor" TextField
+    t =    40.95s Find the Keyboard (First Match)
+    t =    40.96s Find the Application 'com.natively.example.counter'
+    t =    41.09s Added attachment named 'scaffold-final-editor'
+    t =    41.09s Requesting snapshot of accessibility hierarchy for app with pid 74241
+    t =    41.42s Requesting snapshot of accessibility hierarchy for app with pid 74241
+SCAFFOLD_UI final-editor Attributes: Application, 0x106c06190, pid: 74241, label: 'Counter'
+Element subtree:
+ →Application, 0x106c06190, pid: 74241, label: 'Counter'
+    Window (Main), 0x106c062b0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x106c06670, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10242e660, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10242eda0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10242f110, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10242dc30, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10243ff50, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1024667f0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x102461b90, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x10243c070, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x10245fa90, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x10243ddf0, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x10243e430, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x106b05b00, {{0.0, 142.0}, {402.0, 339.0}}
+                              Other, 0x102828250, {{0.0, -487.0}, {402.0, 968.0}}
+                                StaticText, 0x102814e40, {{0.0, -487.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x1028151c0, {{0.0, -459.0}, {402.0, 26.0}}, label: 'Count: 1 / dark'
+                                Button, 0x102815c00, {{0.0, -433.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x1028158b0, {{66.0, -423.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x10282a8d0, {{201.0, -433.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x10282dcc0, {{244.0, -423.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x10282d600, {{0.0, -395.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x10282d290, {{41.7, -385.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x10282cf40, {{134.0, -395.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x10266eeb0, {{163.0, -385.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x102658f00, {{268.0, -395.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x102660a70, {{298.7, -385.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x102660e90, {{0.0, -357.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x102662330, {{23.0, -347.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x102661af0, {{134.0, -357.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x102662750, {{165.7, -347.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x1026616d0, {{268.0, -357.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x102658ae0, {{284.7, -347.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x102675d20, {{0.0, -319.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x102687900, {{22.7, -309.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x1026874e0, {{134.0, -319.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x1026870c0, {{163.7, -309.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x102686ca0, {{268.0, -319.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x102686880, {{285.0, -309.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x102686460, {{0.0, -281.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x102686040, {{161.0, -271.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x102685c20, {{0.0, -243.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained
+                                StaticText, 0x102685800, {{0.0, 405.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x1026853e0, {{0.0, 433.0}, {402.0, 48.0}}, placeholderValue: 'Final editor', value: last, Keyboard Focused
+                            StaticText, 0x102684fc0, {{0.0, 481.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x10282cbf0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10282c880, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x10282c530, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10282ba20, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10282edb0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10282ea50, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x10282ff50, {{4.7, 529.0}, {393.0, 345.0}}, identifier: 'inputView'
+    Window, 0x1028302d0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102830620, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10282fc00, {{0.0, 529.0}, {402.0, 345.0}}
+          Other, 0x10282f880, {{0.0, 529.0}, {402.0, 345.0}}
+            Other, 0x10282f4f0, {{0.0, 529.0}, {402.0, 345.0}}
+              Other, 0x106920470, {{0.0, 529.0}, {402.0, 345.0}}
+                Other, 0x1069225f0, {{0.0, 529.0}, {402.0, 345.0}}
+                  Other, 0x106922710, {{0.0, 529.0}, {402.0, 345.0}}
+                    Other, 0x106922830, {{0.0, 529.0}, {402.0, 345.0}}
+                      Other, 0x106922950, {{0.0, 529.0}, {402.0, 345.0}}
+                        Other, 0x106922a70, {{0.0, 529.0}, {402.0, 345.0}}
+                          Other, 0x106922b90, {{0.0, 529.0}, {402.0, 243.0}}
+                      Other, 0x106922cb0, {{0.0, 529.0}, {402.0, 345.0}}
+                        Other, 0x106922dd0, {{0.0, 529.0}, {402.0, 243.0}}
+          Other, 0x106922ef0, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x106923010, {{4.7, 529.0}, {393.0, 44.0}}
+              Other, 0x106923130, {{4.7, 529.0}, {393.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x106923250, {{4.7, -71.0}, {393.0, 1244.0}}
+                  ScrollView, 0x106923370, {{4.7, 529.0}, {393.0, 44.0}}
+                Other, 0x106923490, {{4.7, 529.0}, {393.0, 44.0}}
+                  Other, 0x1069235b0, {{4.7, 529.0}, {393.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x1069236d0, {{4.7, 529.0}, {393.0, 44.0}}
+                      Other, 0x1069237f0, {{4.7, 529.0}, {393.0, 44.0}}
+                        Other, 0x106923910, {{4.7, 529.0}, {131.0, 44.0}}, label: '“l”'
+                        Other, 0x106923a30, {{135.7, 529.0}, {131.0, 44.0}}, label: 'like'
+                        Other, 0x106923b50, {{266.7, 529.0}, {131.0, 44.0}}, label: 'let'
+          Other, 0x106923c70, {{0.0, 573.0}, {402.0, 301.0}}
+            Button, 0x106923d90, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x106923eb0, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x106923fd0, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x1069240f0, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x106924210, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x106924330, {{325.4, 805.4}, {0.0, 0.0}}
+          Other, 0x106924450, {{4.7, 573.0}, {393.0, 243.0}}
+            Keyboard, 0x106924570, {{4.7, 573.0}, {393.0, 243.0}}
+              Other, 0x106924690, {{4.7, 573.0}, {393.0, 243.0}}
+                Other, 0x1069247b0, {{4.7, 573.0}, {393.0, 243.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x1069248d0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1069249f0, {{6.7, 580.0}, {39.0, 56.0}}, label: 'q'
+                  Key, 0x106924b10, {{45.7, 580.0}, {39.0, 56.0}}, label: 'w'
+                  Key, 0x106924c30, {{84.7, 580.0}, {39.0, 56.0}}, label: 'e'
+                  Key, 0x106924d50, {{123.7, 580.0}, {39.3, 56.0}}, label: 'r'
+                  Key, 0x106924e70, {{163.0, 580.0}, {39.0, 56.0}}, label: 't'
+                  Key, 0x106924f90, {{202.0, 580.0}, {39.0, 56.0}}, label: 'y'
+                  Key, 0x1069250b0, {{241.0, 580.0}, {39.3, 56.0}}, label: 'u'
+                  Key, 0x1069251d0, {{280.3, 580.0}, {39.0, 56.0}}, label: 'i'
+                  Key, 0x1069252f0, {{319.3, 580.0}, {39.0, 56.0}}, label: 'o'
+                  Key, 0x106925410, {{358.3, 580.0}, {39.3, 56.0}}, label: 'p'
+                  Key, 0x106925530, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x106925650, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x106925770, {{26.0, 636.0}, {39.0, 56.0}}, label: 'a'
+                  Key, 0x106925890, {{65.0, 636.0}, {39.3, 56.0}}, label: 's'
+                  Key, 0x1069259b0, {{104.3, 636.0}, {39.0, 56.0}}, label: 'd'
+                  Key, 0x106925ad0, {{143.3, 636.0}, {39.0, 56.0}}, label: 'f'
+                  Key, 0x106925bf0, {{182.3, 636.0}, {39.3, 56.0}}, label: 'g'
+                  Key, 0x106925d10, {{221.7, 636.0}, {39.0, 56.0}}, label: 'h'
+                  Key, 0x106925e30, {{260.7, 636.0}, {39.0, 56.0}}, label: 'j'
+                  Key, 0x106925f50, {{299.7, 636.0}, {39.3, 56.0}}, label: 'k'
+                  Key, 0x106926070, {{339.0, 636.0}, {39.0, 56.0}}, label: 'l'
+                  Key, 0x106926190, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x1069262b0, {{6.7, 692.0}, {50.7, 56.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x1069263d0, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1069264f0, {{65.0, 692.0}, {39.3, 56.0}}, label: 'z'
+                  Key, 0x106926610, {{104.3, 692.0}, {39.0, 56.0}}, label: 'x'
+                  Key, 0x106926880, {{143.3, 692.0}, {39.0, 56.0}}, label: 'c'
+                  Key, 0x1069269a0, {{182.3, 692.0}, {39.3, 56.0}}, label: 'v'
+                  Key, 0x106926ac0, {{221.7, 692.0}, {39.0, 56.0}}, label: 'b'
+                  Key, 0x106926be0, {{260.7, 692.0}, {39.0, 56.0}}, label: 'n'
+                  Key, 0x106926d00, {{299.7, 692.0}, {39.3, 56.0}}, label: 'm'
+                  Key, 0x106926e20, {{4.7, 573.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x106926f40, {{346.7, 692.0}, {51.0, 56.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x106927060, {{6.7, 748.0}, {97.7, 56.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x106927180, {{104.3, 748.0}, {195.3, 56.0}}, identifier: 'space', label: ' '
+                  Button, 0x1069272a0, {{299.7, 748.0}, {98.0, 56.0}}, identifier: 'Done', label: 'done'
+Path to element:
+ →Application, 0x106c06190, pid: 74241, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x10256a5f0, pid: 74241, label: 'Counter'
+  }
+
+    t =    41.51s Type '
+' into "Final editor" TextField
+    t =    41.51s     Wait for com.natively.example.counter to idle
+    t =    41.51s     Find the "Final editor" TextField
+    t =    41.53s     Check for interrupting elements affecting "Final editor" TextField
+    t =    41.57s     Synthesize event
+    t =    41.80s     Wait for com.natively.example.counter to idle
+    t =    41.80s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    42.83s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    42.83s         Checking existence of `Keyboard (First Match)`
+    t =    42.85s Swipe down ScrollView (First Match)
+    t =    42.85s     Wait for com.natively.example.counter to idle
+    t =    42.85s     Find the ScrollView (First Match)
+    t =    42.86s     Check for interrupting elements affecting ScrollView
+    t =    42.88s     Synthesize event
+    t =    43.30s     Wait for com.natively.example.counter to idle
+    t =    43.90s Swipe down ScrollView (First Match)
+    t =    43.90s     Wait for com.natively.example.counter to idle
+    t =    43.90s     Find the ScrollView (First Match)
+    t =    43.91s     Check for interrupting elements affecting ScrollView
+    t =    43.93s     Synthesize event
+    t =    44.35s     Wait for com.natively.example.counter to idle
+    t =    44.86s Waiting 10.0s for "Open sheet" Button to exist
+    t =    45.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Open sheet" Button`
+    t =    45.90s         Checking existence of `"Open sheet" Button`
+    t =    45.92s Get all elements bound by index for: Elements matching predicate '"Open sheet" IN identifiers'
+    t =    45.94s Find the "Open sheet" Button
+    t =    45.96s Tap "Open sheet" Button
+    t =    45.96s     Wait for com.natively.example.counter to idle
+    t =    45.97s     Find the "Open sheet" Button
+    t =    45.99s     Check for interrupting elements affecting "Open sheet" Button
+    t =    46.01s     Synthesize event
+    t =    46.31s     Wait for com.natively.example.counter to idle
+    t =    46.68s Waiting 15.0s for "Scaffold sheet demo" StaticText to exist
+    t =    47.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Scaffold sheet demo" StaticText`
+    t =    47.71s         Checking existence of `"Scaffold sheet demo" StaticText`
+    t =    47.74s Find the ScrollView (First Match)
+    t =    47.76s Find the Application 'com.natively.example.counter'
+    t =    47.88s Added attachment named 'scaffold-sheet'
+    t =    47.88s Requesting snapshot of accessibility hierarchy for app with pid 74241
+    t =    48.06s Requesting snapshot of accessibility hierarchy for app with pid 74241
+SCAFFOLD_UI sheet Attributes: Application, 0x1028302d0, pid: 74241, label: 'Counter'
+Element subtree:
+ →Application, 0x1028302d0, pid: 74241, label: 'Counter'
+    Window (Main), 0x102830620, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10242eda0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102584a50, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x102582a20, {{-402.0, -874.0}, {1206.0, 2622.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup'
+          Other, 0x102584630, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x102584210, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x102583df0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1025839d0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1025835b0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x102583190, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x102582d70, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x102581f60, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x102581b40, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x102581720, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x102581300, {{0.0, 142.0}, {402.0, 650.0}}
+                              Other, 0x102580ee0, {{0.0, 142.0}, {402.0, 968.0}}
+                                StaticText, 0x10257d640, {{0.0, 142.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x10257da60, {{0.0, 170.0}, {402.0, 26.0}}, label: 'Count: 1 / dark'
+                                Button, 0x10257f100, {{0.0, 196.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x10257e6c0, {{66.0, 206.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x10257f520, {{201.0, 196.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x10257f940, {{244.0, 206.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x1025825a0, {{0.0, 234.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x1025826c0, {{41.7, 244.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x1025827e0, {{134.0, 234.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x102582900, {{163.0, 244.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x102584e70, {{268.0, 234.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x102584f90, {{298.7, 244.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x1025850b0, {{0.0, 272.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x1025851d0, {{23.0, 282.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x1025852f0, {{134.0, 272.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x102585410, {{165.7, 282.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x102585530, {{268.0, 272.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x102585650, {{284.7, 282.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x102585770, {{0.0, 310.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x106c06070, {{22.7, 320.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x106c06190, {{134.0, 310.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x106c062b0, {{163.7, 320.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x106c063d0, {{268.0, 310.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x106c064f0, {{285.0, 320.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x106c06610, {{0.0, 348.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x106c06730, {{161.0, 358.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x106c06850, {{0.0, 386.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained
+                                StaticText, 0x106c06970, {{0.0, 1034.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x106c06a90, {{0.0, 1062.0}, {402.0, 48.0}}, placeholderValue: 'Final editor', value: last
+                            StaticText, 0x106c06bb0, {{0.0, 792.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x106c06cd0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x102585890, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1025859b0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x102585ad0, {{-402.0, -874.0}, {1206.0, 2622.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup'
+        Other, 0x102585bf0, {{3.1, 408.5}, {395.8, 462.4}}
+          Other, 0x102585d10, {{3.1, 408.5}, {395.8, 462.4}}
+            Other, 0x102585e30, {{3.1, 408.5}, {395.8, 462.4}}
+              Other, 0x102585f50, {{3.1, 408.5}, {395.8, 462.4}}
+                Other, 0x102586070, {{3.1, 408.5}, {395.8, 462.4}}
+                  Other, 0x102586190, {{3.1, 408.5}, {395.8, 462.4}}
+                    ScrollView, 0x1025862b0, {{3.1, 408.5}, {395.8, 462.4}}
+                      Other, 0x1025863d0, {{3.1, 408.5}, {395.8, 986.6}}
+                        StaticText, 0x1025864f0, {{3.1, 408.5}, {395.8, 27.6}}, label: 'Scaffold sheet demo'
+                        StaticText, 0x102586610, {{3.1, 436.0}, {395.8, 25.6}}, label: 'Count: 0 / dark'
+                        Button, 0x102586730, {{3.1, 461.6}, {197.9, 37.4}}, label: 'Increment'
+                          StaticText, 0x102586850, {{68.1, 471.5}, {67.9, 17.7}}, label: 'Increment'
+                        Button, 0x102586970, {{201.0, 461.6}, {197.9, 37.4}}, label: 'Without Scaffold'
+                          StaticText, 0x102586a90, {{243.3, 471.5}, {113.2, 17.7}}, label: 'Without Scaffold'
+                        Button, 0x102586bb0, {{3.1, 499.1}, {131.9, 37.4}}, label: 'Top: off'
+                          StaticText, 0x102586cd0, {{43.1, 508.9}, {52.2, 17.7}}, label: 'Top: off'
+                        Button, 0x102586df0, {{135.0, 499.1}, {131.9, 37.4}}, label: 'Bottom: off'
+                          StaticText, 0x102586f10, {{162.6, 508.9}, {76.8, 17.7}}, label: 'Bottom: off'
+                        Button, 0x102587030, {{267.0, 499.1}, {131.9, 37.4}}, label: 'Height: 56'
+                          StaticText, 0x102587150, {{297.5, 508.9}, {70.9, 17.7}}, label: 'Height: 56'
+                        Button, 0x102587270, {{3.1, 536.5}, {131.9, 37.4}}, label: 'SafeArea: off'
+                          StaticText, 0x102587390, {{25.4, 546.3}, {87.6, 17.7}}, label: 'SafeArea: off'
+                        Button, 0x1025874b0, {{135.0, 536.5}, {131.9, 37.4}}, label: 'Resize: on'
+                          StaticText, 0x1025875d0, {{166.2, 546.3}, {69.9, 17.7}}, label: 'Resize: on'
+                        Button, 0x1025876f0, {{267.0, 536.5}, {131.9, 37.4}}, label: 'Change theme'
+                          StaticText, 0x102587810, {{283.4, 546.3}, {99.4, 17.7}}, label: 'Change theme'
+                        Button, 0x102587930, {{3.1, 573.9}, {131.9, 37.4}}, label: 'Focus visible'
+                          StaticText, 0x102587a50, {{25.4, 583.7}, {87.6, 17.7}}, label: 'Focus visible'
+                        Button, 0x102587b70, {{135.0, 573.9}, {131.9, 37.4}}, label: 'Focus final'
+                          StaticText, 0x102587c90, {{164.2, 583.7}, {73.8, 17.7}}, label: 'Focus final'
+                        Button, 0x102587db0, {{267.0, 573.9}, {131.9, 37.4}}, label: 'Hide keyboard'
+                          StaticText, 0x102587ed0, {{283.7, 583.7}, {98.5, 17.7}}, label: 'Hide keyboard'
+                        Button, 0x102587ff0, {{3.1, 611.3}, {395.8, 37.4}}, label: 'Dismiss sheet'
+                          StaticText, 0x102588110, {{153.7, 621.1}, {94.5, 17.7}}, label: 'Dismiss sheet'
+                        TextField, 0x102588230, {{3.1, 648.7}, {395.8, 47.3}}, placeholderValue: 'Visible editor'
+                        StaticText, 0x102588350, {{3.1, 1286.7}, {395.8, 27.6}}, label: 'Final editor below'
+                        TextField, 0x102588470, {{3.1, 1314.3}, {395.8, 47.3}}, placeholderValue: 'Final editor'
+          Other, 0x102588590, {{3.1, 408.5}, {395.8, 462.4}}
+            Other, 0x1025886b0, {{3.1, 408.5}, {395.8, 462.4}}
+              Other, 0x1025887d0, {{3.1, 408.5}, {395.8, 462.4}}
+                Other, 0x1025888f0, {{3.1, 408.5}, {395.8, 462.4}}
+                  Other, 0x102588a10, {{3.1, 408.5}, {395.8, 462.4}}
+                    Other, 0x102588b30, {{3.1, 408.5}, {395.8, 462.4}}
+                Other, 0x102588c50, {{3.1, 408.5}, {395.8, 462.4}}
+                  Other, 0x102588d70, {{3.1, 408.5}, {395.8, 462.4}}
+    Window, 0x102588e90, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x102588fb0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1025890d0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x1028302d0, pid: 74241, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x102666d20, pid: 74241, label: 'Counter'
+  }
+
+    t =    48.11s Waiting 10.0s for "Top: off" Button to exist
+    t =    49.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =    49.16s         Checking existence of `"Top: off" Button`
+    t =    49.18s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    49.21s Find the "Top: off" Button
+    t =    49.23s Tap "Top: off" Button
+    t =    49.23s     Wait for com.natively.example.counter to idle
+    t =    49.24s     Find the "Top: off" Button
+    t =    49.26s     Check for interrupting elements affecting "Top: off" Button
+    t =    49.28s     Synthesize event
+    t =    49.58s     Wait for com.natively.example.counter to idle
+    t =    50.28s Waiting 10.0s for "Bottom: off" Button to exist
+    t =    51.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =    51.32s         Checking existence of `"Bottom: off" Button`
+    t =    51.34s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    51.36s Find the "Bottom: off" Button
+    t =    51.39s Tap "Bottom: off" Button
+    t =    51.39s     Wait for com.natively.example.counter to idle
+    t =    51.39s     Find the "Bottom: off" Button
+    t =    51.41s     Check for interrupting elements affecting "Bottom: off" Button
+    t =    51.43s     Synthesize event
+    t =    51.73s     Wait for com.natively.example.counter to idle
+    t =    52.43s Waiting 10.0s for "Focus visible" Button to exist
+    t =    53.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    53.45s         Checking existence of `"Focus visible" Button`
+    t =    53.48s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    53.50s Find the "Focus visible" Button
+    t =    53.54s Tap "Focus visible" Button
+    t =    53.54s     Wait for com.natively.example.counter to idle
+    t =    53.54s     Find the "Focus visible" Button
+    t =    53.56s     Check for interrupting elements affecting "Focus visible" Button
+    t =    53.59s     Synthesize event
+    t =    53.89s     Wait for com.natively.example.counter to idle
+    t =    54.17s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    55.19s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    55.19s         Checking existence of `Keyboard (First Match)`
+    t =    55.20s Type 'sheet
+' into "Visible editor" TextField
+    t =    55.20s     Wait for com.natively.example.counter to idle
+    t =    55.20s     Find the "Visible editor" TextField
+    t =    55.23s     Check for interrupting elements affecting "Visible editor" TextField
+    t =    55.37s     Synthesize event
+    t =    55.67s     Wait for com.natively.example.counter to idle
+    t =    55.89s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    56.94s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    56.94s         Checking existence of `Keyboard (First Match)`
+    t =    56.98s Waiting 10.0s for "Dismiss sheet" Button to exist
+    t =    58.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Dismiss sheet" Button`
+    t =    58.01s         Checking existence of `"Dismiss sheet" Button`
+    t =    58.03s Get all elements bound by index for: Elements matching predicate '"Dismiss sheet" IN identifiers'
+    t =    58.05s Find the "Dismiss sheet" Button
+    t =    58.08s Tap "Dismiss sheet" Button
+    t =    58.08s     Wait for com.natively.example.counter to idle
+    t =    58.09s     Find the "Dismiss sheet" Button
+    t =    58.11s     Check for interrupting elements affecting "Dismiss sheet" Button
+    t =    58.13s     Synthesize event
+    t =    58.43s     Wait for com.natively.example.counter to idle
+    t =    58.78s Waiting 15.0s for "Natively Scaffold demo" StaticText to exist
+    t =    59.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Natively Scaffold demo" StaticText`
+    t =    59.81s         Checking existence of `"Natively Scaffold demo" StaticText`
+    t =    59.82s Checking existence of `"Count: 1 / dark" StaticText`
+    t =    59.84s Find the Application 'com.natively.example.counter'
+    t =    59.94s Added attachment named 'scaffold-returned'
+    t =    59.95s Requesting snapshot of accessibility hierarchy for app with pid 74241
+    t =    60.05s Requesting snapshot of accessibility hierarchy for app with pid 74241
+SCAFFOLD_UI returned Attributes: Application, 0x106928cf0, pid: 74241, label: 'Counter'
+Element subtree:
+ →Application, 0x106928cf0, pid: 74241, label: 'Counter'
+    Window (Main), 0x10692aa50, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1069288d0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1069236f0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10692a210, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10692a630, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x106923c90, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x106923810, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x106923930, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x106923a50, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x106923b70, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x106923db0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x106923ed0, {{0.0, 0.0}, {402.0, 874.0}}
+                            StaticText, 0x106923ff0, {{0.0, 62.0}, {402.0, 80.0}}, label: 'Generic top slot'
+                            ScrollView, 0x106924110, {{0.0, 142.0}, {402.0, 650.0}}
+                              Other, 0x106924230, {{0.0, 142.0}, {402.0, 968.0}}
+                                StaticText, 0x106924350, {{0.0, 142.0}, {402.0, 28.0}}, label: 'Natively Scaffold demo'
+                                StaticText, 0x106924470, {{0.0, 170.0}, {402.0, 26.0}}, label: 'Count: 1 / dark'
+                                Button, 0x106924590, {{0.0, 196.0}, {201.0, 38.0}}, label: 'Increment'
+                                  StaticText, 0x1069246b0, {{66.0, 206.0}, {69.0, 18.0}}, label: 'Increment'
+                                Button, 0x1069247d0, {{201.0, 196.0}, {201.0, 38.0}}, label: 'Without Scaffold'
+                                  StaticText, 0x1069248f0, {{244.0, 206.0}, {115.0, 18.0}}, label: 'Without Scaffold'
+                                Button, 0x106924a10, {{0.0, 234.0}, {134.0, 38.0}}, label: 'Top: on'
+                                  StaticText, 0x106924b30, {{41.7, 244.0}, {51.0, 18.0}}, label: 'Top: on'
+                                Button, 0x106a2abb0, {{134.0, 234.0}, {134.0, 38.0}}, label: 'Bottom: on'
+                                  StaticText, 0x106a28230, {{163.0, 244.0}, {76.0, 18.0}}, label: 'Bottom: on'
+                                Button, 0x106a28e90, {{268.0, 234.0}, {134.0, 38.0}}, label: 'Height: 80'
+                                  StaticText, 0x106a296d0, {{298.7, 244.0}, {73.0, 18.0}}, label: 'Height: 80'
+                                Button, 0x106a28650, {{0.0, 272.0}, {134.0, 38.0}}, label: 'SafeArea: on'
+                                  StaticText, 0x106a28a70, {{23.0, 282.0}, {88.0, 18.0}}, label: 'SafeArea: on'
+                                Button, 0x106a292b0, {{134.0, 272.0}, {134.0, 38.0}}, label: 'Resize: on'
+                                  StaticText, 0x106a27e10, {{165.7, 282.0}, {71.0, 18.0}}, label: 'Resize: on'
+                                Button, 0x106a29f10, {{268.0, 272.0}, {134.0, 38.0}}, label: 'Change theme'
+                                  StaticText, 0x106a13020, {{284.7, 282.0}, {101.0, 18.0}}, label: 'Change theme'
+                                Button, 0x106a09f70, {{0.0, 310.0}, {134.0, 38.0}}, label: 'Focus visible'
+                                  StaticText, 0x106a3d5c0, {{22.7, 320.0}, {89.0, 18.0}}, label: 'Focus visible'
+                                Button, 0x106a3d6e0, {{134.0, 310.0}, {134.0, 38.0}}, label: 'Focus final'
+                                  StaticText, 0x106a3d800, {{163.7, 320.0}, {75.0, 18.0}}, label: 'Focus final'
+                                Button, 0x106a3d920, {{268.0, 310.0}, {134.0, 38.0}}, label: 'Hide keyboard'
+                                  StaticText, 0x106a3da40, {{285.0, 320.0}, {100.0, 18.0}}, label: 'Hide keyboard'
+                                Button, 0x106a3db60, {{0.0, 348.0}, {402.0, 38.0}}, label: 'Open sheet'
+                                  StaticText, 0x106a3dc80, {{161.0, 358.0}, {80.0, 18.0}}, label: 'Open sheet'
+                                TextField, 0x106a3dda0, {{0.0, 386.0}, {402.0, 48.0}}, placeholderValue: 'Visible editor', value: retained
+                                StaticText, 0x106a3dec0, {{0.0, 1034.0}, {402.0, 28.0}}, label: 'Final editor below'
+                                TextField, 0x106a3dfe0, {{0.0, 1062.0}, {402.0, 48.0}}, placeholderValue: 'Final editor', value: last
+                            StaticText, 0x106a3e100, {{0.0, 792.0}, {402.0, 48.0}}, label: 'Generic bottom slot'
+                  Other, 0x106a3e220, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x106a3e340, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x106a3e460, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x106a3e580, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x106a3e6a0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x106928cf0, pid: 74241, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x102961870, pid: 74241, label: 'Counter'
+  }
+
+    t =    60.09s Tear Down
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldDemo]' passed (60.484 seconds).
+Test Suite 'ControlTests' passed at 2026-10-09 22:12:55.069.
+	 Executed 1 test, with 0 failures (0 unexpected) in 60.484 (60.485) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-09 22:12:55.069.
+	 Executed 1 test, with 0 failures (0 unexpected) in 60.484 (60.485) seconds
+Test Suite 'Selected tests' passed at 2026-10-09 22:12:55.069.
+	 Executed 1 test, with 0 failures (0 unexpected) in 60.484 (60.486) seconds
+2026-10-09 22:12:55.365 xcodebuild[74055:10415229] [MT] IDETestOperationsObserverDebug: 62.274 elapsed -- Testing started completed.
+2026-10-09 22:12:55.365 xcodebuild[74055:10415229] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-09 22:12:55.365 xcodebuild[74055:10415229] [MT] IDETestOperationsObserverDebug: 62.274 sec, +62.274 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-15b-full-ios-residual-padding.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

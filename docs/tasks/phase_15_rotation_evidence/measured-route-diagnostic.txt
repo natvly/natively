@@ -1,0 +1,127 @@
+ROTATION_APPLY 184197.05740170839 id=0 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=402.0x874.0
+ROTATION_APPLY 184197.05904733337 id=1 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=402.0x874.0
+Test Case '-[RunnerTests.RunnerTests testThemeDemoRotationGeometryAndIdentity]' started.
+2026-10-09 21:25:36.834286+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184197.1977979167 id=2 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=402.0x874.0
+ROTATION_APPLY 184197.19785375005 id=3 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=402.0x874.0
+ROTATION_APPLY 184197.19786550003 id=4 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=354.0x22.0
+ROTATION_APPLY 184197.19788495838 id=5 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=354.0x22.0
+ROTATION_APPLY 184197.19789825004 id=6 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=354.0x22.0
+ROTATION_APPLY 184197.19790795838 id=7 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=118.0x48.0
+ROTATION_APPLY 184197.19792479172 id=8 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=118.0x48.0
+ROTATION_APPLY 184197.1979371667 id=9 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=118.0x48.0
+ROTATION_APPLY 184197.1979460417 id=10 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=354.0x22.0
+ROTATION_APPLY 184197.19795550004 id=11 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=354.0x48.0
+ROTATION_APPLY 184197.19796433338 id=12 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=354.0x54.0
+ROTATION_APPLY 184197.19797225005 id=13 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=322.0x22.0
+ROTATION_APPLY 184197.19806566671 id=14 enabled=true duration=0.0 old=(0.0, 0.0, 0.0, 0.0) target=354.0x22.0
+ROTATION_CALLBACK 184197.2440574167 will size=(874.0, 402.0) bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0) duration=0.3
+ROTATION_OWNER presentation=true root=true
+ROTATION_ENV 184197.24870550004 874.0x402.0 bytes=192
+ROTATION_CALLBACK 184197.25200545837 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+2026-10-09 21:25:36.913944+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184197.25414575005 id=0 enabled=true duration=0.3 old=(0.0, 0.0, 402.0, 874.0) target=874.0x402.0
+ROTATION_APPLY 184197.25429112505 id=1 enabled=true duration=0.3 old=(0.0, 0.0, 402.0, 874.0) target=874.0x402.0
+ROTATION_FLUSH 184197.25468925005 commits=5
+ROTATION_CALLBACK 184197.25471608338 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+2026-10-09 21:25:36.916436+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184197.2580297917 id=2 enabled=true duration=0.3 old=(0.0, 0.0, 402.0, 874.0) target=874.0x402.0
+ROTATION_APPLY 184197.25813258337 id=3 enabled=true duration=0.3 old=(0.0, 0.0, 402.0, 874.0) target=874.0x402.0
+ROTATION_APPLY 184197.25821370838 id=4 enabled=true duration=0.3 old=(24.0, 86.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_APPLY 184197.2583140417 id=5 enabled=true duration=0.3 old=(24.0, 128.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_APPLY 184197.2583629167 id=6 enabled=true duration=0.3 old=(24.0, 150.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_APPLY 184197.25840725005 id=7 enabled=true duration=0.3 old=(24.0, 192.0, 118.0, 48.0) target=234.0x48.0
+ROTATION_APPLY 184197.25853483338 id=8 enabled=true duration=0.3 old=(142.0, 192.0, 118.0, 48.0) target=234.0x48.0
+ROTATION_APPLY 184197.2586074167 id=9 enabled=true duration=0.3 old=(260.0, 192.0, 118.0, 48.0) target=234.0x48.0
+ROTATION_APPLY 184197.2586724167 id=10 enabled=true duration=0.3 old=(24.0, 268.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_APPLY 184197.2587185417 id=11 enabled=true duration=0.3 old=(24.0, 302.0, 354.0, 48.0) target=702.0x48.0
+ROTATION_APPLY 184197.25878662505 id=12 enabled=true duration=0.3 old=(24.0, 378.0, 354.0, 54.0) target=702.0x54.0
+ROTATION_APPLY 184197.25883420836 id=13 enabled=true duration=0.3 old=(16.0, 16.0, 322.0, 22.0) target=670.0x22.0
+ROTATION_APPLY 184197.2588776667 id=14 enabled=true duration=0.3 old=(24.0, 452.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_FLUSH 184197.25894583337 commits=6
+ROTATION_CALLBACK 184197.2589541667 alongside bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 184197.5843669167 complete bounds=(0.0, 0.0, 874.0, 402.0)
+ROTATION_ENDPOINT light bounds=(0.0, 0.0, 874.0, 402.0) background=(0.0, 0.0, 874.0, 402.0) title=(86.0, 44.0, 702.0, 22.0) registry=["0:ObjectIdentifier(0x0000000104004400)", "10:ObjectIdentifier(0x0000000103e0fbe0)", "11:ObjectIdentifier(0x0000000103e10040)", "12:ObjectIdentifier(0x0000000103e10810)", "13:ObjectIdentifier(0x0000000103e10f30)", "14:ObjectIdentifier(0x0000000103e10c00)", "1:ObjectIdentifier(0x0000000104004f80)", "2:ObjectIdentifier(0x0000000103c09e80)", "3:ObjectIdentifier(0x0000000103e09860)", "4:ObjectIdentifier(0x0000000103e0c0e0)", "5:ObjectIdentifier(0x0000000103e0cba0)", "6:ObjectIdentifier(0x0000000103e0cfa0)", "7:ObjectIdentifier(0x0000000103e0d620)", "8:ObjectIdentifier(0x0000000103e0e640)", "9:ObjectIdentifier(0x0000000103e0f410)"]
+ROTATION_CALLBACK 184197.61514020836 will size=(402.0, 874.0) bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0) duration=0.3
+ROTATION_OWNER presentation=true root=true
+ROTATION_ENV 184197.61593370838 402.0x874.0 bytes=192
+ROTATION_CALLBACK 184197.61864720838 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+2026-10-09 21:25:37.280567+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184197.62055445838 id=0 enabled=true duration=0.3 old=(0.0, 0.0, 874.0, 402.0) target=402.0x874.0
+ROTATION_APPLY 184197.6207140417 id=1 enabled=true duration=0.3 old=(0.0, 0.0, 874.0, 402.0) target=402.0x874.0
+ROTATION_FLUSH 184197.6211787917 commits=7
+ROTATION_CALLBACK 184197.62120858338 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+2026-10-09 21:25:37.282806+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184197.62431295836 id=2 enabled=true duration=0.3 old=(0.0, 0.0, 874.0, 402.0) target=402.0x874.0
+ROTATION_APPLY 184197.62442829172 id=3 enabled=true duration=0.3 old=(0.0, 0.0, 874.0, 402.0) target=402.0x874.0
+ROTATION_APPLY 184197.62450845836 id=4 enabled=true duration=0.3 old=(86.0, 44.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_APPLY 184197.6245676667 id=5 enabled=true duration=0.3 old=(86.0, 86.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_APPLY 184197.6246027917 id=6 enabled=true duration=0.3 old=(86.0, 108.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_APPLY 184197.62463462504 id=7 enabled=true duration=0.3 old=(86.0, 150.0, 234.0, 48.0) target=118.0x48.0
+ROTATION_APPLY 184197.6247731667 id=8 enabled=true duration=0.3 old=(320.0, 150.0, 234.0, 48.0) target=118.0x48.0
+ROTATION_APPLY 184197.62484300003 id=9 enabled=true duration=0.3 old=(554.0, 150.0, 234.0, 48.0) target=118.0x48.0
+ROTATION_APPLY 184197.62491583338 id=10 enabled=true duration=0.3 old=(86.0, 226.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_APPLY 184197.62495062503 id=11 enabled=true duration=0.3 old=(86.0, 260.0, 702.0, 48.0) target=354.0x48.0
+ROTATION_APPLY 184197.62501133338 id=12 enabled=true duration=0.3 old=(86.0, 336.0, 702.0, 54.0) target=354.0x54.0
+ROTATION_APPLY 184197.62505608337 id=13 enabled=true duration=0.3 old=(16.0, 16.0, 670.0, 22.0) target=322.0x22.0
+ROTATION_APPLY 184197.62509050005 id=14 enabled=true duration=0.3 old=(86.0, 410.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_FLUSH 184197.62516095839 commits=8
+ROTATION_CALLBACK 184197.62517383337 alongside bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 184197.9509716667 complete bounds=(0.0, 0.0, 402.0, 874.0)
+ROTATION_ENDPOINT light bounds=(0.0, 0.0, 402.0, 874.0) background=(0.0, 0.0, 402.0, 874.0) title=(24.0, 86.0, 354.0, 22.0) registry=["0:ObjectIdentifier(0x0000000104004400)", "10:ObjectIdentifier(0x0000000103e0fbe0)", "11:ObjectIdentifier(0x0000000103e10040)", "12:ObjectIdentifier(0x0000000103e10810)", "13:ObjectIdentifier(0x0000000103e10f30)", "14:ObjectIdentifier(0x0000000103e10c00)", "1:ObjectIdentifier(0x0000000104004f80)", "2:ObjectIdentifier(0x0000000103c09e80)", "3:ObjectIdentifier(0x0000000103e09860)", "4:ObjectIdentifier(0x0000000103e0c0e0)", "5:ObjectIdentifier(0x0000000103e0cba0)", "6:ObjectIdentifier(0x0000000103e0cfa0)", "7:ObjectIdentifier(0x0000000103e0d620)", "8:ObjectIdentifier(0x0000000103e0e640)", "9:ObjectIdentifier(0x0000000103e0f410)"]
+ROTATION_CALLBACK 184197.99322675003 will size=(874.0, 402.0) bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0) duration=0.3
+ROTATION_OWNER presentation=true root=true
+ROTATION_ENV 184197.9939255417 874.0x402.0 bytes=192
+ROTATION_CALLBACK 184197.99623220836 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+2026-10-09 21:25:37.658319+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184197.99828133336 id=0 enabled=true duration=0.3 old=(0.0, 0.0, 402.0, 874.0) target=874.0x402.0
+ROTATION_APPLY 184197.99843212505 id=1 enabled=true duration=0.3 old=(0.0, 0.0, 402.0, 874.0) target=874.0x402.0
+ROTATION_FLUSH 184197.99877650003 commits=10
+ROTATION_CALLBACK 184197.99879933338 layout bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+2026-10-09 21:25:37.660515+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184198.0013186667 id=2 enabled=true duration=0.3 old=(0.0, 0.0, 402.0, 874.0) target=874.0x402.0
+ROTATION_APPLY 184198.00142975003 id=3 enabled=true duration=0.3 old=(0.0, 0.0, 402.0, 874.0) target=874.0x402.0
+ROTATION_APPLY 184198.00151150004 id=4 enabled=true duration=0.3 old=(24.0, 86.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_APPLY 184198.00162170836 id=5 enabled=true duration=0.3 old=(24.0, 128.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_APPLY 184198.00169125004 id=6 enabled=true duration=0.3 old=(24.0, 150.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_APPLY 184198.0017686667 id=7 enabled=true duration=0.3 old=(24.0, 192.0, 118.0, 48.0) target=234.0x48.0
+ROTATION_APPLY 184198.00188954172 id=8 enabled=true duration=0.3 old=(142.0, 192.0, 118.0, 48.0) target=234.0x48.0
+ROTATION_APPLY 184198.00197437505 id=9 enabled=true duration=0.3 old=(260.0, 192.0, 118.0, 48.0) target=234.0x48.0
+ROTATION_APPLY 184198.00205375004 id=10 enabled=true duration=0.3 old=(24.0, 268.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_APPLY 184198.00210729172 id=11 enabled=true duration=0.3 old=(24.0, 302.0, 354.0, 48.0) target=702.0x48.0
+ROTATION_APPLY 184198.00218045837 id=12 enabled=true duration=0.3 old=(24.0, 378.0, 354.0, 54.0) target=702.0x54.0
+ROTATION_APPLY 184198.0022464167 id=13 enabled=true duration=0.3 old=(16.0, 16.0, 322.0, 22.0) target=670.0x22.0
+ROTATION_APPLY 184198.00236783337 id=14 enabled=true duration=0.3 old=(24.0, 452.0, 354.0, 22.0) target=702.0x22.0
+ROTATION_FLUSH 184198.00267333337 commits=11
+ROTATION_CALLBACK 184198.0027065834 alongside bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0)
+ROTATION_CALLBACK 184198.33429725005 complete bounds=(0.0, 0.0, 874.0, 402.0)
+ROTATION_ENDPOINT dark bounds=(0.0, 0.0, 874.0, 402.0) background=(0.0, 0.0, 874.0, 402.0) title=(86.0, 44.0, 702.0, 22.0) registry=["0:ObjectIdentifier(0x0000000104004400)", "10:ObjectIdentifier(0x0000000103e0fbe0)", "11:ObjectIdentifier(0x0000000103e10040)", "12:ObjectIdentifier(0x0000000103e10810)", "13:ObjectIdentifier(0x0000000103e10f30)", "14:ObjectIdentifier(0x0000000103e10c00)", "1:ObjectIdentifier(0x0000000104004f80)", "2:ObjectIdentifier(0x0000000103c09e80)", "3:ObjectIdentifier(0x0000000103e09860)", "4:ObjectIdentifier(0x0000000103e0c0e0)", "5:ObjectIdentifier(0x0000000103e0cba0)", "6:ObjectIdentifier(0x0000000103e0cfa0)", "7:ObjectIdentifier(0x0000000103e0d620)", "8:ObjectIdentifier(0x0000000103e0e640)", "9:ObjectIdentifier(0x0000000103e0f410)"]
+ROTATION_CALLBACK 184198.36037575005 will size=(402.0, 874.0) bounds=(0.0, 0.0, 874.0, 402.0) safe=UIEdgeInsets(top: 20.0, left: 62.0, bottom: 20.0, right: 62.0) duration=0.3
+ROTATION_OWNER presentation=true root=true
+ROTATION_ENV 184198.36110137505 402.0x874.0 bytes=192
+ROTATION_CALLBACK 184198.36430958338 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+2026-10-09 21:25:38.026154+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184198.36614775003 id=0 enabled=true duration=0.3 old=(0.0, 0.0, 874.0, 402.0) target=402.0x874.0
+ROTATION_APPLY 184198.36633600004 id=1 enabled=true duration=0.3 old=(0.0, 0.0, 874.0, 402.0) target=402.0x874.0
+ROTATION_FLUSH 184198.36675408337 commits=12
+ROTATION_CALLBACK 184198.3667812917 layout bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+2026-10-09 21:25:38.028524+0100 Runner[52130:10279175] flutter: ROTATION_DART pending=true closed=false engine=EngineState.idle
+ROTATION_APPLY 184198.36932908336 id=2 enabled=true duration=0.3 old=(0.0, 0.0, 874.0, 402.0) target=402.0x874.0
+ROTATION_APPLY 184198.36946887505 id=3 enabled=true duration=0.3 old=(0.0, 0.0, 874.0, 402.0) target=402.0x874.0
+ROTATION_APPLY 184198.36955854172 id=4 enabled=true duration=0.3 old=(86.0, 44.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_APPLY 184198.36961962504 id=5 enabled=true duration=0.3 old=(86.0, 86.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_APPLY 184198.36966333337 id=6 enabled=true duration=0.3 old=(86.0, 108.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_APPLY 184198.3697029167 id=7 enabled=true duration=0.3 old=(86.0, 150.0, 234.0, 48.0) target=118.0x48.0
+ROTATION_APPLY 184198.3698484167 id=8 enabled=true duration=0.3 old=(320.0, 150.0, 234.0, 48.0) target=118.0x48.0
+ROTATION_APPLY 184198.36993495838 id=9 enabled=true duration=0.3 old=(554.0, 150.0, 234.0, 48.0) target=118.0x48.0
+ROTATION_APPLY 184198.37001437505 id=10 enabled=true duration=0.3 old=(86.0, 226.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_APPLY 184198.37005795838 id=11 enabled=true duration=0.3 old=(86.0, 260.0, 702.0, 48.0) target=354.0x48.0
+ROTATION_APPLY 184198.37014379172 id=12 enabled=true duration=0.3 old=(86.0, 336.0, 702.0, 54.0) target=354.0x54.0
+ROTATION_APPLY 184198.37020200005 id=13 enabled=true duration=0.3 old=(16.0, 16.0, 670.0, 22.0) target=322.0x22.0
+ROTATION_APPLY 184198.37024487503 id=14 enabled=true duration=0.3 old=(86.0, 410.0, 702.0, 22.0) target=354.0x22.0
+ROTATION_FLUSH 184198.37033670838 commits=13
+ROTATION_CALLBACK 184198.3703595417 alongside bounds=(0.0, 0.0, 402.0, 874.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0)
+ROTATION_CALLBACK 184198.7009922917 complete bounds=(0.0, 0.0, 402.0, 874.0)
+ROTATION_ENDPOINT dark bounds=(0.0, 0.0, 402.0, 874.0) background=(0.0, 0.0, 402.0, 874.0) title=(24.0, 86.0, 354.0, 22.0) registry=["0:ObjectIdentifier(0x0000000104004400)", "10:ObjectIdentifier(0x0000000103e0fbe0)", "11:ObjectIdentifier(0x0000000103e10040)", "12:ObjectIdentifier(0x0000000103e10810)", "13:ObjectIdentifier(0x0000000103e10f30)", "14:ObjectIdentifier(0x0000000103e10c00)", "1:ObjectIdentifier(0x0000000104004f80)", "2:ObjectIdentifier(0x0000000103c09e80)", "3:ObjectIdentifier(0x0000000103e09860)", "4:ObjectIdentifier(0x0000000103e0c0e0)", "5:ObjectIdentifier(0x0000000103e0cba0)", "6:ObjectIdentifier(0x0000000103e0cfa0)", "7:ObjectIdentifier(0x0000000103e0d620)", "8:ObjectIdentifier(0x0000000103e0e640)", "9:ObjectIdentifier(0x0000000103e0f410)"]
+Test Case '-[RunnerTests.RunnerTests testThemeDemoRotationGeometryAndIdentity]' passed (1.569 seconds).
+** TEST SUCCEEDED **

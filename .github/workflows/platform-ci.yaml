@@ -100,6 +100,7 @@ jobs:
         env:
           NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results
         run: |
+          python3 tool/test_generated_ios_report.py
           python3 tool/test_generated_ios.py
 
       - name: Upload iOS acceptance results
@@ -111,7 +112,7 @@ jobs:
 
   android:
     name: Android Native Acceptance
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
@@ -157,14 +158,23 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo chmod 777 /dev/kvm || true
 
+      - name: Release build daemon before emulator boot
+        working-directory: ${{ env.NATIVELY_ACCEPTANCE_APP }}/android
+        run: ./gradlew --stop
+
       - name: Run Android native acceptance on emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           arch: x86_64
           # Predictive-back tests require SystemUI, which ATD images omit.
           target: google_apis
           profile: pixel_2
+          # Private-repository Linux runners have two host CPUs. Budget guest
+          # memory explicitly; the previous 2560 MB guest hit boot-time ANRs.
+          cores: 2
+          ram-size: 4096M
+          emulator-build: 16428233 # 37.2.12, as recorded in the failing run
           # API 24+ enforces a 6 GiB minimum, regardless of a smaller disk-size.
           disk-size: 6G
           disable-animations: true
@@ -181,3 +191,6 @@ jobs:
             ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/outputs/androidTest-results/
             ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/reports/tests/
             ${{ runner.temp }}/android-acceptance-logcat.txt
+            ${{ runner.temp }}/android-acceptance-window.txt
+            ${{ runner.temp }}/android-acceptance-activity.txt
+            ${{ runner.temp }}/android-acceptance-outcome.json

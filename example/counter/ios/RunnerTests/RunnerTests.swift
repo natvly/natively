@@ -1467,6 +1467,11 @@ final class RunnerTests: XCTestCase {
 
     var orderedEvents: [String] = []
     let frameObserver = NativeSequenceFrameObserver()
+    let stagedFrame = expectation(description: "UIKit frame before publication")
+    let publishedFrame = expectation(description: "UIKit frame after publication")
+    let publishedSettlement = expectation(description: "Published navigation settlement")
+    var publicationStarted = false
+    var observedPublishedFrame = false
     var eligibleFrames = 0
     var blankFrames = 0
     frameObserver.onFrame = {
@@ -1478,10 +1483,16 @@ final class RunnerTests: XCTestCase {
         owner.controller.topViewController === routeController &&
         content.superview === routeController.view
       if !oldVisible && !candidateVisible { blankFrames += 1 }
+      if eligibleFrames == 1 { stagedFrame.fulfill() }
+      if publicationStarted && !observedPublishedFrame {
+        observedPublishedFrame = true
+        publishedFrame.fulfill()
+      }
     }
     frameObserver.start()
     defer { frameObserver.stop() }
-    RunLoop.main.run(until: Date().addingTimeInterval(0.08))
+    // Frame delivery belongs to UIKit, not an 80 ms wall-clock assumption.
+    wait(for: [stagedFrame], timeout: 8)
     XCTAssertGreaterThan(eligibleFrames, 0)
     XCTAssertEqual(blankFrames, 0)
     var dropInitialPublished = true
@@ -1513,15 +1524,17 @@ final class RunnerTests: XCTestCase {
         }
       } else if name == "navigation" && bytes.count > 2 {
         orderedEvents.append("navigation-\(bytes[2])")
+        if bytes[2] == 4 { publishedSettlement.fulfill() }
       } else if name == "onPressed" {
         applicationTapCount += 1
       }
     }
+    publicationStarted = true
     XCTAssertEqual(host.publishPublication(request), .ok)
     XCTAssertFalse(dropInitialPublished)
     XCTAssertTrue(orderedEvents.isEmpty)
     XCTAssertEqual(host.queryPublicationStatus(identity), .ok)
-    RunLoop.main.run(until: Date().addingTimeInterval(0.08))
+    wait(for: [publishedFrame, publishedSettlement], timeout: 8)
     XCTAssertGreaterThan(eligibleFrames, 1)
     XCTAssertEqual(blankFrames, 0)
     frameObserver.stop()

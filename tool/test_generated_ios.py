@@ -65,6 +65,27 @@ FIXTURES = {
 }
 
 
+def selection_outcome(name, entry, expected, exit_code, data, summary_error=None):
+    """Keep XCTest failures, inventory failures and unavailable results distinct."""
+    outcome = {
+        "selection": name, "entrypoint": entry, "exit": exit_code,
+        "expected": expected, "actual": data.get("totalTestCount"),
+        "passed": data.get("passedTests"), "failed": data.get("failedTests"),
+        "skipped": data.get("skippedTests"),
+        "failures": data.get("testFailures", []),
+    }
+    if summary_error:
+        outcome.update(status="BLOCKED", reason=f"Cannot read XCTest results: {summary_error}")
+    elif exit_code or data.get("failedTests", 0) or data.get("result") not in ("Passed", "Skipped"):
+        outcome.update(status="FAIL", reason="XCTest execution failed")
+    elif data.get("totalTestCount") != expected:
+        outcome.update(status="FAIL", reason="Selected test inventory does not match")
+    else:
+        # Existing opt-in skips remain accepted, but are never reported as passes.
+        outcome["status"] = "SKIP" if data.get("skippedTests") == expected else "PASS"
+    return outcome
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", default=os.environ.get("NATIVELY_ACCEPTANCE_APP"))
@@ -133,7 +154,8 @@ def main():
             if not status:
                 status = run(["xcodebuild", "build-for-testing", *common], f"build-tests-{entry}")
             if status:
-                outcomes.append({"selection": name, "status": "BUILD FAIL", "exit": status})
+                outcomes.append({"selection": name, "status": "FAIL", "phase": "build",
+                                 "exit": status, "reason": "Fixture build failed"})
                 break
             built = entry
         bundle = results / f"{name}.xcresult"
@@ -142,21 +164,35 @@ def main():
                       "-resultBundlePath", str(bundle)], name)
         summary = subprocess.run(["xcrun", "xcresulttool", "get", "test-results", "summary",
                                   "--path", str(bundle)], capture_output=True, text=True)
-        data = json.loads(summary.stdout) if summary.returncode == 0 else {}
+        summary_error = None
+        data = {}
+        try:
+            if summary.returncode:
+                summary_error = summary.stderr.strip() or f"xcresulttool exited {summary.returncode}"
+            else:
+                data = json.loads(summary.stdout)
+                if not isinstance(data, dict):
+                    raise ValueError("XCTest summary is not a JSON object")
+        except ValueError as error:
+            data = {}
+            summary_error = str(error)
         (results / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n")
         # A successful command that selected zero tests is not acceptance.
-        count = data.get("totalTestCount", 0)
-        passed = status == 0 and count == len(tests)
-        outcomes.append({
-            "selection": name, "entrypoint": entry,
-            "status": "PASS" if passed else "FAIL", "exit": status,
-            "expected": len(tests), "actual": count,
-            "passed": data.get("passedTests"), "skipped": data.get("skippedTests"),
-        })
+        outcomes.append(selection_outcome(name, entry, len(tests), status, data, summary_error))
         print(outcomes[-1], flush=True)
+        for failure in data.get("testFailures", []):
+            print(f"FAIL {failure.get('testIdentifierString')}: {failure.get('failureText')}",
+                  flush=True)
     (results / "outcomes.json").write_text(json.dumps(outcomes, indent=2) + "\n")
     complete = len(outcomes) == len(groups)
-    successful = all(item["status"] == "PASS" for item in outcomes)
+    successful = all(item["status"] in ("PASS", "SKIP") for item in outcomes)
+    print("\nFinal acceptance outcomes:", flush=True)
+    for item in outcomes:
+        print(f"{item['status']}: {item['selection']} "
+              f"(pass={item.get('passed')}, fail={item.get('failed')}, "
+              f"skip={item.get('skipped')}) {item.get('reason', '')}", flush=True)
+    print(f"Acceptance {'PASS' if complete and successful else 'FAIL'}; results: {results}",
+          flush=True)
     return 0 if complete and successful else 1
 
 

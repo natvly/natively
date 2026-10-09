@@ -75,7 +75,7 @@ class NavigationRuntimeProbeTest {
         frames(45)
         assertFalse(editor.rootWindowInsets.isVisible(android.view.WindowInsets.Type.ime()))
         assertEquals(0, sheet.invocations)
-        gesture(editor.rootView.width.toFloat(), editor.rootView.height / 2f, cancel = true)
+        gesture(editor.rootView, cancel = true)
         frames(30)
         assertEquals(1, sheet.cancellations)
         assertEquals(0, sheet.dismissals)
@@ -91,9 +91,7 @@ class NavigationRuntimeProbeTest {
         val view = fragment.requireView()
         val root = NativelyAndroidHost.shared.registry[NativelyAndroidHost.shared.mountedContentRoot]!!
         val button = NativelyAndroidHost.shared.registry[2L]!!
-        val width = view.rootView.width.toFloat()
-        val y = view.rootView.height / 2f
-        gesture(width, y, cancel = true)
+        gesture(view.rootView, cancel = true)
         frames(30)
         assertTrue(probe.fragmentStarts > 0)
         assertTrue(probe.fragmentProgresses > 0)
@@ -103,7 +101,7 @@ class NavigationRuntimeProbeTest {
         assertSame(view, fragment.requireView())
         assertSame(root, NativelyAndroidHost.shared.registry[NativelyAndroidHost.shared.mountedContentRoot])
         assertSame(button, NativelyAndroidHost.shared.registry[2L])
-        gesture(width, y, cancel = false)
+        gesture(view.rootView, cancel = false)
         frames(45)
         assertEquals(1, probe.fragmentCommits)
         assertEquals(0, probe.supportFragmentManager.backStackEntryCount)
@@ -112,10 +110,8 @@ class NavigationRuntimeProbeTest {
         val sheet = probe.sheet!!
         val root = NativelyAndroidHost.shared.registry[NativelyAndroidHost.shared.mountedContentRoot]!!
         val button = NativelyAndroidHost.shared.registry[2L]!!
-        val width = sheet.requireView().rootView.width.toFloat()
-        val y = sheet.requireView().rootView.height / 2f
         frames(30)
-        gesture(width, y, cancel = true)
+        gesture(sheet.requireView().rootView, cancel = true)
         frames(30)
         assertEquals(1, sheet.starts)
         assertTrue(sheet.progresses > 0)
@@ -125,7 +121,7 @@ class NavigationRuntimeProbeTest {
         assertSame(root, NativelyAndroidHost.shared.registry[NativelyAndroidHost.shared.mountedContentRoot])
         assertSame(button, NativelyAndroidHost.shared.registry[2L])
         assertTrue(sheet.requireDialog().isShowing)
-        gesture(width, y, cancel = false)
+        gesture(sheet.requireView().rootView, cancel = false)
         frames(45)
         assertEquals(2, sheet.starts)
         assertEquals(1, sheet.invocations)
@@ -199,7 +195,15 @@ class NavigationRuntimeProbeTest {
         }
         assertTrue(latch.await(10, TimeUnit.SECONDS))
     }
-    private fun gesture(width: Float, y: Float, cancel: Boolean) {
+    private fun gesture(window: android.view.View, cancel: Boolean) {
+        instrumentation.waitForIdleSync()
+        instrumentation.runOnMainSync {
+            assertTrue("BLOCKED gesture delivery: the probe window has no input focus; " +
+                "inspect android-acceptance-window.txt and logcat for a system dialog",
+                window.hasWindowFocus())
+        }
+        val width = window.width.toFloat()
+        val y = window.height / 2f
         val down = android.os.SystemClock.uptimeMillis()
         fun motion(action: Int, x: Float) {
             val event = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0)

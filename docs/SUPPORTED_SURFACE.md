@@ -654,7 +654,7 @@ separately unresolved; current native acceptance is simulator/API 36 evidence.
 
 | API / contract | Status | Scope and limits |
 | --- | --- | --- |
-| `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `Widget? floatingActionButton`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true). All omitted fields default to null. |
+| `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `Widget? floatingActionButton`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true), `bool extendBodyBehindAppBar = false`. The nullable entries default to null. |
 | Body / slot media | experimental | Body-only Scaffold retains residual safe-area information. Present slots consume only their accounted edges; SafeArea and automatic scroll padding retain existing policies. Appearance provenance and existing media transforms are preserved. |
 | Keyboard / layout | experimental | Resize excludes residual bottom viewInset once. The generic bottomNavigationBar moves above it; this is an intentional Natively policy. Focused-field reveal uses existing presentation-space and native scroll owners. Colour-only changes and compatible updates preserve native identity. |
 | Background | experimental | Explicit colour, then ambient Theme background token, then no override; no Material scaffoldBackgroundColor/default styling. |
@@ -664,7 +664,7 @@ Neither slot promises a native bar, tab owner or Material component. The complet
 Flutter 3.47.2 / Dart 3.13.2 constructor/member classification remains in
 [Section 3](tasks/phase_15b_scaffold_preimplementation.md#3-verified-references-and-pinned-api-audit).
 ScaffoldState lookup/imperative helpers and drawers are not admitted; native
-chrome, general overlays, configurable floating placement, body extension and related
+chrome, general overlays, configurable floating placement, bottom body extension and related
 individually audited members remain later Stage 2. Stage 3 adaptive controls remain outside this subset.
 
 
@@ -686,3 +686,23 @@ spacing for body content that the action would cover. The complete pinned audit
 in the task record supersedes only the earlier floating-slot deferral; all other
 Scaffold members retain their classifications. Stage 2 and Phase 15 remain
 incomplete. The historical API 37 ANR remains unresolved.
+
+## Phase 15D: approved top body extension
+
+The bounded slice is complete and **experimental**, with retained deterministic
+and pinned-oracle evidence, independent iPhone 17 Pro/iOS 26.0 acceptance and one
+complete Android public-runtime flow on the recovered Pixel 9 Pro/API 36 AVD.
+See [the approved contract and final acceptance](tasks/phase_15d_body_extension_preimplementation.md#12-approved-android-test-input-correction-and-final-acceptance--2026-10-10).
+
+| API / contract | Status | Scope and limits |
+|---|---|---|
+| `Scaffold.extendBodyBehindAppBar` | experimental | `bool`, default false, matching final property. True extends the allocated body to the incoming local top under a present generic appBar. No appBar means no effect. False retains preceding geometry/defaults. |
+| Measured body media | experimental | Current measured generic appBar occupied height reaches retained body consumers before body layout/native materialisation, through accepted ADR-0035 and existing owners. Explicit SafeArea and automatic ListView/GridView padding remain distinct consumers. Residual inset arithmetic and appearance provenance are preserved. Without MediaQuery, geometry-only composition does not fabricate media. |
+| Native interaction and identity | experimental | Actual bar leaves paint/hit above the body; compatible State, editor/scroll/action native identity and platform touch/focus/IME/navigation ownership remain. Existing root/route viewport and keyboard-hide contracts apply. No second scheduler, environment channel or ABI change. |
+
+This admits generic top overlap only. It does not admit native chrome, Material
+AppBar/ScaffoldState semantics, bottom `extendBody`, banners, overlays, configurable
+floating placement or implicit motion. All other pinned constructor/member
+classifications remain in the complete 15B–15D audits. Stage 2 and Phase 15 remain
+incomplete. Physical-device/all-version validation, recorded nonfatal dismissal
+overflow diagnostics and the historical API 37 ANR remain limitations.

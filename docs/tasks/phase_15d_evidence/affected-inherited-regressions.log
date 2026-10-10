@@ -1,0 +1,29 @@
+00:00 +0: loading packages/natively_framework/test/inherited_test.dart
+00:00 +0: packages/natively_framework/test/inherited_test.dart: InheritedWidget dependOnInheritedWidgetOfExactType obtains ancestor and registers dependency
+00:00 +1: packages/natively_framework/test/stateful_lifecycle_test.dart: StatefulWidget initial lifecycle lifecycle ordering: createState -> initState -> didChangeDependencies -> build
+00:00 +2: packages/natively_framework/test/stateful_lifecycle_test.dart: StatefulWidget initial lifecycle lifecycle ordering: createState -> initState -> didChangeDependencies -> build
+00:00 +3: packages/natively_framework/test/stateful_lifecycle_test.dart: StatefulWidget initial lifecycle lifecycle ordering: createState -> initState -> didChangeDependencies -> build
+00:00 +4: packages/natively_framework/test/inherited_test.dart: InheritedWidget StatefulWidget didChangeDependencies is called before build on update
+00:00 +5: packages/natively_framework/test/stateful_lifecycle_test.dart: StatefulWidget initial lifecycle createState must return State compatible with the widget type
+00:00 +6: packages/natively_framework/test/inherited_test.dart: InheritedWidget deactivated element is removed from ancestor dependencies
+00:00 +7: packages/natively_framework/test/stateful_lifecycle_test.dart: StatefulWidget initial lifecycle createState must return a fresh State instance
+00:00 +8: packages/natively_framework/test/inherited_test.dart: InheritedModel aspect dependencies notifies only dependents subscribed to the changed aspect
+00:00 +9: packages/natively_framework/test/inherited_test.dart: InheritedModel aspect dependencies notifies only dependents subscribed to the changed aspect
+00:00 +10: packages/natively_framework/test/inherited_test.dart: InheritedModel aspect dependencies notifies only dependents subscribed to the changed aspect
+00:00 +11: packages/natively_framework/test/inherited_test.dart: InheritedModel aspect dependencies notifies only dependents subscribed to the changed aspect
+00:00 +12: packages/natively_framework/test/stateful_lifecycle_test.dart: StatefulWidget deactivation and teardown incompatible widget replacement disposes old State and creates new State
+00:00 +13: packages/natively_framework/test/inherited_test.dart: InheritedModel aspect dependencies walks past a nearer model that does not support the requested aspect
+00:00 +14: packages/natively_framework/test/stateful_lifecycle_test.dart: StatefulWidget deactivation and teardown deactivate and dispose ordering on permanent removal
+00:00 +15: packages/natively_framework/test/stateful_lifecycle_test.dart: StatefulWidget deactivation and teardown dispose override must call super.dispose()
+00:00 +16: packages/natively_widgets/test/media_query_test.dart: root appearance under partial native route scopes whole and granular lookups retain local geometry and root dependencies
+00:00 +17: packages/natively_widgets/test/media_query_test.dart: root appearance under partial native route scopes inset transforms preserve provenance; copyWith acquires only explicit aspects
+00:00 +18: packages/natively_widgets/test/media_query_test.dart: MediaQueryData orientation is derived correctly from size
+00:00 +19: packages/natively_widgets/test/media_query_test.dart: MediaQueryData copyWith updates specified fields
+00:00 +20: packages/natively_widgets/test/media_query_test.dart: MediaQueryData removePadding clears padding and adjusts viewPadding
+00:00 +21: packages/natively_widgets/test/media_query_test.dart: MediaQueryData removeViewInsets clears viewInsets and adjusts viewPadding
+00:00 +22: packages/natively_widgets/test/media_query_test.dart: MediaQueryData removeViewPadding clears both viewPadding and padding
+00:00 +23: packages/natively_widgets/test/media_query_test.dart: MediaQueryData equality and hashCode
+00:00 +24: packages/natively_widgets/test/media_query_test.dart: MediaQuery granular dependency tracking changing padding rebuilds padding watcher but NOT size or dpr watcher
+00:00 +25: packages/natively_widgets/test/media_query_test.dart: MediaQuery granular dependency tracking changing viewport size rebuilds size and orientation watcher, but NOT padding or dpr
+00:00 +26: packages/natively_widgets/test/media_query_test.dart: MediaQuery granular dependency tracking text scale and system gesture changes notify only their subscribed consumers
+00:00 +27: All tests passed!

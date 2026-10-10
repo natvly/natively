@@ -1,0 +1,73 @@
+00:00 +0: loading packages/natively_engine/test/dirty_queue_test.dart
+00:00 +0: packages/natively_engine/test/dirty_queue_test.dart: layout-local queue completion sequential scopes share initial allowance and preserve exhausted work
+00:00 +1: packages/natively_engine/test/dirty_queue_test.dart: layout-local queue completion depth FIFO dedup deeper insertion, no recursive drain or scope
+00:00 +2: packages/natively_engine/test/dirty_queue_test.dart: layout-local queue completion sibling escape and pending outside work preserve records and guards
+00:00 +3: packages/natively_engine/test/dirty_queue_test.dart: ProductionDirtyQueue limit preserves next live record and its original FIFO sequence
+00:00 +4: packages/natively_engine/test/dirty_queue_test.dart: ProductionDirtyQueue duplicate scheduling coalesces
+00:00 +5: packages/natively_engine/test/dirty_queue_test.dart: ProductionDirtyQueue shallower elements rebuild before deeper elements
+00:00 +6: packages/natively_engine/test/dirty_queue_test.dart: ProductionDirtyQueue elements with equal depth preserve first-scheduled FIFO order
+00:00 +7: packages/natively_engine/test/dirty_queue_test.dart: ProductionDirtyQueue element dirtied during flush is processed deterministically
+00:00 +8: packages/natively_engine/test/dirty_queue_test.dart: ProductionDirtyQueue elements unmounted before processing are skipped safely
+00:00 +9: packages/natively_engine/test/dirty_queue_test.dart: ProductionDirtyQueue failed rebuild remains dirty and scheduled for retry
+00:00 +10: packages/natively_engine/test/engine_flush_test.dart: unresolved layout-time build rejects materialisation then ordinary retry
+00:00 +11: packages/natively_engine/test/engine_flush_test.dart: unresolved layout-time build rejects materialisation then ordinary retry
+00:00 +12: packages/natively_engine/test/engine_flush_test.dart: unresolved layout-time build rejects materialisation then ordinary retry
+00:00 +13: packages/natively_engine/test/engine_flush_test.dart: unresolved layout-time build rejects materialisation then ordinary retry
+00:00 +14: packages/natively_engine/test/engine_flush_test.dart: unresolved layout-time build rejects materialisation then ordinary retry
+00:00 +15: packages/natively_engine/test/engine_flush_test.dart: unresolved layout-time build rejects materialisation then ordinary retry
+00:00 +16: packages/natively_engine/test/engine_flush_test.dart: recursive engine flush during scoped completion aborts before materialisation
+00:00 +17: packages/natively_framework/test/deterministic_scheduler_test.dart: layout scope restores guards after configuration failure
+00:00 +18: packages/natively_framework/test/deterministic_scheduler_test.dart: layout scope restores guards after configuration failure
+00:00 +19: packages/natively_engine/test/engine_flush_test.dart: publication OPEN precedes destructive diff and holds old snapshot
+00:00 +20: packages/natively_framework/test/deterministic_scheduler_test.dart: ordinary drain and sequential layout scopes share allowance
+00:00 +21: packages/natively_engine/test/engine_flush_test.dart: staged commit retains the published baseline until publication
+00:00 +22: packages/natively_framework/test/deterministic_scheduler_test.dart: DeterministicScheduler rebuild ordering shallowest elements rebuild before deeper elements
+00:00 +23: packages/natively_engine/test/engine_flush_test.dart: zero-mutation adoption commits desired state and acknowledges capture
+00:00 +24: packages/natively_framework/test/deterministic_scheduler_test.dart: DeterministicScheduler rebuild ordering same-depth elements rebuild in first-scheduled order
+00:00 +25: packages/natively_framework/test/deterministic_scheduler_test.dart: DeterministicScheduler rebuild ordering same-depth elements rebuild in first-scheduled order
+00:00 +26: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination execution order: dirty elements -> layout -> materialise -> diff -> commit
+00:00 +27: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination execution order: dirty elements -> layout -> materialise -> diff -> commit
+00:00 +28: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination execution order: dirty elements -> layout -> materialise -> diff -> commit
+00:00 +29: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination execution order: dirty elements -> layout -> materialise -> diff -> commit
+00:00 +30: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +31: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +32: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +33: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +34: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +35: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +36: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +37: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +38: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +39: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination commit failure does not advance committed snapshot
+00:00 +40: packages/natively_layout/test/layout_node_test.dart: recursive layout-owner flush rejects and restores its guard
+00:00 +41: packages/natively_layout/test/layout_node_test.dart: recursive layout-owner flush rejects and restores its guard
+00:00 +42: packages/natively_layout/test/layout_node_test.dart: recursive layout-owner flush rejects and restores its guard
+00:00 +43: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination events emitted by a failed native commit are discarded
+00:00 +44: packages/natively_layout/test/layout_node_test.dart: LayoutNode Core Lifecycle adoptChild and dropChild update parent, depth, and parentData
+00:00 +45: packages/natively_layout/test/layout_node_test.dart: LayoutNode Core Lifecycle adoptChild and dropChild update parent, depth, and parentData
+00:00 +46: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination engine reset clears trees, queues, and state cleanly
+00:00 +47: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination engine reset clears trees, queues, and state cleanly
+00:00 +48: packages/natively_layout/test/layout_node_test.dart: LayoutNode Core Lifecycle reparenting a subtree updates descendant depths recursively
+00:00 +49: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination additionalMutations from materializer are committed in flush
+00:00 +50: packages/natively_layout/test/layout_node_test.dart: LayoutNode Core Lifecycle constraints flow downward and size flows upward
+00:00 +51: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination pre-commit mutations precede the ordinary diff and queued work
+00:00 +52: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination pre-commit mutations precede the ordinary diff and queued work
+00:00 +53: packages/natively_layout/test/layout_node_test.dart: LayoutNode Core Lifecycle changing constraints triggers relayout on clean child
+00:00 +54: packages/natively_engine/test/engine_flush_test.dart: NativelyEngine flush lifecycle & coordination transaction failure triggers onCommitFailure, preserves staged mutations for retry, and onCommitSuccess acknowledged on retry
+00:00 +55: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries tight constraints establish relayout boundary isolating parent
+00:00 +56: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries loose constraints propagate dirty state up to non-tight parent boundary
+00:00 +57: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner preserves first-scheduled order at equal depth
+00:00 +58: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner coalesces runtime wake-ups while work is queued
+00:00 +59: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner restores failed layout work for deterministic retry
+00:00 +60: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner handles large dirty sets without selection scans
+00:00 +61: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +62: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +63: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +64: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+00:00 +65: packages/natively_widgets/test/measured_configuration_test.dart: dependency failure completes fan-out, publishes nothing, retry uses current media
+00:00 +66: packages/natively_widgets/test/measured_configuration_test.dart: direct retained update failure is queued for ordinary retry
+00:00 +67: packages/natively_widgets/test/measured_configuration_test.dart: escaped ancestor aborts publication and retains ordinary queued work
+00:00 +68: packages/natively_widgets/test/measured_configuration_test.dart: retained editor scroll action and keyed native projection across overlap
+00:00 +69: packages/natively_widgets/test/measured_configuration_test.dart: nested compositions execute sequential scopes in one transaction
+00:00 +70: packages/natively_widgets/test/measured_configuration_test.dart: lazy layout-time materialisation satisfies final pending-work boundary
+00:00 +71: All tests passed!

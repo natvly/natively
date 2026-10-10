@@ -1,0 +1,135 @@
+2026-10-10T19:04:36.395891+00:00
+COMMAND df -h /
+Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1s1   926Gi    13Gi    70Gi    16%    484k  734M    0%   /
+
+COMMAND memory_pressure
+The system has 34359738368 (2097152 pages with a page size of 16384).
+
+Stats: 
+Pages free: 4158 
+Pages purgeable: 163 
+Pages purged: 159344454 
+
+Swap I/O:
+Swapins: 15766961 
+Swapouts: 20725261 
+
+Page Q counts:
+Pages active: 410527 
+Pages inactive: 408843 
+Pages speculative: 300 
+Pages throttled: 0 
+Pages wired down: 274255 
+
+Compressor Stats:
+Pages used by compressor: 942640 
+Pages decompressed: 1256372467 
+Pages compressed: 1434297358 
+
+File I/O:
+Pageins: 159897543 
+Pageouts: 995356 
+
+System-wide memory free percentage: 40%
+
+COMMAND sysctl hw.memsize hw.machine
+hw.memsize: 34359738368
+hw.machine: arm64
+
+COMMAND /Users/binemmanuel/Library/Android/sdk/emulator/emulator -version
+Android emulator version 37.2.12.0 (build_id 16428233) (CL:N/A)
+Copyright (C) 2006-2024 The Android Open Source Project and many others.
+This program is a derivative of the QEMU CPU emulator (www.qemu.org).
+
+  This software is licensed under the terms of the GNU General Public
+  License version 2, as published by the Free Software Foundation, and
+  may be copied, distributed, and modified under those terms.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+
+COMMAND /Users/binemmanuel/Library/Android/sdk/emulator/emulator -accel-check
+accel:
+0
+Hypervisor.Framework OS X Version 27.0
+accel
+
+/Users/binemmanuel/.android/avd/Pixel_9_Pro.ini
+avd.ini.encoding=UTF-8
+path=/Users/binemmanuel/.android/avd/Pixel_9_Pro_2.avd
+path.rel=avd/Pixel_9_Pro_2.avd
+target=android-36
+
+/Users/binemmanuel/.android/avd/Pixel_9_Pro_2.avd/config.ini
+AvdId=Pixel_9_Pro
+PlayStore.enabled=true
+abi.type=arm64-v8a
+avd.ini.displayname=Pixel 9 Pro
+avd.ini.encoding=UTF-8
+disk.dataPartition.size=60G
+fastboot.chosenSnapshotFile=
+fastboot.forceChosenSnapshotBoot=no
+fastboot.forceColdBoot=no
+fastboot.forceFastBoot=yes
+hw.accelerometer=yes
+hw.arc=false
+hw.audioInput=yes
+hw.battery=yes
+hw.camera.back=virtualscene
+hw.camera.front=emulated
+hw.cpu.arch=arm64
+hw.cpu.ncore=5
+hw.dPad=no
+hw.device.hash2=MD5:fd01af33f0c601eb671ec483a68b1b00
+hw.device.manufacturer=Google
+hw.device.name=pixel_9_pro
+hw.gps=yes
+hw.gpu.enabled=yes
+hw.gpu.mode=auto
+hw.gyroscope=yes
+hw.initialOrientation=portrait
+hw.keyboard=yes
+hw.lcd.density=480
+hw.lcd.height=2856
+hw.lcd.width=1280
+hw.mainKeys=no
+hw.ramSize=12288
+hw.sdCard=yes
+hw.sensors.light=yes
+hw.sensors.magnetic_field=yes
+hw.sensors.orientation=yes
+hw.sensors.pressure=yes
+hw.sensors.proximity=yes
+hw.trackBall=no
+image.sysdir.1=system-images/android-36/google_apis_playstore_ps16k/arm64-v8a/
+runtime.network.latency=none
+runtime.network.speed=full
+sdcard.size=30G
+showDeviceFrame=yes
+skin.dynamic=yes
+skin.name=pixel_9_pro
+skin.path=/Users/binemmanuel/Library/Android/sdk/skins/pixel_9_pro
+tag.display=16 KB Page Size
+tag.displaynames=16 KB Page Size,Google APIs PlayStore
+tag.id=page_size_16kb
+tag.ids=page_size_16kb,google_apis_playstore
+target=android-36
+vm.heapSize=6144
+
+/Users/binemmanuel/Library/Android/sdk/system-images/android-36/google_apis_playstore/arm64-v8a/source.properties
+Pkg.Desc=System Image arm64-v8a with Google Play.
+Pkg.Revision=7
+Pkg.Dependencies=emulator#35.4.9
+AndroidVersion.ApiLevel=36
+AndroidVersion.ExtensionLevel=17
+AndroidVersion.IsBaseSdk=true
+SystemImage.Abi=arm64-v8a
+SystemImage.TagId=google_apis_playstore
+SystemImage.TagDisplay=Google Play
+SystemImage.GpuSupport=true
+Addon.VendorId=google
+Addon.VendorDisplay=Google Inc.

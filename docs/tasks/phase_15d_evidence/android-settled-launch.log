@@ -1,0 +1,6 @@
+Starting: Intent { cmp=com.natively.counter/.MainActivity }
+Status: timeout
+LaunchState: UNKNOWN (-1)
+Activity: com.natively.counter/.MainActivity
+WaitTime: 29086
+Complete

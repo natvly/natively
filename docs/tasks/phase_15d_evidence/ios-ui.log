@@ -1,0 +1,965 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testNativelyScaffoldBodyExtension()" -resultBundlePath /tmp/natively-15d-ios-ui-final.xcresult
+
+Writing result bundle at path:
+	/tmp/natively-15d-ios-ui-final.xcresult
+
+2026-10-10 17:33:37.973940+0100 ControlTests-Runner[5667:13094505] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-10 17:33:38.471.
+Test Suite 'ControlTests.xctest' started at 2026-10-10 17:33:38.471.
+Test Suite 'ControlTests' started at 2026-10-10 17:33:38.471.
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldBodyExtension]' started.
+    t =     0.00s Start Test at 2026-10-10 17:33:38.472
+    t =     0.02s Set Up
+    t =     0.03s Open com.natively.example.counter
+    t =     0.03s     Activate com.natively.example.counter
+    t =     0.03s         Wait for com.natively.example.counter to idle
+    t =     0.07s Waiting 30.0s for "extension-root-inspection" ScrollView to exist
+    t =     1.09s     Checking `Expect predicate `existsNoRetry == 1` for object "extension-root-inspection" ScrollView`
+    t =     1.09s         Checking existence of `"extension-root-inspection" ScrollView`
+    t =     1.15s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =     1.17s Find the "Top: off" Button
+    t =     1.19s Waiting 10.0s for "Top: off" Button to exist
+    t =     2.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =     2.20s         Checking existence of `"Top: off" Button`
+    t =     2.24s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =     2.25s Find the "Top: off" Button
+    t =     2.28s Tap "Top: off" Button
+    t =     2.28s     Wait for com.natively.example.counter to idle
+    t =     2.28s     Find the "Top: off" Button
+    t =     2.30s     Check for interrupting elements affecting "Top: off" Button
+    t =     2.31s     Synthesize event
+    t =     2.61s     Wait for com.natively.example.counter to idle
+    t =     2.62s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =     2.64s Find the "Bottom: off" Button
+    t =     2.67s Waiting 10.0s for "Bottom: off" Button to exist
+    t =     3.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =     3.74s         Checking existence of `"Bottom: off" Button`
+    t =     3.76s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =     3.78s Find the "Bottom: off" Button
+    t =     3.81s Tap "Bottom: off" Button
+    t =     3.81s     Wait for com.natively.example.counter to idle
+    t =     3.81s     Find the "Bottom: off" Button
+    t =     3.82s     Check for interrupting elements affecting "Bottom: off" Button
+    t =     3.84s     Synthesize event
+    t =     4.14s     Wait for com.natively.example.counter to idle
+    t =     5.21s Find the "extension-root-inspection" ScrollView
+    t =     5.24s Find the "extension-root-inspection" ScrollView
+EXTENSION_UI root-default ["selection": 0, "retained": 1, "offset": 0, "localTop": <__NSArrayI 0x600000c187b0>(
+0,
+62,
+201,
+56
+)
+, "localBody": <__NSArrayI 0x600000c19b30>(
+0,
+118,
+402,
+674
+)
+, "bottom": <__NSArrayI 0x600000c19830>(
+0,
+792,
+402,
+48
+)
+, "safeTop": 62, "decelerating": 0, "route": <__NSArrayI 0x600000c18660>(
+0,
+0,
+402,
+874
+)
+, "localBottom": <__NSArrayI 0x600000c18810>(
+0,
+792,
+402,
+48
+)
+, "safeBottom": 34, "dragging": 0, "text": , "top": <__NSArrayI 0x600000c19da0>(
+0,
+62,
+201,
+56
+)
+, "localRoute": <__NSArrayI 0x600000c19dd0>(
+0,
+0,
+402,
+874
+)
+, "keyboardOverlap": 0, "focus": 0, "body": <__NSArrayI 0x600000c186f0>(
+0,
+118,
+402,
+674
+)
+]
+    t =     5.26s Find the Application 'com.natively.example.counter'
+    t =     5.37s Added attachment named 'extension-root-default'
+    t =     5.37s Get all elements bound by index for: Elements matching predicate '"Extend: off" IN identifiers'
+    t =     5.39s Find the "Extend: off" Button
+    t =     5.41s Waiting 10.0s for "Extend: off" Button to exist
+    t =     6.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Extend: off" Button`
+    t =     6.45s         Checking existence of `"Extend: off" Button`
+    t =     6.47s Get all elements bound by index for: Elements matching predicate '"Extend: off" IN identifiers'
+    t =     6.48s Find the "Extend: off" Button
+    t =     6.51s Tap "Extend: off" Button
+    t =     6.51s     Wait for com.natively.example.counter to idle
+    t =     6.51s     Find the "Extend: off" Button
+    t =     6.53s     Check for interrupting elements affecting "Extend: off" Button
+    t =     6.54s     Synthesize event
+    t =     6.83s     Wait for com.natively.example.counter to idle
+    t =     7.90s Find the "extension-root-inspection" ScrollView
+    t =     7.94s Find the "extension-root-inspection" ScrollView
+EXTENSION_UI root-extended ["offset": 0, "focus": 0, "localBody": <__NSArrayI 0x600000ca95f0>(
+0,
+0,
+402,
+792
+)
+, "body": <__NSArrayI 0x600000ca9350>(
+0,
+0,
+402,
+792
+)
+, "decelerating": 0, "retained": 1, "selection": 0, "safeTop": 62, "route": <__NSArrayI 0x600000ca8f00>(
+0,
+0,
+402,
+874
+)
+, "text": , "localTop": <__NSArrayI 0x600000ca9380>(
+0,
+62,
+201,
+56
+)
+, "top": <__NSArrayI 0x600000ca8ff0>(
+0,
+62,
+201,
+56
+)
+, "keyboardOverlap": 0, "bottom": <__NSArrayI 0x600000ca93e0>(
+0,
+792,
+402,
+48
+)
+, "dragging": 0, "safeBottom": 34, "localRoute": <__NSArrayI 0x600000ca90b0>(
+0,
+0,
+402,
+874
+)
+, "localBottom": <__NSArrayI 0x600000ca9140>(
+0,
+792,
+402,
+48
+)
+]
+    t =     7.95s Find the Application 'com.natively.example.counter'
+    t =     8.07s Added attachment named 'extension-root-extended'
+    t =     8.07s Get all elements bound by index for: Elements matching predicate '"Bar taps: 0" IN identifiers'
+    t =     8.08s Find the "Bar taps: 0" Button
+    t =     8.10s Waiting 10.0s for "Bar taps: 0" Button to exist
+    t =     9.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Bar taps: 0" Button`
+    t =     9.14s         Checking existence of `"Bar taps: 0" Button`
+    t =     9.17s Get all elements bound by index for: Elements matching predicate '"Bar taps: 0" IN identifiers'
+    t =     9.19s Find the "Bar taps: 0" Button
+    t =     9.22s Tap "Bar taps: 0" Button
+    t =     9.22s     Wait for com.natively.example.counter to idle
+    t =     9.22s     Find the "Bar taps: 0" Button
+    t =     9.24s     Check for interrupting elements affecting "Bar taps: 0" Button
+    t =     9.25s     Synthesize event
+    t =     9.55s     Wait for com.natively.example.counter to idle
+    t =     9.55s Get all elements bound by index for: Elements matching predicate '"Bar taps: 1" IN identifiers'
+    t =     9.57s Find the "Bar taps: 1" Button
+    t =     9.60s Waiting 10.0s for "Bar taps: 1" Button to exist
+    t =    10.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Bar taps: 1" Button`
+    t =    10.66s         Checking existence of `"Bar taps: 1" Button`
+    t =    10.69s Get all elements bound by index for: Elements matching predicate '"SafeArea: off" IN identifiers'
+    t =    10.71s Find the "SafeArea: off" Button
+    t =    10.73s Waiting 10.0s for "SafeArea: off" Button to exist
+    t =    11.79s     Checking `Expect predicate `existsNoRetry == 1` for object "SafeArea: off" Button`
+    t =    11.79s         Checking existence of `"SafeArea: off" Button`
+    t =    11.82s Get all elements bound by index for: Elements matching predicate '"SafeArea: off" IN identifiers'
+    t =    11.84s Find the "SafeArea: off" Button
+    t =    11.86s Tap "SafeArea: off" Button
+    t =    11.86s     Wait for com.natively.example.counter to idle
+    t =    11.87s     Find the "SafeArea: off" Button
+    t =    11.88s     Check for interrupting elements affecting "SafeArea: off" Button
+    t =    11.90s     Synthesize event
+    t =    12.19s     Wait for com.natively.example.counter to idle
+    t =    13.23s Find the "extension-root-inspection" ScrollView
+    t =    13.25s Find the "extension-root-inspection" ScrollView
+EXTENSION_UI root-safe ["safeTop": 62, "route": <__NSArrayI 0x600000cbc690>(
+0,
+0,
+402,
+874
+)
+, "localBottom": <__NSArrayI 0x600000cbfa50>(
+0,
+792,
+402,
+48
+)
+, "bottom": <__NSArrayI 0x600000cbe250>(
+0,
+792,
+402,
+48
+)
+, "keyboardOverlap": 0, "dragging": 0, "localBody": <__NSArrayI 0x600000cbd6b0>(
+0,
+118,
+402,
+674
+)
+, "retained": 1, "localTop": <__NSArrayI 0x600000cbe310>(
+0,
+62,
+201,
+56
+)
+, "top": <__NSArrayI 0x600000cbdfb0>(
+0,
+62,
+201,
+56
+)
+, "text": , "focus": 0, "selection": 0, "body": <__NSArrayI 0x600000cbfab0>(
+0,
+118,
+402,
+674
+)
+, "decelerating": 0, "localRoute": <__NSArrayI 0x600000cbfc90>(
+0,
+0,
+402,
+874
+)
+, "offset": 0, "safeBottom": 34]
+    t =    13.26s Find the Application 'com.natively.example.counter'
+    t =    13.37s Added attachment named 'extension-root-safe'
+    t =    13.37s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    13.38s Find the "Focus visible" Button
+    t =    13.40s Waiting 10.0s for "Focus visible" Button to exist
+    t =    14.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    14.47s         Checking existence of `"Focus visible" Button`
+    t =    14.50s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    14.52s Find the "Focus visible" Button
+    t =    14.54s Tap "Focus visible" Button
+    t =    14.54s     Wait for com.natively.example.counter to idle
+    t =    14.55s     Find the "Focus visible" Button
+    t =    14.56s     Check for interrupting elements affecting "Focus visible" Button
+    t =    14.58s     Synthesize event
+    t =    14.87s     Wait for com.natively.example.counter to idle
+    t =    14.93s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    15.99s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    15.99s         Checking existence of `Keyboard (First Match)`
+    t =    16.03s Type 'extended' into Application 'com.natively.example.counter'
+    t =    16.03s     Wait for com.natively.example.counter to idle
+    t =    16.03s     Find the Application 'com.natively.example.counter'
+    t =    16.06s     Check for interrupting elements affecting "Counter" Application
+    t =    16.08s     Synthesize event
+    t =    16.08s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    16.44s     Wait for com.natively.example.counter to idle
+    t =    17.50s Find the "extension-root-inspection" ScrollView
+    t =    18.62s Find the "extension-root-inspection" ScrollView
+    t =    18.67s Find the "extension-root-inspection" ScrollView
+EXTENSION_UI root-keyboard ["localRoute": <__NSArrayI 0x600000cd7b70>(
+0,
+0,
+402,
+874
+)
+, "focus": 1, "top": <__NSArrayI 0x600000cd68e0>(
+0,
+62,
+201,
+56
+)
+, "text": extended, "localTop": <__NSArrayI 0x600000cd59b0>(
+0,
+62,
+201,
+56
+)
+, "decelerating": 0, "localBottom": <__NSArrayI 0x600000cd70f0>(
+0,
+481,
+402,
+48
+)
+, "safeTop": 62, "localBody": <__NSArrayI 0x600000cd6d60>(
+0,
+118,
+402,
+363
+)
+, "route": <__NSArrayI 0x600000cd6ac0>(
+0,
+0,
+402,
+874
+)
+, "bottom": <__NSArrayI 0x600000cd4450>(
+0,
+481,
+402,
+48
+)
+, "safeBottom": 34, "body": <__NSArrayI 0x600000cd6be0>(
+0,
+118,
+402,
+363
+)
+, "keyboardOverlap": 345, "dragging": 0, "offset": 0, "retained": 1, "selection": 8]
+    t =    18.70s Find the Application 'com.natively.example.counter'
+    t =    18.81s Added attachment named 'extension-root-keyboard'
+    t =    18.81s Get all elements bound by index for: Elements matching predicate '"Height: 56" IN identifiers'
+    t =    18.84s Find the "Height: 56" Button
+    t =    18.87s Waiting 10.0s for "Height: 56" Button to exist
+    t =    19.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Height: 56" Button`
+    t =    19.92s         Checking existence of `"Height: 56" Button`
+    t =    19.96s Get all elements bound by index for: Elements matching predicate '"Height: 56" IN identifiers'
+    t =    19.99s Find the "Height: 56" Button
+    t =    20.02s Tap "Height: 56" Button
+    t =    20.02s     Wait for com.natively.example.counter to idle
+    t =    20.03s     Find the "Height: 56" Button
+    t =    20.05s     Check for interrupting elements affecting "Height: 56" Button
+    t =    20.08s     Synthesize event
+    t =    20.37s     Wait for com.natively.example.counter to idle
+    t =    21.43s Find the "extension-root-inspection" ScrollView
+    t =    21.48s Find the "extension-root-inspection" ScrollView
+EXTENSION_UI root-tall-keyboard ["localBottom": <__NSArrayI 0x600000cdcd20>(
+0,
+481,
+402,
+48
+)
+, "body": <__NSArrayI 0x600000cdcb10>(
+0,
+142,
+402,
+339
+)
+, "localRoute": <__NSArrayI 0x600000cdce70>(
+0,
+0,
+402,
+874
+)
+, "selection": 8, "retained": 1, "localBody": <__NSArrayI 0x600000cdca20>(
+0,
+142,
+402,
+339
+)
+, "decelerating": 0, "dragging": 0, "text": extended, "safeBottom": 34, "route": <__NSArrayI 0x600000cdcae0>(
+0,
+0,
+402,
+874
+)
+, "bottom": <__NSArrayI 0x600000cdc7e0>(
+0,
+481,
+402,
+48
+)
+, "top": <__NSArrayI 0x600000cdc990>(
+0,
+62,
+201,
+80
+)
+, "safeTop": 62, "keyboardOverlap": 345, "localTop": <__NSArrayI 0x600000cdce10>(
+0,
+62,
+201,
+80
+)
+, "offset": 11, "focus": 1]
+    t =    21.51s Find the Application 'com.natively.example.counter'
+    t =    21.65s Added attachment named 'extension-root-tall-keyboard'
+    t =    21.65s Find the "extension-root-inspection" ScrollView
+    t =    21.67s Find the "extension-root-inspection" ScrollView
+    t =    21.70s Find the "extension-root-inspection" ScrollView
+    t =    21.72s Find the "extension-root-inspection" ScrollView
+    t =    21.75s Find the "extension-root-inspection" ScrollView
+    t =    21.77s Find the "extension-root-inspection" ScrollView
+    t =    21.80s Find the "extension-root-inspection" ScrollView
+    t =    21.83s Press "extension-root-inspection" ScrollView[0.00, 0.00] -> (40.2, 271.2) for 0.1 seconds, then drag to "extension-root-inspection" ScrollView[0.00, 0.00] -> (40.2, 67.8) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    21.83s     Wait for com.natively.example.counter to idle
+    t =    21.83s     Find the "extension-root-inspection" ScrollView
+    t =    21.85s     Check for interrupting elements affecting "extension-root-inspection" ScrollView
+    t =    21.88s     Synthesize event
+    t =    21.88s         Find the "extension-root-inspection" ScrollView
+    t =    21.91s         Find the "extension-root-inspection" ScrollView
+    t =    21.94s         Find the "extension-root-inspection" ScrollView
+    t =    21.96s         Find the "extension-root-inspection" ScrollView
+    t =    21.99s         Find the "extension-root-inspection" ScrollView
+    t =    23.39s     Wait for com.natively.example.counter to idle
+    t =    25.18s Find the "extension-root-inspection" ScrollView
+    t =    25.23s Find the "extension-root-inspection" ScrollView
+    t =    25.26s Type '
+' into Application 'com.natively.example.counter'
+    t =    25.26s     Wait for com.natively.example.counter to idle
+    t =    25.26s     Find the Application 'com.natively.example.counter'
+    t =    25.29s     Check for interrupting elements affecting "Counter" Application
+    t =    25.31s     Synthesize event
+    t =    25.31s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    25.55s     Wait for com.natively.example.counter to idle
+    t =    25.85s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    26.91s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    26.91s         Checking existence of `Keyboard (First Match)`
+    t =    26.96s Swipe down "extension-root-inspection" ScrollView
+    t =    26.96s     Wait for com.natively.example.counter to idle
+    t =    26.96s     Find the "extension-root-inspection" ScrollView
+    t =    26.98s     Check for interrupting elements affecting "extension-root-inspection" ScrollView
+    t =    27.00s     Synthesize event
+    t =    27.44s     Wait for com.natively.example.counter to idle
+    t =    28.52s Find the "extension-root-inspection" ScrollView
+    t =    28.54s Swipe down "extension-root-inspection" ScrollView
+    t =    28.54s     Wait for com.natively.example.counter to idle
+    t =    28.54s     Find the "extension-root-inspection" ScrollView
+    t =    28.56s     Check for interrupting elements affecting "extension-root-inspection" ScrollView
+    t =    28.58s     Synthesize event
+    t =    29.03s     Wait for com.natively.example.counter to idle
+    t =    30.09s Find the "extension-root-inspection" ScrollView
+    t =    30.11s Swipe down "extension-root-inspection" ScrollView
+    t =    30.11s     Wait for com.natively.example.counter to idle
+    t =    30.11s     Find the "extension-root-inspection" ScrollView
+    t =    30.13s     Check for interrupting elements affecting "extension-root-inspection" ScrollView
+    t =    30.14s     Synthesize event
+    t =    30.60s     Wait for com.natively.example.counter to idle
+    t =    31.63s Find the "extension-root-inspection" ScrollView
+    t =    31.65s Swipe down "extension-root-inspection" ScrollView
+    t =    31.65s     Wait for com.natively.example.counter to idle
+    t =    31.66s     Find the "extension-root-inspection" ScrollView
+    t =    31.67s     Check for interrupting elements affecting "extension-root-inspection" ScrollView
+    t =    31.69s     Synthesize event
+    t =    32.14s     Wait for com.natively.example.counter to idle
+    t =    33.19s Find the "extension-root-inspection" ScrollView
+    t =    34.25s Find the "extension-root-inspection" ScrollView
+    t =    34.28s Find the "extension-root-inspection" ScrollView
+EXTENSION_UI root-hidden ["localBottom": <__NSArrayI 0x600000d017d0>(
+0,
+792,
+402,
+48
+)
+, "top": <__NSArrayI 0x600000d01d10>(
+0,
+62,
+201,
+80
+)
+, "text": extended, "selection": 8, "localRoute": <__NSArrayI 0x600000d029d0>(
+0,
+0,
+402,
+874
+)
+, "body": <__NSArrayI 0x600000d01d40>(
+0,
+142,
+402,
+650
+)
+, "bottom": <__NSArrayI 0x600000d02430>(
+0,
+792,
+402,
+48
+)
+, "localTop": <__NSArrayI 0x600000d02040>(
+0,
+62,
+201,
+80
+)
+, "offset": 0, "safeBottom": 34, "decelerating": 0, "safeTop": 62, "focus": 0, "keyboardOverlap": 0, "dragging": 0, "route": <__NSArrayI 0x600000d01980>(
+0,
+0,
+402,
+874
+)
+, "retained": 1, "localBody": <__NSArrayI 0x600000d03030>(
+0,
+142,
+402,
+650
+)
+]
+    t =    34.30s Find the Application 'com.natively.example.counter'
+    t =    34.42s Added attachment named 'extension-root-hidden'
+    t =    34.42s Get all elements bound by index for: Elements matching predicate '"Extend: on" IN identifiers'
+    t =    34.43s Find the "Extend: on" Button
+    t =    34.46s Waiting 10.0s for "Extend: on" Button to exist
+    t =    35.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Extend: on" Button`
+    t =    35.52s         Checking existence of `"Extend: on" Button`
+    t =    35.54s Get all elements bound by index for: Elements matching predicate '"Extend: on" IN identifiers'
+    t =    35.55s Find the "Extend: on" Button
+    t =    35.58s Tap "Extend: on" Button
+    t =    35.58s     Wait for com.natively.example.counter to idle
+    t =    35.58s     Find the "Extend: on" Button
+    t =    35.60s     Check for interrupting elements affecting "Extend: on" Button
+    t =    35.62s     Synthesize event
+    t =    35.91s     Wait for com.natively.example.counter to idle
+    t =    36.96s Find the "extension-root-inspection" ScrollView
+    t =    37.00s Find the "extension-root-inspection" ScrollView
+EXTENSION_UI root-restored ["top": <__NSArrayI 0x600000cee700>(
+0,
+62,
+201,
+80
+)
+, "keyboardOverlap": 0, "route": <__NSArrayI 0x600000ceec10>(
+0,
+0,
+402,
+874
+)
+, "text": extended, "safeBottom": 34, "selection": 8, "bottom": <__NSArrayI 0x600000cefd50>(
+0,
+792,
+402,
+48
+)
+, "safeTop": 62, "localBody": <__NSArrayI 0x600000ceecd0>(
+0,
+142,
+402,
+650
+)
+, "retained": 1, "decelerating": 0, "localTop": <__NSArrayI 0x600000cef960>(
+0,
+62,
+201,
+80
+)
+, "offset": 0, "dragging": 0, "localRoute": <__NSArrayI 0x600000cef510>(
+0,
+0,
+402,
+874
+)
+, "localBottom": <__NSArrayI 0x600000cef5d0>(
+0,
+792,
+402,
+48
+)
+, "body": <__NSArrayI 0x600000cefc60>(
+0,
+142,
+402,
+650
+)
+, "focus": 0]
+    t =    37.01s Find the Application 'com.natively.example.counter'
+    t =    37.12s Added attachment named 'extension-root-restored'
+    t =    37.12s Get all elements bound by index for: Elements matching predicate '"Open sheet" IN identifiers'
+    t =    37.14s Find the "Open sheet" Button
+    t =    37.16s Waiting 10.0s for "Open sheet" Button to exist
+    t =    38.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Open sheet" Button`
+    t =    38.21s         Checking existence of `"Open sheet" Button`
+    t =    38.24s Get all elements bound by index for: Elements matching predicate '"Open sheet" IN identifiers'
+    t =    38.26s Find the "Open sheet" Button
+    t =    38.28s Tap "Open sheet" Button
+    t =    38.28s     Wait for com.natively.example.counter to idle
+    t =    38.28s     Find the "Open sheet" Button
+    t =    38.30s     Check for interrupting elements affecting "Open sheet" Button
+    t =    38.32s     Synthesize event
+    t =    38.61s     Wait for com.natively.example.counter to idle
+    t =    38.99s Waiting 15.0s for "extension-sheet-inspection" ScrollView to exist
+    t =    40.00s     Checking `Expect predicate `existsNoRetry == 1` for object "extension-sheet-inspection" ScrollView`
+    t =    40.01s         Checking existence of `"extension-sheet-inspection" ScrollView`
+    t =    40.03s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    40.06s Find the "Top: off" Button
+    t =    40.09s Waiting 10.0s for "Top: off" Button to exist
+    t =    41.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =    41.12s         Checking existence of `"Top: off" Button`
+    t =    41.16s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    41.19s Find the "Top: off" Button
+    t =    41.22s Tap "Top: off" Button
+    t =    41.22s     Wait for com.natively.example.counter to idle
+    t =    41.23s     Find the "Top: off" Button
+    t =    41.25s     Check for interrupting elements affecting "Top: off" Button
+    t =    41.28s     Synthesize event
+    t =    41.58s     Wait for com.natively.example.counter to idle
+    t =    42.28s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    42.32s Find the "Bottom: off" Button
+    t =    42.36s Waiting 10.0s for "Bottom: off" Button to exist
+    t =    43.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =    43.41s         Checking existence of `"Bottom: off" Button`
+    t =    43.45s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    43.48s Find the "Bottom: off" Button
+    t =    43.51s Tap "Bottom: off" Button
+    t =    43.51s     Wait for com.natively.example.counter to idle
+    t =    43.52s     Find the "Bottom: off" Button
+    t =    43.54s     Check for interrupting elements affecting "Bottom: off" Button
+    t =    43.57s     Synthesize event
+    t =    43.86s     Wait for com.natively.example.counter to idle
+    t =    44.56s Get all elements bound by index for: Elements matching predicate '"Extend: off" IN identifiers'
+    t =    44.61s Find the "Extend: off" Button
+    t =    44.64s Find the "Extend: off" Button
+    t =    44.68s Waiting 10.0s for "Extend: off" Button to exist
+    t =    45.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Extend: off" Button`
+    t =    45.73s         Checking existence of `"Extend: off" Button`
+    t =    45.78s Get all elements bound by index for: Elements matching predicate '"Extend: off" IN identifiers'
+    t =    45.80s Find the "Extend: off" Button
+    t =    45.84s Find the "Extend: off" Button
+    t =    45.87s Tap "Extend: off" Button
+    t =    45.87s     Wait for com.natively.example.counter to idle
+    t =    45.87s     Find the "Extend: off" Button
+    t =    45.89s     Check for interrupting elements affecting "Extend: off" Button
+    t =    45.92s     Synthesize event
+    t =    46.21s     Wait for com.natively.example.counter to idle
+    t =    46.93s Get all elements bound by index for: Elements matching predicate '"SafeArea: off" IN identifiers'
+    t =    46.98s Find the "SafeArea: off" Button
+    t =    47.01s Waiting 10.0s for "SafeArea: off" Button to exist
+    t =    48.07s     Checking `Expect predicate `existsNoRetry == 1` for object "SafeArea: off" Button`
+    t =    48.07s         Checking existence of `"SafeArea: off" Button`
+    t =    48.11s Get all elements bound by index for: Elements matching predicate '"SafeArea: off" IN identifiers'
+    t =    48.14s Find the "SafeArea: off" Button
+    t =    48.17s Tap "SafeArea: off" Button
+    t =    48.17s     Wait for com.natively.example.counter to idle
+    t =    48.18s     Find the "SafeArea: off" Button
+    t =    48.20s     Check for interrupting elements affecting "SafeArea: off" Button
+    t =    48.23s     Synthesize event
+    t =    48.52s     Wait for com.natively.example.counter to idle
+    t =    50.29s Find the "extension-sheet-inspection" ScrollView
+    t =    50.32s Find the "extension-sheet-inspection" ScrollView
+EXTENSION_UI sheet-extended ["body": <__NSArrayI 0x600000cfc840>(
+3.094662616011675,
+463.607619815946,
+395.8106747679767,
+326.5602167447237
+)
+, "focus": 0, "keyboardOverlap": 0, "localTop": <__NSArrayI 0x600000cfdd10>(
+0,
+0,
+201,
+56
+)
+, "decelerating": 0, "text": , "localRoute": <__NSArrayI 0x600000cfcd80>(
+0,
+0,
+402,
+469.6666666666667
+)
+, "retained": 1, "top": <__NSArrayI 0x600000cfc5d0>(
+3.094662616011675,
+408.4698143756308,
+197.9053373839883,
+55.13780544031516
+)
+, "localBody": <__NSArrayI 0x600000cfd170>(
+0,
+56,
+402,
+331.6666666666667
+)
+, "selection": 0, "safeTop": 0, "safeBottom": 34, "dragging": 0, "offset": 0, "bottom": <__NSArrayI 0x600000cfe790>(
+3.094662616011675,
+790.1678365606697,
+395.8106747679767,
+47.26097609169869
+)
+, "route": <__NSArrayI 0x600000cfd9e0>(
+3.094662616011675,
+408.4698143756308,
+395.8106747679767,
+462.4355230083574
+)
+, "localBottom": <__NSArrayI 0x600000cfe0d0>(
+0,
+387.6666666666667,
+402,
+48
+)
+]
+    t =    50.34s Find the Application 'com.natively.example.counter'
+    t =    50.46s Added attachment named 'extension-sheet-extended'
+    t =    50.46s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    50.49s Find the "Focus visible" Button
+    t =    50.52s Find the "Focus visible" Button
+    t =    50.56s Waiting 10.0s for "Focus visible" Button to exist
+    t =    51.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    51.61s         Checking existence of `"Focus visible" Button`
+    t =    51.65s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    51.68s Find the "Focus visible" Button
+    t =    51.71s Find the "Focus visible" Button
+    t =    51.74s Tap "Focus visible" Button
+    t =    51.74s     Wait for com.natively.example.counter to idle
+    t =    51.75s     Find the "Focus visible" Button
+    t =    51.77s     Check for interrupting elements affecting "Focus visible" Button
+    t =    51.79s     Synthesize event
+    t =    52.08s     Wait for com.natively.example.counter to idle
+    t =    52.37s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    53.44s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    53.44s         Checking existence of `Keyboard (First Match)`
+    t =    53.47s Type 'sheet' into Application 'com.natively.example.counter'
+    t =    53.47s     Wait for com.natively.example.counter to idle
+    t =    53.47s     Find the Application 'com.natively.example.counter'
+    t =    53.51s     Check for interrupting elements affecting "Counter" Application
+    t =    53.53s     Synthesize event
+    t =    53.54s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    53.84s     Wait for com.natively.example.counter to idle
+    t =    54.91s Find the "extension-sheet-inspection" ScrollView
+    t =    56.01s Find the "extension-sheet-inspection" ScrollView
+    t =    56.06s Find the "extension-sheet-inspection" ScrollView
+EXTENSION_UI sheet-keyboard ["safeBottom": 34, "safeTop": 0, "dragging": 0, "body": <__NSArrayI 0x600000d5f1e0>(
+0,
+118,
+402,
+363
+)
+, "offset": 18.33333333333333, "keyboardOverlap": 345, "localBody": <__NSArrayI 0x600000d5eac0>(
+0,
+56,
+402,
+363
+)
+, "retained": 1, "selection": 5, "localBottom": <__NSArrayI 0x600000d5e940>(
+0,
+419,
+402,
+48
+)
+, "text": sheet, "focus": 1, "decelerating": 0, "route": <__NSArrayI 0x600000d5e9d0>(
+0,
+62,
+402,
+812
+)
+, "top": <__NSArrayI 0x600000d5fde0>(
+0,
+62,
+201,
+56
+)
+, "localTop": <__NSArrayI 0x600000d5f300>(
+0,
+0,
+201,
+56
+)
+, "localRoute": <__NSArrayI 0x600000d5c150>(
+0,
+0,
+402,
+812
+)
+, "bottom": <__NSArrayI 0x600000d5f3f0>(
+0,
+481,
+402,
+48
+)
+]
+    t =    56.10s Find the Application 'com.natively.example.counter'
+    t =    56.22s Added attachment named 'extension-sheet-keyboard'
+    t =    56.22s Find the "extension-sheet-inspection" ScrollView
+    t =    56.25s Type '
+' into Application 'com.natively.example.counter'
+    t =    56.25s     Wait for com.natively.example.counter to idle
+    t =    56.26s     Find the Application 'com.natively.example.counter'
+    t =    56.28s     Check for interrupting elements affecting "Counter" Application
+    t =    56.31s     Synthesize event
+    t =    56.31s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    56.55s     Wait for com.natively.example.counter to idle
+    t =    56.78s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    57.82s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    57.82s         Checking existence of `Keyboard (First Match)`
+    t =    58.95s Find the "extension-sheet-inspection" ScrollView
+    t =    58.98s Find the "extension-sheet-inspection" ScrollView
+EXTENSION_UI sheet-hidden ["localRoute": <__NSArrayI 0x600000d2f660>(
+0,
+0,
+402,
+469.6666666666666
+)
+, "offset": 18.33333333333333, "selection": 5, "localBody": <__NSArrayI 0x600000d2f570>(
+0,
+56,
+402,
+331.6666666666666
+)
+, "bottom": <__NSArrayI 0x600000d2ffc0>(
+3.094662616011675,
+790.1678365606697,
+395.8106747679767,
+47.26097609169869
+)
+, "text": sheet, "localTop": <__NSArrayI 0x600000d2f060>(
+0,
+0,
+201,
+56
+)
+, "body": <__NSArrayI 0x600000d2fe40>(
+3.094662616011675,
+463.607619815946,
+395.8106747679767,
+326.5602167447236
+)
+, "top": <__NSArrayI 0x600000d2fc60>(
+3.094662616011675,
+408.4698143756308,
+197.9053373839883,
+55.13780544031516
+)
+, "localBottom": <__NSArrayI 0x600000d2ec10>(
+0,
+387.6666666666666,
+402,
+48
+)
+, "safeTop": 0, "retained": 1, "decelerating": 0, "safeBottom": 34, "dragging": 0, "route": <__NSArrayI 0x600000d2fa80>(
+3.094662616011675,
+408.4698143756308,
+395.8106747679767,
+462.4355230083574
+)
+, "keyboardOverlap": 0, "focus": 0]
+    t =    59.01s Find the Application 'com.natively.example.counter'
+    t =    59.13s Added attachment named 'extension-sheet-hidden'
+    t =    59.13s Get all elements bound by index for: Elements matching predicate '"Extend: on" IN identifiers'
+    t =    59.16s Find the "Extend: on" Button
+    t =    59.19s Waiting 10.0s for "Extend: on" Button to exist
+    t =    60.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Extend: on" Button`
+    t =    60.22s         Checking existence of `"Extend: on" Button`
+    t =    60.27s Get all elements bound by index for: Elements matching predicate '"Extend: on" IN identifiers'
+    t =    60.29s Find the "Extend: on" Button
+    t =    60.33s Tap "Extend: on" Button
+    t =    60.33s     Wait for com.natively.example.counter to idle
+    t =    60.33s     Find the "Extend: on" Button
+    t =    60.36s     Check for interrupting elements affecting "Extend: on" Button
+    t =    60.38s     Synthesize event
+    t =    60.67s     Wait for com.natively.example.counter to idle
+    t =    61.74s Find the "extension-sheet-inspection" ScrollView
+    t =    61.78s Find the "extension-sheet-inspection" ScrollView
+EXTENSION_UI sheet-restored ["decelerating": 0, "localBottom": <__NSArrayI 0x600000d690e0>(
+0,
+387.6666666666666,
+402,
+48
+)
+, "localRoute": <__NSArrayI 0x600000d6a310>(
+0,
+0,
+402,
+469.6666666666666
+)
+, "safeTop": 0, "offset": 18.33333333333333, "focus": 0, "localTop": <__NSArrayI 0x600000d692c0>(
+0,
+0,
+201,
+56
+)
+, "bottom": <__NSArrayI 0x600000d68db0>(
+3.094662616011675,
+790.1678365606697,
+395.8106747679767,
+47.26097609169869
+)
+, "retained": 1, "top": <__NSArrayI 0x600000d682d0>(
+3.094662616011675,
+408.4698143756308,
+197.9053373839883,
+55.13780544031516
+)
+, "keyboardOverlap": 0, "route": <__NSArrayI 0x600000d68e70>(
+3.094662616011675,
+408.4698143756308,
+395.8106747679767,
+462.4355230083574
+)
+, "body": <__NSArrayI 0x600000d6a700>(
+3.094662616011675,
+463.607619815946,
+395.8106747679767,
+326.5602167447236
+)
+, "safeBottom": 34, "localBody": <__NSArrayI 0x600000d68fc0>(
+0,
+56,
+402,
+331.6666666666666
+)
+, "dragging": 0, "selection": 5, "text": sheet]
+    t =    61.81s Find the Application 'com.natively.example.counter'
+    t =    61.92s Added attachment named 'extension-sheet-restored'
+    t =    61.92s Get all elements bound by index for: Elements matching predicate '"Dismiss sheet" IN identifiers'
+    t =    61.95s Find the "Dismiss sheet" Button
+    t =    61.98s Waiting 10.0s for "Dismiss sheet" Button to exist
+    t =    63.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Dismiss sheet" Button`
+    t =    63.02s         Checking existence of `"Dismiss sheet" Button`
+    t =    63.06s Get all elements bound by index for: Elements matching predicate '"Dismiss sheet" IN identifiers'
+    t =    63.08s Find the "Dismiss sheet" Button
+    t =    63.12s Tap "Dismiss sheet" Button
+    t =    63.12s     Wait for com.natively.example.counter to idle
+    t =    63.12s     Find the "Dismiss sheet" Button
+    t =    63.15s     Check for interrupting elements affecting "Dismiss sheet" Button
+    t =    63.17s     Synthesize event
+    t =    63.47s     Wait for com.natively.example.counter to idle
+    t =    63.82s Waiting 15.0s for "extension-root-inspection" ScrollView to exist
+    t =    64.85s     Checking `Expect predicate `existsNoRetry == 1` for object "extension-root-inspection" ScrollView`
+    t =    64.85s         Checking existence of `"extension-root-inspection" ScrollView`
+    t =    64.88s Find the "extension-root-inspection" ScrollView
+    t =    64.90s Get all elements bound by index for: Elements matching predicate '"Increment" IN identifiers'
+    t =    64.92s Find the "Increment" Button
+    t =    64.94s Waiting 10.0s for "Increment" Button to exist
+    t =    65.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Increment" Button`
+    t =    65.99s         Checking existence of `"Increment" Button`
+    t =    66.02s Get all elements bound by index for: Elements matching predicate '"Increment" IN identifiers'
+    t =    66.04s Find the "Increment" Button
+    t =    66.07s Tap "Increment" Button
+    t =    66.07s     Wait for com.natively.example.counter to idle
+    t =    66.07s     Find the "Increment" Button
+    t =    66.08s     Check for interrupting elements affecting "Increment" Button
+    t =    66.10s     Synthesize event
+    t =    66.40s     Wait for com.natively.example.counter to idle
+    t =    66.40s Tear Down
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldBodyExtension]' passed (66.557 seconds).
+Test Suite 'ControlTests' passed at 2026-10-10 17:34:45.030.
+	 Executed 1 test, with 0 failures (0 unexpected) in 66.557 (66.558) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-10 17:34:45.030.
+	 Executed 1 test, with 0 failures (0 unexpected) in 66.557 (66.559) seconds
+Test Suite 'Selected tests' passed at 2026-10-10 17:34:45.030.
+	 Executed 1 test, with 0 failures (0 unexpected) in 66.557 (66.560) seconds
+2026-10-10 17:34:45.323 xcodebuild[5662:13094328] [MT] IDETestOperationsObserverDebug: 68.087 elapsed -- Testing started completed.
+2026-10-10 17:34:45.323 xcodebuild[5662:13094328] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-10 17:34:45.323 xcodebuild[5662:13094328] [MT] IDETestOperationsObserverDebug: 68.087 sec, +68.087 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-15d-ios-ui-final.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               2026-10-10 17:42:33.123 xcodebuild[3459:13080689]  IDETestOperationsObserverDebug: Failure collecting diagnostics from simulator: Timed out after 600.0 seconds while waiting for a response from the invoked process
+2026-10-10 17:42:33.173 xcodebuild[3459:13080678] [MT] IDETestOperationsObserverDebug: 711.385 elapsed -- Testing started completed.
+2026-10-10 17:42:33.173 xcodebuild[3459:13080678] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-10 17:42:33.173 xcodebuild[3459:13080678] [MT] IDETestOperationsObserverDebug: 711.385 sec, +711.385 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-15d-ios-ui.xcresult
+
+Failing tests:
+	ControlTests.testNativelyScaffoldBodyExtension()
+
+** TEST EXECUTE FAILED **
+
+Testing started

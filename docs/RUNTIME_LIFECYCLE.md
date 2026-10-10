@@ -205,6 +205,39 @@ Initial target:
 
 The exact implementation may evolve, but ordering changes require tests and potentially an ADR.
 
+### Measured descendant configuration during layout
+
+[Accepted ADR-0035](adr/0035-layout-local-descendant-configuration.md) permits
+bounded descendant configuration inside the existing layout step. Generic
+Scaffold bars are measured first; its widget adapter configures actual body
+MediaQuery, completes affected active descendants through the existing dirty
+queue, then lays out the reconciled body. The transaction remains Rebuild →
+Layout → Materialise → Commit, with one transaction-wide rebuild allowance.
+
+Scope membership uses active Element ancestry. Existing depth/FIFO records and
+deduplication apply, including pending scoped work when media is equal. Outside
+work is retained and rejected after the current callback unwinds. Recursive queue,
+engine and LayoutOwner flushes are rejected; permissions close in finally.
+Unresolved build/layout, exhausted allowance or failure prevents materialisation
+and commit. Inherited notification finishes affected snapshot fan-out before
+rethrowing the first error; failed retained dirty descendants and failed layout
+remain retryable through the next ordinary drain. Arbitrary State effects are
+not rolled back. No second scheduler, global rebuild phase, geometry cache,
+extra commit, environment channel or native interaction owner is introduced.
+
+The owner-approved ADR-0035 root handoff stages finite viewport constraints in
+the existing LayoutOwner without executing layout. Initial bootstrap attaches
+the root, stages constraints and establishes the materialiser before the ordinary
+engine flush; native mount/readiness follow its successful commit. Environment
+delivery updates root/inherited configuration before staging the latest viewport
+and requesting the existing coalesced runtime flush. The initial dirty drain
+delivers current media before measurement, including same-viewport media updates.
+First layout accepts staged constraints with no previous root constraints. Layout
+acknowledges a staged request only after successful applicable execution; failed
+work retains the latest constraints and boundary for ordinary retry, without
+native publication. Staging during active layout is rejected. No standalone
+bootstrap transaction or out-of-transaction layout permission is admitted.
+
 ## Event coalescing
 
 Multiple state changes before the next flush may coalesce into one framework pass.

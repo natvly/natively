@@ -1,0 +1,19 @@
+00:00 +0: loading packages/natively_widgets/test/scaffold_body_extension_test.dart
+00:00 +0: extended rectangles and residual media: none
+00:00 +1: extended rectangles and residual media: small IME
+00:00 +2: extended rectangles and residual media: equal IME
+00:00 +3: extended rectangles and residual media: large IME
+00:00 +4: extended rectangles and residual media: independent override
+00:00 +5: extended rectangles and residual media: safe consumed
+00:00 +6: extended rectangles and residual media: IME consumed
+00:00 +7: extended rectangles and residual media: smaller route
+00:00 +8: extended rectangles and residual media: resize off
+00:00 +9: retained identical body receives current height before one commit
+00:00 +10: pinned Flutter false/true top extension oracle
+00:00 +11: no media uses geometry only / extended=false
+00:00 +12: no media uses geometry only / extended=true
+00:00 +13: null body preserves measured bars and one publication
+00:00 +14: explicit body SafeArea avoids measured overlay once
+00:00 +15: extended ListView automatic/explicit padding: false
+00:00 +16: extended ListView automatic/explicit padding: true
+00:00 +17: All tests passed!

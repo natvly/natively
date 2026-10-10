@@ -1,0 +1,24 @@
+{
+  "boot": {
+    "exit": 0,
+    "output": "1\n"
+  },
+  "avd": {
+    "exit": 0,
+    "output": "Natively_Phase15D_Pixel9Pro_API36\nOK\n"
+  },
+  "fingerprint": {
+    "exit": 0,
+    "output": "google/sdk_gphone16k_arm64/emu64a16k:16/BE2A.250530.026.F3/13894323:user/dev-keys\n"
+  },
+  "instrumentation": {
+    "exit": 0,
+    "output": "instrumentation:com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner (target=com.natively.counter)\n"
+  },
+  "ime": {
+    "exit": 0,
+    "output": "1\n"
+  },
+  "test_apk_sha256": "1daa14983d02276df7e6abe4fe1a654031894a79b19ca458a9cd6e9f7277b758",
+  "app_apk_sha256": "9454dcb8970e4defea5b2283c2e8bc6f459091fe8ab3c2e53260cd3ddd69f11b"
+}

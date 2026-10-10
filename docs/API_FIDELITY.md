@@ -1005,3 +1005,35 @@ All other constructor/public-member classifications remain as recorded in the
 15B inventory and 15C audit. Deterministic checks and both genuine public-runtime
 native flows pass before experimental-surface documentation is updated; Stage 2
 and Phase 15 are not complete.
+
+## Phase 15D approved bounded contract — top extension complete
+
+Owner approval admits exactly `bool extendBodyBehindAppBar = false` and its
+matching final property on the existing experimental Scaffold. The other seven
+constructor entries retain their types/defaults. The complete 28-entry upstream
+constructor, corresponding properties, relevant Scaffold static members and
+ScaffoldState getters/imperative methods were rechecked at Flutter **3.47.2 /
+Dart 3.13.2**, framework `d3b14c876900e553bc736ca19295fc09e3853e8e`, Scaffold blob
+`efe8ff9d1a32c8ddc97303605a39d84104f4b1cf`. The
+[complete 15D inventory](tasks/phase_15d_body_extension_preimplementation.md#4-proposed-public-contract-and-pinned-flutter-audit)
+supersedes only top extension's earlier deferral; all other 15B/15C classifications
+remain. No unaudited constructor entry or new ScaffoldState API is admitted.
+
+Shared semantics: false/default and no-appBar preserve preceding geometry; true
+extends the body under the appBar and supplies current measured top padding to
+body media consumers. Four retained independent pinned no-IME oracle cases,
+17 extension checks, affected regressions and the accepted ADR-0035 eight-family
+tests establish the bounded Dart contract. Independent iOS and complete Android
+public-runtime flows verify actual top hit ordering, full keyboards, smaller-route
+geometry, hide propagation and retained native objects before experimental
+promotion. [Final acceptance](tasks/phase_15d_body_extension_preimplementation.md#12-approved-android-test-input-correction-and-final-acceptance--2026-10-10)
+preserves the earlier failed attempts and the narrow approved Android input fix.
+
+Intentional deviations remain: stateless Scaffold, generic `Widget? appBar`
+instead of PreferredSizeWidget, actual measured generic slot/safe padding,
+native controls/token defaults, optional-media geometry-only composition,
+generic bottom slot above the IME when resizing, and fixed generic floating
+placement. No native chrome, Material banners/overlays, bottom extension or
+implicit FAB motion is added. Root NATE v3/192 bytes, route NATE v2/176 bytes and
+mutation v5 are unchanged. Only the approved top-extension slice is complete
+experimentally; Stage 2 and Phase 15 remain incomplete.

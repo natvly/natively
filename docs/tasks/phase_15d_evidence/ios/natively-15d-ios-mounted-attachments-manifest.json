@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "D912245F-533F-4E7F-8092-4E9B69444930.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "extension-native-observations_0_370CE59E-71C3-4CDD-B427-16ABC8ACE629.json",
+        "timestamp" : 1791650084.7
+      }
+    ],
+    "testIdentifier" : "RunnerTests/testScaffoldBodyExtensionMountedInspection()",
+    "testIdentifierURL" : "test://com.apple.xcode/Runner/RunnerTests/RunnerTests/testScaffoldBodyExtensionMountedInspection"
+  }
+]

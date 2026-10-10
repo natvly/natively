@@ -1,0 +1,205 @@
+--------- beginning of main
+10-10 17:39:09.825   688   738 D BluetoothSystemServer: BluetoothManagerService: handleOnUnlockUser(UserHandle{0})
+--------- beginning of system
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.connectivity.IpConnectivityMetrics
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.net.watchlist.NetworkWatchlistService$Lifecycle
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.pinner.PinnerService
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.integrity.AppIntegrityManagerService
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.logcat.LogcatManagerService
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.security.intrusiondetection.IntrusionDetectionService
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.appfunctions.AppFunctionManagerService
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.security.advancedprotection.AdvancedProtectionService$Lifecycle
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.TradeInModeService
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.inputmethod.InputMethodManagerService$Lifecycle
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.accessibility.AccessibilityManagerService$Lifecycle
+10-10 17:39:09.825   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.StorageManagerService$Lifecycle
+10-10 17:39:09.825   688   738 D StorageManagerService: onUserUnlocking 0
+10-10 17:39:09.825   688   738 I StorageSessionController: On user unlock 0
+10-10 17:39:09.825   688   738 I StorageSessionController: Initialialising...
+10-10 17:39:09.825   246   268 I vold    : onUserStarted: 0
+10-10 17:39:09.829  1773  1773 E dmesgd  : /data/misc/dmesgd/sent_reports.txt is empty: No such file or directory
+10-10 17:39:09.829   688   829 D BluetoothSystemServer: BluetoothManagerService: MESSAGE_USER_UNLOCKED
+10-10 17:39:09.830  1736  1736 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk. target_sdk_version=35, uses_libraries=, library_path=/product/app/LatinIMEGooglePrebuilt/lib/arm64:/product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk!/lib/arm64-v8a:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.inputmethod.latin:/product/lib64:/system/product/lib64
+10-10 17:39:09.831  1736  1736 D nativeloader: InitVndkspLibrariesProduct: VNDK is deprecated with product
+10-10 17:39:09.859   688   712 W UserManager: The System (uid 1000) is fetching a copy of UserProperties on behalf of callingUid 0. Possibly it should carefully first clearCallingIdentity or perhaps use UserManagerInternal.getUserProperties() instead?
+10-10 17:39:09.859   688   712 W UserManager: java.lang.Throwable
+10-10 17:39:09.859   688   712 W UserManager: 	at android.os.UserManager.getUserProperties(UserManager.java:4049)
+10-10 17:39:09.859   688   712 W UserManager: 	at android.os.UserManager.isMediaSharedWithParent(UserManager.java:6288)
+10-10 17:39:09.859   688   712 W UserManager: 	at com.android.server.StorageManagerService.onVolumeCreatedLocked(StorageManagerService.java:1640)
+10-10 17:39:09.859   688   712 W UserManager: 	at com.android.server.StorageManagerService.-$$Nest$monVolumeCreatedLocked(StorageManagerService.java:0)
+10-10 17:39:09.859   688   712 W UserManager: 	at com.android.server.StorageManagerService$3.onVolumeCreated(StorageManagerService.java:1521)
+10-10 17:39:09.859   688   712 W UserManager: 	at android.os.IVoldListener$Stub.onTransact(IVoldListener.java:200)
+10-10 17:39:09.859   688   712 W UserManager: 	at android.os.Binder.execTransactInternal(Binder.java:1426)
+10-10 17:39:09.859   688   712 W UserManager: 	at android.os.Binder.execTransact(Binder.java:1365)
+10-10 17:39:09.860   688   712 V StorageManagerService: Found primary storage at VolumeInfo{emulated;0}:
+10-10 17:39:09.860   688   712 V StorageManagerService:     type=EMULATED diskId=null partGuid= mountFlags=0 mountUserId=0 
+10-10 17:39:09.860   688   712 V StorageManagerService:     state=UNMOUNTED 
+10-10 17:39:09.860   688   712 V StorageManagerService:     fsType=null fsUuid=null fsLabel=null 
+10-10 17:39:09.860   688   712 V StorageManagerService:     path=null internalPath=null 
+10-10 17:39:09.862   688   839 I StorageManagerService: Mounting volume VolumeInfo{emulated;0}:
+10-10 17:39:09.862   688   839 I StorageManagerService:     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+10-10 17:39:09.862   688   839 I StorageManagerService:     mountUserId=0 state=UNMOUNTED 
+10-10 17:39:09.862   688   839 I StorageManagerService:     fsType=null fsUuid=null fsLabel=null 
+10-10 17:39:09.862   688   839 I StorageManagerService:     path=null internalPath=null 
+10-10 17:39:09.862   688   839 I Watchdog: Pausing of HandlerChecker: monitor thread for reason: #mount might be slow. Pause end time: 105502
+10-10 17:39:09.863  1107  1780 D ONSProfileSelector: ONSProfileSelector init complete
+10-10 17:39:09.865   246   268 I vold    : Mounting emulated fuse volume
+10-10 17:39:09.874   688   806 W JobInfo : Job 'android/com.android.server.usage.UsageStatsIdleService#0' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+10-10 17:39:09.875   688   806 W JobInfo : Job 'android/com.android.server.usage.UsageStatsIdleService#0' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+10-10 17:39:09.884   688   952 D ActivityManager: sync unfroze 1151 com.google.android.permissioncontroller for 6
+10-10 17:39:09.885   688   952 W Looper  : Slow dispatch took 2397ms android.perm app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.internal.infra.ServiceConnector$Impl$$ExternalSyntheticLambda2@1c1f7a0 m=0
+10-10 17:39:09.886   688   729 W Looper  : Drained
+10-10 17:39:09.937  1117  1239 I Choreographer: Skipped 98 frames!  The application may be doing too much work on its main thread.
+10-10 17:39:09.997   246   268 I vold    : Creating mount directory /mnt/user/0
+10-10 17:39:10.007   246   268 I vold    : Bind mounting /data/media to /mnt/pass_through/0/emulated
+10-10 17:39:10.043   231   231 I lowmemorykiller: lmkd data connection established
+10-10 17:39:10.056   688   708 I system_server: Background concurrent mark compact GC freed 24MB AllocSpace bytes, 99(3648KB) LOS objects, 45% free, 29MB/53MB, paused 119.642ms,486.108ms total 11.708s
+10-10 17:39:10.069   688   730 W Looper  : Slow dispatch took 455ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+10-10 17:39:10.072   688   730 W Looper  : Slow delivery took 390ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@650650a m=0
+10-10 17:39:10.084   688   873 D WifiScoreReport: setShouldReduceNetworkScore=false mNetworkAgent is null? true
+10-10 17:39:10.084   688   873 D WifiClientModeImpl[13343:wlan0]: CMD_START_CONNECT  my state DisconnectedState nid=0 roam=false
+10-10 17:39:10.096   688   688 W Looper  : Slow dispatch took 316ms main app=system_server main=true group=FOREGROUND h=android.app.ActivityThread$H c=android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0@dfb085 m=0
+10-10 17:39:10.096   688   688 W Looper  : Slow delivery took 306ms main app=system_server main=true group=FOREGROUND h=com.android.server.alarm.AlarmManagerService$AlarmHandler c=android.app.ActivityManager$2$$ExternalSyntheticLambda0@2e4deda m=0
+10-10 17:39:10.096   688   688 W Looper  : Drained
+10-10 17:39:10.096   688   730 W Looper  : Drained
+10-10 17:39:10.111   688   876 W LastMileLogger: Failed to open free_buffer pseudo-file: /sys/kernel/debug/tracing/instances/wifi/free_buffer: open failed: ENOENT (No such file or directory)
+10-10 17:39:10.116   531   531 W wificond: Scan is not started. Ignore abort request
+10-10 17:39:10.117   688   876 W LastMileLogger: Failed to arm fail-safe.
+10-10 17:39:10.117   688   835 I system_server: AssetManager2(0xb4007c4ef23c2ed8) locale list changing from [] to [en-US]
+10-10 17:39:10.123   688   835 I system_server: AssetManager2(0xb4007c4ef23bf698) locale list changing from [] to [en-US]
+10-10 17:39:10.128   688   873 D SupplicantStaIfaceHalAidlImpl: connectToNetwork "AndroidWifi"NONE, actualSsid=null
+10-10 17:39:10.128   688   873 D SupplicantStaIfaceHalAidlImpl: Selecting supplicant SSID "AndroidWifi"
+10-10 17:39:10.410   231   231 I lowmemorykiller: Wakeup counter is reset from 25 to 0
+10-10 17:39:10.411   231   231 I lowmemorykiller: Using psi monitors for memory pressure detection
+10-10 17:39:10.411   231   231 I lowmemorykiller: Properties reinitilized
+10-10 17:39:10.412  1782  1782 I lowmemorykiller: lmkd updated properties successfully
+10-10 17:39:10.412   231   231 I lowmemorykiller: lmkd data connection dropped
+10-10 17:39:10.412   231   231 I lowmemorykiller: closing lmkd data connection
+10-10 17:39:10.412  1708  1708 V GraphicsEnvironment: Currently set values for:
+10-10 17:39:10.413  1708  1708 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+10-10 17:39:10.413  1708  1708 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+10-10 17:39:10.413  1708  1708 V GraphicsEnvironment: com.google.android.apps.wellbeing is not listed in per-application setting
+10-10 17:39:10.413  1708  1708 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+10-10 17:39:10.413  1708  1708 V GraphicsEnvironment: com.google.android.apps.wellbeing is not listed in ANGLE allowlist or settings, returning default
+10-10 17:39:10.413  1708  1708 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+10-10 17:39:09.975  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+10-10 17:39:10.462  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+10-10 17:39:10.462  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+10-10 17:39:10.245   688   839 I StorageSessionController: On volume mount VolumeInfo{emulated;0}:
+10-10 17:39:10.245   688   839 I StorageSessionController:     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+10-10 17:39:10.245   688   839 I StorageSessionController:     mountUserId=0 state=CHECKING 
+10-10 17:39:10.245   688   839 I StorageSessionController:     fsType=null fsUuid=null fsLabel=null 
+10-10 17:39:10.245   688   839 I StorageSessionController:     path=/storage/emulated internalPath=/data/media 
+10-10 17:39:10.479   688   839 W UserManager: The System (uid 1000) is fetching a copy of UserProperties on behalf of callingUid 0. Possibly it should carefully first clearCallingIdentity or perhaps use UserManagerInternal.getUserProperties() instead?
+10-10 17:39:10.479   688   839 W UserManager: java.lang.Throwable
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.UserManager.getUserProperties(UserManager.java:4049)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.UserManager.isMediaSharedWithParent(UserManager.java:6288)
+10-10 17:39:10.479   688   839 W UserManager: 	at com.android.server.storage.StorageSessionController.getConnectionUserIdForVolume(StorageSessionController.java:87)
+10-10 17:39:10.479   688   839 W UserManager: 	at com.android.server.storage.StorageSessionController.onVolumeMount(StorageSessionController.java:121)
+10-10 17:39:10.479   688   839 W UserManager: 	at com.android.server.StorageManagerService$8.onVolumeChecking(StorageManagerService.java:2424)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.IVoldMountCallback$Stub.onTransact(IVoldMountCallback.java:94)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.Binder.execTransactInternal(Binder.java:1426)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.Binder.execTransact(Binder.java:1365)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.BinderProxy.transactNative(Native Method)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.IVold$Stub$Proxy.mount(IVold.java:1761)
+10-10 17:39:10.479   688   839 W UserManager: 	at com.android.server.StorageManagerService.mount(StorageManagerService.java:2413)
+10-10 17:39:10.479   688   839 W UserManager: 	at com.android.server.StorageManagerService.-$$Nest$mmount(StorageManagerService.java:0)
+10-10 17:39:10.479   688   839 W UserManager: 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:784)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.Looper.loopOnce(Looper.java:248)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.Looper.loop(Looper.java:338)
+10-10 17:39:10.479   688   839 W UserManager: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+10-10 17:39:10.479   688   839 I StorageSessionController: Creating connection for user: 0
+10-10 17:39:10.480   688   839 I StorageSessionController: Creating and starting session with id: emulated;0
+10-10 17:39:10.506  1107  1780 D ONS     : service is enable state true
+10-10 17:39:10.515   688   738 W SystemServiceManager: Service com.android.server.StorageManagerService$Lifecycle took 576 ms in onUnlockingUser-0
+10-10 17:39:10.515   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.usage.StorageStatsService$Lifecycle
+10-10 17:39:10.515   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.UiModeManagerService
+10-10 17:39:10.515   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.locales.LocaleManagerService
+10-10 17:39:10.515   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.grammaticalinflection.GrammaticalInflectionService
+10-10 17:39:10.515   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.apphibernation.AppHibernationService
+10-10 17:39:10.517   688  1682 I HibernationStateDiskStore: No hibernation file on disk for file /data/system_ce/0/hibernation/states
+10-10 17:39:10.539   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.locksettings.LockSettingsService$Lifecycle
+10-10 17:39:10.539   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.testharness.TestHarnessModeService
+10-10 17:39:10.539   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.DeviceIdleController
+10-10 17:39:10.539   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.devicepolicy.DevicePolicyManagerService$Lifecycle
+10-10 17:39:10.546   688   709 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+10-10 17:39:10.746   688   873 I SupplicantStaNetworkHalAidlImpl: Successfully set SSID
+10-10 17:39:10.821  1736  1736 D CompatChangeReporter: Compat change id reported: 202956589; UID 10163; state: ENABLED
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl: The target security params: Security Parameters:
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  Type: 0
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  Enabled: true
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  KeyMgmt: NONE
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  Protocols: WPA RSN
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  AuthAlgorithms:
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  PairwiseCiphers:
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  GroupCiphers:
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  GroupMgmtCiphers:
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  SuiteBCiphers:
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  RequirePmf: false
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  IsAddedByAutoUpgrade: false
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  IsSaeH2eOnlyMode: false
+10-10 17:39:10.982   688   873 D SupplicantStaNetworkHalAidlImpl:  IsSaePkOnlyMode: false
+10-10 17:39:10.989   964   964 I wpa_supplicant: wlan0: SME: Trying to authenticate with 02:15:b2:00:00:01 (SSID='AndroidWifi' freq=2437 MHz)
+10-10 17:39:10.989   964   964 I wpa_supplicant: assoc key_mgmt 0x4 network key_mgmt 0x4
+10-10 17:39:10.991   688   710 W System  : A resource failed to call close. 
+10-10 17:39:10.991   688   710 W System  : A resource failed to call close. 
+10-10 17:39:10.991   688   710 W System  : A resource failed to call close. 
+10-10 17:39:10.997   688   873 D WifiCountryCode: evaluateAllCmmStateAndApplyIfAllReady: {ConcreteClientModeManager{id=13046 iface=wlan0 role=ROLE_CLIENT_PRIMARY}=false}
+10-10 17:39:10.998   688   873 D WifiClientModeImpl[13343:wlan0]: Start Connecting Watchdog 1
+10-10 17:39:10.998   688   806 V Configuration: Updating configuration, locales updated from [] to [en_US]
+10-10 17:39:10.998   688   806 V Configuration: Updating configuration, locales updated from [] to [en_US]
+10-10 17:39:10.998   688   806 V Configuration: Updating configuration, locales updated from [] to [en_US]
+10-10 17:39:10.998   688   806 V Configuration: Updating configuration, locales updated from [] to [en_US]
+10-10 17:39:10.998   688   806 V Configuration: Updating configuration, locales updated from [] to [en_US]
+10-10 17:39:11.036   964   964 I wpa_supplicant: wlan0: Trying to associate with 02:15:b2:00:00:01 (SSID='AndroidWifi' freq=2437 MHz)
+10-10 17:39:11.036   964   964 I wpa_supplicant: assoc key_mgmt 0x4 network key_mgmt 0x4
+10-10 17:39:11.138   688   738 W SystemServiceManager: Service com.android.server.devicepolicy.DevicePolicyManagerService$Lifecycle took 599 ms in onUnlockingUser-0
+10-10 17:39:11.138   688   738 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.musicrecognition.MusicRecognitionManagerService
+10-10 17:39:11.271   688   855 D LockSettingsService: Hiding encryption notification for user 0
+10-10 17:39:11.423  1736  1736 I putmethod.latin: AssetManager2(0xb4007c4ef236ccb8) locale list changing from [] to [en-US]
+10-10 17:39:11.435   964   964 I wpa_supplicant: assoc key_mgmt 0x4 network key_mgmt 0x4
+10-10 17:39:11.435   964   964 I wpa_supplicant: wlan0: Associated with 02:15:b2:00:00:01
+10-10 17:39:11.435   964   964 I wpa_supplicant: wlan0: CTRL-EVENT-CONNECTED - Connection to 02:15:b2:00:00:01 completed [id=0 id_str=%7B%22configKey%22%3A%22%5C%22AndroidWifi%5C%22NONE%22%2C%22creatorUid%22%3A%2210176%22%7D]
+10-10 17:39:11.435   964   964 I wpa_supplicant: assoc key_mgmt 0x4 network key_mgmt 0x4
+10-10 17:39:11.435   964   964 I wpa_supplicant: wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+10-10 17:39:11.491  1117  1117 I DisplayController: (CTOR) perDisplayBounds: {CachedDisplayInfo{size=Point(1280, 2856), cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, rotation=0}=[WindowBounds{bounds=Rect(0, 0 - 1280, 2856), insets=Rect(0, 156 - 0, 72), availableSize=Point(1280, 2628), rotationHint=0}, WindowBounds{bounds=Rect(0, 0 - 2856, 1280), insets=Rect(156, 156 - 0, 72), availableSize=Point(2700, 1052), rotationHint=1}, WindowBounds{bounds=Rect(0, 0 - 1280, 2856), insets=Rect(0, 156 - 0, 156), availableSize=Point(1280, 2544), rotationHint=2}, WindowBounds{bounds=Rect(0, 0 - 2856, 1280), insets=Rect(0, 156 - 156, 72), availableSize=Point(2700, 1052), rotationHint=3}]}
+10-10 17:39:11.576  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+10-10 17:39:11.576  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+10-10 17:39:11.576  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+10-10 17:39:11.812  1736  1736 V GraphicsEnvironment: Currently set values for:
+10-10 17:39:11.812  1736  1736 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+10-10 17:39:11.812  1736  1736 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+10-10 17:39:11.812  1736  1736 V GraphicsEnvironment: com.google.android.inputmethod.latin is not listed in per-application setting
+10-10 17:39:11.813  1736  1736 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+10-10 17:39:11.813  1736  1736 V GraphicsEnvironment: com.google.android.inputmethod.latin is not listed in ANGLE allowlist or settings, returning default
+10-10 17:39:11.813  1736  1736 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+10-10 17:39:11.821  1708  1708 I MultiDex: VM with version 2.1.0 has multidex support
+10-10 17:39:11.822  1708  1708 I MultiDex: Installing application
+10-10 17:39:11.822  1708  1708 I MultiDex: VM has multidex support, MultiDex support library is disabled.
+10-10 17:39:11.870  1117  1139 I HWUI    : Davey! duration=3168ms; Flags=0, FrameTimelineVsyncId=3926, IntendedVsync=73136890882, Vsync=73520224200, InputEventId=0, HandleInputStart=73535143409, AnimationStart=73535146451, PerformTraversalsStart=73838062951, DrawStart=73838262951, FrameDeadline=73570224198, FrameStartTime=73523177909, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=73846362701, SyncStart=73846453576, IssueDrawCommandsStart=73849636660, SwapBuffers=75462365619, FrameCompleted=76305176661, DequeueBufferDuration=4542, QueueBufferDuration=220250, GpuCompleted=76305176661, SwapBuffersCompleted=75506483660, DisplayPresentTime=0, CommandSubmissionCompleted=75462365619, 
+10-10 17:39:11.989  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+10-10 17:39:11.989  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+10-10 17:39:11.989  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+10-10 17:39:12.055   688   839 I StorageUserConnection: Binding to the ExternalStorageService for user 0
+10-10 17:39:12.055  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+10-10 17:39:12.055  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+10-10 17:39:12.055  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+10-10 17:39:12.079   688   806 V Configuration: Updating configuration, locales updated from [] to [en_US]
+10-10 17:39:12.079   688   806 V Configuration: Updating configuration, locales updated from [] to [en_US]
+10-10 17:39:12.124  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+10-10 17:39:12.143  1107  1308 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+10-10 17:39:12.163  1151  1786 I PermissionControllerServiceImpl: Updating user sensitive for user 0
+10-10 17:39:12.308  1117  1239 I Choreographer: Skipped 137 frames!  The application may be doing too much work on its main thread.
+10-10 17:39:12.442  1117  1133 I s.nexuslauncher: Background concurrent mark compact GC freed 1808KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 2362KB/4724KB, paused 694us,21.562ms total 731.853ms

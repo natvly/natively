@@ -1,0 +1,4 @@
+Validated 66 relative links and referenced heading anchors in four changed records.
+Authored documentation whitespace: passed.
+git diff --check: passed.
+Dart format final check: 15 files, zero changes (separate invocation).

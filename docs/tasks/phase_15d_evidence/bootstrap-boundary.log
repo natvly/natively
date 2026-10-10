@@ -1,0 +1,7 @@
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0: Natively canonical bootstrap (runApp) measured configuration exposes direct bootstrap layout gap
+00:00 +1: Natively canonical bootstrap (runApp) hot restart clears session and resets host
+00:00 +2: Natively canonical bootstrap (runApp) hot reload (reassemble) triggers framework rebuild and flush
+00:00 +3: Natively environment bootstrap and dynamic propagation initial environment snapshot synchronously configures viewport and MediaQuery
+00:00 +4: Natively environment bootstrap and dynamic propagation viewport change updates root constraints and marks geometry changed without recreating native root
+00:00 +5: All tests passed!

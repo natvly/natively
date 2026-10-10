@@ -1,0 +1,42 @@
+00:00 +0: loading packages/natively_layout/test/layout_node_test.dart
+00:00 +0: packages/natively_layout/test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +1: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +2: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +3: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +4: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +5: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +6: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +7: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +8: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +9: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +10: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +11: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +12: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +13: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +14: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +15: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +16: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +17: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +18: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +19: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+00:00 +19 -1: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate [E]
+  Expected: [80.0]
+    Actual: <null>
+     Which: is not Iterable
+  
+  package:matcher                                                        expect
+  packages/natively_widgets/test/measured_configuration_test.dart 289:7  main.<fn>
+  
+00:00 +19 -1: packages/natively_widgets/test/measured_configuration_test.dart: dependency failure completes fan-out, publishes nothing, retry uses current media
+00:00 +20 -1: packages/natively_widgets/test/measured_configuration_test.dart: direct retained update failure is queued for ordinary retry
+00:00 +21 -1: packages/natively_widgets/test/measured_configuration_test.dart: escaped ancestor aborts publication and retains ordinary queued work
+00:00 +22 -1: packages/natively_widgets/test/measured_configuration_test.dart: retained editor scroll action and keyed native projection across overlap
+00:00 +23 -1: packages/natively_widgets/test/measured_configuration_test.dart: nested compositions execute sequential scopes in one transaction
+00:00 +24 -1: packages/natively_widgets/test/measured_configuration_test.dart: lazy layout-time materialisation satisfies final pending-work boundary
+00:00 +25 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

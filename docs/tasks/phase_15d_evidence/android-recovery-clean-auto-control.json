@@ -1,0 +1,48 @@
+[
+  {
+    "command": [
+      "shell",
+      "am",
+      "start",
+      "-W",
+      "-a",
+      "android.settings.SETTINGS"
+    ],
+    "seconds": 1.793,
+    "exit": 0,
+    "output": "Starting: Intent { act=android.settings.SETTINGS }\nStatus: ok\nLaunchState: WARM\nActivity: com.android.settings/.homepage.SettingsHomepageActivity\nTotalTime: 1688\nWaitTime: 1733\nComplete\n"
+  },
+  {
+    "command": [
+      "shell",
+      "uiautomator",
+      "dump",
+      "/sdcard/phase15d-clean-control.xml"
+    ],
+    "seconds": 3.886,
+    "exit": 0,
+    "output": "UI hierchary dumped to: /sdcard/phase15d-clean-control.xml\n"
+  },
+  {
+    "command": [
+      "shell",
+      "pm",
+      "list",
+      "instrumentation"
+    ],
+    "seconds": 0.042,
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "shell",
+      "dumpsys",
+      "activity",
+      "lastanr"
+    ],
+    "seconds": 0.043,
+    "exit": 0,
+    "output": "ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)\n  <no ANR has occurred since boot>\n"
+  }
+]

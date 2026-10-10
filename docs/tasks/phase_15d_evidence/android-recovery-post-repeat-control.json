@@ -1,0 +1,24 @@
+[
+  {
+    "command": [
+      "shell",
+      "dumpsys",
+      "activity",
+      "lastanr"
+    ],
+    "seconds": 0.036,
+    "exit": 0,
+    "output": "ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)\n  <no ANR has occurred since boot>\n"
+  },
+  {
+    "command": [
+      "shell",
+      "uiautomator",
+      "dump",
+      "/sdcard/phase15d-after-test.xml"
+    ],
+    "seconds": 2.069,
+    "exit": 0,
+    "output": "UI hierchary dumped to: /sdcard/phase15d-after-test.xml\n"
+  }
+]

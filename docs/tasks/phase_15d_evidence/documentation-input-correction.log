@@ -1,0 +1,13 @@
+Phase 15D approved Android test-input completion checks - 2026-10-10
+PASS: four affected documentation records; 128 local links/anchors resolve.
+PASS: affected authored documentation trailing whitespace and EOF checks.
+PASS: git diff --check (exit 0).
+PASS: all 29 other authored manifest inputs unchanged; no production, native-host, ABI, dependency, demo or iOS edits during this correction.
+PASS: all 91 prior evidence hashes unchanged; completed deterministic/oracle/iOS/15A-15C programmes retained without rerun.
+PASS: corrected Kotlin instrumentation builds; complete selected public-runtime test passes, 1 test / 0 failures, 15.38 s; 11 checkpoints are not 11 tests.
+PASS: all original acceptance assertions preserved; correction local to scaffoldBodyExtensionPublicDemo.
+PASS: pinned 28-entry Flutter API inventory rechecked; experimental classification updated only after Android pass.
+PASS: architecture/Dart-analysis/formatting evidence retained against unchanged production inputs; no unnecessary rerun.
+PASS: branch phase/15-theme-adaptive-design; no staged changes.
+New evidence and updated file-manifest hashes checked after recording this log; manifest excludes itself to avoid a recursive checksum.
+No staging, commits, push, native-host/ABI/dependency/SDK-floor change or later work.

@@ -1,0 +1,859 @@
+{
+  "scope": "Approved Phase 15D root-layout handoff/top extension and narrow Android test-input correction; no staging/commits",
+  "branch": "phase/15-theme-adaptive-design",
+  "base_commit": "70b3ee967ba59c25fc1c251e6519349a3478a919",
+  "status": "COMPLETE experimentally: approved top extension; deterministic/oracle and independent iOS/Android public-runtime acceptance passed",
+  "authored_files": [
+    {
+      "path": "docs/RUNTIME_LIFECYCLE.md",
+      "head_sha256": "e558a5dee59af7a16d07b00fa70b5cda72b612a889819bb180883e040121c87f",
+      "working_sha256": "f81f6d0e7fec709907a53bb73b041c04d2f8d75dee5ee81f96a4730002dca731",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "docs/adr/0035-layout-local-descendant-configuration.md",
+      "head_sha256": null,
+      "working_sha256": "9c35c9b8065ad5f5115a8b9f56996d1b7a66c0fb8b018e87063d5356c02623f1",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "docs/tasks/phase_15d_body_extension_preimplementation.md",
+      "head_sha256": null,
+      "working_sha256": "2318eb4dd9dcec0c99ff0672edfe2b24a2d814659c44459a3fc902783fc4ea0a",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/README.md",
+      "head_sha256": null,
+      "working_sha256": "a691a4c131ddb53f372065b4f5ecbe5292de127d1d6611516152055b368ec758",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "head_sha256": "2510d12edba14c3a0507c6c564ad0a28e4ebadbad1680ca2e4bf2382790b54d6",
+      "working_sha256": "252bf67715d70e12299e97e09e059f2b55cd0eec1b563e5ca252db938c775a3f",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "example/counter/ios/RunnerTests/RunnerTests.swift",
+      "head_sha256": "34f328f804417ff9eef37613600db6a36cab501652f43158eda8d19590bf56ec",
+      "working_sha256": "6897cd435270fcb0cace62e1f33b9d540da45d0677bdc32624ae596c7addf018",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "example/counter/lib/scaffold_demo.dart",
+      "head_sha256": "93014b617b0e19d263beb9f59f72c072ee30a2e22bb6fb1084425daf252f268e",
+      "working_sha256": "71dd8d8bf1219339c82d4877ede244aa4169bdbf8ce2dab32bebdfc7d3367278",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively/lib/src/bootstrap.dart",
+      "head_sha256": "d496766127eb58a4117f9b6cfde167d19db7a40b1e95d008cc35ed23a290b373",
+      "working_sha256": "69ca67198615d4230d0a6dfad9dfbe498868c99c3e8a456b211435a8a0e0e91e",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively/test/bootstrap_test.dart",
+      "head_sha256": "0d8e3c4ca7661c97da230cc8fe36473e4b139a40560c7a810f72cbe56347b6ba",
+      "working_sha256": "7b04e94e97ff253c5f2cd832fd17b0db38b1a993ee6b3d821c56b5c8c8c5a2bf",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_engine/lib/src/dirty_queue.dart",
+      "head_sha256": "74788a8115a4679e74a356f80d422a2990913bae66a579cbbf76c0aee605f622",
+      "working_sha256": "e1ad4d39762ac734b5512206eb1f309df3b2d5da4218b7e557ae64a0f1f0b1eb",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_engine/lib/src/engine.dart",
+      "head_sha256": "5a885f11de937a70e7b3c2eaaa9f1a603dd185b2fb56493f78201db5c1a2fa1b",
+      "working_sha256": "b64e2a29ed69e67b2510f49532bd3ba283aca229e96ca0ad842c42a87102cbb6",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_engine/test/dirty_queue_test.dart",
+      "head_sha256": "0b550e7f816f8b8257f517c4049f65398f2adb4a53e073d500e062a3a17aeb3b",
+      "working_sha256": "024c559390a72ec3660a8233bba60283a81e2327d7a1f31e3102867e0920a67d",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_engine/test/engine_flush_test.dart",
+      "head_sha256": "264ed20d0a0b6b407389d1e7f767b592cd85070dc003e3c421e007e7c6e87a8a",
+      "working_sha256": "9199e98108301697709ab9cdb270d1a3a994505999d3993919da72bf672591a2",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_framework/lib/src/element.dart",
+      "head_sha256": "8dd85bab5ccfb6af9afb219f9dcfd6906e02fab62e2a4d28ff6b37b6c13398c3",
+      "working_sha256": "68b8075bb3c943bd2be6995a5bc5d2524f7e3dd2899aa5a7d67a133c67965a4c",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_framework/lib/src/inherited_element.dart",
+      "head_sha256": "5bacabb64bc016c68d0f791a5cec7c8234e3d7b74923c8f29d24674abb6280df",
+      "working_sha256": "33d3374c06b2edfeb2442ea8f7c3d8084aa2e9619e1699f3c9889342bc04c067",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_framework/lib/src/scheduler.dart",
+      "head_sha256": "9eea5e4303c4b496127ea39119fe15b07fe02c7c7b17add2bd99614d0d8c3ad9",
+      "working_sha256": "aeef34a1a00256059b6774ea930a013af61e49075206ff3896bc2f7ff1c5bcde",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_framework/test/deterministic_scheduler_test.dart",
+      "head_sha256": "43c7f3c20d3c30a2dc7f927c88edea81d7a76ecccf4023d34d07d868586dfe79",
+      "working_sha256": "ae72824ae6c94f09107b657ca4febb2dbe7d1e81afe0852f9b4b96b7dbc0aeb0",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/layout_node.dart",
+      "head_sha256": "4d638b4c9c62dacd78b073615b64d1d1c99e4136352201d8ea7d32c2dff02f61",
+      "working_sha256": "d1313a829b55e44402d7d1774122764ea5109223e0c549f44442b05eeb1381b9",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/layout_owner.dart",
+      "head_sha256": "879721f57a2d2c169c2986a89c7f7288ec61be60c7ccec91d4a259815d651306",
+      "working_sha256": "ff731c8c63a444dcae1857702a234b59a3c381f4959027fe2f14c9f803ee2637",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/multi_child_layout_node.dart",
+      "head_sha256": "c6a88033e84848ad1295a2d0d7b32d8e7684bf3ef7b874db342ef705efd5774e",
+      "working_sha256": "2135bd456d8710f79888e6d4bb1572558b8700193245b6199ca38c88a0602cac",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_layout/test/layout_node_test.dart",
+      "head_sha256": "68fed0158b2b7259f9d097d1632c819c9354f1b20b1a9279f9911d957949e4ad",
+      "working_sha256": "8959221e24e889ab6504cf5c869bf11d840fd040abbe1eebc8134ea9d89d4b89",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/multi_child_layout_widget.dart",
+      "head_sha256": "c64c511668af6abba46e5574466b0f8d17cf27517560c089c298141f0eab9d88",
+      "working_sha256": "7f83ff48d59a15d0bc8683d39266c2b9ff0905f51d39ecc85eaefa7ccef4e1eb",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/scaffold.dart",
+      "head_sha256": "4377939b00061097f438da2d2ce0992f7de5d591338a0218fe4ea8a18fa3fdb1",
+      "working_sha256": "7eb03b4f7ac9d1b9d28ee7fb528b525fb22a0e295814d3d6f732be504fbbbc73",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_widgets/test/measured_configuration_test.dart",
+      "head_sha256": null,
+      "working_sha256": "ee399c2087bb882e2f75e6254dc763fa75bf236a4099c9bd26e4a210a44e29b9",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_body_extension_test.dart",
+      "head_sha256": null,
+      "working_sha256": "88779a0a15c570239993aa309ef4733da1a86bcb5ca2cce105ee200669ce5d03",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_floating_action_test.dart",
+      "head_sha256": "7bb97eecbd06502c55d415c395f7601c38911ab903d812c11dc40291589834b1",
+      "working_sha256": "756b1ccba0649a6c85e01455a9f451c4576b71d550d221130d51ab4c79066987",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_test.dart",
+      "head_sha256": "78af44b45a6184d2f9b6bd2c0ab54d9863ae19a61ea8e377ac323cb289da35ed",
+      "working_sha256": "6cc99ca3593b991088856d7db6e82728263010ebd0ac80a3ffc7c5bf55604c50",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_visibility_test.dart",
+      "head_sha256": "63545a196c0d174c345885824a8856c5822206e776ecaaa26c018bc4ad04348e",
+      "working_sha256": "04342f9739228a7def4047372ec05e3a8d9ed4a9b6252812a89ed7cbddb142a5",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/body_extension_test.dart.template",
+      "head_sha256": null,
+      "working_sha256": "a793303a85445fcf45894ffacdd28ee5685e2c24a095d1f4c8ffe520682733d6",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/fixtures/body_extension.json",
+      "head_sha256": null,
+      "working_sha256": "dac39a1efbb8d8ef2f6ffd355b49bbda61852336600503dbe682c0cc85c392da",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/generate.dart",
+      "head_sha256": "60def4954d2b48e47c2efd487a512ff5369983d13ffc2fa40f504c5fc0fb351a",
+      "working_sha256": "a1a47f0a15ca27fa4a5c33b70aa5646c5b6fb250b5dcc554809d4c1af290b475",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "head_sha256": "cc33f8b2d9d09b5039e41abb8831621ed1603292328f644a3edb82dbf0c04693",
+      "working_sha256": "751ec02d1793c0c59d764c5531147d5d88ec39d5b6e1f88be6bcbc653e5805e3",
+      "scope": "Approved Phase 15D existing-owner implementation, affected tests/public demo, oracle or architecture/task documentation; Android final experimental acceptance passed"
+    },
+    {
+      "path": "docs/API_FIDELITY.md",
+      "head_sha256": "e6c5214f5eadd5744ba0d10ffd56284e70a7203a984b71e65aaf0407e2c5c3ac",
+      "working_sha256": "971c4587db5ee1281fdb68d5a02d37a93efa394431e052150dd34582440daefe",
+      "scope": "Experimental Phase 15D completion/classification after complete Android acceptance; other public decisions preserved"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "head_sha256": "881f8b22bd3702a2c4d5a2b63b44620ff87691e27a476bc25be53e95a18d2c50",
+      "working_sha256": "f1402859913dbe65615b0da2acad9b68b153a4a4f8388c7234bd23566a228a1b",
+      "scope": "Experimental Phase 15D completion/classification after complete Android acceptance; other public decisions preserved"
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "docs/tasks/phase_15d_evidence/affected-final.log",
+      "sha256": "20ca0745de94a63eda5da0b1472a30323bb3d1542547f596394c2b47f046c617",
+      "bytes": 4229,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/affected-inherited-regressions.log",
+      "sha256": "e5d18f79746d6e765b3ffe1c43a0ca27ac23c2a4d68b8730556978afceb760b3",
+      "bytes": 4405,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-boot-diagnostic.log",
+      "sha256": "bbf762440f520b57b86365f93f711302929eec034bc828f05a3d0e64b61ba8c6",
+      "bytes": 26338,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-build.log",
+      "sha256": "e324398cf8d992274e01ef6f2f18bb264c265c158f75191f1d29db5cb9db8389",
+      "bytes": 1194,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-cold-boot-retry.log",
+      "sha256": "921560f12f9eb5b65cb1f81fe903793ec0b12c66a2c940c394394aac68cc505a",
+      "bytes": 9567,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-cold-boot.log",
+      "sha256": "88d0bc20725e65634062ba09e162aab364193338487cfc123c357ddb16f65247",
+      "bytes": 1125,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-cold-launch-diagnostic.log",
+      "sha256": "b0d2ed3c485b61c864c9216c957e00cdb8f42c35e3cf3c8ea7a693266c53d940",
+      "bytes": 43952,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-api-audit.log",
+      "sha256": "674d4e6c04c253cc7035bf4d2ebf9bda9cea5db542df1654ccb3c1993faa661b",
+      "bytes": 2953,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-build.log",
+      "sha256": "6b86fcaf0e10097fce866995f03df794769a5441b14f5560f0c71ad57ff9043f",
+      "bytes": 4839,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-control.json",
+      "sha256": "cba261d96dc528b80ce46bb3948935967d9d6f3cbc2eb6c6ed3d6c7fed27c439",
+      "bytes": 682,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-lastanr.log",
+      "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1",
+      "bytes": 88,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-native.log",
+      "sha256": "66d0c9535eee64d6bc89946ab3d3362de2fbce2ae4bb77e4f0fe56f5c4b037e7",
+      "bytes": 5473,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-public-demo.log",
+      "sha256": "96ca0f1c5de64d2d902047068211c47e7665c134fe7e5cdcf62933c3b113b0fc",
+      "bytes": 754,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-result.json",
+      "sha256": "0d45c99b3458cc3cdcb21c42184edb48cc6ca4f0a2dfa324b31df68fdceab844",
+      "bytes": 4137,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-root-keyboard.png",
+      "sha256": "b7150ea070bff0833d51102895575ceb53fd7f34b62aca8fe40dc8f9b8ea45c7",
+      "bytes": 296758,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-sheet-extended.png",
+      "sha256": "19deb18402a296f64e60450452a62ea2765581ef19d5949a897321d41c9f83cf",
+      "bytes": 269239,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-sheet-keyboard.png",
+      "sha256": "e1c04139ec7badd6121670469cf3ea94cee97c9285e6cc3328fcbc088e5bd094",
+      "bytes": 310363,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-sheet-restored.png",
+      "sha256": "0d23203901330f4fbc48a82d178334886bd75305ad7f3255afdb939a1306a4b0",
+      "bytes": 233109,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-system.log",
+      "sha256": "0f182b089cde3d68b5c2fcad386dc08ea2e34fd24fa416aec79c981f80a1008a",
+      "bytes": 272146,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-launch-diagnostic.log",
+      "sha256": "9c5f8916aaa4c5645984ad77cb76584b12ea10c82f7d5c7487862675c2a0d3a8",
+      "bytes": 321172,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-launch-screen.png",
+      "sha256": "e348bbded8f2251115f59998e43a245c5d20ea1b47bf5672993277f7ca73d54d",
+      "bytes": 1748576,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-launch-timeout.log",
+      "sha256": "d23ee863909e5606fd19b63ac34d6be973ad0b3608b21cbe45e52e83ffd5d3f5",
+      "bytes": 3517,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-native-frames.log",
+      "sha256": "516129c225fddcb7865a658851b9dc9857c06a6f16f668dc7e620155ceefacbc",
+      "bytes": 1541,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-public-demo.log",
+      "sha256": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d",
+      "bytes": 74,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-after-flow-anr.log",
+      "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1",
+      "bytes": 88,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-after-flow-settings.log",
+      "sha256": "9b02536b9a1b083ae1d7ac0e69df3bf47a168ef0c05ac0c65736835850dc931b",
+      "bytes": 239,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-build.log",
+      "sha256": "6f974135366486bd42cbbd91fffc581d36f4f47710adecc6f9829b808fcb28c5",
+      "bytes": 1194,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-auto-control.json",
+      "sha256": "bc779c4d913de845206d4a9287e659e6dd8a4a683a98fd2e7d593b510d0552ae",
+      "bytes": 1018,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-auto-settings.png",
+      "sha256": "95d4edf441229615facd5a5356c8635162e6fb0842ca42b01882bb1eba7d2673",
+      "bytes": 228543,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-auto.log",
+      "sha256": "3ca516a524bc21ce1dc10816d76033d4e5b2b8be52a91a59ab1825799f7cc180",
+      "bytes": 221522,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-config.ini",
+      "sha256": "e93f38816c09fa15470fba24f32fdd7e0b317318d38e72e6506a073972c9e73e",
+      "bytes": 3653,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-home.xml",
+      "sha256": "cb3ad16c98b20378402144afc1b894d7092d17f96339b8fa94da781b2608e7f0",
+      "bytes": 13629,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-responsive-control.json",
+      "sha256": "1088a84fcaf52949df54416884d07c4bb75ff466b89fd23b4bf7f57b9fe82ea2",
+      "bytes": 44547,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-settings-response.xml",
+      "sha256": "1163730f7386395417564d5463d59aec405cdaa8d4a66df68e66bff1f2abb54a",
+      "bytes": 24549,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-settings.xml",
+      "sha256": "fb8038a0401fc3680a9c83f301fcaa4bd9aefed26c128fd3e936926eeed96891",
+      "bytes": 29322,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-existing-control.json",
+      "sha256": "4857391fd3deea5fca2dc7f3effa7723bf4ea6975d472fac2e6be0550040c62e",
+      "bytes": 3213,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-failed-flow-system.log",
+      "sha256": "ac827618b2378d018a810396de819b09d0591e63bdf96684b27269d55d66382d",
+      "bytes": 435237,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-host.log",
+      "sha256": "17e0f656855ccc2ac95cd65d22ba5de43968a8f35e9778b4fa3d66d95fd2d46d",
+      "bytes": 3774,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-install.json",
+      "sha256": "fd75b856680f27f1db265aa109ae6291a08f58f9c36f699cb47b3904fc760b23",
+      "bytes": 522,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-after-open.png",
+      "sha256": "7e5b7fec0887ebe80710a09afe0327c31bb84ba6be4a684273af4e16ebfa936f",
+      "bytes": 259488,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-after-open.xml",
+      "sha256": "a45a0cbde55f55f002ee27805f75b2df66d936dbc2048ab81fdb69eab18b2a64",
+      "bytes": 11294,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-open.json",
+      "sha256": "6e3e0593c0dc82a1779eb3f798c963e15f4af31bb49190630e626bf211a2076d",
+      "bytes": 25682,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-root.xml",
+      "sha256": "e3352e6d22f07bc9e0ef086cd5a8261dc1ec9aefc78757fab9b33c28acdf7d57",
+      "bytes": 10861,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-system.log",
+      "sha256": "be130f83b3d6907091db487d596201de9b77562123b6e120bfe70351833a2411",
+      "bytes": 11470235,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-native.log",
+      "sha256": "e2ce057ca291a5beda2030de5e64fbaf7f2a1704b6fe55bd2d8d809127cd69e7",
+      "bytes": 7069,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-post-control.json",
+      "sha256": "7791655f86ab0fbb0de937c9ad592f5a38fa3f1a6723e20272c6c69c2ba697ed",
+      "bytes": 623,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-post-repeat-control.json",
+      "sha256": "ddf9402689b6b282d3d03a42f7215526f1372864dd7fd06fb4f99e66acca872c",
+      "bytes": 480,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-post-repeat-ui.xml",
+      "sha256": "1163730f7386395417564d5463d59aec405cdaa8d4a66df68e66bff1f2abb54a",
+      "bytes": 24549,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-preflight-resources.json",
+      "sha256": "c44888a45541d45f78f57ee08645307075cac46e18a079651603d234b9e69cbc",
+      "bytes": 1953,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-public-demo.log",
+      "sha256": "80790f46320e1a0351e8c890daef24b49d0937a29b349bf201c0e1c36e796149",
+      "bytes": 2104,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-after-open.png",
+      "sha256": "43577ab0d40ecc6a9c112ae08e12f1dfc8605f3f6dbdf64b1ed04a5e3d5b6843",
+      "bytes": 103306,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-after-open.xml",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-native.log",
+      "sha256": "0466640c1c6495361fd6e8a31c3d2968d080117cc9f3172271dba795de789583",
+      "bytes": 6973,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-public-demo.log",
+      "sha256": "217f40e51decf2ebe6066428946800ceddcba90a1f30c7bf4b1e5b36e2354f46",
+      "bytes": 2104,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-result.json",
+      "sha256": "30a8786ff14168fa65ce9af3231e112d6227737655fb287376d0b24babd46071",
+      "bytes": 2182,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-root-restored.png",
+      "sha256": "ad30e8827112f0f8feaf9d71c9277114de7265662c63d240aabbc277bebea144",
+      "bytes": 102692,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-result.json",
+      "sha256": "4ec925ec752f465d48a029a40378828b4a33a9b8794b9fa59a583c814726bd9f",
+      "bytes": 2707,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-root-keyboard.png",
+      "sha256": "e60f34ccc1f17658aeb61e8ac6878057c9d5deb9cc1e300d2b7143276a39377b",
+      "bytes": 297591,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-test-build.log",
+      "sha256": "8362cefdf99dc7bb3dc4a4ea22f7f85cedf240639aaa7d3b4d3a2991115ef999",
+      "bytes": 4959,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-retry-crash.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-retry-process-diagnostic.log",
+      "sha256": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d",
+      "bytes": 74,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-runner-diagnostic.log",
+      "sha256": "53279c144c2cb71e2778a3b6129c6b251c573f142c2b08d4cac920eef4471b45",
+      "bytes": 927,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-settled-launch-diagnostic.log",
+      "sha256": "f932fbaece874fe73ab86235d9e0d37cc0233437525aa21d063841cac59d34c1",
+      "bytes": 33085,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-settled-launch.log",
+      "sha256": "e0829eebdabdcff4d1e43173f6e764a45be3d372bbbfb53437e73d0a7b2d7846",
+      "bytes": 172,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-test-build.log",
+      "sha256": "bc288bf4d98d66c8c0001b9e3e582a7bb6cd8acdba8ae02d313bd5f332820ef1",
+      "bytes": 5389,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/architecture-final.log",
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "bytes": 298,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/architecture.log",
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "bytes": 298,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/body-extension-final.log",
+      "sha256": "d36e994e2bdd2773e577c0c09dd0d54325e9e4f1439619d288ffd590077a5c1c",
+      "bytes": 1168,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/bootstrap-boundary.log",
+      "sha256": "066d93db975b8ccc8c3809f5124c408da35fd0e8ed9da704a310c72f6fdef145",
+      "bytes": 685,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/dart-analysis-final.log",
+      "sha256": "9d2ff3ffb70778431359ef9e8d117ffd5f87fa905e4f36e49a2d44aa22dbb5dc",
+      "bytes": 584,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/dart-analysis.log",
+      "sha256": "cb8d39e53801d78f59a2b988ce71b4a961186e881478933f5bb202dd3c54f1eb",
+      "bytes": 373,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/documentation-checks.log",
+      "sha256": "f1b0b88ed62bd65a39eefe6bc3e1606911ae70e3121395d8b1fd98e18ae22b4a",
+      "bytes": 224,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/documentation-final.log",
+      "sha256": "14166af880772eaa92a47cae7c242b1570124df710944e697b07debc1fe6776c",
+      "bytes": 157,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/documentation-input-correction.log",
+      "sha256": "8c2127ed49bf1cf9c6396d05b2ae0918f760dff16a48d637921a090b66bf7de3",
+      "bytes": 1302,
+      "scope": "Final owner-approved Android test-input correction; complete selected public-runtime pass, measured input/geometry, screenshots, API and hygiene evidence; nonfatal diagnostics retained"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/documentation-recovery.log",
+      "sha256": "e14674664a26743c710b399edb08bfb08d167b70b9c559fb7c16d204d51cd635",
+      "bytes": 813,
+      "scope": "Android recovery control, failed entered acceptance or separately labelled diagnostic; not completed product acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/hygiene-final.log",
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "bytes": 341,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/hygiene.log",
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "bytes": 341,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/internal-architecture.log",
+      "sha256": "c7ae53f19a6cdc06670794fa72caecb3c8089c5bb909152fb2ff049fc1aa911f",
+      "bytes": 10787,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-build.log",
+      "sha256": "9909a41ea86e2ac712cf418fc28a896af9688f2de497f1143ed3a12bbb01de48",
+      "bytes": 1306,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-mounted-build.log",
+      "sha256": "10c8ff2232787140bf97de7185f0e2fe3c256581103ce574efa328971c00db58",
+      "bytes": 255346,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-mounted-first.log",
+      "sha256": "e6d056298d8238e47d2afabebf21c1e338eb22a17635a05dfcc28d1fabec6d00",
+      "bytes": 73989,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-mounted.log",
+      "sha256": "30b972bbeb84554f358cbaf1dc931f6e7e6fd254e0038f6a90539fbf5f6c7d98",
+      "bytes": 75629,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-ui-build.log",
+      "sha256": "42525eac06f4edac24a19c76d5ffad8025650f692529cc1dcab9da8ec29e329c",
+      "bytes": 32419,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-ui-coordinate-diagnostic.log",
+      "sha256": "d81979bc457651a80805b1a1cd68a42f0f5fd1be020fdbc66f3a75eafa050195",
+      "bytes": 39154,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-ui.log",
+      "sha256": "87e07077565aa42b09a6cfe07c68d08f8d42a5d951fb28734449ceb7b292cafc",
+      "bytes": 39932,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/07F73ED1-9DE8-47D7-84B5-25E05F0B51E1.png",
+      "sha256": "06eb03ac7928ed14afcf989dc572eeb5ca1bc8bf07f37f1d453cb2d703bde435",
+      "bytes": 151590,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/204AC3DE-7EA8-4A59-AA6E-000FC17020D3.png",
+      "sha256": "333a60b0596665ecd234186eb5182a34fd5352bda436411c0b565ed756ddd7ae",
+      "bytes": 290397,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/27180627-49C3-4986-8841-9E44727C4CEF.png",
+      "sha256": "e8885e562af37e2e8dae5471aa23351581b570e1cd87aaf5894d59ba1d5df854",
+      "bytes": 151928,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/47E490FF-255A-4EE0-8C6C-D56CAA2A6272.png",
+      "sha256": "14af7c263150649893d1ed634abc714be6b5054ceda129c94b1a1512fa5c6c49",
+      "bytes": 150444,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/5A63C00B-69D8-4E3F-B455-31DAB518FC5A.png",
+      "sha256": "99a10cfd3fdd27bbd9e1abf82ea97b7555275f948a483961734c91826bb92e0f",
+      "bytes": 290665,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/5F881B24-9206-40C9-B7B5-F028BF811B93.png",
+      "sha256": "5c369ad61a80c43ff62e91cd29920f1c9dd7ab644475461754861cfe78c9b197",
+      "bytes": 150784,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/665DB9EB-18E8-45E2-9AA8-B3E229477F8F.png",
+      "sha256": "a436ac167d6f9657ff4e6ebd7cfbdbd8b9b3790f3b99466dadf911d772c17adf",
+      "bytes": 307309,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/6AE30AA3-6E44-464A-90D3-87DDAE3569C8.png",
+      "sha256": "75f46f8b8a13ef5366500f2cdccaf04f10949bc73af3f20ec3b0cd236187fa59",
+      "bytes": 203775,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/AB62CFCF-C760-41BE-ADFB-19316875C775.png",
+      "sha256": "1717dce8b0812e2454d18a9df6eb785a5d24cee4445c07623c91665bf55d02d0",
+      "bytes": 150770,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/D87C9585-9007-4439-8A76-F188EAAB2BAC.png",
+      "sha256": "66d18a23cb38e0e60030cf2c9fb9ff5cdb958f587e37bd145e76ddbec16ba616",
+      "bytes": 206132,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/D912245F-533F-4E7F-8092-4E9B69444930.json",
+      "sha256": "972e6fe29edc6dfc8eee63004921f71930df0ad8a6cb7e07b566399b67d86c7c",
+      "bytes": 13259,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/FE32DA7A-F6C9-4790-BADB-4C0E3A9707A2.png",
+      "sha256": "fb6a192b4003688f292c10c101e7228a40cb4ef38b27fa8bb90f44b1600d439c",
+      "bytes": 210023,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/natively-15d-ios-mounted-attachments-manifest.json",
+      "sha256": "f76e7bce51e7617e9f642518eb4ea46ee211ff17924c74da8ec10ebd4fd56480",
+      "bytes": 685,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/natively-15d-ios-ui-attachments-manifest.json",
+      "sha256": "f379d28bb5ff00470146be1e2227e7c8242515bdc384eb0e83ad41988c1c7060",
+      "bytes": 4984,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/oracle-package-cwd.log",
+      "sha256": "d7e605654138c3202e76c8067bf2559ca78c4363d328b14cca2591b3a5182f18",
+      "bytes": 142,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/public-bootstrap.log",
+      "sha256": "ea2942ed6948545e16e3a9415da69e9c5e9b911c64d51289816df4549f1418fb",
+      "bytes": 206,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/root-handoff-final.log",
+      "sha256": "123701ccf430b67865dcf34c3676f77d16704d3758ee4d0e2c3ed74ce4da2daa",
+      "bytes": 15778,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/root-layout-adapter.log",
+      "sha256": "a53a044eb4b54735d24f6bd4290c1e139ec5280b2842287db2d817cbd2738914",
+      "bytes": 4644,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/scaffold-dart.log",
+      "sha256": "ebeb479c0b566f7076ee05a3dbce4f7984b2c562e2ad04546d618a146895b173",
+      "bytes": 10080,
+      "scope": "Retained bounded evidence or separately recorded diagnostic; failed attempts are not passing acceptance"
+    }
+  ],
+  "excluded": "Generated build metadata, external build/result bundles and continuing emulator output in /tmp; no native host/ABI/dependency changes",
+  "acceptance": "All eight deterministic families pass; 102 affected architecture checks plus public lifecycle, carried unchanged checks, 17 extension checks and 57 Scaffold regressions; pinned oracle retained; iOS UI 1 and mounted 1 pass. Final responsive API 36 Android selected public-runtime flow: 1 test/0 failures, 15.38 s, seven root and four smaller-sheet checkpoints plus dismissal/parent identity restoration. Earlier failed attempts/manual diagnostic retained separately; overlapping checks are not additive. Completed programmes not rerun.",
+  "test_input_correction": {
+    "scope": "Only scaffoldBodyExtensionPublicDemo local return-to-controls/tap input",
+    "maximum_native_touch_scrolls_per_target": 6,
+    "actual_open_sheet_scrolls": 1,
+    "app_bar_tap_count_before_and_after": 1,
+    "uncovered_open_sheet_point": [
+      640,
+      1071
+    ],
+    "new_authored_changes": [
+      "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "docs/tasks/phase_15d_body_extension_preimplementation.md",
+      "docs/tasks/phase_15d_evidence/README.md",
+      "docs/API_FIDELITY.md",
+      "docs/SUPPORTED_SURFACE.md"
+    ],
+    "retained_other_authored_inputs": 29,
+    "retained_prior_evidence_inputs": 91
+  }
+}

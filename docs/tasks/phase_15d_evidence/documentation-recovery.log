@@ -1,0 +1,9 @@
+Phase 15D Android recovery documentation checks — 2026-10-10
+PASS: two affected documentation records; 97 local links/anchors resolve.
+PASS: affected authored documentation trailing whitespace and EOF checks.
+PASS: git diff --check (exit 0).
+PASS: all 30 other authored manifest inputs unchanged; production, demos and acceptance tests were not edited during recovery.
+PASS: all 55 pre-existing evidence hashes unchanged; completed deterministic/iOS/15A–15C programmes retained without rerun.
+PASS: branch phase/15-theme-adaptive-design; no staged changes.
+Android acceptance: FAILED, one selected test/one failure in each of two entered runs; no surface/API promotion.
+Recovery uses a separate API 36 AVD; original data/snapshots preserved, no wipes, deletions, native-host/ABI/dependency/SDK-floor changes.

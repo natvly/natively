@@ -1,0 +1,40 @@
+Phase 15D final API audit - 2026-10-10
+Flutter API verified: yes
+Flutter baseline: Flutter 3.47.2 / Dart 3.13.2
+Framework: d3b14c876900e553bc736ca19295fc09e3853e8e
+Scaffold blob: efe8ff9d1a32c8ddc97303605a39d84104f4b1cf
+28 constructor entries and matching properties classified; 8 Natively entries admitted experimentally.
+key: admitted now (experimental)
+appBar: admitted now (experimental)
+body: admitted now (experimental)
+floatingActionButton: admitted now (experimental)
+floatingActionButtonLocation: deferred (existing named Stage 2 contracts)
+floatingActionButtonAnimator: not admitted (existing 15B/15D mapping decisions)
+persistentFooterButtons: deferred (existing named Stage 2 contracts)
+persistentFooterAlignment: deferred (existing named Stage 2 contracts)
+persistentFooterDecoration: deferred (existing named Stage 2 contracts)
+drawer: not admitted (existing 15B/15D mapping decisions)
+onDrawerChanged: not admitted (existing 15B/15D mapping decisions)
+endDrawer: not admitted (existing 15B/15D mapping decisions)
+onEndDrawerChanged: not admitted (existing 15B/15D mapping decisions)
+bottomNavigationBar: admitted now (experimental)
+bottomSheet: not admitted (existing 15B/15D mapping decisions)
+backgroundColor: admitted now (experimental)
+resizeToAvoidBottomInset: admitted now (experimental)
+primary: not admitted (existing 15B/15D mapping decisions)
+drawerDragStartBehavior: not admitted (existing 15B/15D mapping decisions)
+extendBody: deferred (existing named Stage 2 contracts)
+drawerBarrierDismissible: not admitted (existing 15B/15D mapping decisions)
+extendBodyBehindAppBar: admitted now (experimental)
+drawerScrimColor: not admitted (existing 15B/15D mapping decisions)
+bottomSheetScrimBuilder: not admitted (existing 15B/15D mapping decisions)
+drawerEdgeDragWidth: not admitted (existing 15B/15D mapping decisions)
+drawerEnableOpenDragGesture: not admitted (existing 15B/15D mapping decisions)
+endDrawerEnableOpenDragGesture: not admitted (existing 15B/15D mapping decisions)
+restorationId: not admitted (existing 15B/15D mapping decisions)
+Relevant public members checked: of, maybeOf, geometryOf, hasDrawer, createState, hasAppBar, hasEndDrawer, hasFloatingActionButton, isDrawerOpen, isDrawerBarrierDismissible, isEndDrawerOpen, openDrawer, openEndDrawer, closeDrawer, closeEndDrawer, showBottomSheet, showBodyScrim, handleStatusBarTap
+geometryOf/ScaffoldGeometry remain deferred; ScaffoldState and other listed helpers remain not admitted.
+_BodyBuilder measured-height media precedent inspected at pinned source; no implementation copied.
+Intentional deviations: stateless/generic native slots, measured safe padding, optional media, native/token defaults, generic above-IME bottom slot, fixed floating placement.
+Only extendBodyBehindAppBar admission changes; baseline defaults and other decisions preserved.
+PASS: original seven root checkpoints and remaining sheet assertions retained; only local test-input correction.

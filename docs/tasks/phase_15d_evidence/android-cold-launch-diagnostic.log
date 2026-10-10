@@ -1,0 +1,284 @@
+--------- beginning of system
+10-10 17:42:58.452   688  1975 D OomAdjuster: Not killing cached processes
+--------- beginning of main
+10-10 17:42:58.463   688   873 I WifiClientModeImpl[13343:wlan0]: Update current security type to 0
+10-10 17:42:58.463   688   873 I WifiClientModeImpl[13343:wlan0]: Update current security type to 0 from network connection event.
+10-10 17:42:58.464  2838  2838 I viceentitlement: Using CollectorTypeCMC GC.
+10-10 17:42:58.465  2010  2050 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~3kFWyvTi0Zos47GpXqL_LQ==/com.google.android.gms-CXVftPbmjzxWB31-yCRO9w==/oat/arm64/split_MeasurementDynamite_installtime.odex) is kOatUpToDate with filter 'speed' executable 'false'
+10-10 17:42:58.468   688   873 I ApplicationQosPolicyRequestHandler: Queueing all policies on iface=wlan0. numPolicies=0
+10-10 17:42:58.468   688   873 I ApplicationQosPolicyRequestHandler: 0 policies contain QosCharacteristics
+10-10 17:42:58.468   688   873 I ConnectivityService: Update score for net 105 : +IS_UNMETERED
+10-10 17:42:58.468   688   873 D ConnectivityService: registerNetworkAgent NetworkAgentInfo{network{105}  handle{454377263117}  ni{WIFI CONNECTING extra: } created=2026-10-10T16:42:58.468Z Score(Policies : IS_UNMETERED ; KeepConnected : 0)   lp{{InterfaceName: wlan0 LinkAddresses: [ ] DnsAddresses: [ ] Domains: null MTU: 0 Routes: [ ]}}  nc{[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_ROAMING&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=54000Kbps LinkDnBandwidth>=54000Kbps Specifier: <WifiNetworkAgentSpecifier [WifiConfiguration=, SSID="AndroidWifi", BSSID=02:15:b2:00:00:01, band=1, mMatchLocalOnlySpecifiers=false]> TransportInfo: <SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b4:00:00:00, IP: null, Security type: 0, Supplicant state: ASSOCIATED, Wi-Fi standard: legacy, RSSI: -127, Link speed: -1Mbps, Tx Link speed: -1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: -1Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 0, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>> AllowedUids: <{10176}> OwnerUid: 10176 AdminUids: [10176] SSID: "AndroidWifi" UnderlyingNetworks: Null]}  factorySerialNumber=6}
+10-10 17:42:58.470  2010  2050 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~3kFWyvTi0Zos47GpXqL_LQ==/com.google.android.gms-CXVftPbmjzxWB31-yCRO9w==/oat/arm64/split_all_locale_splits.odex) is kOatUpToDate with filter 'speed' executable 'false'
+10-10 17:42:58.470   688   879 D ConnectivityService: Message EVENT_NETWORK_SCORE_CHANGED enqueued for agent with netId 105
+10-10 17:42:58.471  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000011/dl-MlkitOcrCommon.optional_263737100400.apk has no usable artifacts
+10-10 17:42:58.471  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk has no usable artifacts
+10-10 17:42:58.471  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.apk has no usable artifacts
+10-10 17:42:58.471  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.apk has no usable artifacts
+10-10 17:42:58.475  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000018/dl-IdentityCredentialsPlatform.optional_263737100400.apk has no usable artifacts
+10-10 17:42:58.476  2838  2838 E viceentitlement: Not starting debugger since process cannot load the jdwp agent.
+10-10 17:42:58.477   688   873 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.sendStickyBroadcast:1698 com.android.server.wifi.ClientModeImpl.sendNetworkChangeBroadcast:3151 com.android.server.wifi.ClientModeImpl.lambda$sendNetworkChangeBroadcastWithCurrentState$14:3128 com.android.server.wifi.ClientModeImpl.$r8$lambda$mtuS9ulugUkTxNA_sDDnAioo66w:0 com.android.server.wifi.ClientModeImpl$$ExternalSyntheticLambda13.send:0 
+10-10 17:42:58.479  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000000e/dl-PlayCloudSearch.optional_252635100000.apk has no usable artifacts
+10-10 17:42:58.480   688   729 W Looper  : Drained
+10-10 17:42:58.485  2838  2838 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+10-10 17:42:58.490   975  1275 W Looper  : Drained
+10-10 17:42:58.492   688  1955 I system_server: AssetManager2(0xb4007c4ef23b1ef8) locale list changing from [] to [en-US]
+10-10 17:42:58.495  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000000f/dl-PlayCloudSearch.optional_263737100000.apk has no usable artifacts
+10-10 17:42:58.496  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000000c/dl-VisionOcr.optional_252635100000.apk has no usable artifacts
+10-10 17:42:58.498  2010  2050 I artd    : GetBestInfo: vdex next to the dex file (/data/user/0/com.google.android.gms/app_dg_cache/8348DD80A734238B4413C219FE27351BE6B49361/oat/arm64/the.vdex) is kOatUpToDate with filter 'verify' executable 'false'
+10-10 17:42:58.499  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000008/dl-Appsearch.optional_252635100400.apk has no usable artifacts
+10-10 17:42:58.502  2846  2846 I .apps.safetyhub: Using CollectorTypeCMC GC.
+10-10 17:42:58.507  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000012/dl-VisionOcr.optional_263737100000.apk has no usable artifacts
+10-10 17:42:58.507  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000007/MeasurementDynamite.apk has no usable artifacts
+10-10 17:42:58.509  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000015/dl-MlkitBarcodeUi.optional_263737100400.apk has no usable artifacts
+10-10 17:42:58.510  2846  2846 E .apps.safetyhub: Not starting debugger since process cannot load the jdwp agent.
+10-10 17:42:58.512  2846  2846 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+10-10 17:42:58.517   688   825 W InputDispatcher: Window b429989 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity is unresponsive: b429989 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity is not responding. Waited 5000ms for FocusEvent(hasFocus=true)
+10-10 17:42:58.517   688   825 W InputDispatcher: Canceling events for b429989 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity because it is unresponsive
+10-10 17:42:58.521  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000014/dl-TfliteDynamiteDynamite.integ_262730502100400.apk has no usable artifacts
+10-10 17:42:58.526  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000000a/dl-MlkitOcrCommon.optional_252635100400.apk has no usable artifacts
+10-10 17:42:58.527  2696  2696 I DomainSelectionResolver: make useOem=true
+10-10 17:42:58.527  2696  2696 I DomainSelectionResolver: DomainSelectionResolver created: componentName=[]
+10-10 17:42:58.529  2010  2050 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000013/dl-Appsearch.optional_263737100400.apk has no usable artifacts
+10-10 17:42:58.529   975   975 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@3e4ebee
+10-10 17:42:58.533   688   825 I WindowManager: ANR in Window{b429989 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}. Reason:Input dispatching timed out (b429989 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity is not responding. Waited 5000ms for FocusEvent(hasFocus=true)).
+10-10 17:42:58.569   688   879 D ConnectivityService: [105 WIFI] EVENT_NETWORK_INFO_CHANGED, going from CONNECTING to CONNECTING
+10-10 17:42:58.570   688   879 D ConnectivityService: Adding iface wlan0 to network 105
+10-10 17:42:58.575   688  2873 D ActivityManager: created ANR temporary file:/data/anr/temp_anr_8161384568927825919.txt
+10-10 17:42:58.575   688  2873 I ActivityManager: Collecting stacks for pid 1117 into temporary file temp_anr_8161384568927825919.txt
+10-10 17:42:58.575   688  2873 E system_server: Could not open /dev/binderfs/binder_logs/transactions. Likely a permissions issue. errno: 2
+10-10 17:42:58.575   688  2873 E android.os.Debug: Failed to get binder state info for pid: 1117 status: -2: No such file or directory
+10-10 17:42:58.572   688   688 W AnrMainProcessD: type=1400 audit(0.0:40): avc:  denied  { read } for  name="transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=0
+10-10 17:42:58.585   688  2873 I system_server: libdebuggerd_client: started dumping process 1117
+10-10 17:42:58.585   284   284 I tombstoned: registered intercept for pid 1117 and type kDebuggerdJavaBacktrace
+10-10 17:42:58.585  1117  1128 I s.nexuslauncher: Thread[2,tid=1128,WaitingInMainSignalCatcherLoop,Thread*=0xb4007c4f4238a6f0,peer=0x2000d60,"Signal Catcher"]: reacting to signal 3
+10-10 17:42:58.585  1117  1128 I s.nexuslauncher: 
+10-10 17:42:58.586   688   730 W Looper  : Slow dispatch took 150ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+10-10 17:42:58.591  2637  2637 I atively.counter: AssetManager2(0xb4007c4ef2377578) locale list changing from [] to [en-US]
+10-10 17:42:58.592   688  1955 W JobInfo : Job 'com.google.android.providers.media.module/com.android.providers.media.MediaService#-300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+10-10 17:42:58.606   975   975 I AdaptivePPNService: Wildlife feature enabled is false
+10-10 17:42:58.606   975   975 D AdaptivePPNService: System config is off
+10-10 17:42:58.637  2226  2226 D PickerSyncController: Schedule enable cloud media query task.
+10-10 17:42:58.647   688   730 W Looper  : Drained
+10-10 17:42:58.880   688   879 D ConnectivityService: Setting DNS servers for network 105 to []
+10-10 17:42:58.881   688   879 D DnsManager: sendDnsConfigurationForNetwork(ResolverParamsParcel{netId: 105, sampleValiditySeconds: 1800, successThreshold: 25, minSamples: 8, maxSamples: 64, baseTimeoutMsec: 0, retryCount: 0, servers: [], domains: [], tlsName: , tlsServers: [], tlsFingerprints: [], caCertificate: , tlsConnectTimeoutMs: 0, resolverOptions: null, transportTypes: [1], meteredNetwork: false, dohParams: null, interfaceNames: [wlan0]})
+10-10 17:42:58.889   975   975 I SystemUIService: Topological CoreStartables completed in 2 iterations
+10-10 17:42:59.009   975   975 E LauncherProxyService: Failed to get launcher proxy for disable flags.
+10-10 17:42:59.033   688   729 W Looper  : Slow dispatch took 470ms android.fg app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.server.wm.AnrController$$ExternalSyntheticLambda0@efe8438 m=0
+10-10 17:42:59.033   688   729 W Looper  : Slow delivery took 447ms android.fg app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.server.power.hint.HintManagerService$MyUidObserver$$ExternalSyntheticLambda0@9f78c11 m=0
+10-10 17:42:59.037   688  1955 D ConnectivityService: requestNetwork for uid/pid:1001/2696 activeRequest: null callbackRequest: 71 [NetworkRequest [ TRACK_SYSTEM_DEFAULT id=71, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED RequestorUid: 1001 RequestorPkg: com.android.phone UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+10-10 17:42:59.130   688  1995 W ActivityManager: Slow operation: 465ms so far, now at attachApplicationLocked: immediately after bindApplication
+10-10 17:42:59.130   688  1995 W ActivityManager: Slow operation: 465ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+10-10 17:42:59.144   688  1955 D ConnectivityService: requestNetwork for uid/pid:1001/2696 activeRequest: null callbackRequest: 72 [NetworkRequest [ TRACK_SYSTEM_DEFAULT id=72, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED RequestorUid: 1001 RequestorPkg: com.android.phone UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+10-10 17:42:59.172   688  1995 W ActivityManager: Slow operation: 507ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+10-10 17:42:59.172   688   729 W Looper  : Drained
+10-10 17:42:59.190   468  1251 E IPCThreadState: Binder transaction failure. id: 61602, BR_*: 29189, error: -22 (Invalid argument)
+10-10 17:42:59.197  1117  1117 I Choreographer: Skipped 509 frames!  The application may be doing too much work on its main thread.
+10-10 17:42:59.200   688   834 I ImeTracker: com.google.android.apps.nexuslauncher:804a6a68: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+10-10 17:42:59.201  1117  1117 D InsetsController: hide(ime(), fromIme=false)
+10-10 17:42:59.201  1117  1117 I ImeTracker: com.google.android.apps.nexuslauncher:804a6a68: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+10-10 17:42:59.206   688   825 I InputDispatcher: b429989 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity spent 5690ms processing FocusEvent(hasFocus=true)
+10-10 17:42:59.218  1097  2851 D NetworkMonitor/105: checkAndRenewResourceConfig: update captive portal https urls to [https://www.google.com/generate_204]
+10-10 17:42:59.218  1097  2851 D NetworkMonitor/105: checkAndRenewResourceConfig: update captive portal http urls to [http://connectivitycheck.gstatic.com/generate_204]
+10-10 17:42:59.218  1097  2851 D NetworkMonitor/105: checkAndRenewResourceConfig: update captive portal fallback urls to[http://www.google.com/gen_204, http://play.googleapis.com/generate_204]
+10-10 17:42:59.218  1097  2851 D NetworkMonitor: Starting on network 105 with capport HTTPS URL [https://www.google.com/generate_204] and HTTP URL [http://connectivitycheck.gstatic.com/generate_204]
+10-10 17:42:59.220   688   730 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.app.Dialog$$ExternalSyntheticLambda2@51ccf9f
+10-10 17:42:59.220   688   730 D CoreBackPreview: Window{42514cb u0 Application Not Responding: com.google.android.apps.nexuslauncher}: Setting back callback null
+10-10 17:42:59.247   688   740 W libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/apps/uid_10145/pid_2515 after 1082 ms
+10-10 17:42:59.250  2800  2800 I CrossProfileSharedPrefe: work profile changes to unavailable
+10-10 17:42:59.251  2800  2800 I MetricsManager: Start caching metrics.
+10-10 17:42:59.534  2800  2800 I CrashProtector: CrashProtector.isValidCrashTime():482 Invalid timestamp: 1791557874515, which is 1545 minutes ago.
+10-10 17:42:59.830  2838  2838 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+10-10 17:42:59.830  2838  2838 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+10-10 17:42:59.886   688   740 E libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/apps/uid_10145/pid_2515: Device or resource busy
+10-10 17:42:59.917   688   740 E libprocessgroup: Failed to write 1 to /sys/fs/cgroup/apps/uid_10145/pid_2692/cgroup.kill: No such file or directory
+10-10 17:42:59.917   688   740 E libprocessgroup: Failed to open /sys/fs/cgroup/apps/uid_10145/pid_2692/cgroup.procs: No such file or directory
+10-10 17:42:59.917   688   740 E libprocessgroup: Failed to write 1 to /sys/fs/cgroup/apps/uid_10145/pid_2663/cgroup.kill: No such file or directory
+10-10 17:42:59.917   688   740 E libprocessgroup: Failed to open /sys/fs/cgroup/apps/uid_10145/pid_2663/cgroup.procs: No such file or directory
+10-10 17:43:00.026   284   284 I tombstoned: received crash request for pid 2637
+10-10 17:43:00.026   284   284 I tombstoned: found intercept fd 512 for pid 2637 and type kDebuggerdJavaBacktrace
+10-10 17:43:00.026   284   284 I tombstoned: received crash request for pid 975
+10-10 17:43:00.044   284   284 W tombstoned: skipping tombstone file creation due to intercept
+10-10 17:43:00.045   688  2820 I system_server: libdebuggerd_client: done dumping process 2637
+10-10 17:43:00.181  2637  2647 I atively.counter: Wrote stack traces to tombstoned
+10-10 17:43:00.185  2775  2775 I Safeboot: Checking safeboot...
+10-10 17:43:00.201  2838  2838 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-aarch64-android.so:libclang_rt.hwasan-aarch64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+10-10 17:43:00.201  2838  2838 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/ImsServiceEntitlement/ImsServiceEntitlement.apk. target_sdk_version=36, uses_libraries=, library_path=/product/priv-app/ImsServiceEntitlement/lib/arm64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.imsserviceentitlement:/product/lib64:/system/product/lib64
+10-10 17:43:00.216  2637  2637 V GraphicsEnvironment: Currently set values for:
+10-10 17:43:00.216  2637  2637 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+10-10 17:43:00.217  2637  2637 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+10-10 17:43:00.217  2637  2637 V GraphicsEnvironment: com.natively.counter is not listed in per-application setting
+10-10 17:43:00.217  2637  2637 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+10-10 17:43:00.217  2637  2637 V GraphicsEnvironment: com.natively.counter is not listed in ANGLE allowlist or settings, returning default
+10-10 17:43:00.217  2637  2637 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+10-10 17:43:00.369   688  1992 W ActivityManager: Slow operation: 455ms so far, now at attachApplicationLocked: before bindApplication
+10-10 17:43:00.414   284   284 I tombstoned: received crash request for pid 1117
+10-10 17:43:00.414   284   284 I tombstoned: found intercept fd 513 for pid 1117 and type kDebuggerdJavaBacktrace
+10-10 17:43:00.415   688  1992 W ActivityManager: Slow operation: 501ms so far, now at attachApplicationLocked: immediately before bindApplication
+10-10 17:43:00.417  1117  1128 I s.nexuslauncher: Wrote stack traces to tombstoned
+10-10 17:43:00.417   284   284 W tombstoned: skipping tombstone file creation due to intercept
+10-10 17:43:00.421   688  1992 W ActivityManager: Slow operation: 507ms so far, now at attachApplicationLocked: immediately after bindApplication
+10-10 17:43:00.421   688  1992 W ActivityManager: Slow operation: 508ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+10-10 17:43:00.422  2838  2838 D nativeloader: InitVndkspLibrariesProduct: VNDK is deprecated with product
+10-10 17:43:00.425   688   930 D BackgroundInstallControlService: Package event received: 0
+10-10 17:43:00.437   688  1992 W ActivityManager: Slow operation: 523ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+10-10 17:43:00.516  2846  2846 D CompatChangeReporter: Compat change id reported: 242716250; UID 10142; state: ENABLED
+10-10 17:43:00.517   284   284 E tombstoned: Traces for pid 975 written to: trace_07
+10-10 17:43:00.517   975   982 I ndroid.systemui: Wrote stack traces to tombstoned
+10-10 17:43:00.518   688  2873 I system_server: libdebuggerd_client: done dumping process 1117
+10-10 17:43:00.539   688  2489 I ActivityManager: dumpStackTraces nativepids=null
+10-10 17:43:00.665   688  2489 I ActivityManager: dumpStackTraces extraPids=null
+10-10 17:43:00.665   688  2489 I ActivityManager: Done dumping
+10-10 17:43:00.755  2846  2846 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/org.apache.http.legacy.jar
+10-10 17:43:00.755  2846  2846 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+10-10 17:43:00.755  2846  2846 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+10-10 17:43:01.491   688   688 W Looper  : Slow dispatch took 1400ms main app=system_server main=true group=FOREGROUND h=com.android.server.alarm.AlarmManagerService$AlarmHandler c=com.android.server.alarm.AlarmManagerService$2$$ExternalSyntheticLambda0@f997fdc m=0
+10-10 17:43:01.491   688   688 W Looper  : Slow delivery took 1061ms main app=system_server main=true group=FOREGROUND h=com.android.server.power.Notifier$NotifierHandler c=null m=7
+10-10 17:43:01.502   688   930 D BackgroundInstallControlService: Package event received: 0
+10-10 17:43:01.574   688   879 I ConnectivityService: Update score for net 105 : +TRANSPORT_PRIMARY
+10-10 17:43:01.574   688   879 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+10-10 17:43:01.575   688   879 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 0]
+10-10 17:43:01.765   688   740 I libprocessgroup: Removed cgroup /sys/fs/cgroup/apps/uid_10148/pid_2737
+10-10 17:43:01.866   688   740 I ActivityManager: Process PhantomProcessRecord {97c0f9d 2734:975:crash_dump64/u0a186} died
+10-10 17:43:01.968   688   688 I ResourceTimer: GetResourceValue count=2468 pvalues=1000,9000,20000,51000
+10-10 17:43:01.982   688   688 I ResourceTimer: RetrieveAttributes count=3039 pvalues=1000,1000,1000,5000
+10-10 17:43:02.342   688   879 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 767]
+10-10 17:43:02.358   688   730 W Looper  : Slow dispatch took 2898ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.ErrorDialogController$$ExternalSyntheticLambda4@55b775e m=0
+10-10 17:43:02.388   688   730 W Looper  : Slow delivery took 3139ms android.ui app=system_server main=false group=TOP_APP h=android.os.Handler c=android.window.WindowOnBackInvokedDispatcher$$ExternalSyntheticLambda3@1aa980c m=0
+10-10 17:43:02.388   688   730 I Choreographer: Skipped 187 frames!  The application may be doing too much work on its main thread.
+10-10 17:43:02.922   688   730 W Looper  : Slow dispatch took 510ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@650650a m=0
+10-10 17:43:02.923   688  2489 W ActivityManager: Stale PhantomProcessRecord {a26785b 2794:975:com.android.systemui/u0a186}, removing
+10-10 17:43:02.923   688  2489 W ActivityManager: Stale PhantomProcessRecord {c6f28f8 2794:975:/u0a186}, removing
+10-10 17:43:02.933   688   729 W Looper  : Slow delivery took 260ms android.fg app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.server.location.injector.SystemAppForegroundHelper$$ExternalSyntheticLambda1@9091436 m=0
+10-10 17:43:03.182   688  2489 E ActivityManager: ANR in com.natively.counter
+10-10 17:43:03.182   688  2489 E ActivityManager: PID: 2637
+10-10 17:43:03.182   688  2489 E ActivityManager: Reason: Process ProcessRecord{b9b7e5b 2637:com.natively.counter/u0a213} failed to complete startup
+10-10 17:43:03.182   688  2489 E ActivityManager: ErrorId: bd31302b-80a6-4418-ad4d-7756df13aa69
+10-10 17:43:03.182   688  2489 E ActivityManager: Frozen: false
+10-10 17:43:03.182   688  2489 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+10-10 17:43:03.182   688  2489 E ActivityManager: ----- Output from /proc/pressure/memory -----
+10-10 17:43:03.182   688  2489 E ActivityManager: some avg10=0.74 avg60=1.13 avg300=1.51 total=8641341
+10-10 17:43:03.182   688  2489 E ActivityManager: full avg10=0.00 avg60=0.02 avg300=0.07 total=707164
+10-10 17:43:03.182   688  2489 E ActivityManager: ----- End output from /proc/pressure/memory -----
+10-10 17:43:03.182   688  2489 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+10-10 17:43:03.182   688  2489 E ActivityManager: some avg10=83.72 avg60=82.17 avg300=48.71 total=217525545
+10-10 17:43:03.182   688  2489 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+10-10 17:43:03.182   688  2489 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+10-10 17:43:03.182   688  2489 E ActivityManager: ----- Output from /proc/pressure/io -----
+10-10 17:43:03.182   688  2489 E ActivityManager: some avg10=14.25 avg60=12.77 avg300=9.54 total=48328650
+10-10 17:43:03.182   688  2489 E ActivityManager: full avg10=1.85 avg60=1.01 avg300=1.23 total=8564026
+10-10 17:43:03.182   688  2489 E ActivityManager: ----- End output from /proc/pressure/io -----
+10-10 17:43:03.182   688  2489 E ActivityManager: 
+10-10 17:43:03.182   688  2489 E ActivityManager: CPU usage from 69ms to 5939ms later (2026-10-10 17:42:55.420 to 2026-10-10 17:43:01.290):
+10-10 17:43:03.182   688  2489 E ActivityManager:   80% 688/system_server: 27% user + 53% kernel / faults: 619 minor
+10-10 17:43:03.182   688  2489 E ActivityManager:   63% 1117/com.google.android.apps.nexuslauncher: 6% user + 57% kernel / faults: 484 minor 1 major
+10-10 17:43:03.182   688  2489 E ActivityManager:   46% 477/android.hardware.graphics.composer3-service.ranchu: 0.4% user + 46% kernel
+10-10 17:43:03.182   688  2489 E ActivityManager:   23% 975/com.android.systemui: 20% user + 2.5% kernel / faults: 1229 minor 11 major
+10-10 17:43:03.182   688  2489 E ActivityManager:   3.8% 9/kworker/0:0H-kverityd: 0% user + 3.8% kernel
+10-10 17:43:03.182   688  2489 E ActivityManager:   16% 2637/com.natively.counter: 11% user + 4.5% kernel / faults: 604 minor
+10-10 17:43:03.182   688  2489 E ActivityManager:   13% 2775/zygote64: 12% user + 1.2% kernel / faults: 3473 minor
+10-10 17:43:03.182   688  2489 E ActivityManager:   13% 2800/com.google.android.inputmethod.latin: 9.1% user + 4.1% kernel / faults: 1673 minor 4 major
+10-10 17:43:03.182   688  2489 E ActivityManager:   12% 2696/com.android.phone: 10% user + 2.2% kernel / faults: 544 minor
+10-10 17:43:03.182   688  2489 E ActivityManager:   7.5% 2010/artd: 2.5% user + 5% kernel / faults: 1996 minor
+10-10 17:43:03.182   688  2489 E ActivityManager: 83% TOTAL: 19% user + 30% kernel + 2.9% iowait + 27% irq + 2.7% softirq
+10-10 17:43:03.182   688  2489 E ActivityManager: CPU usage from 300991ms to 300991ms ago (1970-01-01 01:00:00.000 to 1970-01-01 01:00:00.000) with 0% awake:
+10-10 17:43:03.182   688  2489 E ActivityManager: 0% TOTAL: 0% user + 0% kernel
+10-10 17:43:03.379   688   730 W Looper  : Slow dispatch took 445ms android.ui app=system_server main=false group=TOP_APP h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@f8e46f4 m=0
+10-10 17:43:03.403  1117  2294 I HWUI    : Davey! duration=10428ms; Flags=0, FrameTimelineVsyncId=6814, IntendedVsync=295736881978, Vsync=295803548642, InputEventId=0, HandleInputStart=295811391515, AnimationStart=295811391849, PerformTraversalsStart=295824943682, DrawStart=295825071265, FrameDeadline=296320215288, FrameStartTime=295811388932, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=295825178724, SyncStart=296292675057, IssueDrawCommandsStart=296292792599, SwapBuffers=304780466061, FrameCompleted=306632889271, DequeueBufferDuration=3750, QueueBufferDuration=188167, GpuCompleted=306632889271, SwapBuffersCompleted=304836687478, DisplayPresentTime=0, CommandSubmissionCompleted=304780466061, 
+10-10 17:43:03.420  1117  1117 I Choreographer: Skipped 245 frames!  The application may be doing too much work on its main thread.
+10-10 17:43:03.424   688   930 D BackgroundInstallControlService: Package event received: 0
+10-10 17:43:03.953  1708  1716 W .apps.wellbeing: Suspending all threads took: 778.799ms
+10-10 17:43:03.987  2846  2846 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-aarch64-android.so:libclang_rt.hwasan-aarch64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+10-10 17:43:03.987  2846  2846 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/SafetyHubPrebuilt/SafetyHubPrebuilt.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/SafetyHubPrebuilt/lib/arm64:/product/priv-app/SafetyHubPrebuilt/SafetyHubPrebuilt.apk!/lib/arm64-v8a:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.safetyhub:/product/lib64:/system/product/lib64
+10-10 17:43:03.993  2838  2838 I viceentitlement: AssetManager2(0xb4007c4ef236e5b8) locale list changing from [] to [en-US]
+10-10 17:43:04.002   688   879 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+10-10 17:43:04.024  2846  2846 D nativeloader: InitVndkspLibrariesProduct: VNDK is deprecated with product
+10-10 17:43:04.030   688   879 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+10-10 17:43:04.031   688   879 D InetDiagMessage: Destroyed live tcp sockets for uids={10145} in 31ms
+10-10 17:43:04.080  2846  2846 I .apps.safetyhub: AssetManager2(0xb4007c4ef236e5b8) locale list changing from [] to [en-US]
+10-10 17:43:04.203   688  2892 I DropBoxManagerService: add tag=data_app_anr isTagEnabled=true flags=0x6
+10-10 17:43:04.224   975   975 D KeyguardIndicationGoogle: isChargeLimitEnabled= false, user= 0
+10-10 17:43:04.275   688   879 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+10-10 17:43:04.291   688   730 W Looper  : Drained
+10-10 17:43:04.307   688   879 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+10-10 17:43:04.307   688   879 D InetDiagMessage: Destroyed live tcp sockets for uids={20145} in 276ms
+10-10 17:43:04.311   688  2489 I ActivityManager: Killing 2637:com.natively.counter/u0a213 (adj 0): bg anr
+10-10 17:43:04.396  2846  2846 V GraphicsEnvironment: Currently set values for:
+10-10 17:43:04.396  2846  2846 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+10-10 17:43:04.396  2846  2846 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+10-10 17:43:04.396  2846  2846 V GraphicsEnvironment: com.google.android.apps.safetyhub is not listed in per-application setting
+10-10 17:43:04.408  1117  1277 I HWUI    : Davey! duration=4660ms; Flags=0, FrameTimelineVsyncId=6824, IntendedVsync=295870215306, Vsync=296320215288, InputEventId=0, HandleInputStart=296320831099, AnimationStart=296320831474, PerformTraversalsStart=296321351474, DrawStart=296321389807, FrameDeadline=306653548208, FrameStartTime=296320687391, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=296321401724, SyncStart=304836721728, IssueDrawCommandsStart=304836995936, SwapBuffers=307764500605, FrameCompleted=309045603730, DequeueBufferDuration=1260180042, QueueBufferDuration=473250, GpuCompleted=308992559522, SwapBuffersCompleted=309045603730, DisplayPresentTime=0, CommandSubmissionCompleted=307764500605, 
+10-10 17:43:04.444  1117  1117 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+10-10 17:43:04.446  2846  2846 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+10-10 17:43:04.446  2846  2846 V GraphicsEnvironment: com.google.android.apps.safetyhub is not listed in ANGLE allowlist or settings, returning default
+10-10 17:43:04.446  2846  2846 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+10-10 17:43:04.587   688  2489 D ActivityManager: Completed ANR of com.natively.counter in 9236ms, latency 2256ms (expired, only dump ANR app)
+10-10 17:43:04.589  2846  2846 I MultiDex: VM with version 2.1.0 has multidex support
+10-10 17:43:04.589  2846  2846 I MultiDex: Installing application
+10-10 17:43:04.589  2846  2846 I MultiDex: VM has multidex support, MultiDex support library is disabled.
+10-10 17:43:04.695  2838  2838 V GraphicsEnvironment: Currently set values for:
+10-10 17:43:04.695  2838  2838 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+10-10 17:43:04.695  2838  2838 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+10-10 17:43:04.695  2838  2838 V GraphicsEnvironment: com.android.imsserviceentitlement is not listed in per-application setting
+10-10 17:43:04.705   688   873 I WifiClientModeImpl[13343:wlan0]: Update current security type to 0
+10-10 17:43:04.721  2838  2838 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+10-10 17:43:04.721  2838  2838 V GraphicsEnvironment: com.android.imsserviceentitlement is not listed in ANGLE allowlist or settings, returning default
+10-10 17:43:04.721  2838  2838 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+10-10 17:43:04.738  2846  2846 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+10-10 17:43:04.835  2226  2226 D WM-RescheduleReceiver: Received intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.google.android.providers.media.module/androidx.work.impl.background.systemalarm.RescheduleReceiver (has extras) }
+10-10 17:43:05.034   512   512 I adbd    : Remote process closed the socket (on MSG_PEEK)
+10-10 17:43:05.099   459   459 I Zygote  : Process 2515 exited due to signal 9 (Killed)
+10-10 17:43:05.121  1117  1277 I HWUI    : Davey! duration=1041ms; Flags=0, FrameTimelineVsyncId=6893, IntendedVsync=304903548278, Vsync=304920214944, InputEventId=0, HandleInputStart=304929753478, AnimationStart=304929755645, PerformTraversalsStart=304929755895, DrawStart=304931780437, FrameDeadline=309020214780, FrameStartTime=304929744603, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=304941582562, SyncStart=309045638480, IssueDrawCommandsStart=309046080563, SwapBuffers=309047475313, FrameCompleted=310049332314, DequeueBufferDuration=1000307043, QueueBufferDuration=434791, GpuCompleted=309963789897, SwapBuffersCompleted=310049332314, DisplayPresentTime=0, CommandSubmissionCompleted=309047475313, 
+10-10 17:43:05.145   688   879 D ConnectivityService: NetReassign [no changes] [c 1] [a 0] [i 0]
+10-10 17:43:05.353  1117  1117 I Choreographer: Skipped 48 frames!  The application may be doing too much work on its main thread.
+10-10 17:43:05.354  1117  1176 D LoaderTask: step 1 loading workspace complete
+10-10 17:43:05.393   688  1975 D OomAdjuster: Not killing cached processes
+10-10 17:43:05.417   688  2489 I ActivityManager: dumpStackTraces pids={}
+10-10 17:43:05.457  2897  2897 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: package
+10-10 17:43:05.493   688   729 W Looper  : Drained
+10-10 17:43:05.493   688   729 W Looper  : Slow dispatch took 1210ms android.fg app=system_server main=false group=FOREGROUND h=com.android.server.DropBoxManagerService$DropBoxManagerBroadcastHandler c=null m=1
+10-10 17:43:05.493   688   729 W Looper  : Slow delivery took 1202ms android.fg app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.server.power.hint.HintManagerService$MyUidObserver$$ExternalSyntheticLambda0@c4d80e9 m=0
+10-10 17:43:05.506   688   732 W IPCThreadState: Sending oneway calls to frozen process.
+10-10 17:43:05.507   688   732 W IPCThreadState: Sending oneway calls to frozen process.
+10-10 17:43:05.507   688   732 W IPCThreadState: Sending oneway calls to frozen process.
+10-10 17:43:05.507   688   732 W IPCThreadState: Sending oneway calls to frozen process.
+10-10 17:43:05.507   688   732 W IPCThreadState: Sending oneway calls to frozen process.
+10-10 17:43:05.526   688  2489 I ActivityManager: Dumping to /data/anr/anr_2026-10-10-17-43-05-489
+10-10 17:43:05.553   688   730 W Looper  : Slow dispatch took 961ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+10-10 17:43:05.563   688  2489 I ActivityManager: dumpStackTraces nativepids=null
+10-10 17:43:05.690  2846  2846 I FirebaseInitProvider: FirebaseApp initialization successful
+10-10 17:43:05.691   688   738 W ActivityManager: Unable to launch app com.google.android.gms/10146 for provider com.google.android.chimera;com.google.android.gms.chimera: launching app became null
+10-10 17:43:05.692   688   738 W ActivityManager: Unable to launch app com.google.android.gms/10146 for provider com.google.android.gms.phenotype: launching app became null
+10-10 17:43:05.694   688   738 W ActivityManager: pid 688 system sent binder code 58 with flags 1 to frozen apps and got error -32
+10-10 17:43:05.695   688   738 W ActivityManager: Unable to launch app com.google.android.gms/10146 for provider com.google.android.gms.fonts: launching app became null
+10-10 17:43:05.698   688   738 I ActivityManager: Killing 2775:com.google.android.gms/u0a146 (adj 0): timeout publishing content providers
+10-10 17:43:05.823  2670  2741 E ActivityThread: Failed to find provider info for com.google.android.gms.fonts
+10-10 17:43:05.839   688   730 W Looper  : Slow dispatch took 285ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@650650a m=0
+10-10 17:43:05.923   688   688 W Looper  : Drained
+10-10 17:43:05.924   688  1992 W ActivityManager: Scheduling restart of crashed service com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService in 190925ms for connection
+10-10 17:43:05.956   688   688 W AnrMainProcessD: type=1400 audit(0.0:41): avc:  denied  { read } for  name="transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=0
+10-10 17:43:05.962   688  2820 D ActivityManager: created ANR temporary file:/data/anr/temp_anr_5713494424789927462.txt
+10-10 17:43:05.962   688  2820 I ActivityManager: Collecting stacks for pid 2696 into temporary file temp_anr_5713494424789927462.txt
+10-10 17:43:05.962   688  2820 E system_server: Could not open /dev/binderfs/binder_logs/transactions. Likely a permissions issue. errno: 2
+10-10 17:43:05.962   688  2820 E android.os.Debug: Failed to get binder state info for pid: 2696 status: -2: No such file or directory
+10-10 17:43:05.974   688  1036 W ActivityManager: ProcessRecord{c5dc18b 0:com.google.android.gms/u0a146} is attached to a previous process 2775
+10-10 17:43:06.091   688  1036 W ActivityManager: Slow operation: 117ms so far, now at startProcess: creating new process record
+10-10 17:43:06.091   688  1036 W ActivityManager: Slow operation: 117ms so far, now at startProcess: done creating new process record
+10-10 17:43:06.092   688  1036 W ActivityManager: Slow operation: 118ms so far, now at startProcess: stepping in to startProcess
+10-10 17:43:06.196   688  2820 I system_server: libdebuggerd_client: started dumping process 2696
+10-10 17:43:06.278   284   284 I tombstoned: registered intercept for pid 2696 and type kDebuggerdJavaBacktrace
+10-10 17:43:06.279  2838  2838 W FirebaseApp: Default FirebaseApp failed to initialize because no default options were found. This usually means that com.google.gms:google-services was not applied to your gradle project.
+10-10 17:43:06.282  2838  2838 I FirebaseInitProvider: FirebaseApp initialization unsuccessful
+10-10 17:43:06.283   688   930 D BackgroundInstallControlService: Package event received: 0
+10-10 17:43:06.300  1117  1277 I HWUI    : Davey! duration=5090ms; Flags=0, FrameTimelineVsyncId=6907, IntendedVsync=304970214942, Vsync=309053548112, InputEventId=0, HandleInputStart=309070474105, AnimationStart=309070474730, PerformTraversalsStart=309070745647, DrawStart=309070953605, FrameDeadline=309986881408, FrameStartTime=309060688563, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=309071142938, SyncStart=310049752856, IssueDrawCommandsStart=310050015981, SwapBuffers=310697209898, FrameCompleted=311038895773, DequeueBufferDuration=155025542, QueueBufferDuration=8042625, GpuCompleted=311038895773, SwapBuffersCompleted=310863175564, DisplayPresentTime=0, CommandSubmissionCompleted=310697209898, 
+10-10 17:43:06.362  1708  1819 E ActivityThread: Failed to find provider info for com.google.android.gms.chimera
+10-10 17:43:06.382  1708  1819 W DynamiteModule: Failed to retrieve remote module version.
+10-10 17:43:06.686   688   740 W libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/apps/uid_10213/pid_2637 after 2373 ms
+10-10 17:43:06.686   688   740 E libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/apps/uid_10213/pid_2637: Device or resource busy
+10-10 17:43:06.814   688  1036 W ActivityManager: Slow operation: 840ms so far, now at startProcess: done starting proc!
+10-10 17:43:06.814   688  1036 W ContentProviderHelper: Slow operation: 841ms so far, now at getContentProviderImpl: after start process
+10-10 17:43:06.814   688  1036 W ContentProviderHelper: Slow operation: 841ms so far, now at getContentProviderImpl: updating data structures
+10-10 17:43:06.814   688  1036 W ContentProviderHelper: Slow operation: 841ms so far, now at getContentProviderImpl: done!
+10-10 17:43:06.904  2696  2702 I m.android.phone: Thread[2,tid=2702,WaitingInMainSignalCatcherLoop,Thread*=0xb4007c4f42381be0,peer=0x2090020,"Signal Catcher"]: reacting to signal 3
+10-10 17:43:06.905  2696  2702 I m.android.phone: 
+10-10 17:43:07.328   975   986 W ndroid.systemui: Suspending all threads took: 1.424s

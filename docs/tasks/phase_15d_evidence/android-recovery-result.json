@@ -1,0 +1,111 @@
+{
+  "exit": 0,
+  "seconds": 27.864,
+  "command": [
+    "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+    "-s",
+    "emulator-5558",
+    "shell",
+    "am",
+    "instrument",
+    "-w",
+    "-r",
+    "-e",
+    "class",
+    "com.natively.android.CounterAcceptanceTest#scaffoldBodyExtensionPublicDemo",
+    "com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner"
+  ],
+  "checkpoints": [
+    {
+      "checkpoint": "root-default",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,324][1280,2640]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2640][1280,2784]",
+      "ime": 0,
+      "obstruction": 0,
+      "focus": false,
+      "text": "",
+      "selection": "0/0"
+    },
+    {
+      "checkpoint": "root-extended",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,0][1280,2640]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2640][1280,2784]",
+      "ime": 0,
+      "obstruction": 0,
+      "focus": false,
+      "text": "",
+      "selection": "0/0"
+    },
+    {
+      "checkpoint": "root-safe",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,324][1280,2640]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2640][1280,2784]",
+      "ime": 0,
+      "obstruction": 0,
+      "focus": false,
+      "text": "",
+      "selection": "0/0"
+    },
+    {
+      "checkpoint": "root-keyboard",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,324][1280,1704]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,1704][1280,1848]",
+      "ime": 1008,
+      "obstruction": 1008,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    },
+    {
+      "checkpoint": "root-tall-keyboard",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,396][1280,1704]",
+      "top": "[0,156][640,396]",
+      "bottom": "[0,1704][1280,1848]",
+      "ime": 1008,
+      "obstruction": 1008,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    },
+    {
+      "checkpoint": "root-hidden",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,396][1280,2640]",
+      "top": "[0,156][640,396]",
+      "bottom": "[0,2640][1280,2784]",
+      "ime": 0,
+      "obstruction": 0,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    },
+    {
+      "checkpoint": "root-restored",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,396][1280,2640]",
+      "top": "[0,156][640,396]",
+      "bottom": "[0,2640][1280,2784]",
+      "ime": 0,
+      "obstruction": 0,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    }
+  ],
+  "screenshots": [
+    {
+      "checkpoint": "root-keyboard",
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-root-keyboard.png",
+      "exit": 0
+    }
+  ]
+}

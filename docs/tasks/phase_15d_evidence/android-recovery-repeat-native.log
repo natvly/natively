@@ -1,0 +1,53 @@
+--------- beginning of main
+10-10 20:10:14.732  6530  6547 I TestRunner: run started: 1 tests
+10-10 20:10:14.733  6530  6547 I TestRunner: started: scaffoldBodyExtensionPublicDemo(com.natively.android.CounterAcceptanceTest)
+10-10 20:10:15.453  6530  6563 I flutter : The Dart VM service is listening on http://127.0.0.1:40393/1luuKrEdKVg=/
+10-10 20:10:17.838  6530  6530 I EXTEND_NATIVE: {"checkpoint":"root-default","route":"[0,0][1280,2856]","body":"[0,324][1280,2640]","top":"[0,156][640,324]","bottom":"[0,2640][1280,2784]","ime":0,"obstruction":0,"focus":false,"text":"","selection":"0\/0"}
+10-10 20:10:18.303  6530  6530 I EXTEND_NATIVE: {"checkpoint":"root-extended","route":"[0,0][1280,2856]","body":"[0,0][1280,2640]","top":"[0,156][640,324]","bottom":"[0,2640][1280,2784]","ime":0,"obstruction":0,"focus":false,"text":"","selection":"0\/0"}
+10-10 20:10:19.250  6530  6530 I EXTEND_NATIVE: {"checkpoint":"root-safe","route":"[0,0][1280,2856]","body":"[0,324][1280,2640]","top":"[0,156][640,324]","bottom":"[0,2640][1280,2784]","ime":0,"obstruction":0,"focus":false,"text":"","selection":"0\/0"}
+10-10 20:10:20.330  6530  6530 I EXTEND_NATIVE: {"checkpoint":"root-keyboard","route":"[0,0][1280,2856]","body":"[0,324][1280,1704]","top":"[0,156][640,324]","bottom":"[0,1704][1280,1848]","ime":1008,"obstruction":1008,"focus":true,"text":"extended","selection":"8\/8"}
+10-10 20:10:20.885  6530  6530 I EXTEND_NATIVE: {"checkpoint":"root-tall-keyboard","route":"[0,0][1280,2856]","body":"[0,396][1280,1704]","top":"[0,156][640,396]","bottom":"[0,1704][1280,1848]","ime":1008,"obstruction":1008,"focus":true,"text":"extended","selection":"8\/8"}
+10-10 20:10:22.627  6530  6530 I EXTEND_NATIVE: {"checkpoint":"root-hidden","route":"[0,0][1280,2856]","body":"[0,396][1280,2640]","top":"[0,156][640,396]","bottom":"[0,2640][1280,2784]","ime":0,"obstruction":0,"focus":true,"text":"extended","selection":"8\/8"}
+10-10 20:10:23.086  6530  6530 I EXTEND_NATIVE: {"checkpoint":"root-restored","route":"[0,0][1280,2856]","body":"[0,396][1280,2640]","top":"[0,156][640,396]","bottom":"[0,2640][1280,2784]","ime":0,"obstruction":0,"focus":true,"text":"extended","selection":"8\/8"}
+10-10 20:10:38.577  6530  6547 E TestRunner: failed: scaffoldBodyExtensionPublicDemo(com.natively.android.CounterAcceptanceTest)
+10-10 20:10:38.578  6530  6547 E TestRunner: ----- begin exception -----
+10-10 20:10:38.578  6530  6547 E TestRunner: java.lang.AssertionError: Smaller sheet public content
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at com.natively.android.CounterAcceptanceTest.scaffoldBodyExtensionPublicDemo$await(CounterAcceptanceTest.kt:48)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at com.natively.android.CounterAcceptanceTest.scaffoldBodyExtensionPublicDemo(CounterAcceptanceTest.kt:162)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+10-10 20:10:38.578  6530  6547 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+10-10 20:10:38.578  6530  6547 E TestRunner: ----- end exception -----
+10-10 20:10:38.584  6530  6547 I TestRunner: finished: scaffoldBodyExtensionPublicDemo(com.natively.android.CounterAcceptanceTest)
+10-10 20:10:39.589  6530  6547 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored

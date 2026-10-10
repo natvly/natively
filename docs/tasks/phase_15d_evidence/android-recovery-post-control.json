@@ -1,0 +1,39 @@
+[
+  {
+    "command": [
+      "logcat",
+      "-d",
+      "-v",
+      "threadtime",
+      "-t",
+      "2500"
+    ],
+    "seconds": 0.052,
+    "exit": 0,
+    "file": "android-recovery-failed-flow-system.log"
+  },
+  {
+    "command": [
+      "shell",
+      "dumpsys",
+      "activity",
+      "lastanr"
+    ],
+    "seconds": 0.033,
+    "exit": 0,
+    "file": "android-recovery-after-flow-anr.log"
+  },
+  {
+    "command": [
+      "shell",
+      "am",
+      "start",
+      "-W",
+      "-a",
+      "android.settings.SETTINGS"
+    ],
+    "seconds": 0.541,
+    "exit": 0,
+    "file": "android-recovery-after-flow-settings.log"
+  }
+]

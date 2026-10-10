@@ -1,0 +1,8 @@
+Starting: Intent { act=android.settings.SETTINGS }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: com.android.settings/.SubSettings
+TotalTime: 340
+WaitTime: 371
+Complete

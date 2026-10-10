@@ -1,0 +1,3 @@
+00:00 +0: loading packages/natively/test/bootstrap_test.dart
+00:00 +0: Natively canonical bootstrap (runApp) public extended Scaffold uses bootstrap reload and restart lifecycle
+00:00 +1: All tests passed!

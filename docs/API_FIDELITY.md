@@ -982,3 +982,26 @@ Every omitted parameter and relevant public member retains its recorded
 deferred/not-admitted classification. The correction adds no public parameters,
 changes no default and adds no Material compatibility promise. The generic slot,
 stateless/no ScaffoldState and native/token-default deviations remain explicit.
+
+
+## Phase 15C approved bounded contract — floating slot complete
+
+Owner approval on 2026-10-10 admits exactly `Widget? floatingActionButton = null`
+and its matching final property on the existing experimental Scaffold. The other
+six constructor entries/defaults remain unchanged. The complete 28-argument and
+relevant-public-member inventory was rechecked against Flutter 3.47.2 / Dart
+3.13.2, framework `d3b14c876900e553bc736ca19295fc09e3853e8e`, Scaffold blob
+`efe8ff9d1a32c8ddc97303605a39d84104f4b1cf`. Only the nullable floating slot changes
+from deferred to admitted experimentally; no supporting location/animator or
+ScaffoldState type is added. See [the audit and acceptance](tasks/phase_15c_floating_action_preimplementation.md).
+
+Four independently generated pinned Flutter no-IME fixtures verify the shared
+basic trailing placement with/without bars in LTR/RTL. Intentional deviations:
+generic native content; fixed 16-pixel placement inside Natively's allocated body;
+existing residual-safe-area and resize policies; no Material overlay coordination,
+FAB styling/Hero/docking or implicit entrance/exit/move animation. Interior-body
+content avoidance is deferred. This is not full Material `endFloat` compatibility.
+All other constructor/public-member classifications remain as recorded in the
+15B inventory and 15C audit. Deterministic checks and both genuine public-runtime
+native flows pass before experimental-surface documentation is updated; Stage 2
+and Phase 15 are not complete.

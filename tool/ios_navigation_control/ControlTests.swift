@@ -113,6 +113,120 @@ final class ControlTests: XCTestCase {
         app.buttons["Increment"].tap()
     }
 
+    func testNativelyScaffoldFloatingAction() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.scrollViews["floating-root-inspection"].waitForExistence(timeout: 30))
+        var sheet = false
+        func viewport() -> XCUIElement {
+            app.scrollViews[sheet ? "floating-sheet-inspection" : "floating-root-inspection"]
+        }
+        func sample() throws -> [String: Any] {
+            let value = try XCTUnwrap(viewport().value as? String)
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any])
+        }
+        func action(_ title: String) -> XCUIElement {
+            let buttons = app.buttons.matching(identifier: title).allElementsBoundByIndex
+            return buttons.last { $0.isHittable } ?? app.buttons[title].firstMatch
+        }
+        func tap(_ title: String) {
+            XCTAssertTrue(action(title).waitForExistence(timeout: 10), title)
+            action(title).tap()
+        }
+        func settle() {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let s = try? sample() else { return false }
+                return s["dragging"] as? Bool == false && s["decelerating"] as? Bool == false
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
+        }
+        func keyboardGeometryVisible() {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                (try? sample()["keyboardOverlap"] as? Double) ?? 0 > 0
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
+        }
+        func geometry(_ name: String, bars: Bool, resize: Bool = true, identity: Bool = true) throws {
+            settle()
+            let s = try sample()
+            let r = try XCTUnwrap(s["localRoute"] as? [Double])
+            let a = try XCTUnwrap(s["localAction"] as? [Double])
+            XCTAssertEqual(a.count, 4)
+            guard a.count == 4 else { return }
+            let obstruction = try XCTUnwrap(s["keyboardOverlap"] as? Double)
+            let residual = max(0, (s["safeBottom"] as? Double ?? 0) - obstruction)
+            XCTAssertEqual(a[0] + a[2], r[0] + r[2] - 16, accuracy: 1)
+            XCTAssertEqual(a[1] + a[3], r[1] + r[3] - (resize ? obstruction : 0) - residual - (bars ? 48 : 0) - 16, accuracy: 1)
+            XCTAssertEqual(a[2], 112, accuracy: 1); XCTAssertEqual(a[3], 48, accuracy: 1)
+            XCTAssertEqual(s["bodyRetained"] as? Bool, true)
+            if identity { XCTAssertEqual(s["actionRetained"] as? Bool, true) }
+            print("FLOAT_UI \(name) \(s)")
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "floating-" + name; shot.lifetime = .keepAlways; add(shot)
+        }
+        func drag(end: Bool) {
+            let view = viewport(), origin = view.coordinate(withNormalizedOffset: .zero)
+            let upper = origin.withOffset(CGVector(dx: view.frame.width * 0.2, dy: view.frame.height * 0.2))
+            let lower = origin.withOffset(CGVector(dx: view.frame.width * 0.2, dy: view.frame.height * 0.8))
+            (end ? lower : upper).press(forDuration: 0.1, thenDragTo: end ? upper : lower,
+                withVelocity: .slow, thenHoldForDuration: 0.2)
+            settle()
+        }
+        try geometry("root-body-only", bars: false)
+        for _ in 0..<3 { drag(end: true) }
+        let body = action("Body taps: 0"), floating = action("Action: 0")
+        XCTAssertTrue(body.frame.contains(CGPoint(x: floating.frame.midX, y: floating.frame.midY)), "Real overlap required")
+        floating.tap()
+        XCTAssertTrue(action("Action: 1").waitForExistence(timeout: 10))
+        XCTAssertTrue(action("Body taps: 0").exists, "Floating tap must not dispatch to body")
+        body.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 24, dy: body.frame.height / 2)).tap()
+        XCTAssertTrue(action("Body taps: 1").waitForExistence(timeout: 10))
+        for _ in 0..<3 { drag(end: false) }
+        tap("Top: off"); tap("Bottom: off"); try geometry("root-bars", bars: true)
+        tap("Height: 56"); try geometry("root-tall", bars: true)
+        tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("floating")
+        try geometry("root-keyboard", bars: true)
+        tap("Change theme")
+        let focused = try sample()
+        XCTAssertEqual(focused["focus"] as? Bool, true)
+        XCTAssertEqual(focused["text"] as? String, "floating")
+        XCTAssertEqual(focused["selection"] as? Int, 8)
+        tap("Resize: on")
+        keyboardGeometryVisible()
+        try geometry("root-no-resize", bars: true, resize: false)
+        tap("Resize: off")
+        try geometry("root-resize-restored", bars: true)
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try geometry("root-hidden", bars: true)
+        tap("Floating: on")
+        XCTAssertFalse(action("Action: 1").exists)
+        XCTAssertEqual(try sample()["bodyRetained"] as? Bool, true)
+        tap("Floating: off")
+        tap("Open sheet"); sheet = true
+        XCTAssertTrue(viewport().waitForExistence(timeout: 15))
+        try geometry("sheet-body-only", bars: false)
+        tap("Top: off"); tap("Bottom: off"); try geometry("sheet-bars", bars: true)
+        tap("Focus visible")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("sheet")
+        keyboardGeometryVisible()
+        try geometry("sheet-keyboard", bars: true)
+        XCTAssertEqual(try sample()["focus"] as? Bool, true)
+        XCTAssertEqual(try sample()["selection"] as? Int, 5)
+        app.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        try geometry("sheet-hidden", bars: true)
+        tap("Dismiss sheet"); sheet = false
+        XCTAssertTrue(viewport().waitForExistence(timeout: 15))
+        XCTAssertEqual(try sample()["text"] as? String, "floating")
+        tap("Increment")
+        // The mounted inspector verifies this terminal marker before its
+        // runner tears down the application.
+    }
+
     func testNativelyScaffoldDemo() throws {
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
         app.launch()

@@ -70,7 +70,10 @@ class _ScreenState extends State<_Screen> {
   bool _tall = false;
   bool _safe = false;
   bool _resize = true;
+  bool _floating = true;
   int _count = 0;
+  int _actionCount = 0;
+  int _bodyCount = 0;
 
   @override
   void dispose() {
@@ -80,13 +83,6 @@ class _ScreenState extends State<_Screen> {
     _finalText.dispose();
     super.dispose();
   }
-
-  Widget _button(String title, void Function() action) => Expanded(
-    child: SizedBox(
-      height: 38,
-      child: Button(title: title, onPressed: action),
-    ),
-  );
 
   void _hideKeyboard() {
     _visibleFocus.unfocus();
@@ -121,8 +117,8 @@ class _ScreenState extends State<_Screen> {
           ),
           Row(
             children: [
-              _button('Increment', () => setState(() => _count++)),
-              _button(
+              _DemoButton('Increment', () => setState(() => _count++)),
+              _DemoButton(
                 _scaffold ? 'Without Scaffold' : 'Body-only Scaffold',
                 () => setState(() => _scaffold = !_scaffold),
               ),
@@ -130,15 +126,15 @@ class _ScreenState extends State<_Screen> {
           ),
           Row(
             children: [
-              _button(
+              _DemoButton(
                 'Top: ${_top ? 'on' : 'off'}',
                 () => setState(() => _top = !_top),
               ),
-              _button(
+              _DemoButton(
                 'Bottom: ${_bottom ? 'on' : 'off'}',
                 () => setState(() => _bottom = !_bottom),
               ),
-              _button(
+              _DemoButton(
                 'Height: ${_tall ? '80' : '56'}',
                 () => setState(() => _tall = !_tall),
               ),
@@ -146,27 +142,27 @@ class _ScreenState extends State<_Screen> {
           ),
           Row(
             children: [
-              _button(
+              _DemoButton(
                 'SafeArea: ${_safe ? 'on' : 'off'}',
                 () => setState(() => _safe = !_safe),
               ),
-              _button(
+              _DemoButton(
                 'Resize: ${_resize ? 'on' : 'off'}',
                 () => setState(() => _resize = !_resize),
               ),
-              _button('Change theme', widget.onTheme),
+              _DemoButton('Change theme', widget.onTheme),
             ],
           ),
           Row(
             children: [
-              _button('Focus visible', _visibleFocus.requestFocus),
-              _button('Focus final', _finalFocus.requestFocus),
-              _button('Hide keyboard', _hideKeyboard),
+              _DemoButton('Focus visible', _visibleFocus.requestFocus),
+              _DemoButton('Focus final', _finalFocus.requestFocus),
+              _DemoButton('Hide keyboard', _hideKeyboard),
             ],
           ),
           Row(
             children: [
-              _button(widget.sheet ? 'Dismiss sheet' : 'Open sheet', () {
+              _DemoButton(widget.sheet ? 'Dismiss sheet' : 'Open sheet', () {
                 _hideKeyboard();
                 if (widget.sheet) {
                   Navigator.of(context).pop();
@@ -174,6 +170,14 @@ class _ScreenState extends State<_Screen> {
                   Navigator.of(context).pushPath('/sheet');
                 }
               }),
+            ],
+          ),
+          Row(
+            children: [
+              _DemoButton(
+                'Floating: ${_floating ? 'on' : 'off'}',
+                () => setState(() => _floating = !_floating),
+              ),
             ],
           ),
           SizedBox(
@@ -194,6 +198,13 @@ class _ScreenState extends State<_Screen> {
               focusNode: _finalFocus,
               decoration: const InputDecoration(hintText: 'Final editor'),
               style: style,
+            ),
+          ),
+          SizedBox(
+            height: 48,
+            child: Button(
+              title: 'Body taps: $_bodyCount',
+              onPressed: () => setState(() => _bodyCount++),
             ),
           ),
         ],
@@ -217,7 +228,33 @@ class _ScreenState extends State<_Screen> {
             )
           : null,
 
+      floatingActionButton: _floating
+          ? SizedBox(
+              width: 112,
+              height: 48,
+              child: Button(
+                title: 'Action: $_actionCount',
+                onPressed: () => setState(() => _actionCount++),
+              ),
+            )
+          : null,
+
       body: body,
     );
   }
+}
+
+class _DemoButton extends StatelessWidget {
+  const _DemoButton(this.title, this.onPressed);
+
+  final String title;
+  final void Function() onPressed;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: SizedBox(
+      height: 38,
+      child: Button(title: title, onPressed: onPressed),
+    ),
+  );
 }

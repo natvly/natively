@@ -410,6 +410,129 @@ final class RunnerTests: XCTestCase {
     print("ROTATION_SAMPLES \(String(decoding: data, as: UTF8.self))")
   }
 
+  // Native object inspection accompanies the external genuine-input flow.
+  @MainActor
+  func testScaffoldFloatingActionMountedInspection() throws {
+    let host = NativelyIosHost.shared
+    let deadline = Date().addingTimeInterval(360)
+    var keyboard: CGRect = .zero
+    let center = NotificationCenter.default
+    let notifications = [UIResponder.keyboardWillShowNotification,
+      UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardDidChangeFrameNotification].map { name in
+      center.addObserver(forName: name, object: nil, queue: .main) { note in
+        keyboard = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .zero
+      }
+    }
+    let hidden = center.addObserver(forName: UIResponder.keyboardDidHideNotification,
+      object: nil, queue: .main) { _ in keyboard = .zero }
+    defer {
+      for notification in notifications { center.removeObserver(notification) }
+      center.removeObserver(hidden)
+    }
+    var originals: [String: [(UInt64, UIView)]] = [:]
+    var annotated: [(NativelyScrollView, String?, String?)] = []
+    var sawKeyboard: Set<String> = []
+    var sawDrag = false
+    var sawRemoval = false
+    var observations: [[String: Any]] = []
+    var lastSamples: [String: [String: Any]] = [:]
+    func label(_ title: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == title && $0.window != nil }
+    }
+    func route(_ child: UIView) -> UIView? {
+      var responder: UIResponder? = child.next
+      while let current = responder {
+        if let controller = current as? UIViewController { return controller.view }
+        responder = current.next
+      }
+      return nil
+    }
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      for (name, title) in [("root", "Natively Scaffold demo"), ("sheet", "Scaffold sheet demo")] {
+        guard let heading = label(title), let container = route(heading), let window = container.window,
+          let editor = host.registry.values.compactMap({ $0 as? UITextField }).first(where: {
+            $0.placeholder == "Visible editor" && $0.isDescendant(of: container) }),
+          let scroll = host.registry.values.compactMap({ $0 as? NativelyScrollView }).first(where: {
+            editor.isDescendant(of: $0) }) else { continue }
+        let action = host.registry.values.compactMap { $0 as? UIButton }.first {
+          ($0.title(for: .normal) ?? "").hasPrefix("Action:") && $0.isDescendant(of: container) }
+        if originals[name] == nil, let action {
+          originals[name] = [editor, scroll, action].compactMap { view in
+            host.registry.first { $0.value === view }.map { ($0.key, view) }
+          }
+          annotated.append((scroll, scroll.accessibilityIdentifier, scroll.accessibilityValue))
+          scroll.accessibilityIdentifier = "floating-\(name)-inspection"
+        }
+        guard let original = originals[name] else { continue }
+        func rect(_ view: UIView) -> [CGFloat] {
+          let frame = view.convert(view.bounds, to: window)
+          return [frame.minX, frame.minY, frame.width, frame.height]
+        }
+        let keyboardLocal = container.convert(keyboard, from: nil)
+        let local = container.bounds
+        let overlap = keyboard.isEmpty ? 0 : max(0,
+          min(local.maxY, keyboardLocal.maxY) - max(local.minY, keyboardLocal.minY))
+        let actionLocal = action.map { $0.convert($0.bounds, to: container) }
+
+        let bodyRetained = original.prefix(2).allSatisfy { host.registry[$0.0] === $0.1 }
+        let actionRetained = action == nil || host.registry[original[2].0] === action
+        if overlap > 0 { sawKeyboard.insert(name) }
+        sawDrag = sawDrag || scroll.isDragging
+        sawRemoval = sawRemoval || (name == "root" && action == nil)
+        let sample: [String: Any] = [
+          "route": rect(container), "body": rect(scroll), "action": action.map(rect) ?? [],
+          "localRoute": [local.minX, local.minY, local.width, local.height],
+          "localAction": actionLocal.map { [$0.minX, $0.minY, $0.width, $0.height] } ?? [],
+          "safeBottom": container.safeAreaInsets.bottom, "keyboardOverlap": overlap,
+          "offset": scroll.contentOffset.y, "dragging": scroll.isDragging,
+          "decelerating": scroll.isDecelerating, "bodyRetained": bodyRetained,
+          "actionRetained": actionRetained, "focus": editor.isFirstResponder,
+          "text": editor.text ?? "", "selection": editor.selectedTextRange.map {
+            editor.offset(from: editor.beginningOfDocument, to: $0.start) } ?? -1]
+        if let data = try? JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys]) {
+          scroll.accessibilityValue = String(decoding: data, as: UTF8.self)
+        }
+        if overlap > 0 && editor.text == (name == "root" ? "floating" : "sheet") {
+          XCTAssertTrue(bodyRetained)
+          // Removal/reinsertion intentionally gives the action a new identity.
+          if !sawRemoval { XCTAssertTrue(actionRetained) }
+        }
+        if lastSamples[name]?["keyboardOverlap"] as? CGFloat != overlap ||
+            lastSamples[name]?["text"] as? String != editor.text ||
+            lastSamples[name]?["actionRetained"] as? Bool != actionRetained {
+          var saved = sample; saved["name"] = name; observations.append(saved)
+          lastSamples[name] = sample
+        }
+      }
+    }
+    observer.start()
+    defer {
+      observer.stop()
+      for (scroll, identifier, value) in annotated {
+        scroll.accessibilityIdentifier = identifier; scroll.accessibilityValue = value
+      }
+      host.rootView?.window?.endEditing(true)
+    }
+    print("FLOAT_INSPECTION_READY")
+    while label("Count: 1 / dark") == nil && Date() < deadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertNotNil(label("Count: 1 / dark"), "External public-demo flow must complete")
+    XCTAssertEqual(sawKeyboard, Set(["root", "sheet"]))
+    XCTAssertTrue(sawDrag)
+    XCTAssertTrue(sawRemoval)
+    let root = try XCTUnwrap(originals["root"])
+    for (id, view) in root.prefix(2) { XCTAssertTrue(host.registry[id] === view) }
+    let editor = try XCTUnwrap(root.first?.1 as? UITextField)
+    XCTAssertEqual(editor.text, "floating")
+    XCTAssertEqual(editor.selectedTextRange.map { editor.offset(from: editor.beginningOfDocument, to: $0.start) }, 8)
+    let data = try JSONSerialization.data(withJSONObject: observations, options: [.sortedKeys])
+    let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+    attachment.name = "floating-native-observations"; attachment.lifetime = .keepAlways; add(attachment)
+    print("FLOAT_NATIVE \(String(decoding: data, as: UTF8.self))")
+  }
+
   // Actual shared Dart demo views, never a substitute native fixture.
   @MainActor
   func testScaffoldManualInputMountedInspection() throws {

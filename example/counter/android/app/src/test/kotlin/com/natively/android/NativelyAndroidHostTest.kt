@@ -196,13 +196,15 @@ class NativelyAndroidHostTest {
         activity.setContentView(root)
         val initial = listOf(
             NativelyCommand.CreateNode(1L, "UIView"),
-            NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIButton"),
             NativelyCommand.CreateNode(3L, "UIButton"),
             NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
             NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
             NativelyCommand.SetFrame(3L, 0.0, 100.0, 200.0, 100.0),
             NativelyCommand.InsertChild(1L, 2L, 0),
             NativelyCommand.InsertChild(1L, 3L, 1),
+            NativelyCommand.RegisterEvent(2L, "onPressed"),
+            NativelyCommand.RegisterEvent(3L, "onPressed"),
         )
         assertEquals(NativelyWireError.OK, stageHost.applyMutations(buildBatch(initial)))
         assertEquals(NativelyWireError.OK, stageHost.mountContentRoot(1L))
@@ -229,13 +231,25 @@ class NativelyAndroidHostTest {
         assertTrue(events.contains(1 to 2))
         assertEquals(2, boundary.childCount)
 
+        val outside = publicationPublishBatch(listOf(
+            NativelyCommand.UnregisterEvent(3L, "onPressed"),
+            NativelyCommand.RemoveChild(1L, 2L),
+            NativelyCommand.DeleteNode(2L),
+        ), 0L, epoch)
+        assertEquals(NativelyWireError.PUBLICATION_SCOPE_MISMATCH, stageHost.applyMutations(outside))
+        assertSame(old, boundary.getChildAt(0))
+        assertSame(sibling, boundary.getChildAt(1))
+        assertEquals(2, stageHost.registeredEvents.size)
+
         val final = listOf(
+            NativelyCommand.UnregisterEvent(2L, "onPressed"),
             NativelyCommand.RemoveChild(1L, 2L),
             NativelyCommand.DeleteNode(2L),
         )
         val publish = publicationPublishBatch(final, 0L, epoch)
         assertEquals(NativelyWireError.OK, stageHost.applyMutations(publish))
         assertFalse(stageHost.registry.containsKey(2L))
+        assertEquals(1, stageHost.registeredEvents.size)
         assertSame(sibling, boundary.getChildAt(0))
         assertEquals(1, boundary.childCount)
         assertTrue(events.contains(2 to 4))

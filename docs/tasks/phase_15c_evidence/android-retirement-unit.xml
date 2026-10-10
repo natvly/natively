@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.NativelyAndroidHostTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-10T07:10:40.999Z" hostname="Bins-MBP" time="4.391">
+  <properties/>
+  <testcase name="noSlotPublicationRemovesOnlyOldChildAndReplaysTerminal" classname="com.natively.android.NativelyAndroidHostTest" time="4.39"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

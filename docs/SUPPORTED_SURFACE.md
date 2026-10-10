@@ -654,7 +654,7 @@ separately unresolved; current native acceptance is simulator/API 36 evidence.
 
 | API / contract | Status | Scope and limits |
 | --- | --- | --- |
-| `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true). All omitted fields default to null. |
+| `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `Widget? floatingActionButton`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true). All omitted fields default to null. |
 | Body / slot media | experimental | Body-only Scaffold retains residual safe-area information. Present slots consume only their accounted edges; SafeArea and automatic scroll padding retain existing policies. Appearance provenance and existing media transforms are preserved. |
 | Keyboard / layout | experimental | Resize excludes residual bottom viewInset once. The generic bottomNavigationBar moves above it; this is an intentional Natively policy. Focused-field reveal uses existing presentation-space and native scroll owners. Colour-only changes and compatible updates preserve native identity. |
 | Background | experimental | Explicit colour, then ambient Theme background token, then no override; no Material scaffoldBackgroundColor/default styling. |
@@ -664,5 +664,25 @@ Neither slot promises a native bar, tab owner or Material component. The complet
 Flutter 3.47.2 / Dart 3.13.2 constructor/member classification remains in
 [Section 3](tasks/phase_15b_scaffold_preimplementation.md#3-verified-references-and-pinned-api-audit).
 ScaffoldState lookup/imperative helpers and drawers are not admitted; native
-chrome, overlays/FAB placement, body extension and related individually audited
-members remain later Stage 2. Stage 3 adaptive controls remain outside this subset.
+chrome, general overlays, configurable floating placement, body extension and related
+individually audited members remain later Stage 2. Stage 3 adaptive controls remain outside this subset.
+
+
+## Phase 15C: approved generic floating action slot
+
+The bounded floating slot is complete and **experimental** at its recorded Dart,
+iPhone 17 Pro/iOS 26.0 Simulator and Pixel 9 Pro/API 36 emulator evidence level.
+See [the approved contract and final acceptance](tasks/phase_15c_floating_action_preimplementation.md#7-implementation-and-final-acceptance).
+
+| API / contract | Status | Scope and limits |
+| --- | --- | --- |
+| `Scaffold.floatingActionButton` | experimental | Nullable generic `Widget?`, default null. Fixed directional trailing-bottom placement inside the allocated body, 16 logical pixels beyond residual safe padding. Native content uses existing widget/control mappings; no new FAB control or Material styling. |
+| Body, media and identity | experimental | The body rectangle and media remain unchanged by the action. Stable virtual branches retain compatible body State/native identity; native leaves place the action above the body without a full-area touch shield. Removing the action retires only its content. |
+| Keyboard and motion | experimental | Effective resize true places the action above the represented residual keyboard obstruction; false may leave it obscured. Ordinary layout/property delivery only, no implicit FAB animation. Native keyboard, control and presentation animation ownership remains unchanged. |
+
+No location/animator/Hero/docking API, configurable margin, new aliases, native
+chrome or interior-obstruction avoidance is admitted. Callers arrange explicit
+spacing for body content that the action would cover. The complete pinned audit
+in the task record supersedes only the earlier floating-slot deferral; all other
+Scaffold members retain their classifications. Stage 2 and Phase 15 remain
+incomplete. The historical API 37 ANR remains unresolved.

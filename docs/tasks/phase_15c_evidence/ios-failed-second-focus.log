@@ -1,0 +1,814 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testNativelyScaffoldFloatingAction()" -resultBundlePath /tmp/natively-15c-ios-final-ui.xcresult
+
+Writing result bundle at path:
+	/tmp/natively-15c-ios-final-ui.xcresult
+
+2026-10-10 08:12:34.966753+0100 ControlTests-Runner[87365:11713612] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-10 08:12:35.519.
+Test Suite 'ControlTests.xctest' started at 2026-10-10 08:12:35.519.
+Test Suite 'ControlTests' started at 2026-10-10 08:12:35.519.
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldFloatingAction]' started.
+    t =     0.00s Start Test at 2026-10-10 08:12:35.520
+    t =     0.02s Set Up
+    t =     0.03s Open com.natively.example.counter
+    t =     0.03s     Activate com.natively.example.counter
+    t =     0.04s         Wait for com.natively.example.counter to idle
+    t =     0.07s Waiting 30.0s for "floating-root-inspection" ScrollView to exist
+    t =     1.08s     Checking `Expect predicate `existsNoRetry == 1` for object "floating-root-inspection" ScrollView`
+    t =     1.08s         Checking existence of `"floating-root-inspection" ScrollView`
+    t =     2.20s Find the "floating-root-inspection" ScrollView
+    t =     2.22s Find the "floating-root-inspection" ScrollView
+FLOAT_UI root-body-only ["localAction": <__NSArrayI 0x600000c32d00>(
+274,
+776,
+112,
+48
+)
+, "focus": 0, "actionRetained": 1, "keyboardOverlap": 0, "selection": 0, "decelerating": 0, "action": <__NSArrayI 0x600000c33bd0>(
+274,
+776,
+112,
+48
+)
+, "safeBottom": 34, "body": <__NSArrayI 0x600000c339f0>(
+0,
+0,
+402,
+874
+)
+, "dragging": 0, "localRoute": <__NSArrayI 0x600000c33960>(
+0,
+0,
+402,
+874
+)
+, "text": , "bodyRetained": 1, "route": <__NSArrayI 0x600000c31a40>(
+0,
+0,
+402,
+874
+)
+, "offset": 0]
+    t =     2.24s Find the Application 'com.natively.example.counter'
+    t =     2.35s Added attachment named 'floating-root-body-only'
+    t =     2.35s Find the "floating-root-inspection" ScrollView
+    t =     2.37s Find the "floating-root-inspection" ScrollView
+    t =     2.39s Find the "floating-root-inspection" ScrollView
+    t =     2.41s Find the "floating-root-inspection" ScrollView
+    t =     2.42s Press "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 699.2) for 0.1 seconds, then drag to "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 174.8) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =     2.42s     Wait for com.natively.example.counter to idle
+    t =     2.43s     Find the "floating-root-inspection" ScrollView
+    t =     2.44s     Check for interrupting elements affecting "floating-root-inspection" ScrollView
+    t =     2.46s     Synthesize event
+    t =     2.46s         Find the "floating-root-inspection" ScrollView
+    t =     2.48s         Find the "floating-root-inspection" ScrollView
+    t =     2.49s         Find the "floating-root-inspection" ScrollView
+    t =     2.51s         Find the "floating-root-inspection" ScrollView
+    t =     2.53s         Find the "floating-root-inspection" ScrollView
+    t =     5.20s     Wait for com.natively.example.counter to idle
+    t =     6.29s Find the "floating-root-inspection" ScrollView
+    t =     6.31s Find the "floating-root-inspection" ScrollView
+    t =     6.33s Find the "floating-root-inspection" ScrollView
+    t =     6.35s Find the "floating-root-inspection" ScrollView
+    t =     6.36s Find the "floating-root-inspection" ScrollView
+    t =     6.38s Press "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 699.2) for 0.1 seconds, then drag to "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 174.8) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =     6.38s     Wait for com.natively.example.counter to idle
+    t =     6.38s     Find the "floating-root-inspection" ScrollView
+    t =     6.40s     Check for interrupting elements affecting "floating-root-inspection" ScrollView
+    t =     6.41s     Synthesize event
+    t =     6.42s         Find the "floating-root-inspection" ScrollView
+    t =     6.43s         Find the "floating-root-inspection" ScrollView
+    t =     6.45s         Find the "floating-root-inspection" ScrollView
+    t =     6.47s         Find the "floating-root-inspection" ScrollView
+    t =     6.49s         Find the "floating-root-inspection" ScrollView
+    t =     9.16s     Wait for com.natively.example.counter to idle
+    t =    10.25s Find the "floating-root-inspection" ScrollView
+    t =    10.27s Find the "floating-root-inspection" ScrollView
+    t =    10.29s Find the "floating-root-inspection" ScrollView
+    t =    10.31s Find the "floating-root-inspection" ScrollView
+    t =    10.32s Find the "floating-root-inspection" ScrollView
+    t =    10.34s Press "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 699.2) for 0.1 seconds, then drag to "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 174.8) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    10.34s     Wait for com.natively.example.counter to idle
+    t =    10.34s     Find the "floating-root-inspection" ScrollView
+    t =    10.36s     Check for interrupting elements affecting "floating-root-inspection" ScrollView
+    t =    10.38s     Synthesize event
+    t =    10.38s         Find the "floating-root-inspection" ScrollView
+    t =    10.40s         Find the "floating-root-inspection" ScrollView
+    t =    10.41s         Find the "floating-root-inspection" ScrollView
+    t =    10.43s         Find the "floating-root-inspection" ScrollView
+    t =    10.45s         Find the "floating-root-inspection" ScrollView
+    t =    13.12s     Wait for com.natively.example.counter to idle
+    t =    14.21s Find the "floating-root-inspection" ScrollView
+    t =    14.23s Get all elements bound by index for: Elements matching predicate '"Body taps: 0" IN identifiers'
+    t =    14.25s Find the "Body taps: 0" Button
+    t =    14.27s Get all elements bound by index for: Elements matching predicate '"Action: 0" IN identifiers'
+    t =    14.29s Find the "Action: 0" Button
+    t =    14.31s Find the "Body taps: 0" Button
+    t =    14.33s Find the "Action: 0" Button
+    t =    14.35s Find the "Action: 0" Button
+    t =    14.38s Tap "Action: 0" Button
+    t =    14.38s     Wait for com.natively.example.counter to idle
+    t =    14.38s     Find the "Action: 0" Button
+    t =    14.40s     Check for interrupting elements affecting "Action: 0" Button
+    t =    14.42s     Synthesize event
+    t =    14.71s     Wait for com.natively.example.counter to idle
+    t =    14.71s Get all elements bound by index for: Elements matching predicate '"Action: 1" IN identifiers'
+    t =    14.73s Find the "Action: 1" Button
+    t =    14.76s Waiting 10.0s for "Action: 1" Button to exist
+    t =    15.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Action: 1" Button`
+    t =    15.84s         Checking existence of `"Action: 1" Button`
+    t =    15.86s Get all elements bound by index for: Elements matching predicate '"Body taps: 0" IN identifiers'
+    t =    15.87s Find the "Body taps: 0" Button
+    t =    15.89s Checking existence of `"Body taps: 0" Button`
+    t =    15.91s Find the "Body taps: 0" Button
+    t =    15.93s Tap "Body taps: 0" Button[0.00, 0.00] -> (24.0, 24.0)
+    t =    15.93s     Wait for com.natively.example.counter to idle
+    t =    15.93s     Find the "Body taps: 0" Button
+    t =    15.95s     Check for interrupting elements affecting "Body taps: 0" Button
+    t =    15.96s     Synthesize event
+    t =    15.97s         Find the "Body taps: 0" Button
+    t =    15.99s         Find the "Body taps: 0" Button
+    t =    16.01s         Find the "Body taps: 0" Button
+    t =    16.31s     Wait for com.natively.example.counter to idle
+    t =    16.32s Get all elements bound by index for: Elements matching predicate '"Body taps: 1" IN identifiers'
+    t =    16.33s Find the "Body taps: 1" Button
+    t =    16.36s Waiting 10.0s for "Body taps: 1" Button to exist
+    t =    17.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Body taps: 1" Button`
+    t =    17.45s         Checking existence of `"Body taps: 1" Button`
+    t =    17.46s Find the "floating-root-inspection" ScrollView
+    t =    17.48s Find the "floating-root-inspection" ScrollView
+    t =    17.50s Find the "floating-root-inspection" ScrollView
+    t =    17.52s Find the "floating-root-inspection" ScrollView
+    t =    17.53s Press "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 174.8) for 0.1 seconds, then drag to "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 699.2) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    17.53s     Wait for com.natively.example.counter to idle
+    t =    17.54s     Find the "floating-root-inspection" ScrollView
+    t =    17.55s     Check for interrupting elements affecting "floating-root-inspection" ScrollView
+    t =    17.57s     Synthesize event
+    t =    17.57s         Find the "floating-root-inspection" ScrollView
+    t =    17.59s         Find the "floating-root-inspection" ScrollView
+    t =    17.60s         Find the "floating-root-inspection" ScrollView
+    t =    17.62s         Find the "floating-root-inspection" ScrollView
+    t =    17.64s         Find the "floating-root-inspection" ScrollView
+    t =    20.32s     Wait for com.natively.example.counter to idle
+    t =    21.42s Find the "floating-root-inspection" ScrollView
+    t =    21.44s Find the "floating-root-inspection" ScrollView
+    t =    21.46s Find the "floating-root-inspection" ScrollView
+    t =    21.48s Find the "floating-root-inspection" ScrollView
+    t =    21.50s Find the "floating-root-inspection" ScrollView
+    t =    21.51s Press "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 174.8) for 0.1 seconds, then drag to "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 699.2) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    21.51s     Wait for com.natively.example.counter to idle
+    t =    21.52s     Find the "floating-root-inspection" ScrollView
+    t =    21.53s     Check for interrupting elements affecting "floating-root-inspection" ScrollView
+    t =    21.55s     Synthesize event
+    t =    21.55s         Find the "floating-root-inspection" ScrollView
+    t =    21.57s         Find the "floating-root-inspection" ScrollView
+    t =    21.58s         Find the "floating-root-inspection" ScrollView
+    t =    21.60s         Find the "floating-root-inspection" ScrollView
+    t =    21.62s         Find the "floating-root-inspection" ScrollView
+    t =    24.29s     Wait for com.natively.example.counter to idle
+    t =    25.38s Find the "floating-root-inspection" ScrollView
+    t =    25.40s Find the "floating-root-inspection" ScrollView
+    t =    25.43s Find the "floating-root-inspection" ScrollView
+    t =    25.45s Find the "floating-root-inspection" ScrollView
+    t =    25.47s Find the "floating-root-inspection" ScrollView
+    t =    25.48s Press "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 174.8) for 0.1 seconds, then drag to "floating-root-inspection" ScrollView[0.00, 0.00] -> (80.4, 699.2) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    25.48s     Wait for com.natively.example.counter to idle
+    t =    25.49s     Find the "floating-root-inspection" ScrollView
+    t =    25.50s     Check for interrupting elements affecting "floating-root-inspection" ScrollView
+    t =    25.52s     Synthesize event
+    t =    25.52s         Find the "floating-root-inspection" ScrollView
+    t =    25.54s         Find the "floating-root-inspection" ScrollView
+    t =    25.55s         Find the "floating-root-inspection" ScrollView
+    t =    25.57s         Find the "floating-root-inspection" ScrollView
+    t =    25.59s         Find the "floating-root-inspection" ScrollView
+    t =    28.26s     Wait for com.natively.example.counter to idle
+    t =    29.35s Find the "floating-root-inspection" ScrollView
+    t =    29.37s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    29.38s Find the "Top: off" Button
+    t =    29.41s Waiting 10.0s for "Top: off" Button to exist
+    t =    30.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =    30.45s         Checking existence of `"Top: off" Button`
+    t =    30.47s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    30.49s Find the "Top: off" Button
+    t =    30.51s Tap "Top: off" Button
+    t =    30.51s     Wait for com.natively.example.counter to idle
+    t =    30.52s     Find the "Top: off" Button
+    t =    30.53s     Check for interrupting elements affecting "Top: off" Button
+    t =    30.55s     Synthesize event
+    t =    30.85s     Wait for com.natively.example.counter to idle
+    t =    30.85s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    30.87s Find the "Bottom: off" Button
+    t =    30.90s Waiting 10.0s for "Bottom: off" Button to exist
+    t =    31.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =    31.94s         Checking existence of `"Bottom: off" Button`
+    t =    31.97s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    31.99s Find the "Bottom: off" Button
+    t =    32.01s Tap "Bottom: off" Button
+    t =    32.01s     Wait for com.natively.example.counter to idle
+    t =    32.02s     Find the "Bottom: off" Button
+    t =    32.03s     Check for interrupting elements affecting "Bottom: off" Button
+    t =    32.05s     Synthesize event
+    t =    32.35s     Wait for com.natively.example.counter to idle
+    t =    33.39s Find the "floating-root-inspection" ScrollView
+    t =    33.41s Find the "floating-root-inspection" ScrollView
+FLOAT_UI root-bars ["body": <__NSArrayI 0x600000cdab50>(
+0,
+118,
+402,
+674
+)
+, "dragging": 0, "action": <__NSArrayI 0x600000cda4f0>(
+274,
+728,
+112,
+48
+)
+, "localRoute": <__NSArrayI 0x600000cdb630>(
+0,
+0,
+402,
+874
+)
+, "decelerating": 0, "localAction": <__NSArrayI 0x600000cd9d10>(
+274,
+728,
+112,
+48
+)
+, "bodyRetained": 1, "offset": 0, "focus": 0, "text": , "selection": 0, "safeBottom": 34, "keyboardOverlap": 0, "route": <__NSArrayI 0x600000cdb000>(
+0,
+0,
+402,
+874
+)
+, "actionRetained": 1]
+    t =    33.42s Find the Application 'com.natively.example.counter'
+    t =    33.54s Added attachment named 'floating-root-bars'
+    t =    33.54s Get all elements bound by index for: Elements matching predicate '"Height: 56" IN identifiers'
+    t =    33.55s Find the "Height: 56" Button
+    t =    33.57s Waiting 10.0s for "Height: 56" Button to exist
+    t =    34.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Height: 56" Button`
+    t =    34.62s         Checking existence of `"Height: 56" Button`
+    t =    34.64s Get all elements bound by index for: Elements matching predicate '"Height: 56" IN identifiers'
+    t =    34.66s Find the "Height: 56" Button
+    t =    34.69s Tap "Height: 56" Button
+    t =    34.69s     Wait for com.natively.example.counter to idle
+    t =    34.69s     Find the "Height: 56" Button
+    t =    34.71s     Check for interrupting elements affecting "Height: 56" Button
+    t =    34.72s     Synthesize event
+    t =    35.01s     Wait for com.natively.example.counter to idle
+    t =    36.05s Find the "floating-root-inspection" ScrollView
+    t =    36.07s Find the "floating-root-inspection" ScrollView
+FLOAT_UI root-tall ["dragging": 0, "safeBottom": 34, "text": , "localRoute": <__NSArrayI 0x600000d182d0>(
+0,
+0,
+402,
+874
+)
+, "actionRetained": 1, "body": <__NSArrayI 0x600000d18330>(
+0,
+142,
+402,
+650
+)
+, "offset": 0, "route": <__NSArrayI 0x600000d181e0>(
+0,
+0,
+402,
+874
+)
+, "decelerating": 0, "selection": 0, "localAction": <__NSArrayI 0x600000d18300>(
+274,
+728,
+112,
+48
+)
+, "bodyRetained": 1, "keyboardOverlap": 0, "focus": 0, "action": <__NSArrayI 0x600000d18210>(
+274,
+728,
+112,
+48
+)
+]
+    t =    36.08s Find the Application 'com.natively.example.counter'
+    t =    36.18s Added attachment named 'floating-root-tall'
+    t =    36.19s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    36.20s Find the "Focus visible" Button
+    t =    36.23s Waiting 10.0s for "Focus visible" Button to exist
+    t =    37.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    37.26s         Checking existence of `"Focus visible" Button`
+    t =    37.29s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    37.31s Find the "Focus visible" Button
+    t =    37.33s Tap "Focus visible" Button
+    t =    37.33s     Wait for com.natively.example.counter to idle
+    t =    37.34s     Find the "Focus visible" Button
+    t =    37.35s     Check for interrupting elements affecting "Focus visible" Button
+    t =    37.37s     Synthesize event
+    t =    37.66s     Wait for com.natively.example.counter to idle
+    t =    37.80s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    38.84s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    38.84s         Checking existence of `Keyboard (First Match)`
+    t =    38.86s Type 'floating' into Application 'com.natively.example.counter'
+    t =    38.86s     Wait for com.natively.example.counter to idle
+    t =    38.86s     Find the Application 'com.natively.example.counter'
+    t =    38.89s     Check for interrupting elements affecting "Counter" Application
+    t =    38.92s     Synthesize event
+    t =    38.92s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    39.27s     Wait for com.natively.example.counter to idle
+    t =    40.45s Find the "floating-root-inspection" ScrollView
+    t =    40.50s Find the "floating-root-inspection" ScrollView
+FLOAT_UI root-keyboard ["text": floating, "route": <__NSArrayI 0x600000d2c660>(
+0,
+0,
+402,
+874
+)
+, "offset": 11, "body": <__NSArrayI 0x600000d2c2a0>(
+0,
+142,
+402,
+339
+)
+, "bodyRetained": 1, "decelerating": 0, "keyboardOverlap": 345, "focus": 1, "localAction": <__NSArrayI 0x600000d2c2d0>(
+274,
+417,
+112,
+48
+)
+, "selection": 8, "dragging": 0, "safeBottom": 34, "localRoute": <__NSArrayI 0x600000d2c480>(
+0,
+0,
+402,
+874
+)
+, "actionRetained": 1, "action": <__NSArrayI 0x600000d2c330>(
+274,
+417,
+112,
+48
+)
+]
+    t =    40.52s Find the Application 'com.natively.example.counter'
+    t =    40.64s Added attachment named 'floating-root-keyboard'
+    t =    40.64s Get all elements bound by index for: Elements matching predicate '"Change theme" IN identifiers'
+    t =    40.67s Find the "Change theme" Button
+    t =    40.70s Waiting 10.0s for "Change theme" Button to exist
+    t =    41.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Change theme" Button`
+    t =    41.75s         Checking existence of `"Change theme" Button`
+    t =    41.79s Get all elements bound by index for: Elements matching predicate '"Change theme" IN identifiers'
+    t =    41.82s Find the "Change theme" Button
+    t =    41.86s Tap "Change theme" Button
+    t =    41.86s     Wait for com.natively.example.counter to idle
+    t =    41.86s     Find the "Change theme" Button
+    t =    41.89s     Check for interrupting elements affecting "Change theme" Button
+    t =    41.91s     Synthesize event
+    t =    42.21s     Wait for com.natively.example.counter to idle
+    t =    42.21s Find the "floating-root-inspection" ScrollView
+    t =    42.25s Type '
+' into Application 'com.natively.example.counter'
+    t =    42.25s     Wait for com.natively.example.counter to idle
+    t =    42.25s     Find the Application 'com.natively.example.counter'
+    t =    42.28s     Check for interrupting elements affecting "Counter" Application
+    t =    42.30s     Synthesize event
+    t =    42.30s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    42.54s     Wait for com.natively.example.counter to idle
+    t =    42.54s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    43.58s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    43.58s         Checking existence of `Keyboard (First Match)`
+    t =    44.66s Find the "floating-root-inspection" ScrollView
+    t =    44.69s Find the "floating-root-inspection" ScrollView
+FLOAT_UI root-hidden ["text": floating, "localRoute": <__NSArrayI 0x600000d21830>(
+0,
+0,
+402,
+874
+)
+, "keyboardOverlap": 0, "body": <__NSArrayI 0x600000d20f60>(
+0,
+142,
+402,
+650
+)
+, "actionRetained": 1, "action": <__NSArrayI 0x600000d21530>(
+274,
+728,
+112,
+48
+)
+, "dragging": 0, "selection": 8, "route": <__NSArrayI 0x600000d22730>(
+0,
+0,
+402,
+874
+)
+, "offset": 11, "safeBottom": 34, "decelerating": 0, "bodyRetained": 1, "focus": 0, "localAction": <__NSArrayI 0x600000d22490>(
+274,
+728,
+112,
+48
+)
+]
+    t =    44.70s Find the Application 'com.natively.example.counter'
+    t =    44.82s Added attachment named 'floating-root-hidden'
+    t =    44.82s Get all elements bound by index for: Elements matching predicate '"Floating: on" IN identifiers'
+    t =    44.83s Find the "Floating: on" Button
+    t =    44.86s Waiting 10.0s for "Floating: on" Button to exist
+    t =    45.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Floating: on" Button`
+    t =    45.90s         Checking existence of `"Floating: on" Button`
+    t =    45.92s Get all elements bound by index for: Elements matching predicate '"Floating: on" IN identifiers'
+    t =    45.94s Find the "Floating: on" Button
+    t =    45.97s Tap "Floating: on" Button
+    t =    45.97s     Wait for com.natively.example.counter to idle
+    t =    45.97s     Find the "Floating: on" Button
+    t =    45.99s     Check for interrupting elements affecting "Floating: on" Button
+    t =    46.01s     Synthesize event
+    t =    46.30s     Wait for com.natively.example.counter to idle
+    t =    46.31s Get all elements bound by index for: Elements matching predicate '"Action: 1" IN identifiers'
+    t =    46.32s Checking existence of `"Action: 1" Button`
+    t =    46.36s Find the "floating-root-inspection" ScrollView
+    t =    46.37s Get all elements bound by index for: Elements matching predicate '"Floating: off" IN identifiers'
+    t =    46.39s Find the "Floating: off" Button
+    t =    46.41s Waiting 10.0s for "Floating: off" Button to exist
+    t =    47.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Floating: off" Button`
+    t =    47.45s         Checking existence of `"Floating: off" Button`
+    t =    47.48s Get all elements bound by index for: Elements matching predicate '"Floating: off" IN identifiers'
+    t =    47.50s Find the "Floating: off" Button
+    t =    47.53s Tap "Floating: off" Button
+    t =    47.53s     Wait for com.natively.example.counter to idle
+    t =    47.53s     Find the "Floating: off" Button
+    t =    47.55s     Check for interrupting elements affecting "Floating: off" Button
+    t =    47.56s     Synthesize event
+    t =    47.86s     Wait for com.natively.example.counter to idle
+    t =    47.86s Get all elements bound by index for: Elements matching predicate '"Resize: on" IN identifiers'
+    t =    47.89s Find the "Resize: on" Button
+    t =    47.92s Waiting 10.0s for "Resize: on" Button to exist
+    t =    48.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Resize: on" Button`
+    t =    48.96s         Checking existence of `"Resize: on" Button`
+    t =    48.98s Get all elements bound by index for: Elements matching predicate '"Resize: on" IN identifiers'
+    t =    49.01s Find the "Resize: on" Button
+    t =    49.03s Tap "Resize: on" Button
+    t =    49.03s     Wait for com.natively.example.counter to idle
+    t =    49.04s     Find the "Resize: on" Button
+    t =    49.05s     Check for interrupting elements affecting "Resize: on" Button
+    t =    49.07s     Synthesize event
+    t =    49.36s     Wait for com.natively.example.counter to idle
+    t =    49.37s Get all elements bound by index for: Elements matching predicate '"Hide keyboard" IN identifiers'
+    t =    49.39s Find the "Hide keyboard" Button
+    t =    49.42s Waiting 10.0s for "Hide keyboard" Button to exist
+    t =    50.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Hide keyboard" Button`
+    t =    50.47s         Checking existence of `"Hide keyboard" Button`
+    t =    50.50s Get all elements bound by index for: Elements matching predicate '"Hide keyboard" IN identifiers'
+    t =    50.52s Find the "Hide keyboard" Button
+    t =    50.55s Tap "Hide keyboard" Button
+    t =    50.55s     Wait for com.natively.example.counter to idle
+    t =    50.55s     Find the "Hide keyboard" Button
+    t =    50.56s     Check for interrupting elements affecting "Hide keyboard" Button
+    t =    50.58s     Synthesize event
+    t =    50.88s     Wait for com.natively.example.counter to idle
+    t =    50.89s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    50.91s Find the "Focus visible" Button
+    t =    50.94s Waiting 10.0s for "Focus visible" Button to exist
+    t =    51.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    51.98s         Checking existence of `"Focus visible" Button`
+    t =    52.00s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    52.02s Find the "Focus visible" Button
+    t =    52.05s Tap "Focus visible" Button
+    t =    52.05s     Wait for com.natively.example.counter to idle
+    t =    52.05s     Find the "Focus visible" Button
+    t =    52.07s     Check for interrupting elements affecting "Focus visible" Button
+    t =    52.09s     Synthesize event
+    t =    52.38s     Wait for com.natively.example.counter to idle
+    t =    52.39s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    53.43s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    53.43s         Checking existence of `Keyboard (First Match)`
+    t =    54.49s Find the "floating-root-inspection" ScrollView
+    t =    55.46s Find the "floating-root-inspection" ScrollView
+    t =    56.53s Find the "floating-root-inspection" ScrollView
+    t =    57.50s Find the "floating-root-inspection" ScrollView
+    t =    58.47s Find the "floating-root-inspection" ScrollView
+    t =    59.44s Find the "floating-root-inspection" ScrollView
+    t =    60.51s Find the "floating-root-inspection" ScrollView
+    t =    61.47s Find the "floating-root-inspection" ScrollView
+    t =    62.54s Find the "floating-root-inspection" ScrollView
+    t =    63.45s Find the "floating-root-inspection" ScrollView
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:147: error: -[ControlTests.ControlTests testNativelyScaffoldFloatingAction] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)")
+    t =    64.52s Find the "floating-root-inspection" ScrollView
+    t =    64.56s Find the "floating-root-inspection" ScrollView
+FLOAT_UI root-no-resize ["offset": 11, "decelerating": 0, "keyboardOverlap": 0, "safeBottom": 34, "actionRetained": 0, "bodyRetained": 1, "dragging": 0, "action": <__NSArrayI 0x600000d66a60>(
+274,
+728,
+112,
+48
+)
+, "body": <__NSArrayI 0x600000d64de0>(
+0,
+142,
+402,
+650
+)
+, "selection": 8, "localAction": <__NSArrayI 0x600000d651a0>(
+274,
+728,
+112,
+48
+)
+, "focus": 1, "text": floating, "route": <__NSArrayI 0x600000d66f70>(
+0,
+0,
+402,
+874
+)
+, "localRoute": <__NSArrayI 0x600000d672a0>(
+0,
+0,
+402,
+874
+)
+]
+    t =    64.59s Find the Application 'com.natively.example.counter'
+    t =    64.70s Added attachment named 'floating-root-no-resize'
+    t =    64.70s Type '
+' into Application 'com.natively.example.counter'
+    t =    64.70s     Wait for com.natively.example.counter to idle
+    t =    64.71s     Find the Application 'com.natively.example.counter'
+    t =    64.72s     Check for interrupting elements affecting "Counter" Application
+    t =    64.75s     Synthesize event
+    t =    64.75s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    64.99s     Wait for com.natively.example.counter to idle
+    t =    64.99s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    66.02s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    66.02s         Checking existence of `Keyboard (First Match)`
+    t =    66.05s Get all elements bound by index for: Elements matching predicate '"Open sheet" IN identifiers'
+    t =    66.06s Find the "Open sheet" Button
+    t =    66.09s Waiting 10.0s for "Open sheet" Button to exist
+    t =    67.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Open sheet" Button`
+    t =    67.12s         Checking existence of `"Open sheet" Button`
+    t =    67.15s Get all elements bound by index for: Elements matching predicate '"Open sheet" IN identifiers'
+    t =    67.17s Find the "Open sheet" Button
+    t =    67.20s Tap "Open sheet" Button
+    t =    67.20s     Wait for com.natively.example.counter to idle
+    t =    67.20s     Find the "Open sheet" Button
+    t =    67.22s     Check for interrupting elements affecting "Open sheet" Button
+    t =    67.23s     Synthesize event
+    t =    67.53s     Wait for com.natively.example.counter to idle
+    t =    67.90s Waiting 15.0s for "floating-sheet-inspection" ScrollView to exist
+    t =    68.94s     Checking `Expect predicate `existsNoRetry == 1` for object "floating-sheet-inspection" ScrollView`
+    t =    68.94s         Checking existence of `"floating-sheet-inspection" ScrollView`
+    t =    69.99s Find the "floating-sheet-inspection" ScrollView
+    t =    70.03s Find the "floating-sheet-inspection" ScrollView
+FLOAT_UI sheet-body-only ["bodyRetained": 1, "safeBottom": 34, "dragging": 0, "keyboardOverlap": 0, "localAction": <__NSArrayI 0x600000d78bd0>(
+274,
+371.6666666666667,
+112,
+48
+)
+, "body": <__NSArrayI 0x600000d78ed0>(
+3.094662616011675,
+408.4698143756308,
+395.8106747679767,
+462.4355230083574
+)
+, "text": , "offset": 0, "localRoute": <__NSArrayI 0x600000d79f50>(
+0,
+0,
+402,
+469.6666666666667
+)
+, "route": <__NSArrayI 0x600000d792f0>(
+3.094662616011675,
+408.4698143756308,
+395.8106747679767,
+462.4355230083574
+)
+, "action": <__NSArrayI 0x600000d79fb0>(
+272.8760678061251,
+774.4141778634367,
+110.2756108806303,
+47.26097609169869
+)
+, "focus": 0, "actionRetained": 1, "selection": 0, "decelerating": 0]
+    t =    70.05s Find the Application 'com.natively.example.counter'
+    t =    70.17s Added attachment named 'floating-sheet-body-only'
+    t =    70.17s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    70.19s Find the "Top: off" Button
+    t =    70.23s Waiting 10.0s for "Top: off" Button to exist
+    t =    71.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =    71.25s         Checking existence of `"Top: off" Button`
+    t =    71.28s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    71.31s Find the "Top: off" Button
+    t =    71.35s Tap "Top: off" Button
+    t =    71.35s     Wait for com.natively.example.counter to idle
+    t =    71.35s     Find the "Top: off" Button
+    t =    71.38s     Check for interrupting elements affecting "Top: off" Button
+    t =    71.40s     Synthesize event
+    t =    71.69s     Wait for com.natively.example.counter to idle
+    t =    72.40s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    72.43s Find the "Bottom: off" Button
+    t =    72.47s Waiting 10.0s for "Bottom: off" Button to exist
+    t =    73.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =    73.50s         Checking existence of `"Bottom: off" Button`
+    t =    73.53s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    73.56s Find the "Bottom: off" Button
+    t =    73.59s Tap "Bottom: off" Button
+    t =    73.59s     Wait for com.natively.example.counter to idle
+    t =    73.59s     Find the "Bottom: off" Button
+    t =    73.62s     Check for interrupting elements affecting "Bottom: off" Button
+    t =    73.64s     Synthesize event
+    t =    73.93s     Wait for com.natively.example.counter to idle
+    t =    75.68s Find the "floating-sheet-inspection" ScrollView
+    t =    75.71s Find the "floating-sheet-inspection" ScrollView
+FLOAT_UI sheet-bars ["dragging": 0, "body": <__NSArrayI 0x600000d6e7c0>(
+3.094662616011675,
+463.607619815946,
+395.8106747679767,
+326.5602167447237
+)
+, "keyboardOverlap": 0, "localRoute": <__NSArrayI 0x600000d6e5b0>(
+0,
+0,
+402,
+469.6666666666667
+)
+, "bodyRetained": 1, "selection": 0, "decelerating": 0, "route": <__NSArrayI 0x600000d6e460>(
+3.094662616011675,
+408.4698143756308,
+395.8106747679767,
+462.4355230083574
+)
+, "actionRetained": 1, "text": , "focus": 0, "offset": 0, "safeBottom": 34, "action": <__NSArrayI 0x600000d6e2b0>(
+272.8760678061251,
+727.1532017717381,
+110.2756108806303,
+47.26097609169869
+)
+, "localAction": <__NSArrayI 0x600000d6e040>(
+274,
+323.6666666666667,
+112,
+48
+)
+]
+    t =    75.74s Find the Application 'com.natively.example.counter'
+    t =    75.86s Added attachment named 'floating-sheet-bars'
+    t =    75.86s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    75.89s Find the "Focus visible" Button
+    t =    75.92s Find the "Focus visible" Button
+    t =    75.95s Waiting 10.0s for "Focus visible" Button to exist
+    t =    76.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    76.98s         Checking existence of `"Focus visible" Button`
+    t =    77.01s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    77.03s Find the "Focus visible" Button
+    t =    77.06s Find the "Focus visible" Button
+    t =    77.09s Tap "Focus visible" Button
+    t =    77.09s     Wait for com.natively.example.counter to idle
+    t =    77.10s     Find the "Focus visible" Button
+    t =    77.12s     Check for interrupting elements affecting "Focus visible" Button
+    t =    77.14s     Synthesize event
+    t =    77.44s     Wait for com.natively.example.counter to idle
+    t =    78.15s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    79.20s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    79.20s         Checking existence of `Keyboard (First Match)`
+    t =    79.21s Type 'sheet' into Application 'com.natively.example.counter'
+    t =    79.21s     Wait for com.natively.example.counter to idle
+    t =    79.21s     Find the Application 'com.natively.example.counter'
+    t =    79.24s     Check for interrupting elements affecting "Counter" Application
+    t =    79.27s     Synthesize event
+    t =    79.27s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    79.58s     Wait for com.natively.example.counter to idle
+    t =    80.78s Find the "floating-sheet-inspection" ScrollView
+    t =    81.85s Find the "floating-sheet-inspection" ScrollView
+    t =    81.91s Find the "floating-sheet-inspection" ScrollView
+FLOAT_UI sheet-keyboard ["actionRetained": 1, "keyboardOverlap": 345, "text": sheet, "route": <__NSArrayI 0x600000d9e760>(
+0,
+62,
+402,
+812
+)
+, "safeBottom": 34, "dragging": 0, "localRoute": <__NSArrayI 0x600000d9f6f0>(
+0,
+0,
+402,
+812
+)
+, "localAction": <__NSArrayI 0x600000d9f210>(
+274,
+355,
+112,
+48
+)
+, "decelerating": 0, "action": <__NSArrayI 0x600000d9e9a0>(
+274,
+417,
+112,
+48
+)
+, "offset": 18.33333333333333, "body": <__NSArrayI 0x600000d9ff90>(
+0,
+118,
+402,
+363
+)
+, "focus": 1, "bodyRetained": 1, "selection": 5]
+    t =    81.95s Find the Application 'com.natively.example.counter'
+    t =    82.07s Added attachment named 'floating-sheet-keyboard'
+    t =    82.07s Find the "floating-sheet-inspection" ScrollView
+    t =    82.10s Find the "floating-sheet-inspection" ScrollView
+    t =    82.13s Type '
+' into Application 'com.natively.example.counter'
+    t =    82.13s     Wait for com.natively.example.counter to idle
+    t =    82.14s     Find the Application 'com.natively.example.counter'
+    t =    82.16s     Check for interrupting elements affecting "Counter" Application
+    t =    82.19s     Synthesize event
+    t =    82.19s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    82.43s     Wait for com.natively.example.counter to idle
+    t =    82.65s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    83.68s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    83.68s         Checking existence of `Keyboard (First Match)`
+    t =    84.78s Find the "floating-sheet-inspection" ScrollView
+    t =    84.82s Find the "floating-sheet-inspection" ScrollView
+FLOAT_UI sheet-hidden ["text": sheet, "localAction": <__NSArrayI 0x600000d99920>(
+274,
+323.6666666666666,
+112,
+48
+)
+, "safeBottom": 34, "actionRetained": 1, "route": <__NSArrayI 0x600000d9a430>(
+3.094662616011675,
+408.4698143756308,
+395.8106747679767,
+462.4355230083574
+)
+, "selection": 5, "offset": 18.33333333333333, "body": <__NSArrayI 0x600000d9b030>(
+3.094662616011675,
+463.607619815946,
+395.8106747679767,
+326.5602167447236
+)
+, "focus": 0, "dragging": 0, "localRoute": <__NSArrayI 0x600000d9ac10>(
+0,
+0,
+402,
+469.6666666666666
+)
+, "bodyRetained": 1, "decelerating": 0, "keyboardOverlap": 0, "action": <__NSArrayI 0x600000d9b060>(
+272.8760678061251,
+727.1532017717379,
+110.2756108806303,
+47.26097609169869
+)
+]
+    t =    84.85s Find the Application 'com.natively.example.counter'
+    t =    84.97s Added attachment named 'floating-sheet-hidden'
+    t =    84.97s Get all elements bound by index for: Elements matching predicate '"Dismiss sheet" IN identifiers'
+    t =    84.99s Find the "Dismiss sheet" Button
+    t =    85.03s Waiting 10.0s for "Dismiss sheet" Button to exist
+    t =    86.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Dismiss sheet" Button`
+    t =    86.06s         Checking existence of `"Dismiss sheet" Button`
+    t =    86.10s Get all elements bound by index for: Elements matching predicate '"Dismiss sheet" IN identifiers'
+    t =    86.13s Find the "Dismiss sheet" Button
+    t =    86.16s Tap "Dismiss sheet" Button
+    t =    86.16s     Wait for com.natively.example.counter to idle
+    t =    86.17s     Find the "Dismiss sheet" Button
+    t =    86.19s     Check for interrupting elements affecting "Dismiss sheet" Button
+    t =    86.21s     Synthesize event
+    t =    86.51s     Wait for com.natively.example.counter to idle
+    t =    86.86s Waiting 15.0s for "floating-root-inspection" ScrollView to exist
+    t =    87.89s     Checking `Expect predicate `existsNoRetry == 1` for object "floating-root-inspection" ScrollView`
+    t =    87.89s         Checking existence of `"floating-root-inspection" ScrollView`
+    t =    87.92s Find the "floating-root-inspection" ScrollView
+    t =    87.93s Get all elements bound by index for: Elements matching predicate '"Increment" IN identifiers'
+    t =    87.95s Find the "Increment" Button
+    t =    87.98s Waiting 10.0s for "Increment" Button to exist
+    t =    89.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Increment" Button`
+    t =    89.01s         Checking existence of `"Increment" Button`
+    t =    89.03s Get all elements bound by index for: Elements matching predicate '"Increment" IN identifiers'
+    t =    89.05s Find the "Increment" Button
+    t =    89.07s Tap "Increment" Button
+    t =    89.07s     Wait for com.natively.example.counter to idle
+    t =    89.07s     Find the "Increment" Button
+    t =    89.09s     Check for interrupting elements affecting "Increment" Button
+    t =    89.11s     Synthesize event
+    t =    89.40s     Wait for com.natively.example.counter to idle
+    t =    89.40s Tear Down
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldFloatingAction]' failed (89.567 seconds).
+Test Suite 'ControlTests' failed at 2026-10-10 08:14:05.087.
+	 Executed 1 test, with 1 failure (0 unexpected) in 89.567 (89.568) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-10-10 08:14:05.088.
+	 Executed 1 test, with 1 failure (0 unexpected) in 89.567 (89.569) seconds
+Test Suite 'Selected tests' failed at 2026-10-10 08:14:05.088.
+	 Executed 1 test, with 1 failure (0 unexpected) in 89.567 (89.569) seconds
+2026-10-10 08:14:30.070 xcodebuild[87359:11713459] [MT] IDETestOperationsObserverDebug: 116.028 elapsed -- Testing started completed.
+2026-10-10 08:14:30.070 xcodebuild[87359:11713459] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-10 08:14:30.070 xcodebuild[87359:11713459] [MT] IDETestOperationsObserverDebug: 116.028 sec, +116.028 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-15c-ios-final-ui.xcresult
+
+Failing tests:
+	ControlTests.testNativelyScaffoldFloatingAction()
+
+** TEST EXECUTE FAILED **
+
+Testing started

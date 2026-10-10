@@ -1129,6 +1129,12 @@ class NativelyAndroidHost(
                     }
                     normalized.add(mutation)
                 }
+                is NativelyCommand.UnregisterEvent -> {
+                    if (!isInOldPublication(mutation.id, oldId)) {
+                        return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                    }
+                    normalized.add(mutation)
+                }
                 is NativelyCommand.DeleteNode -> {
                     if (!isInOldPublication(mutation.id, oldId)) {
                         return NativelyWireError.PUBLICATION_SCOPE_MISMATCH

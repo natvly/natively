@@ -1,0 +1,203 @@
+{
+  "scope": "Approved Phase 15C generic Scaffold floating slot; comparison against accepted HEAD, not a task-start snapshot. Existing uncommitted preflight and AGENTS work preserved.",
+  "branch": "phase/15-theme-adaptive-design",
+  "base_commit": "9608389600be870e40e188451c151c4e431e69eb",
+  "authored_files": [
+    {
+      "path": "AGENTS.md",
+      "scope": "Previously approved AGENTS documentation convention; preserved",
+      "head_sha256": "732ac33f9515c072790e0025e5a4193360d56ccb43180047de82f0b0ec6e7c79",
+      "working_sha256": "1d6a78fe294a17eafc64d55b9193151a1a54fd9efdb68a33e7422672d46c4d47"
+    },
+    {
+      "path": "docs/API_FIDELITY.md",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "74c0ad7625545c78ff39e379de64ae6c34c13f1e2d61925e5a9d7c81e29c7a46",
+      "working_sha256": "e6c5214f5eadd5744ba0d10ffd56284e70a7203a984b71e65aaf0407e2c5c3ac"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "7d64b86d6c7ad9962924ca558c8f65b871e6037085c9b6cbf05a2384ceb182a3",
+      "working_sha256": "881f8b22bd3702a2c4d5a2b63b44620ff87691e27a476bc25be53e95a18d2c50"
+    },
+    {
+      "path": "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "82a34697a6e53dac0c7ff9c12e0b287d9ebd8db90ac80beeeb042613b9dc58bd",
+      "working_sha256": "2510d12edba14c3a0507c6c564ad0a28e4ebadbad1680ca2e4bf2382790b54d6"
+    },
+    {
+      "path": "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "6a67cf717e589b3ea2e2445d74ebc7460046c02f6acceaf401115a3fd3e25040",
+      "working_sha256": "fa07c77940154c4627db3d388700194778740126f2d3bde3d5c45dc09eb01c17"
+    },
+    {
+      "path": "example/counter/ios/RunnerTests/RunnerTests.swift",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "2cf038e3cd2b9b0411c811d4b4b1b05b9975eab64ad5bfbd6f014a2ae651ecd4",
+      "working_sha256": "34f328f804417ff9eef37613600db6a36cab501652f43158eda8d19590bf56ec"
+    },
+    {
+      "path": "example/counter/lib/scaffold_demo.dart",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "d2a10cfcf33e1b3d728980f8d400b9a03a4155ec554ce223055cc59b3c0afd06",
+      "working_sha256": "93014b617b0e19d263beb9f59f72c072ee30a2e22bb6fb1084425daf252f268e"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "01970d68220e39fb737e7c2098eadfb405d7b088231330847d87297f995bcaa9",
+      "working_sha256": "9bbc768e6c7bf2ac0ec55f607869fa2ce54465682e403583185ab3044e94031d"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/scaffold.dart",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "124bbdd9413abb2186094782ce0b3c63ec2a2d2d747545521f89142d1f5c3f18",
+      "working_sha256": "4377939b00061097f438da2d2ce0992f7de5d591338a0218fe4ea8a18fa3fdb1"
+    },
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": "a9fe4d1f139a7c0f6fa1af78d91787d670e07c13921b52d6eb60f1daaee1a56f",
+      "working_sha256": "cc33f8b2d9d09b5039e41abb8831621ed1603292328f644a3edb82dbf0c04693"
+    },
+    {
+      "path": "docs/tasks/phase_15c_floating_action_preimplementation.md",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": null,
+      "working_sha256": "444a8431c42432daf8b32e800dafcffd0cca044293afe22f4ff31bc70ba007af"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_floating_action_test.dart",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": null,
+      "working_sha256": "7bb97eecbd06502c55d415c395f7601c38911ab903d812c11dc40291589834b1"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/fixtures/floating_action.json",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": null,
+      "working_sha256": "822f17aea941ec3e57219942826cd5223a431b066600d2690f1e3fe5142e394e"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/generate.dart",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": null,
+      "working_sha256": "60def4954d2b48e47c2efd487a512ff5369983d13ffc2fa40f504c5fc0fb351a"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/oracle_test.dart.template",
+      "scope": "Approved Phase 15C implementation, acceptance, public demo or documentation",
+      "head_sha256": null,
+      "working_sha256": "ab84081249da0712be1b05b7f3d0228a6983a40cc1df67eb2c26b9d3c43173e3"
+    }
+  ],
+  "retained_evidence": [
+    {
+      "path": "docs/tasks/phase_15c_evidence/README.md",
+      "sha256": "357c83a7bdfc5dd4703ad0209e22830e4163a4091f22e22bd373d8f879ce0cf0",
+      "bytes": 5663
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-failed-retirement.log",
+      "sha256": "6dda3cc6af10e216142aecba529b04cf5de3f2fa381002cdaf6d057baa4a70a8",
+      "bytes": 2132
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-failed-second-focus.log",
+      "sha256": "ed6cac6983b74705e36dddcf06a7704d88cd662d37b42e7a57bc79f77c64ce76",
+      "bytes": 2078
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-geometry.log",
+      "sha256": "ac2eb1936e1aa509686c4067cb63191b783b3d5c7871036d0dcab4e98fc47f4b",
+      "bytes": 2534
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-public-demo.log",
+      "sha256": "e84720e669bd3057c3b8f4f4ead27ea3655e11d0a2bbf0e2ab9b3e0a5a3cadab",
+      "bytes": 757
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-retirement-unit.log",
+      "sha256": "9b567ac71b583f292510e390503994b20a255e45f1c09aacbe6c8dca7b718502",
+      "bytes": 3582
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-retirement-unit.xml",
+      "sha256": "34b40c90ec43ee3ff898f7467f1a4a4abdd5c1cbeb5d9787b2fc434bafe014a4",
+      "bytes": 473
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-root-keyboard.png",
+      "sha256": "9ea47e90fb01b0c43b9fea23572cbea52b976d0f3bbbbf7d7db44c449a38d0ba",
+      "bytes": 251684
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/architecture.log",
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "bytes": 298
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/dart-affected.log",
+      "sha256": "e7422e112acf77d3afd92469897236ddba367f8e4c222e3882c44d6befcea0e2",
+      "bytes": 11873
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/dart-analysis.log",
+      "sha256": "7d8dcb8788daabf868586bc0907ddc300f92e0705693e4d1f87e873660440556",
+      "bytes": 115
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/hygiene.log",
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "bytes": 341
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-failed-second-focus.log",
+      "sha256": "8a3d9cef30d388c8c1cefb3c4fbaa660c99ff6b4066179029d74840838256f9d",
+      "bytes": 42198
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-mounted-inspection.log",
+      "sha256": "1e729bd5a065579ff628a5e5e0df99a92a3961d259628e3985d24fe32ac9e974",
+      "bytes": 87424
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-native-observations.json",
+      "sha256": "7d6d602eb3ebe765b5294a7b38c8ebf61c8ec0edbadfe0b2243167b902d5a8c8",
+      "bytes": 6888
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-public-demo.log",
+      "sha256": "00fea4298004a5b7c110b7e079964208cdcc7db5d55cf5e8d2bb5e37c8072461",
+      "bytes": 40067
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-root-keyboard.png",
+      "sha256": "08c373266e9aff42821981e49bbd1c096a8e8419bfea48271ae573b217a0df4d",
+      "bytes": 202600
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-root-no-resize.png",
+      "sha256": "2c32888e0e71bfd22e54d027c047a32f56cef3cb40c352da8abc92586467b9dc",
+      "bytes": 219437
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-sheet-hidden.png",
+      "sha256": "579439685dfaadf718a6445925465af878db601d55fca9602f1fceab06f38845",
+      "bytes": 267803
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-sheet-keyboard.png",
+      "sha256": "329670edf52de2eb4cf792c88db34715e68d99ead58047cc207367a4f7410a43",
+      "bytes": 205951
+    }
+  ],
+  "generated_build_metadata": "Excluded; no tracked generated metadata modified",
+  "staged_changes": [],
+  "preservation": "No stage, commit, push, reset, discard, rewrite or deletion. No later stage started.",
+  "manifest_self_hash": "Omitted to avoid recursion"
+}

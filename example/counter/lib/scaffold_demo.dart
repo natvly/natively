@@ -71,6 +71,8 @@ class _ScreenState extends State<_Screen> {
   bool _safe = false;
   bool _resize = true;
   bool _floating = true;
+  bool _extend = false;
+  int _barCount = 0;
   int _count = 0;
   int _actionCount = 0;
   int _bodyCount = 0;
@@ -178,6 +180,10 @@ class _ScreenState extends State<_Screen> {
                 'Floating: ${_floating ? 'on' : 'off'}',
                 () => setState(() => _floating = !_floating),
               ),
+              _DemoButton(
+                'Extend: ${_extend ? 'on' : 'off'}',
+                () => setState(() => _extend = !_extend),
+              ),
             ],
           ),
           SizedBox(
@@ -214,10 +220,15 @@ class _ScreenState extends State<_Screen> {
     if (!_scaffold) return body;
     return Scaffold(
       resizeToAvoidBottomInset: _resize,
+      extendBodyBehindAppBar: _extend,
       appBar: _top
           ? SizedBox(
               height: _tall ? 80 : 56,
-              child: Text('Generic top slot', style: style),
+              child: _DemoAppBar(
+                style: style,
+                count: _barCount,
+                onPressed: () => setState(() => _barCount++),
+              ),
             )
           : null,
 
@@ -256,5 +267,28 @@ class _DemoButton extends StatelessWidget {
       height: 38,
       child: Button(title: title, onPressed: onPressed),
     ),
+  );
+}
+
+class _DemoAppBar extends StatelessWidget {
+  const _DemoAppBar({
+    required this.style,
+    required this.count,
+    required this.onPressed,
+  });
+
+  final TextStyle? style;
+  final int count;
+  final void Function() onPressed;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(child: Text('Generic top slot', style: style)),
+      Expanded(
+        child: Button(title: 'Bar taps: $count', onPressed: onPressed),
+      ),
+    ],
   );
 }

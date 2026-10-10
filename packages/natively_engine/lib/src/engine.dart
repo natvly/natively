@@ -205,17 +205,23 @@ class NativelyEngine {
     }
 
     var committedNativeBatch = false;
+    dirtyQueue.beginTransaction(maxRebuilds);
     _state = EngineState.flushingFramework;
     try {
       // Step 1: Process dirty framework elements.
-      final rebuilt = dirtyQueue.flush(maxRebuilds: maxRebuilds);
-      if (metrics != null) {
-        metrics.elementsRebuilt += rebuilt;
-      }
+      dirtyQueue.flush(maxRebuilds: maxRebuilds);
 
       // Step 2: Flush dirty layout nodes.
-      final laidOut = layoutOwner?.flushLayout() ?? 0;
+      dirtyQueue.permitLayoutConfiguration(true);
+      final int laidOut;
+      try {
+        laidOut = layoutOwner?.flushLayout() ?? 0;
+      } finally {
+        dirtyQueue.permitLayoutConfiguration(false);
+      }
+      final rebuilt = dirtyQueue.transactionRebuilds;
       if (metrics != null) {
+        metrics.elementsRebuilt += rebuilt;
         metrics.layoutNodesLaidOut += laidOut;
       }
       if (layoutOwner?.hasPendingLayout ?? false) {
@@ -223,6 +229,12 @@ class NativelyEngine {
           'NativelyEngine cannot materialise native state while layout work '
           'remains pending. All structural layout must resolve before native '
           'materialisation begins.',
+        );
+      }
+
+      if (dirtyQueue.hasLiveScheduledWork) {
+        throw StateError(
+          'NativelyEngine cannot materialise with pending build work.',
         );
       }
 
@@ -349,6 +361,7 @@ class NativelyEngine {
         rethrow;
       }
     } finally {
+      dirtyQueue.endTransaction();
       _state = EngineState.idle;
       if (committedNativeBatch) {
         _drainDeferredCommitEvents();

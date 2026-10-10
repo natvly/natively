@@ -28,6 +28,84 @@ class MockLayoutNode extends SingleChildLayoutNode {
 }
 
 void main() {
+  test(
+    'failed clean node with new constraints retries identical constraints',
+    () {
+      final node = MockLayoutNode();
+      node.layout(BoxConstraints.tight(const Size(40, 40)));
+      node.onPerformLayout = (_) => throw StateError('measurement');
+      const changed = BoxConstraints.tightFor(width: 60, height: 60);
+      expect(() => node.layout(changed), throwsStateError);
+      expect(node.needsLayout, isTrue);
+      expect(node.layoutCount, 2);
+      node.onPerformLayout = (current) => current.size = const Size(60, 60);
+      node.layout(changed);
+      expect(node.layoutCount, 3);
+      expect(node.size, const Size(60, 60));
+    },
+  );
+
+  test('root staging defers first layout and coalesces finite constraints', () {
+    final owner = LayoutOwner();
+    final node = MockLayoutNode();
+    owner.rootNode = node;
+    expect(node.constraints, isNull);
+    owner.stageRootConstraints(BoxConstraints.tight(const Size(40, 80)));
+    owner.stageRootConstraints(BoxConstraints.tight(const Size(60, 90)));
+    expect(node.layoutCount, 0);
+    expect(owner.pendingLayoutCount, 1);
+    expect(owner.flushLayout(), 1);
+    expect(node.size, const Size(60, 90));
+    expect(owner.hasPendingLayout, isFalse);
+    expect(
+      () => owner.stageRootConstraints(const BoxConstraints()),
+      throwsArgumentError,
+    );
+  });
+
+  test(
+    'failed staged root retains newest request and rejects staging during layout',
+    () {
+      final owner = LayoutOwner();
+      final node = MockLayoutNode();
+      owner.rootNode = node;
+      owner.stageRootConstraints(BoxConstraints.tight(const Size(40, 80)));
+      owner.flushLayout();
+      node.onPerformLayout = (_) => throw StateError('measurement');
+      owner.stageRootConstraints(BoxConstraints.tight(const Size(60, 90)));
+      expect(owner.flushLayout, throwsStateError);
+      expect(owner.hasPendingLayout, isTrue);
+      owner.stageRootConstraints(BoxConstraints.tight(const Size(70, 100)));
+      node.onPerformLayout = (_) =>
+          owner.stageRootConstraints(BoxConstraints.tight(const Size(80, 110)));
+      expect(owner.flushLayout, throwsStateError);
+      node.onPerformLayout = (current) =>
+          current.size = current.constraints!.biggest;
+      expect(owner.flushLayout(), 1);
+      expect(node.size, const Size(70, 100));
+      expect(owner.hasPendingLayout, isFalse);
+      owner.rootNode = null;
+      expect(
+        () => owner.stageRootConstraints(
+          BoxConstraints.tight(const Size(40, 80)),
+        ),
+        throwsStateError,
+      );
+    },
+  );
+
+  test('recursive layout-owner flush rejects and restores its guard', () {
+    final owner = LayoutOwner();
+    final node = MockLayoutNode()..attach(owner);
+    node.layout(BoxConstraints.tight(const Size(40, 40)));
+    node.onPerformLayout = (_) => owner.flushLayout();
+    node.markNeedsLayout();
+    expect(owner.flushLayout, throwsStateError);
+    expect(owner.hasPendingLayout, isTrue);
+    node.onPerformLayout = (current) => current.size = const Size(40, 40);
+    owner.flushLayout();
+    expect(owner.hasPendingLayout, isFalse);
+  });
   group('LayoutNode Core Lifecycle', () {
     test('adoptChild and dropChild update parent, depth, and parentData', () {
       final parent = MockLayoutNode();

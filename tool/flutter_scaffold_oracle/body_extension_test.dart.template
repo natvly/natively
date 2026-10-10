@@ -1,0 +1,36 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('top extension geometry and media on pinned baseline', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final cases = <Map<String, Object>>[];
+    for (final bar in [false, true]) {
+      for (final extended in [false, true]) {
+        const body = ValueKey('body');
+        double paddingTop = -1;
+        await tester.pumpWidget(MaterialApp(home: MediaQuery(
+          data: const MediaQueryData(size: Size(400, 800),
+            padding: EdgeInsets.only(top: 24), viewPadding: EdgeInsets.only(top: 24)),
+          child: Scaffold(
+            extendBodyBehindAppBar: extended,
+            appBar: bar ? const PreferredSize(preferredSize: Size.fromHeight(56), child: SizedBox.expand()) : null,
+            body: Builder(builder: (context) {
+              paddingTop = MediaQuery.paddingOf(context).top;
+              return const SizedBox.expand(key: body);
+            }),
+          ),
+        )));
+        await tester.pumpAndSettle();
+        final r = tester.getRect(find.byKey(body));
+        cases.add({'bar': bar, 'extended': extended,
+          'body': [r.left, r.top, r.width, r.height], 'paddingTop': paddingTop});
+      }
+    }
+    print('NATIVELY_SCAFFOLD_ORACLE=${jsonEncode({'cases': cases})}');
+  });
+}

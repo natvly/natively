@@ -216,37 +216,40 @@ void main() {
   for (final c in cases) {
     test('${c.name}: body unchanged, action position and residual media', () {
       final observed = <String, MediaQueryData>{};
-      final root = NativeControlRoot(
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: MediaQuery(
-            data: MediaQueryData(
-              size: const Size(999, 999),
-              padding: EdgeInsets.only(top: 24, bottom: c.padding),
-              viewPadding: EdgeInsets.only(top: 24, bottom: c.persistent),
-              viewInsets: EdgeInsets.only(bottom: c.inset),
-              platformBrightness: Brightness.dark,
-              textScaleFactor: 1.25,
-              highContrast: true,
-              disableAnimations: true,
-            ),
-            child: Scaffold(
-              resizeToAvoidBottomInset: c.resize,
-              appBar: c.bars ? _Probe('top', observed, height: 56) : null,
-              body: _Probe('body', observed),
-              bottomNavigationBar: c.bars
-                  ? _Probe('bottom', observed, height: 48)
-                  : null,
-              floatingActionButton: _Probe(
-                'action',
-                observed,
-                width: 56,
-                height: 48,
+      final root =
+          NativeControlRoot(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: MediaQuery(
+                  data: MediaQueryData(
+                    size: const Size(999, 999),
+                    padding: EdgeInsets.only(top: 24, bottom: c.padding),
+                    viewPadding: EdgeInsets.only(top: 24, bottom: c.persistent),
+                    viewInsets: EdgeInsets.only(bottom: c.inset),
+                    platformBrightness: Brightness.dark,
+                    textScaleFactor: 1.25,
+                    highContrast: true,
+                    disableAnimations: true,
+                  ),
+                  child: Scaffold(
+                    resizeToAvoidBottomInset: c.resize,
+                    appBar: c.bars ? _Probe('top', observed, height: 56) : null,
+                    body: _Probe('body', observed),
+                    bottomNavigationBar: c.bars
+                        ? _Probe('bottom', observed, height: 48)
+                        : null,
+                    floatingActionButton: _Probe(
+                      'action',
+                      observed,
+                      width: 56,
+                      height: 48,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-      ).createElement()..mount(null, null);
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(Size(400, c.height)));
       final boxes = root
           .materialise(root)
@@ -254,9 +257,9 @@ void main() {
           .values
           .where((n) => n.id.value > 1)
           .toList();
-      expect(boxes[c.bars ? 1 : 0].frame, c.body);
+      expect(boxes[c.bars ? 2 : 0].frame, c.body);
       expect(
-        boxes[c.bars ? 2 : 1].frame,
+        boxes[c.bars ? 3 : 1].frame,
         Rect.fromLTWH(328, c.actionY, 56, 48),
       );
       expect(boxes.length, c.bars ? 4 : 2); // No native floating hit surface.
@@ -282,21 +285,26 @@ void main() {
 
   for (final direction in TextDirection.values) {
     test('$direction: asymmetric residual padding and trailing margin', () {
-      final root = NativeControlRoot(
-        child: Directionality(
-          textDirection: direction,
-          child: const MediaQuery(
-            data: MediaQueryData(padding: EdgeInsets.only(left: 30, right: 10)),
-            child: Scaffold(
-              floatingActionButton: SizedBox(
-                width: 56,
-                height: 48,
-                child: DecoratedBox(decoration: BoxDecoration()),
+      final root =
+          NativeControlRoot(
+              child: Directionality(
+                textDirection: direction,
+                child: const MediaQuery(
+                  data: MediaQueryData(
+                    padding: EdgeInsets.only(left: 30, right: 10),
+                  ),
+                  child: Scaffold(
+                    floatingActionButton: SizedBox(
+                      width: 56,
+                      height: 48,
+                      child: DecoratedBox(decoration: BoxDecoration()),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-      ).createElement()..mount(null, null);
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
       final action = root.materialise(root).nodes.values.last;
       expect(
@@ -309,26 +317,29 @@ void main() {
   }
 
   test('smaller route viewport uses local constraints and local media', () {
-    final root = const NativeControlRoot(
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: MediaQuery(
-          data: MediaQueryData(
-            size: Size(999, 999),
-            viewInsets: EdgeInsets.only(bottom: 120),
-          ),
-          child: Scaffold(
-            appBar: SizedBox(height: 40),
-            bottomNavigationBar: SizedBox(height: 30),
-            floatingActionButton: SizedBox(
-              width: 56,
-              height: 48,
-              child: DecoratedBox(decoration: BoxDecoration()),
+    final root =
+        const NativeControlRoot(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: MediaQuery(
+                data: MediaQueryData(
+                  size: Size(999, 999),
+                  viewInsets: EdgeInsets.only(bottom: 120),
+                ),
+                child: Scaffold(
+                  appBar: SizedBox(height: 40),
+                  bottomNavigationBar: SizedBox(height: 30),
+                  floatingActionButton: SizedBox(
+                    width: 56,
+                    height: 48,
+                    child: DecoratedBox(decoration: BoxDecoration()),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
-    ).createElement()..mount(null, null);
+          ).createElement()
+          ..assignScheduler(DeterministicScheduler())
+          ..mount(null, null);
     root.layoutNode.layout(BoxConstraints.tight(const Size(360, 500)));
     expect(
       root.materialise(root).nodes.values.last.frame,
@@ -339,9 +350,12 @@ void main() {
   });
 
   test('null slot retains Scaffold without MediaQuery or Directionality', () {
-    final root = const NativeControlRoot(
-      child: Scaffold(body: DecoratedBox(decoration: BoxDecoration())),
-    ).createElement()..mount(null, null);
+    final root =
+        const NativeControlRoot(
+            child: Scaffold(body: DecoratedBox(decoration: BoxDecoration())),
+          ).createElement()
+          ..assignScheduler(DeterministicScheduler())
+          ..mount(null, null);
     root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
     expect(
       root.materialise(root).nodes.values.last.frame,
@@ -431,30 +445,35 @@ void main() {
         in (fixture['cases'] as List<Object?>).cast<Map<String, Object?>>()) {
       final bars = c['bars'] as bool;
       final observed = <String, MediaQueryData>{};
-      final root = NativeControlRoot(
-        child: Directionality(
-          textDirection: c['direction'] == 'ltr'
-              ? TextDirection.ltr
-              : TextDirection.rtl,
-          child: MediaQuery(
-            data: const MediaQueryData(
-              padding: EdgeInsets.only(top: 24, bottom: 20),
-              viewPadding: EdgeInsets.only(top: 24, bottom: 20),
-            ),
-            child: Scaffold(
-              appBar: bars ? const SizedBox(height: 56) : null,
-              bottomNavigationBar: bars ? const SizedBox(height: 48) : null,
-              body: _Probe('body', observed),
-              floatingActionButton: _Probe(
-                'action',
-                observed,
-                width: 56,
-                height: 48,
+      final root =
+          NativeControlRoot(
+              child: Directionality(
+                textDirection: c['direction'] == 'ltr'
+                    ? TextDirection.ltr
+                    : TextDirection.rtl,
+                child: MediaQuery(
+                  data: const MediaQueryData(
+                    padding: EdgeInsets.only(top: 24, bottom: 20),
+                    viewPadding: EdgeInsets.only(top: 24, bottom: 20),
+                  ),
+                  child: Scaffold(
+                    appBar: bars ? const SizedBox(height: 56) : null,
+                    bottomNavigationBar: bars
+                        ? const SizedBox(height: 48)
+                        : null,
+                    body: _Probe('body', observed),
+                    floatingActionButton: _Probe(
+                      'action',
+                      observed,
+                      width: 56,
+                      height: 48,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-      ).createElement()..mount(null, null);
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
       final boxes = root
           .materialise(root)
@@ -560,23 +579,26 @@ void main() {
     'exhausted safe-area pocket constrains action to valid finite geometry',
     () {
       final observed = <String, MediaQueryData>{};
-      final root = NativeControlRoot(
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: MediaQuery(
-            data: const MediaQueryData(padding: EdgeInsets.all(20)),
-            child: Scaffold(
-              body: _Probe('body', observed),
-              floatingActionButton: _Probe(
-                'action',
-                observed,
-                width: 56,
-                height: 48,
+      final root =
+          NativeControlRoot(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: MediaQuery(
+                  data: const MediaQueryData(padding: EdgeInsets.all(20)),
+                  child: Scaffold(
+                    body: _Probe('body', observed),
+                    floatingActionButton: _Probe(
+                      'action',
+                      observed,
+                      width: 56,
+                      height: 48,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-      ).createElement()..mount(null, null);
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(const Size(40, 40)));
       final boxes = root
           .materialise(root)

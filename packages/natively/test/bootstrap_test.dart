@@ -12,8 +12,12 @@ import 'package:natively_foundation/natively_foundation.dart'
     show AppLinkConfiguration;
 import 'package:natively_framework/natively_framework.dart'
     show StatefulElement;
+import 'package:natively_layout/natively_layout.dart'
+    show LayoutNode, MultiChildLayoutNode, StackLayoutNode, StackFit;
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_runtime/natively_runtime.dart';
+import 'package:natively_widgets/natively_widgets.dart'
+    show MultiChildLayoutElement, MultiChildLayoutWidget;
 import 'package:natively_widgets/src/native_control.dart';
 import 'package:natively_widgets/src/navigation/mounted_host.dart';
 import 'package:natively_widgets/src/navigation/navigator.dart'
@@ -31,6 +35,104 @@ final void Function(Pointer<Void>) _posixFree = _processLib
     .lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
       'free',
     );
+
+// Exercises measured configuration through the real application transaction.
+class _MeasuredBootstrapWidget extends MultiChildLayoutWidget {
+  const _MeasuredBootstrapWidget({required this.body, this.fail});
+
+  final Widget body;
+  final bool Function()? fail;
+
+  @override
+  MultiChildLayoutElement createElement() => _MeasuredBootstrapElement(this);
+
+  @override
+  LayoutNode createLayoutNode() =>
+      throw StateError('Element installs callback');
+
+  @override
+  void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {
+    layoutNode.markNeedsLayout();
+  }
+}
+
+class _MeasuredBootstrapElement extends MultiChildLayoutElement {
+  _MeasuredBootstrapElement(super.widget);
+
+  @override
+  List<Widget> get childConfigurations => [
+    _BootstrapBodyBoundary(body: (widget as _MeasuredBootstrapWidget).body),
+    const SafeArea(bottom: false, child: SizedBox(height: 56)),
+    const SizedBox(height: 48),
+  ];
+
+  @override
+  MultiChildLayoutNode createLayoutNode() => MultiChildLayoutNode.measuredSlots(
+    configureBody: (top, _) {
+      final configuration = widget as _MeasuredBootstrapWidget;
+      final media = MediaQuery.of(this);
+      scheduler!.runLayoutConfiguration(children.first, () {
+        (children.first as _BootstrapBodyElement).configure(
+          media.copyWith(padding: media.padding.copyWith(top: top)),
+        );
+        if (configuration.fail?.call() ?? false) {
+          throw StateError('injected measured layout failure');
+        }
+      });
+      return true;
+    },
+  );
+}
+
+class _BootstrapBodyBoundary extends MultiChildLayoutWidget {
+  const _BootstrapBodyBoundary({required this.body});
+
+  final Widget body;
+
+  @override
+  MultiChildLayoutElement createElement() => _BootstrapBodyElement(this);
+
+  @override
+  LayoutNode createLayoutNode() => StackLayoutNode(fit: StackFit.expand);
+
+  @override
+  void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {}
+}
+
+class _BootstrapBodyElement extends MultiChildLayoutElement {
+  _BootstrapBodyElement(super.widget);
+
+  Widget _configuration = const SizedBox.shrink();
+
+  @override
+  List<Widget> get childConfigurations => [_configuration];
+
+  void configure(MediaQueryData media) {
+    _configuration = MediaQuery(
+      data: media,
+      child: (widget as _BootstrapBodyBoundary).body,
+    );
+    configureChild(0, _configuration);
+  }
+}
+
+class _BootstrapMediaConsumer extends StatefulWidget {
+  const _BootstrapMediaConsumer(this.observe);
+
+  final void Function(State, MediaQueryData) observe;
+
+  @override
+  State<_BootstrapMediaConsumer> createState() =>
+      _BootstrapMediaConsumerState();
+}
+
+class _BootstrapMediaConsumerState extends State<_BootstrapMediaConsumer> {
+  @override
+  Widget build(BuildContext context) {
+    widget.observe(this, MediaQuery.of(context));
+    return const DecoratedBox(decoration: BoxDecoration());
+  }
+}
 
 class _MountObservedControl extends NativeControl {
   const _MountObservedControl(this.onMounted);
@@ -1105,6 +1207,205 @@ void main() {
   });
 
   group('Natively canonical bootstrap (runApp)', () {
+    test(
+      'measured real bootstrap stages first root before materialisation',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final observed = <MediaQueryData>[];
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        bindings.onApply = () {
+          expect(observed.last.size, const Size(393, 852));
+          expect(observed.last.padding.top, 115); // 59 safe + 56 content.
+          expect(bindings.mountCount, 0);
+        };
+
+        runApp(
+          _MeasuredBootstrapWidget(
+            body: _BootstrapMediaConsumer((_, media) => observed.add(media)),
+          ),
+        );
+        final session = activeSessionForTesting!;
+        expect(
+          session.rootElement.layoutNode.constraints,
+          BoxConstraints.tight(const Size(393, 852)),
+        );
+        expect(bindings.applyCount, 1);
+        expect(bindings.mountCount, 1);
+        expect(session.layoutOwner.hasPendingLayout, isFalse);
+        expect(session.engine.dirtyQueue.hasLiveScheduledWork, isFalse);
+      },
+    );
+
+    test(
+      'measured viewport coalesces current media and retries without publication',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final observed = <MediaQueryData>[];
+        final states = <State>[];
+        var fail = false;
+        final retainedBody = _BootstrapMediaConsumer((state, media) {
+          states.add(state);
+          observed.add(media);
+        });
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        runApp(_MeasuredBootstrapWidget(body: retainedBody, fail: () => fail));
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final root = session.rootElement;
+        final ids = session.engine.committedSnapshot.nodes.keys.toSet();
+        final initial = session.currentMediaQueryData;
+        session.updateEnvironment(
+          initial.copyWith(
+            size: const Size(500, 900),
+            padding: const EdgeInsets.only(top: 24),
+          ),
+          TextDirection.ltr,
+        );
+        session.updateEnvironment(
+          initial.copyWith(
+            size: const Size(600, 700),
+            padding: const EdgeInsets.only(top: 30),
+          ),
+          TextDirection.ltr,
+        );
+        expect(
+          root.layoutNode.constraints,
+          BoxConstraints.tight(const Size(393, 852)),
+        );
+        expect(bindings.applyCount, 1);
+        bindings.onApply = () {
+          expect(observed.last.size, const Size(600, 700));
+          expect(observed.last.padding.top, 86);
+          expect(session.layoutOwner.hasPendingLayout, isFalse);
+          expect(session.engine.dirtyQueue.hasLiveScheduledWork, isFalse);
+        };
+        adapter.drain();
+        expect(
+          root.layoutNode.constraints,
+          BoxConstraints.tight(const Size(600, 700)),
+        );
+        expect(bindings.applyCount, 2);
+        expect(session.engine.committedSnapshot.nodes.keys.toSet(), ids);
+
+        // Same viewport: media alone changes measured T, retained body observes it.
+        bindings.onApply = () => expect(observed.last.padding.top, 96);
+        session.updateEnvironment(
+          session.currentMediaQueryData.copyWith(
+            padding: const EdgeInsets.only(top: 40),
+          ),
+          TextDirection.ltr,
+        );
+        adapter.drain();
+        expect(observed.last.padding.top, 96);
+
+        final commits = bindings.applyCount;
+        final snapshot = session.engine.committedSnapshot;
+        fail = true;
+        session.updateEnvironment(
+          session.currentMediaQueryData.copyWith(
+            size: const Size(640, 720),
+            padding: const EdgeInsets.only(top: 20),
+          ),
+          TextDirection.ltr,
+        );
+        expect(() => session.engine.flush(), throwsStateError);
+        expect(bindings.applyCount, commits);
+        expect(session.engine.committedSnapshot, same(snapshot));
+        expect(session.layoutOwner.hasPendingLayout, isTrue);
+        fail = false;
+        bindings.onApply = () {
+          expect(observed.last.size, const Size(640, 720));
+          expect(observed.last.padding.top, 76);
+        };
+        session.engine.flush();
+        expect(bindings.applyCount, commits + 1);
+        expect(root.layoutNode.size, const Size(640, 720));
+        expect(session.layoutOwner.hasPendingLayout, isFalse);
+        expect(states.every((state) => identical(state, states.first)), isTrue);
+        adapter.drain();
+        expect(bindings.applyCount, commits + 1);
+      },
+    );
+
+    test(
+      'measured bootstrap reassembly retains identity and restart resets',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final states = <State>[];
+        final app = _MeasuredBootstrapWidget(
+          body: _BootstrapMediaConsumer((state, _) => states.add(state)),
+        );
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        runApp(app);
+        final session = activeSessionForTesting!;
+        final ids = session.engine.committedSnapshot.nodes.keys.toSet();
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(activeSessionForTesting, same(session));
+        expect(states.last, same(states.first));
+        expect(session.engine.committedSnapshot.nodes.keys.toSet(), ids);
+        adapter.restartHook!();
+        expect(session.rootElement.mounted, isFalse);
+        expect(bindings.dispatcherRegistered, isFalse);
+        runApp(app);
+        expect(activeSessionForTesting, isNot(same(session)));
+        expect(states.last, isNot(same(states.first)));
+        expect(bindings.resetCount, 3);
+      },
+    );
+
+    test(
+      'public extended Scaffold uses bootstrap reload and restart lifecycle',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final states = <State>[];
+        final observed = <MediaQueryData>[];
+        final app = Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: const SizedBox(height: 56),
+          body: _BootstrapMediaConsumer((state, media) {
+            states.add(state);
+            observed.add(media);
+          }),
+        );
+        setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+        bindings.onApply = () => expect(observed.last.padding.top, 115);
+        runApp(app);
+        final session = activeSessionForTesting!;
+        final ids = session.engine.committedSnapshot.nodes.keys.toSet();
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(states.last, same(states.first));
+        expect(session.engine.committedSnapshot.nodes.keys.toSet(), ids);
+
+        bindings.onApply = () {
+          expect(observed.last.size, const Size(500, 700));
+          expect(observed.last.padding.top, 86);
+        };
+        session.updateEnvironment(
+          session.currentMediaQueryData.copyWith(
+            size: const Size(500, 700),
+            padding: const EdgeInsets.only(top: 30),
+          ),
+          TextDirection.ltr,
+        );
+        adapter.drain();
+        expect(states.last, same(states.first));
+        expect(session.engine.committedSnapshot.nodes.keys.toSet(), ids);
+
+        adapter.restartHook!();
+        bindings.onApply = () => expect(observed.last.padding.top, 115);
+        runApp(app);
+        expect(activeSessionForTesting, isNot(same(session)));
+        expect(states.last, isNot(same(states.first)));
+        expect(bindings.resetCount, 3);
+      },
+    );
+
     test('native malformed cold read reports once without Home', () async {
       final bindings = _MockBindings();
       final adapter = _FakeAdapter();
@@ -3752,6 +4053,7 @@ void main() {
           session.currentMediaQueryData.systemGestureInsets,
           const EdgeInsets.fromLTRB(20, 0, 20, 12),
         );
+        fakeAdapter.drain();
         expect(
           session.rootElement.layoutNode.constraints,
           BoxConstraints.tight(const Size(844, 390)),
@@ -3797,6 +4099,7 @@ void main() {
         );
 
         final initialRoot = session.rootElement;
+        fakeAdapter.drain();
         expect(
           session.rootElement.layoutNode.constraints,
           BoxConstraints.tight(const Size(500, 900)),

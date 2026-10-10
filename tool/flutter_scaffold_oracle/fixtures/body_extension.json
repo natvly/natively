@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "bar": false,
+      "extended": false,
+      "body": [
+        0.0,
+        0.0,
+        400.0,
+        800.0
+      ],
+      "paddingTop": 24.0
+    },
+    {
+      "bar": false,
+      "extended": true,
+      "body": [
+        0.0,
+        0.0,
+        400.0,
+        800.0
+      ],
+      "paddingTop": 24.0
+    },
+    {
+      "bar": true,
+      "extended": false,
+      "body": [
+        0.0,
+        80.0,
+        400.0,
+        720.0
+      ],
+      "paddingTop": 0.0
+    },
+    {
+      "bar": true,
+      "extended": true,
+      "body": [
+        0.0,
+        0.0,
+        400.0,
+        800.0
+      ],
+      "paddingTop": 80.0
+    }
+  ],
+  "oracle": {
+    "flutter_version": "3.47.2",
+    "dart_version": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "fixture_schema_version": 1,
+    "generation_date": "2026-10-10T16:21:55.743916Z",
+    "generator": "tool/flutter_scaffold_oracle/generate.dart"
+  }
+}

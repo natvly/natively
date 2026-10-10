@@ -3,11 +3,24 @@
 // Conforms to docs/NODE_MODEL.md and docs/LAYOUT.md.
 
 import 'dart:collection';
+import 'dart:math' as math;
 
+import 'package:natively_geometry/natively_geometry.dart';
+
+import 'box_constraints.dart';
 import 'layout_node.dart';
+import 'parent_data.dart';
 
 /// A [LayoutNode] that manages an ordered collection of layout children.
 abstract class MultiChildLayoutNode extends LayoutNode {
+  MultiChildLayoutNode();
+
+  /// Internal measured-slot adapter: native order is body, top, bottom.
+  /// The callback configures current descendants and returns top overlap.
+  factory MultiChildLayoutNode.measuredSlots({
+    required bool Function(double topHeight, double bottomHeight) configureBody,
+  }) = _MeasuredSlotLayoutNode;
+
   final List<LayoutNode> _children = [];
   late final List<LayoutNode> _childrenView = UnmodifiableListView(_children);
 
@@ -94,5 +107,64 @@ abstract class MultiChildLayoutNode extends LayoutNode {
     for (var i = 0; i < _children.length; i++) {
       visitor(_children[i]);
     }
+  }
+}
+
+class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
+  _MeasuredSlotLayoutNode({required this.configureBody});
+
+  final bool Function(double topHeight, double bottomHeight) configureBody;
+
+  String? _lastOverflowMessage;
+
+  @override
+  void performLayout() {
+    final incoming = constraints!;
+    if (!incoming.hasBoundedWidth || !incoming.hasBoundedHeight) {
+      throw StateError('Measured screen slots require finite constraints.');
+    }
+    if (childCount != 3) {
+      throw StateError('Measured screen slots require body, top and bottom.');
+    }
+    size = incoming.biggest;
+    final barConstraints = BoxConstraints.tightFor(width: size.width);
+    children[1].layout(barConstraints, parentUsesSize: true);
+    children[2].layout(barConstraints, parentUsesSize: true);
+    final topHeight = children[1].size.height;
+    final bottomHeight = children[2].size.height;
+    final overlapTop = configureBody(topHeight, bottomHeight);
+    assert(() {
+      final requiredHeight = (overlapTop ? 0.0 : topHeight) + bottomHeight;
+      final overflow = requiredHeight - size.height;
+      final message = overflow > 0
+          ? 'A Natively Flex overflowed by ${overflow.toStringAsFixed(1)} logical '
+                'pixels on the bottom. direction=vertical, '
+                'available=${size.height.toStringAsFixed(1)}, '
+                'required=${requiredHeight.toStringAsFixed(1)}. '
+                'For a Row with wide children, consider wrapping children that should '
+                'share the available width in Flexible or Expanded.'
+          : null;
+      if (message != null && message != _lastOverflowMessage) {
+        print('[Natively.Layout] $message');
+      }
+      _lastOverflowMessage = message;
+      return true;
+    }());
+
+    // Reconciliation can replace the body node. Fetch it after configuration.
+    final body = children[0];
+    final bodyTop = overlapTop ? 0.0 : topHeight;
+    final bodyHeight = math.max(0.0, size.height - bodyTop - bottomHeight);
+    body.layout(
+      BoxConstraints.tight(Size(size.width, bodyHeight)),
+      parentUsesSize: true,
+    );
+    (body.parentData as BoxParentData).offset = Offset(0, bodyTop);
+    (children[1].parentData as BoxParentData).offset = Offset.zero;
+    // Preserve ordinary non-flex overflow positioning when bars exceed height.
+    (children[2].parentData as BoxParentData).offset = Offset(
+      0,
+      math.max(overlapTop ? 0 : topHeight, size.height - bottomHeight),
+    );
   }
 }

@@ -34,6 +34,75 @@ class ProductionDirtyQueue implements ElementScheduler {
   final Map<Element, _ScheduledElement> _scheduled = {};
   var _nextSequence = 0;
   bool _isFlushing = false;
+  bool _transactionOpen = false;
+  bool _layoutConfigurationAllowed = false;
+  int _maximumRebuilds = 1000;
+  int _transactionRebuilds = 0;
+  Element? _scopeRoot;
+  bool _escapedScope = false;
+
+  int get transactionRebuilds => _transactionRebuilds;
+
+  /// Engine-owned permission and allowance; never reset for individual scopes.
+  void beginTransaction(int maxRebuilds) {
+    if (_transactionOpen || _isFlushing) {
+      throw StateError('Recursive queue transaction.');
+    }
+    _transactionOpen = true;
+    _maximumRebuilds = maxRebuilds;
+    _transactionRebuilds = 0;
+  }
+
+  void permitLayoutConfiguration(bool allowed) {
+    if (!_transactionOpen) throw StateError('No queue transaction.');
+    _layoutConfigurationAllowed = allowed;
+  }
+
+  void endTransaction() {
+    _layoutConfigurationAllowed = false;
+    _transactionOpen = false;
+  }
+
+  /// Prunes consumed/inactive records before the engine's publication boundary.
+  bool get hasLiveScheduledWork {
+    for (final element in _scheduled.keys.toList()) {
+      if (!element.isActive || !element.dirty) {
+        final record = _scheduled.remove(element)!;
+        _removeFromBucket(record.depth, record.sequence);
+      }
+    }
+    return _scheduled.isNotEmpty;
+  }
+
+  @override
+  void runLayoutConfiguration(Element scopeRoot, void Function() configure) {
+    if (!_layoutConfigurationAllowed || _isFlushing) {
+      throw StateError(
+        'Layout configuration outside permitted layout or reentrantly.',
+      );
+    }
+    if (hasLiveScheduledWork &&
+        _scheduled.keys.any(
+          (element) => !element.isActiveDescendantOf(scopeRoot),
+        )) {
+      throw StateError('Pending builds outside layout configuration scope.');
+    }
+    _scopeRoot = scopeRoot;
+    _escapedScope = false;
+    _isFlushing = true;
+    try {
+      configure();
+      _drain();
+    } catch (_) {
+      scopeRoot.scheduleDirtyDescendantsForRetry();
+      onWorkScheduled?.call();
+      rethrow;
+    } finally {
+      _isFlushing = false;
+      _scopeRoot = null;
+      _escapedScope = false;
+    }
+  }
 
   bool get isFlushing => _isFlushing;
   bool get hasScheduledWork => _scheduled.isNotEmpty;
@@ -48,7 +117,13 @@ class ProductionDirtyQueue implements ElementScheduler {
     );
     _scheduled[element] = record;
     _bucket(record.depth)[record.sequence] = element;
-    onWorkScheduled?.call();
+    final scope = _scopeRoot;
+    if (scope != null &&
+        element.isActive &&
+        !element.isActiveDescendantOf(scope)) {
+      _escapedScope = true;
+    }
+    if (scope == null || _escapedScope) onWorkScheduled?.call();
   }
 
   /// Re-buckets an already-scheduled element after framework-owned reparenting.
@@ -80,65 +155,72 @@ class ProductionDirtyQueue implements ElementScheduler {
       );
     }
 
-    var rebuilds = 0;
+    final ownTransaction = !_transactionOpen;
+    if (ownTransaction) beginTransaction(maxRebuilds);
+    final before = _transactionRebuilds;
     _isFlushing = true;
     try {
-      while (_scheduled.isNotEmpty) {
-        final minDepth = _depthBuckets.firstKey()!;
-        final bucket = _depthBuckets[minDepth]!;
-        final sequence = bucket.firstKey()!;
-        final element = bucket.remove(sequence)!;
-        if (bucket.isEmpty) _depthBuckets.remove(minDepth);
+      _drain();
+      return _transactionRebuilds - before;
+    } finally {
+      _isFlushing = false;
+      if (ownTransaction) endTransaction();
+    }
+  }
 
-        final record = _scheduled.remove(element)!;
+  void _drain() {
+    while (_scheduled.isNotEmpty) {
+      // Let the notifying/build callback finish, then reject escaped work.
+      if (_escapedScope) {
+        throw StateError('Build escaped layout configuration scope.');
+      }
+      final minDepth = _depthBuckets.firstKey()!;
+      final bucket = _depthBuckets[minDepth]!;
+      final sequence = bucket.firstKey()!;
+      final element = bucket[sequence]!;
+      final record = _scheduled[element]!;
 
-        // Defensive self-healing for callers that changed a synthetic/test
-        // Element depth without notifying the queue. An actual framework
-        // reparent must call [rescheduleForDepthChange] at depth-change time so
-        // a decrease cannot wait behind deeper buckets.
-        if (element.depth != record.depth && element.mounted && element.dirty) {
-          final updated = _ScheduledElement(
+      if (element.isActive && element.dirty) {
+        if (_scopeRoot != null && !element.isActiveDescendantOf(_scopeRoot!)) {
+          throw StateError('Build outside layout configuration scope.');
+        }
+        if (element.depth != record.depth) {
+          rescheduleForDepthChange(element);
+          continue;
+        }
+        // Preserve the unprocessed record and its FIFO sequence on exhaustion.
+        if (_transactionRebuilds >= _maximumRebuilds) {
+          throw StateError(
+            'ProductionDirtyQueue exceeded maximum rebuild limit '
+            '($_maximumRebuilds). Possible circular setState loop detected.',
+          );
+        }
+      }
+      _removeFromBucket(record.depth, record.sequence);
+      _scheduled.remove(element);
+      if (!element.isActive || !element.dirty) continue;
+
+      _transactionRebuilds++;
+      try {
+        element.rebuild();
+      } catch (_) {
+        final replacement = _scheduled.remove(element);
+        if (replacement != null) {
+          _removeFromBucket(replacement.depth, replacement.sequence);
+        }
+        if (element.isActive && element.dirty) {
+          final restored = _ScheduledElement(
             depth: element.depth,
             sequence: record.sequence,
           );
-          _scheduled[element] = updated;
-          _bucket(updated.depth)[updated.sequence] = element;
-          continue;
+          _scheduled[element] = restored;
+          _bucket(restored.depth)[restored.sequence] = element;
         }
-
-        if (element.mounted && element.dirty) {
-          rebuilds++;
-          if (rebuilds > maxRebuilds) {
-            throw StateError(
-              'ProductionDirtyQueue exceeded maximum rebuild limit ($maxRebuilds). '
-              'Possible circular setState loop detected.',
-            );
-          }
-          try {
-            element.rebuild();
-          } catch (_) {
-            // Failed rebuilds remain pending. Preserve first-scheduled FIFO
-            // ordering even if the failing rebuild changed depth or attempted
-            // to reschedule itself before throwing.
-            final replacement = _scheduled.remove(element);
-            if (replacement != null) {
-              _removeFromBucket(replacement.depth, replacement.sequence);
-            }
-            if (element.mounted && element.dirty) {
-              final restored = _ScheduledElement(
-                depth: element.depth,
-                sequence: record.sequence,
-              );
-              _scheduled[element] = restored;
-              _bucket(restored.depth)[restored.sequence] = element;
-            }
-            rethrow;
-          }
-        }
+        rethrow;
       }
-      return rebuilds;
-    } finally {
-      _isFlushing = false;
+    }
+    if (_escapedScope) {
+      throw StateError('Build escaped layout configuration scope.');
     }
   }
 

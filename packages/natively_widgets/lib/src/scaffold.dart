@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
@@ -5,8 +7,8 @@ import 'package:natively_layout/natively_layout.dart';
 import 'align.dart';
 import 'decorated_box.dart';
 import 'decoration.dart';
-import 'flex.dart';
 import 'media_query.dart';
+import 'multi_child_layout_widget.dart';
 import 'native_theme.dart';
 import 'padding.dart';
 import 'safe_area.dart';
@@ -16,7 +18,7 @@ import 'stack.dart';
 /// Optional finite screen composition with generic application-widget bars.
 ///
 /// The body retains unconsumed safe-area information. Bottom keyboard exclusion
-/// defaults to enabled; native navigation/chrome and body extension are absent.
+/// defaults to enabled. Bars are generic widgets rather than native chrome.
 class Scaffold extends StatelessWidget {
   const Scaffold({
     super.key,
@@ -26,6 +28,7 @@ class Scaffold extends StatelessWidget {
     this.floatingActionButton,
     this.backgroundColor,
     this.resizeToAvoidBottomInset,
+    this.extendBodyBehindAppBar = false,
   });
 
   final Widget? body;
@@ -40,6 +43,11 @@ class Scaffold extends StatelessWidget {
   final Color? backgroundColor;
   final bool? resizeToAvoidBottomInset;
 
+  /// Extends the body beneath a present generic appBar. Body media top padding
+  /// contains its current measured occupied height for explicit SafeArea and
+  /// automatic scroll padding consumers. Native chrome is unaffected.
+  final bool extendBodyBehindAppBar;
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
@@ -53,37 +61,13 @@ class Scaffold extends StatelessWidget {
             ? null
             : Theme.backgroundColorOf(context));
 
-    // All three branches remain present. Replacing an empty bar cannot move
-    // the compatible body to a different reconciliation slot.
-    Widget column = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _ScaffoldBar(content: appBar, top: true, hasMedia: media != null),
-        Expanded(
-          child: columnMedia == null
-              ? _ScaffoldBody(
-                  body: body,
-                  floatingActionButton: floatingActionButton,
-                  hasMedia: false,
-                )
-              : MediaQuery(
-                  data: columnMedia.removePadding(
-                    removeTop: appBar != null,
-                    removeBottom: bottomNavigationBar != null,
-                  ),
-                  child: _ScaffoldBody(
-                    body: body,
-                    floatingActionButton: floatingActionButton,
-                    hasMedia: true,
-                  ),
-                ),
-        ),
-        _ScaffoldBar(
-          content: bottomNavigationBar,
-          top: false,
-          hasMedia: media != null,
-        ),
-      ],
+    Widget column = _ScaffoldSlots(
+      media: columnMedia,
+      body: body,
+      appBar: appBar,
+      bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: floatingActionButton,
+      extendBodyBehindAppBar: extendBodyBehindAppBar,
     );
     if (columnMedia != null) {
       column = MediaQuery(data: columnMedia, child: column);
@@ -100,6 +84,163 @@ class Scaffold extends StatelessWidget {
         child: column,
       ),
     );
+  }
+}
+
+// Stable logical slots are body, top, bottom. Native projection paints bar
+// leaves after body/action leaves; only real bar bounds intercept interaction.
+class _ScaffoldSlots extends MultiChildLayoutWidget {
+  const _ScaffoldSlots({
+    required this.media,
+    required this.body,
+    required this.appBar,
+    required this.bottomNavigationBar,
+    required this.floatingActionButton,
+    required this.extendBodyBehindAppBar,
+  });
+
+  final MediaQueryData? media;
+  final Widget? body;
+  final Widget? appBar;
+  final Widget? bottomNavigationBar;
+  final Widget? floatingActionButton;
+  final bool extendBodyBehindAppBar;
+
+  @override
+  MultiChildLayoutElement createElement() => _ScaffoldSlotsElement(this);
+
+  @override
+  LayoutNode createLayoutNode() =>
+      throw StateError('Scaffold Element installs the measured callback.');
+
+  @override
+  void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {}
+}
+
+class _ScaffoldSlotsElement extends MultiChildLayoutElement {
+  _ScaffoldSlotsElement(_ScaffoldSlots super.widget);
+
+  @override
+  List<Widget> get childConfigurations {
+    final configuration = widget as _ScaffoldSlots;
+    return [
+      const _ScaffoldBodyBoundary(),
+      _ScaffoldBar(
+        content: configuration.appBar,
+        top: true,
+        hasMedia: configuration.media != null,
+      ),
+      _ScaffoldBar(
+        content: configuration.bottomNavigationBar,
+        top: false,
+        hasMedia: configuration.media != null,
+      ),
+    ];
+  }
+
+  @override
+  MultiChildLayoutNode createLayoutNode() =>
+      MultiChildLayoutNode.measuredSlots(configureBody: _configureBody);
+
+  @override
+  void update(covariant _ScaffoldSlots newWidget) {
+    final previous = widget as _ScaffoldSlots;
+    if (previous.media != newWidget.media ||
+        !identical(previous.body, newWidget.body) ||
+        !identical(
+          previous.floatingActionButton,
+          newWidget.floatingActionButton,
+        ) ||
+        previous.extendBodyBehindAppBar != newWidget.extendBodyBehindAppBar ||
+        (previous.appBar == null) != (newWidget.appBar == null) ||
+        (previous.bottomNavigationBar == null) !=
+            (newWidget.bottomNavigationBar == null)) {
+      layoutNode.markNeedsLayout();
+    }
+    super.update(newWidget);
+  }
+
+  bool _configureBody(double topHeight, double bottomHeight) {
+    final configuration = widget as _ScaffoldSlots;
+    final extended =
+        configuration.extendBodyBehindAppBar && configuration.appBar != null;
+    var residual = configuration.media?.removePadding(
+      removeTop: configuration.appBar != null,
+      removeBottom: configuration.bottomNavigationBar != null,
+    );
+    if (extended && residual != null) {
+      residual = residual.copyWith(
+        padding: residual.padding.copyWith(
+          top: math.max(residual.padding.top, topHeight),
+        ),
+      );
+    }
+
+    final boundary = children.first as _ScaffoldBodyBoundaryElement;
+    final currentScheduler = scheduler;
+    if (currentScheduler == null) {
+      throw StateError('Measured Scaffold requires the framework scheduler.');
+    }
+    currentScheduler.runLayoutConfiguration(boundary, () {
+      boundary.configure(
+        residual,
+        configuration.body,
+        configuration.floatingActionButton,
+      );
+    });
+    return extended;
+  }
+}
+
+class _ScaffoldBodyBoundary extends MultiChildLayoutWidget {
+  const _ScaffoldBodyBoundary();
+
+  @override
+  MultiChildLayoutElement createElement() => _ScaffoldBodyBoundaryElement(this);
+
+  @override
+  LayoutNode createLayoutNode() => StackLayoutNode(fit: StackFit.expand);
+
+  @override
+  void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {}
+}
+
+class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement {
+  _ScaffoldBodyBoundaryElement(_ScaffoldBodyBoundary super.widget);
+
+  Widget? _configuration;
+  MediaQueryData? _media;
+  Widget? _body;
+  Widget? _action;
+
+  @override
+  List<Widget> get childConfigurations => [
+    _configuration ?? const SizedBox.shrink(),
+  ];
+
+  void configure(MediaQueryData? media, Widget? body, Widget? action) {
+    if (_configuration != null &&
+        _media == media &&
+        identical(_body, body) &&
+        identical(_action, action)) {
+      return;
+    }
+
+    final content = _ScaffoldBody(
+      body: body,
+      floatingActionButton: action,
+      hasMedia: media != null,
+    );
+    final next = media == null
+        ? content
+        : MediaQuery(data: media, child: content);
+    // Record only after reconciliation succeeds; a failed direct update remains
+    // eligible for the existing retry path with current measured inputs.
+    configureChild(0, next);
+    _configuration = next;
+    _media = media;
+    _body = body;
+    _action = action;
   }
 }
 

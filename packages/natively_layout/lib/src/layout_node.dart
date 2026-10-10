@@ -187,12 +187,18 @@ abstract class LayoutNode {
     _constraints = constraints;
     _relayoutBoundary = newRelayoutBoundary;
 
-    performLayout();
-    assert(
-      _size != null,
-      'performLayout() on $runtimeType did not assign a valid size.',
-    );
-    _needsLayout = false;
+    try {
+      performLayout();
+      assert(
+        _size != null,
+        'performLayout() on $runtimeType did not assign a valid size.',
+      );
+      _needsLayout = false;
+    } catch (_) {
+      // Changed constraints must not make a failed clean node look cached.
+      markNeedsLayout();
+      rethrow;
+    }
   }
 
   /// Subclasses override this method to execute their specific layout algorithm.

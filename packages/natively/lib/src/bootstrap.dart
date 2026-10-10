@@ -400,12 +400,6 @@ class NativelySession {
     _currentMediaQueryData = data;
     _currentTextDirection = direction;
 
-    final newConstraints = BoxConstraints.tight(newSize);
-    if (rootElement.layoutNode.constraints != newConstraints) {
-      rootElement.layoutNode.layout(newConstraints);
-      rootElement.markNativeGeometryChanged(rootElement);
-    }
-
     rootElement.update(
       NativeControlRoot(
         measurementService: measurementService,
@@ -420,6 +414,7 @@ class NativelySession {
       ),
     );
     rootElement.markNeedsBuild();
+    layoutOwner.stageRootConstraints(BoxConstraints.tight(newSize));
     runtimeSession.requestFlush();
   }
 
@@ -683,9 +678,8 @@ void _runApp(Widget app) {
   try {
     mounted = true;
     root.mount(null, null);
-    root.layoutNode.attach(layoutOwner);
-
-    root.layoutNode.layout(BoxConstraints.tight(viewportSize));
+    layoutOwner.rootNode = root.layoutNode;
+    layoutOwner.stageRootConstraints(BoxConstraints.tight(viewportSize));
 
     engine.materializer = DelegateNativeTreeMaterializer(
       root.materialise,

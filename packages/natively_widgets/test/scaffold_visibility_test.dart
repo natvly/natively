@@ -171,49 +171,52 @@ void main() {
       'presentation boundary uses its original local occlusion / resize=$resize',
       () async {
         final focus = FocusNode();
-        final root = NativeControlRoot(
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: MediaQuery(
-              data: const MediaQueryData(
-                size: Size(400, 800),
-                viewInsets: EdgeInsets.only(bottom: 300),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 50),
-                  NavigationPresentationRoot(
-                    key: const ValueKey('sheet'),
-                    environment: const MediaQueryData(
-                      size: Size(400, 500),
-                      viewInsets: EdgeInsets.only(bottom: 120),
+        final root =
+            NativeControlRoot(
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: MediaQuery(
+                    data: const MediaQueryData(
+                      size: Size(400, 800),
+                      viewInsets: EdgeInsets.only(bottom: 300),
                     ),
-                    textDirection: TextDirection.ltr,
-                    content: Scaffold(
-                      resizeToAvoidBottomInset: resize,
-                      appBar: const SizedBox(height: 40),
-                      bottomNavigationBar: const SizedBox(height: 30),
-                      body: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const SizedBox(height: 250),
-                            SizedBox(
-                              height: 40,
-                              child: TextField(focusNode: focus),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 50),
+                        NavigationPresentationRoot(
+                          key: const ValueKey('sheet'),
+                          environment: const MediaQueryData(
+                            size: Size(400, 500),
+                            viewInsets: EdgeInsets.only(bottom: 120),
+                          ),
+                          textDirection: TextDirection.ltr,
+                          content: Scaffold(
+                            resizeToAvoidBottomInset: resize,
+                            appBar: const SizedBox(height: 40),
+                            bottomNavigationBar: const SizedBox(height: 30),
+                            body: SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const SizedBox(height: 250),
+                                  SizedBox(
+                                    height: 40,
+                                    child: TextField(focusNode: focus),
+                                  ),
+                                  const SizedBox(height: 400),
+                                ],
+                              ),
                             ),
-                            const SizedBox(height: 400),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-        ).createElement()..mount(null, null);
+                ),
+              ).createElement()
+              ..assignScheduler(DeterministicScheduler())
+              ..mount(null, null);
         root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
         focus.requestFocus();
         await Future<void>.delayed(Duration.zero);

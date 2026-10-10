@@ -68,37 +68,46 @@ void main() {
     for (final bars in [false, true]) {
       test('$name / bars=$bars: rectangles and separate descendant media', () {
         final observed = <String, MediaQueryData>{};
-        final root = NativeControlRoot(
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: MediaQuery(
-              data: MediaQueryData(
-                size: const Size(999, 999), // Constraints, never media size.
-                padding: EdgeInsets.only(top: top, bottom: bottom),
-                viewPadding: EdgeInsets.only(top: top, bottom: persistent),
-                viewInsets: EdgeInsets.only(bottom: inset),
-                platformBrightness: Brightness.dark,
-                highContrast: true,
-                disableAnimations: true,
-                textScaleFactor: 1.25,
-              ),
-              child: Scaffold(
-                resizeToAvoidBottomInset: resize,
-                appBar: bars ? _Probe('top', observed, height: 56) : null,
-                body: _Probe('body', observed),
-                bottomNavigationBar: bars
-                    ? _Probe('bottom', observed, height: 48)
-                    : null,
-              ),
-            ),
-          ),
-        ).createElement()..mount(null, null);
+        final root =
+            NativeControlRoot(
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: MediaQuery(
+                    data: MediaQueryData(
+                      size: const Size(
+                        999,
+                        999,
+                      ), // Constraints, never media size.
+                      padding: EdgeInsets.only(top: top, bottom: bottom),
+                      viewPadding: EdgeInsets.only(
+                        top: top,
+                        bottom: persistent,
+                      ),
+                      viewInsets: EdgeInsets.only(bottom: inset),
+                      platformBrightness: Brightness.dark,
+                      highContrast: true,
+                      disableAnimations: true,
+                      textScaleFactor: 1.25,
+                    ),
+                    child: Scaffold(
+                      resizeToAvoidBottomInset: resize,
+                      appBar: bars ? _Probe('top', observed, height: 56) : null,
+                      body: _Probe('body', observed),
+                      bottomNavigationBar: bars
+                          ? _Probe('bottom', observed, height: 48)
+                          : null,
+                    ),
+                  ),
+                ),
+              ).createElement()
+              ..assignScheduler(DeterministicScheduler())
+              ..mount(null, null);
         root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
         final snapshot = root.materialise(root);
         final boxes = snapshot.nodes.values
             .where((n) => n.id.value > 1)
             .toList();
-        final body = bars ? boxes[1] : boxes.single;
+        final body = bars ? boxes.last : boxes.single;
         expect(
           body.frame,
           Rect.fromLTWH(
@@ -111,7 +120,7 @@ void main() {
         if (bars) {
           expect(boxes.first.frame, Rect.fromLTWH(0, top, 400, 56));
           expect(
-            boxes.last.frame,
+            boxes[1].frame,
             Rect.fromLTWH(0, columnHeight - bottomHeight, 400, 48),
           );
           expect(observed['top']!.padding, EdgeInsets.only(bottom: bottom));
@@ -242,23 +251,26 @@ void main() {
     for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
       test('${c.name} / $direction', () {
         final observed = <String, MediaQueryData>{};
-        final root = NativeControlRoot(
-          child: Directionality(
-            textDirection: direction,
-            child: MediaQuery(
-              data: c.media,
-              child: Scaffold(
-                appBar: _Probe('top', observed, height: c.top),
-                body: _Probe('body', observed),
-                bottomNavigationBar: _Probe(
-                  'bottom',
-                  observed,
-                  height: c.bottom,
+        final root =
+            NativeControlRoot(
+                child: Directionality(
+                  textDirection: direction,
+                  child: MediaQuery(
+                    data: c.media,
+                    child: Scaffold(
+                      appBar: _Probe('top', observed, height: c.top),
+                      body: _Probe('body', observed),
+                      bottomNavigationBar: _Probe(
+                        'bottom',
+                        observed,
+                        height: c.bottom,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
-        ).createElement()..mount(null, null);
+              ).createElement()
+              ..assignScheduler(DeterministicScheduler())
+              ..mount(null, null);
         root.layoutNode.layout(BoxConstraints.tight(c.size));
         final boxes = root
             .materialise(root)
@@ -268,8 +280,8 @@ void main() {
             .toList();
         expect(boxes.map((n) => n.frame).toList(), [
           c.topContent,
-          c.body,
           c.bottomContent,
+          c.body,
         ]);
         expect(observed['body']!.padding, c.residualPadding);
         expect(observed['body']!.viewPadding, c.residualViewPadding);
@@ -293,22 +305,27 @@ void main() {
   for (final bars in [(true, false), (false, true)]) {
     test('one slot $bars retains only the unconsumed edge', () {
       final observed = <String, MediaQueryData>{};
-      final root = NativeControlRoot(
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: MediaQuery(
-            data: const MediaQueryData(
-              padding: EdgeInsets.only(top: 24, bottom: 20),
-              viewPadding: EdgeInsets.only(top: 24, bottom: 20),
-            ),
-            child: Scaffold(
-              appBar: bars.$1 ? const SizedBox(height: 56) : null,
-              bottomNavigationBar: bars.$2 ? const SizedBox(height: 48) : null,
-              body: _Probe('body', observed),
-            ),
-          ),
-        ),
-      ).createElement()..mount(null, null);
+      final root =
+          NativeControlRoot(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: MediaQuery(
+                  data: const MediaQueryData(
+                    padding: EdgeInsets.only(top: 24, bottom: 20),
+                    viewPadding: EdgeInsets.only(top: 24, bottom: 20),
+                  ),
+                  child: Scaffold(
+                    appBar: bars.$1 ? const SizedBox(height: 56) : null,
+                    bottomNavigationBar: bars.$2
+                        ? const SizedBox(height: 48)
+                        : null,
+                    body: _Probe('body', observed),
+                  ),
+                ),
+              ),
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
       final box = root.materialise(root).nodes.values.last;
       expect(
@@ -329,19 +346,22 @@ void main() {
 
   test('overflow follows existing flex positions, with zero body', () {
     final observed = <String, MediaQueryData>{};
-    final root = NativeControlRoot(
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: MediaQuery(
-          data: const MediaQueryData(),
-          child: Scaffold(
-            appBar: _Probe('top', observed, height: 60),
-            body: _Probe('body', observed),
-            bottomNavigationBar: _Probe('bottom', observed, height: 50),
-          ),
-        ),
-      ),
-    ).createElement()..mount(null, null);
+    final root =
+        NativeControlRoot(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: MediaQuery(
+                data: const MediaQueryData(),
+                child: Scaffold(
+                  appBar: _Probe('top', observed, height: 60),
+                  body: _Probe('body', observed),
+                  bottomNavigationBar: _Probe('bottom', observed, height: 50),
+                ),
+              ),
+            ),
+          ).createElement()
+          ..assignScheduler(DeterministicScheduler())
+          ..mount(null, null);
     root.layoutNode.layout(BoxConstraints.tight(const Size(400, 100)));
     expect(
       root
@@ -353,8 +373,8 @@ void main() {
           .toList(),
       const [
         Rect.fromLTWH(0, 0, 400, 60),
-        Rect.fromLTWH(0, 60, 400, 0),
         Rect.fromLTWH(0, 60, 400, 50),
+        Rect.fromLTWH(0, 60, 400, 0),
       ],
     );
     root.deactivate();
@@ -362,12 +382,15 @@ void main() {
   });
 
   test('unbounded height fails through existing Expanded contract', () {
-    final root = const NativeControlRoot(
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Scaffold(),
-      ),
-    ).createElement()..mount(null, null);
+    final root =
+        const NativeControlRoot(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Scaffold(),
+            ),
+          ).createElement()
+          ..assignScheduler(DeterministicScheduler())
+          ..mount(null, null);
     expect(
       () => root.layoutNode.layout(const BoxConstraints(maxWidth: 400)),
       throwsStateError,
@@ -384,40 +407,43 @@ void main() {
           () {
             final controller = ScrollController();
             final media = <String, MediaQueryData>{};
-            final root = NativeControlRoot(
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: MediaQuery(
-                  data: const MediaQueryData(
-                    padding: EdgeInsets.only(top: 24, bottom: 20),
-                    viewPadding: EdgeInsets.only(top: 24, bottom: 20),
-                  ),
-                  child: Scaffold(
-                    appBar: bars ? const SizedBox(height: 56) : null,
-                    bottomNavigationBar: bars
-                        ? const SizedBox(height: 48)
-                        : null,
-                    body: SafeArea(
-                      left: safe,
-                      top: safe,
-                      right: safe,
-                      bottom: safe,
-                      child: ListView(
-                        controller: controller,
-                        itemExtent: 100,
-                        padding: explicit
-                            ? const EdgeInsets.symmetric(vertical: 8)
-                            : null,
-                        children: [
-                          for (var i = 0; i < 10; i++)
-                            _Probe('item', media, height: 100),
-                        ],
+            final root =
+                NativeControlRoot(
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: MediaQuery(
+                        data: const MediaQueryData(
+                          padding: EdgeInsets.only(top: 24, bottom: 20),
+                          viewPadding: EdgeInsets.only(top: 24, bottom: 20),
+                        ),
+                        child: Scaffold(
+                          appBar: bars ? const SizedBox(height: 56) : null,
+                          bottomNavigationBar: bars
+                              ? const SizedBox(height: 48)
+                              : null,
+                          body: SafeArea(
+                            left: safe,
+                            top: safe,
+                            right: safe,
+                            bottom: safe,
+                            child: ListView(
+                              controller: controller,
+                              itemExtent: 100,
+                              padding: explicit
+                                  ? const EdgeInsets.symmetric(vertical: 8)
+                                  : null,
+                              children: [
+                                for (var i = 0; i < 10; i++)
+                                  _Probe('item', media, height: 100),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ),
-            ).createElement()..mount(null, null);
+                  ).createElement()
+                  ..assignScheduler(DeterministicScheduler())
+                  ..mount(null, null);
             root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
             // Content is 1000. Bars occupy 148; otherwise SafeArea occupies 44.
             final viewport = bars
@@ -449,24 +475,27 @@ void main() {
 
   test('actual ancestor SafeArea consumes its geometry and media once', () {
     final media = <String, MediaQueryData>{};
-    final root = NativeControlRoot(
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: MediaQuery(
-          data: const MediaQueryData(
-            padding: EdgeInsets.only(top: 24, bottom: 20),
-            viewPadding: EdgeInsets.only(top: 24, bottom: 20),
-          ),
-          child: SafeArea(
-            child: Scaffold(
-              appBar: const SizedBox(height: 56),
-              bottomNavigationBar: const SizedBox(height: 48),
-              body: _Probe('body', media),
+    final root =
+        NativeControlRoot(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: MediaQuery(
+                data: const MediaQueryData(
+                  padding: EdgeInsets.only(top: 24, bottom: 20),
+                  viewPadding: EdgeInsets.only(top: 24, bottom: 20),
+                ),
+                child: SafeArea(
+                  child: Scaffold(
+                    appBar: const SizedBox(height: 56),
+                    bottomNavigationBar: const SizedBox(height: 48),
+                    body: _Probe('body', media),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
-    ).createElement()..mount(null, null);
+          ).createElement()
+          ..assignScheduler(DeterministicScheduler())
+          ..mount(null, null);
     root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
     expect(
       root.materialise(root).nodes.values.last.frame,

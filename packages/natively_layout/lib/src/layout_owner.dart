@@ -6,6 +6,7 @@
 
 import 'dart:collection';
 
+import 'box_constraints.dart';
 import 'layout_node.dart';
 
 /// Coordinates layout execution and dirty-node flushing.
@@ -22,8 +23,10 @@ class LayoutOwner {
       SplayTreeMap<int, SplayTreeMap<int, LayoutNode>>();
   final Map<LayoutNode, _ScheduledLayoutNode> _scheduled = {};
   var _nextSequence = 0;
+  bool _isFlushing = false;
 
   LayoutNode? _rootNode;
+  BoxConstraints? _stagedRootConstraints;
 
   LayoutNode? get rootNode => _rootNode;
 
@@ -32,6 +35,7 @@ class LayoutOwner {
     if (_rootNode != null) {
       _rootNode!.detach();
     }
+    _stagedRootConstraints = null;
     _rootNode = value;
     if (_rootNode != null) {
       _rootNode!.attach(this);
@@ -40,6 +44,37 @@ class LayoutOwner {
 
   bool get hasPendingLayout => _scheduled.isNotEmpty;
   int get pendingLayoutCount => _scheduled.length;
+
+  /// Stages the latest finite viewport for the canonical layout step.
+  ///
+  /// First layout has no prior constraints. Failed requests remain staged until
+  /// successful root layout; staging never executes or publishes geometry.
+  void stageRootConstraints(BoxConstraints constraints) {
+    if (_isFlushing) {
+      throw StateError('Cannot stage root constraints during layout.');
+    }
+    final root = _rootNode;
+    if (root == null || root.owner != this) {
+      throw StateError('Root constraints require an attached root.');
+    }
+    if (!constraints.isNormalized ||
+        !constraints.hasBoundedWidth ||
+        !constraints.hasBoundedHeight) {
+      throw ArgumentError.value(
+        constraints,
+        'constraints',
+        'Finite root constraints required',
+      );
+    }
+    if (_stagedRootConstraints == null && root.constraints == constraints) {
+      return;
+    }
+
+    _stagedRootConstraints = constraints;
+    root.markNeedsLayout();
+    // A newly attached root is already dirty but has no relayout boundary yet.
+    scheduleLayoutFor(root);
+  }
 
   void scheduleLayoutFor(LayoutNode node) {
     assert(node.owner == this);
@@ -83,6 +118,18 @@ class LayoutOwner {
   ///
   /// Returns the number of nodes that actually executed layout.
   int flushLayout({int maxIterations = 1000}) {
+    if (_isFlushing) {
+      throw StateError('LayoutOwner.flushLayout called reentrantly.');
+    }
+    _isFlushing = true;
+    try {
+      return _flushLayout(maxIterations);
+    } finally {
+      _isFlushing = false;
+    }
+  }
+
+  int _flushLayout(int maxIterations) {
     var iterations = 0;
     var laidOut = 0;
     while (_scheduled.isNotEmpty) {
@@ -114,12 +161,18 @@ class LayoutOwner {
       }
 
       if (node.needsLayout && node.owner == this) {
-        assert(
-          node.constraints != null,
-          'Dirty node queued for layout has null constraints: $node',
-        );
+        final staged = identical(node, _rootNode)
+            ? _stagedRootConstraints
+            : null;
+        final constraints = staged ?? node.constraints;
         try {
-          node.layout(node.constraints!, parentUsesSize: true);
+          if (constraints == null) {
+            throw StateError('Dirty layout node has no constraints: $node');
+          }
+          node.layout(constraints, parentUsesSize: true);
+          if (staged != null && identical(_stagedRootConstraints, staged)) {
+            _stagedRootConstraints = null;
+          }
           laidOut++;
         } catch (_) {
           // A failed layout is still dirty work. Restore the same scheduling

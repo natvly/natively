@@ -68,6 +68,16 @@ class _AlwaysPendingLayoutOwner extends LayoutOwner {
   int flushLayout({int maxIterations = 1000}) => 0;
 }
 
+class _BuildDuringLayoutOwner extends LayoutOwner {
+  void Function()? onFlush;
+
+  @override
+  int flushLayout({int maxIterations = 1000}) {
+    onFlush?.call();
+    return 0;
+  }
+}
+
 class _ToggleFailureLayoutNode extends LayoutNode {
   bool shouldThrow = false;
   int layoutCount = 0;
@@ -93,6 +103,58 @@ class _TestWidget extends Widget {
 }
 
 void main() {
+  test(
+    'unresolved layout-time build rejects materialisation then ordinary retry',
+    () {
+      var materializations = 0;
+      final owner = _BuildDuringLayoutOwner();
+      final engine = NativelyEngine(
+        layoutOwner: owner,
+        materializer: DelegateNativeTreeMaterializer((_) {
+          materializations++;
+          return const NativeTreeSnapshot.empty();
+        }),
+      );
+      final root = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = root;
+      owner.onFlush = root.markNeedsBuild;
+      expect(engine.flush, throwsStateError);
+      expect(materializations, 0);
+      expect(engine.state, EngineState.idle);
+      expect(engine.dirtyQueue.scheduledCount, 1);
+      owner.onFlush = null;
+      engine.flush();
+      expect(materializations, 1);
+      expect(root.buildCount, 1);
+    },
+  );
+
+  test(
+    'recursive engine flush during scoped completion aborts before materialisation',
+    () {
+      var materializations = 0;
+      final owner = _BuildDuringLayoutOwner();
+      final engine = NativelyEngine(
+        layoutOwner: owner,
+        materializer: DelegateNativeTreeMaterializer((_) {
+          materializations++;
+          return const NativeTreeSnapshot.empty();
+        }),
+      );
+      final root = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = root;
+      owner.onFlush = () =>
+          engine.dirtyQueue.runLayoutConfiguration(root, engine.flush);
+      expect(engine.flush, throwsStateError);
+      expect(materializations, 0);
+      expect(engine.state, EngineState.idle);
+      owner.onFlush = null;
+      engine.flush();
+      expect(materializations, 1);
+    },
+  );
   test(
     'exact native publication evidence may promote during event delivery',
     () {

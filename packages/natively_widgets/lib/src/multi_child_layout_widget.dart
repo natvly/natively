@@ -47,13 +47,43 @@ class MultiChildLayoutElement extends LayoutElement {
   /// The child elements of this layout element.
   List<Element> get children => _children;
 
+  /// Internal adapter hook used by measured compositions at mount and update.
+  List<Widget> get childConfigurations =>
+      (widget as MultiChildLayoutWidget).children;
+
+  /// Internal adapter hook for an Element-owned synchronous layout callback.
+  MultiChildLayoutNode createLayoutNode() =>
+      (widget as MultiChildLayoutWidget).createLayoutNode()
+          as MultiChildLayoutNode;
+
+  /// Reconciles one retained slot through the ordinary attachment path.
+  ///
+  /// The caller owns synchronous configuration permission (ADR-0035). This
+  /// operation neither drains scheduled dependencies nor performs layout.
+  void configureChild(int index, Widget configuration) {
+    if (_updatingChildren) throw StateError('Recursive child configuration.');
+    final previous = _children[index];
+    _updatingChildren = true;
+    try {
+      final next = updateChild(previous, configuration, index)!;
+      _children = List<Element>.of(_children)..[index] = next;
+      _syncLayoutNodeChildren();
+      if (!identical(previous, next)) {
+        markNativeStructureChanged();
+      } else if (layoutNode.needsLayout) {
+        markNativeGeometryChanged();
+      }
+    } finally {
+      _updatingChildren = false;
+    }
+  }
+
   @override
   void mount(Element? parent, Object? newSlot) {
     super.mount(parent, newSlot);
-    final layoutWidget = widget as MultiChildLayoutWidget;
-    _layoutNode = layoutWidget.createLayoutNode() as MultiChildLayoutNode;
+    _layoutNode = createLayoutNode();
     attachToLayoutHost();
-    _updateChildren(layoutWidget.children);
+    _updateChildren(childConfigurations);
     performRebuild();
   }
 
@@ -71,7 +101,7 @@ class MultiChildLayoutElement extends LayoutElement {
   void update(MultiChildLayoutWidget newWidget) {
     super.update(newWidget);
     performRebuild();
-    final structureChanged = _updateChildren(newWidget.children);
+    final structureChanged = _updateChildren(childConfigurations);
     if (structureChanged) {
       markNativeStructureChanged();
     } else if (layoutNode.needsLayout) {

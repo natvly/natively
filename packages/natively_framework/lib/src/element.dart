@@ -73,6 +73,27 @@ abstract class Element implements BuildContext {
   @override
   bool get mounted => _widget != null;
 
+  /// Internal scheduler membership; inactive native-leased elements are excluded.
+  bool get isActive => _lifecycleState == _ElementLifecycle.active;
+
+  /// Whether this active element belongs to the retained layout configuration scope.
+  bool isActiveDescendantOf(Element scopeRoot) {
+    if (!isActive) return false;
+    for (Element? current = this; current != null; current = current.parent) {
+      if (!current.isActive) return false;
+      if (identical(current, scopeRoot)) return true;
+    }
+    return false;
+  }
+
+  /// Failure recovery only: directly updated dirty descendants need queue records
+  /// even when markNeedsBuild's already-dirty early return would do nothing.
+  void scheduleDirtyDescendantsForRetry() {
+    if (!isActive) return;
+    if (dirty) _scheduler?.scheduleBuildFor(this);
+    visitChildren((child) => child.scheduleDirtyDescendantsForRetry());
+  }
+
   /// Whether this element has been marked as needing a rebuild.
   bool get dirty => _dirty;
   bool _dirty = true;

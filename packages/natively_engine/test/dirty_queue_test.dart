@@ -15,8 +15,8 @@ class _FakeElement extends Element {
   int rebuildCount = 0;
   void Function()? onRebuild;
 
-  void simulateMount() {
-    mount(null, null);
+  void simulateMount([Element? parent]) {
+    mount(parent, null);
     performRebuild();
     rebuildCount = 0;
   }
@@ -42,7 +42,123 @@ class _TestWidget extends Widget {
 }
 
 void main() {
+  group('layout-local queue completion', () {
+    test(
+      'sequential scopes share initial allowance and preserve exhausted work',
+      () {
+        final queue = ProductionDirtyQueue();
+        final scope = _FakeElement(widget: const _TestWidget())
+          ..assignScheduler(queue)
+          ..simulateMount();
+        final child = _FakeElement(widget: const _TestWidget())
+          ..simulateMount(scope);
+        scope.markNeedsBuild();
+        queue.beginTransaction(2);
+        queue.flush();
+        queue.permitLayoutConfiguration(true);
+        queue.runLayoutConfiguration(scope, child.markNeedsBuild);
+        expect(queue.transactionRebuilds, 2);
+        expect(
+          () => queue.runLayoutConfiguration(scope, child.markNeedsBuild),
+          throwsStateError,
+        );
+        expect(child.dirty, isTrue);
+        expect(queue.scheduledCount, 1);
+        queue.endTransaction();
+        expect(queue.flush(), 1);
+        expect(child.rebuildCount, 2);
+      },
+    );
+
+    test('depth FIFO dedup deeper insertion, no recursive drain or scope', () {
+      final order = <String>[];
+      final queue = ProductionDirtyQueue();
+      final scope = _FakeElement(widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount();
+      final first = _FakeElement(depth: 2, widget: const _TestWidget())
+        ..simulateMount(scope);
+      final second = _FakeElement(depth: 2, widget: const _TestWidget())
+        ..simulateMount(scope);
+      final deep = _FakeElement(depth: 3, widget: const _TestWidget())
+        ..simulateMount(first)
+        ..onRebuild = () => order.add('deep');
+      first.onRebuild = () {
+        order.add('first');
+        deep.markNeedsBuild();
+        expect(queue.flush, throwsStateError);
+        expect(
+          () => queue.runLayoutConfiguration(scope, () {}),
+          throwsStateError,
+        );
+      };
+      second.onRebuild = () => order.add('second');
+      queue.beginTransaction(5);
+      queue.permitLayoutConfiguration(true);
+      queue.runLayoutConfiguration(scope, () {
+        first.markNeedsBuild();
+        second.markNeedsBuild();
+        queue.scheduleBuildFor(first);
+      });
+      expect(order, ['first', 'second', 'deep']);
+      expect(queue.transactionRebuilds, 3);
+      queue.endTransaction();
+      expect(
+        () => queue.runLayoutConfiguration(scope, () {}),
+        throwsStateError,
+      );
+    });
+
+    test(
+      'sibling escape and pending outside work preserve records and guards',
+      () {
+        final queue = ProductionDirtyQueue();
+        final scope = _FakeElement(widget: const _TestWidget())
+          ..assignScheduler(queue)
+          ..simulateMount();
+        final sibling = _FakeElement(widget: const _TestWidget())
+          ..assignScheduler(queue)
+          ..simulateMount();
+        queue.beginTransaction(5);
+        queue.permitLayoutConfiguration(true);
+        expect(
+          () => queue.runLayoutConfiguration(scope, sibling.markNeedsBuild),
+          throwsStateError,
+        );
+        expect(queue.scheduledCount, 1);
+        expect(queue.isFlushing, isFalse);
+        expect(
+          () => queue.runLayoutConfiguration(scope, () {}),
+          throwsStateError,
+        );
+        queue.endTransaction();
+        queue.flush();
+        expect(sibling.rebuildCount, 1);
+        expect(queue.hasLiveScheduledWork, isFalse);
+      },
+    );
+  });
   group('ProductionDirtyQueue', () {
+    test('limit preserves next live record and its original FIFO sequence', () {
+      final order = <String>[];
+      final queue = ProductionDirtyQueue();
+      final first = _FakeElement(widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add('first');
+      final second = _FakeElement(widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount()
+        ..onRebuild = () => order.add('second');
+      first.markNeedsBuild();
+      second.markNeedsBuild();
+      expect(() => queue.flush(maxRebuilds: 1), throwsStateError);
+      expect(queue.scheduledCount, 1);
+      expect(second.dirty, isTrue);
+      queue.flush();
+      expect(order, ['first', 'second']);
+    });
+
     test('duplicate scheduling coalesces', () {
       final queue = ProductionDirtyQueue();
       final element = _FakeElement(widget: const _TestWidget());

@@ -4,17 +4,23 @@ import 'dart:io';
 const _marker = 'NATIVELY_SCAFFOLD_ORACLE=';
 
 Future<void> main(List<String> arguments) async {
-  if (arguments.length != 1) {
+  if (arguments.isEmpty || arguments.length > 2) {
     stderr.writeln(
       'Usage: dart run tool/flutter_scaffold_oracle/generate.dart '
-      '/path/to/flutter/bin/flutter',
+      '/path/to/flutter/bin/flutter [body_extension]',
     );
     exitCode = 64;
     return;
   }
 
-  const source = 'oracle_test.dart.template';
-  const outputName = 'floating_action.json';
+  final kind = arguments.length == 2 ? arguments[1] : 'floating_action';
+  if (kind != 'floating_action' && kind != 'body_extension') {
+    throw ArgumentError.value(kind, 'kind');
+  }
+  final source = kind == 'floating_action'
+      ? 'oracle_test.dart.template'
+      : 'body_extension_test.dart.template';
+  final outputName = '$kind.json';
   final flutter = File(arguments.first).absolute;
   if (!flutter.existsSync()) {
     throw StateError('Flutter executable does not exist: ${flutter.path}');

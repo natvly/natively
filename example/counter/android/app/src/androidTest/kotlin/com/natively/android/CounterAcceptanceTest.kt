@@ -31,6 +31,224 @@ class CounterAcceptanceTest {
 
     /** One real-input flow; expectations use native window/route geometry. */
     @Test
+    fun scaffoldBodyExtensionPublicDemo() {
+        val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext,
+            MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+        fun await(message: String, condition: () -> Boolean) {
+            val deadline = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+            assertTrue(message, condition())
+        }
+        fun within(view: View, parent: View): Boolean {
+            var current: View? = view
+            while (current != null) {
+                if (current === parent) return true
+                current = current.parent as? View
+            }
+            return false
+        }
+        fun rect(view: View): android.graphics.Rect {
+            val at = IntArray(2); view.getLocationOnScreen(at)
+            return android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+        fun node(title: String): android.view.accessibility.AccessibilityNodeInfo? {
+            fun find(n: android.view.accessibility.AccessibilityNodeInfo): android.view.accessibility.AccessibilityNodeInfo? {
+                if (n.text?.toString() == title && n.isVisibleToUser) return n
+                for (i in n.childCount - 1 downTo 0) n.getChild(i)?.let { find(it)?.let { found -> return found } }
+                return null
+            }
+            return automation.rootInActiveWindow?.let { find(it) }
+        }
+        fun event(down: Long, action: Int, x: Float, y: Float) {
+            val input = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            input.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try { assertTrue(automation.injectInputEvent(input, true)) } finally { input.recycle() }
+        }
+        fun touch(x: Float, y: Float) {
+            val down = SystemClock.uptimeMillis()
+            event(down, MotionEvent.ACTION_DOWN, x, y); SystemClock.sleep(80)
+            event(down, MotionEvent.ACTION_UP, x, y); SystemClock.sleep(300)
+        }
+        fun tap(title: String) {
+            await("Visible control: $title") { node(title) != null }
+            val r = android.graphics.Rect(); node(title)!!.getBoundsInScreen(r)
+            touch(r.exactCenterX(), r.exactCenterY())
+        }
+        fun shell(command: String) {
+            automation.executeShellCommand(command).use { descriptor ->
+                java.io.FileInputStream(descriptor.fileDescriptor).use { it.readBytes() }
+            }
+        }
+        await("Actual public Dart entrypoint") { node("Natively Scaffold demo") != null }
+        fun editorIn(title: String): android.widget.EditText = main {
+            val heading = host.registry.values.filterIsInstance<TextView>().first { it.text.toString() == title }
+            val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(heading).requireView()
+            host.registry.values.filterIsInstance<android.widget.EditText>()
+                .first { it.hint?.toString() == "Visible editor" && within(it, route) }
+        }
+        fun inspect(editor: android.widget.EditText, name: String, extended: Boolean, safeBody: Boolean, tall: Boolean = false) = main {
+            val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(editor).requireView()
+            val scroll = host.registry.values.filterIsInstance<NativelyScrollView>().first { within(editor, it) }
+            val top = host.registry.values.filterIsInstance<TextView>().first { it.text.toString() == "Generic top slot" && within(it, route) }
+            val bottom = host.registry.values.filterIsInstance<TextView>().first { it.text.toString() == "Generic bottom slot" && within(it, route) }
+            val visible = android.graphics.Rect(); assertTrue(route.getGlobalVisibleRect(visible))
+            val at = IntArray(2); route.rootView.getLocationOnScreen(at); visible.offset(at[0], at[1])
+            val window = activity.windowManager.currentWindowMetrics.bounds
+            assertTrue(visible.intersect(window))
+            val insets = route.rootWindowInsets!!
+            val ime = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom
+            val obstruction = if (ime == 0) 0 else maxOf(0, visible.bottom - maxOf(visible.top, window.bottom - ime))
+            val systemTop = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout()).top
+            val safeTop = maxOf(0, minOf(visible.bottom, window.top + systemTop) - maxOf(visible.top, window.top))
+            val density = editor.resources.displayMetrics.density
+            val expectedTop = visible.top + if (extended && !safeBody) 0 else safeTop + ((if (tall) 80 else 56) * density).toInt()
+            assertEquals("$name body top", expectedTop.toDouble(), rect(scroll).top.toDouble(), 2.0)
+            assertEquals("$name body bottom", rect(bottom).top.toDouble(), rect(scroll).bottom.toDouble(), 2.0)
+            assertTrue("$name actual IME exclusion", rect(bottom).bottom <= visible.bottom - obstruction + 2)
+            assertEquals("$name current top height", ((if (tall) 80 else 56) * density).toDouble(), top.height.toDouble(), 2.0)
+            android.util.Log.i("EXTEND_NATIVE", org.json.JSONObject().apply {
+                put("checkpoint", name); put("route", visible.toShortString()); put("body", rect(scroll).toShortString())
+                put("top", rect(top).toShortString()); put("bottom", rect(bottom).toShortString()); put("ime", ime)
+                put("obstruction", obstruction); put("focus", editor.hasFocus()); put("text", editor.text)
+                put("selection", "${editor.selectionStart}/${editor.selectionEnd}")
+            }.toString())
+        }
+        val editor = editorIn("Natively Scaffold demo")
+        val scroll = main { host.registry.values.filterIsInstance<NativelyScrollView>().first { within(editor, it) } }
+        val originals = main { host.registry.entries.filter { it.value === editor || it.value === scroll || (it.value as? Button)?.text.toString() == "Action: 0" }.map { it.key to it.value } }
+        fun retained() = main { for ((id, view) in originals) assertSame(view, host.registry[id]) }
+
+        // Accessibility visibility does not establish that an overlay leaves a hit point.
+        fun controlGeometry(title: String) = main {
+            val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(editor).requireView()
+            val button = host.registry.values.filterIsInstance<Button>()
+                .first { it.text.toString() == title && within(it, scroll) }
+            val top = host.registry.values.filterIsInstance<TextView>()
+                .first { it.text.toString() == "Generic top slot" && within(it, route) }
+            val barButton = host.registry.values.filterIsInstance<Button>()
+                .first { it.text.toString().startsWith("Bar taps: ") && within(it, route) }
+            val bottom = host.registry.values.filterIsInstance<TextView>()
+                .first { it.text.toString() == "Generic bottom slot" && within(it, route) }
+
+            val origin = IntArray(2); scroll.rootView.getLocationOnScreen(origin)
+            val viewport = android.graphics.Rect()
+            assertTrue("Current native scroll viewport", scroll.getGlobalVisibleRect(viewport))
+            viewport.offset(origin[0], origin[1])
+            val window = activity.windowManager.currentWindowMetrics.bounds
+            assertTrue(viewport.intersect(window))
+            val appBar = rect(top).apply { union(rect(barButton)) }
+            val bottomBar = rect(bottom)
+            val ime = route.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom
+            viewport.top = maxOf(viewport.top, appBar.bottom)
+            viewport.bottom = minOf(viewport.bottom, bottomBar.top, window.bottom - ime)
+            assertFalse("Unobstructed native scroll viewport", viewport.isEmpty)
+
+            val target = rect(button)
+            val visible = android.graphics.Rect()
+            var point: android.graphics.Point? = null
+            if (button.isShown && button.isEnabled && button.isClickable && button.getGlobalVisibleRect(visible)) {
+                visible.offset(origin[0], origin[1])
+                if (visible.intersect(target) && visible.intersect(viewport)) {
+                    point = android.graphics.Point(visible.centerX(), visible.centerY())
+                    assertTrue("$title native bounds contain hit point", target.contains(point.x, point.y))
+                    assertTrue("$title scroll viewport contains hit point", viewport.contains(point.x, point.y))
+                    assertFalse("$title outside appBar", appBar.contains(point.x, point.y))
+                    assertFalse("$title outside bottom slot", bottomBar.contains(point.x, point.y))
+                    assertTrue("$title outside IME", point.y < window.bottom - ime)
+                }
+            }
+            Triple(viewport, target, point)
+        }
+        fun uncoveredControlPoint(title: String): android.graphics.Point {
+            for (attempt in 0..6) {
+                val (viewport, target, point) = controlGeometry(title)
+                android.util.Log.i("EXTEND_INPUT", org.json.JSONObject().apply {
+                    put("control", title); put("attempt", attempt); put("viewport", viewport.toShortString())
+                    put("target", target.toShortString()); put("point", point?.toString())
+                    put("scrollY", main { scroll.scrollY })
+                }.toString())
+                if (point != null) return point
+                if (attempt == 6) break
+
+                val x = viewport.left + viewport.width() * 0.1f
+                val earlier = target.centerY() < viewport.centerY()
+                val from = viewport.top + viewport.height() * (if (earlier) 0.2f else 0.8f)
+                val to = viewport.top + viewport.height() * (if (earlier) 0.8f else 0.2f)
+                val down = SystemClock.uptimeMillis()
+                event(down, MotionEvent.ACTION_DOWN, x, from)
+                for (step in 1..12) {
+                    SystemClock.sleep(40)
+                    event(down, MotionEvent.ACTION_MOVE, x, from + (to - from) * step / 12)
+                }
+                SystemClock.sleep(100)
+                event(down, MotionEvent.ACTION_UP, x, to)
+                SystemClock.sleep(300)
+            }
+            fail("$title has no uncovered native hit point after six touch scrolls")
+            throw AssertionError("Unreachable")
+        }
+
+        tap("Top: off"); tap("Bottom: off")
+        inspect(editor, "root-default", false, false)
+        tap("Extend: off"); inspect(editor, "root-extended", true, false); retained()
+        tap("Bar taps: 0")
+        await("Top overlay receives real tap") { node("Bar taps: 1") != null }
+        tap("SafeArea: off"); inspect(editor, "root-safe", true, true)
+        tap("Focus visible")
+        await("Full real IME") { main { editor.hasFocus() && editor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom > 400 } }
+        shell("input text extended")
+        await("Text and selection") { main { editor.text.toString() == "extended" && editor.selectionStart == 8 && editor.selectionEnd == 8 } }
+        inspect(editor, "root-keyboard", true, true); retained()
+        tap("Height: 56"); inspect(editor, "root-tall-keyboard", true, true, true); retained()
+        main { assertTrue(editor.hasFocus()); assertEquals("extended", editor.text.toString()); assertEquals(8, editor.selectionStart) }
+        // A genuine drag is native-owned; no direct scrollTo or Dart callback.
+        val bounds = main { rect(scroll) }; val x = bounds.left + bounds.width() * 0.1f
+        val down = SystemClock.uptimeMillis(); val from = bounds.top + bounds.height() * 0.8f; val to = bounds.top + bounds.height() * 0.2f
+        event(down, MotionEvent.ACTION_DOWN, x, from)
+        for (step in 1..12) { SystemClock.sleep(40); event(down, MotionEvent.ACTION_MOVE, x, from + (to - from) * step / 12) }
+        event(down, MotionEvent.ACTION_UP, x, to)
+        await("Real drag changes native offset") { main { scroll.scrollY > 0 } }
+        retained()
+        shell("input keyevent BACK")
+        await("Keyboard hidden") { main { editor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom == 0 } }
+        val extendPoint = uncoveredControlPoint("Extend: on")
+        inspect(editor, "root-hidden", true, true, true)
+        touch(extendPoint.x.toFloat(), extendPoint.y.toFloat())
+        inspect(editor, "root-restored", false, true, true); retained()
+        val barButton = main { host.registry.values.filterIsInstance<Button>().first { it.text.toString() == "Bar taps: 1" && !within(it, scroll) } }
+        val barCount = main { barButton.text.toString() }
+        val sheetPoint = uncoveredControlPoint("Open sheet")
+        touch(sheetPoint.x.toFloat(), sheetPoint.y.toFloat())
+        await("Smaller sheet public content") { node("Scaffold sheet demo") != null }
+        main { assertEquals("Opening sheet must not tap the appBar", barCount, barButton.text.toString()) }
+        val sheetEditor = editorIn("Scaffold sheet demo")
+        tap("Top: off"); tap("Bottom: off"); tap("Extend: off"); tap("SafeArea: off")
+        inspect(sheetEditor, "sheet-extended", true, true)
+        tap("Focus visible")
+        await("Sheet full IME") { main { sheetEditor.hasFocus() && sheetEditor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom > 400 } }
+        shell("input text sheet")
+        await("Sheet native edit") { main { sheetEditor.text.toString() == "sheet" } }
+        inspect(sheetEditor, "sheet-keyboard", true, true)
+        shell("input keyevent BACK")
+        await("Sheet hide propagation") { main { sheetEditor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom == 0 } }
+        inspect(sheetEditor, "sheet-hidden", true, true)
+        tap("Extend: on"); inspect(sheetEditor, "sheet-restored", false, true)
+        tap("Dismiss sheet")
+        await("Parent restored") { node("Natively Scaffold demo") != null }
+        retained()
+        main { assertEquals("extended", editor.text.toString()); assertEquals(8, editor.selectionStart) }
+    }
+
+    /** One real-input flow; expectations use native window/route geometry. */
+    @Test
     fun scaffoldFloatingActionPublicDemo() {
         val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext,
             MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

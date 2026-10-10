@@ -645,3 +645,28 @@ between semantic sections.
 
 When editing existing code, match or improve its surrounding visual organization
 rather than compressing declarations together.
+
+### Widget-class composition
+
+Whenever creating or modifying widget composition in framework code, examples,
+tests or approved refactoring, agents MUST implement extracted widget subtrees
+as dedicated widget classes, not functions or methods returning widgets. This
+includes extracted reusable or semantically distinct subtrees.
+
+Prefer private `StatelessWidget` classes. Use `StatefulWidget` when the extracted
+component genuinely owns mutable state. Keep each component's responsibility
+clear, pass dependencies through its constructor rather than capturing parent-local
+state, and prefer `const` constructors wherever possible.
+
+Extraction MUST preserve keys and existing reconciliation behaviour, including
+compatible State and native identity. Keep composition readable and follow the
+source-formatting conventions above. Simple inline widget expressions do not
+require extraction or additional classes.
+
+Normal framework-required `build()` methods remain permitted. Builder callbacks
+required by framework APIs also remain permitted, but MUST NOT be used as a
+workaround for avoiding dedicated widget classes.
+
+Migrate existing widget-returning helpers only when directly relevant to an
+approved implementation or refactoring task. Do not automatically refactor the
+repository to enforce this convention.

@@ -29,6 +29,168 @@ import kotlin.math.ceil
 class CounterAcceptanceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
+    /** Focused spacing correction through the shared public Dart demo. */
+    @Test
+    fun scaffoldBottomSpacingPublicDemo() {
+        instrumentation.startActivitySync(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+
+        fun await(message: String, condition: () -> Boolean) {
+            val deadline = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+            assertTrue(message, condition())
+        }
+
+        fun rect(view: View): android.graphics.Rect {
+            val at = IntArray(2)
+            view.getLocationOnScreen(at)
+            return android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+
+        fun button(title: String) = host.registry.values.filterIsInstance<Button>()
+            .firstOrNull { it.text.toString() == title }
+
+        lateinit var scroll: NativelyScrollView
+        lateinit var editor: android.widget.EditText
+
+        fun event(down: Long, action: Int, x: Float, y: Float) {
+            val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try { assertTrue(automation.injectInputEvent(e, true)) } finally { e.recycle() }
+        }
+
+        fun viewport(): android.graphics.Rect = main {
+            val r = rect(scroll)
+            val root = rect(host.rootView!!)
+            val keyboardTop = root.bottom - (host.sampleEnvironment().viewInsetsBottom * scroll.density).toInt()
+            r.bottom = minOf(r.bottom, keyboardTop)
+            r
+        }
+
+        fun tap(title: String) {
+            await("Public control exists: $title") { main { button(title) != null } }
+            var point: android.graphics.Rect? = null
+            for (attempt in 0..8) {
+                val bounds = main { rect(button(title)!!) }
+                val visible = viewport()
+                val candidate = android.graphics.Rect(bounds)
+                if (candidate.intersect(visible) && candidate.height() >= 8) {
+                    point = candidate
+                    break
+                }
+                if (attempt == 8) break
+                val upper = visible.top + visible.height() * .2f
+                val lower = visible.top + visible.height() * .8f
+                val from = if (bounds.centerY() < visible.top) upper else lower
+                val to = if (bounds.centerY() < visible.top) lower else upper
+                val down = SystemClock.uptimeMillis()
+                event(down, MotionEvent.ACTION_DOWN, visible.exactCenterX(), from)
+                for (step in 1..20) {
+                    SystemClock.sleep(25)
+                    event(
+                        down, MotionEvent.ACTION_MOVE,
+                        visible.exactCenterX(), from + (to - from) * step / 20
+                    )
+                }
+                event(down, MotionEvent.ACTION_UP, visible.exactCenterX(), to)
+                SystemClock.sleep(600)
+            }
+            val p = requireNotNull(point) { "Uncovered point unreachable: $title" }
+            assertTrue("Point inside measured viewport", viewport().contains(p.centerX(), p.centerY()))
+            val down = SystemClock.uptimeMillis()
+            event(down, MotionEvent.ACTION_DOWN, p.exactCenterX(), p.exactCenterY())
+            SystemClock.sleep(80)
+            event(down, MotionEvent.ACTION_UP, p.exactCenterX(), p.exactCenterY())
+            SystemClock.sleep(300)
+        }
+
+        await("Actual Dart demo and editor") { main {
+            host.registry.values.filterIsInstance<android.widget.EditText>().any { it.hint?.toString() == "Visible editor" }
+        } }
+        editor = main { host.registry.values.filterIsInstance<android.widget.EditText>().first { it.hint?.toString() == "Visible editor" } }
+        scroll = main { host.registry.values.filterIsInstance<NativelyScrollView>().single() }
+        tap("Top: off")
+        tap("Bottom: off")
+        await("Bottom slot") { main { host.registry.values.filterIsInstance<TextView>().any { it.text == "Generic bottom slot" } } }
+        val retained = main { host.registry.filterValues { it === editor || it === scroll ||
+            it === button("Action: 0") || it === scroll.parent } }
+        val samples = org.json.JSONArray()
+
+        fun sample(name: String, safe: Boolean, keyboard: Boolean) {
+            await("Keyboard state: $name") { main { (host.sampleEnvironment().viewInsetsBottom > 0) == keyboard } }
+            SystemClock.sleep(700)
+            main {
+                val root = rect(host.rootView!!)
+                val bar = host.registry.values.filterIsInstance<TextView>().first { it.text == "Generic bottom slot" }
+                val action = button("Action: 0")!!
+                val env = host.sampleEnvironment()
+                val density = scroll.density
+                val independent = TextView(bar.context).apply {
+                    text = bar.text
+                    typeface = bar.typeface
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, bar.textSize)
+                    includeFontPadding = false
+                }
+                independent.measure(
+                    View.MeasureSpec.makeMeasureSpec(bar.width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                )
+                assertEquals("Independent Android text measurement", independent.measuredHeight, bar.height)
+                val d = bar.height + if (safe) env.paddingBottom * density else 0.0
+                val end = root.bottom - env.viewInsetsBottom * density
+                assertEquals("Only explicit safe padding contributes D", end - d, rect(bar).top.toDouble(), 2.0)
+                assertEquals("Body ends at measured slot", rect(bar).top.toDouble(), rect(scroll).bottom.toDouble(), 2.0)
+                assertEquals("Action follows body", rect(bar).top - 16.0 * density, rect(action).bottom.toDouble(), 2.0)
+                assertTrue("Retained editor/scroll/action/parent", retained.all { host.registry[it.key] === it.value })
+                fun r(v: View) = org.json.JSONArray(listOf(rect(v).left / density, rect(v).top / density,
+                    v.width / density, v.height / density))
+                val json = org.json.JSONObject().apply {
+                    put("phase", name)
+                    put("textHeight", bar.height / density)
+                    put("independentTextHeight", independent.measuredHeight / density)
+                    put("D", d / density)
+                    put("root", r(host.rootView!!))
+                    put("body", r(scroll))
+                    put("bottom", r(bar))
+                    put("action", r(action))
+                    put("Pbottom", env.paddingBottom)
+                    put("Vbottom", env.viewPaddingBottom)
+                    put("Ibottom", env.viewInsetsBottom)
+                    put("retained", true)
+                }
+                samples.put(json)
+                android.util.Log.i("SPACING_NATIVE", json.toString())
+            }
+            val file = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "spacing-$name.png")
+            automation.takeScreenshot()!!.let { screenshot ->
+                file.outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                screenshot.recycle()
+            }
+        }
+
+        sample("bare-hidden", false, false)
+        tap("Bar safe: off")
+        sample("safe-hidden", true, false)
+        tap("Focus visible")
+        sample("safe-keyboard", true, true)
+        tap("Bar safe: on")
+        sample("bare-keyboard", false, true)
+        tap("Hide keyboard")
+        sample("bare-restored", false, false)
+        java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "bottom-spacing.json").writeText(samples.toString(2))
+    }
+
     /** One real-input flow; expectations use native window/route geometry. */
     @Test
     fun scaffoldBodyExtensionPublicDemo() {

@@ -7,19 +7,23 @@ Future<void> main(List<String> arguments) async {
   if (arguments.isEmpty || arguments.length > 2) {
     stderr.writeln(
       'Usage: dart run tool/flutter_scaffold_oracle/generate.dart '
-      '/path/to/flutter/bin/flutter [body_extension]',
+      '/path/to/flutter/bin/flutter [body_extension|bottom_spacing]',
     );
     exitCode = 64;
     return;
   }
 
   final kind = arguments.length == 2 ? arguments[1] : 'floating_action';
-  if (kind != 'floating_action' && kind != 'body_extension') {
+  if (!const [
+    'floating_action',
+    'body_extension',
+    'bottom_spacing',
+  ].contains(kind)) {
     throw ArgumentError.value(kind, 'kind');
   }
   final source = kind == 'floating_action'
       ? 'oracle_test.dart.template'
-      : 'body_extension_test.dart.template';
+      : '${kind}_test.dart.template';
   final outputName = '$kind.json';
   final flutter = File(arguments.first).absolute;
   if (!flutter.existsSync()) {

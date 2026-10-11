@@ -129,8 +129,8 @@ void main() {
           inset: 0,
           bars: true,
           resize: true,
-          body: const Rect.fromLTWH(0, 80, 400, 652),
-          actionY: 668,
+          body: const Rect.fromLTWH(0, 80, 400, 672),
+          actionY: 688,
           bodyP: 0,
           bodyV: 0,
           bodyI: 0,
@@ -459,7 +459,10 @@ void main() {
                   child: Scaffold(
                     appBar: bars ? const SizedBox(height: 56) : null,
                     bottomNavigationBar: bars
-                        ? const SizedBox(height: 48)
+                        ? const SafeArea(
+                            top: false,
+                            child: SizedBox(height: 48),
+                          )
                         : null,
                     body: _Probe('body', observed),
                     floatingActionButton: _Probe(

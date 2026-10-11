@@ -104,8 +104,8 @@ void main() {
       true,
       800.0,
       80.0,
-      68.0,
-      732.0,
+      48.0,
+      752.0,
       0.0,
       0.0,
       0.0,
@@ -121,8 +121,8 @@ void main() {
       true,
       790.0,
       80.0,
-      58.0,
-      732.0,
+      48.0,
+      742.0,
       0.0,
       0.0,
       0.0,
@@ -172,8 +172,8 @@ void main() {
       true,
       800.0,
       66.0,
-      68.0,
-      732.0,
+      48.0,
+      752.0,
       30.0,
       0.0,
       0.0,
@@ -223,8 +223,8 @@ void main() {
       true,
       330.0,
       56.0,
-      60.0,
-      270.0,
+      48.0,
+      282.0,
       0.0,
       0.0,
       0.0,
@@ -288,7 +288,7 @@ void main() {
           .toList();
       expect(boxes[0].frame, Rect.fromLTWH(0, 0, width, c.$12));
       expect(boxes[1].frame, Rect.fromLTWH(3, c.$3, width - 7, 56));
-      expect(boxes[2].frame, Rect.fromLTWH(3, c.$9 - c.$11, width - 7, 48));
+      expect(boxes[2].frame, Rect.fromLTWH(0, c.$9 - c.$11, width, 48));
       final media = observed.single;
       expect(media.padding, EdgeInsets.fromLTRB(3, c.$10, 4, 0));
       expect(media.viewPadding, EdgeInsets.fromLTRB(3, c.$13, 4, c.$14));
@@ -424,7 +424,7 @@ void main() {
     harness.engine.flush();
     expect(
       harness.engine.committedSnapshot.nodes.values.last.frame,
-      const Rect.fromLTWH(0, 80, 400, 652),
+      const Rect.fromLTWH(0, 80, 400, 672),
     );
   });
 

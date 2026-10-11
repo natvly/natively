@@ -2,6 +2,87 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    func testNativelyScaffoldBottomSpacing() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let viewport = app.scrollViews["spacing-inspection"]
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 30))
+        app.buttons["Top: off"].tap()
+        app.buttons["Bottom: off"].tap()
+        XCTAssertTrue(viewport.waitForExistence(timeout: 15))
+        func phase(_ name: String) {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = viewport.value as? String,
+                    let s = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any]
+                    else { return false }
+                return s["phase"] as? String == name && s["retained"] as? Bool == true
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed, name)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "spacing-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("SPACING_UI \(name) \(String(describing: viewport.value))")
+        }
+        phase("bare-hidden")
+        app.buttons["Bar safe: off"].tap()
+        phase("safe-hidden")
+        app.buttons["Focus visible"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("spacing")
+        phase("safe-keyboard")
+        app.buttons["Bar safe: on"].tap()
+        phase("bare-keyboard")
+        app.buttons["Hide keyboard"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        phase("bare-hidden")
+        let increment = app.buttons["Increment"]
+        for _ in 0..<8 {
+            let frame = increment.frame
+            let visible = viewport.frame
+            if visible.contains(CGPoint(x: frame.midX, y: frame.midY)) { break }
+            let upper = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+            let lower = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+            upper.press(forDuration: 0.1, thenDragTo: lower, withVelocity: .slow,
+                thenHoldForDuration: 0.2)
+        }
+        XCTAssertTrue(viewport.frame.contains(CGPoint(x: increment.frame.midX, y: increment.frame.midY)))
+        increment.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Count: 1 / light"].waitForExistence(timeout: 10))
+        increment.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    func testFlutterScaffoldBottomSpacing() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.comparison.nativelySpacingFlutterPublic")
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Natively Scaffold demo"].waitForExistence(timeout: 30))
+        app.buttons["Top: off"].tap()
+        app.buttons["Bottom: off"].tap()
+
+        func record(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "flutter-spacing-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("FLUTTER_SPACING_UI \(name) \(app.debugDescription)")
+        }
+
+        record("bare-hidden")
+        app.buttons["Bar safe: off"].tap()
+        XCTAssertTrue(app.buttons["Bar safe: on"].waitForExistence(timeout: 10))
+        record("safe-hidden")
+        app.buttons["Focus visible"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        app.typeText("spacing")
+        record("safe-keyboard")
+        app.buttons["Bar safe: on"].tap()
+        XCTAssertTrue(app.buttons["Bar safe: off"].waitForExistence(timeout: 10))
+        record("bare-keyboard")
+        app.buttons["Hide keyboard"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        record("bare-restored")
+    }
+
     func testNativelyThemeRotation() {
         let device = XCUIDevice.shared
         let oldOrientation = device.orientation

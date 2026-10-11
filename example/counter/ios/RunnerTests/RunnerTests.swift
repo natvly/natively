@@ -412,6 +412,99 @@ final class RunnerTests: XCTestCase {
 
   // Native object inspection accompanies the external genuine-input flow.
   @MainActor
+  func testScaffoldBottomSpacingMountedInspection() throws {
+    let host = NativelyIosHost.shared
+    let deadline = Date().addingTimeInterval(180)
+    var originals: [(UInt64, UIView)] = []
+    var samples: [[String: Any]] = []
+    var phases = Set<String>()
+    var keyboard = CGRect.zero
+
+    let center = NotificationCenter.default
+    let changed = center.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification,
+      object: nil, queue: .main) { note in
+        keyboard = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .zero
+    }
+    let hidden = center.addObserver(forName: UIResponder.keyboardDidHideNotification,
+      object: nil, queue: .main) { _ in keyboard = .zero }
+    defer { center.removeObserver(changed); center.removeObserver(hidden) }
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      guard let root = host.rootView, let window = root.window,
+        let bottom = host.registry.values.compactMap({ $0 as? UILabel }).first(where: {
+          $0.text == "Generic bottom slot" && $0.window != nil }),
+        let editor = host.registry.values.compactMap({ $0 as? UITextField }).first(where: {
+          $0.placeholder == "Visible editor" && $0.window != nil }),
+        let scroll = host.registry.values.compactMap({ $0 as? NativelyScrollView }).first(where: {
+          editor.isDescendant(of: $0) }),
+        let action = host.registry.values.compactMap({ $0 as? UIButton }).first(where: {
+          ($0.title(for: .normal) ?? "").hasPrefix("Action:") }) else { return }
+      if originals.isEmpty {
+        originals = [editor, scroll, action].compactMap { view in
+          host.registry.first { $0.value === view }.map { ($0.key, view) }
+        }
+      }
+      let safe = host.registry.values.compactMap { $0 as? UIButton }.contains {
+        $0.title(for: .normal) == "Bar safe: on" }
+      let e = host.sampleEnvironment()
+      let k = CGFloat(e.viewInsetsBottom)
+      let p = CGFloat(e.paddingBottom)
+      let body = scroll.convert(scroll.bounds, to: root)
+      let bar = bottom.convert(bottom.bounds, to: root)
+      let fab = action.convert(action.bounds, to: root)
+      let d = bottom.bounds.height + (safe ? p : 0)
+      // UIFont line metrics are an independent native source, not a Dart fixture.
+      let intrinsic = ceil(bottom.font.lineHeight)
+      let stable = abs(bar.minY - (root.bounds.height - k - d)) < 1 &&
+        abs(body.maxY - bar.minY) < 1 && abs(fab.maxY - (bar.minY - 16)) < 1
+      guard stable else { return }
+
+      let phase = "\(safe ? "safe" : "bare")-\(k > 0 ? "keyboard" : "hidden")"
+      let sample: [String: Any] = ["phase": phase,
+        "root": [root.bounds.width, root.bounds.height],
+        "textHeight": bottom.bounds.height, "independentFontLineHeight": intrinsic, "D": d,
+        "P": [e.paddingLeft, e.paddingTop, e.paddingRight, p],
+        "V": [e.viewPaddingLeft, e.viewPaddingTop, e.viewPaddingRight, e.viewPaddingBottom],
+        "I": [e.viewInsetsLeft, e.viewInsetsTop, e.viewInsetsRight, k],
+        "body": [body.minX, body.minY, body.width, body.height],
+        "bottom": [bar.minX, bar.minY, bar.width, bar.height],
+        "action": [fab.minX, fab.minY, fab.width, fab.height],
+        "keyboard": [keyboard.minX, keyboard.minY, keyboard.width, keyboard.height],
+        "retained": originals.allSatisfy { host.registry[$0.0] === $0.1 }]
+      scroll.accessibilityIdentifier = "spacing-inspection"
+      if let data = try? JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys]) {
+        scroll.accessibilityValue = String(decoding: data, as: UTF8.self)
+      }
+      if phases.insert(phase).inserted {
+        XCTAssertEqual(bottom.bounds.height, intrinsic, accuracy: 1)
+        XCTAssertTrue(originals.allSatisfy { host.registry[$0.0] === $0.1 })
+        samples.append(sample)
+        print("SPACING_NATIVE \(sample)")
+      }
+      _ = window
+    }
+    observer.start()
+    defer { observer.stop() }
+    print("SPACING_INSPECTION_READY")
+    var completed = false
+
+    while Date() < deadline {
+      // The external driver verifies Count 1 before its second real tap signals
+      // completion, so XCTest teardown cannot race its final UI assertion.
+      let done = host.registry.values.compactMap { $0 as? UILabel }.contains { $0.text == "Count: 2 / light" }
+      if done && phases.count == 4 { completed = true; break }
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertTrue(completed, "External spacing flow completed before deadline")
+    XCTAssertEqual(phases, Set(["bare-hidden", "safe-hidden", "bare-keyboard", "safe-keyboard"]))
+    let data = try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys])
+    let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+    attachment.name = "bottom-spacing-native"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
+  @MainActor
   func testScaffoldBodyExtensionMountedInspection() throws {
     let host = NativelyIosHost.shared
     let deadline = Date().addingTimeInterval(360)

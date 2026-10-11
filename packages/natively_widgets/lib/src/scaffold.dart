@@ -297,12 +297,20 @@ class _ScaffoldBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = content ?? const SizedBox.shrink();
     if (!hasMedia) return child;
+
+    if (!top) {
+      return MediaQuery(
+        data: MediaQuery.of(context).removePadding(removeTop: true),
+        child: child,
+      );
+    }
+
     final present = content != null;
     return SafeArea(
       left: present,
-      top: present && top,
+      top: present,
       right: present,
-      bottom: present && !top,
+      bottom: false,
       child: child,
     );
   }

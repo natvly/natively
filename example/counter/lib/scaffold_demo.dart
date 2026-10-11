@@ -67,6 +67,7 @@ class _ScreenState extends State<_Screen> {
   bool _scaffold = true;
   bool _top = false;
   bool _bottom = false;
+  bool _bottomSafe = false;
   bool _tall = false;
   bool _safe = false;
   bool _resize = true;
@@ -184,6 +185,10 @@ class _ScreenState extends State<_Screen> {
                 'Extend: ${_extend ? 'on' : 'off'}',
                 () => setState(() => _extend = !_extend),
               ),
+              _DemoButton(
+                'Bar safe: ${_bottomSafe ? 'on' : 'off'}',
+                () => setState(() => _bottomSafe = !_bottomSafe),
+              ),
             ],
           ),
           SizedBox(
@@ -233,10 +238,7 @@ class _ScreenState extends State<_Screen> {
           : null,
 
       bottomNavigationBar: _bottom
-          ? SizedBox(
-              height: 48,
-              child: Text('Generic bottom slot', style: style),
-            )
+          ? _DemoBottomBar(safe: _bottomSafe, style: style)
           : null,
 
       floatingActionButton: _floating
@@ -291,4 +293,24 @@ class _DemoAppBar extends StatelessWidget {
       ),
     ],
   );
+}
+
+class _DemoBottomBar extends StatelessWidget {
+  const _DemoBottomBar({required this.safe, required this.style});
+
+  final bool safe;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    // Public-runtime acceptance records the slot's actual inherited media.
+    // ignore: avoid_print
+    print(
+      'BOTTOM_MEDIA safe=$safe P=${media.padding} '
+      'V=${media.viewPadding} I=${media.viewInsets}',
+    );
+    final text = Text('Generic bottom slot', style: style);
+    return safe ? SafeArea(top: false, child: text) : text;
+  }
 }

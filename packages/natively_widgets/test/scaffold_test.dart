@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_framework/src/scheduler.dart';
@@ -43,8 +46,8 @@ void main() {
           double,
         )
       >[
-        ('no keyboard', 24, 20, 20, 0, true, 800, 80, 68, 652, 0, 0),
-        ('small', 24, 10, 20, 10, true, 790, 80, 58, 652, 0, 0),
+        ('no keyboard', 24, 20, 20, 0, true, 800, 80, 48, 672, 0, 0),
+        ('small', 24, 10, 20, 10, true, 790, 80, 48, 662, 0, 0),
         ('equal', 24, 0, 20, 20, true, 780, 80, 48, 652, 0, 0),
         ('large', 24, 0, 20, 300, true, 500, 80, 48, 372, 0, 0),
         ('no resize', 24, 0, 20, 300, false, 800, 80, 48, 672, 20, 300),
@@ -124,7 +127,7 @@ void main() {
             Rect.fromLTWH(0, columnHeight - bottomHeight, 400, 48),
           );
           expect(observed['top']!.padding, EdgeInsets.only(bottom: bottom));
-          expect(observed['bottom']!.padding, EdgeInsets.only(top: top));
+          expect(observed['bottom']!.padding, EdgeInsets.only(bottom: bottom));
           expect(
             observed['top']!.viewPadding.bottom,
             resize
@@ -225,9 +228,9 @@ void main() {
           ),
           top: 56,
           bottom: 48,
-          body: const Rect.fromLTWH(0, 64, 400, 671),
+          body: const Rect.fromLTWH(0, 64, 400, 678),
           topContent: const Rect.fromLTWH(0, 8, 400, 56),
-          bottomContent: const Rect.fromLTWH(0, 735, 400, 48),
+          bottomContent: const Rect.fromLTWH(0, 742, 400, 48),
           residualPadding: EdgeInsets.zero,
           residualViewPadding: const EdgeInsets.only(top: 22, bottom: 23),
         ),
@@ -240,9 +243,9 @@ void main() {
           ),
           top: 56,
           bottom: 48,
-          body: const Rect.fromLTWH(0, 56, 700, 304),
+          body: const Rect.fromLTWH(0, 56, 700, 316),
           topContent: const Rect.fromLTWH(30, 0, 660, 56),
-          bottomContent: const Rect.fromLTWH(30, 360, 660, 48),
+          bottomContent: const Rect.fromLTWH(0, 372, 700, 48),
           residualPadding: const EdgeInsets.only(left: 30, right: 10),
           residualViewPadding: const EdgeInsets.only(left: 30, right: 10),
         ),
@@ -293,7 +296,7 @@ void main() {
           );
           expect(
             observed['bottom']!.viewPadding,
-            const EdgeInsets.only(top: 30, bottom: 23),
+            const EdgeInsets.only(top: 22, bottom: 30),
           );
         }
         root.deactivate();
@@ -332,7 +335,7 @@ void main() {
         box.frame,
         bars.$1
             ? const Rect.fromLTWH(0, 80, 400, 720)
-            : const Rect.fromLTWH(0, 0, 400, 732),
+            : const Rect.fromLTWH(0, 0, 400, 752),
       );
       final residual = bars.$1
           ? const EdgeInsets.only(bottom: 20)
@@ -445,9 +448,9 @@ void main() {
                   ..assignScheduler(DeterministicScheduler())
                   ..mount(null, null);
             root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
-            // Content is 1000. Bars occupy 148; otherwise SafeArea occupies 44.
+            // Content is 1000. Bars occupy 128; otherwise SafeArea occupies 44.
             final viewport = bars
-                ? 652.0
+                ? 672.0
                 : safe
                 ? 756.0
                 : 800.0;
@@ -562,6 +565,130 @@ void main() {
     root.unmount();
   });
 
+  test('bare Text and explicit SafeArea match pinned child-height oracle', () {
+    const path = 'tool/flutter_scaffold_oracle/fixtures/bottom_spacing.json';
+    final file = File(path).existsSync() ? File(path) : File('../../$path');
+    final fixture = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    final oracle = fixture['oracle']! as Map<String, Object?>;
+    expect(oracle['flutter_version'], '3.47.2');
+    expect(oracle['dart_version'], '3.13.2');
+
+    for (final value in fixture['cases']! as List<Object?>) {
+      final c = value! as Map<String, Object?>;
+      final name = c['name'] as String;
+      final safe = c['safe'] as bool;
+      final p = name == 'hidden' ? 20.0 : (name == 'partial' ? 10.0 : 0.0);
+      final i = name == 'hidden' ? 0.0 : (name == 'partial' ? 10.0 : 300.0);
+      final h = ((c['text']! as List<Object?>)[3]! as num).toDouble();
+      // An independently generated Ahem oracle injects intrinsic information;
+      // UIKit/Android independently verify their own font metrics, not Ahem.
+      final measurement = FakeIntrinsicMeasurementService()
+        ..setHandler((_) => MeasurementResult(size: Size(280, h)));
+      final observed = <String, MediaQueryData>{};
+      for (final extended in [false, true]) {
+        final root =
+            NativeControlRoot(
+                measurementService: measurement,
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: MediaQuery(
+                    data: MediaQueryData(
+                      padding: EdgeInsets.fromLTRB(3, 24, 4, p),
+                      viewPadding: const EdgeInsets.fromLTRB(3, 24, 4, 20),
+                      viewInsets: EdgeInsets.only(bottom: i),
+                    ),
+                    child: Scaffold(
+                      extendBodyBehindAppBar: extended,
+                      appBar: const SizedBox(height: 56),
+                      bottomNavigationBar: _BottomText(
+                        safe: safe,
+                        observed: observed,
+                      ),
+                      body: _Probe('body', observed),
+                      floatingActionButton: const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: DecoratedBox(decoration: BoxDecoration()),
+                      ),
+                    ),
+                  ),
+                ),
+              ).createElement()
+              ..assignScheduler(DeterministicScheduler())
+              ..mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+        final nodes = root.materialise(root).nodes.values.toList();
+        final text = nodes.firstWhere(
+          (n) => n.viewType == const NativeViewType('UILabel'),
+        );
+        final d = h + (safe ? p : 0);
+        expect(d, (c['bottom']! as List<Object?>)[3]);
+        expect(
+          text.frame,
+          Rect.fromLTWH(safe ? 3 : 0, 800 - i - d, safe ? 393 : 400, h),
+        );
+        expect(observed['bottom']!.padding, EdgeInsets.fromLTRB(3, 0, 4, p));
+        expect(
+          observed['bottom']!.viewPadding,
+          EdgeInsets.fromLTRB(3, 0, 4, 20 - i.clamp(0, 20)),
+        );
+        expect(observed['bottom']!.viewInsets, EdgeInsets.zero);
+        expect(
+          observed['body']!.padding,
+          EdgeInsets.fromLTRB(3, extended ? 80 : 0, 4, 0),
+        );
+        final boxes = nodes
+            .where((n) => n.id.value > 1 && n.id != text.id)
+            .toList();
+        expect(
+          boxes[0].frame,
+          Rect.fromLTWH(
+            0,
+            extended ? 0 : 80,
+            400,
+            800 - i - d - (extended ? 0 : 80),
+          ),
+        );
+        expect(boxes[1].frame, Rect.fromLTWH(340, 800 - i - d - 56, 40, 40));
+        root.deactivate();
+        root.unmount();
+      }
+    }
+  });
+
+  for (final bottom in [null, const SizedBox.shrink()]) {
+    test(
+      'absent/zero bottom: presence consumes media, not implicit height: $bottom',
+      () {
+        final observed = <String, MediaQueryData>{};
+        final root =
+            NativeControlRoot(
+                child: MediaQuery(
+                  data: const MediaQueryData(
+                    padding: EdgeInsets.only(bottom: 20),
+                    viewPadding: EdgeInsets.only(bottom: 30),
+                  ),
+                  child: Scaffold(
+                    bottomNavigationBar: bottom,
+                    body: _Probe('body', observed),
+                  ),
+                ),
+              ).createElement()
+              ..assignScheduler(DeterministicScheduler())
+              ..mount(null, null);
+        root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+        expect(
+          root.materialise(root).nodes.values.last.frame,
+          const Rect.fromLTWH(0, 0, 400, 800),
+        );
+        expect(observed['body']!.padding.bottom, bottom == null ? 20 : 0);
+        expect(observed['body']!.viewPadding.bottom, bottom == null ? 30 : 10);
+        root.deactivate();
+        root.unmount();
+      },
+    );
+  }
+
   test('Scaffold color updates do not measure text or emit frame changes', () {
     final scheduler = DeterministicScheduler();
     final measurement = _ScaffoldTextMeasurement();
@@ -628,5 +755,19 @@ class _RetainedBodyState extends State<_RetainedBody> {
   Widget build(BuildContext context) {
     _RetainedBody.latest = this;
     return const DecoratedBox(decoration: BoxDecoration());
+  }
+}
+
+class _BottomText extends StatelessWidget {
+  const _BottomText({required this.safe, required this.observed});
+
+  final bool safe;
+  final Map<String, MediaQueryData> observed;
+
+  @override
+  Widget build(BuildContext context) {
+    observed['bottom'] = MediaQuery.of(context);
+    const text = Text('Generic bottom slot', style: TextStyle(fontSize: 16));
+    return safe ? const SafeArea(top: false, child: text) : text;
   }
 }

@@ -479,9 +479,13 @@ Incoming finite constraints determine the composition size. A body-only Scaffold
 applies no safe padding. Effective resize defaults true: exclude only ambient
 `viewInsets.bottom` from the whole column and apply existing `removeViewInsets`
 to bottom descendant media. Do not reconstruct independent P/V/I fields or recover
-ancestor-consumed regions. `appBar` consumes top/left/right padding through SafeArea;
-`bottomNavigationBar` consumes bottom/left/right padding. Only present bars remove their
-accounted top/bottom body padding through existing `removePadding`. Residual side
+ancestor-consumed regions. `appBar` consumes top/left/right padding through SafeArea.
+Owner-approved revision, 2026-10-10: generic `bottomNavigationBar` has no implicit
+SafeArea. Its media removes only top padding; bottom and side fields remain for
+explicit child consumers. Measure the supplied child at the available width;
+an explicit `SafeArea(top: false, child: ...)` contributes its own height once.
+Present bars still remove top/bottom body padding through existing `removePadding`,
+based on presence, even for a zero-height bottom child. Residual side
 information remains available to explicit body consumers. Appearance provenance
 and other media fields survive each existing transform.
 
@@ -489,4 +493,7 @@ The generic bottom slot sits above the represented keyboard when resizing, and
 at the original bottom otherwise. This is a Natively policy, not native bar or
 Flutter bottomNavigationBar support. Flex overflow/unbounded-constraint behaviour
 remains explicit. No device/media-size fallback, blanket body safe padding,
-floating keyboard geometry, body extension or overlay ownership is admitted.
+floating keyboard geometry or overlay ownership is admitted. Subsequent approved
+floating-action/top-extension slices retain their recorded contracts. The
+[spacing review](tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md)
+records the correction and preserves historical evidence.

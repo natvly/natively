@@ -1,0 +1,2 @@
+PASS: 47 reviewed source/document/evidence SHA-256 checksums verified.
+Manifest and index included; SHA256SUMS and this validation log are excluded to avoid self-reference.

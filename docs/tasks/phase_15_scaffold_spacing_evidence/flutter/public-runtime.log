@@ -1,0 +1,118 @@
+Launching lib/main.dart on iPhone 17 Pro in debug mode...
+Running Xcode build...                                          
+Xcode build done.                                            9.7s
+[IMPORTANT:flutter/shell/platform/darwin/graphics/FlutterDarwinContextMetalImpeller.mm(45)] Using the Impeller rendering backend (Metal).
+Syncing files to device iPhone 17 Pro...                            46ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on iPhone 17 Pro is available at: http://127.0.0.1:58744/zLXNKjDwOOM=/
+The Flutter DevTools debugger and profiler on iPhone 17 Pro is available at: http://127.0.0.1:58744/zLXNKjDwOOM=/devtools/?uri=ws://127.0.0.1:58744/zLXNKjDwOOM=/ws
+Running tests...
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 34.0) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets.zero
+flutter: FLUTTER_SPACING safe=false body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 776.0, 112.0, 48.0]
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 34.0) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets.zero body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 776.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets(0.0, 0.0, 0.0, 34.0) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets.zero
+flutter: FLUTTER_SPACING safe=true body=[0.0, 56.0, 402.0, 761.0] bottom=[0.0, 817.0, 402.0, 57.0] text=[0.0, 817.0, 402.0, 23.0] action=[274.0, 753.0, 112.0, 48.0]
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets(0.0, 0.0, 0.0, 34.0) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets.zero body=[0.0, 56.0, 402.0, 761.0] bottom=[0.0, 817.0, 402.0, 57.0] text=[0.0, 817.0, 402.0, 23.0] action=[274.0, 753.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 107.9)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 107.9) body=[0.0, 56.0, 402.0, 710.1197354067347] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 702.1197354067347, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 158.9)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 158.9) body=[0.0, 56.0, 402.0, 659.1280166158572] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 651.1280166158572, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 200.0)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 200.0) body=[0.0, 56.0, 402.0, 617.9989987170751] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 609.9989987170751, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 234.0)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 234.0) body=[0.0, 56.0, 402.0, 583.9543211762368] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 575.9543211762368, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 261.3)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 261.3) body=[0.0, 56.0, 402.0, 556.7300878975351] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 548.7300878975351, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 282.5)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 282.5) body=[0.0, 56.0, 402.0, 535.4867318878544] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 527.4867318878544, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 298.8)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 298.8) body=[0.0, 56.0, 402.0, 519.2107247600941] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 511.2107247600941, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 311.1)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 311.1) body=[0.0, 56.0, 402.0, 506.91609410670367] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 498.91609410670367, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 320.3)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 320.3) body=[0.0, 56.0, 402.0, 497.73340611836625] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 489.73340611836625, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 327.1)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 327.1) body=[0.0, 56.0, 402.0, 490.938050814761] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 482.938050814761, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 332.1)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 332.1) body=[0.0, 56.0, 402.0, 485.94786754862685] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 477.94786754862685, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 335.7)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 335.7) body=[0.0, 56.0, 402.0, 482.3070405963708] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 474.3070405963708, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 338.3)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 338.3) body=[0.0, 56.0, 402.0, 479.6654323980447] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 471.6654323980447, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 340.2)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 340.2) body=[0.0, 56.0, 402.0, 477.75801581105] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 469.75801581105, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 341.6)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 341.6) body=[0.0, 56.0, 402.0, 476.3865204306103] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 468.3865204306103, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 342.6)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 342.6) body=[0.0, 56.0, 402.0, 475.40402398193737] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 467.40402398193737, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 343.3)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 343.3) body=[0.0, 56.0, 402.0, 474.70251137272] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 466.70251137272, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 343.8)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 343.8) body=[0.0, 56.0, 402.0, 474.20309905072645] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 466.20309905072645, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 344.2)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 344.2) body=[0.0, 56.0, 402.0, 473.8485054247367] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 465.8485054247367, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 344.4)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 344.4) body=[0.0, 56.0, 402.0, 473.59733953362706] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 465.59733953362706, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 344.6)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 344.6) body=[0.0, 56.0, 402.0, 473.4198210640643] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 465.4198210640643, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 344.7)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 344.7) body=[0.0, 56.0, 402.0, 473.2946043765944] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 465.2946043765944, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 345.0)
+flutter: FLUTTER_MEASURE safe=true P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 345.0) body=[0.0, 56.0, 402.0, 473.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 465.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 345.0)
+flutter: FLUTTER_SPACING safe=false body=[0.0, 56.0, 402.0, 473.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 465.0, 112.0, 48.0]
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 345.0) body=[0.0, 56.0, 402.0, 473.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 465.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 220.9)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 220.9) body=[0.0, 56.0, 402.0, 597.084381124415] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 589.084381124415, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 175.1)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 175.1) body=[0.0, 56.0, 402.0, 642.9288039925071] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 634.9288039925071, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 135.7)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 135.7) body=[0.0, 56.0, 402.0, 682.2948226658059] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 674.2948226658059, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 103.4)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 103.4) body=[0.0, 56.0, 402.0, 714.5555433184568] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 706.5555433184568, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 77.8)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 77.8) body=[0.0, 56.0, 402.0, 740.1743866079723] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 732.1743866079723, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 57.9)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 57.9) body=[0.0, 56.0, 402.0, 760.0630689349933] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 752.0630689349933, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 42.8)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets.zero V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 42.8) body=[0.0, 56.0, 402.0, 775.241578847217] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 767.241578847217, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 2.7) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 31.3)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 2.7) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 31.3) body=[0.0, 56.0, 402.0, 786.6717144983942] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 778.6717144983942, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 11.2) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 22.8)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 11.2) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 22.8) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 17.5) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 16.5)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 17.5) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 16.5) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 22.1) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 11.9)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 22.1) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 11.9) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 25.4) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 8.6)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 25.4) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 8.6) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 27.9) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 6.1)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 27.9) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 6.1) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 29.6) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 4.4)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 29.6) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 4.4) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 30.9) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 3.1)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 30.9) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 3.1) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 31.8) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 2.2)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 31.8) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 2.2) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 32.4) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 1.6)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 32.4) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 1.6) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 32.9) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 1.1)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 32.9) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 1.1) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 33.2) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 0.8)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 33.2) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 0.8) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 33.5) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 0.5)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 33.5) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 0.5) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 33.7) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 0.3)
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 33.7) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets(0.0, 0.0, 0.0, 0.3) body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 787.0, 112.0, 48.0]
+flutter: BOTTOM_MEDIA safe=false P=EdgeInsets(0.0, 0.0, 0.0, 34.0) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets.zero
+flutter: FLUTTER_MEASURE safe=false P=EdgeInsets(0.0, 0.0, 0.0, 34.0) V=EdgeInsets(0.0, 0.0, 0.0, 34.0) I=EdgeInsets.zero body=[0.0, 56.0, 402.0, 795.0] bottom=[0.0, 851.0, 402.0, 23.0] text=[0.0, 851.0, 402.0, 23.0] action=[274.0, 776.0, 112.0, 48.0]
+
+Application finished.

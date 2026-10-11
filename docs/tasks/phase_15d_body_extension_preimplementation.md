@@ -680,3 +680,19 @@ correction. Phase 15D is complete only for its approved experimental top-extensi
 scope; Stage 2/Phase 15 remain incomplete. Native chrome, bottom extension,
 overlays, Stage 3, physical-device/all-version evidence and the historical API 37
 ANR remain outside this completion. No staging, commit or push. Stop here.
+## 13. Owner-approved bottom-spacing impact — 2026-10-10
+
+The [approved focused revision](phase_15_scaffold_bottom_spacing_keyboard_motion_review.md#7-approved-spacing-correction-and-focused-acceptance--2026-10-10)
+changes only the generic bottom child's composition/media and resulting measured
+D: no implicit bottom/side SafeArea, only top padding removed from child media,
+explicit caller SafeArea measured once. Top-extension synthesis/ordering under
+ADR-0035, retained const body updates and unrelated dependency isolation remain
+unchanged. Affected body/action expectations now use actual bare-child D; the
+existing independent top-extension oracle and historical native evidence remain
+intact. Focused replacement spacing evidence passes on Dart, pinned Flutter,
+iOS and Android API 36 without repeating the completed 15D programme. Original
+implicit-wrapper observations above are historical, not revised measurements.
+No ABI/runtime/native-host change or new API was needed. Only description of
+the bottom measurement in accepted ADR-0035 was amended before production.
+Top extension remains complete experimentally; 15E and proposed keyboard motion
+remain separately unapproved.

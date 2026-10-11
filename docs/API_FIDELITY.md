@@ -1037,3 +1037,31 @@ placement. No native chrome, Material banners/overlays, bottom extension or
 implicit FAB motion is added. Root NATE v3/192 bytes, route NATE v2/176 bytes and
 mutation v5 are unchanged. Only the approved top-extension slice is complete
 experimentally; Stage 2 and Phase 15 remain incomplete.
+
+## Approved generic bottom-slot spacing revision — 2026-10-10
+
+Owner approval revises the existing experimental `Scaffold.bottomNavigationBar`
+composition: no implicit bottom/side SafeArea; child media removes only top
+padding, retaining bottom/side fields; actual supplied child height is measured.
+Explicit `SafeArea(top: false, child: ...)` contributes its own height once.
+Body bottom-media removal remains based on slot presence, including D=0.
+Constructor types, defaults, eight admitted entries and every deferred/not-admitted
+entry in the complete pinned 28-entry [15D audit](tasks/phase_15d_body_extension_preimplementation.md#4-proposed-public-contract-and-pinned-flutter-audit)
+remain unchanged. No new member, alias or ScaffoldState contract is added.
+
+Flutter API verified: the complete existing constructor/public-member inventory,
+and generic bottom-slot composition/media at Flutter **3.47.2 / Dart 3.13.2**,
+framework `d3b14c876900e553bc736ca19295fc09e3853e8e`, Scaffold blob
+`efe8ff9d1a32c8ddc97303605a39d84104f4b1cf`. Six independently generated
+[pinned fixtures](../tool/flutter_scaffold_oracle/fixtures/bottom_spacing.json),
+72 affected Dart tests and genuine iOS/Android public-runtime comparisons pass.
+See [measured acceptance](tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md#7-approved-spacing-correction-and-focused-acceptance--2026-10-10).
+
+Intentional deviations remain: generic Widget appBar with top/side safe handling,
+Natively's generic bottom slot above the keyboard when resizing, existing
+resize-false media transforms (no Flutter conditional maintainBottomViewPadding
+rewrite), native typography/token defaults, stateless Scaffold and fixed floating
+placement. Compare slot height minus independently measured child height, not
+cross-runtime font pixels. No native chrome, bottom body extension or implicit
+motion is admitted. [ADR-0036](adr/0036-ios-keyboard-following-geometry.md) is a
+Proposed keyboard-motion design only, blocked on native lifecycle/route timing.

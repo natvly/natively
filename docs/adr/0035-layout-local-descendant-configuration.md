@@ -141,7 +141,11 @@ navigation owner or native animation change is required.
    App-bar widgets receive current inputs before measurement.
 2. LayoutOwner reaches the private composition node with the existing finite
    local constraints, after Scaffold's existing keyboard exclusion. It measures
-   the two existing SafeArea-wrapped bars, obtaining current T and D.
+   the top SafeArea-wrapped bar and the supplied generic bottom child, obtaining
+   current T and D. Owner-approved spacing revision (2026-10-10): the bottom
+   child has no implicit SafeArea; its media removes only top padding. A caller's
+   explicit SafeArea contributes measured height once. This semantic correction
+   changes neither the measured callback ordering nor dependency ownership.
 3. The widgets callback derives Q, R0 and R exactly as Phase 15D Section 5
    specifies, using the current explicit/transformed local media. It enters the
    body scheduler scope and updates that slot's ordinary immutable MediaQuery

@@ -381,3 +381,17 @@ ANR remains unresolved; physical devices, Stage 3, native chrome, body extension
 general overlays, custom FAB locations/animations, docking and interior-content
 avoidance remain deferred or not admitted as classified in Section 3. Stage 2 and
 Phase 15 remain incomplete. Acceptance stops at this completed floating-slot slice.
+## 8. Owner-approved bottom-spacing impact — 2026-10-10
+
+The [focused spacing revision](phase_15_scaffold_bottom_spacing_keyboard_motion_review.md#7-approved-spacing-correction-and-focused-acceptance--2026-10-10)
+removes implicit bottom/side SafeArea from the generic bottom child. Actual D
+shrinks by residual safe padding for a bare child; the unchanged action pocket
+therefore ends lower by that amount with the keyboard hidden. Explicit caller
+SafeArea recovers that reservation once. Full-keyboard cases whose residual
+bottom padding is zero are unchanged. The historical pinned floating fixture
+already contains explicit bottom SafeArea and is preserved; the matching Dart
+oracle case now supplies that same wrapper explicitly. All earlier native
+measurements stay historical. The affected deterministic suites and focused
+public-runtime spacing flows pass with retained native identity; no completed
+15C programme is repeated. Fixed placement, constructor/defaults and motion
+deferral are unchanged. Proposed ADR-0036 does not admit implicit motion.

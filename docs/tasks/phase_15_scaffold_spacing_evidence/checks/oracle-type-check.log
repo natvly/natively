@@ -1,0 +1,3 @@
+00:00 +0: loading packages/natively_widgets/test/scaffold_test.dart
+00:00 +0: bare Text and explicit SafeArea match pinned child-height oracle
+00:00 +1: All tests passed!

@@ -1,0 +1,141 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testNativelyScaffoldBottomSpacing" -resultBundlePath /tmp/natively-spacing-ios-ui-3.xcresult
+
+Writing result bundle at path:
+	/tmp/natively-spacing-ios-ui-3.xcresult
+
+2026-10-10 22:13:46.805357+0100 ControlTests-Runner[42123:13931364] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-10 22:13:47.340.
+Test Suite 'ControlTests.xctest' started at 2026-10-10 22:13:47.340.
+Test Suite 'ControlTests' started at 2026-10-10 22:13:47.341.
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldBottomSpacing]' started.
+    t =     0.00s Start Test at 2026-10-10 22:13:47.341
+    t =     0.03s Set Up
+    t =     0.03s Open com.natively.example.counter
+    t =     0.03s     Activate com.natively.example.counter
+    t =     0.04s         Wait for com.natively.example.counter to idle
+    t =     0.08s Waiting 30.0s for "Natively Scaffold demo" StaticText to exist
+    t =     1.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Natively Scaffold demo" StaticText`
+    t =     1.09s         Checking existence of `"Natively Scaffold demo" StaticText`
+    t =     1.13s Tap "Top: off" Button
+    t =     1.13s     Wait for com.natively.example.counter to idle
+    t =     1.14s     Find the "Top: off" Button
+    t =     1.15s     Check for interrupting elements affecting "Top: off" Button
+    t =     1.17s     Synthesize event
+    t =     1.47s     Wait for com.natively.example.counter to idle
+    t =     1.47s Tap "Bottom: off" Button
+    t =     1.47s     Wait for com.natively.example.counter to idle
+    t =     1.48s     Find the "Bottom: off" Button
+    t =     1.50s     Check for interrupting elements affecting "Bottom: off" Button
+    t =     1.52s     Synthesize event
+    t =     1.81s     Wait for com.natively.example.counter to idle
+    t =     1.83s Waiting 15.0s for "spacing-inspection" ScrollView to exist
+    t =     2.88s     Checking `Expect predicate `existsNoRetry == 1` for object "spacing-inspection" ScrollView`
+    t =     2.88s         Checking existence of `"spacing-inspection" ScrollView`
+    t =     3.94s Find the "spacing-inspection" ScrollView
+    t =     3.96s Find the Application 'com.natively.example.counter'
+    t =     4.08s Added attachment named 'spacing-bare-hidden'
+    t =     4.08s Find the "spacing-inspection" ScrollView
+SPACING_UI bare-hidden Optional({"action":[274,790,112,48],"body":[0,118,402,736],"bottom":[0,854,402,20],"D":20,"I":[0,0,0,0],"independentFontLineHeight":20,"keyboard":[0,0,0,0],"P":[0,62,0,34],"phase":"bare-hidden","retained":true,"root":[402,874],"textHeight":20,"V":[0,62,0,34]})
+    t =     4.10s Tap "Bar safe: off" Button
+    t =     4.10s     Wait for com.natively.example.counter to idle
+    t =     4.10s     Find the "Bar safe: off" Button
+    t =     4.12s     Check for interrupting elements affecting "Bar safe: off" Button
+    t =     4.14s     Synthesize event
+    t =     4.43s     Wait for com.natively.example.counter to idle
+    t =     5.47s Find the "spacing-inspection" ScrollView
+    t =     5.49s Find the Application 'com.natively.example.counter'
+    t =     5.60s Added attachment named 'spacing-safe-hidden'
+    t =     5.61s Find the "spacing-inspection" ScrollView
+SPACING_UI safe-hidden Optional({"action":[274,756,112,48],"body":[0,118,402,702],"bottom":[0,820,402,20],"D":54,"I":[0,0,0,0],"independentFontLineHeight":20,"keyboard":[0,0,0,0],"P":[0,62,0,34],"phase":"safe-hidden","retained":true,"root":[402,874],"textHeight":20,"V":[0,62,0,34]})
+    t =     5.62s Tap "Focus visible" Button
+    t =     5.62s     Wait for com.natively.example.counter to idle
+    t =     5.62s     Find the "Focus visible" Button
+    t =     5.64s     Check for interrupting elements affecting "Focus visible" Button
+    t =     5.66s     Synthesize event
+    t =     5.95s     Wait for com.natively.example.counter to idle
+    t =     6.03s Waiting 10.0s for Keyboard (First Match) to exist
+    t =     7.06s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =     7.06s         Checking existence of `Keyboard (First Match)`
+    t =     7.08s Type 'spacing' into Application 'com.natively.example.counter'
+    t =     7.08s     Wait for com.natively.example.counter to idle
+    t =     7.09s     Find the Application 'com.natively.example.counter'
+    t =     7.11s     Check for interrupting elements affecting "Counter" Application
+    t =     7.14s     Synthesize event
+    t =     7.14s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =     7.48s     Wait for com.natively.example.counter to idle
+    t =     8.53s Find the "spacing-inspection" ScrollView
+    t =     8.56s Find the Application 'com.natively.example.counter'
+    t =     8.70s Added attachment named 'spacing-safe-keyboard'
+    t =     8.70s Find the "spacing-inspection" ScrollView
+SPACING_UI safe-keyboard Optional({"action":[274,445,112,48],"body":[0,118,402,391],"bottom":[0,509,402,20],"D":20,"I":[0,0,0,345],"independentFontLineHeight":20,"keyboard":[0,529,402,345],"P":[0,62,0,0],"phase":"safe-keyboard","retained":true,"root":[402,874],"textHeight":20,"V":[0,62,0,34]})
+    t =     8.73s Tap "Bar safe: on" Button
+    t =     8.73s     Wait for com.natively.example.counter to idle
+    t =     8.73s     Find the "Bar safe: on" Button
+    t =     8.76s     Check for interrupting elements affecting "Bar safe: on" Button
+    t =     8.79s     Synthesize event
+    t =     9.08s     Wait for com.natively.example.counter to idle
+    t =    10.13s Find the "spacing-inspection" ScrollView
+    t =    10.16s Find the Application 'com.natively.example.counter'
+    t =    10.29s Added attachment named 'spacing-bare-keyboard'
+    t =    10.29s Find the "spacing-inspection" ScrollView
+SPACING_UI bare-keyboard Optional({"action":[274,445,112,48],"body":[0,118,402,391],"bottom":[0,509,402,20],"D":20,"I":[0,0,0,345],"independentFontLineHeight":20,"keyboard":[0,529,402,345],"P":[0,62,0,0],"phase":"bare-keyboard","retained":true,"root":[402,874],"textHeight":20,"V":[0,62,0,34]})
+    t =    10.32s Tap "Hide keyboard" Button
+    t =    10.32s     Wait for com.natively.example.counter to idle
+    t =    10.32s     Find the "Hide keyboard" Button
+    t =    10.35s     Check for interrupting elements affecting "Hide keyboard" Button
+    t =    10.38s     Synthesize event
+    t =    10.67s     Wait for com.natively.example.counter to idle
+    t =    10.67s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    11.71s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    11.71s         Checking existence of `Keyboard (First Match)`
+    t =    12.79s Find the "spacing-inspection" ScrollView
+    t =    12.82s Find the Application 'com.natively.example.counter'
+    t =    12.95s Added attachment named 'spacing-bare-hidden'
+    t =    12.96s Find the "spacing-inspection" ScrollView
+SPACING_UI bare-hidden Optional({"action":[274,790,112,48],"body":[0,118,402,736],"bottom":[0,854,402,20],"D":20,"I":[0,0,0,0],"independentFontLineHeight":20,"keyboard":[0,0,0,0],"P":[0,62,0,34],"phase":"bare-hidden","retained":true,"root":[402,874],"textHeight":20,"V":[0,62,0,34]})
+    t =    12.97s Find the "Increment" Button
+    t =    13.00s Find the "spacing-inspection" ScrollView
+    t =    13.02s Find the "spacing-inspection" ScrollView
+    t =    13.04s Find the "Increment" Button
+    t =    13.06s Find the "Increment" Button
+    t =    13.08s Tap "Increment" Button[0.50, 0.50]
+    t =    13.08s     Wait for com.natively.example.counter to idle
+    t =    13.08s     Find the "Increment" Button
+    t =    13.10s     Check for interrupting elements affecting "Increment" Button
+    t =    13.12s     Synthesize event
+    t =    13.12s         Find the "Increment" Button
+    t =    13.15s         Find the "Increment" Button
+    t =    13.17s         Find the "Increment" Button
+    t =    13.48s     Wait for com.natively.example.counter to idle
+    t =    13.48s Waiting 10.0s for "Count: 1 / light" StaticText to exist
+    t =    14.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Count: 1 / light" StaticText`
+    t =    14.52s         Checking existence of `"Count: 1 / light" StaticText`
+    t =    14.55s Tap "Increment" Button[0.50, 0.50]
+    t =    14.55s     Wait for com.natively.example.counter to idle
+    t =    14.55s     Find the "Increment" Button
+    t =    14.57s     Check for interrupting elements affecting "Increment" Button
+    t =    14.59s     Synthesize event
+    t =    14.60s         Find the "Increment" Button
+    t =    14.62s         Find the "Increment" Button
+    t =    14.64s         Find the "Increment" Button
+    t =    14.94s     Wait for com.natively.example.counter to idle
+    t =    14.95s Tear Down
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldBottomSpacing]' passed (15.113 seconds).
+Test Suite 'ControlTests' passed at 2026-10-10 22:14:02.454.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.113 (15.114) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-10 22:14:02.455.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.113 (15.114) seconds
+Test Suite 'Selected tests' passed at 2026-10-10 22:14:02.455.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.113 (15.115) seconds
+2026-10-10 22:14:02.760 xcodebuild[42080:13930863] [MT] IDETestOperationsObserverDebug: 18.747 elapsed -- Testing started completed.
+2026-10-10 22:14:02.760 xcodebuild[42080:13930863] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-10 22:14:02.760 xcodebuild[42080:13930863] [MT] IDETestOperationsObserverDebug: 18.747 sec, +18.747 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-spacing-ios-ui-3.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1163,3 +1163,16 @@ and NativelyViewGroup.kt. Documentation, two existing unit files and the selecte
 instrumentation file also changed. The [current manifest](phase_15b_evidence/continuation/android_viewport/changed_files.json)
 compares against this task's starting snapshot and preserves older manifests.
 Nothing was staged, committed, pushed, reset or discarded.
+## 15. Owner-approved generic bottom-spacing revision — 2026-10-10
+
+The [focused correction and acceptance](phase_15_scaffold_bottom_spacing_keyboard_motion_review.md#7-approved-spacing-correction-and-focused-acceptance--2026-10-10)
+supersedes this record's original implicit bottom/side SafeArea contract and
+bottom-child media rows. The generic bottom child now receives
+`Q.removePadding(removeTop: true)`, retains bottom/side media and contributes only
+its actual measured height D. Caller-supplied SafeArea contributes once.
+The body still removes its bottom media edge based on slot presence. Above-IME
+placement, appBar handling, resize behaviour and visibility/navigation ownership
+are unchanged. Old tables, screenshots and tests/results remain historical
+observations of the preceding composition, not current bare-slot expectations.
+Focused replacement evidence passes without rerunning the completed first-slice
+programme. Scaffold stays experimental; keyboard motion and 15E are unapproved.

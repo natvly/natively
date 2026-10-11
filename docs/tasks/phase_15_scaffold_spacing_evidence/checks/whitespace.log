@@ -1,0 +1,3 @@
+git diff --check exit: 0
+Authored files checked, including untracked proposals/templates/fixtures: 23.
+PASS: no authored trailing whitespace. Raw generated logs are preserved separately.

@@ -62,13 +62,19 @@ class _MeasuredElement extends MultiChildLayoutElement {
   MultiChildLayoutNode createLayoutNode() =>
       MultiChildLayoutNode.measuredSlots(configureBody: _configure);
 
-  bool _configure(double top, double bottom) {
+  (bool, bool) _configure(
+    double top,
+    double bottom,
+    double height,
+    double obstruction,
+    double contentBottom,
+  ) {
     final boundary = children.first as _BoundaryElement;
     scheduler!.runLayoutConfiguration(boundary, () {
       boundary.configure(top);
       (widget as _Measured).afterConfigure?.call(boundary);
     });
-    return (widget as _Measured).overlap;
+    return ((widget as _Measured).overlap, false);
   }
 }
 

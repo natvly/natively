@@ -73,6 +73,7 @@ class _ScreenState extends State<_Screen> {
   bool _resize = true;
   bool _floating = true;
   bool _extend = false;
+  bool _extendBody = false;
   int _barCount = 0;
   int _count = 0;
   int _actionCount = 0;
@@ -191,6 +192,14 @@ class _ScreenState extends State<_Screen> {
               ),
             ],
           ),
+          Row(
+            children: [
+              _DemoButton(
+                'Bottom extend: ${_extendBody ? 'on' : 'off'}',
+                () => setState(() => _extendBody = !_extendBody),
+              ),
+            ],
+          ),
           SizedBox(
             height: 48,
             child: TextField(
@@ -226,6 +235,7 @@ class _ScreenState extends State<_Screen> {
     return Scaffold(
       resizeToAvoidBottomInset: _resize,
       extendBodyBehindAppBar: _extend,
+      extendBody: _extendBody,
       appBar: _top
           ? SizedBox(
               height: _tall ? 80 : 56,
@@ -310,7 +320,13 @@ class _DemoBottomBar extends StatelessWidget {
       'BOTTOM_MEDIA safe=$safe P=${media.padding} '
       'V=${media.viewPadding} I=${media.viewInsets}',
     );
-    final text = Text('Generic bottom slot', style: style);
-    return safe ? SafeArea(top: false, child: text) : text;
+    // Keep the component's topology stable while only edge avoidance changes.
+    return SafeArea(
+      left: safe,
+      top: false,
+      right: safe,
+      bottom: safe,
+      child: Text('Generic bottom slot', style: style),
+    );
   }
 }

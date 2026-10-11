@@ -16,9 +16,16 @@ abstract class MultiChildLayoutNode extends LayoutNode {
   MultiChildLayoutNode();
 
   /// Internal measured-slot adapter: native order is body, top, bottom.
-  /// The callback configures current descendants and returns top overlap.
+  /// The callback configures current descendants and returns top/bottom overlap.
   factory MultiChildLayoutNode.measuredSlots({
-    required bool Function(double topHeight, double bottomHeight) configureBody,
+    required (bool, bool) Function(
+      double topHeight,
+      double bottomHeight,
+      double height,
+      double obstruction,
+      double contentBottom,
+    )
+    configureBody,
     double Function()? bottomObstruction,
   }) = _MeasuredSlotLayoutNode;
 
@@ -117,7 +124,14 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     this.bottomObstruction,
   });
 
-  final bool Function(double topHeight, double bottomHeight) configureBody;
+  final (bool, bool) Function(
+    double topHeight,
+    double bottomHeight,
+    double height,
+    double obstruction,
+    double contentBottom,
+  )
+  configureBody;
   final double Function()? bottomObstruction;
 
   String? _lastOverflowMessage;
@@ -143,7 +157,19 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
         'Measured screen obstruction must be finite and nonnegative.',
       );
     }
-    final overlapTop = configureBody(topHeight, bottomHeight);
+    // Compute local geometry before descendant configuration, never from media
+    // size or the retained body's previous layout.
+    final contentBottom = math.max(
+      0.0,
+      size.height - math.max(obstruction, bottomHeight),
+    );
+    final (overlapTop, overlapBottom) = configureBody(
+      topHeight,
+      bottomHeight,
+      size.height,
+      obstruction,
+      contentBottom,
+    );
     assert(() {
       final requiredHeight = (overlapTop ? 0.0 : topHeight) + bottomHeight;
       final overflow = requiredHeight - size.height;
@@ -167,11 +193,8 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     final bodyTop = overlapTop ? 0.0 : topHeight;
     // The bar remains at the local bottom. Body exclusion accounts for the
     // overlapping bar/keyboard regions once rather than adding their heights.
-    final contentBottom = math.max(
-      0.0,
-      size.height - math.max(obstruction, bottomHeight),
-    );
-    final bodyHeight = math.max(0.0, contentBottom - bodyTop);
+    final bodyBottom = overlapBottom ? size.height : contentBottom;
+    final bodyHeight = math.max(0.0, bodyBottom - bodyTop);
     body.layout(
       BoxConstraints.tight(Size(size.width, bodyHeight)),
       parentUsesSize: true,

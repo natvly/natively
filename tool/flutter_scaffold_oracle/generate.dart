@@ -7,7 +7,7 @@ Future<void> main(List<String> arguments) async {
   if (arguments.isEmpty || arguments.length > 2) {
     stderr.writeln(
       'Usage: dart run tool/flutter_scaffold_oracle/generate.dart '
-      '/path/to/flutter/bin/flutter [body_extension|bottom_spacing]',
+      '/path/to/flutter/bin/flutter [body_extension|bottom_spacing|bottom_body_extension]',
     );
     exitCode = 64;
     return;
@@ -18,6 +18,7 @@ Future<void> main(List<String> arguments) async {
     'floating_action',
     'body_extension',
     'bottom_spacing',
+    'bottom_body_extension',
   ].contains(kind)) {
     throw ArgumentError.value(kind, 'kind');
   }

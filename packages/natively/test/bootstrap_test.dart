@@ -68,7 +68,7 @@ class _MeasuredBootstrapElement extends MultiChildLayoutElement {
 
   @override
   MultiChildLayoutNode createLayoutNode() => MultiChildLayoutNode.measuredSlots(
-    configureBody: (top, _) {
+    configureBody: (top, _, height, obstruction, contentBottom) {
       final configuration = widget as _MeasuredBootstrapWidget;
       final media = MediaQuery.of(this);
       scheduler!.runLayoutConfiguration(children.first, () {
@@ -79,7 +79,7 @@ class _MeasuredBootstrapElement extends MultiChildLayoutElement {
           throw StateError('injected measured layout failure');
         }
       });
-      return true;
+      return (true, false);
     },
   );
 }

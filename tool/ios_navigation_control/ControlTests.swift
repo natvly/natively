@@ -195,9 +195,13 @@ final class ControlTests: XCTestCase {
     }
 
     func testNativelyScaffoldBodyExtension() throws {
+        // Stop at the first failed requirement before using its geometry.
+        continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
         app.activate()
         XCTAssertTrue(app.scrollViews["extension-root-inspection"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.staticTexts["Scaffold sheet demo"].exists,
+            "The paired flow must start on the fresh root, without a presented sheet")
         var sheet = false
         func viewport() -> XCUIElement {
             app.scrollViews[sheet ? "extension-sheet-inspection" : "extension-root-inspection"]
@@ -220,6 +224,9 @@ final class ControlTests: XCTestCase {
                     let edge = top[1] + top[3]
                     if edge > visible.minY { visible = CGRect(x: visible.minX, y: edge, width: visible.width, height: max(0, visible.maxY - edge)) }
                 }
+                if let s = try? sample(), let bottom = s["bottom"] as? [Double], bottom.count == 4 {
+                    visible.size.height = max(0, min(visible.maxY, bottom[1]) - visible.minY)
+                }
                 if app.keyboards.firstMatch.exists {
                     visible.size.height = max(0, min(visible.maxY, app.keyboards.firstMatch.frame.minY) - visible.minY)
                 }
@@ -233,8 +240,17 @@ final class ControlTests: XCTestCase {
                 if attempt == 6 { break }
                 let origin = viewport().coordinate(withNormalizedOffset: .zero)
                 let earlier = target.midY < visible.midY
-                let from = visible.minY + visible.height * (earlier ? 0.2 : 0.8)
-                let to = visible.minY + visible.height * (earlier ? 0.8 : 0.2)
+                // Start in the measured viewport's middle, away from the
+                // controls near its top. Shorten the drag as the target nears
+                // the uncovered edge, rather than repeatedly overshooting it.
+                let distance = earlier
+                  ? visible.minY + target.height / 2 + 8 - target.midY
+                  : target.midY - (visible.maxY - target.height / 2 - 8)
+                let travel = min(visible.height * 0.45, max(40, distance))
+                let from = visible.midY
+                let to = from + (earlier ? travel : -travel)
+                let offset = (try? sample()["offset"] as? Double) ?? -1
+                print("EXTENSION_SCROLL \(title) attempt=\(attempt) target=\(target) uncovered=\(visible) offset=\(offset)")
                 origin.withOffset(CGVector(dx: visible.width * 0.1, dy: from - viewport().frame.minY))
                   .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: visible.width * 0.1, dy: to - viewport().frame.minY)),
                     withVelocity: .slow, thenHoldForDuration: 0.2)
@@ -260,6 +276,7 @@ final class ControlTests: XCTestCase {
                 guard let s = try? sample(), let r = s["localRoute"] as? [Double],
                   let b = s["localBody"] as? [Double], let top = s["localTop"] as? [Double],
                   let bottom = s["localBottom"] as? [Double],
+                  r.count == 4, b.count == 4,
                   top.count == 4, bottom.count == 4 else { return false }
                 let expectedY = r[1] + (extended && !safe ? 0 : (s["safeTop"] as? Double ?? 0) + (tall ? 80 : 56))
                 let k = s["keyboardOverlap"] as? Double ?? 0
@@ -268,15 +285,21 @@ final class ControlTests: XCTestCase {
                 let p = !resize && k > 0 ? v : max(0, v - k)
                 let d = bottom[3] + (s["barSafe"] as? Bool == true ? p : 0)
                 let e = r[1] + r[3] - max(resize ? k : 0, d)
-                return abs(b[1] - expectedY) < 1 && abs(b[1] + b[3] - e) < 1 &&
+                let bodyEnd = s["bottomExtended"] as? Bool == true && !safe && (resize ? k : 0) <= d ? r[1] + r[3] : e
+                return abs(b[1] - expectedY) < 1 && abs(b[1] + b[3] - bodyEnd) < 1 &&
                   abs(bottom[1] - (r[1] + r[3] - d)) < 1 &&
                   abs(top[3] - (tall ? 80 : 56)) < 1 && s["dragging"] as? Bool == false && s["decelerating"] as? Bool == false
             }, object: nil)
-            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed)
+            let result = XCTWaiter.wait(for: [expectation], timeout: 15)
+            XCTAssertEqual(result, .completed, name)
             let s = try sample()
             XCTAssertEqual(s["retained"] as? Bool, true)
-            let route = try XCTUnwrap(s["localRoute"] as? [Double])
-            let bottom = try XCTUnwrap(s["localBottom"] as? [Double])
+            let route = try XCTUnwrap((s["localRoute"] as? [Double]).flatMap {
+                $0.count == 4 ? $0 : nil
+            }, "Measured route rectangle for \(name)")
+            let bottom = try XCTUnwrap((s["localBottom"] as? [Double]).flatMap {
+                $0.count == 4 ? $0 : nil
+            }, "Measured bottom rectangle for \(name)")
             let overlap = try XCTUnwrap(s["keyboardOverlap"] as? Double)
             let resize = try XCTUnwrap(s["resize"] as? Bool)
             let safeBar = try XCTUnwrap(s["barSafe"] as? Bool)
@@ -286,7 +309,9 @@ final class ControlTests: XCTestCase {
             XCTAssertEqual(bottom[1] + d, route[1] + route[3], accuracy: 1)
             XCTAssertEqual(bottom[3], try XCTUnwrap(s["independentTextHeight"] as? Double), accuracy: 1)
             if overlap > d { XCTAssertGreaterThanOrEqual(bottom[1], route[1] + route[3] - overlap) }
-            let fab = try XCTUnwrap(s["localAction"] as? [Double])
+            let fab = try XCTUnwrap((s["localAction"] as? [Double]).flatMap {
+                $0.count == 4 ? $0 : nil
+            }, "Measured action rectangle for \(name)")
             XCTAssertEqual(fab[1] + fab[3], route[1] + route[3] - max(resize ? overlap : 0, d) - 16, accuracy: 1)
             print("EXTENSION_UI \(name) \(s)")
             let shot = XCTAttachment(screenshot: app.screenshot())
@@ -294,7 +319,11 @@ final class ControlTests: XCTestCase {
         }
         tap("Top: off"); tap("Bottom: off")
         try geometry("root-default", extended: false, safe: false)
+        tap("Bottom extend: off"); try geometry("root-bottom-extended", extended: false, safe: false)
         tap("Extend: off"); try geometry("root-extended", extended: true, safe: false)
+        XCTAssertTrue(action("Action: 0").isHittable)
+        tap("Action: 0")
+        XCTAssertTrue(action("Action: 1").waitForExistence(timeout:10))
         tap("Bar taps: 0")
         XCTAssertTrue(action("Bar taps: 1").waitForExistence(timeout: 10))
         tap("SafeArea: off"); try geometry("root-safe", extended: true, safe: true)
@@ -331,11 +360,15 @@ final class ControlTests: XCTestCase {
         // Scroll back through real native gestures before using public controls.
         for _ in 0..<4 { viewport().swipeDown(); settle() }
         try geometry("root-hidden", extended: true, safe: true, tall: true)
+        tap("SafeArea: on"); try geometry("root-hidden-raw", extended: true, safe: false, tall: true)
+        tap("SafeArea: off")
         tap("Extend: on"); try geometry("root-restored", extended: false, safe: true, tall: true)
         tap("Open sheet"); sheet = true
         XCTAssertTrue(viewport().waitForExistence(timeout: 15))
         XCTAssertLessThan(try XCTUnwrap(try sample()["localRoute"] as? [Double])[3], 874)
-        tap("Top: off"); tap("Bottom: off"); tap("Extend: off"); tap("SafeArea: off")
+        tap("Top: off"); tap("Bottom: off")
+        tap("Bottom extend: off"); try geometry("sheet-bottom-extended", extended:false, safe:false)
+        tap("Extend: off"); tap("SafeArea: off")
         try geometry("sheet-extended", extended: true, safe: true)
         tap("Focus visible")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
@@ -346,6 +379,8 @@ final class ControlTests: XCTestCase {
         app.typeText("\n")
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
         try geometry("sheet-hidden", extended: true, safe: true)
+        tap("SafeArea: on"); try geometry("sheet-hidden-raw", extended: true, safe: false)
+        tap("SafeArea: off")
         tap("Extend: on"); try geometry("sheet-restored", extended: false, safe: true)
         tap("Dismiss sheet"); sheet = false
         XCTAssertTrue(viewport().waitForExistence(timeout: 15))

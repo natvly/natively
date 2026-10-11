@@ -30,6 +30,7 @@ class Scaffold extends StatelessWidget {
     this.backgroundColor,
     this.resizeToAvoidBottomInset,
     this.extendBodyBehindAppBar = false,
+    this.extendBody = false,
   });
 
   final Widget? body;
@@ -49,6 +50,11 @@ class Scaffold extends StatelessWidget {
   /// automatic scroll padding consumers. Native chrome is unaffected.
   final bool extendBodyBehindAppBar;
 
+  /// Extends the body beneath a present bottom bar when the effective keyboard
+  /// obstruction does not exceed its measured height. Body media includes that
+  /// height as bottom padding; the floating action retains its original pocket.
+  final bool extendBody;
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
@@ -67,6 +73,7 @@ class Scaffold extends StatelessWidget {
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,
       extendBodyBehindAppBar: extendBodyBehindAppBar,
+      extendBody: extendBody,
     );
     if (media != null) {
       column = MediaQuery(data: media, child: column);
@@ -92,6 +99,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
     required this.bottomNavigationBar,
     required this.floatingActionButton,
     required this.extendBodyBehindAppBar,
+    required this.extendBody,
   });
 
   final MediaQueryData? media;
@@ -101,6 +109,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
   final Widget? bottomNavigationBar;
   final Widget? floatingActionButton;
   final bool extendBodyBehindAppBar;
+  final bool extendBody;
 
   @override
   MultiChildLayoutElement createElement() => _ScaffoldSlotsElement(this);
@@ -159,6 +168,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
           newWidget.floatingActionButton,
         ) ||
         previous.extendBodyBehindAppBar != newWidget.extendBodyBehindAppBar ||
+        previous.extendBody != newWidget.extendBody ||
         (previous.appBar == null) != (newWidget.appBar == null) ||
         (previous.bottomNavigationBar == null) !=
             (newWidget.bottomNavigationBar == null)) {
@@ -167,10 +177,20 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     super.update(newWidget);
   }
 
-  bool _configureBody(double topHeight, double bottomHeight) {
+  (bool, bool) _configureBody(
+    double topHeight,
+    double bottomHeight,
+    double height,
+    double obstruction,
+    double contentBottom,
+  ) {
     final configuration = widget as _ScaffoldSlots;
     final extended =
         configuration.extendBodyBehindAppBar && configuration.appBar != null;
+    final bottomExtended =
+        configuration.extendBody &&
+        configuration.bottomNavigationBar != null &&
+        obstruction <= bottomHeight;
     var residual = configuration.media?.removePadding(
       removeTop: configuration.appBar != null,
       removeBottom: configuration.bottomNavigationBar != null,
@@ -186,6 +206,24 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
       );
     }
 
+    final actionMedia = residual;
+    if (configuration.extendBody && residual != null) {
+      residual = residual.copyWith(
+        padding: residual.padding.copyWith(
+          bottom: math.max(
+            residual.padding.bottom,
+            bottomExtended ? bottomHeight : 0,
+          ),
+        ),
+      );
+    }
+    final bodyTop = extended ? 0.0 : topHeight;
+    final bodyHeight = math.max(
+      0.0,
+      (bottomExtended ? height : contentBottom) - bodyTop,
+    );
+    final actionHeight = math.max(0.0, contentBottom - bodyTop);
+
     final boundary = children.first as _ScaffoldBodyBoundaryElement;
     final currentScheduler = scheduler;
     if (currentScheduler == null) {
@@ -194,11 +232,13 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     currentScheduler.runLayoutConfiguration(boundary, () {
       boundary.configure(
         residual,
+        actionMedia,
+        bodyHeight - actionHeight,
         configuration.body,
         configuration.floatingActionButton,
       );
     });
-    return extended;
+    return (extended, bottomExtended);
   }
 }
 
@@ -220,6 +260,8 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement {
 
   Widget? _configuration;
   MediaQueryData? _media;
+  MediaQueryData? _actionMedia;
+  double? _actionBottom;
   Widget? _body;
   Widget? _action;
 
@@ -228,9 +270,17 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement {
     _configuration ?? const SizedBox.shrink(),
   ];
 
-  void configure(MediaQueryData? media, Widget? body, Widget? action) {
+  void configure(
+    MediaQueryData? media,
+    MediaQueryData? actionMedia,
+    double actionBottom,
+    Widget? body,
+    Widget? action,
+  ) {
     if (_configuration != null &&
         _media == media &&
+        _actionMedia == actionMedia &&
+        _actionBottom == actionBottom &&
         identical(_body, body) &&
         identical(_action, action)) {
       return;
@@ -239,7 +289,8 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement {
     final content = _ScaffoldBody(
       body: body,
       floatingActionButton: action,
-      hasMedia: media != null,
+      actionMedia: actionMedia,
+      actionBottom: actionBottom,
     );
     final next = media == null
         ? content
@@ -249,6 +300,8 @@ class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement {
     configureChild(0, next);
     _configuration = next;
     _media = media;
+    _actionMedia = actionMedia;
+    _actionBottom = actionBottom;
     _body = body;
     _action = action;
   }
@@ -258,12 +311,44 @@ class _ScaffoldBody extends StatelessWidget {
   const _ScaffoldBody({
     required this.body,
     required this.floatingActionButton,
-    required this.hasMedia,
+    required this.actionMedia,
+    required this.actionBottom,
   });
 
   final Widget? body;
   final Widget? floatingActionButton;
-  final bool hasMedia;
+  final MediaQueryData? actionMedia;
+  final double actionBottom;
+
+  @override
+  Widget build(BuildContext context) {
+    // Both virtual branches persist. Body synthesis never reserves extra action
+    // space: the measured pocket independently ends at the unextended boundary.
+    return Stack(
+      alignment: Alignment.topLeft,
+      fit: StackFit.expand,
+      children: [
+        body ?? const SizedBox.shrink(),
+        Positioned(
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: actionBottom,
+          child: _ScaffoldFloatingAction(
+            media: actionMedia,
+            child: floatingActionButton,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ScaffoldFloatingAction extends StatelessWidget {
+  const _ScaffoldFloatingAction({required this.media, required this.child});
+
+  final MediaQueryData? media;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -271,24 +356,19 @@ class _ScaffoldBody extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Align(
         // Preserve the existing null-slot contract without Directionality.
-        alignment: floatingActionButton == null
+        alignment: child == null
             ? Alignment.bottomRight
             : AlignmentDirectional.bottomEnd,
-        child: floatingActionButton ?? const SizedBox.shrink(),
+        child: child ?? const SizedBox.shrink(),
       ),
     );
-    if (hasMedia) floating = SafeArea(child: floating);
-
-    // Both virtual branches persist; only the actual action is materialised
-    // above the body's native leaves. Expand retains the body's tight rectangle.
-    return Stack(
-      alignment: Alignment.topLeft,
-      fit: StackFit.expand,
-      children: [
-        body ?? const SizedBox.shrink(),
-        Positioned.fill(child: floating),
-      ],
-    );
+    if (media != null) {
+      floating = MediaQuery(
+        data: media!,
+        child: SafeArea(child: floating),
+      );
+    }
+    return floating;
   }
 }
 

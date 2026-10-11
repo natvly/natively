@@ -527,6 +527,7 @@ final class RunnerTests: XCTestCase {
     }
     var originals: [String: [(UInt64, UIView)]] = [:]
     var annotated: [(NativelyScrollView, String?, String?)] = []
+    var capturedBars: Set<String> = []
     var sawKeyboard: Set<String> = []
     var sawDrag = false
     var sawExtended = false
@@ -565,6 +566,12 @@ final class RunnerTests: XCTestCase {
           annotated.append((scroll, scroll.accessibilityIdentifier, scroll.accessibilityValue))
           scroll.accessibilityIdentifier = "extension-\(name)-inspection"
         }
+        if let top, let bottom, !capturedBars.contains(name) {
+          originals[name]?.append(contentsOf: [top, bottom].compactMap { view in
+            host.registry.first { $0.value === view }.map { ($0.key, view) }
+          })
+          capturedBars.insert(name)
+        }
         guard let original = originals[name] else { continue }
         func rect(_ view: UIView) -> [CGFloat] {
           let frame = view.convert(view.bounds, to: window)
@@ -590,6 +597,8 @@ final class RunnerTests: XCTestCase {
           "localBody": [body.minX, body.minY, body.width, body.height],
           "localTop": top.map(localRect) ?? [], "localBottom": bottom.map(localRect) ?? [],
           "localAction": action.map(localRect) ?? [],
+          "bottomExtended": host.registry.values.compactMap { $0 as? UIButton }.contains {
+            $0.title(for: .normal) == "Bottom extend: on" && $0.isDescendant(of: container) },
           "barSafe": host.registry.values.compactMap { $0 as? UIButton }.contains {
             $0.title(for: .normal) == "Bar safe: on" && $0.isDescendant(of: container) },
           "resize": !host.registry.values.compactMap { $0 as? UIButton }.contains {

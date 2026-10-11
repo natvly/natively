@@ -273,7 +273,7 @@ class CounterAcceptanceTest {
             host.registry.values.filterIsInstance<android.widget.EditText>()
                 .first { it.hint?.toString() == "Visible editor" && within(it, route) }
         }
-        fun inspect(editor: android.widget.EditText, name: String, extended: Boolean, safeBody: Boolean, tall: Boolean = false, resize: Boolean = true, safeBar: Boolean = false) = main {
+        fun inspect(editor: android.widget.EditText, name: String, extended: Boolean, safeBody: Boolean, tall: Boolean = false, resize: Boolean = true, safeBar: Boolean = false, bottomExtended: Boolean = true) = main {
             val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(editor).requireView()
             val scroll = host.registry.values.filterIsInstance<NativelyScrollView>().first { within(editor, it) }
             val top = host.registry.values.filterIsInstance<TextView>().first { it.text.toString() == "Generic top slot" && within(it, route) }
@@ -296,7 +296,8 @@ class CounterAcceptanceTest {
             val d = bottom.height + if (safeBar) padding else 0
             val contentBottom = visible.bottom - maxOf(if (resize) obstruction else 0, d)
             assertEquals("$name bottom bar anchors to local bottom", (visible.bottom - d).toDouble(), rect(bottom).top.toDouble(), 2.0)
-            assertEquals("$name body avoids max(K,D) once", contentBottom.toDouble(), rect(scroll).bottom.toDouble(), 2.0)
+            val expectedBodyBottom = if (bottomExtended && !safeBody && (if (resize) obstruction else 0) <= d) visible.bottom else contentBottom
+            assertEquals("$name body extension / explicit avoidance", expectedBodyBottom.toDouble(), rect(scroll).bottom.toDouble(), 2.0)
             val action = host.registry.values.filterIsInstance<Button>().first { it.text.toString().startsWith("Action:") && within(it, route) }
             assertEquals("$name action endpoint", contentBottom - 16.0 * density, rect(action).bottom.toDouble(), 2.0)
             if (obstruction > d) assertTrue("$name actual full IME covers anchored bar", rect(bottom).top >= window.bottom - ime)
@@ -311,7 +312,7 @@ class CounterAcceptanceTest {
             android.util.Log.i("EXTEND_NATIVE", org.json.JSONObject().apply {
                 put("checkpoint", name); put("route", visible.toShortString()); put("body", rect(scroll).toShortString())
                 put("top", rect(top).toShortString()); put("bottom", rect(bottom).toShortString()); put("ime", ime)
-                put("obstruction", obstruction); put("D", d); put("resize", resize); put("safeBar", safeBar)
+                put("bottomExtended", bottomExtended); put("safeBody", safeBody); put("topExtended", extended); put("obstruction", obstruction); put("D", d); put("resize", resize); put("safeBar", safeBar)
                 put("action", rect(action).toShortString()); put("retained", true)
                 put("focus", editor.hasFocus()); put("text", editor.text)
                 put("selection", "${editor.selectionStart}/${editor.selectionEnd}")
@@ -319,10 +320,10 @@ class CounterAcceptanceTest {
         }
         val editor = editorIn("Natively Scaffold demo")
         val scroll = main { host.registry.values.filterIsInstance<NativelyScrollView>().first { within(editor, it) } }
-        val originals = main { host.registry.entries.filter { it.value === editor || it.value === scroll || it.value === scroll.parent || (it.value as? Button)?.text.toString() == "Action: 0" }.map { it.key to it.value } }
+        val originals = main { host.registry.entries.filter { it.value === editor || it.value === scroll || it.value === scroll.parent || (it.value as? Button)?.text.toString() == "Action: 0" }.map { it.key to it.value }.toMutableList() }
         fun retained() = main { for ((id, view) in originals) assertSame(view, host.registry[id]) }
         fun screenshot(name: String) {
-            val file = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "keyboard-policy-$name.png")
+            val file = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "bottom-extension-$name.png")
             automation.takeScreenshot()!!.let { shot ->
                 file.outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
                 shot.recycle()
@@ -330,8 +331,9 @@ class CounterAcceptanceTest {
         }
 
         // Accessibility visibility does not establish that an overlay leaves a hit point.
-        fun controlGeometry(title: String) = main {
-            val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(editor).requireView()
+        fun controlGeometry(title: String, sourceEditor: android.widget.EditText = editor) = main {
+            val scroll = host.registry.values.filterIsInstance<NativelyScrollView>().first { within(sourceEditor, it) }
+            val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(sourceEditor).requireView()
             val button = host.registry.values.filterIsInstance<Button>()
                 .first { it.text.toString() == title && within(it, scroll) }
             val top = host.registry.values.filterIsInstance<TextView>()
@@ -370,9 +372,9 @@ class CounterAcceptanceTest {
             }
             Triple(viewport, target, point)
         }
-        fun uncoveredControlPoint(title: String): android.graphics.Point {
+        fun uncoveredControlPoint(title: String, sourceEditor: android.widget.EditText = editor): android.graphics.Point {
             for (attempt in 0..6) {
-                val (viewport, target, point) = controlGeometry(title)
+                val (viewport, target, point) = controlGeometry(title, sourceEditor)
                 android.util.Log.i("EXTEND_INPUT", org.json.JSONObject().apply {
                     put("control", title); put("attempt", attempt); put("viewport", viewport.toShortString())
                     put("target", target.toShortString()); put("point", point?.toString())
@@ -399,13 +401,55 @@ class CounterAcceptanceTest {
             throw AssertionError("Unreachable")
         }
 
+        fun tapControl(title: String, sourceEditor: android.widget.EditText = editor) {
+            val point = uncoveredControlPoint(title, sourceEditor)
+            touch(point.x.toFloat(), point.y.toFloat())
+        }
+        fun tapOverlay(title: String) {
+            val point = main {
+                val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(editor).requireView()
+                val button = host.registry.values.filterIsInstance<Button>().first { it.text.toString() == title && within(it, route) }
+                val visible = android.graphics.Rect()
+                assertTrue("$title native visible bounds", button.getGlobalVisibleRect(visible))
+                val origin = IntArray(2); button.rootView.getLocationOnScreen(origin)
+                visible.offset(origin[0], origin[1])
+                assertTrue(visible.intersect(rect(button)))
+                val window = activity.windowManager.currentWindowMetrics.bounds
+                assertTrue(visible.intersect(window))
+                val ime = button.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom
+                visible.bottom = minOf(visible.bottom, window.bottom - ime)
+                if (title.startsWith("Action:")) {
+                    val top = host.registry.values.filterIsInstance<TextView>().first { it.text.toString() == "Generic top slot" && within(it, route) }
+                    val barButton = host.registry.values.filterIsInstance<Button>().first { it.text.toString().startsWith("Bar taps:") && within(it, route) }
+                    val bottom = host.registry.values.filterIsInstance<TextView>().first { it.text.toString() == "Generic bottom slot" && within(it, route) }
+                    visible.top = maxOf(visible.top, rect(top).bottom, rect(barButton).bottom)
+                    visible.bottom = minOf(visible.bottom, rect(bottom).top)
+                }
+                assertFalse("$title uncovered native hit region", visible.isEmpty)
+                android.graphics.Point(visible.centerX(), visible.centerY())
+            }
+            touch(point.x.toFloat(), point.y.toFloat())
+        }
+
         tap("Top: off"); tap("Bottom: off")
-        inspect(editor, "root-default", false, false)
-        tap("Extend: off"); inspect(editor, "root-extended", true, false); retained()
-        tap("Bar taps: 0")
+        inspect(editor, "root-default", false, false, bottomExtended = false)
+        main {
+            val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(editor).requireView()
+            originals.addAll(host.registry.entries.filter { within(it.value, route) &&
+                ((it.value as? TextView)?.text.toString() == "Generic bottom slot" ||
+                 (it.value as? TextView)?.text.toString() == "Generic top slot" ||
+                 (it.value as? Button)?.text.toString() == "Bar taps: 0") }.map { it.key to it.value })
+        }
+        val bottomPoint = uncoveredControlPoint("Bottom extend: off")
+        touch(bottomPoint.x.toFloat(), bottomPoint.y.toFloat())
+        inspect(editor, "root-bottom-extended", false, false); retained(); screenshot("root-bottom-extended")
+        tapControl("Extend: off"); inspect(editor, "root-extended", true, false); retained()
+        tapOverlay("Action: 0")
+        await("Real floating action touch") { node("Action: 1") != null }
+        tapOverlay("Bar taps: 0")
         await("Top overlay receives real tap") { node("Bar taps: 1") != null }
-        tap("SafeArea: off"); inspect(editor, "root-safe", true, true)
-        tap("Focus visible")
+        tapControl("SafeArea: off"); inspect(editor, "root-safe", true, true)
+        tapControl("Focus visible")
         await("Full real IME") { main { editor.hasFocus() && editor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom > 400 } }
         shell("input text extended")
         await("Text and selection") { main { editor.text.toString() == "extended" && editor.selectionStart == 8 && editor.selectionEnd == 8 } }
@@ -420,7 +464,7 @@ class CounterAcceptanceTest {
         touch(resizeOnPoint.x.toFloat(), resizeOnPoint.y.toFloat())
         val barePoint = uncoveredControlPoint("Bar safe: on")
         touch(barePoint.x.toFloat(), barePoint.y.toFloat())
-        tap("Height: 56"); inspect(editor, "root-tall-keyboard", true, true, true); retained()
+        tapControl("Height: 56"); inspect(editor, "root-tall-keyboard", true, true, true); retained()
         main { assertTrue(editor.hasFocus()); assertEquals("extended", editor.text.toString()); assertEquals(8, editor.selectionStart) }
         val finalPoint = uncoveredControlPoint("Focus final")
         touch(finalPoint.x.toFloat(), finalPoint.y.toFloat())
@@ -449,6 +493,8 @@ class CounterAcceptanceTest {
         await("Keyboard hidden") { main { editor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom == 0 } }
         val extendPoint = uncoveredControlPoint("Extend: on")
         inspect(editor, "root-hidden", true, true, true)
+        tapControl("SafeArea: on"); inspect(editor, "root-hidden-raw", true, false, true); screenshot("root-hidden-raw")
+        tapControl("SafeArea: off")
         touch(extendPoint.x.toFloat(), extendPoint.y.toFloat())
         inspect(editor, "root-restored", false, true, true); retained()
         val barButton = main { host.registry.values.filterIsInstance<Button>().first { it.text.toString() == "Bar taps: 1" && !within(it, scroll) } }
@@ -475,11 +521,24 @@ class CounterAcceptanceTest {
             }.toString())
 
             host.registry.entries.filter { it.value === sheetEditor || it.value === sheetScroll || it.value === sheetScroll.parent ||
-                (it.value is Button && (it.value as Button).text.toString().startsWith("Action:") && within(it.value, route)) }.map { it.key to it.value }
+                (it.value is Button && (it.value as Button).text.toString().startsWith("Action:") && within(it.value, route)) }.map { it.key to it.value }.toMutableList()
         }
-        tap("Top: off"); tap("Bottom: off"); tap("Extend: off"); tap("SafeArea: off")
+        tap("Top: off"); tap("Bottom: off")
+        val sheetBottomPoint = uncoveredControlPoint("Bottom extend: off", sheetEditor)
+        touch(sheetBottomPoint.x.toFloat(), sheetBottomPoint.y.toFloat())
+        inspect(sheetEditor, "sheet-bottom-extended", false, false); screenshot("sheet-bottom-extended")
+        val sheetTopPoint = uncoveredControlPoint("Extend: off", sheetEditor)
+        touch(sheetTopPoint.x.toFloat(), sheetTopPoint.y.toFloat())
+        val sheetSafePoint = uncoveredControlPoint("SafeArea: off", sheetEditor)
+        touch(sheetSafePoint.x.toFloat(), sheetSafePoint.y.toFloat())
         inspect(sheetEditor, "sheet-extended", true, true)
-        tap("Focus visible")
+        main {
+            val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(sheetEditor).requireView()
+            sheetOriginals.addAll(host.registry.entries.filter { within(it.value, route) &&
+                ((it.value as? TextView)?.text.toString() == "Generic bottom slot" ||
+                 (it.value as? TextView)?.text.toString() == "Generic top slot") }.map { it.key to it.value })
+        }
+        tapControl("Focus visible", sheetEditor)
         await("Sheet full IME") { main { sheetEditor.hasFocus() && sheetEditor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom > 400 } }
         shell("input text sheet")
         await("Sheet native edit") { main { sheetEditor.text.toString() == "sheet" } }
@@ -487,9 +546,11 @@ class CounterAcceptanceTest {
         shell("input keyevent BACK")
         await("Sheet hide propagation") { main { sheetEditor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom == 0 } }
         inspect(sheetEditor, "sheet-hidden", true, true)
+        tapControl("SafeArea: on", sheetEditor); inspect(sheetEditor, "sheet-hidden-raw", true, false); screenshot("sheet-hidden-raw")
+        tapControl("SafeArea: off", sheetEditor)
         main { for ((id, view) in sheetOriginals) assertSame("Sheet retained native identity", view, host.registry[id]) }
-        tap("Extend: on"); inspect(sheetEditor, "sheet-restored", false, true)
-        tap("Dismiss sheet")
+        tapControl("Extend: on", sheetEditor); inspect(sheetEditor, "sheet-restored", false, true)
+        tapControl("Dismiss sheet", sheetEditor)
         await("Parent restored") { node("Natively Scaffold demo") != null }
         retained()
         main { assertEquals("extended", editor.text.toString()); assertEquals(8, editor.selectionStart) }

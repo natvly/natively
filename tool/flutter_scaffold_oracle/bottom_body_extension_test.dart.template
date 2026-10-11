@@ -1,0 +1,105 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _MediaBody extends StatelessWidget {
+  const _MediaBody({required this.bodyKey, required this.observe});
+
+  final Key bodyKey;
+  final void Function(MediaQueryData) observe;
+
+  @override
+  Widget build(BuildContext context) {
+    observe(MediaQuery.of(context));
+    return SizedBox.expand(key: bodyKey);
+  }
+}
+
+void main() {
+  testWidgets('missing hidden bottom extension and local viewport fixtures', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final cases = <Map<String, Object?>>[];
+    for (final c in [
+      ('hidden', 400.0, 800.0, false, 48.0),
+      ('bothHidden', 400.0, 800.0, true, 48.0),
+      ('nullBar', 400.0, 800.0, false, null),
+      ('zeroBar', 400.0, 800.0, false, 0.0),
+      ('sheetHidden', 320.0, 420.0, false, 48.0),
+      ('sheetBothHidden', 320.0, 420.0, true, 48.0),
+    ]) {
+      final key = ValueKey(c.$1);
+      MediaQueryData? observed;
+      final p = c.$3 == 420 ? 12.0 : 20.0;
+      final top = c.$3 == 420 ? 0.0 : 24.0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: c.$2,
+              height: c.$3,
+              child: MediaQuery(
+                data: MediaQueryData(
+                  size: const Size(999, 999),
+                  padding: EdgeInsets.only(top: top, bottom: p),
+                  viewPadding: EdgeInsets.only(top: top, bottom: p),
+                ),
+                child: Scaffold(
+                  extendBody: true,
+                  extendBodyBehindAppBar: c.$4,
+                  appBar: const PreferredSize(
+                    preferredSize: Size.fromHeight(56),
+                    child: SizedBox.expand(),
+                  ),
+                  bottomNavigationBar: c.$5 == null
+                      ? null
+                      : SizedBox(height: c.$5),
+                  body: _MediaBody(
+                    bodyKey: key,
+                    observe: (media) => observed = media,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final r = tester.getRect(find.byKey(key));
+      final m = observed!;
+      cases.add({
+        'name': c.$1,
+        'width': c.$2,
+        'height': c.$3,
+        'topExtend': c.$4,
+        'bottomHeight': c.$5,
+        'body': [r.left, r.top, r.width, r.height],
+        'padding': [
+          m.padding.left,
+          m.padding.top,
+          m.padding.right,
+          m.padding.bottom,
+        ],
+        'viewPadding': [
+          m.viewPadding.left,
+          m.viewPadding.top,
+          m.viewPadding.right,
+          m.viewPadding.bottom,
+        ],
+        'viewInsets': [
+          m.viewInsets.left,
+          m.viewInsets.top,
+          m.viewInsets.right,
+          m.viewInsets.bottom,
+        ],
+      });
+    }
+    print('NATIVELY_SCAFFOLD_ORACLE=${jsonEncode({'cases': cases})}');
+  });
+}

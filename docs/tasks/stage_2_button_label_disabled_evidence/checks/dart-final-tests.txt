@@ -1,0 +1,6 @@
+00:00 +0: loading packages/natively_widgets/test/button_state_test.dart
+00:00 +0: packages/natively_widgets/test/button_state_test.dart: enabled transitions retain identity and use one canonical property/event commit
+00:00 +1: packages/natively_widgets/test/button_state_test.dart: enabled transitions retain identity and use one canonical property/event commit
+00:00 +2: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +3: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:02 +4: All tests passed!

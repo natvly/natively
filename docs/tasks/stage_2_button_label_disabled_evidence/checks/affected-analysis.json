@@ -1,0 +1,52 @@
+[
+  {
+    "command": [
+      "dart",
+      "analyze",
+      "--fatal-infos",
+      "packages/natively_widgets"
+    ],
+    "exit": 0,
+    "output": "Analyzing natively_widgets...\nNo issues found!\n"
+  },
+  {
+    "command": [
+      "dart",
+      "analyze",
+      "--fatal-infos",
+      "packages/natively"
+    ],
+    "exit": 0,
+    "output": "Analyzing natively...\nNo issues found!\n"
+  },
+  {
+    "command": [
+      "dart",
+      "analyze",
+      "--fatal-infos",
+      "test"
+    ],
+    "exit": 0,
+    "output": "Analyzing test...\nNo issues found!\n"
+  },
+  {
+    "command": [
+      "dart",
+      "analyze",
+      "--fatal-infos",
+      "benchmark"
+    ],
+    "exit": 0,
+    "output": "Analyzing benchmark...\nNo issues found!\n"
+  },
+  {
+    "command": [
+      "dart",
+      "analyze",
+      "--fatal-infos",
+      "example/counter"
+    ],
+    "exit": 0,
+    "output": "Analyzing counter...\nNo issues found!\n"
+  }
+]

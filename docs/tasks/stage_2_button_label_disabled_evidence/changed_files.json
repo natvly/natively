@@ -1,0 +1,756 @@
+{
+  "branch": "phase/15-theme-adaptive-design",
+  "unchangedHead": "f8d944a98ded8e5f46eae1cd2f0918b5bd11a6b5",
+  "status": "COMPLETE: owner-approved experimental Button label and disabled state only",
+  "scope": "Existing Button public correction, native enabled mapping, focused tests, migrated callers, shared Counter flow and completed documentation",
+  "authoredFiles": [
+    "benchmark/scrolling_benchmark.dart",
+    "benchmark/stack_benchmark.dart",
+    "docs/API_FIDELITY.md",
+    "docs/SUPPORTED_SURFACE.md",
+    "docs/tasks/stage_2_button_label_disabled_evidence/README.md",
+    "docs/tasks/stage_2_button_label_disabled_preimplementation.md",
+    "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+    "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+    "example/counter/ios/RunnerTests/RunnerTests.swift",
+    "example/counter/lib/button_demo.dart",
+    "example/counter/lib/counter.dart",
+    "example/counter/lib/environment_surface.dart",
+    "example/counter/lib/form_screen.dart",
+    "example/counter/lib/formatter_acceptance_main.dart",
+    "example/counter/lib/navigation_editor_main.dart",
+    "example/counter/lib/navigation_gesture_priority_main.dart",
+    "example/counter/lib/navigation_imperative_ingress_main.dart",
+    "example/counter/lib/navigation_interactive_acceptance_main.dart",
+    "example/counter/lib/navigation_nested_retirement_main.dart",
+    "example/counter/lib/navigation_policy_main.dart",
+    "example/counter/lib/navigation_public_main.dart",
+    "example/counter/lib/navigation_retirement_main.dart",
+    "example/counter/lib/navigation_router_main.dart",
+    "example/counter/lib/navigation_runtime_main.dart",
+    "example/counter/lib/navigation_sheet_retirement_main.dart",
+    "example/counter/lib/scaffold_demo.dart",
+    "example/counter/lib/scroll_surface.dart",
+    "example/counter/lib/text_input_surface.dart",
+    "example/counter/lib/text_selection_surface.dart",
+    "example/counter/lib/theme_demo.dart",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+    "packages/natively/test/bootstrap_test.dart",
+    "packages/natively/test/button_public_api_test.dart",
+    "packages/natively_widgets/lib/src/button.dart",
+    "packages/natively_widgets/test/button_state_test.dart",
+    "packages/natively_widgets/test/flex_widget_test.dart",
+    "packages/natively_widgets/test/measured_configuration_test.dart",
+    "packages/natively_widgets/test/native_controls_test.dart",
+    "packages/natively_widgets/test/navigation_frame_commit_test.dart",
+    "packages/natively_widgets/test/navigation_presentation_root_test.dart",
+    "packages/natively_widgets/test/navigation_retirement_lease_test.dart",
+    "packages/natively_widgets/test/presentation_materialization_test.dart",
+    "packages/natively_widgets/test/scaffold_floating_action_test.dart",
+    "packages/natively_widgets/test/scroll_view_test.dart",
+    "test/mutation/flex_mutation_minimality_test.dart",
+    "test/mutation/scroll_mutation_minimality_test.dart",
+    "test/mutation/stack_mutation_minimality_test.dart",
+    "test/native_integration/android_counter_vertical_slice_test.dart",
+    "test/native_integration/flex_acceptance_test.dart",
+    "test/native_integration/ios_counter_vertical_slice_test.dart",
+    "test/native_integration/scroll_acceptance_test.dart",
+    "test/native_integration/stack_acceptance_test.dart",
+    "tool/ios_navigation_control/ControlTests.swift"
+  ],
+  "excluded": [
+    "pre-existing unrelated changes and concurrent navigation/signup work",
+    "previous accepted evidence and ADR-0036/motion investigation",
+    "generated app/build metadata and binaries",
+    "manifest self-hash (ledger includes manifest)",
+    "checksum ledger and checksum-verification report self-hash"
+  ],
+  "entries": [
+    {
+      "path": "benchmark/scrolling_benchmark.dart",
+      "bytes": 25530,
+      "sha256": "aae4da39f23ac7364824260fa741f7cabc03dd858303593948d980f07af3491d",
+      "role": "authored_change"
+    },
+    {
+      "path": "benchmark/stack_benchmark.dart",
+      "bytes": 19937,
+      "sha256": "cf5cf9289c28c84a410c647f8ebe018bd4c14018a2be3d575038bf089a7165c7",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/API_FIDELITY.md",
+      "bytes": 81386,
+      "sha256": "422a9822335105137fc6d417a634c41f9b4fdcc7966ba7bf41e8d880c088911a",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "bytes": 81752,
+      "sha256": "029debb0d0abd8bcefeeeb3dfa5724a1203be4da8760b65f8ba6f2f2b76f7937",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/README.md",
+      "bytes": 9808,
+      "sha256": "ebf9bdf57f55b5b8db6428c26fea7d13cda624515cc54d787a6a2d433b6316e5",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/android/avd-config.txt",
+      "bytes": 3650,
+      "sha256": "5e150352af9ef25d2067412f5b0d8d7934e3a69805368523658f29d0a065d8af",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/android/host-tests.xml",
+      "bytes": 623,
+      "sha256": "0df00c0d3f8990592bd5d5a40438c46f84486a31fc02ecebfe06a7ba8aa72c28",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/android/logcat.txt",
+      "bytes": 1986,
+      "sha256": "ed6fd766a573f4ef5e16428e3dc683aa194d98e7f4fbb06e6c02c819f9534389",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/android/observations.json",
+      "bytes": 1712,
+      "sha256": "faa02a80db3cb75622ef5b44c746dbee9bbf1f8ea06142feb91b7ecaf7f018d7",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/android/removed.png",
+      "bytes": 128353,
+      "sha256": "54f5507d18f80926dceaa3fcd4e48e1d6c75c6ca31f0770d0be2d41bcac3eeef",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/android/renderer.json",
+      "bytes": 1890,
+      "sha256": "024421fcedbfbe3a7b12a2a11a0b878a6fc61449de18486d35dfd9c6d2440b9b",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/call-site-migration.json",
+      "bytes": 2396,
+      "sha256": "3b0c6ddeadc064f3af612d98f094f38c42d6a8d734bc6a03aac3f1a9188a0d37",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/abi.txt",
+      "bytes": 813,
+      "sha256": "aeba7ceacaa335e946183d5f4600524bc6b3ed1916be530fff629e98726bf010",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/affected-analysis.json",
+      "bytes": 922,
+      "sha256": "92d3656304bf61686e5cc3562ed3d4588cf471469163d6876b32c03e59455dbf",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/affected-format-final.txt",
+      "bytes": 56,
+      "sha256": "e726073126f137cfada1fb1a91b042d696b6fc98d0f934df02a27795d764f8e5",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/affected-format.txt",
+      "bytes": 113,
+      "sha256": "ee1b52b700b477ac4bebf5bbeed42a5755c07c2eed93cf84adcd53965c14a877",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/analysis-final.txt",
+      "bytes": 447,
+      "sha256": "57e848fd3e661e9e71b4b9de402d90b6720c63c2bb675d918364ecc86a09d085",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/analysis.txt",
+      "bytes": 619,
+      "sha256": "7b5416fc9613d7ca6d55cf75abf05c95d7e805bf45962fa140829c2d60ca9e0a",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/android-apk-hashes.json",
+      "bytes": 375,
+      "sha256": "376f1a2475f76d8ad0b4ebc04877ed8bce5f5709fe47ce2fed8fae68a07b9e53",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/android-health.json",
+      "bytes": 125642,
+      "sha256": "d30193cda7146c364c3c3c9b889690850be00108b952bddfd067eb1ca909c69f",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/android-host.txt",
+      "bytes": 3809,
+      "sha256": "9c9a947fb79d33f5ca5d5366267220ee3e8c80da8708576e760ae964c1f989b2",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/android-install.json",
+      "bytes": 1149,
+      "sha256": "c2d789f421763ddbdf6407fc4cb3817bc91235030f31603b7ab8880f6476fce2",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/android-instrumentation-build.txt",
+      "bytes": 5648,
+      "sha256": "d037353ac700549929998044f25b07b36e097cc6c938b067d9846196bef03b66",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/android-public-build.txt",
+      "bytes": 1648,
+      "sha256": "c1d4b8f686d6b9f2aa53dfd7ba1fc6e745d7c168f39e87c4dac70deb61669bec",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/android-public-test.txt",
+      "bytes": 1053,
+      "sha256": "36b8b546d12c44393b3f43745043b79fc0a285220f7c7ecd83824a20cdbab046",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/architecture.txt",
+      "bytes": 298,
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/counter-projection-analysis.txt",
+      "bytes": 109,
+      "sha256": "f1aca5172317c74012d13abb8c7d6c98ca7f9f4265032944a3f20400c4234bc7",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/counter-projection-tests.txt",
+      "bytes": 1736,
+      "sha256": "de4f61ff5694b2a0ecec11ff298e87a68d97f5f6281060a487d9516c9e435c0a",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/dart-final-tests.txt",
+      "bytes": 622,
+      "sha256": "160ed04ee3e0222de62b4b250d4c3b6e5437486a7b9438ee6cfa5f98c0491288",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/dart-tests.txt",
+      "bytes": 1615,
+      "sha256": "4dcc466f76dabbe043dd6d0694ed613c1b85a384aaeba2f33ab281c363e9feb5",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/documentation.json",
+      "bytes": 313,
+      "sha256": "31be3c8283fdebef2ed7fe82c1de59df1aaac67cc2243c9d81035de71b82eecf",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/format-button.txt",
+      "bytes": 102,
+      "sha256": "a656ddf276f593650731c3b689ec77a57b19b7e34c7837f0bb0eb91747905b4f",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/format-final.txt",
+      "bytes": 341,
+      "sha256": "42d68bc6254148e3890c3ea1dac2a9dc8e37db9171afd99bc5d146f6f9ba8ec6",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/format-initial.txt",
+      "bytes": 172,
+      "sha256": "c9835bc09e413a29b7b53c60d20a1be99d6dc6e94df662fe8ae76fbb1f9a98e6",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/hygiene.txt",
+      "bytes": 341,
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/ios-external-build.txt",
+      "bytes": 33512,
+      "sha256": "f65a9409a937a6b5548e415538e4683df0363535410085c1be5564dd5666f86c",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/ios-host-before.txt",
+      "bytes": 3114,
+      "sha256": "cd44ebb18bc85049d009384cb05da3fdd67c59e77346a6ee3ebfcfc6ecf622dd",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/ios-host-corrected.txt",
+      "bytes": 1411,
+      "sha256": "d631b2f45f65af3dc45f9898e87d0792edbce46f4941193d98629cd5679e752b",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/ios-host.txt",
+      "bytes": 8315,
+      "sha256": "b2bf74d2e359ee488351ecb078c94d6b4f90817f9181aa18ba60bae3f48b6db8",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/ios-mounted-build.txt",
+      "bytes": 398634,
+      "sha256": "dd8dfa8d1da3cd134d5b13dca73afa9b35f4b36ea8eb9feaca0f6b7a06474c87",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/ios-mounted-test.txt",
+      "bytes": 45277,
+      "sha256": "785bf1a81ce94a34a7eb82dd26e791a0a6fc4cf3809081814130ebaab3229846",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/ios-public-build.txt",
+      "bytes": 1760,
+      "sha256": "bf971e6a8064faea59ac9de7a3b9715e9b8e4d50836e840c3a1bbeb35738b5a5",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/ios-ui-test.txt",
+      "bytes": 22583,
+      "sha256": "6ed2af5d85d5f79e7d9ba4053aeced878e66e3b85a4e3c8051c26c45b624363e",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/migration-format-baseline.txt",
+      "bytes": 109,
+      "sha256": "c9d263b236e9f1080c321ff89e6fd7952b9ab2c57da7a4cddf6985c898d7aa97",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/migration-format-correction.txt",
+      "bytes": 105,
+      "sha256": "d8c7ddbc9ea80eaa22a48c0e7db04a99384f91c08675d86275953575d1205e70",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/preservation.json",
+      "bytes": 196026,
+      "sha256": "ddad8c846da68d82ac519af574749284e9952b9496617e7a75e7023c62a7163e",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/reviewed-paths.json",
+      "bytes": 3176,
+      "sha256": "0a80359d400bf20d03fc4803fc3511c0d3aa9fc458c897f37b030556703b2896",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/tests-before.txt",
+      "bytes": 2474,
+      "sha256": "85d596d3a5cb87c4d374cec1f375e079b92fa8b973291243c1be00cab7d82f8d",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/text-settings-restored.json",
+      "bytes": 961,
+      "sha256": "c7e5a72739de4837cf83a4a0b0f4c3f7f8662ebf8ea6895c6c21d073e5aba3a9",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/mounted-summary.json",
+      "bytes": 995,
+      "sha256": "8be637f9bef2fd602482b496d9fc4c67fc937a76db4797095f3703787215f8a6",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/mounted/7AF6EE6F-D3B9-4A5A-90BE-E0B08C973B3D.json",
+      "bytes": 3671,
+      "sha256": "0b761f83e2af4b11892dcd6d97df9e982ef3ba7d30cd02f474f37618a473dcf0",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/mounted/manifest.json",
+      "bytes": 682,
+      "sha256": "b704c5da2da848ebe8ba7263147493ab73332016ddf49824330c96c1ee873eda",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui-summary.json",
+      "bytes": 997,
+      "sha256": "3706e563d09eab4e4c66f2e4026639998e275030bbe97c74e065bfc6550cc382",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/4B0AB494-F364-40FB-89E6-89AC2700D2BD.png",
+      "bytes": 106356,
+      "sha256": "bf69ac0a41f53071eaa4cb96f6d58239c1cd010504ea9947ddb534dda8359d60",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/4EA15148-4C20-465D-B3B2-4FA2AD087670.png",
+      "bytes": 107488,
+      "sha256": "a9f959d3617e082251128e3e4c0d740e1fd36f6ad39cefbb68dbf0950390a06b",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/50FFD8C8-A5E1-484C-8AA8-0D7A28009E09.png",
+      "bytes": 106260,
+      "sha256": "67375a9210db59af02e4aed8042a6c33dbebbeb554ad91fed396bb93fa7894d5",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/7C022426-F2EF-4733-9E9B-34326AC9E0DA.png",
+      "bytes": 105954,
+      "sha256": "3f4af9a990a0c4303bda5a07d9a8bc71d1480bac634e4e27af088dfca253bd62",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/872B6F74-4289-46C5-8760-3D2929F40BCE.png",
+      "bytes": 105840,
+      "sha256": "02240c3aa65511604b49d764cc38285967d5993aba65bb1df01d14bfd3ea0e2d",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/8C2CDC8E-ADF6-42EF-8A9A-E4586BE523E6.png",
+      "bytes": 106453,
+      "sha256": "9e11abe39156a4f6ed90bb9b6c43da0e6591b7a6622fc51909c14a106dd9da45",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/A741627E-3AFF-4B43-9739-7256EA951704.png",
+      "bytes": 106823,
+      "sha256": "afe00f785bd5e40927ead31f5bcaab763df8f7e2dfe1c3c20c08bc136648ff52",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/AFBA256D-DEE2-4228-B70E-8EB872E3585F.png",
+      "bytes": 106260,
+      "sha256": "67375a9210db59af02e4aed8042a6c33dbebbeb554ad91fed396bb93fa7894d5",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/E4E1A780-F9A5-4789-B1D0-7A418CFC8E2A.png",
+      "bytes": 105931,
+      "sha256": "26d7d7df133f79290ccbd0257e42ea1f25320a8dfcd85632a3a40311cd23d312",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/FE586A14-D8D9-4063-8527-2B3B3AA434E0.png",
+      "bytes": 103480,
+      "sha256": "116860458f1b41cb90587c99831d019bd24aebb9fe06ebf773b6e9bf395e4e0f",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/ios/ui/manifest.json",
+      "bytes": 4464,
+      "sha256": "058d85bf2e9c658c990450adfa98b5d5b4111230190c6fc44050e7d93ceb642a",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_preimplementation.md",
+      "bytes": 13293,
+      "sha256": "906f51bc637761548fb11d8b0161862bdb2922f874764007a78b9b2b7b8933cb",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "bytes": 175843,
+      "sha256": "fa272ff8e25e76b76acb6e173e41933212d7b8802f223f341b3885c34d0fcafc",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+      "bytes": 194914,
+      "sha256": "7f3014a96a991438bfbda6da20071545e0d496123eba4d9472a8a5d37bc4cc0c",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/ios/RunnerTests/RunnerTests.swift",
+      "bytes": 382197,
+      "sha256": "9b96060f1f63f080c9b56853deddb1c80b226310d947456cd0db78a447f88fcc",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/button_demo.dart",
+      "bytes": 4493,
+      "sha256": "8c167d658a0eb2ab26247c7eae2254bbc61645bfc13eb5b4d1c8389d7742661b",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/counter.dart",
+      "bytes": 878,
+      "sha256": "7f18bb90daa9dca7403e4d7a784ba014e2d4a58f05e8f3eaa8b87548fa6533ce",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/environment_surface.dart",
+      "bytes": 5822,
+      "sha256": "d807a49ad6285036412507bc8102352ccec4f14bd5340fc4941a7abe64331ab4",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/form_screen.dart",
+      "bytes": 5175,
+      "sha256": "ded5bc1822f11bbae461e29d43fbfaef2b96ec59ed748e276744f1585878a3e1",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/formatter_acceptance_main.dart",
+      "bytes": 3116,
+      "sha256": "c6a69b5895efbff9db21da400c1fdb7bfb85a2a324b703d2254dc43851cb7e82",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_editor_main.dart",
+      "bytes": 2215,
+      "sha256": "f0eeb46fb0affa47d067d35701551f059e9f2c1b04bf0fc516c371fa063c546b",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_gesture_priority_main.dart",
+      "bytes": 3837,
+      "sha256": "36e2940c4dbb53ed148afe15b26a5fab997fe9c844c55b616c4fa5a784c1c789",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_imperative_ingress_main.dart",
+      "bytes": 1777,
+      "sha256": "be91fcf8b5ad74988b4508d5206ec1ab3ae0e14e4a7351e3b0383fef8ff99dc8",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_interactive_acceptance_main.dart",
+      "bytes": 2064,
+      "sha256": "629ecace2dcc5584a8a869a53070fdd18de5372249a1ac112ad8d1917ea614b6",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_nested_retirement_main.dart",
+      "bytes": 4860,
+      "sha256": "59f04b6a487cd026c237130a8e9f599487c6eadadcc1d1e60c5fd9cfe56acc3d",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_policy_main.dart",
+      "bytes": 4165,
+      "sha256": "6e400a6a8b8f0aa3be077550dbbb9aa33af408305a1826e27dec3c298cc133f0",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_public_main.dart",
+      "bytes": 1975,
+      "sha256": "9fadbdba83ef7080dc0df9d4bbe9f4ad52f532a8e5b86a84bddf412eba1c904f",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_retirement_main.dart",
+      "bytes": 11771,
+      "sha256": "6174d87873f800a3e74d5fb7f197af8a1703f7def1a955891b8854fdca90c2ad",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_router_main.dart",
+      "bytes": 7378,
+      "sha256": "54fa377a55fac9c6a14f5c55b74b908a9b472bc7f68dc6ae6e1e64810dad0610",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_runtime_main.dart",
+      "bytes": 4253,
+      "sha256": "6f5fbf0b9537b59f49e462048f1e7719466549fd075f9f13bf727763b9b2b7c3",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/navigation_sheet_retirement_main.dart",
+      "bytes": 11866,
+      "sha256": "fccf6341cf417b3a3c805ff872113ca6575a6c6ad0906df1d743ee7de2e755e1",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/scaffold_demo.dart",
+      "bytes": 9269,
+      "sha256": "f0dac5edf33ea1d7bc3e7cb5fb81d08734de2570ceaf987f08ae4077a7957c79",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/scroll_surface.dart",
+      "bytes": 9594,
+      "sha256": "5c69c25278e9761135de5f92675056994574a0538c77f38948fe7631df7fd895",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/text_input_surface.dart",
+      "bytes": 39691,
+      "sha256": "ec588348f338c8ae7a95db71ba6b2fe47582f2f71c758403a8072f497a04b892",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/text_selection_surface.dart",
+      "bytes": 15888,
+      "sha256": "600b6fa5f5f5d2777c1f95e4c0fc4a9f7bfc78c0b5366c53dca1f6a5ca9f91fc",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/theme_demo.dart",
+      "bytes": 4375,
+      "sha256": "f3c7c95566ae7d94f7723b6aa38d64b7e0aa940f8ace58f3704d5773d37544fb",
+      "role": "authored_change"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "bytes": 214147,
+      "sha256": "df19bf505b3fc86a3b8c7ece70f02f781caf5a5cc2870742ace86dea241704b7",
+      "role": "authored_change"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "bytes": 330198,
+      "sha256": "290846ffef33bcaec681cc78b71f54020c24a9b02456364b1694963445e22e56",
+      "role": "authored_change"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "bytes": 149227,
+      "sha256": "4c42ddd2402a61bedba9c2b80dfc73ca68ec25fc6a49f95fded4fd6b36bff79f",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively/test/bootstrap_test.dart",
+      "bytes": 140981,
+      "sha256": "5d720ea4bec133a2ca967d65828b48d93d6acadd275b1d0b13a142baff22ffd9",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively/test/button_public_api_test.dart",
+      "bytes": 2591,
+      "sha256": "e7001b79c8b4659e6c247ab0bec2d47c0ea5b7525a62a4ebf857d2a8cddac709",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/button.dart",
+      "bytes": 837,
+      "sha256": "aad64ee6cc9d11c71331e58bd287db2e7b06560fce1d434ebdd8f3c44a903fce",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/button_state_test.dart",
+      "bytes": 6451,
+      "sha256": "60b62c9c18627b20b1f649f508131c7e117dca7c076f7f5a3a4c4d2b67303a1a",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/flex_widget_test.dart",
+      "bytes": 9840,
+      "sha256": "301deb58dfdcbec35d3cfe6dc815ffa8a32c77c7b64cba5820f0602c6b0a55a1",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/measured_configuration_test.dart",
+      "bytes": 17268,
+      "sha256": "245257e3c5922d690ad32f59c85dce34adad17729b85a627e657a3e2036589cc",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/native_controls_test.dart",
+      "bytes": 6620,
+      "sha256": "ea8546a4734c09c30ae5a7a8351c3ab3c37d5f7456ab9eeccd701b7ff6d3c213",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/navigation_frame_commit_test.dart",
+      "bytes": 6332,
+      "sha256": "834b629439eadc1c50de27cda57e8b19fd33c8c8cfc4bd7de778bd64ad6b9616",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/navigation_presentation_root_test.dart",
+      "bytes": 4808,
+      "sha256": "5b173c965f6c3b774e61b43fa1a737d4bbd29990fd03cf89e28115feae1268f5",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/navigation_retirement_lease_test.dart",
+      "bytes": 31071,
+      "sha256": "4701f549275f82c0b4c5822312ccd8c4769b5892b65a177b09cacc37fed17726",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/presentation_materialization_test.dart",
+      "bytes": 4917,
+      "sha256": "fd3141921c7d220f3bcebe6e768434a6aa2e000b2289b87cbf2b734f0a206b1b",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_floating_action_test.dart",
+      "bytes": 21487,
+      "sha256": "481c8398de8cce602b825b3e9c7ae741e9bf432df383ae7e997f6e1c09c131b7",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/scroll_view_test.dart",
+      "bytes": 35506,
+      "sha256": "40d0d0aebc6afe05fd45c2b1e479b51c7c953357e2a829fa4e63c4fac3cf5e8e",
+      "role": "authored_change"
+    },
+    {
+      "path": "test/mutation/flex_mutation_minimality_test.dart",
+      "bytes": 8436,
+      "sha256": "9a3329550c60b08cbf0c7814da581c885d39353da14f62535a5baedfca12ed59",
+      "role": "authored_change"
+    },
+    {
+      "path": "test/mutation/scroll_mutation_minimality_test.dart",
+      "bytes": 13303,
+      "sha256": "5d679763e61ebb0fe147d26e037e5aeb37cfaba396d6e608d551a3d8cd4161a3",
+      "role": "authored_change"
+    },
+    {
+      "path": "test/mutation/stack_mutation_minimality_test.dart",
+      "bytes": 19842,
+      "sha256": "add73eb5020493edf93dcde6fcfad053f838ad5d5fcf36d34459bf5f0be59781",
+      "role": "authored_change"
+    },
+    {
+      "path": "test/native_integration/android_counter_vertical_slice_test.dart",
+      "bytes": 7720,
+      "sha256": "d79c0f3d2571f228e58142cd8058a3d0c01e577234c8fe6971a9af2aeb36ee9c",
+      "role": "authored_change"
+    },
+    {
+      "path": "test/native_integration/flex_acceptance_test.dart",
+      "bytes": 8917,
+      "sha256": "3e152bf3482abf88792a651462ad6e21cd9b40a331b0bf8bf23f4b173644602a",
+      "role": "authored_change"
+    },
+    {
+      "path": "test/native_integration/ios_counter_vertical_slice_test.dart",
+      "bytes": 6980,
+      "sha256": "a93b12231efafb6e607191b4952d238120a095d1a33d279c4ff2fe100c62e7f4",
+      "role": "authored_change"
+    },
+    {
+      "path": "test/native_integration/scroll_acceptance_test.dart",
+      "bytes": 6761,
+      "sha256": "677eb7141e7c633b59f583addaf9f59dc4355baa8fa9d515f06a205be96ad1d2",
+      "role": "authored_change"
+    },
+    {
+      "path": "test/native_integration/stack_acceptance_test.dart",
+      "bytes": 6932,
+      "sha256": "d03c67cef13a947ba12febecaa2cb5261eca395baab4810f41d1d1cb951b78ff",
+      "role": "authored_change"
+    },
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "bytes": 97492,
+      "sha256": "cb3604e6739a34a3132b742cf48863db4e29371a27ce86ec2a93460bfe0597d6",
+      "role": "authored_change"
+    }
+  ]
+}

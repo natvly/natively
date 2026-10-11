@@ -1158,3 +1158,36 @@ keyboard animation or ScaffoldState semantics is admitted. ADR-0036 remains
 Proposed/BLOCKED; root NATE v3/192 bytes, route v2/176 bytes and mutation v5 remain.
 Only the approved experimental bottom-extension slice is complete; Stage 2 and
 Phase 15 remain incomplete.
+
+## Approved native Button label/disabled correction — 2026-10-11
+
+The owner-approved experimental Natively-specific constructor is
+`const Button({Key? key, required String label, required void Function()? onPressed})`.
+All three entries and corresponding fields are audited. `title` is removed
+without an alias; null `onPressed` disables the retained native control and
+removes its event registration. Re-enabling registers the current callback.
+Public label maps to the unchanged native `title` property. No public enabled
+getter/parameter, Widget child, style, intrinsic sizing or additional API.
+
+Flutter API verified: the [complete pinned button-family inventory](tasks/stage_2_button_variants_appbar_dependency_review.md#3-complete-pinned-flutter-button-family-api-audit),
+including all ten text-family and four IconButton constructors, their inherited
+members, ButtonStyleButton and style/state contracts; nullable callbacks
+rechecked in actual source. Flutter baseline: **3.47.2 / Dart 3.13.2**, framework
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. No Flutter family is admitted by this
+Button correction. Earlier historical Button `title` recommendations are
+superseded by the explicit rename approval; their remaining decisions stand.
+
+[Completion evidence](tasks/stage_2_button_label_disabled_preimplementation.md)
+records 15 distinct focused Dart cases, two host cases per platform, six ABI
+golden cases, and one shared public Counter flow per platform (paired iOS
+mounted/external tests and API 36 Android instrumentation). Genuine disabled
+touch suppression, current callback, native label/accessibility, retained
+identities and removal cleanup pass with one larger-text configuration each.
+Active callers are migrated; historical evidence remains frozen.
+
+Intentional deviations: Natively's label is a String, not the Widget content of
+Flutter's button families. Existing system UIKit/framework Android factories,
+appearance and finite-tight sizing remain. No Material family/styles, native
+child hosting, Flutter focus integration or full Dynamic Type Button typography
+is promised. AppBar and Widget-child variants remain blocked separately;
+ADR-0036 remains Proposed/BLOCKED. No ABI, navigation or layout owner changes.

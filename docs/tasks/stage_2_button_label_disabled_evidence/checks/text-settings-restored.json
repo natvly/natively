@@ -1,0 +1,58 @@
+[
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5562",
+      "shell",
+      "settings",
+      "put",
+      "system",
+      "font_scale",
+      "1.0"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5562",
+      "shell",
+      "settings",
+      "get",
+      "system",
+      "font_scale"
+    ],
+    "exit": 0,
+    "stdout": "1.0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "xcrun",
+      "simctl",
+      "ui",
+      "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+      "content_size",
+      "large"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "xcrun",
+      "simctl",
+      "ui",
+      "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+      "content_size"
+    ],
+    "exit": 0,
+    "stdout": "large\n",
+    "stderr": ""
+  }
+]

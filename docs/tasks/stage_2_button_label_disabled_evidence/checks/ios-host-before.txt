@@ -1,0 +1,28 @@
+Building for debugging...
+[1 / 1]
+[2 / 7] NativelyIosTests-product
+[4 / 9] NativelyIosTests-product
+[8 / 11] NativelyIosTests-product
+[10 / 14] NativelyIosTests-product
+Build complete! (4.19 secs)
+Test Suite 'Selected tests' started at 2026-10-11 14:47:31.204.
+Test Suite 'NativelyIosTests.xctest' started at 2026-10-11 14:47:31.205.
+Test Suite 'NativelyIosTests' started at 2026-10-11 14:47:31.205.
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledUsesExistingPropertyAndEventLifetime]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:470: error: -[NativelyIosTests.NativelyIosTests testButtonEnabledUsesExistingPropertyAndEventLifetime] : XCTAssertEqual failed: ("invalidPropertyType") is not equal to ("ok")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:471: error: -[NativelyIosTests.NativelyIosTests testButtonEnabledUsesExistingPropertyAndEventLifetime] : failed - Missing button
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledUsesExistingPropertyAndEventLifetime]' failed (0.275 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:515: error: -[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific] : XCTAssertEqual failed: ("invalidPropertyType") is not equal to ("ok")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:522: error: -[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific] : XCTAssertEqual failed: ("unknownNodeId") is not equal to ("invalidPropertyType")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:522: error: -[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific] : XCTAssertEqual failed: ("unknownNodeId") is not equal to ("invalidPropertyType")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:522: error: -[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific] : XCTAssertEqual failed: ("unknownNodeId") is not equal to ("invalidPropertyType")
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific]' failed (0.001 seconds).
+Test Suite 'NativelyIosTests' failed at 2026-10-11 14:47:31.482.
+	 Executed 2 tests, with 6 failures (0 unexpected) in 0.277 (0.277) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-10-11 14:47:31.482.
+	 Executed 2 tests, with 6 failures (0 unexpected) in 0.277 (0.277) seconds
+Test Suite 'Selected tests' failed at 2026-10-11 14:47:31.482.
+	 Executed 2 tests, with 6 failures (0 unexpected) in 0.277 (0.278) seconds
+Note: Some test targets reported failures:
+  - NativelyIosTests (XCTest)

@@ -1,0 +1,314 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testNativelyButtonLabelDisabled" -resultBundlePath /tmp/natively-button-ios-ui.xcresult
+
+Writing result bundle at path:
+	/tmp/natively-button-ios-ui.xcresult
+
+2026-10-11 14:58:36.640222+0100 ControlTests-Runner[87935:17341356] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-11 14:58:37.259.
+Test Suite 'ControlTests.xctest' started at 2026-10-11 14:58:37.260.
+Test Suite 'ControlTests' started at 2026-10-11 14:58:37.260.
+Test Case '-[ControlTests.ControlTests testNativelyButtonLabelDisabled]' started.
+    t =     0.00s Start Test at 2026-10-11 14:58:37.261
+    t =     0.15s Set Up
+    t =     0.16s Open com.natively.example.counter
+    t =     0.16s     Activate com.natively.example.counter
+    t =     0.17s         Wait for com.natively.example.counter to idle
+    t =     0.23s Waiting 30.0s for "button-inspection" StaticText to exist
+    t =     1.24s     Checking `Expect predicate `existsNoRetry == 1` for object "button-inspection" StaticText`
+    t =     1.24s         Checking existence of `"button-inspection" StaticText`
+    t =     2.32s Find the "button-inspection" StaticText
+    t =     2.34s Find the Application 'com.natively.example.counter'
+    t =     2.47s Added attachment named 'button-ready'
+    t =     2.47s Find the "button-inspection" StaticText
+BUTTON_UI ready Optional({"accessibilityLabel":"Save","accessibilityNotEnabled":false,"calls":"Old: 0 \/ New: 0","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":true,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Save","labelFit":[33.333333333333336,18],"phase":"ready","registered":true,"removed":false,"retained":true})
+    t =     2.48s Find the "Save" Button
+    t =     2.50s Waiting 10.0s for "Save" Button to exist
+    t =     3.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =     3.57s         Checking existence of `"Save" Button`
+    t =     3.58s Find the "Save" Button
+    t =     3.60s Find the Application 'com.natively.example.counter'
+    t =     3.61s Get number of matches for: Descendants matching type Keyboard
+    t =     3.62s Find the "Save" Button
+    t =     3.63s Find the "Save" Button
+    t =     3.66s Tap "Save" Button[0.50, 0.50]
+    t =     3.66s     Wait for com.natively.example.counter to idle
+    t =     3.66s     Find the "Save" Button
+    t =     3.67s     Check for interrupting elements affecting "Save" Button
+    t =     3.70s     Synthesize event
+    t =     3.71s         Find the "Save" Button
+    t =     3.72s         Find the "Save" Button
+    t =     3.73s         Find the "Save" Button
+    t =     4.15s     Wait for com.natively.example.counter to idle
+    t =     5.52s Find the "button-inspection" StaticText
+    t =     5.53s Find the Application 'com.natively.example.counter'
+    t =     5.65s Added attachment named 'button-old-tap'
+    t =     5.66s Find the "button-inspection" StaticText
+BUTTON_UI old-tap Optional({"accessibilityLabel":"Save","accessibilityNotEnabled":false,"calls":"Old: 1 \/ New: 0","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":true,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Save","labelFit":[33.333333333333336,18],"phase":"old-tap","registered":true,"removed":false,"retained":true})
+    t =     5.67s Waiting 10.0s for "Disable" Button to exist
+    t =     6.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Disable" Button`
+    t =     6.74s         Checking existence of `"Disable" Button`
+    t =     6.75s Find the "Disable" Button
+    t =     6.76s Find the Application 'com.natively.example.counter'
+    t =     6.77s Get number of matches for: Descendants matching type Keyboard
+    t =     6.78s Find the "Disable" Button
+    t =     6.79s Find the "Disable" Button
+    t =     6.82s Tap "Disable" Button[0.50, 0.50]
+    t =     6.82s     Wait for com.natively.example.counter to idle
+    t =     6.82s     Find the "Disable" Button
+    t =     6.83s     Check for interrupting elements affecting "Disable" Button
+    t =     6.85s     Synthesize event
+    t =     6.85s         Find the "Disable" Button
+    t =     6.87s         Find the "Disable" Button
+    t =     6.88s         Find the "Disable" Button
+    t =     7.18s     Wait for com.natively.example.counter to idle
+    t =     8.54s Find the "button-inspection" StaticText
+    t =     8.55s Find the Application 'com.natively.example.counter'
+    t =     8.67s Added attachment named 'button-disabled'
+    t =     8.67s Find the "button-inspection" StaticText
+BUTTON_UI disabled Optional({"accessibilityLabel":"Save","accessibilityNotEnabled":true,"calls":"Old: 1 \/ New: 0","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":false,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Save","labelFit":[33.333333333333336,18],"phase":"disabled","registered":false,"removed":false,"retained":true})
+    t =     8.68s Find the "Save" Button
+    t =     8.69s Waiting 10.0s for "Save" Button to exist
+    t =     9.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =     9.77s         Checking existence of `"Save" Button`
+    t =     9.78s Find the "Save" Button
+    t =     9.79s Find the Application 'com.natively.example.counter'
+    t =     9.80s Get number of matches for: Descendants matching type Keyboard
+    t =     9.81s Find the "Save" Button
+    t =     9.82s Tap "Save" Button[0.50, 0.50]
+    t =     9.82s     Wait for com.natively.example.counter to idle
+    t =     9.83s     Find the "Save" Button
+    t =     9.84s     Check for interrupting elements affecting "Save" Button
+    t =     9.85s     Synthesize event
+    t =     9.85s         Find the "Save" Button
+    t =     9.87s         Find the "Save" Button
+    t =     9.88s         Find the "Save" Button
+    t =    10.18s     Wait for com.natively.example.counter to idle
+    t =    11.27s Find the "button-inspection" StaticText
+    t =    11.28s Find the Application 'com.natively.example.counter'
+    t =    11.41s Added attachment named 'button-disabled'
+    t =    11.41s Find the "button-inspection" StaticText
+BUTTON_UI disabled Optional({"accessibilityLabel":"Save","accessibilityNotEnabled":true,"calls":"Old: 1 \/ New: 0","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":false,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Save","labelFit":[33.333333333333336,18],"phase":"disabled","registered":false,"removed":false,"retained":true})
+    t =    11.42s Waiting 10.0s for "Enable latest" Button to exist
+    t =    12.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Enable latest" Button`
+    t =    12.50s         Checking existence of `"Enable latest" Button`
+    t =    12.52s Find the "Enable latest" Button
+    t =    12.54s Find the Application 'com.natively.example.counter'
+    t =    12.55s Get number of matches for: Descendants matching type Keyboard
+    t =    12.56s Find the "Enable latest" Button
+    t =    12.57s Find the "Enable latest" Button
+    t =    12.59s Tap "Enable latest" Button[0.50, 0.50]
+    t =    12.59s     Wait for com.natively.example.counter to idle
+    t =    12.59s     Find the "Enable latest" Button
+    t =    12.60s     Check for interrupting elements affecting "Enable latest" Button
+    t =    12.62s     Synthesize event
+    t =    12.62s         Find the "Enable latest" Button
+    t =    12.63s         Find the "Enable latest" Button
+    t =    12.65s         Find the "Enable latest" Button
+    t =    12.95s     Wait for com.natively.example.counter to idle
+    t =    14.30s Find the "button-inspection" StaticText
+    t =    14.32s Find the Application 'com.natively.example.counter'
+    t =    14.44s Added attachment named 'button-reenabled'
+    t =    14.44s Find the "button-inspection" StaticText
+BUTTON_UI reenabled Optional({"accessibilityLabel":"Save","accessibilityNotEnabled":false,"calls":"Old: 1 \/ New: 0","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":true,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Save","labelFit":[33.333333333333336,18],"phase":"reenabled","registered":true,"removed":false,"retained":true})
+    t =    14.45s Waiting 10.0s for "Save" Button to exist
+    t =    15.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    15.54s         Checking existence of `"Save" Button`
+    t =    15.55s Find the "Save" Button
+    t =    15.57s Find the Application 'com.natively.example.counter'
+    t =    15.57s Get number of matches for: Descendants matching type Keyboard
+    t =    15.59s Find the "Save" Button
+    t =    15.60s Find the "Save" Button
+    t =    15.63s Tap "Save" Button[0.50, 0.50]
+    t =    15.63s     Wait for com.natively.example.counter to idle
+    t =    15.63s     Find the "Save" Button
+    t =    15.64s     Check for interrupting elements affecting "Save" Button
+    t =    15.66s     Synthesize event
+    t =    15.66s         Find the "Save" Button
+    t =    15.68s         Find the "Save" Button
+    t =    15.70s         Find the "Save" Button
+    t =    16.01s     Wait for com.natively.example.counter to idle
+    t =    17.36s Find the "button-inspection" StaticText
+    t =    17.37s Find the Application 'com.natively.example.counter'
+    t =    17.49s Added attachment named 'button-new-tap-1'
+    t =    17.49s Find the "button-inspection" StaticText
+BUTTON_UI new-tap-1 Optional({"accessibilityLabel":"Save","accessibilityNotEnabled":false,"calls":"Old: 1 \/ New: 1","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":true,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Save","labelFit":[33.333333333333336,18],"phase":"new-tap-1","registered":true,"removed":false,"retained":true})
+    t =    17.50s Waiting 10.0s for "Change label" Button to exist
+    t =    18.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Change label" Button`
+    t =    18.57s         Checking existence of `"Change label" Button`
+    t =    18.59s Find the "Change label" Button
+    t =    18.60s Find the Application 'com.natively.example.counter'
+    t =    18.60s Get number of matches for: Descendants matching type Keyboard
+    t =    18.61s Find the "Change label" Button
+    t =    18.62s Find the "Change label" Button
+    t =    18.65s Tap "Change label" Button[0.50, 0.50]
+    t =    18.65s     Wait for com.natively.example.counter to idle
+    t =    18.65s     Find the "Change label" Button
+    t =    18.66s     Check for interrupting elements affecting "Change label" Button
+    t =    18.68s     Synthesize event
+    t =    18.68s         Find the "Change label" Button
+    t =    18.70s         Find the "Change label" Button
+    t =    18.71s         Find the "Change label" Button
+    t =    19.02s     Wait for com.natively.example.counter to idle
+    t =    20.43s Find the "button-inspection" StaticText
+    t =    20.44s Find the Application 'com.natively.example.counter'
+    t =    20.55s Added attachment named 'button-renamed'
+    t =    20.55s Find the "button-inspection" StaticText
+BUTTON_UI renamed Optional({"accessibilityLabel":"Saved","accessibilityNotEnabled":false,"calls":"Old: 1 \/ New: 1","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":true,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Saved","labelFit":[42,18],"phase":"renamed","registered":true,"removed":false,"retained":true})
+    t =    20.56s Find the "Saved" Button
+    t =    20.57s Waiting 10.0s for "Open page" Button to exist
+    t =    21.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Open page" Button`
+    t =    21.65s         Checking existence of `"Open page" Button`
+    t =    21.66s Find the "Open page" Button
+    t =    21.67s Find the Application 'com.natively.example.counter'
+    t =    21.68s Get number of matches for: Descendants matching type Keyboard
+    t =    21.69s Find the "Open page" Button
+    t =    21.70s Find the "Open page" Button
+    t =    21.72s Tap "Open page" Button[0.50, 0.50]
+    t =    21.72s     Wait for com.natively.example.counter to idle
+    t =    21.72s     Find the "Open page" Button
+    t =    21.73s     Check for interrupting elements affecting "Open page" Button
+    t =    21.75s     Synthesize event
+    t =    21.75s         Find the "Open page" Button
+    t =    21.76s         Find the "Open page" Button
+    t =    21.78s         Find the "Open page" Button
+    t =    22.08s     Wait for com.natively.example.counter to idle
+    t =    22.41s Waiting 15.0s for "Button covered page" StaticText to exist
+    t =    23.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Button covered page" StaticText`
+    t =    23.48s         Checking existence of `"Button covered page" StaticText`
+    t =    23.50s Find the Application 'com.natively.example.counter'
+    t =    23.51s Find the Application 'com.natively.example.counter'
+    t =    23.52s Tap Application 'com.natively.example.counter'[0.00, 0.00] -> (201.0, 188.0)
+    t =    23.52s     Wait for com.natively.example.counter to idle
+    t =    23.52s     Find the Application 'com.natively.example.counter'
+    t =    23.53s     Check for interrupting elements affecting "Counter" Application
+    t =    23.54s     Synthesize event
+    t =    23.55s         Find the Application 'com.natively.example.counter'
+    t =    23.55s         Find the Application 'com.natively.example.counter'
+    t =    23.56s         Find the Application 'com.natively.example.counter'
+    t =    23.85s     Wait for com.natively.example.counter to idle
+    t =    23.86s Waiting 10.0s for "Return" Button to exist
+    t =    24.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Return" Button`
+    t =    24.93s         Checking existence of `"Return" Button`
+    t =    24.94s Find the "Return" Button
+    t =    24.95s Find the Application 'com.natively.example.counter'
+    t =    24.96s Get number of matches for: Descendants matching type Keyboard
+    t =    24.97s Find the "Return" Button
+    t =    24.98s Find the "Return" Button
+    t =    25.00s Tap "Return" Button[0.50, 0.50]
+    t =    25.00s     Wait for com.natively.example.counter to idle
+    t =    25.00s     Find the "Return" Button
+    t =    25.01s     Check for interrupting elements affecting "Return" Button
+    t =    25.02s     Synthesize event
+    t =    25.03s         Find the "Return" Button
+    t =    25.04s         Find the "Return" Button
+    t =    25.05s         Find the "Return" Button
+    t =    25.36s     Wait for com.natively.example.counter to idle
+    t =    25.65s Waiting 15.0s for "Button covered page" StaticText to not exist
+    t =    26.72s     Checking `Expect predicate `existsNoRetry == 0` for object "Button covered page" StaticText`
+    t =    26.72s         Checking existence of `"Button covered page" StaticText`
+    t =    26.74s Waiting 10.0s for "Restore check" Button to exist
+    t =    27.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Restore check" Button`
+    t =    27.82s         Checking existence of `"Restore check" Button`
+    t =    27.83s Find the "Restore check" Button
+    t =    27.85s Find the Application 'com.natively.example.counter'
+    t =    27.85s Get number of matches for: Descendants matching type Keyboard
+    t =    27.87s Find the "Restore check" Button
+    t =    27.88s Find the "Restore check" Button
+    t =    27.90s Tap "Restore check" Button[0.50, 0.50]
+    t =    27.90s     Wait for com.natively.example.counter to idle
+    t =    27.90s     Find the "Restore check" Button
+    t =    27.91s     Check for interrupting elements affecting "Restore check" Button
+    t =    27.93s     Synthesize event
+    t =    27.93s         Find the "Restore check" Button
+    t =    27.95s         Find the "Restore check" Button
+    t =    27.97s         Find the "Restore check" Button
+    t =    28.27s     Wait for com.natively.example.counter to idle
+    t =    29.64s Find the "button-inspection" StaticText
+    t =    29.65s Find the Application 'com.natively.example.counter'
+    t =    29.77s Added attachment named 'button-restored'
+    t =    29.78s Find the "button-inspection" StaticText
+BUTTON_UI restored Optional({"accessibilityLabel":"Saved","accessibilityNotEnabled":false,"calls":"Old: 1 \/ New: 1","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":true,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Saved","labelFit":[42,18],"phase":"restored","registered":true,"removed":false,"retained":true})
+    t =    29.79s Waiting 10.0s for "Saved" Button to exist
+    t =    30.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Saved" Button`
+    t =    30.84s         Checking existence of `"Saved" Button`
+    t =    30.86s Find the "Saved" Button
+    t =    30.87s Find the Application 'com.natively.example.counter'
+    t =    30.88s Get number of matches for: Descendants matching type Keyboard
+    t =    30.90s Find the "Saved" Button
+    t =    30.91s Find the "Saved" Button
+    t =    30.93s Tap "Saved" Button[0.50, 0.50]
+    t =    30.93s     Wait for com.natively.example.counter to idle
+    t =    30.93s     Find the "Saved" Button
+    t =    30.94s     Check for interrupting elements affecting "Saved" Button
+    t =    30.96s     Synthesize event
+    t =    30.96s         Find the "Saved" Button
+    t =    30.98s         Find the "Saved" Button
+    t =    30.99s         Find the "Saved" Button
+    t =    31.29s     Wait for com.natively.example.counter to idle
+    t =    32.67s Find the "button-inspection" StaticText
+    t =    32.68s Find the Application 'com.natively.example.counter'
+    t =    32.80s Added attachment named 'button-new-tap-2'
+    t =    32.80s Find the "button-inspection" StaticText
+BUTTON_UI new-tap-2 Optional({"accessibilityLabel":"Saved","accessibilityNotEnabled":false,"calls":"Old: 1 \/ New: 2","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":true,"firstResponder":false,"fontSize":15,"frame":[20,152,362,72],"id":7,"label":"Saved","labelFit":[42,18],"phase":"new-tap-2","registered":true,"removed":false,"retained":true})
+    t =    32.81s Waiting 10.0s for "Remove" Button to exist
+    t =    33.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Remove" Button`
+    t =    33.89s         Checking existence of `"Remove" Button`
+    t =    33.90s Find the "Remove" Button
+    t =    33.91s Find the Application 'com.natively.example.counter'
+    t =    33.92s Get number of matches for: Descendants matching type Keyboard
+    t =    33.93s Find the "Remove" Button
+    t =    33.94s Find the "Remove" Button
+    t =    33.97s Tap "Remove" Button[0.50, 0.50]
+    t =    33.97s     Wait for com.natively.example.counter to idle
+    t =    33.97s     Find the "Remove" Button
+    t =    33.99s     Check for interrupting elements affecting "Remove" Button
+    t =    34.00s     Synthesize event
+    t =    34.00s         Find the "Remove" Button
+    t =    34.02s         Find the "Remove" Button
+    t =    34.03s         Find the "Remove" Button
+    t =    34.33s     Wait for com.natively.example.counter to idle
+    t =    35.70s Find the "button-inspection" StaticText
+    t =    35.71s Find the Application 'com.natively.example.counter'
+    t =    35.84s Added attachment named 'button-removed'
+    t =    35.84s Find the "button-inspection" StaticText
+BUTTON_UI removed Optional({"accessibilityLabel":"","accessibilityNotEnabled":false,"calls":"Old: 1 \/ New: 2","contentSizeCategory":"UICTContentSizeCategoryXXXL","enabled":true,"firstResponder":false,"fontSize":15,"frame":[0,0,0,0],"id":7,"label":"","labelFit":[42,18],"phase":"removed","registered":false,"removed":true,"retained":true})
+    t =    35.86s Waiting 10.0s for "Saved" Button to not exist
+    t =    36.89s     Checking `Expect predicate `existsNoRetry == 0` for object "Saved" Button`
+    t =    36.90s         Checking existence of `"Saved" Button`
+    t =    36.91s Waiting 10.0s for "Finish" Button to exist
+    t =    37.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Finish" Button`
+    t =    37.93s         Checking existence of `"Finish" Button`
+    t =    37.95s Find the "Finish" Button
+    t =    37.97s Find the Application 'com.natively.example.counter'
+    t =    37.98s Get number of matches for: Descendants matching type Keyboard
+    t =    37.99s Find the "Finish" Button
+    t =    38.00s Find the "Finish" Button
+    t =    38.02s Tap "Finish" Button[0.50, 0.50]
+    t =    38.02s     Wait for com.natively.example.counter to idle
+    t =    38.02s     Find the "Finish" Button
+    t =    38.04s     Check for interrupting elements affecting "Finish" Button
+    t =    38.05s     Synthesize event
+    t =    38.05s         Find the "Finish" Button
+    t =    38.07s         Find the "Finish" Button
+    t =    38.09s         Find the "Finish" Button
+    t =    38.39s     Wait for com.natively.example.counter to idle
+    t =    38.39s Tear Down
+Test Case '-[ControlTests.ControlTests testNativelyButtonLabelDisabled]' passed (38.821 seconds).
+Test Suite 'ControlTests' passed at 2026-10-11 14:59:16.082.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.821 (38.821) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-11 14:59:16.082.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.821 (38.822) seconds
+Test Suite 'Selected tests' passed at 2026-10-11 14:59:16.082.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.821 (38.823) seconds
+2026-10-11 14:59:16.376 xcodebuild[87898:17341042] [MT] IDETestOperationsObserverDebug: 40.601 elapsed -- Testing started completed.
+2026-10-11 14:59:16.376 xcodebuild[87898:17341042] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-11 14:59:16.376 xcodebuild[87898:17341042] [MT] IDETestOperationsObserverDebug: 40.601 sec, +40.601 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-button-ios-ui.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

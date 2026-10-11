@@ -1,0 +1,15 @@
+00:00 +0: loading packages/natively/test/button_public_api_test.dart
+00:00 +0: packages/natively/test/button_public_api_test.dart: canonical Button fields accept a required nullable callback
+00:00 +1: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +2: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +3: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +4: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +5: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +6: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +7: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +8: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +9: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +10: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +11: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:00 +12: packages/natively/test/button_public_api_test.dart: canonical Button admits only the approved constructor
+00:02 +13: All tests passed!

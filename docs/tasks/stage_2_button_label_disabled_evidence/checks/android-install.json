@@ -1,0 +1,42 @@
+[
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5562",
+      "install",
+      "-r",
+      "example/counter/build/app/outputs/flutter-apk/app-debug.apk"
+    ],
+    "exit": 0,
+    "stdout": "Performing Streamed Install\nSuccess\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5562",
+      "install",
+      "-r",
+      "example/counter/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+    ],
+    "exit": 0,
+    "stdout": "Performing Streamed Install\nSuccess\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5562",
+      "shell",
+      "pm",
+      "list",
+      "instrumentation"
+    ],
+    "exit": 0,
+    "stdout": "instrumentation:com.natively.appbarprobe.test/androidx.test.runner.AndroidJUnitRunner (target=com.natively.appbarprobe)\ninstrumentation:com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner (target=com.natively.counter)\n",
+    "stderr": ""
+  }
+]

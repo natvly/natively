@@ -1,0 +1,3792 @@
+{
+  "entryHead": "f8d944a98ded8e5f46eae1cd2f0918b5bd11a6b5",
+  "currentHead": "f8d944a98ded8e5f46eae1cd2f0918b5bd11a6b5",
+  "indexUnchanged": true,
+  "baselineFiles": 10495,
+  "bytePreservedFiles": 10415,
+  "reviewedChangedExistingFiles": [
+    "benchmark/scrolling_benchmark.dart",
+    "benchmark/stack_benchmark.dart",
+    "docs/SUPPORTED_SURFACE.md",
+    "docs/API_FIDELITY.md",
+    "tool/ios_navigation_control/ControlTests.swift",
+    "packages/natively/test/bootstrap_test.dart",
+    "packages/natively_widgets/test/presentation_materialization_test.dart",
+    "packages/natively_widgets/test/navigation_frame_commit_test.dart",
+    "packages/natively_widgets/test/scaffold_floating_action_test.dart",
+    "packages/natively_widgets/test/native_controls_test.dart",
+    "packages/natively_widgets/test/scroll_view_test.dart",
+    "packages/natively_widgets/test/measured_configuration_test.dart",
+    "packages/natively_widgets/test/flex_widget_test.dart",
+    "packages/natively_widgets/test/navigation_retirement_lease_test.dart",
+    "packages/natively_widgets/test/navigation_presentation_root_test.dart",
+    "packages/natively_widgets/lib/src/button.dart",
+    "example/counter/lib/navigation_retirement_main.dart",
+    "example/counter/lib/navigation_editor_main.dart",
+    "example/counter/lib/navigation_public_main.dart",
+    "example/counter/lib/navigation_interactive_acceptance_main.dart",
+    "example/counter/lib/navigation_nested_retirement_main.dart",
+    "example/counter/lib/navigation_runtime_main.dart",
+    "example/counter/lib/scroll_surface.dart",
+    "example/counter/lib/navigation_imperative_ingress_main.dart",
+    "example/counter/lib/text_selection_surface.dart",
+    "example/counter/lib/form_screen.dart",
+    "example/counter/lib/formatter_acceptance_main.dart",
+    "example/counter/lib/theme_demo.dart",
+    "example/counter/lib/navigation_router_main.dart",
+    "example/counter/lib/counter.dart",
+    "example/counter/lib/text_input_surface.dart",
+    "example/counter/lib/scaffold_demo.dart",
+    "example/counter/lib/navigation_gesture_priority_main.dart",
+    "example/counter/lib/navigation_policy_main.dart",
+    "example/counter/lib/navigation_sheet_retirement_main.dart",
+    "example/counter/lib/environment_surface.dart",
+    "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+    "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+    "example/counter/ios/RunnerTests/RunnerTests.swift",
+    "test/native_integration/stack_acceptance_test.dart",
+    "test/native_integration/ios_counter_vertical_slice_test.dart",
+    "test/native_integration/scroll_acceptance_test.dart",
+    "test/native_integration/android_counter_vertical_slice_test.dart",
+    "test/native_integration/flex_acceptance_test.dart",
+    "test/mutation/flex_mutation_minimality_test.dart",
+    "test/mutation/stack_mutation_minimality_test.dart",
+    "test/mutation/scroll_mutation_minimality_test.dart",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift"
+  ],
+  "migrationTerminalNewlineOnly": "example/counter/lib/navigation_runtime_main.dart",
+  "generatedChangesExcluded": [
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/armeabi-v7a/configure_fingerprint.bin",
+      "entrySha256": "7199f8f740635aaa057f7bb0575832ee45a55329594036c6a1b0d2b623543ed1",
+      "currentSha256": "52c4c3b04ac3c64d4f8d64ce4f68776f6191aa9b6e9e5ba3edc3990b9918c228"
+    },
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/arm64-v8a/configure_fingerprint.bin",
+      "entrySha256": "4dc1d5a1d773a41d7eab94c57fd7658b37d2c88b26aaab66e553d9856acd6ac6",
+      "currentSha256": "2f08465f86644f1d97cbaaf5b563b5266cb72bc3133a20bc1dca6b167b3ea12b"
+    },
+    {
+      "path": "example/counter/android/app/.cxx/Debug/3g1sy2e7/x86_64/configure_fingerprint.bin",
+      "entrySha256": "745a12315c310fcb7d8cd045d20a5b260e88a712fa58aaf7942ad5cb8b01f2ab",
+      "currentSha256": "13b04fc33a5f18c69021238ec8711763051f582ed83cfc9280e8e9d3fa3b2806"
+    },
+    {
+      "path": "example/counter/ios/Flutter/flutter_export_environment.sh",
+      "entrySha256": "b08f2b2c5eda34ad0a27bc395231c8f7191bbc5680f4a274dbe44e30f789a618",
+      "currentSha256": "308c7982d5d205116c70c9d5d311d1c9b444719552dd2784e54d9e5c903c2be9"
+    },
+    {
+      "path": "example/counter/ios/Flutter/Generated.xcconfig",
+      "entrySha256": "121a4f27b9d6900a2b1750a97ffef926c8215598e19c3f4dc5a0e9df65340c52",
+      "currentSha256": "6d61e23c971f47b3b2828cd0ef7da3e67a967b47c031038bd118f41389ac3d61"
+    },
+    {
+      "path": "native/ios/.build/.lock",
+      "entrySha256": "a6a95f8fa9059a91773a86e45a345df1c476f5a4c48e6f835f7dc12880dd4eaa",
+      "currentSha256": "345a357bbe1c46fca1a790509517ec06f509010ab8fd7280dc238937651c5db2"
+    },
+    {
+      "path": "native/ios/.build/out/SDKStatCaches.noindex/macosx27.0-26A425-a0facfad118c1a7a18f0aad9463f65497231f6df4def33e022ae2eb8f782df1a.sdkstatcache",
+      "entrySha256": "c33b8d76b2c2007e90a93de6e2d7efdeaa889f1dc4fa98da561416c539716e94",
+      "currentSha256": "1595d7b3a347d205340744ff7cb1efe636b04b4faf936a66954cdeb287963a67"
+    },
+    {
+      "path": "native/ios/.build/out/ModuleCache.noindex/Session.modulevalidation",
+      "entrySha256": "f6d556fc3f085c3bfd5eee4a5a62f58bce3fb47af00cadcdf91e2e146f54ea21",
+      "currentSha256": "1447514490ea7edca7beb1767e9357da4952089fe88d1bd88df82487d8a41563"
+    },
+    {
+      "path": "native/ios/.build/out/v5/units/NativelyIosTests.o-3TJHEIVCMKZXX",
+      "entrySha256": "345446e627fb4801840f483cd42fda078a154a8a0b829f9f2a1e4d97669c2059",
+      "currentSha256": "00e28ae6788b062cedcd41d859ccf07433ddb946f53f341ee225ed7fb3e1c930"
+    },
+    {
+      "path": "native/ios/.build/out/v5/units/NativelyIosHost.o-34KC0Y1GVHDBR",
+      "entrySha256": "4f825f2a5ea0352e536dc61a93c8209c081e5dfa2c1efea2d37f140b7842e28d",
+      "currentSha256": "09d8a1cd7f103378bc6291e98fa18c00ea1fd68896dddbb1d1fb6cf4821da53e"
+    },
+    {
+      "path": "native/ios/.build/out/Products/Debug/NativelyIos.o",
+      "entrySha256": "5c6177511a2ff8ecdc430fa7de40e13c0af45bd575449c3900703e35b18c9bdc",
+      "currentSha256": "e55909068aeae86a2c7392c166b46556d5b47f8d84757f59b63a0493e18e8b98"
+    },
+    {
+      "path": "native/ios/.build/out/Products/Debug/libNativelyIos.dylib",
+      "entrySha256": "ebc389dccbf27470a020372f11e50564b2fce901d77e554af7cac031de78c355",
+      "currentSha256": "ef0678395ff0eafb6523667339a1a16b8eaf4312095f666960dcb122523616bb"
+    },
+    {
+      "path": "native/ios/.build/out/Products/Debug/NativelyIosTests.swiftmodule/arm64-apple-macos.swiftmodule",
+      "entrySha256": "6c8ebfee24e32988e85eedcfeb33ebbd6f0999920be44be7ee4498c1161450c2",
+      "currentSha256": "0545e785c55e4a90699701787eddb89b21cbab9c03c06634bf96ff341cea52d2"
+    },
+    {
+      "path": "native/ios/.build/out/Products/Debug/NativelyIos.swiftmodule/arm64-apple-macos.swiftmodule",
+      "entrySha256": "101d73a436a76cfeee66454265a1d8ccef7fdce297c4780b0aceb57bc5b26456",
+      "currentSha256": "a3969c226a7e5a0c023f94927d94b6e40f3df19bb7876dbafc71b36096b90b4f"
+    },
+    {
+      "path": "native/ios/.build/out/Products/Debug/NativelyIos.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo",
+      "entrySha256": "5eb8d50143d05294a09e932db4e04ee550341f80ef4a06874a82fe8734c8ea33",
+      "currentSha256": "df3dc0ae19e356784194c5626d192e7298fdb9e0fb3dbf7bc9aaef17122ba637"
+    },
+    {
+      "path": "native/ios/.build/out/Products/Debug/NativelyIosTests.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo",
+      "entrySha256": "80bd93649570cd7ce4debc610bb3205529f8a40d487048eac6b7e89f1df729ec",
+      "currentSha256": "521d6159665a930f32044bc41738e82860e9075120110e4c8c1a6c06f442b5ed"
+    },
+    {
+      "path": "native/ios/.build/out/Products/Debug/NativelyIosTests.xctest/Contents/MacOS/NativelyIosTests",
+      "entrySha256": "517e3aa7769b924e44314aaaa58370f56f8f9d17b45874f1f95219d77956ce24",
+      "currentSha256": "f7038f537c540bcd6770b407c386f20d7c856b228397329d326bab29835637a7"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/XCBuildData/build.db",
+      "entrySha256": "7c1594c6c6df9cbf9b350586f994a9362c86c59687aed8b485ad1e2f0b7e154c",
+      "currentSha256": "545f131dff089a860fedd399af544019ffa176e17770264e46940dbf7ed82702"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIos-t.build/Objects-normal/arm64/NativelyIosHost.swiftdeps",
+      "entrySha256": "9f981ba53ebc4d69e83948373605fa2b7ff77833a0c3b07154960b8bd2d4c540",
+      "currentSha256": "9a2c06ea38216f784e86ff15807c7a4309b9ccd6622dbdb38a1443bad6a4fa4e"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftsourceinfo",
+      "entrySha256": "5eb8d50143d05294a09e932db4e04ee550341f80ef4a06874a82fe8734c8ea33",
+      "currentSha256": "df3dc0ae19e356784194c5626d192e7298fdb9e0fb3dbf7bc9aaef17122ba637"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule",
+      "entrySha256": "101d73a436a76cfeee66454265a1d8ccef7fdce297c4780b0aceb57bc5b26456",
+      "currentSha256": "a3969c226a7e5a0c023f94927d94b6e40f3df19bb7876dbafc71b36096b90b4f"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIos-t.build/Objects-normal/arm64/NativelyIosHost.o",
+      "entrySha256": "b5cdf85258b07935da9f312bf4d2cf89a0b57e3aafd5f8317b5cf13a983a673c",
+      "currentSha256": "39ce40c5581406ef103b76f2015279321f00a508f4d18208109613f58cd73480"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-primary.priors",
+      "entrySha256": "1808958c848cd90922d289d3dddc997b9eaccfa579643d66c45a7139f6cb679d",
+      "currentSha256": "207eb21c9ec7a6564a5bdedc5e9b5284d20852dc819d9b6fb6f12849c6c703d0"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftmodule",
+      "entrySha256": "6c8ebfee24e32988e85eedcfeb33ebbd6f0999920be44be7ee4498c1161450c2",
+      "currentSha256": "0545e785c55e4a90699701787eddb89b21cbab9c03c06634bf96ff341cea52d2"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftsourceinfo",
+      "entrySha256": "80bd93649570cd7ce4debc610bb3205529f8a40d487048eac6b7e89f1df729ec",
+      "currentSha256": "521d6159665a930f32044bc41738e82860e9075120110e4c8c1a6c06f442b5ed"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-primary.priors",
+      "entrySha256": "a248b64592745df2da79d99ca4af06fc6051624e2957c6f2dc28ddd2e0d27a10",
+      "currentSha256": "d9647c2ad4bf3710d012290b814078182e9c14b46816f5cb81b9a84e01b80d69"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.o",
+      "entrySha256": "7606cd23df80138284c26af456b122c6ee5c18c693aabef0254cf033d103c2d4",
+      "currentSha256": "75fedfd08b852dc6bbd51c667f23e06a1fb04f7231957070985a998283588943"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftdeps",
+      "entrySha256": "4881cc3110260886496c0d0ee1e533ef4f7865d166df7eba8746422ef31710c1",
+      "currentSha256": "efab83456a7ba2389b6874bab3a4cd70cfb27b6eb8e0ef52ca7d984d1625e169"
+    },
+    {
+      "path": "native/ios/.build/out/Intermediates.noindex/NativelyIos.build/Debug/NativelyIosTests-p.build/Objects-normal/arm64/NativeRecyclingTests.o",
+      "entrySha256": "d52d5f634da5f9115af5403c19751b89a69b6dd399855d6cb69ca365c8f248d1",
+      "currentSha256": "52da40028630606aa00d3851d442ab800a297d6845515018bcb5f78681438536"
+    },
+    {
+      "path": "example/counter/ios/Flutter/ephemeral/flutter_native_integration.env",
+      "entrySha256": "e6bd34b0d302c7fd644103ac2f4021202fac0c036a4a8ef77468b00930133d99",
+      "currentSha256": "445ab78a72f0b8fe8f98ee436d4934848edf4e74c1a6ff10cc6d3d4c88a0c255"
+    }
+  ],
+  "entryStatus": " M .gitignore\n M docs/adr/0036-ios-keyboard-following-geometry.md\n M docs/tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md\n?? docs/tasks/phase_15_ios_keyboard_motion_evidence/\n?? docs/tasks/phase_15_ios_keyboard_motion_investigation.md\n?? docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/completion-hash-verification.txt\n?? docs/tasks/stage_2_button_variants_appbar_dependency_review.md\n?? docs/tasks/stage_2_native_app_bar_api_preimplementation.md\n?? docs/tasks/stage_2_screen_composition_architecture_review.md\n",
+  "issues": [],
+  "protectedContractsInvestigationsEvidenceAndConcurrentSources": [
+    {
+      "path": ".gitignore",
+      "entryAndCurrentSha256": "8a4b300c10a109abdb885f7bbaa4aa8bb2c98bff1cd58c14e78c30d71a4e3732"
+    },
+    {
+      "path": "AGENTS.md",
+      "entryAndCurrentSha256": "1d6a78fe294a17eafc64d55b9193151a1a54fd9efdb68a33e7422672d46c4d47"
+    },
+    {
+      "path": "docs/LAYOUT.md",
+      "entryAndCurrentSha256": "c13900fe6d31fe4b208c101859db577b2c593504cb26fd1dab8e7c3fea9bff56"
+    },
+    {
+      "path": "docs/FFI_ABI.md",
+      "entryAndCurrentSha256": "d824f7644ed3d73701e40701b7de7b828dbfbbe694aa937905e8416f2023c2cb"
+    },
+    {
+      "path": "docs/RUNTIME_LIFECYCLE.md",
+      "entryAndCurrentSha256": "f81f6d0e7fec709907a53bb73b041c04d2f8d75dee5ee81f96a4730002dca731"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md",
+      "entryAndCurrentSha256": "3e477112a59cd12b1247d3b689dcc3c374c3ff60e67d41281421c6c69bf1cac9"
+    },
+    {
+      "path": "docs/tasks/stage_2_screen_composition_architecture_review.md",
+      "entryAndCurrentSha256": "57ffc9ed0cdc1b4d73bb13f60ea02a9c5a8ea119b08baca910f605850f70fe5f"
+    },
+    {
+      "path": "docs/tasks/phase_15e_bottom_body_extension_preimplementation.md",
+      "entryAndCurrentSha256": "ca50cca0488eda61c84b7242cff6d5e48c7a027c2c4870aa11747ec67fcdb74b"
+    },
+    {
+      "path": "docs/tasks/phase_15d_body_extension_preimplementation.md",
+      "entryAndCurrentSha256": "e72db69db8a84f21d2a395e8a0cfe448ff9d65412dfb5e2ee6123586e12e550e"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_variants_appbar_dependency_review.md",
+      "entryAndCurrentSha256": "4c14b2b60ccc8225f0b0c59003549bfdade708c0e65ff9249d4dd2046c861575"
+    },
+    {
+      "path": "docs/tasks/phase_15a_theme_foundation_preimplementation.md",
+      "entryAndCurrentSha256": "6d780628f9db81f0bdd60aae413e07c3de73a4064ff50f9e96035fc680722926"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_investigation.md",
+      "entryAndCurrentSha256": "009bc346f78d3935291d860c4aa1e5ed1b03d8376bd985386124392f1d23c65d"
+    },
+    {
+      "path": "docs/tasks/phase_15c_floating_action_preimplementation.md",
+      "entryAndCurrentSha256": "ab9c01f2a1b329a29ecc2e19e70f8cb5a0dc79ea20c44ea01dc938c578fb6cd3"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_rotation.md",
+      "entryAndCurrentSha256": "30c5d7e19cdb4b4658413c56fcea35b0b129f7b162e0f403721799626628cbe4"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md",
+      "entryAndCurrentSha256": "d679956205efb76bc0f3918638b3ce4b683663db68009354a948d0a42105eb25"
+    },
+    {
+      "path": "docs/tasks/phase_15b_scaffold_preimplementation.md",
+      "entryAndCurrentSha256": "63d24439bc00e79bd7dbf9b4fb186d32d5004face7dd29d125746e4cc7767074"
+    },
+    {
+      "path": "docs/tasks/stage_2_native_app_bar_api_preimplementation.md",
+      "entryAndCurrentSha256": "db0a69b9f710c88a78ee2fe1b17c2b3dc901ed2c60d5d4e40c1eee1a07c29166"
+    },
+    {
+      "path": "docs/adr/0019-transaction-local-native-view-recycling.md",
+      "entryAndCurrentSha256": "65c7c99f0e732da2e27835f99405bb1fe519a702a7cb98b37f0d3d63385e256c"
+    },
+    {
+      "path": "docs/adr/0021-native-text-input-and-editing.md",
+      "entryAndCurrentSha256": "ecd55e224b7992d6c4ef88e1f318e595d0e699e3af095933ac89f57f1ff28892"
+    },
+    {
+      "path": "docs/adr/0029-native-app-api-naming.md",
+      "entryAndCurrentSha256": "1eda5c6c19750e93410aca057958dadfa39678f25f078d580fb2cb471bb82823"
+    },
+    {
+      "path": "docs/adr/0001-layout-in-dart-no-yoga.md",
+      "entryAndCurrentSha256": "52cc11bf53cd3d57e2a576db350a2c5d6c746714b6ed481b545c2673ccfbc953"
+    },
+    {
+      "path": "docs/adr/.DS_Store",
+      "entryAndCurrentSha256": "8055265ded3ee7b6838c06d701caf680bd7152e2ea9009ed758866d526a427dd"
+    },
+    {
+      "path": "docs/adr/0025-scoped-navigator-retirement.md",
+      "entryAndCurrentSha256": "49de28d22dc8aba9d9cd0d9715bbb75197461156224ce34c002c2ef97fcdb2cc"
+    },
+    {
+      "path": "docs/adr/0013-flex-layout-and-parent-data-architecture.md",
+      "entryAndCurrentSha256": "7dc234084f70ae2d74b422146e2323180d52c394fa74886c03a7b78643882783"
+    },
+    {
+      "path": "docs/adr/0033-deferred-physical-ios-universal-link-association.md",
+      "entryAndCurrentSha256": "45444ac5d025aafffcb1218730520c2a73e322211a9b545f9731594d130c3d7b"
+    },
+    {
+      "path": "docs/adr/0003-single-mutation-pipeline.md",
+      "entryAndCurrentSha256": "1482321847e92af014c19cebb3683b961044490ae2f2dd41473336018f2d15f2"
+    },
+    {
+      "path": "docs/adr/0010-pre-release-source-distribution-and-host-handshake.md",
+      "entryAndCurrentSha256": "ebfe4adf10ef2c3dc876d488da47fcbfd72f5948fb9eaabb8127848bbc7e6b55"
+    },
+    {
+      "path": "docs/adr/0018-lazy-viewport-virtualisation.md",
+      "entryAndCurrentSha256": "40afb07c0ef232a9e76dfb22e0a1f44de1054ac87b20340af67cde4b47e8928a"
+    },
+    {
+      "path": "docs/adr/0035-layout-local-descendant-configuration.md",
+      "entryAndCurrentSha256": "bf6fdb925a6eb40e2a9b2f8355f92dfacad0590bb816027cbc5b0f00b8eb392e"
+    },
+    {
+      "path": "docs/adr/0032-native-uri-ingress-and-deep-link-delivery.md",
+      "entryAndCurrentSha256": "7280b13ec0b7901173981038e201ff424e52b57a4b3b4588df33f44e42316562"
+    },
+    {
+      "path": "docs/adr/0024-ios-no-chrome-interactive-page-pop.md",
+      "entryAndCurrentSha256": "509d36655f7e21439c715df7abd64d2d3228f0eb0b408aaaa98426c02d61e328"
+    },
+    {
+      "path": "docs/adr/0022-observed-native-editing-state.md",
+      "entryAndCurrentSha256": "a61d7a889bab9f8c118a2f158594d1906d86b69c6ffaf113af4ab492897c7a52"
+    },
+    {
+      "path": "docs/adr/0007-native-animation-execution.md",
+      "entryAndCurrentSha256": "529bb880e0685e84a9889fd294b81becb29092cbdbc7c8d0871598881ceb76b5"
+    },
+    {
+      "path": "docs/adr/0005-runtime-isolation.md",
+      "entryAndCurrentSha256": "ee91f755df462702eac1f8b007b99527a2e38f69f2ac2a700396ac4d7db9d170"
+    },
+    {
+      "path": "docs/adr/0023-native-navigation-and-routing.md",
+      "entryAndCurrentSha256": "08bdbc85e9f9cc5b41ff7f873696a071ab3b157bf8ecb33e9a65e72019faadbf"
+    },
+    {
+      "path": "docs/adr/0036-ios-keyboard-following-geometry.md",
+      "entryAndCurrentSha256": "5a851efeff21a56af16a19a6d06fe53b2f2bca5d050872f43bd6c7fceb43aa07"
+    },
+    {
+      "path": "docs/adr/0017-native-backed-scrolling.md",
+      "entryAndCurrentSha256": "635371bc3613e413a222428cefe4a8d83b6d283d1afbadf83f7b4d0ee71fd2c9"
+    },
+    {
+      "path": "docs/adr/0006-native-first-capability-model.md",
+      "entryAndCurrentSha256": "0e194fafa6e19a7067b1cf2d4ed3392c4cf169bf84c6bb3c22391b6fe3e1bd9c"
+    },
+    {
+      "path": "docs/adr/0020-native-text-selection-and-platform-services.md",
+      "entryAndCurrentSha256": "ce1301091b66bf528d77faf7051b4f276007548a007cc6758b2298aff0446b00"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "entryAndCurrentSha256": "2ae584a9c3ed42d34d234662c0d21cf821036b53c7b2949bcb316610db81ff0e"
+    },
+    {
+      "path": "docs/adr/0030-router-location-and-driver-contract.md",
+      "entryAndCurrentSha256": "5b906da5920a3071e15989a6177eed90ee5191babc69f8f91c6aec56759ba455"
+    },
+    {
+      "path": "docs/adr/0028-platform-native-terminal-outcomes-during-publication.md",
+      "entryAndCurrentSha256": "567465f8fdccc5a00dd4219130257d77b411a9b2cde964e8944e1be207903f5f"
+    },
+    {
+      "path": "docs/adr/0031-router-policy-and-redirect-continuation.md",
+      "entryAndCurrentSha256": "760279aecf01580fdab2c0506cfbd735697fcac9feae016c499fc52c44f3b655"
+    },
+    {
+      "path": "docs/adr/0026-coherent-native-replacement-publication.md",
+      "entryAndCurrentSha256": "7310f9bcca789e7baf2f208e3505097f35232d38f6f8658ee6151ce8d6c8198a"
+    },
+    {
+      "path": "docs/adr/0009-pinned-runtime-provisioning-and-cache-architecture.md",
+      "entryAndCurrentSha256": "56d7f44c75f84679a37a50dc87e3ad27d646a85135ea1c439f2c8ff6eed4cabf"
+    },
+    {
+      "path": "docs/adr/0014-stack-layout-and-parent-data.md",
+      "entryAndCurrentSha256": "2156656c5caab1c0ccda553a174b6671422909f28a81d1a5a78fc6623b9ed14e"
+    },
+    {
+      "path": "docs/adr/0002-stable-c-abi.md",
+      "entryAndCurrentSha256": "9ff48f1bed01651e0e538f5771c1a823829a5d8f6d0783f62631b6aba5e285cb"
+    },
+    {
+      "path": "docs/adr/0016-environment-viewport-insets-and-directionality.md",
+      "entryAndCurrentSha256": "0238a730c9e7059e4fe160b84b14c5461f35a969757a45b2b0952c7f5b4a0e11"
+    },
+    {
+      "path": "docs/adr/0011-atomic-runtime-generation-activation.md",
+      "entryAndCurrentSha256": "d895cc269933b18a775613bc65590356b638d9beb45de63a4b41c5c28a16ee92"
+    },
+    {
+      "path": "docs/adr/0034-configuration-only-navigation-transactions.md",
+      "entryAndCurrentSha256": "e74e4f5f1a0fa024b3fe6232467ce4eff3d75054decdd0dfe4753d03cd49a0ca"
+    },
+    {
+      "path": "docs/adr/0012-native-text-measurement-and-styling.md",
+      "entryAndCurrentSha256": "01f31b7afd9649e906420be61d9fb936418ed0134a8addab9c0aa4bed581dee9"
+    },
+    {
+      "path": "docs/adr/0008-canonical-application-package-and-composition-root.md",
+      "entryAndCurrentSha256": "818bc73842a31af5f0bfe6bb5983139f57e11a5f675699621e9d1a164615b095"
+    },
+    {
+      "path": "docs/adr/0027-native-staging-and-publication-abi.md",
+      "entryAndCurrentSha256": "2c8e1f7dc683772ca66aa84fe8713ddc2bbbddc391a86b6dca6d950de0329327"
+    },
+    {
+      "path": "docs/adr/0015-box-decoration-and-container-composition.md",
+      "entryAndCurrentSha256": "7b4f55c7a4de02d74ec60041a8b1ef7ff1d521289bc24bdd080cceeb26447976"
+    },
+    {
+      "path": "docs/adr/0004-clean-room-development.md",
+      "entryAndCurrentSha256": "a4f9dd5d2e5a7143a9a52a026cd44fef3edfce74687ca168b3d9c06c7e01b786"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-root-keyboard.png",
+      "entryAndCurrentSha256": "08c373266e9aff42821981e49bbd1c096a8e8419bfea48271ae573b217a0df4d"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-native-observations.json",
+      "entryAndCurrentSha256": "7d6d602eb3ebe765b5294a7b38c8ebf61c8ec0edbadfe0b2243167b902d5a8c8"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-public-demo.log",
+      "entryAndCurrentSha256": "00fea4298004a5b7c110b7e079964208cdcc7db5d55cf5e8d2bb5e37c8072461"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/changed_files.json",
+      "entryAndCurrentSha256": "4b3ddd80b314764865de72e61b589ae6ccefa9208269b73bc4a16860ae9715bb"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/dart-analysis.log",
+      "entryAndCurrentSha256": "7d8dcb8788daabf868586bc0907ddc300f92e0705693e4d1f87e873660440556"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-failed-second-focus.log",
+      "entryAndCurrentSha256": "8a3d9cef30d388c8c1cefb3c4fbaa660c99ff6b4066179029d74840838256f9d"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/architecture.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-root-no-resize.png",
+      "entryAndCurrentSha256": "2c32888e0e71bfd22e54d027c047a32f56cef3cb40c352da8abc92586467b9dc"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-retirement-unit.xml",
+      "entryAndCurrentSha256": "34b40c90ec43ee3ff898f7467f1a4a4abdd5c1cbeb5d9787b2fc434bafe014a4"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-sheet-keyboard.png",
+      "entryAndCurrentSha256": "329670edf52de2eb4cf792c88db34715e68d99ead58047cc207367a4f7410a43"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-sheet-hidden.png",
+      "entryAndCurrentSha256": "579439685dfaadf718a6445925465af878db601d55fca9602f1fceab06f38845"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/README.md",
+      "entryAndCurrentSha256": "357c83a7bdfc5dd4703ad0209e22830e4163a4091f22e22bd373d8f879ce0cf0"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-geometry.log",
+      "entryAndCurrentSha256": "ac2eb1936e1aa509686c4067cb63191b783b3d5c7871036d0dcab4e98fc47f4b"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-retirement-unit.log",
+      "entryAndCurrentSha256": "9b567ac71b583f292510e390503994b20a255e45f1c09aacbe6c8dca7b718502"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-failed-retirement.log",
+      "entryAndCurrentSha256": "6dda3cc6af10e216142aecba529b04cf5de3f2fa381002cdaf6d057baa4a70a8"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/hygiene.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/ios-mounted-inspection.log",
+      "entryAndCurrentSha256": "1e729bd5a065579ff628a5e5e0df99a92a3961d259628e3985d24fe32ac9e974"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-root-keyboard.png",
+      "entryAndCurrentSha256": "9ea47e90fb01b0c43b9fea23572cbea52b976d0f3bbbbf7d7db44c449a38d0ba"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/dart-affected.log",
+      "entryAndCurrentSha256": "e7422e112acf77d3afd92469897236ddba367f8e4c222e3882c44d6befcea0e2"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-failed-second-focus.log",
+      "entryAndCurrentSha256": "ed6cac6983b74705e36dddcf06a7704d88cd662d37b42e7a57bc79f77c64ce76"
+    },
+    {
+      "path": "docs/tasks/phase_15c_evidence/android-public-demo.log",
+      "entryAndCurrentSha256": "e84720e669bd3057c3b8f4f4ead27ea3655e11d0a2bbf0e2ab9b3e0a5a3cadab"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui.log",
+      "entryAndCurrentSha256": "4792b487679297a7ea417642a24b0f18a321ce0295795c806259b1e2d5707f51"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/changed_files.json",
+      "entryAndCurrentSha256": "2c207bcc59725e78387d59a989baf9b16167380d18d1fd7fc8985a6937e688c5"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_did_show_summary.json",
+      "entryAndCurrentSha256": "aba0b68a1fec4fe83caee7b6afd8f7579a215301fec51225ef6b5dc261afd1e2"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_did_show.log",
+      "entryAndCurrentSha256": "6116ea24000df1826ab6dd9f5a86e1e1835a804b26af5e93d6bc7b3a095891dd"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/README.md",
+      "entryAndCurrentSha256": "f2b4420df88fb70c536d6b3b2ec6d2e94ea95cd571a0f1775cf2e1f55a400517"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_keyboard_source_summary.json",
+      "entryAndCurrentSha256": "b5cd4d89fe8be4fb0810e180bcf2d647649ea82260b604dc991b2ac1be643f46"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_zero_test_summary.json",
+      "entryAndCurrentSha256": "06a12099681683e04347dca8c9712299e26ef2a9e604ef38fd4e7769a99d34d8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_zero_test.log",
+      "entryAndCurrentSha256": "803ace8fd59770978b3b147e52b49bc9c1466d7c35499fa10df19f20c84f7eb4"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_summary.json",
+      "entryAndCurrentSha256": "0f4bd21ea5f09e1b8e5fb5ffed2b05ba63ac4906aac560612ab611a411069420"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_keyboard_source.log",
+      "entryAndCurrentSha256": "fba211863fc46218764347e5f77f4917991c18df74d27bc6c028da7c0b8d03d6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_launch.png",
+      "entryAndCurrentSha256": "948f41eb2a122cb90fa0b3c586b62bcf70b31fc76187617ea058534f8ac21903"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/file_manifest.md",
+      "entryAndCurrentSha256": "31c3968cd13b988c079abb03ffb92cca357415b2eb067f98b38b86f75ee87d95"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/README.md",
+      "entryAndCurrentSha256": "af13fc3663503478cfc97aa61e5df67ae1a9c0497d8d5499c80f282bcbc90d13"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/dart-tests.log",
+      "entryAndCurrentSha256": "66d7b0cb4ea54fc379aae193e5bd340aed41f2cc7fca7e29aa73e656308bb992"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/SHA256SUMS",
+      "entryAndCurrentSha256": "d1bd515565ff36d485c0cdc90fd53f522a33f4746335dae0e620e906096fd88b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/file_manifest.md",
+      "entryAndCurrentSha256": "bafe4aebc3a855a3cc66f36fe2a1123390a8ab9b2f61ce771db0b45f9bcc910d"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/README.md",
+      "entryAndCurrentSha256": "3b94fcd40fec8037db5438432109c74a411ef9b69414d0e48a5c45f710d85773"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/dart-tests.log",
+      "entryAndCurrentSha256": "fffbbb6712d069eac925c3af8b30aaf0d4895bbeaefb2918fea4837ecd0afbc2"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/visibility-tests.log",
+      "entryAndCurrentSha256": "5271ecd375cbd48ae9eafe511b2c93b51285e203249e6dc49a041409be8ca3a0"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/SHA256SUMS",
+      "entryAndCurrentSha256": "41a25ee3cd4b74704c84fe6eef24c5d0ad67dea594536ec5233677301c8dc2d6"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-public-demo.log",
+      "entryAndCurrentSha256": "96ca0f1c5de64d2d902047068211c47e7665c134fe7e5cdcf62933c3b113b0fc"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-cold-launch-diagnostic.log",
+      "entryAndCurrentSha256": "b0d2ed3c485b61c864c9216c957e00cdb8f42c35e3cf3c8ea7a693266c53d940"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-preflight-resources.json",
+      "entryAndCurrentSha256": "c44888a45541d45f78f57ee08645307075cac46e18a079651603d234b9e69cbc"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-boot-diagnostic.log",
+      "entryAndCurrentSha256": "bbf762440f520b57b86365f93f711302929eec034bc828f05a3d0e64b61ba8c6"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/affected-inherited-regressions.log",
+      "entryAndCurrentSha256": "e5d18f79746d6e765b3ffe1c43a0ca27ac23c2a4d68b8730556978afceb760b3"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/root-handoff-final.log",
+      "entryAndCurrentSha256": "123701ccf430b67865dcf34c3676f77d16704d3758ee4d0e2c3ed74ce4da2daa"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-lastanr.log",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-settings-response.xml",
+      "entryAndCurrentSha256": "1163730f7386395417564d5463d59aec405cdaa8d4a66df68e66bff1f2abb54a"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-mounted-first.log",
+      "entryAndCurrentSha256": "e6d056298d8238e47d2afabebf21c1e338eb22a17635a05dfcc28d1fabec6d00"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/dart-analysis-final.log",
+      "entryAndCurrentSha256": "9d2ff3ffb70778431359ef9e8d117ffd5f87fa905e4f36e49a2d44aa22dbb5dc"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/documentation-final.log",
+      "entryAndCurrentSha256": "14166af880772eaa92a47cae7c242b1570124df710944e697b07debc1fe6776c"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-control.json",
+      "entryAndCurrentSha256": "cba261d96dc528b80ce46bb3948935967d9d6f3cbc2eb6c6ed3d6c7fed27c439"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-test-build.log",
+      "entryAndCurrentSha256": "8362cefdf99dc7bb3dc4a4ea22f7f85cedf240639aaa7d3b4d3a2991115ef999"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/changed_files.json",
+      "entryAndCurrentSha256": "83ca3557aa5bd56125729703518046afcea963143791738141a8b2d88bc8769b"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/root-layout-adapter.log",
+      "entryAndCurrentSha256": "a53a044eb4b54735d24f6bd4290c1e139ec5280b2842287db2d817cbd2738914"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/documentation-checks.log",
+      "entryAndCurrentSha256": "f1b0b88ed62bd65a39eefe6bc3e1606911ae70e3121395d8b1fd98e18ae22b4a"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-retry-process-diagnostic.log",
+      "entryAndCurrentSha256": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-launch-timeout.log",
+      "entryAndCurrentSha256": "d23ee863909e5606fd19b63ac34d6be973ad0b3608b21cbe45e52e83ffd5d3f5"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-root.xml",
+      "entryAndCurrentSha256": "e3352e6d22f07bc9e0ef086cd5a8261dc1ec9aefc78757fab9b33c28acdf7d57"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-api-audit.log",
+      "entryAndCurrentSha256": "674d4e6c04c253cc7035bf4d2ebf9bda9cea5db542df1654ccb3c1993faa661b"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-cold-boot-retry.log",
+      "entryAndCurrentSha256": "921560f12f9eb5b65cb1f81fe903793ec0b12c66a2c940c394394aac68cc505a"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-build.log",
+      "entryAndCurrentSha256": "6b86fcaf0e10097fce866995f03df794769a5441b14f5560f0c71ad57ff9043f"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-native.log",
+      "entryAndCurrentSha256": "e2ce057ca291a5beda2030de5e64fbaf7f2a1704b6fe55bd2d8d809127cd69e7"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/dart-analysis.log",
+      "entryAndCurrentSha256": "cb8d39e53801d78f59a2b988ce71b4a961186e881478933f5bb202dd3c54f1eb"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/architecture.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-after-flow-settings.log",
+      "entryAndCurrentSha256": "9b02536b9a1b083ae1d7ac0e69df3bf47a168ef0c05ac0c65736835850dc931b"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/affected-final.log",
+      "entryAndCurrentSha256": "20ca0745de94a63eda5da0b1472a30323bb3d1542547f596394c2b47f046c617"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-launch-screen.png",
+      "entryAndCurrentSha256": "e348bbded8f2251115f59998e43a245c5d20ea1b47bf5672993277f7ca73d54d"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-runner-diagnostic.log",
+      "entryAndCurrentSha256": "53279c144c2cb71e2778a3b6129c6b251c573f142c2b08d4cac920eef4471b45"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-ui-coordinate-diagnostic.log",
+      "entryAndCurrentSha256": "d81979bc457651a80805b1a1cd68a42f0f5fd1be020fdbc66f3a75eafa050195"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-home.xml",
+      "entryAndCurrentSha256": "cb3ad16c98b20378402144afc1b894d7092d17f96339b8fa94da781b2608e7f0"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-settled-launch-diagnostic.log",
+      "entryAndCurrentSha256": "f932fbaece874fe73ab86235d9e0d37cc0233437525aa21d063841cac59d34c1"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-ui-build.log",
+      "entryAndCurrentSha256": "42525eac06f4edac24a19c76d5ffad8025650f692529cc1dcab9da8ec29e329c"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-sheet-restored.png",
+      "entryAndCurrentSha256": "0d23203901330f4fbc48a82d178334886bd75305ad7f3255afdb939a1306a4b0"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-settled-launch.log",
+      "entryAndCurrentSha256": "e0829eebdabdcff4d1e43173f6e764a45be3d372bbbfb53437e73d0a7b2d7846"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-host.log",
+      "entryAndCurrentSha256": "17e0f656855ccc2ac95cd65d22ba5de43968a8f35e9778b4fa3d66d95fd2d46d"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/internal-architecture.log",
+      "entryAndCurrentSha256": "c7ae53f19a6cdc06670794fa72caecb3c8089c5bb909152fb2ff049fc1aa911f"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-sheet-keyboard.png",
+      "entryAndCurrentSha256": "e1c04139ec7badd6121670469cf3ea94cee97c9285e6cc3328fcbc088e5bd094"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/documentation-input-correction.log",
+      "entryAndCurrentSha256": "8c2127ed49bf1cf9c6396d05b2ae0918f760dff16a48d637921a090b66bf7de3"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-post-repeat-ui.xml",
+      "entryAndCurrentSha256": "1163730f7386395417564d5463d59aec405cdaa8d4a66df68e66bff1f2abb54a"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-cold-boot.log",
+      "entryAndCurrentSha256": "88d0bc20725e65634062ba09e162aab364193338487cfc123c357ddb16f65247"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-auto-control.json",
+      "entryAndCurrentSha256": "bc779c4d913de845206d4a9287e659e6dd8a4a683a98fd2e7d593b510d0552ae"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-auto-settings.png",
+      "entryAndCurrentSha256": "95d4edf441229615facd5a5356c8635162e6fb0842ca42b01882bb1eba7d2673"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/documentation-recovery.log",
+      "entryAndCurrentSha256": "e14674664a26743c710b399edb08bfb08d167b70b9c559fb7c16d204d51cd635"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/README.md",
+      "entryAndCurrentSha256": "a691a4c131ddb53f372065b4f5ecbe5292de127d1d6611516152055b368ec758"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-after-open.png",
+      "entryAndCurrentSha256": "7e5b7fec0887ebe80710a09afe0327c31bb84ba6be4a684273af4e16ebfa936f"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-launch-diagnostic.log",
+      "entryAndCurrentSha256": "9c5f8916aaa4c5645984ad77cb76584b12ea10c82f7d5c7487862675c2a0d3a8"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-after-open.xml",
+      "entryAndCurrentSha256": "a45a0cbde55f55f002ee27805f75b2df66d936dbc2048ab81fdb69eab18b2a64"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-system.log",
+      "entryAndCurrentSha256": "0f182b089cde3d68b5c2fcad386dc08ea2e34fd24fa416aec79c981f80a1008a"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-build.log",
+      "entryAndCurrentSha256": "e324398cf8d992274e01ef6f2f18bb264c265c158f75191f1d29db5cb9db8389"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-public-demo.log",
+      "entryAndCurrentSha256": "217f40e51decf2ebe6066428946800ceddcba90a1f30c7bf4b1e5b36e2354f46"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-test-build.log",
+      "entryAndCurrentSha256": "bc288bf4d98d66c8c0001b9e3e582a7bb6cd8acdba8ae02d313bd5f332820ef1"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-root-keyboard.png",
+      "entryAndCurrentSha256": "b7150ea070bff0833d51102895575ceb53fd7f34b62aca8fe40dc8f9b8ea45c7"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-retry-crash.log",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-responsive-control.json",
+      "entryAndCurrentSha256": "1088a84fcaf52949df54416884d07c4bb75ff466b89fd23b4bf7f57b9fe82ea2"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-result.json",
+      "entryAndCurrentSha256": "30a8786ff14168fa65ce9af3231e112d6227737655fb287376d0b24babd46071"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-result.json",
+      "entryAndCurrentSha256": "4ec925ec752f465d48a029a40378828b4a33a9b8794b9fa59a583c814726bd9f"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-public-demo.log",
+      "entryAndCurrentSha256": "80790f46320e1a0351e8c890daef24b49d0937a29b349bf201c0e1c36e796149"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/architecture-final.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-native.log",
+      "entryAndCurrentSha256": "66d0c9535eee64d6bc89946ab3d3362de2fbce2ae4bb77e4f0fe56f5c4b037e7"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-settings.xml",
+      "entryAndCurrentSha256": "fb8038a0401fc3680a9c83f301fcaa4bd9aefed26c128fd3e936926eeed96891"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-ui.log",
+      "entryAndCurrentSha256": "87e07077565aa42b09a6cfe07c68d08f8d42a5d951fb28734449ceb7b292cafc"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-sheet-extended.png",
+      "entryAndCurrentSha256": "19deb18402a296f64e60450452a62ea2765581ef19d5949a897321d41c9f83cf"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-post-control.json",
+      "entryAndCurrentSha256": "7791655f86ab0fbb0de937c9ad592f5a38fa3f1a6723e20272c6c69c2ba697ed"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-after-flow-anr.log",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-post-repeat-control.json",
+      "entryAndCurrentSha256": "ddf9402689b6b282d3d03a42f7215526f1372864dd7fd06fb4f99e66acca872c"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-native.log",
+      "entryAndCurrentSha256": "0466640c1c6495361fd6e8a31c3d2968d080117cc9f3172271dba795de789583"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/hygiene.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-mounted.log",
+      "entryAndCurrentSha256": "30b972bbeb84554f358cbaf1dc931f6e7e6fd254e0038f6a90539fbf5f6c7d98"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-build.log",
+      "entryAndCurrentSha256": "9909a41ea86e2ac712cf418fc28a896af9688f2de497f1143ed3a12bbb01de48"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-root-keyboard.png",
+      "entryAndCurrentSha256": "e60f34ccc1f17658aeb61e8ac6878057c9d5deb9cc1e300d2b7143276a39377b"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-install.json",
+      "entryAndCurrentSha256": "fd75b856680f27f1db265aa109ae6291a08f58f9c36f699cb47b3904fc760b23"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-existing-control.json",
+      "entryAndCurrentSha256": "4857391fd3deea5fca2dc7f3effa7723bf4ea6975d472fac2e6be0550040c62e"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/oracle-package-cwd.log",
+      "entryAndCurrentSha256": "d7e605654138c3202e76c8067bf2559ca78c4363d328b14cca2591b3a5182f18"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-config.ini",
+      "entryAndCurrentSha256": "e93f38816c09fa15470fba24f32fdd7e0b317318d38e72e6506a073972c9e73e"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-after-open.png",
+      "entryAndCurrentSha256": "43577ab0d40ecc6a9c112ae08e12f1dfc8605f3f6dbdf64b1ed04a5e3d5b6843"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios-mounted-build.log",
+      "entryAndCurrentSha256": "10c8ff2232787140bf97de7185f0e2fe3c256581103ce574efa328971c00db58"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-after-open.xml",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-open.json",
+      "entryAndCurrentSha256": "6e3e0593c0dc82a1779eb3f798c963e15f4af31bb49190630e626bf211a2076d"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-native-frames.log",
+      "entryAndCurrentSha256": "516129c225fddcb7865a658851b9dc9857c06a6f16f668dc7e620155ceefacbc"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-failed-flow-system.log",
+      "entryAndCurrentSha256": "ac827618b2378d018a810396de819b09d0591e63bdf96684b27269d55d66382d"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/hygiene-final.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-repeat-root-restored.png",
+      "entryAndCurrentSha256": "ad30e8827112f0f8feaf9d71c9277114de7265662c63d240aabbc277bebea144"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-input-correction-result.json",
+      "entryAndCurrentSha256": "0d45c99b3458cc3cdcb21c42184edb48cc6ca4f0a2dfa324b31df68fdceab844"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-build.log",
+      "entryAndCurrentSha256": "6f974135366486bd42cbbd91fffc581d36f4f47710adecc6f9829b808fcb28c5"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-manual-system.log",
+      "entryAndCurrentSha256": "be130f83b3d6907091db487d596201de9b77562123b6e120bfe70351833a2411"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-public-demo.log",
+      "entryAndCurrentSha256": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/bootstrap-boundary.log",
+      "entryAndCurrentSha256": "066d93db975b8ccc8c3809f5124c408da35fd0e8ed9da704a310c72f6fdef145"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/android-recovery-clean-auto.log",
+      "entryAndCurrentSha256": "3ca516a524bc21ce1dc10816d76033d4e5b2b8be52a91a59ab1825799f7cc180"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/body-extension-final.log",
+      "entryAndCurrentSha256": "d36e994e2bdd2773e577c0c09dd0d54325e9e4f1439619d288ffd590077a5c1c"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/scaffold-dart.log",
+      "entryAndCurrentSha256": "ebeb479c0b566f7076ee05a3dbce4f7984b2c562e2ad04546d618a146895b173"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/public-bootstrap.log",
+      "entryAndCurrentSha256": "ea2942ed6948545e16e3a9415da69e9c5e9b911c64d51289816df4549f1418fb"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/changed_files.json",
+      "entryAndCurrentSha256": "169c4e7f7bb487391dc761e6e4d5ee7f13052c1e2f043b3d60bd8de0beb5ee73"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/README.md",
+      "entryAndCurrentSha256": "1ac602f7088899a6583103d773ec3e922a329a150724316aea6e966b71e5669c"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/SHA256SUMS",
+      "entryAndCurrentSha256": "6f05b5994798b560b34dde5b3488ff878fbdb0d36fcecde77fe2fb1e41d0e651"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/runtime_lifecycle.json",
+      "entryAndCurrentSha256": "232600677dc47496bf4913d3c36d7b323877f16bf2b567ec7dfe75dc3216e8ac"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/android_startup_stack.txt",
+      "entryAndCurrentSha256": "83b9c19b4a1335fd3ad57c27323dec1c61507dcec0ab34b2bf013b8b9ab87508"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/android_launch.txt",
+      "entryAndCurrentSha256": "8caa8ddc534c21c7467e39e2aaddc48a73369cae05b972cf3c1491f3bc57a771"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/changed_files.txt",
+      "entryAndCurrentSha256": "0480a61135996aacb9237297918f1ca26accaaa32b8948f9f460d251265e8a89"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/uikit_summary.json",
+      "entryAndCurrentSha256": "f0802b97b60d4d0b7b54e5082d4300a85bf787cba2a5b6e011d77b0b008be1db"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/android_acceptance.txt",
+      "entryAndCurrentSha256": "85037c3129a2393b4b6ff5bf0b504ccdfeff6076825b67e5d7fc02178bc44e95"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/uikit_regression_summary.json",
+      "entryAndCurrentSha256": "8a0f0fa4cb460540b5d2b1c97f929cec68f291f41f42774be337e241ddf2bc2a"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/after-dark-frames.png",
+      "entryAndCurrentSha256": "94f0bb08fc94d021f5ead78a2686ef525414a033c4a6d5f4466b139b80d33b68"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/after-light-frames.png",
+      "entryAndCurrentSha256": "09782c829ed3ffe38fb96f43e51738faa6eb7c6be022e77cdb022f795115dc2d"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/before-trace.txt",
+      "entryAndCurrentSha256": "e5b1d3ebe6bfadea8018fbf038f078c56d7cfb866dc026457be55c93f2b2da87"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/after-fixed.mov",
+      "entryAndCurrentSha256": "133d7da2505239a81c0b0e6c2cca881e901db2ae14bd8cee8825a9f8a7d64c5d"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/final-launch.txt",
+      "entryAndCurrentSha256": "5fbfaafbf4618578302a796bd78e231831e531f502863cb0d3e13656c70c408e"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/before.mov",
+      "entryAndCurrentSha256": "042b82e066c92c7b3783f859f34ca1cde98e6570e29ffb11f7a1521d1dad4c35"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/presentation_summary.json",
+      "entryAndCurrentSha256": "d6f6e702ee72dde7577137b9e4c7f07818391847444444a022b7982aef3956d3"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/after.mov",
+      "entryAndCurrentSha256": "0733569e04a019df12f4ba5f8317fb4ed2df356e2778b821af2dcaee28f62bcf"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/root-only-diagnostic.txt",
+      "entryAndCurrentSha256": "7975075dfb87d23f5757d564384c2cdbded161e2dcc06ed3fe70d7abf89c4794"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/final-native-tests.txt",
+      "entryAndCurrentSha256": "033d2b848768e124c9cd2d9ff44a60e54fe4af70e06890a0f7f2014e03178a1e"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/measured-route-diagnostic.txt",
+      "entryAndCurrentSha256": "6f6f2868aa24ec22121a08f9d730cebd5fecb78d5261b01f45053366b12b5771"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/before-light-frames.png",
+      "entryAndCurrentSha256": "95bca0ef4cd154533f1def2cc6a0500c5804fcdebe1ca5827090dfa51c3b34f3"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/final-ui-test.txt",
+      "entryAndCurrentSha256": "7ddf50a428184002ebd78ad78fc4cfc2b8ec93ea23294a0aed3a21ec1617bfcd"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/documentation-check.log",
+      "entryAndCurrentSha256": "e2ae8b151a937651ff614eef2d7baf0d311a5e466295b778226a91aaaf48c446"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/validate.py.txt",
+      "entryAndCurrentSha256": "ed8da4b6b5d72826b87ad570745f3640aca206bf6e9111e985f528cc89ff1308"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/root-full-keyboard.png",
+      "entryAndCurrentSha256": "50a74cf83e4eefcb1d101ca2cda195bd416fe9234a0bfc18e71fb51e4a45b9cb"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/file_manifest.md",
+      "entryAndCurrentSha256": "773a88e241f00461ade938f36c00e07ca32ec1616b2a718600da272617a68ed2"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/analyze.py.txt",
+      "entryAndCurrentSha256": "5fdc68fd1ba958d433f92d1435c6f61ab487c79aef40b032a4defef0459b97d5"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/public-input.log",
+      "entryAndCurrentSha256": "21b28769e9bc9695ffd061c355eb77bd9767f6a00d9e039d3657fbea59219283"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/sheet-full-keyboard.png",
+      "entryAndCurrentSha256": "d16f44d1fa3a1c52ac671286427d0e0a378f5becbd440251ec1c8bb4ff63a846"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/README.md",
+      "entryAndCurrentSha256": "8c32e18ff40c1d1f824471f005f480876ece28c6e57e8966c7cfcb28809ad30b"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/screenshot-export.json",
+      "entryAndCurrentSha256": "bbcd992a93269bcb25b828111f44496f890d80166d5c7db4c8e499d1c8ed3660"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/early-zero-characterization.log",
+      "entryAndCurrentSha256": "0193fc6660c93d945dd037dcd8e213ec7aed5a659e7d8a97509c9916b747250d"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/trace.jsonl",
+      "entryAndCurrentSha256": "0aef67d5eeeb993695583358fd1d45fc1572bd060470960223eb3edb6cefe145"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/public-mounted.log",
+      "entryAndCurrentSha256": "e9c13fe6f2fa22e5343a77deb9b64fd4286add37fd6ee70eaca6c4182ff838b3"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/SHA256SUMS",
+      "entryAndCurrentSha256": "37501af16af2326c453c49d1941406f31b27c32a5c9d6de832347ca3a03ee5e1"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/timeline.txt",
+      "entryAndCurrentSha256": "87c09c2503e1739a3614fde03d380721ef5d1502689adabe231be038b8f5a394"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/disposable-probe.patch.txt",
+      "entryAndCurrentSha256": "ae5ab514760169d716398c67bfa8cdae7fb95e4b815e0defd992489baaef8ae2"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/after-native-attempt/1145306C-24AF-4A13-93E0-8E91EB94EE31.json",
+      "entryAndCurrentSha256": "86f7f615407bc8e113d96395edffbb4fc8c50cb09da0fceda0fb411cff081932"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/after-native-attempt/manifest.json",
+      "entryAndCurrentSha256": "b642fc29a4cb6da8c9e39e3449442f71c2717b5a43affbcb91a9c5befebcb2bb"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/before-native/manifest.json",
+      "entryAndCurrentSha256": "63af4a5c0d62ea2dd8892732b383b420a783180a44fa546caead7cf6f2bf3c89"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/before-native/9E9F2899-1183-43DF-9AAF-8D061CA5547C.json",
+      "entryAndCurrentSha256": "4b4976e97933991d6417161bef9deab2c2d788db9a71f5a80e88ced088270a66"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/after-native-final/manifest.json",
+      "entryAndCurrentSha256": "4cac8d15ad604d670794fd023931fcfcb61635ace9311e2afed3788ddcf5fa1b"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/after-native-final/B812FEC8-F50D-4ABF-8491-E6095EBBD14C.json",
+      "entryAndCurrentSha256": "b6e4f4cd5a8f9e5132b1fb2a66eaf512f7532f3ef3513e79d8d23ef20bc4832a"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/before-native-final/3020541C-FFC3-4036-BCA1-027BFB2D05D5.json",
+      "entryAndCurrentSha256": "a1dbf740f72eeb82f38ad4199e3d34d48a226d93461879d2b2a23f5636f0cb57"
+    },
+    {
+      "path": "docs/tasks/phase_15_rotation_evidence/before-native-final/manifest.json",
+      "entryAndCurrentSha256": "94063f41f9fe3108bc5a467bbe6c3a3ba41d49f8b67c79bff0478b2cb6c9a09e"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/ios-initial-light.png",
+      "entryAndCurrentSha256": "6281ef17c7423a198a15db87307bfd0ef9d70978d35a1211f79011f01777a29e"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-system-light.png",
+      "entryAndCurrentSha256": "dcb954ea117a492b349f1c96ae1d452274eb2bad11814c2f09b7765d89d7f595"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-system-light.xml",
+      "entryAndCurrentSha256": "d62e69cea1663b4136bdc45b4af824bc23fb9c96e7da230e8acd6d5d835f9e76"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-explicit-dark-os-light.png",
+      "entryAndCurrentSha256": "a11b47fd0765f515bfc0b8ac02a8a0dd1f9f2961256b35a9017bd959b7891ec9"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-explicit-dark-os-light.xml",
+      "entryAndCurrentSha256": "1a3f90d4250ff3f58b14c76ee32e8bec3a0ca021a8d7f29806427e4b1fc5d92b"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/ios-return-system-light.png",
+      "entryAndCurrentSha256": "ceb3edb876ef15597287341bde6d8b61b448d35757048dd6afbec3160a9d271d"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/rendered_pixels.json",
+      "entryAndCurrentSha256": "fbb74b68833d10fec5606f6ea080f7d675197a50a29328b404640fc7123b19d2"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/ios-explicit-dark-os-light.png",
+      "entryAndCurrentSha256": "b7adbb12aada119282cfc30dd7dca52b269b34c040f18efef4401549115e77d1"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/ios-system-dark.png",
+      "entryAndCurrentSha256": "f687b9bf6d9ac33c69d1f8f16259ab17e5412d2c169993bdc4d255f4fa54ec89"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/README.md",
+      "entryAndCurrentSha256": "60428573e32551ef0801045ffa3d364b37ac0480c06e18f5859c805f7f43894b"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-smoke.txt",
+      "entryAndCurrentSha256": "c2117a9ededd197e6166f1887698152e57477127c1cdb4392caa4d1512b29e16"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-system-dark.png",
+      "entryAndCurrentSha256": "ed49d28703a6f3bfcb1fc22f783b447bb7e9b3669c7d71b9e3d52dced68ba0de"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-system-dark.xml",
+      "entryAndCurrentSha256": "bc79a1c5b8a24a91ee6b7a429326bd53ef1aed8e8e8f1ea69227a1d2cc07e7c9"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/ios-smoke.txt",
+      "entryAndCurrentSha256": "78d58127e6d23d4e6823674998091a19b9513b7c95bdcca45b3bf13a5459d629"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/ios-explicit-light-os-dark.png",
+      "entryAndCurrentSha256": "15dc203fcbf537d0874527cfb3600b92870e87cd7c649e74bfbf7be94d4850b6"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/ios-system-light.png",
+      "entryAndCurrentSha256": "ceb3edb876ef15597287341bde6d8b61b448d35757048dd6afbec3160a9d271d"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-initial-light.xml",
+      "entryAndCurrentSha256": "c2dec61bf3ab4b351cff18e32c758a556728e1cc0821cfa74104c6da9f7fadfc"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-initial-light.png",
+      "entryAndCurrentSha256": "4aefbee6373a1df6bc0bc91ccc698876c06b5d05a101149db02a0d71de5c6c63"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-explicit-light-os-dark.xml",
+      "entryAndCurrentSha256": "99167f8304421c4cd21a7b1e5c99d9c50c257e6728ab77ab332c374233dd5027"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-explicit-light-os-dark.png",
+      "entryAndCurrentSha256": "f716d5c343cbbd28d5fa75040c4b0492307a5091e32ecceb779fe1d8000619e7"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-return-system-light.xml",
+      "entryAndCurrentSha256": "d62e69cea1663b4136bdc45b4af824bc23fb9c96e7da230e8acd6d5d835f9e76"
+    },
+    {
+      "path": "docs/tasks/phase_15a_evidence/theme_demo/android-return-system-light.png",
+      "entryAndCurrentSha256": "0737bba7b724c57a373421dde5bf5183dfbc8336bbd37ae884c199306b7ceb56"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-architecture.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/format-check.log",
+      "entryAndCurrentSha256": "f8f6824aff8501eaf6bfb03cf8942be8be1a302418230ada30706ebfcc43f092"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/analyze-final.log",
+      "entryAndCurrentSha256": "5ccaf3a1c412d29f2d89c374716acb9be10d1733294649304e861635b26efa2b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/architecture.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/affected-tests.log",
+      "entryAndCurrentSha256": "8e97ca9f617f946e0274f730a34d7338e3e5a8b07c152a09f55b5a7e6ed290c6"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/tests-first.log",
+      "entryAndCurrentSha256": "4052c70eaab6034e046ef144fe5419df04469d206cd16e973546a4f03c3dfc24"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/null-slot-correction.log",
+      "entryAndCurrentSha256": "ab6d13ed5da7267946f7cecfffa173cbd78f48cb744efc431907b8ffd23b8169"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/final-added-tests.log",
+      "entryAndCurrentSha256": "607068901410e42412b87bb8e38841534d01a827cd267164a6a9bb9a8a151cb5"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-format.log",
+      "entryAndCurrentSha256": "d80dcc175d57d8b2c1b3b24670ca09c7da0639e5f8a9a1f9a982a4dfb5387936"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-checks.json",
+      "entryAndCurrentSha256": "d8d82ef173239c9e735f7b3d2ecec94b156211b14a71339f9f827fba5098e748"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-documentation-preservation.json",
+      "entryAndCurrentSha256": "e584436660986f62308120abcd735eb74fe9a535bc00d4f409a038ef17b79339"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/oracle-template-format.log",
+      "entryAndCurrentSha256": "515f1a1e384e3e7e00dcaeb5df201b27b9ad8ac17411ccc8ccdbca6301e8f311"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/final-documentation-preservation.json",
+      "entryAndCurrentSha256": "6b2f11876582be48d081806d363a1925f55633d9875ca091450121ea955fa1f7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/hygiene.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-hygiene.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-analysis.log",
+      "entryAndCurrentSha256": "5ccaf3a1c412d29f2d89c374716acb9be10d1733294649304e861635b26efa2b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/bottom-extension-tests.log",
+      "entryAndCurrentSha256": "a15551389c50ff58f80d36228faa58a29f4ff2d5ed97dac2160df0ca4cbe9781"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/flutter-oracle.log",
+      "entryAndCurrentSha256": "6fccec92f962b71944343050ab05c1f8cb20eb667e3961dc935faf6ca21d55a5"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/typed-fixture-check.log",
+      "entryAndCurrentSha256": "bc45e4c3c9a9c0cc72c05a435deba9ea00916b21301d1db8024d7ef626b7bf87"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/final-test-format.log",
+      "entryAndCurrentSha256": "7f809bd44f5ddd078dfc09f0bd0a3286db95f9d911030d6895bcaef418a35b65"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/analyze.log",
+      "entryAndCurrentSha256": "8f2ce44849aedcab205960e357325cf7952359b5640bb8338fba338bdc30060b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/demo-test-format.log",
+      "entryAndCurrentSha256": "86cbe6234237454cd872d2340a34541d75abeb076ec9f849ac6f88fbd2f5cdeb"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-build.log",
+      "entryAndCurrentSha256": "e8bbadcd7d57c10812b9870d4bb3c35863e67a4470428ab06e29bb7f469372a1"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-ui-final.log",
+      "entryAndCurrentSha256": "b1a99391218ce0b82ff1080ea6ad42476f8f292957a37a9bc8f6797535a6c39d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-mounted-root-guarded.log",
+      "entryAndCurrentSha256": "455f262df3d8aa16678010ed640fbc20e17cf1579753db357ab3211bbbe1cdf6"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-ui.log",
+      "entryAndCurrentSha256": "dfbc93f5bd4132eeac6f21131696687af4f0678111feb3ed54fd190e789e7411"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/native-observations.json",
+      "entryAndCurrentSha256": "8a0e4d973a8cc746040b53b6638a941ffe32720317f7906e20615eda47dca88f"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-ui-input-corrected.log",
+      "entryAndCurrentSha256": "bfdd1503a787efd8a31b5f5c1adda3a6353de44ee71198ab4abf3544466fb7d5"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-build-input-correction-final.log",
+      "entryAndCurrentSha256": "8d546d74c4a262303617444e5ce5a4e5920b4ef5a16676e89e29b15f1ea6c583"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-build-final.log",
+      "entryAndCurrentSha256": "f62ef924f6e3933a1086f8b13c5dfa02adee6db22c8d3b6f59b63fc13926932d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-build-input-correction.log",
+      "entryAndCurrentSha256": "f37482a091ad27caf5a2e99d07dcb9b075fcc17b5071f4363faf8ef69a9e50d8"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-build.log",
+      "entryAndCurrentSha256": "1c5f02c7fc70808ded28c3d7237701c0374fd1d5418e99089999a949423fd0ca"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/root-guarded-run.json",
+      "entryAndCurrentSha256": "88bcc7d1ad3f10eeed225ec39c8855e6ca4c6f0c655ef14247734139807fa6aa"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/test-runner-crash-report.txt",
+      "entryAndCurrentSha256": "5d731db960aa40fb2c707443f0376ca4750b72fef2f32ed8dc81a18d8a29ccd2"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-ui-root-guarded.log",
+      "entryAndCurrentSha256": "cc36fd697ff4b0f446591706a307f9b22b3132afcabaac48959ca8792fcccdbe"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/interrupted-presented-sheet.png",
+      "entryAndCurrentSha256": "d7fdcf98bec5e642e6a4b7827468e50c6eaf50d704c3ae119f15530b0d482900"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-build-crash-guard.log",
+      "entryAndCurrentSha256": "0e6be0d61cf858ba09a18e0a5a7729d1680cc137382c9a26147c4d2ce94f0208"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-mounted.log",
+      "entryAndCurrentSha256": "590e9ea9f4bd5bfe07222616af522eb1fd1720507baffd2c4c3e88267ed4247f"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-mounted-final.log",
+      "entryAndCurrentSha256": "e341c8f57dcf5dd7207d764a6cb803111446a261330599c006dc03d5133db1a4"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-mounted-input-corrected.log",
+      "entryAndCurrentSha256": "d7cfb2fb2c83897c39c080bd3f1b22c79d492f2a6f0a324419de697e285c7fdf"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-build-concurrent-failure.log",
+      "entryAndCurrentSha256": "e23fb47151a3d46e057f505611ba66a308d84225cac6f90b2c23fd0b33596513"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/mounted-build.log",
+      "entryAndCurrentSha256": "02b6a8b0a946c22633ffd6575d9c39140eef365d6441fba8dbb5191e92be612d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/mounted-build-final.log",
+      "entryAndCurrentSha256": "ae3f335825bf581ee4453a7b5ddebdd090dda48d18b5a0c914f7384d8798b330"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/interrupted-native-observations.json",
+      "entryAndCurrentSha256": "dd9c44520198c15d8054c2bb20f6605cfc62325eaf1de017586f858f9e193064"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-diagnostics.json",
+      "entryAndCurrentSha256": "f0cbc055b67d2ed793e073a4719d3ec86b6eb2b0facc52631b8af1a1691cdf24"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-processes.txt",
+      "entryAndCurrentSha256": "a79e329374fd366e2ae0fb1ba2d980755c9d06c866f784a18c2f0fc6c18814e4"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-emulator-process.txt",
+      "entryAndCurrentSha256": "56d093c1087b7d54041ef5bf70789a16a3b3ea0301aa5343bc68422bc4c3ae7d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-system-diagnostics.txt",
+      "entryAndCurrentSha256": "55bac02ffe7dbce26fefde6095ea5324d1ac09283de5585e7385ce76742ed915"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-settings-after-reboot.png",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/test-build.log",
+      "entryAndCurrentSha256": "07aeaecb67ba55d5d95deead35df263d16a5c25dff90399b1a98c3d6e45810e7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/public-build-final.log",
+      "entryAndCurrentSha256": "7e023fddf71bd8e18757d74bd92ee66843f5a4e3a8207be3b6c218c8db57ea6b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-reboot.json",
+      "entryAndCurrentSha256": "967aca6b3b84e7c8c508f9083ed2e0b83a5aa0a02dcce480a6d39d5756df35d3"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-after-reboot.json",
+      "entryAndCurrentSha256": "f475049b4dcce4aa06deb79940dcdd838b8324b235189183899252b44c10a421"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-recheck.json",
+      "entryAndCurrentSha256": "90f95ca3380e5b380b31689e12a3b9d83374f7c1089bea5300237737252e4869"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-control-final.json",
+      "entryAndCurrentSha256": "2c1dcc451a80a811b955f62b309e2fd1459d073c652de24a150953883246b7a9"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/public-build.log",
+      "entryAndCurrentSha256": "4499191648bcdff36e3e8f516f14019c64e0189e77256626eac6fceb6b7e58a9"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-activities.txt",
+      "entryAndCurrentSha256": "e2f8ab794418ed5119694a73daf785cba22294ab921851ed092690dd9b7a48cd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-reboot-settlement.json",
+      "entryAndCurrentSha256": "5b8e86cf1590df6f44bb96e2211db843887799478f7c138d246cc3ed94ef3ed0"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-settings-back.txt",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-control.json",
+      "entryAndCurrentSha256": "20514c3f46d78a318d8e5bfd934b1ffa00ad30b5c9b00065c749cab623f4c906"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-uptime.log",
+      "entryAndCurrentSha256": "0c622a053560a7636d4a2ee72bfb0b06343bf672eebd546928cd42749eadb3ad"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/boot-settlement.json",
+      "entryAndCurrentSha256": "ab80d60b430b47f1d5f348764c15cb0651381aad3f5e6e394002a15d10796d4b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-boot.log",
+      "entryAndCurrentSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/settings-ui.log",
+      "entryAndCurrentSha256": "80ffb120abacf3d28f5f16af6a8acdadaafbd065e83d032e301713eded6a1ae1"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-activity.log",
+      "entryAndCurrentSha256": "51030f814d722f2f7794badcefa9dca5d3d484ac1bb4208f26055edb346b5042"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnected-health.json",
+      "entryAndCurrentSha256": "b95da7e5a3f6221039d433342281bdaf0350656910998fcf8e8547261a17f024"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-host-disk.log",
+      "entryAndCurrentSha256": "f826be12565ce08eeb1e2837c224b18fcaeef51536bddc97060fdceb55ee01f1"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/instrumentation-collect.log",
+      "entryAndCurrentSha256": "6195dc01ebddec3f7b888908f72e3da72c27c058076491cd18ac3b5d6d52f513"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-avd-create.log",
+      "entryAndCurrentSha256": "f296ac339107da866fa2ad6a6a9ce7fc3ad1d15120b03e9bcacb034dbda61683"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-genuine-control-run.json",
+      "entryAndCurrentSha256": "bc35edc0fe3d02b61c4f6c50a969dd2e9151232feada882a52c0f5599ac42b77"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/initial-boot-check.json",
+      "entryAndCurrentSha256": "33c360f52e8db4bad81248fccac4d86e4e2dff38ac5287801c4f50f1ba12872d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-system-logcat.log",
+      "entryAndCurrentSha256": "e7db190ea544f4af34c5f90915c83d405cd05ea42f5a440f777541b3ab9db80e"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/processes.log",
+      "entryAndCurrentSha256": "9747832cef85e01e267ac22270a511869ce01fe263e78daba18e67484e4910ce"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-shutdown.log",
+      "entryAndCurrentSha256": "e2d4238ce853e3f4c1ba7b36adf25ff824d93c36a0b94db50cb96dc047aac6d3"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/software-ime-enable.log",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-network-dump.log",
+      "entryAndCurrentSha256": "0e758a8b4e7c20f74a4b6dfc5a8f61861e5a49bf0d3521d8834601e046a1ed1d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/emulator-clean-auto.log",
+      "entryAndCurrentSha256": "50b2ca021ddbf56905c209310837b58ba221a5a8e00eb9fb5404b54a2afcd68d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-avd-config.txt",
+      "entryAndCurrentSha256": "8f40dee2082aa3de6f75ffbb646592f93646e9e68ff904f1eda0b1983f070abd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/system-image.properties",
+      "entryAndCurrentSha256": "97ea8abb64c35f0336fb0d3e69990790287e4c5b09904a23606f58a24bd4ef3c"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/current-build-run.json",
+      "entryAndCurrentSha256": "0e6053d682a2eed922852dab9cdbd217e794c2c0eb3b01bdade76e44fb87059c"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-files.log",
+      "entryAndCurrentSha256": "5c895c3254a1c1c9c39d00631e1e94087d5c4e098d965e36f4e0edfd640ef597"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/native-observations.json",
+      "entryAndCurrentSha256": "6a41614feb9d6818c09644615c0774a885cdcda55f23f4c09d9b106c2658d30c"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-run.json",
+      "entryAndCurrentSha256": "2e146b17986c2a13b6bc277becd0be065f5b6aa0382f3d6f26e5079bb347e214"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-anr-files.log",
+      "entryAndCurrentSha256": "178b2b44b8d88464bca333557fe7a196f32cb659b4e2707316a6db9049e4d0b3"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-lastanr.log",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/install-public.log",
+      "entryAndCurrentSha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/launch-existing.json",
+      "entryAndCurrentSha256": "ba6adda09278930c3eb7ebdccff3d71d7bf4be88706d7a258f53bf2803af783a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/install-services-run.json",
+      "entryAndCurrentSha256": "f0c03fca05a0024f524a4439e4f455da261dcda482fcb9e195f26aa5b64a4ad3"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnect.json",
+      "entryAndCurrentSha256": "6d15b01336e3b20fe85a61e624473f4d7ebd884f93e68453cf9dcf9608054eb7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/test-build.log",
+      "entryAndCurrentSha256": "d25b80b6097e7ac75ec3000fe377e68d12cfc026488b2ffd6db8b1a7bb3a76cc"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/public-logcat.log",
+      "entryAndCurrentSha256": "3b1c066aada7ff3ea9b462163b5af0933d028f30afa934abe77c6d72dba9e575"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/settings-ui-read.log",
+      "entryAndCurrentSha256": "9f371ccc71f755211fc4ea6ade9a4b3501e36fb410071529485536cd410d902b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/input-state.log",
+      "entryAndCurrentSha256": "e74ae3bbec0670af4bd3494225c4dae6b8e124950de4042f0edb8c5a3b12fcd4"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/settings-launch.log",
+      "entryAndCurrentSha256": "4064089af2e6b9a1e598bcf9a6a93015d493a0586d2e750859f43da5845f64c3"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/instrumentation-list.log",
+      "entryAndCurrentSha256": "50eb6337733d1bc2d2533550fea4a4e45041dd94e99855db4df00d7bf743c039"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnected-host-memory.log",
+      "entryAndCurrentSha256": "1ce5a85d3dc615095f9155b2eefd0380ee465ddb0c941e872b132621fed99e0b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/emulator-existing-auto.log",
+      "entryAndCurrentSha256": "60ca88ac29cee012da73be8106c6c04d5c00e58a4902f8a45ed9e4b7f039a55a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnected-logcat.log",
+      "entryAndCurrentSha256": "a7e5f60e1fbc42b348e612ddf314d0dd97b6147e30e9b2bb6a3c65cd5d213a53"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-controls-fingerprint.log",
+      "entryAndCurrentSha256": "1ce5a85d3dc615095f9155b2eefd0380ee465ddb0c941e872b132621fed99e0b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/software-ime-confirm.log",
+      "entryAndCurrentSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/host-environment.log",
+      "entryAndCurrentSha256": "bff86c4a273a0cd9cff3ac77fec225119899f04ea5963f055ebfa856b16e5214"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-launch.log",
+      "entryAndCurrentSha256": "8292e0c4610bc7fd7b515452dc6302315eb14f20af8f83ef9e795dda785bdb65"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/devices.log",
+      "entryAndCurrentSha256": "e90e2ae5a33fb49327527b01fdcd3cc7fbfdd447654d65990710fb15783694fe"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/properties.log",
+      "entryAndCurrentSha256": "15179a9dedb7c4d08dbbbaf784970a4f87f787157883f5f72f64d45548878371"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-renderer.log",
+      "entryAndCurrentSha256": "40b84c489a10fc60c7e32c1b7a2f202295d3aa36cba61fd182065f13502534bd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-system-image.properties",
+      "entryAndCurrentSha256": "97ea8abb64c35f0336fb0d3e69990790287e4c5b09904a23606f58a24bd4ef3c"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-anr.log",
+      "entryAndCurrentSha256": "5c895c3254a1c1c9c39d00631e1e94087d5c4e098d965e36f4e0edfd640ef597"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-current-health.json",
+      "entryAndCurrentSha256": "3e0ff086c7ed69a1ff9e3b45c814abf8dc72efb3688654659380a987eed7e8f9"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/boot-current.log",
+      "entryAndCurrentSha256": "65da2a43c75034fae13171932238afaedbb85e72cb310a48c9f517aa772282cc"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/services.log",
+      "entryAndCurrentSha256": "50eb6337733d1bc2d2533550fea4a4e45041dd94e99855db4df00d7bf743c039"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-boot-settlement.json",
+      "entryAndCurrentSha256": "84004615218e1d3fbbff1300cce4642dcd81cc35028cb4f0ba9845127deb19b2"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/public-build.log",
+      "entryAndCurrentSha256": "5ba38128d06ac87df10eb1b9e19a5955b03cb6f873632aaa5d541deabb187bf8"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-avd-config.txt",
+      "entryAndCurrentSha256": "5e150352af9ef25d2067412f5b0d8d7934e3a69805368523658f29d0a065d8af"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-controls-ime.log",
+      "entryAndCurrentSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher-swipe.log",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/public-acceptance-run.json",
+      "entryAndCurrentSha256": "ce785729b640e991b5d067edf10755c3ba71a04faf6c0a4d325a3528252c121b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-controls-anr.log",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher.log",
+      "entryAndCurrentSha256": "17389d9bbaebc66ac471c91e2e6b3e20ab31979f25ccc947a0d884d516d0b2ce"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher-apps-dump.log",
+      "entryAndCurrentSha256": "0e758a8b4e7c20f74a4b6dfc5a8f61861e5a49bf0d3521d8834601e046a1ed1d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/apk-hashes.json",
+      "entryAndCurrentSha256": "54c8aa06549dfc2f8dffc8942caab55fb05d8f6b4f4fca061a8325b922882490"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-cpu.log",
+      "entryAndCurrentSha256": "e05f7721af3a4ddaf7e53f1d58347adb62f2a5d08e055a3383dcd9fe240e08cf"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-avd-create-installed-image.log",
+      "entryAndCurrentSha256": "69b9f2e1ed25b6e742684d3d28a9e8ad8c12c15d312dc357c72efefe9a18b75d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/counter-stop.log",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-health.json",
+      "entryAndCurrentSha256": "5ad6b264d832737561ac5366584aed68d290da6a07bc29d5ae2b26d4bb337ced"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-network.log",
+      "entryAndCurrentSha256": "1163730f7386395417564d5463d59aec405cdaa8d4a66df68e66bff1f2abb54a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/public-acceptance.log",
+      "entryAndCurrentSha256": "7d61c259eb29b99e95c1082cf5f6b8f98f3435c966afd888e0acdd2fa0f27743"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/launch-clean.json",
+      "entryAndCurrentSha256": "937dfb0cce708ffb13251448a94982545f76d36c4300f379e141202b1b7309a4"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher-apps.log",
+      "entryAndCurrentSha256": "3439137a8faa4b760f64220e76219e4a906161acd3f945daaf6c2493fd660411"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-ui.log",
+      "entryAndCurrentSha256": "6626d390bf172f9d82025cb796e46a24d25a15669ca3abcb37c9002a3ed5de2a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-home.log",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher-dump.log",
+      "entryAndCurrentSha256": "0e758a8b4e7c20f74a4b6dfc5a8f61861e5a49bf0d3521d8834601e046a1ed1d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-touch.log",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-host-memory.log",
+      "entryAndCurrentSha256": "058511328bc8cce74f0e38bf43c966a19e8b84fba788d341de50308b22dad0d0"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/pretest-anr.log",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/activity-anr.log",
+      "entryAndCurrentSha256": "6744f72b1e428844aa4720bda5bbb7075fda9c371c75aab0165c317213b058e1"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnected-anr.log",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-ui-read.log",
+      "entryAndCurrentSha256": "21a80ba81dcbd3497b38621f1d4b4afd50db77e25a83b9992569a688c633020a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/pretest-device.log",
+      "entryAndCurrentSha256": "1ce5a85d3dc615095f9155b2eefd0380ee465ddb0c941e872b132621fed99e0b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/install-test.log",
+      "entryAndCurrentSha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/settings-control-run.json",
+      "entryAndCurrentSha256": "715c01675b924d88e84646e950d08c13972b031e1baa9815dd8910d55110c104"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-system-failure-run.json",
+      "entryAndCurrentSha256": "65e70640847866e74d0d9bdb87646e7ed9e9a1f3575036667300c9d0467747d0"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-logcat-auto.log",
+      "entryAndCurrentSha256": "301043f01bd81c405c092608bc8714ca3764f8d642bce38de4a772971af034fb"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-root-bottom-extended.png",
+      "entryAndCurrentSha256": "934a3e38b5fe92d98bd845cedc1a1de775ad8a99103d99a92f95c87056c40aea"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-sheet-bottom-extended.png",
+      "entryAndCurrentSha256": "b98d4cdac1ef40164f04cbc874cda27bc5f3040a7c888ec13e9e54629f029730"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-root-keyboard.png",
+      "entryAndCurrentSha256": "430940f1cdaa987f364153a66fd14f623c66dbdc6645110fe697a8ccb6ce6cfa"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-sheet-keyboard.png",
+      "entryAndCurrentSha256": "edda0111886cbbfaf0db899da573333a7d167a2acf0e8bbf0b5e37a0ecd119ce"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/manifest.json",
+      "entryAndCurrentSha256": "056a5b796cb00cbe6d9be7f8ac462731ccbfc5cfc55a9dbeb78e739c734de172"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-root-hidden-raw.png",
+      "entryAndCurrentSha256": "90c2135dde72dfa7f59f5630abc7235b15d6d8e7651c413b7a1eacc159cc2e4f"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-sheet-hidden-raw.png",
+      "entryAndCurrentSha256": "c5e84c0b12f2483b6c54b8b1ebf6dd96340bf03f3189c9847bb94ac0fd6389b3"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/A18EF9BB-206B-4085-AC91-B53A3B98836C",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/78E917A6-C467-4E47-850E-B9AD80C27A5E",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/5709D7B3-8D89-4F90-B304-0BE06985B70D",
+      "entryAndCurrentSha256": "032d748a9485deebb862a1bce7d039d3c80291882b2a3a967ff98e0592510cd8"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/816EB166-81A1-4647-892E-E45C75E50C88",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B7A474D0-2449-4DB1-9D17-84BDA3A64ABC",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/CCD30BBB-27A3-4578-9D1F-EDB829160C38",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/C9DC25C9-C42E-4D55-966A-BA650F86E714",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/51781937-9018-41CB-BD9A-6BB77674E9F5",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/930B7D78-5269-49A3-B373-33FBAE420784",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F0381EEC-5FA1-4DC3-9E55-BA382C1D688D",
+      "entryAndCurrentSha256": "9c8ee472666ef3634251f2269079167003eabc4dcd003b6a6906f24645e6c3b5"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8B7803B4-37AB-44EF-86AE-1D0AD63BF138",
+      "entryAndCurrentSha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/35DF9F57-1B23-49CE-A71A-62C7D7BB546D",
+      "entryAndCurrentSha256": "9c8ee472666ef3634251f2269079167003eabc4dcd003b6a6906f24645e6c3b5"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/AE8893C8-125D-45F8-B808-C60F8B891774",
+      "entryAndCurrentSha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/29770645-52A8-49E7-80B9-8131E1CA6CBD",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/A7F9601E-1883-4CA7-BA55-1213207F4834",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/54D20E6A-B690-4373-BA61-511EBA3B591C",
+      "entryAndCurrentSha256": "d5e5da94bec866055773ba8c8ba514ee096706eb8453912af466c59040ae7924"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/27113220-835B-4753-B224-1F68D032AA8C.png",
+      "entryAndCurrentSha256": "d0bb74e75f6d72315f0e91193199e8b51f28e4ed46b37b1c159032af75549bb0"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/07B2F9F5-603E-4AEB-AE48-DF9628977176",
+      "entryAndCurrentSha256": "cbd184cba19528d6562ff2087fa75b009ed0001da26217f2b5a2721476bcd19a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/2497774F-4F50-4BD7-8377-DADC8FFA5402",
+      "entryAndCurrentSha256": "ecfad7578af205d292d83fc8f85728f4c6de351fc9bb4f660ec432619fdc3658"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/06E642EB-8AE3-4C69-879E-C8ABCE239FED.png",
+      "entryAndCurrentSha256": "d33327263cfd6bdc484a582309ed9e62c114eeb94956ea7bdd60ce993eda199e"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/32C3CB00-970B-48CE-AC15-D07BE7FA1724",
+      "entryAndCurrentSha256": "96a217e670ae061958af519de62c1ed58205de0aaa0b628bf84765844c1afb99"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B2572FBC-6DAD-4142-89E7-B677A3DD0342",
+      "entryAndCurrentSha256": "5c74c563f3811b1ab6588c18fa576ef9f5ee6b526159db7450be32cfe67dd4ca"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/166D91D7-3720-42D4-A05B-B1907C4B0427",
+      "entryAndCurrentSha256": "98a7dca74864f59c863e6844a66fa1e45fba3fdca1cd59dab32500a9aa3709fd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/D29B9DA9-E451-42BC-953B-FF066FFA4B4E.png",
+      "entryAndCurrentSha256": "019b60fb630594ef5f650ac03cda479dc480b907abf106ff5f68cea78718adda"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/9493FDE4-17B6-40EE-9CCE-483B566B6592",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/7C03915F-8BD7-4AC2-BD9F-EE7A14DC4D68.png",
+      "entryAndCurrentSha256": "d2b4f87812a9967e8cfe5c9470251d215b27fe9ff5f1d6fe4683c5c7d3181f0b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/D8ADFC58-74B2-4260-9F18-950662D00FB6",
+      "entryAndCurrentSha256": "032d748a9485deebb862a1bce7d039d3c80291882b2a3a967ff98e0592510cd8"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/6D6813C7-7BF0-4B55-9584-693616FBC4FC",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B62F64F9-E019-4C2D-8770-F7F8D6EB285C",
+      "entryAndCurrentSha256": "e5b7082b4b84a1bbdb1e870aac63ef021538cb8af27f25e0c10c48c464ffb4cd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/441A675E-EC98-476E-910F-E7DB93142AE3",
+      "entryAndCurrentSha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/C21E4626-8E71-44D4-A283-B1628287529A.png",
+      "entryAndCurrentSha256": "438a03e0efd0aa314f85b9f2a598b4a75eb45fddb87e0facfc702f4da03ff227"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/D7B1BB8F-D4E2-4558-A310-5B32F5C6FC20.png",
+      "entryAndCurrentSha256": "00554e306e94e20c1d9b8e807fd30888d31128b0f2e8e64b895528272caa79e9"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/08871174-BE70-4CF6-8C7F-0E1EB6307049",
+      "entryAndCurrentSha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/52B1AF1E-ACBC-4E9A-9752-42025F8C462D",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/7F44983F-6FDC-46AC-B2C6-16890C330482",
+      "entryAndCurrentSha256": "d98d717b3e902b8f76402704a06c920897ba6e79c35829849a6da9813f4a18c9"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8E8D320C-B470-430D-A3ED-03125C42D5B3",
+      "entryAndCurrentSha256": "39122950b22b6c9c3c52da36386cf7dca192bf773907e3e78c27bdbdebe6fb8c"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/ED286314-6098-442A-B3E6-1143B5DCEE04",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/36820F3B-C8E8-41F4-96EA-79D11923DA09",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B31185C9-A750-4690-8F71-C064E24651D6",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/1A2190F4-80C4-4F4B-A457-2FA7D8969D9A",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/22874098-9CF6-4AB3-BBEC-A5769519D22B",
+      "entryAndCurrentSha256": "05ec4ccaf5e990fc43f90b90d27517929f6eb00fbeb94593489822ee886d7638"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B2F30930-D347-488F-9FB8-D96DAAD038BB.png",
+      "entryAndCurrentSha256": "1ea7ebf6814a28fefc9e4aef92bcc9d1deeb39b40f0c28ba0c8fca54d74f6564"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/BFDDC0D9-C861-4039-9E81-CD18C5414F02",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/0C289032-383B-4403-BD7A-913DE3B1C683",
+      "entryAndCurrentSha256": "90e83b1190d4445554f31a0ddbe1bbf8593d95d5b21e6a9365c3c790f7d1dfcd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/3CFE03CA-0882-4EE0-ACAD-6C1686679ACB.png",
+      "entryAndCurrentSha256": "6e0a9327e1d237397ec496d5ea169fdfbe0333e0373a7eb138f01b0eeea755bf"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/0105371D-832A-4C77-945F-7E3FD5711C79",
+      "entryAndCurrentSha256": "3dff454075654431a993dc9c577a6742b138780f712a1abb9807be45bc5af055"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F0397CC4-90E7-478D-8FB4-1EBA4EEA5306",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/FD1C6399-BF86-437D-8713-62D91ED23E46",
+      "entryAndCurrentSha256": "90e83b1190d4445554f31a0ddbe1bbf8593d95d5b21e6a9365c3c790f7d1dfcd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/ED7D9BD7-76EF-4FEC-BD9F-98CF55398AC7",
+      "entryAndCurrentSha256": "5dbb84dcea17c3e4e545168b4227bec27f19250baeb68eba3050cf5204fd6985"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/2262ADD0-F0B6-4991-B95C-26B013D0617F",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/825903D6-5D91-444D-A17E-ACE0A25FF966",
+      "entryAndCurrentSha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/84B95874-27D5-4094-BEFF-EA9CFA8B0911",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/6E649F96-B9FF-4343-AC94-E50E66324B2B.png",
+      "entryAndCurrentSha256": "2d4c6f5e11a41f289e11af2ddf22b5a00766b630f6a3fc67d60abd206fa44d41"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/3949C1A2-36D6-4A2C-B46B-2A4093971E06",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/50C2F4A3-DCF5-47D9-8DC9-0033E6AF3B42",
+      "entryAndCurrentSha256": "5f6984ebaf483e137de896438b2708ce1ffa547ebda98ca287c81bb5ccb5d440"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/646B39AD-E61F-4F5C-80C1-453546F2C625",
+      "entryAndCurrentSha256": "36c4e2e9e7cbd70456152123d033d41ac0046d10f81ede114f1ce9f899e4a31a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/AA1D890B-8AA9-4F85-AF74-968106039C24.png",
+      "entryAndCurrentSha256": "350d83d1d39561749fa6cb51b75fdb70ec611d5bcc9d25be0886514bfd1163e4"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B8592047-32F8-41AC-BD55-9F4533E538FE",
+      "entryAndCurrentSha256": "9b15ae53c21ed17dd87bf52e7b1efdb72a6161516f5407a21e54cefb13ac8400"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/C4E68D73-46E0-4C15-8A42-3FB839D39F73",
+      "entryAndCurrentSha256": "c37d050169937ab1f43206e26cbf368ab908db284aa43346bee6445703efc3a9"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/04B0D58B-CDB2-4AA0-9783-923AC2BAE65B",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/DDB4363E-53E3-462B-9ECF-777D91504E04.png",
+      "entryAndCurrentSha256": "5039d6e60474b79598ee184b62a37c52c2668846ff387726b096df926504348b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/94A7AEC8-559F-4ABD-ABB4-F4078AAB4235",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/DCB5B3C4-D95F-4C8F-AC46-D60A24EDEC84",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/747A4B3E-3FC0-49F5-97A2-FAA3272332B0",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/91C6D0DB-7A84-4412-A21D-829A054DB4BC.png",
+      "entryAndCurrentSha256": "50f7b27f9ecc570b7c69342fbd22c9bcfd6be0a02ecd47de02d5cfa63f956418"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/1DB02FF1-49FC-49D6-A146-29B1B7ABD2DB",
+      "entryAndCurrentSha256": "e8d16672502dd60063363bdeb21a0f261e68e2c93ba44cc88fd7800a9d8a5d73"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/BFF2AE5A-9D77-4BAA-84CB-6791C60C2EA5.png",
+      "entryAndCurrentSha256": "b4dcaf7e230a9741dd979da8853e327cedafb406c0828edaafaa7f101cfa64b4"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F46C93A6-62C7-401E-BF8C-E19D75351FFD.png",
+      "entryAndCurrentSha256": "9c4e62fc4eb90a425956faf0b7161394e61d573e277542b4dcca45cac65366c2"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/4C7B5F78-8B55-41FB-AD52-A6AD5AB5E38D",
+      "entryAndCurrentSha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/9EA785EC-1DB9-493B-A18C-C28FAA5EEE03",
+      "entryAndCurrentSha256": "7f1f2a0953f0bba4f1190226de14f88fcf7d8510a49d0ff9b7e7aeb30e33da25"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B1F7460B-65C1-4747-8C29-BE2DDB10B77E",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/76712A14-B1CA-4587-B815-8B9E92DC7601",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/ADD3B8DC-A4EE-4C9C-9FD5-218CEAB04D2F",
+      "entryAndCurrentSha256": "84c2d1affbaf096d535f25b0ec4f84c7b9ddb8c32d48dcacb277fa30b3a7e933"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/040D8CFE-1F0B-45FF-AC3F-CABFBE57360D",
+      "entryAndCurrentSha256": "ecfad7578af205d292d83fc8f85728f4c6de351fc9bb4f660ec432619fdc3658"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/manifest.json",
+      "entryAndCurrentSha256": "9247486a5540c0859e85dbe494c9703510d542d1b9b2dbf11067a6f6976e901c"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/E63B7E9C-9F7A-48C6-949B-BBBBC40AEC85",
+      "entryAndCurrentSha256": "d329b9966f9fe97aa2f746518706af22c96762ff596843664c1060df0b36a616"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/36F21CCE-B7A5-487E-B2E1-B6C42F432C66",
+      "entryAndCurrentSha256": "667a83e0f8377c495ad38f64c9e4dadb2d8bc02650b60e796f2caf02cadeba39"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/FD4CD940-10EC-4D15-AA0D-5AAF0F5E8E81",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/81463C7E-7D36-4101-9E75-4617C155EDCC",
+      "entryAndCurrentSha256": "4759c962ed904fae71ae9092ed6b6917a58c885da0eb7b8c007e3f2160ba0551"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8668B4A3-A9F7-496C-987F-5DA7255386F3",
+      "entryAndCurrentSha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8782732F-1720-45C3-80FC-DA2DF60F2264",
+      "entryAndCurrentSha256": "e8d16672502dd60063363bdeb21a0f261e68e2c93ba44cc88fd7800a9d8a5d73"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/BBFFC6E2-4B62-45AE-864E-2A11DA07163B",
+      "entryAndCurrentSha256": "211bfad2d8ac875c9ac3341a2071619c61679831abaf4c146ab289082c2d2a16"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/4A215767-54FB-444F-99F1-575ABEC498C9",
+      "entryAndCurrentSha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/1C85F33A-02B7-4D75-98AD-A3F63B66CD78",
+      "entryAndCurrentSha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/3CF1CD44-DE9E-4223-805D-D9550EEB255B",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F2BF64DD-D4FD-44A4-BD93-978CE382685C.png",
+      "entryAndCurrentSha256": "9ce7bb97900df2c4d1a04a309a79c276f222c00c4940f0c43546b2902ed374fa"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/615CB528-0E3B-42F1-9FA7-A1A4F3F6A3B5",
+      "entryAndCurrentSha256": "5c74c563f3811b1ab6588c18fa576ef9f5ee6b526159db7450be32cfe67dd4ca"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8DA4B857-DAFD-4CA8-8251-33A2BB4301E4",
+      "entryAndCurrentSha256": "02e1213495ff00309e88de427436e6181b9e5d23faef0dde460b1687de8c2b11"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/CB340E56-900B-4D36-A5F6-54B6B5C1707E",
+      "entryAndCurrentSha256": "e8d16672502dd60063363bdeb21a0f261e68e2c93ba44cc88fd7800a9d8a5d73"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/CA208AD4-887B-4970-BAA4-E5F59C3EAEA6",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/FE7082E5-A176-40F2-949C-66E0BED58016",
+      "entryAndCurrentSha256": "90e83b1190d4445554f31a0ddbe1bbf8593d95d5b21e6a9365c3c790f7d1dfcd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B193C811-A3A5-4C0A-8268-E3AD2BA44981",
+      "entryAndCurrentSha256": "d5e5da94bec866055773ba8c8ba514ee096706eb8453912af466c59040ae7924"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/4C0A2613-649F-40C6-A94D-91E34AC519AA",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/1E7A74F1-7454-4966-B251-17722B0A8756",
+      "entryAndCurrentSha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/C2109574-B861-46F0-96B4-CE205A69F3A8",
+      "entryAndCurrentSha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/7F6E43D0-42DC-4B23-8D2A-BB521D0B2681",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/31367BC5-FA56-4D71-B3A9-3F2EF2BB68A1",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/A275D312-AC84-4859-AC73-023BF4101D3A.png",
+      "entryAndCurrentSha256": "85a2bb3f42ef23c825fcbb77c6fdb879b5da1c031a1bfc4710cf711bd23afb4a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F69D181D-2CB7-4172-BA53-259F5AF1D314",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/DB563D4B-D578-4488-8709-B09DD82149C4",
+      "entryAndCurrentSha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/EB3C1EF2-2085-4761-9271-C9DB8ABB76DD.mp4",
+      "entryAndCurrentSha256": "4f0cf3805942253aa660b179f43c1a3130b389e82a8732fc36ef9bf577424bc4"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/9D8EDC85-544C-4CCF-83C2-73B7C687C37A",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/E4829FEC-89B9-45C1-B357-79007EC17AAD",
+      "entryAndCurrentSha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F3EB1C95-437D-4D1D-96E0-B546AAD2EC80",
+      "entryAndCurrentSha256": "14e4ee33ca9a94674e67e45ca7bda3bf5ec805cf7741e901faeaba73f4ac9fa4"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/005C61C9-225A-41C6-B94D-B0B4D8394E68",
+      "entryAndCurrentSha256": "90e83b1190d4445554f31a0ddbe1bbf8593d95d5b21e6a9365c3c790f7d1dfcd"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/47881B46-9423-4553-A57E-61576A01E9DD.png",
+      "entryAndCurrentSha256": "65a9337922f0a32bb87c621e1a91c172d828fec8301e0b14ebaff0e864669c8b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/AB9C767A-DB6C-434E-8AFA-C58E14CBF516",
+      "entryAndCurrentSha256": "62e0a6e5107db174382cd080a5f0798fb3dc851a8deeb8189bafe994dae0480d"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/interrupted-ui-attachments/manifest.json",
+      "entryAndCurrentSha256": "ace810d7e2cbb4f8c40ce09dc8e191ae466adb4e1a7d49c59f2215b411d38b05"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/D452A268-9047-4758-886F-56416C2EC583.png",
+      "entryAndCurrentSha256": "fbc9b71f5aad6b456c93e17333d19e4f6bbf09d78dd8c42e8f8cfd4a0810dabb"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/38960F65-C83D-47FE-9ACE-B28872C26333.png",
+      "entryAndCurrentSha256": "edd8b79b153a61a43c58a2926b0e6bf395a4c359e6f89925642282a884147be2"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/E2FC7091-28D0-4665-B3AD-7AEE20174D83.png",
+      "entryAndCurrentSha256": "a23ba7559b1e05d194cb5a1cba23f0e27085c3c8126ba9afb2318d4531c59e11"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/6FDDFFB0-B3C9-47DC-9C6B-836CB0200C78.png",
+      "entryAndCurrentSha256": "6a456adc346b775faa813467f0a13a1569fde3aacc19f735e7c7f0909b439a00"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/15D2D1BE-BA0F-4940-972A-AD4875698AD3.png",
+      "entryAndCurrentSha256": "c3319b836faedf15858c6a51d866987f77cdd009e6739d329306e10da33a84c8"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/4DC01A49-9DDA-4D99-8FE1-8B386C9CA2C1.png",
+      "entryAndCurrentSha256": "64995d010aa79f5a54e2f4c27f5925f3984417bc9739ab50389a7c61df459594"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/F0E4FED6-A72F-44E1-8E90-ED604260166B.png",
+      "entryAndCurrentSha256": "8a5d80e391da08d78bf30412e6cdb609e87dc50e4cc2dbfedefab1c92d3b0c98"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/DA3029A8-B1F1-462C-A9F7-CEE63D127B33.png",
+      "entryAndCurrentSha256": "12dd860bde5e77e34e7f1fae84ba9a1822a0a4928789a18d71441335c0b60664"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/30E94017-5D56-4201-A2AF-F1F30D0C6732.png",
+      "entryAndCurrentSha256": "4766e04d742df056ca02bc60622d1e932b0310e97dae3e8230e4823e74786d89"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/manifest.json",
+      "entryAndCurrentSha256": "5550d409073a5d84bf4d7567f5f56f44275e10b6a6be623d2b60a1be455e4b5b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/2CDA4C8F-A911-40DC-9B44-A5D642B02A02.png",
+      "entryAndCurrentSha256": "499d3dea200b3a5d62c37aa93cd9d6f31571a948c7d4daa77a47fb19182bb76e"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/DF7D4A92-CF1C-4B86-9641-8A1EBF3121EA.png",
+      "entryAndCurrentSha256": "ba86701dc5e7caf382938a465254257823fea3e52c91985c144d4a2e126ce442"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/A106ABF7-B9ED-48EB-8321-99250EF8E10C.png",
+      "entryAndCurrentSha256": "cabe25377e387f52339d64442880aae403ac27f01233ec05c9bc69bb82898579"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/A2F8E30F-CB5A-4A98-87DD-25DD4BC6A859.png",
+      "entryAndCurrentSha256": "072bc53736ee42d65fa6841971ef018c5b7c208a7d2eefc6f549d2bd9f9b859b"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/C5D1FB5B-C736-4C4F-BCAB-39739FB535D2.png",
+      "entryAndCurrentSha256": "b3e78a7f573a884ca6840826e048af24a6073cbec47783fce8662dae8475324f"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/DD43F1A6-74F2-4135-AA4B-6FA149F3EECD.png",
+      "entryAndCurrentSha256": "7b669a0d3a11ae23368a3decd597882bfb1a9f8d98dabfdfcaff2119b46bdf0a"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/1F3C7942-09D1-4096-B565-F0D583BA53CA.png",
+      "entryAndCurrentSha256": "1757acc21d3b594e343ee327aece4f53d8c971ee5cd1e99a79e6ab5bcc550b98"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/BB1C0217-BBD3-4397-9B43-DFA171F6BC37.png",
+      "entryAndCurrentSha256": "03f6b950d9266a2dc28f83b60631d133ddafeef57926ba3d3a2f78e8f0c6b14c"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/FE32DA7A-F6C9-4790-BADB-4C0E3A9707A2.png",
+      "entryAndCurrentSha256": "fb6a192b4003688f292c10c101e7228a40cb4ef38b27fa8bb90f44b1600d439c"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/27180627-49C3-4986-8841-9E44727C4CEF.png",
+      "entryAndCurrentSha256": "e8885e562af37e2e8dae5471aa23351581b570e1cd87aaf5894d59ba1d5df854"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/natively-15d-ios-ui-attachments-manifest.json",
+      "entryAndCurrentSha256": "f379d28bb5ff00470146be1e2227e7c8242515bdc384eb0e83ad41988c1c7060"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/D912245F-533F-4E7F-8092-4E9B69444930.json",
+      "entryAndCurrentSha256": "972e6fe29edc6dfc8eee63004921f71930df0ad8a6cb7e07b566399b67d86c7c"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/6AE30AA3-6E44-464A-90D3-87DDAE3569C8.png",
+      "entryAndCurrentSha256": "75f46f8b8a13ef5366500f2cdccaf04f10949bc73af3f20ec3b0cd236187fa59"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/5A63C00B-69D8-4E3F-B455-31DAB518FC5A.png",
+      "entryAndCurrentSha256": "99a10cfd3fdd27bbd9e1abf82ea97b7555275f948a483961734c91826bb92e0f"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/5F881B24-9206-40C9-B7B5-F028BF811B93.png",
+      "entryAndCurrentSha256": "5c369ad61a80c43ff62e91cd29920f1c9dd7ab644475461754861cfe78c9b197"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/natively-15d-ios-mounted-attachments-manifest.json",
+      "entryAndCurrentSha256": "f76e7bce51e7617e9f642518eb4ea46ee211ff17924c74da8ec10ebd4fd56480"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/47E490FF-255A-4EE0-8C6C-D56CAA2A6272.png",
+      "entryAndCurrentSha256": "14af7c263150649893d1ed634abc714be6b5054ceda129c94b1a1512fa5c6c49"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/D87C9585-9007-4439-8A76-F188EAAB2BAC.png",
+      "entryAndCurrentSha256": "66d18a23cb38e0e60030cf2c9fb9ff5cdb958f587e37bd145e76ddbec16ba616"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/204AC3DE-7EA8-4A59-AA6E-000FC17020D3.png",
+      "entryAndCurrentSha256": "333a60b0596665ecd234186eb5182a34fd5352bda436411c0b565ed756ddd7ae"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/665DB9EB-18E8-45E2-9AA8-B3E229477F8F.png",
+      "entryAndCurrentSha256": "a436ac167d6f9657ff4e6ebd7cfbdbd8b9b3790f3b99466dadf911d772c17adf"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/07F73ED1-9DE8-47D7-84B5-25E05F0B51E1.png",
+      "entryAndCurrentSha256": "06eb03ac7928ed14afcf989dc572eeb5ca1bc8bf07f37f1d453cb2d703bde435"
+    },
+    {
+      "path": "docs/tasks/phase_15d_evidence/ios/AB62CFCF-C760-41BE-ADFB-19316875C775.png",
+      "entryAndCurrentSha256": "1717dce8b0812e2454d18a9df6eb785a5d24cee4445c07623c91665bf55d02d0"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/analysis.log",
+      "entryAndCurrentSha256": "5a91174f9ef75e38a355e1f43e1be75eb7e2addb5c215efa3703535892455ecc"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/format.log",
+      "entryAndCurrentSha256": "293362861d4c1151cc5bf6df1b19c1b981f1db7011bdb4bdad4487a74f197f01"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/architecture.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/completion-checker.py.txt",
+      "entryAndCurrentSha256": "4caf6eefba6a68ff1384afbc1d9b6a9c26dd66298421e16de3224dc3a1819c38"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/public-comparison.json",
+      "entryAndCurrentSha256": "6e7470606628d4497ef92d8db3ef1a52fbe8b507cbafc40e291c1229e894d034"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/preservation.json",
+      "entryAndCurrentSha256": "2f8bb3703c0b8daa14acddaecdb8f21cabf8ab9078903cdedba59fe36f8dcb3a"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/completion-preservation.json",
+      "entryAndCurrentSha256": "76ba91e1e8e1da0995e7c7674cb5a0442b97b4413f0a37a68efe7b71852f2ca0"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/resumed-hygiene.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/resumed-swift-parse.log",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/checkpoint-entry-sha256.txt",
+      "entryAndCurrentSha256": "238c3a2128d5ea646b1ad6cfd8da365019afe238dd07dd29a277483e626ebf90"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/resumed-analysis.log",
+      "entryAndCurrentSha256": "5a91174f9ef75e38a355e1f43e1be75eb7e2addb5c215efa3703535892455ecc"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/completion-documentation.json",
+      "entryAndCurrentSha256": "892501edab9a94850438c7fc00581436def4f31eaf8d3cfdb432d1d7fed01282"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/hygiene.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/resumed-architecture.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/compare_public_measurements.py.txt",
+      "entryAndCurrentSha256": "ddd1a998b004fd7ab1b25378981fd094a124bde168a0074a358ebcf06c709fd3"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/resumed-format.log",
+      "entryAndCurrentSha256": "115b870c0ff8a85db92b19daa01750abeefc8c10e9351cceef0676b9f510bed3"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/checkpoint-review.json",
+      "entryAndCurrentSha256": "459efe4bdc378d6c4ae50bca046688338398b82f221c3dde083f771eb11cd363"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/documentation.log",
+      "entryAndCurrentSha256": "3f008c744e4917de87f8bfa274850dba52ef219460b294a5fba9f307acd9087f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/completion-hash-verification.txt",
+      "entryAndCurrentSha256": "455ae8bb2aa5e6e5908cfff4445a94896a75bd04f51e38fb9d4cc5478237d303"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-native-observations.json",
+      "entryAndCurrentSha256": "b6c0307216e27eb218415a33c2c889f3ab64b2969d80dbd49c78a58da1c000f1"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-sheet-extended.png",
+      "entryAndCurrentSha256": "8b54ed9ffd7680fe3084c8d968bcc7ef9153c1b77abffcee87af04892b7d23c9"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-sheet-hidden.png",
+      "entryAndCurrentSha256": "6855d62c9e9b34fdf1f5ee0d02772de1f85fbce90c035d98af6b50dfe8ca6f69"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-hidden.png",
+      "entryAndCurrentSha256": "0f401fa459bb0995c982da439fba78673bc95fc7d46867196791f901dba2c33c"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/public-ui.log",
+      "entryAndCurrentSha256": "e107297b99ade63ebd9f797940c9f3fac2f041dae3c102f63a2df87a1535c9a4"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-keyboard.png",
+      "entryAndCurrentSha256": "43ed2abd9836bd4f72b98699015d225e19483974038be855b47ac1de7aff92ae"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-tall-keyboard.png",
+      "entryAndCurrentSha256": "c8c0775841f9ffadd399af6674b4f7a94fd2ff93023faf756b21f1fdaeb91aa9"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-safe.png",
+      "entryAndCurrentSha256": "a549b76568c61ea1e3d3994082dafd93391199d8f9bf5693cf04f5f116487362"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-restored.png",
+      "entryAndCurrentSha256": "3e9fd95edeb88c0541e5c728601bd72955ceb911d136869fdd4388a24a851649"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-default.png",
+      "entryAndCurrentSha256": "3ff0d3b0604ad2ae568fb07c20629b45072d0d9f94116432102bfadde3e59742"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-extended.png",
+      "entryAndCurrentSha256": "b06e32fe5ae97cee3b0f04fd95f444fa06c1b9aa919382476911b2de813d7044"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/mounted-attachments-manifest.json",
+      "entryAndCurrentSha256": "2578b9cae7de6514f3622dff2897ea6de12a5feb2a5091cac66e3d788130e4ca"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/public-build.log",
+      "entryAndCurrentSha256": "ea367474ace565ce6681df6fd72f7d193346e8e02ec881d9c612550576d68bbd"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-resize-false-keyboard.png",
+      "entryAndCurrentSha256": "ea0bee1affdcedc720e900e9e4ab7abd4f08accfd20e6166cc0a2a2d0fab8081"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/ui-driver-build.log",
+      "entryAndCurrentSha256": "0055988691c0ed80301be8aa38369e84738483daf14512b98d737f5905dbb4b0"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-sheet-keyboard.png",
+      "entryAndCurrentSha256": "8ff0e8fef892bd6c62fc55f452e04916fcc61e165631498c55d43404735f52c2"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/public-mounted.log",
+      "entryAndCurrentSha256": "0c7b5efb606b24d79d6f629194498e538d3c2253283a6d559a7eb562bf16ab75"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/mounted-build.log",
+      "entryAndCurrentSha256": "ee86f392b7a7bd9005804a2372aaa7551826af1f4b0cb4cc3ec06b395d13cb5b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-root-safe-bar-keyboard.png",
+      "entryAndCurrentSha256": "5f73716e2b8f32ef8704acc55ed5560c1ecded3cedc7856682edff2562873292"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/ui-attachments-manifest.json",
+      "entryAndCurrentSha256": "843201ca16538fc7b1421e370d94f42c33e72b19d1cda7715fdd4eeba1d37db4"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/ios/extension-sheet-restored.png",
+      "entryAndCurrentSha256": "ff120491a94878947f6d521dd182f66fa9e16842e8187110c9b7c50eda685197"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/health.json",
+      "entryAndCurrentSha256": "5103632fce388182d4db58ab59b110bedae63a340ffd130ba7a61283e6089749"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/test-build.log",
+      "entryAndCurrentSha256": "814e21866c60eff3b41b27d6368101e84be7406d56a262af1d79ac5a65b1cc59"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/final-identification.json",
+      "entryAndCurrentSha256": "78d55e4d4b674d4ea089a59b23e166596492fc062a36251555944a1c803c5848"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/public-build.log",
+      "entryAndCurrentSha256": "e4ae794518b90995cb6406a43abd02130ef5a758ef5a3cc978b17beb26e67e27"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/install.log",
+      "entryAndCurrentSha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/bottom-keyboard-policy.json",
+      "entryAndCurrentSha256": "4e6640ec0325f6619a15cc92d294d13a5d260e90ce6ac85bdaf0a73d74ac224f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/oracle.log",
+      "entryAndCurrentSha256": "614ca239930af08188f0054247f52bc679abc9d75d6381a1771e5c97ac737eff"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/oracle_test.dart.txt",
+      "entryAndCurrentSha256": "36d3b0644b7959d7da23add5e97929124094e065c31df0a9662f88367d6a3c4c"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/public-runtime.log",
+      "entryAndCurrentSha256": "8efb59d264e2ffe8687dc47f1945d3e1f47faf94c8aa5eba4b4bd70dd764696c"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/safe-resize-keyboard.xml",
+      "entryAndCurrentSha256": "56472b39c195c8098168c5a434ed911af2f0077f8a98a466d442979e02e6403d"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/measurements.json",
+      "entryAndCurrentSha256": "8baf504d197cfcd0ee42132327df9a0bbaf871255beb522b49a25300f0d21bd3"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/partial-keyboard-observation.log",
+      "entryAndCurrentSha256": "d96330744b30b52beba25ef99806cc56a8ed3ef02741a27ba8f02b6b658a3ffa"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/bare-noresize-hidden.xml",
+      "entryAndCurrentSha256": "d4fed7bb6dc226ebc3a9fff9cda98bc991222ce908580c7ad56c76c3df2a39c7"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/safe-noresize-keyboard.png",
+      "entryAndCurrentSha256": "9bfdd2c99f51dbdda5642f2500bd8964bcd641de61353e083bfeb5d31a7f0e64"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/safe-noresize-keyboard.xml",
+      "entryAndCurrentSha256": "deb11e260b9d447bbe92b895e0bc7c72763eeee3f3c1f1c5f5d1a745dce37632"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/reference.json",
+      "entryAndCurrentSha256": "9ac0cdef7b4a367b44405554a3577b6a7a3f1daedca7345c98fa266f029ff443"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/bare-resize-keyboard.xml",
+      "entryAndCurrentSha256": "bfaaa1829153f302b02114b75329c05a9878f630fe774cbf2ce88b8919de3ea1"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/bare-noresize-keyboard.xml",
+      "entryAndCurrentSha256": "9b6686511baa0487f598e927bec3db9b7d1945acf907ba44d6aaedcd707ecde0"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/comparison-driver.log",
+      "entryAndCurrentSha256": "a624fc54c72f78cf403f90498c2708a3a6079a23232c97d7db0c13ab9692372d"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/android-build.log",
+      "entryAndCurrentSha256": "a9fa94e887fba6201f534d5a19a18f8683dbafde46b655141a1313307a817c0a"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/interactions.json",
+      "entryAndCurrentSha256": "69e4a0d4f6117fd2aa5683d16f6a4f6b27b4c38bec2b19947da0eb442e132a41"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/comparison_main.dart.txt",
+      "entryAndCurrentSha256": "57d764ccd6057e9961c10e5fbac2ab93a2ecfe1869345677cba56d26ab6b002d"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/safe-noresize-hidden.xml",
+      "entryAndCurrentSha256": "9fb3326b76bdf9453c863acaefa9b5380993c76aa50f879f1ccf9ef1ca47458b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/safe-resize-hidden.xml",
+      "entryAndCurrentSha256": "f62c93e831238da0a209505c2e2d1b1466f1ba4004f9b1a44a3003d9f5b825f7"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/bare-resize-hidden.xml",
+      "entryAndCurrentSha256": "59f44020ff39d4e643471e232f3d0bd61dc9a49e36537bb8b595108809dee356"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/bare-resize-hidden.png",
+      "entryAndCurrentSha256": "37f8072ef4b4062aaa49c82dc45dc971ec1d61e945aa2e045c7feae20da5ec91"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/android-adapter-create.log",
+      "entryAndCurrentSha256": "03891462ac06941b7455b29c51f4ce70dca4e16355085d34fa928c907aae6e6c"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/public_runtime/comparison_driver.py.txt",
+      "entryAndCurrentSha256": "5c3793b625664468b63345a6d92bd2b2f35f0b1d7bac4371f5cab3e43688195e"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/existing-control-health.json",
+      "entryAndCurrentSha256": "a6c333dc03fbf3a9f88786265429aef19909f19eda784170f602cd8246ce40c8"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-create-compatible.log",
+      "entryAndCurrentSha256": "69b9f2e1ed25b6e742684d3d28a9e8ad8c12c15d312dc357c72efefe9a18b75d"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-recovered-logcat.log",
+      "entryAndCurrentSha256": "f2c8ae8b8a3e8843951e6ec474d89163282d6e15d2ac73e53f34fb1c91d21df0"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-recovered-instrumentation.log",
+      "entryAndCurrentSha256": "d5ec48d357d895e5c93f57a4285ec41321719b8089e4d8f574de0b9c2625a3df"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-dart-bar-media.log",
+      "entryAndCurrentSha256": "1469cdb458389d73efec6f48dc9528c41e8f194a2be6e6a15b26bc2a1a0816d2"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-diagnostic-window.txt",
+      "entryAndCurrentSha256": "0245195f0d9641999fbed0d8d9b577a7d5bfbfb61704edbd2e2ffe2761030b0b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-diagnostic-touch.txt",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-recovery-launch.json",
+      "entryAndCurrentSha256": "bbcfd78a54d61132523289ff492a51112e2d5ef3c03b8d50ee91cd8e67fcc474"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/post-test-capture.json",
+      "entryAndCurrentSha256": "983ca18d3c18f0b47ae3efcaf14b08fd7b242c1743ccfacd1108d332ec9c7ca0"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/acceptance-viewport-corrected-logcat.log",
+      "entryAndCurrentSha256": "087356233339235cd948d5b8857c73c09078caa7f3ae1003039cb7dd947ebf84"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/post-test-lastanr.txt",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-recovery-emulator.log",
+      "entryAndCurrentSha256": "4b00202c2e207f4f6bc205da1c761effad8f7b1c4c3b3f6bfccd697511b11757"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-final-logcat.log",
+      "entryAndCurrentSha256": "7b34416886cd2e434c541352d160847a47a8d9b15aab2cc7b786d37331ff7518"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-keyboard.png",
+      "entryAndCurrentSha256": "68f04c51be0d4e494346d074d3c43b5644d0b9559c12619790375b62808450af"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-test-build.log",
+      "entryAndCurrentSha256": "04fda624823cf91f48f02109149183383c5e339709152f293def05e15f41a919"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/accepted-lastanr.txt",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-boot.json",
+      "entryAndCurrentSha256": "b81886ba3601cb40be17f92aa3274ba00d3bb48b2493d7a3eafe5c1b12067a4a"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/root-keyboard.png",
+      "entryAndCurrentSha256": "b54e0cdacd84a80c89cab7266b3a9c1714b6071a02a47d37f217be417869e7c8"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/test-viewport-install.txt",
+      "entryAndCurrentSha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-diagnostic-screen.png",
+      "entryAndCurrentSha256": "62c9bcbcc9a6ef5522c44ddde0cb5b7586780ff1887762b86b0f8ee941d8a15f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-recovery-emulator.log.snapshot.txt",
+      "entryAndCurrentSha256": "a1987514cac467b65af852da971575986cc7681655c4ccfc1e405f7523e2cb7d"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-services.json",
+      "entryAndCurrentSha256": "0cfd61bfda46f7e1c649b746f0a1c396b5b61daa06a3830090c42a4f4883ab20"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-health.json",
+      "entryAndCurrentSha256": "d4018d12f13812e1557b018c2bd273a7d0f9bfd3310f37541c8e10140a1b37a9"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/instrumentation.log",
+      "entryAndCurrentSha256": "1caa7574aa36be170af9865f326a14028e762c435a5977acf7be034fdde72120"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-ready-health.json",
+      "entryAndCurrentSha256": "2b0059361d96e7772e72bfb6f0e71fb619f16b69a5cd21bab58597b57989313f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-diagnostic-launch.txt",
+      "entryAndCurrentSha256": "eaf5ade222f19ab486c335f241915c845c35d6783f2915f88c79223f464cd81f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-instrumentation.log",
+      "entryAndCurrentSha256": "51bc11f7a050d3dcab6537e9647b67dac047f85f718256bf2f108b0660adb8b3"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/acceptance-logcat.log",
+      "entryAndCurrentSha256": "8bec2ffa91d5545a8c4fe4fd20c8cef16060d399b14a9414c6d8dbfd1cd38a4b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/post-test-display.txt",
+      "entryAndCurrentSha256": "fa10c2869a5380de719f6c638f417affa99e10812a726359c49947ab980a7837"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-create.log",
+      "entryAndCurrentSha256": "f296ac339107da866fa2ad6a6a9ce7fc3ad1d15120b03e9bcacb034dbda61683"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-diagnostic-input.json",
+      "entryAndCurrentSha256": "247c36d7d4336e4379ddedfb04ff3ce1e04822462bc452430f7d8e5da4d6d1f6"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-diagnostic-visible.xml",
+      "entryAndCurrentSha256": "999160d977f56986aaf89ecc51abb7137647e2ad44100e20e7f8e7d60ba65ed4"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-recovery-health.json",
+      "entryAndCurrentSha256": "4d1229aa9677b82b3b7aaa801dc6d0ac911e12eb8e2743313b042053c6b6f2bd"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/post-test-window.txt",
+      "entryAndCurrentSha256": "e715ce1643d153059a979f3f58cbb19bb85ac948063152b0c394136134407eb6"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-result.json",
+      "entryAndCurrentSha256": "a15c673ae6027f8f45f9eafb4e6e455988b3f24794f62631b343eb14bcd7e476"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-emulator.log",
+      "entryAndCurrentSha256": "8c3dfa0fd63b463cd3e125b0f09c89a3439aef8ab231fbd415872763a20f362a"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/post-test-ui.xml",
+      "entryAndCurrentSha256": "7bd493f1495623a1a92cbe7dd972eeab8b98d52cfe7a76a693eb1b7576c9dba1"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/post-test-activity.txt",
+      "entryAndCurrentSha256": "b14d5ba6062884d7a69cbb890bd871ad3e2cca1726387f647b9e2d26fe19789f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/instrumentation-viewport-corrected.log",
+      "entryAndCurrentSha256": "c0b73d6d921598d8cd3d2d8cf97e51072371cca720f0c3ed5cabff3618f972ac"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/test-viewport-build.log",
+      "entryAndCurrentSha256": "4fcec7c8c40cccc48c6be8378fab6f004df10973cf46eacc80b0fdc423369afc"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-config.ini",
+      "entryAndCurrentSha256": "8f40dee2082aa3de6f75ffbb646592f93646e9e68ff904f1eda0b1983f070abd"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-diagnostic-activity-top.txt",
+      "entryAndCurrentSha256": "4a14f155f7065c456fee3c465e1158285315e35a3458b9a4ecefa4c0afb76d4f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-final-result.json",
+      "entryAndCurrentSha256": "0da029b3d719b1752ce621e3e5bfec16d5f9157eb3b56a2c07274b4fa8145ef6"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/sheet-diagnostic-before.xml",
+      "entryAndCurrentSha256": "54580566496f9deac68be05ea98a6b02c43b60de82815b3d7c8d96febcdf39cc"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-recovery-install.json",
+      "entryAndCurrentSha256": "a820550467e4d59e849fe3581197210d3ec5b0a12b813418b56400ceee61e0f7"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-final-lastanr.txt",
+      "entryAndCurrentSha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/instrumentation-result.json",
+      "entryAndCurrentSha256": "d7396d296f1c9ab3823c67b67c5d5229776ceef9d339d4bb6c13207cc6adc23b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/instrumentation-viewport-corrected-result.json",
+      "entryAndCurrentSha256": "8012c819b242ae15630348944ac7a4c8346b53e5fc9fe929c94ab9063e343338"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-install.txt",
+      "entryAndCurrentSha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/acceptance-observations.json",
+      "entryAndCurrentSha256": "268e7e1ec0bbf12b581fb44b90c3d4864db0b65ef6edd3dea36665d659fb2a72"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-boot-properties.txt",
+      "entryAndCurrentSha256": "b37e670ddec86074ff8fffcded0249c5480b0a6f8a1350637d4f65d5314bc361"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-boot-logcat.log",
+      "entryAndCurrentSha256": "3e8e175b85191275ff0fad08d80f6a3085bb3db6227b650ce1f7193bb8c8506a"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-native-measurements.json",
+      "entryAndCurrentSha256": "0b916dc58d219f6f050a8ea011d48c4ca13eec62f3d2b0a4c450eab7679ecb40"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-final-instrumentation.log",
+      "entryAndCurrentSha256": "68245977ef7537a0b7912c08062eb0c59e959f15c222c4b049996fa225454cd9"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-safe-noresize-keyboard.png",
+      "entryAndCurrentSha256": "5af06343ab287cce5d21e38eb42d6d9aa99a065d0f8fab3c7187be10e14b570a"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-bare-resize-hidden.png",
+      "entryAndCurrentSha256": "a6402bf0644a183bab309b7ec7cd865db480dc371faac0494f844169d1190369"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-emulator-crash.json",
+      "entryAndCurrentSha256": "f85063143b86fce2bef7b0c3cf88a8a852f21b03fd37bf985db28014dbade3cb"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/comparison-recovered-result.json",
+      "entryAndCurrentSha256": "a238f14968f4a91632700d041143089254a9124b106d69fbb1ddeb9924816ef2"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/control-launch.json",
+      "entryAndCurrentSha256": "6d2b5eb1f804ff2118f17ec5c137c0c38ae353e7d8cd7eb7cfaf1be1ad1800f4"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/android/resumed/post-test-root-keyboard.png",
+      "entryAndCurrentSha256": "b54e0cdacd84a80c89cab7266b3a9c1714b6071a02a47d37f217be417869e7c8"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/checks/analysis.log",
+      "entryAndCurrentSha256": "03f8368ee578ed96b1d786c656abc2eb6f0fdab031a3f2999809a81c76eb9de9"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/checks/whitespace.log",
+      "entryAndCurrentSha256": "d6c247422b8f78c5d13ebaa7e22496aa68c7b7818b86ae484b873e29ffd7f667"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/checks/format.log",
+      "entryAndCurrentSha256": "293362861d4c1151cc5bf6df1b19c1b981f1db7011bdb4bdad4487a74f197f01"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/checks/architecture.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/checks/oracle-type-check.log",
+      "entryAndCurrentSha256": "e1b39864681396c88fe0bd119cc6efd93d375c7812eccc06b7c9dba847b14586"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/checks/hygiene.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/checks/checksum-validation.log",
+      "entryAndCurrentSha256": "b51c85fcb815c9f55c932bd3225cec728bd57e55594b7acdc9767d422721d3a4"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/checks/documentation.log",
+      "entryAndCurrentSha256": "7853889da34f00872077f241a4a0d70f5e93a26c5d744e17dee6d6d71f0aa447"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/ios/ui-test.log",
+      "entryAndCurrentSha256": "75a6ce09626653138d71be2e81c51a816856f600c07685c41e5d20a955e68024"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/ios/bare-hidden.png",
+      "entryAndCurrentSha256": "0f76ea2caf81a07a292d41e7362302ce4138056c386279f5324b2310ab83736f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/ios/mounted-test.log",
+      "entryAndCurrentSha256": "9916b854e64188f403e649e44d9ce0c1f929e1d00adcaae029f24c433ddf0850"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/ios/full-keyboard.png",
+      "entryAndCurrentSha256": "a79d7a4a01d48864bfcd835ecbb01d85cae0ec0ac8154bcfdf5f300a659a5c7b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/ios/bottom-spacing.json",
+      "entryAndCurrentSha256": "693a30e4713cee1e432cf8ae1ecebdd1056b88c6c5f5494c88c21a4c8a8f6624"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/ios/explicit-safe-hidden.png",
+      "entryAndCurrentSha256": "8da597dbfc1938274f0bbc1318723f97958ac9d22999e62b9f45316f13ecf671"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/flutter/ui-test.log",
+      "entryAndCurrentSha256": "6357d6f3281cc225fdc159435282eeb19461998946f8e68bf92629d71eaf1dda"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/flutter/public-runtime.log",
+      "entryAndCurrentSha256": "ba893f10d7915f88b634a61324c63385eaba221251983add1a0da8f0b0d7dd5a"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/flutter/bare-hidden.png",
+      "entryAndCurrentSha256": "7c9c3739857d9431973932f9d3880492527ba244653ab73e30c10629dda7665f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/flutter/comparison_main.dart.txt",
+      "entryAndCurrentSha256": "cf2e862a7295d81a3f64e07e3340fe3d065732bdf9626fce55b67506a73efd46"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/flutter/explicit-safe-keyboard.png",
+      "entryAndCurrentSha256": "76d578c827a6ce3b7df35228616aabdd7a924a941602079ccaede610838cb25e"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/flutter/explicit-safe-hidden.png",
+      "entryAndCurrentSha256": "5a14decb264e21e0742373bf791d3b2141c657c165988c25853e03de7b998c7e"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/android/public-runtime-test.log",
+      "entryAndCurrentSha256": "954767c4269e13415780020d7b6139bd00b7b5099a3b357f8a3131ca3f2ee43f"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/android/full-keyboard.png",
+      "entryAndCurrentSha256": "8c163e89d9e658a988adc1c9fa6e426d3a51b8e70b940e24c21683fc68cff7a6"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/android/bottom-spacing.json",
+      "entryAndCurrentSha256": "2b657f53c77a3b4c598ec561f64ee095b621dd292126bcdb44d73f78f4274285"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_spacing_evidence/android/explicit-safe-hidden.png",
+      "entryAndCurrentSha256": "53d49cdf88845c7ac9b6cd7996ba5b18fd742283ecc0cf1ecc7ac52d7760d314"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/90F8C7FE-5CB6-4303-86A5-85743A6654A5.png",
+      "entryAndCurrentSha256": "825a4e48e3a410928a0434da718d97d630234112b55706365825fa382cd196c3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/FC7DBF17-9DD6-48CF-BBEA-2F5CED427718",
+      "entryAndCurrentSha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/F715CD14-46EF-46EB-8E4F-D83324BD27B8",
+      "entryAndCurrentSha256": "a4c79fed3a1477718cea62784cd66bf829a0d8462ed98d144f9244c3deb47ae0"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/7B43A322-5030-47A1-AA78-9C96358916CA",
+      "entryAndCurrentSha256": "bfa77607d766b9145ad2040a6738475c6735d7c15299b50242339b162d4fe1ff"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/00AF5365-C6FB-4949-AB8E-9AAC6796BF0A",
+      "entryAndCurrentSha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/F1C00AAD-82C1-4BC7-9FAF-9BBAA6858FB0",
+      "entryAndCurrentSha256": "15204aedce18c97291b555ea7854b79c01b4ebaddd684086727f5dbe8033ceaf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/8F069930-628B-4E7F-897D-F209EBDF532B",
+      "entryAndCurrentSha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/91B448FE-7662-4EAB-BA44-9A974AC8B473",
+      "entryAndCurrentSha256": "33fe7d24c3bd88b300e0fabb543c7f781e6ede74dfea46ce6059088f4c6af794"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/82D7C31C-CC47-4B70-B29D-1470280E1F1F",
+      "entryAndCurrentSha256": "36055a9670a50c80a0dbb9e7952c52c08f1021e885eae456da8d83b2f56519e8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/065AD78C-F804-48C9-9458-0D59DD2D4A61",
+      "entryAndCurrentSha256": "15204aedce18c97291b555ea7854b79c01b4ebaddd684086727f5dbe8033ceaf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/44C9209E-0CD2-41C9-A7CB-469B93D93E9C",
+      "entryAndCurrentSha256": "9937a513ed1589f9984b24c6f57952a700e6f2bddce32a3a0972ce7b7ee3ec43"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/1D486CDE-71ED-4EF2-882C-368DCFECA513",
+      "entryAndCurrentSha256": "bc09109eb7c31b3398061d410f8f71569337c1e00c0a8263437bc982ea3b7b20"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/164F80D5-3FDA-4DEF-9701-973F8AE4C16F.png",
+      "entryAndCurrentSha256": "58eb17c4872035e8aaf2674df33d1aed54674c699e89e195f4206ce25c7bb7de"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/6FA28FAB-BCE1-4E5F-9783-C4143A982E38",
+      "entryAndCurrentSha256": "4659fe3580ae096e9dea106fad2ca0bed7b2d72dd9d47ebd3e821148201a7b1f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/96D2433C-D73E-4AC4-A5C9-7BA961409DF4",
+      "entryAndCurrentSha256": "4d6bac939090682ffff36c31682ed8bd485d1f7bebbef2aa5861c94a9529e65d"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/200FB946-93B8-4135-9560-5A239DD723CD.txt",
+      "entryAndCurrentSha256": "a105b149d7daec272083a5302a28e3e5cb96efe3325062ebd1d67c6e819e1b6a"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/C134C006-4D50-4EBF-92E6-ADB1FA4691D5",
+      "entryAndCurrentSha256": "15204aedce18c97291b555ea7854b79c01b4ebaddd684086727f5dbe8033ceaf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/401EB00B-7045-4776-B3C1-AB6946480B6A",
+      "entryAndCurrentSha256": "f1cb3d71bdde6ad701d37e953f7812dbf6423eec5888b342a27c810eb8e7799f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/675E4BEE-9D69-4758-83E4-CC6EDC235600",
+      "entryAndCurrentSha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/E55135ED-90DF-4F14-A75D-0E09760179E5",
+      "entryAndCurrentSha256": "87f1d61d23aed986db9192ef7fd868a9f9836943a87badb4515e6c75883b8f05"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/163F6477-D311-4FBD-9721-DA703430E2F4",
+      "entryAndCurrentSha256": "85c155ba5afaa343a9db29e514fbe7a8ab37977912db4fa5ca506737c06d05a0"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/3ED9BDB9-136F-4D1B-83E3-1E6B913B5354",
+      "entryAndCurrentSha256": "2a7d39dfd729f1dc69ba0e643234a87f6c32ff285a8ef2c1181c6aecefe766c7"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/86C8C777-654C-41FD-B895-E65B8041C381.txt",
+      "entryAndCurrentSha256": "a287f9ab6d79187623cf0b795e2eb805d2726d23d3d36c2555348f2b0ed16a6c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/45D9C6F1-2DB2-4313-BBB1-3563C8045472",
+      "entryAndCurrentSha256": "6c73578f0ea225d138c4d6b10a8f5b8d68a2c5c00528620137d9d3e10cefafab"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/1384D386-A376-4B1B-9339-58AE2C2FE861",
+      "entryAndCurrentSha256": "ded0f7bac59cd3a327fa04d0b2628013cd15da559144a414ec25d71aa32fbf74"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/D102BB09-DAA2-4F61-AFBC-99DBE4380AB4",
+      "entryAndCurrentSha256": "bc09109eb7c31b3398061d410f8f71569337c1e00c0a8263437bc982ea3b7b20"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/B71DCCC4-F11C-4C9F-A60F-F498B9C90532",
+      "entryAndCurrentSha256": "87f1d61d23aed986db9192ef7fd868a9f9836943a87badb4515e6c75883b8f05"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/97258659-A47E-44A1-93C9-3CE8EAE9AB19",
+      "entryAndCurrentSha256": "ded0f7bac59cd3a327fa04d0b2628013cd15da559144a414ec25d71aa32fbf74"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/84CB059E-9289-45D1-80F6-D3532346CA7A",
+      "entryAndCurrentSha256": "bc09109eb7c31b3398061d410f8f71569337c1e00c0a8263437bc982ea3b7b20"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/C4DD44FC-3693-4B3F-8872-173AE9218D33",
+      "entryAndCurrentSha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/853AC9DD-26A0-4735-875E-634D3D58628D.png",
+      "entryAndCurrentSha256": "e4c663a1edc0762f8949315060f73864be1f8498ea3dda7c0809755a396db06f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/9C5248CF-1883-4FF0-923B-7E90CC61D5F7",
+      "entryAndCurrentSha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/E691687D-597B-47A4-9B78-3FBA87FE3DA0",
+      "entryAndCurrentSha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/D8C6BC94-766E-4E4A-8749-193D255066BE",
+      "entryAndCurrentSha256": "2a3017cc0fafc3f6c5d6ec0b93ec84b7a44862ea2c46077b0c7fa1dddf37d2b3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/manifest.json",
+      "entryAndCurrentSha256": "3f0fcff183137d4e9da8a77b5d1c2fc2b4f84ca470bfbc56486d3a186070c2b5"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/99D80C1F-9EDB-4CC4-A47B-BED8274393A0",
+      "entryAndCurrentSha256": "4e0d9c7fa0d79b0f74396ad54c161a2aa07851f8bee426aa677ac9aa5645b7de"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/0A33240C-2A72-483F-8F80-7D3FA4D3BDBA",
+      "entryAndCurrentSha256": "ded0f7bac59cd3a327fa04d0b2628013cd15da559144a414ec25d71aa32fbf74"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/4E9EF0E1-6572-4732-8C3E-6E92B726B6EA",
+      "entryAndCurrentSha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/2747E082-AA9C-4FA0-8710-C07E99B15CC5",
+      "entryAndCurrentSha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/9071DCA6-A323-40FC-80C8-6C21E2A8E88A",
+      "entryAndCurrentSha256": "6b4400e6d35c1254bd8edc1f154fe888e6d2de454c74f0ecfad974a619e036a8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/AF90AA59-D651-4FB4-A562-E07D54909EA8.png",
+      "entryAndCurrentSha256": "f63a4f436f2d4e26f6dd0e318b4e4327c308e38d822b684cab54bc4a48c49610"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/C44301C3-5953-4A59-B112-FBA6F35BA213",
+      "entryAndCurrentSha256": "15204aedce18c97291b555ea7854b79c01b4ebaddd684086727f5dbe8033ceaf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/0A530D70-BED4-4B53-9EF3-CB00C50BE118",
+      "entryAndCurrentSha256": "84f04000260a3ec319486bfeca46492f4e02dbe653e114ece3f09830bc82de03"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/A00055DC-753B-4E83-B08B-FB54D2BA5F33",
+      "entryAndCurrentSha256": "4fd693b4ab28a14a02c091d91c92a1a58a225fe684f4b72f4d13700b6e43040b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/AB02BC5C-C892-4718-84CB-386A54532BD4",
+      "entryAndCurrentSha256": "f1cb3d71bdde6ad701d37e953f7812dbf6423eec5888b342a27c810eb8e7799f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/11C72663-6E63-461D-B6D6-B6E3B2E080B2.png",
+      "entryAndCurrentSha256": "34c12053a87b728abaab943b626c984f3071600cd946257ffc2efa9eea93b3f9"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/9ABA6F82-6991-41C0-9720-B1C3156A8C7B",
+      "entryAndCurrentSha256": "0e0bd19fb79bf8e5dfeaf9945139fc303caf5479c1bd841a9abe14e685e3be0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/F82CFD2C-4357-4AA3-9EDA-1C26FF1F1D3A",
+      "entryAndCurrentSha256": "bfa77607d766b9145ad2040a6738475c6735d7c15299b50242339b162d4fe1ff"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/FE0CC8EE-FDDC-475C-8D3B-6D88058BF2C4",
+      "entryAndCurrentSha256": "3bc3f083b8bd6883d3b4c4a74c4c9703e9ec4d90eb359101f44d400d0a202f49"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/77B54589-95AA-458F-9675-C3E7B2D1627D.mp4",
+      "entryAndCurrentSha256": "89346d73afe33893926c5bbd73e59fbe47ac82006ee31fbf37bb8172d3ef927f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/C95337CB-1A8C-47AA-B6F4-022FEC9221AD",
+      "entryAndCurrentSha256": "2e7ab816ccbd143ac81e708022c762ae044a01ce264037ea9dad3d732baa85ab"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/FA7747B8-62EF-49A7-BC8D-2344036DB702",
+      "entryAndCurrentSha256": "7219b437079edabd11feaf3023bc345286e70b9953fee32be87ac15cf8bf88c7"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/ios_ui_attachments/3CFD6B10-7737-4FE9-9F1E-3F39AA0112DA",
+      "entryAndCurrentSha256": "098bb0e0149045c86e5ba5a782743569657be345d55032c3417e717e98f91c6f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-route-sheet-attached.log",
+      "entryAndCurrentSha256": "6e849bc004b497e1b810423c3a07c332e8d3db2cce9fb681920bf9ec7f513930"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-settled.log",
+      "entryAndCurrentSha256": "0ec4d6befa95cdf630a0e0ab283477ce48c2af8a9f1b99960d7d23407dbc9814"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-emulator-build.log",
+      "entryAndCurrentSha256": "6af07f9dd9ea70c455e3e38777418e12dee63e277842ea915a20fb7ed949ef09"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-after-build.log",
+      "entryAndCurrentSha256": "571b455106fdfd01ac5814fd0e597d9bbb1dce44df3d68688c6e0be063e28dd3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-intersection.log",
+      "entryAndCurrentSha256": "1d9c7ed3992b7aa6c3c60758e1290c506fd803327b691b961903afee4199e635"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-native-docked-before.log",
+      "entryAndCurrentSha256": "15bfa4799b808a2aaebdc0cb1bbe4237227d7ea6c2d80149301608919003a209"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/native-range-before-summary.json",
+      "entryAndCurrentSha256": "db6d0119f4feba370c17a4678b3f51d15cd729cb2156c99057ef7f3a03650dfb"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-ios-manual-selection.log",
+      "entryAndCurrentSha256": "64479c71d1d90e99d42c92e03256b11979fdfadc286c577ea216356fad667ee7"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_anr.md",
+      "entryAndCurrentSha256": "d1fd26793048dcd423d0381747cfcfdbfd7504db763dcc405ed9476c12b6feca"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-post-reboot-excerpts.txt",
+      "entryAndCurrentSha256": "838cc25e9d692a7dc409185eec1b48a95b94fe57e80a76f069ee8a56d18eb7e9"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/ios-manual-selection-summary.json",
+      "entryAndCurrentSha256": "69a51c964f58aa244bfe09f0ed0f1ae69e9089d5783a43c45469ba20c49ff99a"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-range-regressions.log",
+      "entryAndCurrentSha256": "e9879a72f2c2077c68c9c3f2c964ad9207bad8f04477de874e9ad0d26d31b9e9"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/changed_files.json",
+      "entryAndCurrentSha256": "495a82323c3ccfe8f973da040ceb8aee237c7e80ae09dc655f18ebb59a2df5e8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-after-native.log",
+      "entryAndCurrentSha256": "5bafcf1700d43d27c2d9f0f5a5ce55d925073df32186c6492da8b2f9d018e6c9"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-ios-range-stub-executed.log",
+      "entryAndCurrentSha256": "fccb3ee40bcfd244b4101d7ba473f1efe7f57234f13d532a977def1b605dd0d8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-full-harness-corrected.log",
+      "entryAndCurrentSha256": "bf300f4bc148297dba19e806ef2c7013b9212848ed3d35b16d934c5eafa50b8b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-continuation-architecture.log",
+      "entryAndCurrentSha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-anr-cold-top-threads.csv",
+      "entryAndCurrentSha256": "fbb826222b7896be33e5a9d23c36325598830bb039ea656fc7c3512c0cac016e"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-anr-cold-launch.pftrace",
+      "entryAndCurrentSha256": "37b07ec9fa28d72495e265fa3890727c165e7317b248f988ced6845be958bb04"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/rotation-regression-summary.json",
+      "entryAndCurrentSha256": "6c7cbdc224ebb9a53069f465e43d9d998328de5a15e8b1951054e1c30a4ab3fa"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/route-sheet-measured-summary.json",
+      "entryAndCurrentSha256": "639abf9e4c09c58b448f7bf656022cd25a1b5f07dc18616aa624b32e1cbae13c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-manual-settled.log",
+      "entryAndCurrentSha256": "be60b0371ea88a4c47f92ab214e2d492cfa65e7829f23a4bbd015553fd90496f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-before.mp4",
+      "entryAndCurrentSha256": "ff31a5cc06d4d1b5c81db0c4fd7ca5be58de030a3f03c8fddca5188b84e228f5"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-final-public-launch.log",
+      "entryAndCurrentSha256": "dcfb981dd8756cffe93b32aaa61d68b102537a1560dccf95a17c203884d1b9c3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-renamed-scaffold-tests.log",
+      "entryAndCurrentSha256": "4f81ed07d63030dccf1307bf626c3ea43897f8081bdf4175d2e68720edf979f2"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-restored-ime-setting.log",
+      "entryAndCurrentSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-before.log",
+      "entryAndCurrentSha256": "f038a515551145e6c9e088e64f5173ee2f8b98645093efe2213ed25f5f52bab9"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-intersection-harness.log",
+      "entryAndCurrentSha256": "c9e9c235dfd1853c1b6f1107402f11fde3ce48c876446f36ab7547d47bd9d47c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-final-native.log",
+      "entryAndCurrentSha256": "aaeb7edf372e2fe7b60a9b4d41691621aaec223a51e447e0b156aa66e0162069"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-anr-cold-launch.txt",
+      "entryAndCurrentSha256": "e5c492a9848eacb01bce8e73873c6bebc33c57fde72d58144d2f8cb18653d1c7"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-intersection-reconnected.log",
+      "entryAndCurrentSha256": "ae73be07b2a28fe9c4d994b488a568d410f2f0c82902afd1b9fe3eea65c989bf"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-before-native.log",
+      "entryAndCurrentSha256": "fc2f255915baaae3b61bbee9cf68632e8a5af5ca8ff4675816046e84f2fde19c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-native-range-before.log",
+      "entryAndCurrentSha256": "7244c8ec075c7291f1e500bfb3f5c12743d1c54b8bf1c9125d4673fc3728ec72"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-full-native.log",
+      "entryAndCurrentSha256": "2fe7c5d062556b4b43e89aaa1443c7047bda4b920b76c8094d39407f878f0087"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-final.mp4",
+      "entryAndCurrentSha256": "c52dcf3376f02b2657af56e4b04aca77f6a8cdb0fc7da4ef133d7eea94b85750"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-system-excerpts.txt",
+      "entryAndCurrentSha256": "195ecaa18b611f69410e24199abcc1cb92c4b8821a7697b18ff4f62d263b5274"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/README.md",
+      "entryAndCurrentSha256": "3fcc02f86fbe53ec7ddd103afc73bfee11f4c9c806bb4ee6012d33b31b717eeb"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-continuation-format.log",
+      "entryAndCurrentSha256": "9d32a85b37c7405335ad87f2890627198fad7dfd2496f243b8bdf7ea5eff025b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-anr-cold-main-states.csv",
+      "entryAndCurrentSha256": "9720b30956fb8285d0598d29a078640cc8e5fe0a9b765931982c20e01f61e9ad"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-range-unit-after.log",
+      "entryAndCurrentSha256": "ca214a487d06d3aa127fb1902ea21ec2529adbf2254881b0d0cfafa3411fb04a"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-settled-native.log",
+      "entryAndCurrentSha256": "c8610bb743d06e343674c7a6477aada4f7931c50acbdd6040edabbae4113dc5c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-full-ios-residual-padding.log",
+      "entryAndCurrentSha256": "cde6f7a7a4f53fa70942f6296ba1a269c1cd4212e682f4ed982fe283d64b24ad"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-create-root-test.log",
+      "entryAndCurrentSha256": "46a91e4de6093b65ad06b40d5981de3b11fb536a24f9bdb2ff5ba43083dce89f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-ios-manual-selection-ui.log",
+      "entryAndCurrentSha256": "d409ab9eb39e97edfbc095238e0d5bea562dd72dd5bda38f416c9948f3020aee"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-harness-final.log",
+      "entryAndCurrentSha256": "27199d7da7dbf0e95bc01371296cd9fa28d376dddf3dabf88df0ade3e0afd802"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-docked-before.log",
+      "entryAndCurrentSha256": "92f392fbf3d01cf3da7f1adf361466806ea6c1602ebc324649b133568dc118f9"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-create-test.log",
+      "entryAndCurrentSha256": "96e05de75fa9a3d5d1af184e49ae5a1f9eca9ad28d0c9c701e9dad89bacd250f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-normal-launch-excerpts.txt",
+      "entryAndCurrentSha256": "6013d7273b07672aeeb40908de74858e8abf7acd44656b9cb80de30947f02e43"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-generated.log",
+      "entryAndCurrentSha256": "84b4483bc3d006a048a34521f401960b052ea38aae03b4b2058a890699ff050d"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-manual-route-fixed-before-range.log",
+      "entryAndCurrentSha256": "96d930e304302219eaa665572e365174af0803b04ece0de1d40ea4d0c08f1166"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/range-after-native-summary.json",
+      "entryAndCurrentSha256": "c0742b88d2cef7dfdbf43ecf96c77a2efa72d0b7302a6eaee8d55ee80e45cf04"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-after.log",
+      "entryAndCurrentSha256": "5464f99ecece4d40e07ceb9520b4332d8c8a406941a240d595ada339c8e41b0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-generated-build.log",
+      "entryAndCurrentSha256": "517ca52c90e7eb2fe1346f8674c236a50cae21d93f8ae5131ccd03531f28224f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/ios-manual-selection-ui-summary.json",
+      "entryAndCurrentSha256": "acb1ff813675eb92bf4d9acebff91044d38795fc8dac4b7a4dbab8d66495e96f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-trace-stats.csv",
+      "entryAndCurrentSha256": "de1fcdb42e4ff69e9230519c2fa643034be9786a3bcf72ea1e6febb651359e0b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-work-count.log",
+      "entryAndCurrentSha256": "a7a81833b864c7588beb281e4797744f9162d0ccb94d5fb79a5b3eb19a851195"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/ios-manual-native-samples.json",
+      "entryAndCurrentSha256": "115e7de86b3da38002e151a60e3f30f08b06205447ef0541dbcf1e5e99b35beb"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-ios-range-stub.log",
+      "entryAndCurrentSha256": "56347e0319ac5581717291092288a183ac0b852bbf06a2d95fd5ead0cdcb6c5b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-android-range-unit-before.log",
+      "entryAndCurrentSha256": "30649df048fa7e364982f0169c2476135895e63cf1ada5a6d04f6a853818c092"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-full-ios-after.log",
+      "entryAndCurrentSha256": "320d48b33d453106f464c4eaa9a9eba7d3f8225db69f0fc6e23f0082e6efc334"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-full-harness-build.log",
+      "entryAndCurrentSha256": "bb0ec466884246e3323577641a7eed3f6ab988bed1336fdb3d541aa1901b8908"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-rotation-regression.log",
+      "entryAndCurrentSha256": "4fecf91d1861b3ea795a2c7edf9e56fa5225e4a33507db0d8b0633eb943cb060"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-full.log",
+      "entryAndCurrentSha256": "2cb5a82f12cec51cd7222216b5fcb5874e1bd7cfe521e02ca0c144675d5efaf3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-after.mp4",
+      "entryAndCurrentSha256": "37f276fa65ef7146eedfe1700727d3106d49dad74ed3fe46052fceeace135779"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-intersection-native.log",
+      "entryAndCurrentSha256": "aaeb7edf372e2fe7b60a9b4d41691621aaec223a51e447e0b156aa66e0162069"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-route-sheet-measured.log",
+      "entryAndCurrentSha256": "54a43615d8d75bab94f6812d7559e4cb786d20f52ac8f2d6d1523d2daff0e700"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-recovered.mp4",
+      "entryAndCurrentSha256": "c44e2503039057bf18fa5deb21ded3333af8d43ef1e6eb2b827435ee9d87c1af"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-dart-range-after-ack.log",
+      "entryAndCurrentSha256": "0ec6743b7995251d4cc2c4acaf97a14a818eca38d84516ddccc6316c17c9acff"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/full-ios-residual-padding-summary.json",
+      "entryAndCurrentSha256": "029bfc795aedd7e49f43f828388f5999aab83204e6d7466ca6d1b4ea6ccf133a"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-range-after-native.log",
+      "entryAndCurrentSha256": "52e18c57bfc7526c531494a2d3a0c1cea3ed5bb0cbe5cb3d3f783314b3535b30"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-manual-selection-after.mov",
+      "entryAndCurrentSha256": "85444ccdeebc51a8da319fde0f820d917d87a3ebff8a834cd9094b6a5eb6d688"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-second-sheet-final-check.log",
+      "entryAndCurrentSha256": "bfd7eb6cc45dcfc90228fee66790bc6ac238657b3ccf9b182068a67deb00a5d4"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-manual-route-fixed-before-range.mov",
+      "entryAndCurrentSha256": "457a587d85b3171bed77ab7cfbbc22f63a9350b9508f8d001690106164acda15"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-route-local-after.log",
+      "entryAndCurrentSha256": "9b2aea8ad2ff31d5bd4bdce302f13d9eced734c53bb3daec2a41be5f815547fb"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-full-ios-scoped.log",
+      "entryAndCurrentSha256": "c03e87cb1778764acb98834018a9fe08a822a717f6c117f99d11a0cb07a3021f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-continuation-analysis.log",
+      "entryAndCurrentSha256": "9360e54fd49663127769d5059c1bafe6b6886112df98f485fb88bb38f5a436cd"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android-anr-report.txt",
+      "entryAndCurrentSha256": "599aeb34b73672a91f21f83093b7f81dfeb4e074c57efd587c06cd2402f6d8f1"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/natively-15b-continuation-hygiene.log",
+      "entryAndCurrentSha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-06.xml",
+      "entryAndCurrentSha256": "3dfc933f5bb868734ce5f4ad03f87125041c0cb8f5918b19594d2860b7bbdae8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-07.xml",
+      "entryAndCurrentSha256": "a206a38d05fb833096413e0e0089dd058a4ded92d892b1bfd6bf3333998dbdc2"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-05.xml",
+      "entryAndCurrentSha256": "d43524e4fae66c44cffd70d6961731b2ffdc2bb337b7299e19c833b54aa35ade"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/final-exit-info.txt",
+      "entryAndCurrentSha256": "95e6de86ad9d91dbe1c4157d7e091e757eea1b00ca6ab7f2c2f240a308b91cd7"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-initial-test.log",
+      "entryAndCurrentSha256": "91fc7eccc72734a1ffb61e7a26afac4fcff1ae1e2c09f75f859d5aed01f59300"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/target-health.txt",
+      "entryAndCurrentSha256": "b027952932eca3b55b89e62cb156e937aab7dc9b607a48ee2819550dd84dcdb8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-hide-native.log",
+      "entryAndCurrentSha256": "1451010947ecc361045e5f05ff52fd9dab0230aa930e365876d94dc68f9e6b60"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-04.xml",
+      "entryAndCurrentSha256": "d56a550f833177a5d5f25fc0d82210fdce114ec3cd68fa90e2a62fa41ac58c59"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/changed_files.json",
+      "entryAndCurrentSha256": "122dc0d149d0a92b6e6e43e97c2a8a800cfcefac45db077fb81028f73ca8cd72"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-01.xml",
+      "entryAndCurrentSha256": "915156591efd6509a12f4092ebff781bd002ade4494510c8b4fe58eea1423dcb"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-03.xml",
+      "entryAndCurrentSha256": "d5a928aadba5d9159b371a58bf060f75b12b7ecc265c46b8314e55d31f8e900f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-final-complete-log.txt.gz",
+      "entryAndCurrentSha256": "a35fc6b4ade87efc1d3aefc2bff34263504a3e7a9c9f367ea00952b8fa9ea2c8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-02.xml",
+      "entryAndCurrentSha256": "669aa674a3e9e25dd5eb3be6d9c7291090b4f8d072d2f6f5630ed6cc28875cff"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/test-build-hide.log",
+      "entryAndCurrentSha256": "791f0ee0bf1efe443ab3cb3fa44325d46558a8a3a6bd1787cb302ee5563c92c6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-hide-test.log",
+      "entryAndCurrentSha256": "f032745e0e68791bcdee74320bd997de31e7b54796562379e034843a2808de4c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/test-build-initial.log",
+      "entryAndCurrentSha256": "316defddcc21de5f1ca79a0223dd77668c431ce4af1eb24c27962eed42d0d56f"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-first-complete-log.txt.gz",
+      "entryAndCurrentSha256": "c9d29f4f624b58cc1fdf82ab12caf77caf8085782500fac92c59fe8373024703"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/test-build-visible.log",
+      "entryAndCurrentSha256": "791f0ee0bf1efe443ab3cb3fa44325d46558a8a3a6bd1787cb302ee5563c92c6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/pixel9-emulator.log",
+      "entryAndCurrentSha256": "25250b9dd26553dc531cc3febdb33d677a4b715fc8bf1ed272136e2ca2587048"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/restored-cli.log",
+      "entryAndCurrentSha256": "2e1737eda8690aa66b4cae86e4e411576b2e978849f42cfa31c2f0c6b1d7d91c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/README.md",
+      "entryAndCurrentSha256": "1d212314fe2de8e2647bb0f20bd80131ab8a42c201636716a5f4fb643179fcd8"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-keyboard.png",
+      "entryAndCurrentSha256": "c7fddc95b406a13f33dcc67d5a88ef4819e2d5e2dd3d06075c7ae84c82adecd7"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-complete-log.txt.gz",
+      "entryAndCurrentSha256": "c334d2d2a3fe21454450b4ed8b75ab6d23d1092953c58d8b640170f04d6f6fe3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/restored-public-ui.xml",
+      "entryAndCurrentSha256": "2c4d39a794f955c5bca26967deb3249b02caba4f2499cc80b033e0fbb5a1c7cd"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/cli-launch.log",
+      "entryAndCurrentSha256": "1489f1b96c1b9d46baee5ceec8f4616d247e3d10f774239eb28c96014b5fbe5c"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-initial-native.log",
+      "entryAndCurrentSha256": "957b31060f2c12a410e3d08bacaedc91981951e4d035db73b0240e19f2fd78cb"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-visible-native.log",
+      "entryAndCurrentSha256": "ca2fd178c8e7421e678d3431194018365b016a1f235e79a2baa73ec0835a74fe"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/pixel10-health-excerpts.txt",
+      "entryAndCurrentSha256": "b3fab877536b427162703732f437db0d25a5be8dac2153751120ac6d01bd81b6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/sheet-visible-test.log",
+      "entryAndCurrentSha256": "0a0d961b0d34a1e985e55497d87559a6f1dbd5408448f773a2a670173671e4d6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-09.xml",
+      "entryAndCurrentSha256": "f3e85e57586ecd14c776992eae11a0b781cbb561debb31d3b8e08e6087aae44d"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_final/normal-08.xml",
+      "entryAndCurrentSha256": "9a87ccd6fba68143d5168cc11b1a4cae9fdeb27360593d9afd8547c83454e483"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-final.log",
+      "entryAndCurrentSha256": "8f342bbe00af2227cdb60e91033e3d129ad52ee835ea3d6764bef3d2307a7a4e"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-final-host.xml",
+      "entryAndCurrentSha256": "ced208c54f58cb703a8e9fc457f7577b267c3dbc2b54e9373cca1013c06933fa"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-attached-ancestor-fixture.log",
+      "entryAndCurrentSha256": "dee5a7dbe38f0a0f59c7ec6273ad2d609fe87ab96c9ff6431342818f8458b701"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-demo-restored.log",
+      "entryAndCurrentSha256": "f9151fecbe17b9017ba921fd0f5f976ef2ec5e9a346aca61fdc7b3ac6659fa9e"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/changed_files.json",
+      "entryAndCurrentSha256": "cfa33bd4b23933fdca2ada4ec6ff7a017dd425d8089059bc254e861d6032bfc6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/current-anr-events.log",
+      "entryAndCurrentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-after-fixture-gap.xml",
+      "entryAndCurrentSha256": "13397c3c83e5cb9ff4b315a311cd00df452a2e79f2d692ce5a45a7290b1b08b6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-flush-before.log",
+      "entryAndCurrentSha256": "c3488462092a60847c03e508db64257e768529dd371b1561f3e74a15ddf60179"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-root-keyboard.png",
+      "entryAndCurrentSha256": "0cba32b6c1f31f142d1bc6c8cf1a1bfa6efb5525197a670f33ad56176bb5deff"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/instrument-build-first.log",
+      "entryAndCurrentSha256": "718a6b74ee2d114480df1ac9a48ce10187cbec744c86e5c785a14b91a82c2248"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-done-focus-failure.log",
+      "entryAndCurrentSha256": "00223ef1834103b0779351dda590d01234f9ce14e5e49007adeddcfb0c698903"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-unattached-fixture.log",
+      "entryAndCurrentSha256": "dc1cea70753842e9a182df143a2861fd14641642e8e6b7f88862b928906b3049"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-before.log",
+      "entryAndCurrentSha256": "7721e0abd72a3d500aaa8144213d2749609bd55cd27f12b89f6630d702982ec4"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-done-sheet-keyboard.png",
+      "entryAndCurrentSha256": "9ed428df3a17222e9b20f99a5e6196eec20d91a87867586867c919ef79c32c48"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-demo-build.log",
+      "entryAndCurrentSha256": "63b06f43d948e875a962e9144d7998fcfce89388970d85d13445cb66a3a40788"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-fixture-check.log",
+      "entryAndCurrentSha256": "dc9056f99e5f727ff6289b43c9ed5c88b3d28fa57859ed2f5818edd8d4e49db3"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/README.md",
+      "entryAndCurrentSha256": "8b63328f1f29080b8e4fdbf23043b5449e2eafd31a9e3ee7947be3b6fc3dbb67"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-done-focus-failure-native.log",
+      "entryAndCurrentSha256": "b6efe39b3312f04737a9dacecad3c517e3caf01e638489783cab1a7e4c24ac5b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-sheet-keyboard.png",
+      "entryAndCurrentSha256": "f688003da07e55aca0de996a7046855af12a9fb613dde2e5334bc04b570722ca"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-attached-fixture.log",
+      "entryAndCurrentSha256": "74ab2de6bb74851155a428a58d5201f05a6a846e501a8e0b07a3814879330dbc"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-fixture-source.log",
+      "entryAndCurrentSha256": "80202a24986869e93ed82670a6505b0768bdafcff27de43a43f29dcac1df5ad6"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-final.log",
+      "entryAndCurrentSha256": "3c0c61ba9cc08d7e528b0d966d8966743d7f6108ac33ba4d3dfceb4bb16444f0"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-final-native.log",
+      "entryAndCurrentSha256": "f30b583d9d5ce5ab6f5194ffa17adf313676cc02342ac4c3a0644e260718019b"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-final-route.xml",
+      "entryAndCurrentSha256": "fd88aa905ef2c17b605bcb4dd711be2c1b3f32cad8233ddd9fab9e5acec5fa87"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/instrument-build-final.log",
+      "entryAndCurrentSha256": "8bcb2c1b3902627052a7d96687be8634c1f9d12b0001c2a5acd3a7745ad10c90"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/public-final-geometry.log",
+      "entryAndCurrentSha256": "8c9ba7d8d99ce7b6fd844ba415abe81d48b9d42ce2e340422430461283f4d24a"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-after-fixture-gap.log",
+      "entryAndCurrentSha256": "c0cd2d7a64bf015081678898e19ab8e19ef8dbcecec9a5189040962328187197"
+    },
+    {
+      "path": "docs/tasks/phase_15b_evidence/continuation/android_viewport/unit-flush-before.xml",
+      "entryAndCurrentSha256": "f8ccb9dbfa4ef4f55c8a996936baf37c5c60271618bb396b4b4bd24a4f4b4c6d"
+    },
+    {
+      "path": "example/navigation/lib/main.dart",
+      "entryAndCurrentSha256": "2a9beec9936f429b3b60a33372ae3dcf233d47359cb4daf405a08c515c8db735"
+    },
+    {
+      "path": "example/navigation/lib/src/app.dart",
+      "entryAndCurrentSha256": "7401b7e73fc2e75c999ad7acde5c2ad12325bf641a5352cc287b28222b9f560c"
+    },
+    {
+      "path": "example/navigation/lib/src/theme/palettet.dart",
+      "entryAndCurrentSha256": "78f0a7e1604c1c151adb62fc4e98da6d5e1cd3745f918ec79a7afc85dcabb0cf"
+    },
+    {
+      "path": "example/navigation/lib/src/pages/home/home_page.dart",
+      "entryAndCurrentSha256": "8580e0ced219320e0d908053451d9335d8e4ce04e9d35c2cf03ac50cf202e959"
+    },
+    {
+      "path": "example/navigation/lib/src/pages/auth/signup/signup.page.dart",
+      "entryAndCurrentSha256": "1b7fffe88f71dd24a5f915a387034cf656ba2d909688734d02dc566e3b905788"
+    },
+    {
+      "path": "example/navigation/lib/src/pages/home/widgets/get_started_sheet.dart",
+      "entryAndCurrentSha256": "005211ffb4e708fe61ab459f6e0905eabe6274452ddee857fc2ef8dadaf397b2"
+    },
+    {
+      "path": "example/navigation/lib/src/pages/home/widgets/welcome.message.dart",
+      "entryAndCurrentSha256": "8da1c7d2da7c572ac307dbcb63b8d6a7344045d5a123ab2af8e3e84b708d32d1"
+    }
+  ]
+}

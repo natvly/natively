@@ -1,0 +1,82 @@
+[
+  {
+    "phase": "ready",
+    "id": 7,
+    "enabled": true,
+    "label": "Save",
+    "bounds": "[60,426][1220,642]",
+    "fontScale": 1.3,
+    "textSizePx": 56,
+    "textHeight": 76,
+    "nativeFocused": false,
+    "accessibilityEnabled": true,
+    "accessibilityLabel": "Save",
+    "retained": true
+  },
+  {
+    "phase": "disabled",
+    "id": 7,
+    "enabled": false,
+    "label": "Save",
+    "bounds": "[60,426][1220,642]",
+    "fontScale": 1.3,
+    "textSizePx": 56,
+    "textHeight": 76,
+    "nativeFocused": false,
+    "accessibilityEnabled": false,
+    "accessibilityLabel": "Save",
+    "retained": true
+  },
+  {
+    "phase": "reenabled",
+    "id": 7,
+    "enabled": true,
+    "label": "Save",
+    "bounds": "[60,426][1220,642]",
+    "fontScale": 1.3,
+    "textSizePx": 56,
+    "textHeight": 76,
+    "nativeFocused": false,
+    "accessibilityEnabled": true,
+    "accessibilityLabel": "Save",
+    "retained": true
+  },
+  {
+    "phase": "renamed",
+    "id": 7,
+    "enabled": true,
+    "label": "Saved",
+    "bounds": "[60,426][1220,642]",
+    "fontScale": 1.3,
+    "textSizePx": 56,
+    "textHeight": 76,
+    "nativeFocused": false,
+    "accessibilityEnabled": true,
+    "accessibilityLabel": "Saved",
+    "retained": true
+  },
+  {
+    "phase": "covered",
+    "calls": "1\/1"
+  },
+  {
+    "phase": "restored",
+    "id": 7,
+    "enabled": true,
+    "label": "Saved",
+    "bounds": "[60,426][1220,642]",
+    "fontScale": 1.3,
+    "textSizePx": 56,
+    "textHeight": 76,
+    "nativeFocused": false,
+    "accessibilityEnabled": true,
+    "accessibilityLabel": "Saved",
+    "retained": true
+  },
+  {
+    "phase": "removed",
+    "registryAbsent": true,
+    "listenerAbsent": true,
+    "parentAbsent": true
+  }
+]

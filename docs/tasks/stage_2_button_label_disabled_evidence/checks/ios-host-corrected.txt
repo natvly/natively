@@ -1,0 +1,23 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] NativelyIos
+[4 / 14] NativelyIos
+[8 / 18] NativelyIos
+[12 / 17] NativelyIos-product
+[14 / 19] NativelyIosTests-product
+[16 / 19] NativelyIosTests-product
+[18 / 22] NativelyIosTests-product
+Build complete! (4.00 secs)
+Test Suite 'Selected tests' started at 2026-10-11 14:50:50.435.
+Test Suite 'NativelyIosTests.xctest' started at 2026-10-11 14:50:50.436.
+Test Suite 'NativelyIosTests' started at 2026-10-11 14:50:50.436.
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledUsesExistingPropertyAndEventLifetime]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledUsesExistingPropertyAndEventLifetime]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific]' passed (0.000 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-10-11 14:50:50.438.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-10-11 14:50:50.438.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'Selected tests' passed at 2026-10-11 14:50:50.438.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds

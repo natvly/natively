@@ -1,0 +1,7 @@
+Analyzing natively (antigravity)...
+
+warning - example/navigation/lib/src/pages/auth/signup/signup.page.dart:10:13 - The value of the local variable 'email' isn't used. Try removing the variable or using it. - unused_local_variable
+warning - example/navigation/lib/src/pages/auth/signup/signup.page.dart:10:20 - The value of the local variable 'password' isn't used. Try removing the variable or using it. - unused_local_variable
+   info - packages/natively_widgets/lib/src/button.dart:26:5 - Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?'. - use_null_aware_elements
+
+3 issues found.

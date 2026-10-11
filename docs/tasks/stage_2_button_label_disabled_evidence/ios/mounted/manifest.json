@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "7AF6EE6F-D3B9-4A5A-90BE-E0B08C973B3D.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-label-disabled-native_0_02E2350A-F62A-4A2D-BE79-4C97DB9C0CEA.json",
+        "timestamp" : 1791727155.463
+      }
+    ],
+    "testIdentifier" : "RunnerTests/testButtonLabelDisabledMountedInspection()",
+    "testIdentifierURL" : "test://com.apple.xcode/Runner/RunnerTests/RunnerTests/testButtonLabelDisabledMountedInspection"
+  }
+]

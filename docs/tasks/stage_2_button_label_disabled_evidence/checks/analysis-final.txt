@@ -1,0 +1,6 @@
+Analyzing natively (antigravity)...
+
+warning - example/navigation/lib/src/pages/auth/signup/signup.page.dart:10:13 - The value of the local variable 'email' isn't used. Try removing the variable or using it. - unused_local_variable
+warning - example/navigation/lib/src/pages/auth/signup/signup.page.dart:10:20 - The value of the local variable 'password' isn't used. Try removing the variable or using it. - unused_local_variable
+
+2 issues found.

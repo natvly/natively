@@ -1,0 +1,98 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "FE586A14-D8D9-4063-8527-2B3B3AA434E0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-removed_0_55110AC0-DC28-449B-8B94-0CBAB6EA4AF5.png",
+        "timestamp" : 1791727153.099
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "4EA15148-4C20-465D-B3B2-4FA2AD087670.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-new-tap-2_0_4982BF3C-5235-4B35-88B6-264FB570CBEF.png",
+        "timestamp" : 1791727150.058
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "872B6F74-4289-46C5-8760-3D2929F40BCE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-restored_0_ACBE3890-0332-48A7-AD0A-5AFDAB369637.png",
+        "timestamp" : 1791727147.033
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "4B0AB494-F364-40FB-89E6-89AC2700D2BD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-renamed_0_F77E1366-5854-4AB8-B923-7472C4C4B204.png",
+        "timestamp" : 1791727137.81
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "E4E1A780-F9A5-4789-B1D0-7A418CFC8E2A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-new-tap-1_0_49C84019-939B-4F78-BBCA-BC064C8A4D13.png",
+        "timestamp" : 1791727134.748
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "A741627E-3AFF-4B43-9739-7256EA951704.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-reenabled_0_4673CE73-23FE-4E90-81E9-528A2F00CD5D.png",
+        "timestamp" : 1791727131.702
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "AFBA256D-DEE2-4228-B70E-8EB872E3585F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-disabled_0_8E2D8973-E25F-45F1-824F-515C78952A3B.png",
+        "timestamp" : 1791727128.671
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "50FFD8C8-A5E1-484C-8AA8-0D7A28009E09.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-disabled_0_63E8130A-03F1-4D8C-8F36-4CDAE31DA593.png",
+        "timestamp" : 1791727125.934
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "7C022426-F2EF-4733-9E9B-34326AC9E0DA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-old-tap_0_D463AD44-304B-46FD-8596-09B548F71297.png",
+        "timestamp" : 1791727122.914
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "8C2CDC8E-ADF6-42EF-8A9A-E4586BE523E6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "button-ready_0_A43EB9D7-577E-4EE2-A8CC-130FC5EEF66A.png",
+        "timestamp" : 1791727119.73
+      }
+    ],
+    "testIdentifier" : "ControlTests/testNativelyButtonLabelDisabled()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testNativelyButtonLabelDisabled"
+  }
+]

@@ -1,0 +1,68 @@
+import json
+import re
+from pathlib import Path
+
+# Shared system clock permits callback/commit comparison without wall-clock skew.
+rows = []
+log = Path(__file__).resolve().parent / 'public-mounted.log'
+for line in log.read_text().splitlines():
+    if 'MOTION_PROBE ' in line:
+        row = json.loads(line.split('MOTION_PROBE ', 1)[1])
+        row['source'] = 'UIKit'
+        row['ticks'] = int(row['ticks'])
+        rows.append(row)
+    elif 'MOTION_DART ' in line:
+        match = re.search(r'MOTION_DART (\d+) (.+)', line)
+        if match:
+            rows.append({
+                'ticks': int(match[1]),
+                'event': match[2],
+                'source': 'Dart',
+            })
+
+rows.sort(key=lambda row: row['ticks'])
+clock = next(row for row in rows if row['event'] == 'clock')
+milliseconds_per_tick = clock['numer'] / clock['denom'] / 1e6
+starts = [row for row in rows if row['event'] == 'will-enter']
+interesting = {
+    'will-enter', 'will-return', 'didHide-enter', 'didHide-return',
+    'root-env-deliver', 'root-env-return', 'route-refresh', 'route-sample',
+    'route-env-deliver', 'route-env-return', 'sheet-layout-enter',
+    'sheet-layout-return', 'action-setFrame', 'native-commit-enter',
+    'native-commit-return', 'canonical-commit-enter', 'canonical-commit-return',
+    'materialise-enter', 'flush-engine-enter',
+}
+prefixes = ('event-enter:', 'handoff:', 'runtime-frame-return:')
+
+result = []
+for index, start in enumerate(starts):
+    # Include the preceding focus commit to expose nested keyboard notifications.
+    window_start = start['ticks'] - int(50 / milliseconds_per_tick)
+    window_end = start['ticks'] + int(1000 / milliseconds_per_tick)
+    events = []
+    samples = []
+    for row in rows:
+        if not window_start <= row['ticks'] < window_end:
+            continue
+        timed = dict(row, ms=round(
+            (row['ticks'] - start['ticks']) * milliseconds_per_tick, 3))
+        if row['event'] in interesting or row['event'].startswith(prefixes):
+            events.append(timed)
+        if row['event'] == 'sample' and row['ticks'] >= start['ticks']:
+            samples.append(timed)
+
+    print('\nTRANSITION', index + 1, 'clock', clock)
+    for row in events:
+        details = {key: value for key, value in row.items()
+                   if key not in ('ticks', 'source', 'event', 'ms')}
+        print(row['ms'], row['event'], details)
+    result.append({'notification': start, 'events': events, 'samples': samples})
+
+# Run in a separate output directory; retained evidence is read-only input.
+Path('derived-timeline.json').write_text(
+    json.dumps({'clock': clock, 'transitions': result}, indent=2) + '\n')
+Path('derived-trace.jsonl').write_text(''.join(
+    json.dumps(row, separators=(',', ':')) + '\n' for row in rows))
+print('\nRows', len(rows), 'samples', sum(row['event'] == 'sample' for row in rows),
+      'drags', sum(row.get('drag', False) for row in rows),
+      'deceleration', sum(row.get('decelerating', False) for row in rows))

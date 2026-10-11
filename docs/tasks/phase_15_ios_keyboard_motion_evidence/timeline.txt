@@ -1,0 +1,166 @@
+
+TRANSITION 1 clock {'denom': 3, 'event': 'clock', 'inheritedDuration': 0, 'numer': 125, 'ticks': 7100344008787, 'source': 'UIKit'}
+0.0 will-enter {'begin': [0, 874, 402, 0], 'curve': 7, 'duration': 0.3833, 'end': [0, 529, 402, 345], 'inheritedDuration': 0.3833, 'root': [0, 0, 402, 874]}
+0.111 root-env-deliver {'height': 874, 'inheritedDuration': 0.3833, 'inset': 345}
+0.205 event-enter:__natively_environment__ {}
+1.203 root-env-return {'inheritedDuration': 0.3833}
+1.259 route-refresh {'bounds': [0, 0, 402, 874], 'inheritedDuration': 0.3833}
+1.285 route-sample {'bounds': [0, 0, 402, 874], 'inheritedDuration': 0.3833, 'kind': 0}
+1.327 route-env-deliver {'height': 874, 'inheritedDuration': 0.3833, 'inset': 345, 'kind': 0}
+1.404 event-enter:navigation {}
+1.641 route-env-return {'generation': '2', 'inheritedDuration': 0.3833}
+1.689 will-return {'inheritedDuration': 0.3833, 'inset': 345}
+22.64 flush-engine-enter {}
+24.02 materialise-enter {}
+24.371 canonical-commit-enter {}
+24.521 native-commit-enter {'bytes': 176, 'inheritedDuration': 0}
+24.752 action-setFrame {'id': '5', 'inheritedDuration': 0, 'new': [274, 445, 112, 48], 'old': [274, 790, 112, 48], 'presentation': [274, 790, 112, 48]}
+24.82 native-commit-return {'inheritedDuration': 0}
+24.835 canonical-commit-return {}
+27.939 flush-engine-enter {}
+28.16 materialise-enter {}
+28.376 canonical-commit-enter {}
+28.523 native-commit-enter {'bytes': 127, 'inheritedDuration': 0}
+28.811 native-commit-return {'inheritedDuration': 0}
+28.823 canonical-commit-return {}
+
+TRANSITION 2 clock {'denom': 3, 'event': 'clock', 'inheritedDuration': 0, 'numer': 125, 'ticks': 7100344008787, 'source': 'UIKit'}
+-29.951 event-enter:submit {}
+-16.432 flush-engine-enter {}
+-16.17 materialise-enter {}
+-15.468 canonical-commit-enter {}
+-15.307 native-commit-enter {'bytes': 38, 'inheritedDuration': 0}
+0.0 will-enter {'begin': [0, 529, 402, 345], 'curve': 7, 'duration': 0.3833, 'end': [0, 874, 402, 345], 'inheritedDuration': 0.3833, 'root': [0, 0, 402, 874]}
+0.213 will-return {'inheritedDuration': 0.3833, 'inset': 345}
+2.115 event-enter:focusChange {}
+2.428 native-commit-return {'inheritedDuration': 0}
+2.466 canonical-commit-return {}
+3.362 flush-engine-enter {}
+3.747 materialise-enter {}
+15.161 didHide-enter {'inheritedDuration': 0, 'root': [0, 0, 402, 874]}
+15.425 root-env-deliver {'height': 874, 'inheritedDuration': 0, 'inset': 0}
+15.56 event-enter:__natively_environment__ {}
+16.04 root-env-return {'inheritedDuration': 0}
+16.079 route-refresh {'bounds': [0, 0, 402, 874], 'inheritedDuration': 0}
+16.102 route-sample {'bounds': [0, 0, 402, 874], 'inheritedDuration': 0, 'kind': 0}
+16.133 route-env-deliver {'height': 874, 'inheritedDuration': 0, 'inset': 0, 'kind': 0}
+16.216 event-enter:navigation {}
+16.523 route-env-return {'generation': '3', 'inheritedDuration': 0}
+16.547 didHide-return {'inheritedDuration': 0}
+23.276 flush-engine-enter {}
+24.988 materialise-enter {}
+25.45 canonical-commit-enter {}
+25.661 native-commit-enter {'bytes': 176, 'inheritedDuration': 0}
+25.947 action-setFrame {'id': '5', 'inheritedDuration': 0, 'new': [274, 790, 112, 48], 'old': [274, 445, 112, 48], 'presentation': [274, 445, 112, 48]}
+26.016 native-commit-return {'inheritedDuration': 0}
+26.031 canonical-commit-return {}
+27.07 flush-engine-enter {}
+27.372 materialise-enter {}
+
+TRANSITION 3 clock {'denom': 3, 'event': 'clock', 'inheritedDuration': 0, 'numer': 125, 'ticks': 7100344008787, 'source': 'UIKit'}
+-39.261 native-commit-return {'inheritedDuration': 0}
+-39.181 canonical-commit-return {}
+-35.447 flush-engine-enter {}
+-35.215 materialise-enter {}
+-34.881 canonical-commit-enter {}
+-34.757 native-commit-enter {'bytes': 127, 'inheritedDuration': 0}
+-34.485 native-commit-return {'inheritedDuration': 0}
+-34.473 canonical-commit-return {}
+0.0 will-enter {'begin': [0, 874, 402, 0], 'curve': 7, 'duration': 0.3833, 'end': [0, 529, 402, 345], 'inheritedDuration': 0.3833, 'root': [0, 0, 402, 874]}
+0.094 root-env-deliver {'height': 874, 'inheritedDuration': 0.3833, 'inset': 345}
+0.185 event-enter:__natively_environment__ {}
+0.761 root-env-return {'inheritedDuration': 0.3833}
+0.802 route-refresh {'bounds': [0, 0, 402, 469.6666666666667], 'inheritedDuration': 0.3833}
+0.826 route-sample {'bounds': [0, 0, 402, 469.6666666666667], 'inheritedDuration': 0.3833, 'kind': 2}
+0.863 route-env-deliver {'height': 469.6666666666667, 'inheritedDuration': 0.3833, 'inset': 347.25174026429124, 'kind': 2}
+0.945 event-enter:navigation {}
+1.23 route-env-return {'generation': '2', 'inheritedDuration': 0.3833}
+1.281 route-refresh {'bounds': [0, 0, 402, 874], 'inheritedDuration': 0.3833}
+1.305 route-sample {'bounds': [0, 0, 402, 874], 'inheritedDuration': 0.3833, 'kind': 0}
+1.348 route-env-deliver {'height': 874, 'inheritedDuration': 0.3833, 'inset': 345, 'kind': 0}
+1.429 event-enter:navigation {}
+1.615 route-env-return {'generation': '4', 'inheritedDuration': 0.3833}
+1.659 will-return {'inheritedDuration': 0.3833, 'inset': 345}
+5.202 sheet-layout-enter {'bounds': [0, 0, 402, 812], 'coordinator': False, 'coordinatorDuration': 0, 'inheritedDuration': 0.3833, 'kind': 2, 'progress': 0}
+5.26 route-sample {'bounds': [0, 0, 402, 812], 'inheritedDuration': 0.3833, 'kind': 2}
+5.297 route-env-deliver {'height': 812, 'inheritedDuration': 0.3833, 'inset': 345, 'kind': 2}
+5.391 event-enter:navigation {}
+5.697 route-env-return {'generation': '3', 'inheritedDuration': 0.3833}
+5.767 event-enter:__natively_runtime_frame__ {}
+5.877 handoff:pending=true,state=EngineState.idle {}
+5.985 flush-engine-enter {}
+8.118 materialise-enter {}
+8.467 canonical-commit-enter {}
+8.606 native-commit-enter {'bytes': 418, 'inheritedDuration': 0.3833}
+8.924 action-setFrame {'id': '5', 'inheritedDuration': 0.3833, 'new': [274, 445, 112, 48], 'old': [274, 790, 112, 48], 'presentation': [274, 790, 112, 48]}
+9.154 action-setFrame {'id': '33', 'inheritedDuration': 0.3833, 'new': [274, 383, 112, 48], 'old': [274, 385.6666666666667, 112, 48], 'presentation': [274, 385.6666666666667, 112, 48]}
+9.225 native-commit-return {'inheritedDuration': 0.3833}
+9.242 canonical-commit-return {}
+9.373 runtime-frame-return:true {}
+9.46 sheet-layout-return {'bounds': [0, 0, 402, 812], 'generation': '3', 'inheritedDuration': 0.3833}
+16.453 flush-engine-enter {}
+16.734 materialise-enter {}
+16.942 canonical-commit-enter {}
+17.088 native-commit-enter {'bytes': 127, 'inheritedDuration': 0}
+17.377 native-commit-return {'inheritedDuration': 0}
+17.396 canonical-commit-return {}
+
+TRANSITION 4 clock {'denom': 3, 'event': 'clock', 'inheritedDuration': 0, 'numer': 125, 'ticks': 7100344008787, 'source': 'UIKit'}
+-23.318 event-enter:submit {}
+-12.922 flush-engine-enter {}
+-12.587 materialise-enter {}
+-12.229 canonical-commit-enter {}
+-12.115 native-commit-enter {'bytes': 38, 'inheritedDuration': 0}
+0.0 will-enter {'begin': [0, 529, 402, 345], 'curve': 7, 'duration': 0.3833, 'end': [0, 874, 402, 345], 'inheritedDuration': 0.3833, 'root': [0, 0, 402, 874]}
+0.244 will-return {'inheritedDuration': 0.3833, 'inset': 345}
+4.904 sheet-layout-enter {'bounds': [0, 0, 402, 469.66666666666663], 'coordinator': False, 'coordinatorDuration': 0, 'inheritedDuration': 0.3833, 'kind': 2, 'progress': 0}
+4.974 route-sample {'bounds': [0, 0, 402, 469.66666666666663], 'inheritedDuration': 0.3833, 'kind': 2}
+5.013 route-env-deliver {'height': 469.66666666666663, 'inheritedDuration': 0.3833, 'inset': 347.25174026429124, 'kind': 2}
+5.117 event-enter:navigation {}
+5.315 route-env-return {'generation': '4', 'inheritedDuration': 0.3833}
+5.348 event-enter:__natively_runtime_frame__ {}
+5.436 handoff:pending=false,state=EngineState.committingNative {}
+5.512 runtime-frame-return:false {}
+5.59 sheet-layout-return {'bounds': [0, 0, 402, 469.66666666666663], 'generation': '4', 'inheritedDuration': 0.3833}
+7.728 event-enter:focusChange {}
+7.898 native-commit-return {'inheritedDuration': 0}
+7.931 canonical-commit-return {}
+11.462 flush-engine-enter {}
+13.147 materialise-enter {}
+13.73 canonical-commit-enter {}
+14.01 native-commit-enter {'bytes': 258, 'inheritedDuration': 0}
+14.378 action-setFrame {'id': '33', 'inheritedDuration': 0, 'new': [274, 72, 112, 14.414926402375386], 'old': [274, 383, 112, 48], 'presentation': [274, 383, 112, 48]}
+14.45 native-commit-return {'inheritedDuration': 0}
+14.466 canonical-commit-return {}
+15.248 flush-engine-enter {}
+15.442 materialise-enter {}
+22.31 didHide-enter {'inheritedDuration': 0, 'root': [0, 0, 402, 874]}
+23.542 root-env-deliver {'height': 874, 'inheritedDuration': 0, 'inset': 0}
+23.63 event-enter:__natively_environment__ {}
+24.152 root-env-return {'inheritedDuration': 0}
+24.192 route-refresh {'bounds': [0, 0, 402, 469.66666666666663], 'inheritedDuration': 0}
+24.217 route-sample {'bounds': [0, 0, 402, 469.66666666666663], 'inheritedDuration': 0, 'kind': 2}
+24.249 route-env-deliver {'height': 469.66666666666663, 'inheritedDuration': 0, 'inset': 0, 'kind': 2}
+24.327 event-enter:navigation {}
+24.602 route-env-return {'generation': '5', 'inheritedDuration': 0}
+24.637 route-refresh {'bounds': [0, 0, 402, 874], 'inheritedDuration': 0}
+24.656 route-sample {'bounds': [0, 0, 402, 874], 'inheritedDuration': 0, 'kind': 0}
+24.681 route-env-deliver {'height': 874, 'inheritedDuration': 0, 'inset': 0, 'kind': 0}
+24.739 event-enter:navigation {}
+24.905 route-env-return {'generation': '5', 'inheritedDuration': 0}
+24.928 didHide-return {'inheritedDuration': 0}
+27.495 sheet-layout-enter {'bounds': [0, 0, 402, 469.66666666666663], 'coordinator': False, 'coordinatorDuration': 0, 'inheritedDuration': 0, 'kind': 2, 'progress': 0}
+27.568 route-sample {'bounds': [0, 0, 402, 469.66666666666663], 'inheritedDuration': 0, 'kind': 2}
+27.61 sheet-layout-return {'bounds': [0, 0, 402, 469.66666666666663], 'generation': '5', 'inheritedDuration': 0}
+28.268 flush-engine-enter {}
+30.056 materialise-enter {}
+30.47 canonical-commit-enter {}
+30.664 native-commit-enter {'bytes': 336, 'inheritedDuration': 0}
+30.909 action-setFrame {'id': '5', 'inheritedDuration': 0, 'new': [274, 790, 112, 48], 'old': [274, 445, 112, 48], 'presentation': [274, 445, 112, 48]}
+30.977 action-setFrame {'id': '33', 'inheritedDuration': 0, 'new': [274, 385.66666666666663, 112, 48], 'old': [274, 72, 112, 14.414926402375386], 'presentation': [274, 72, 112, 14.414926402375386]}
+31.02 native-commit-return {'inheritedDuration': 0}
+31.036 canonical-commit-return {}
+31.789 flush-engine-enter {}
+32.052 materialise-enter {}
+
+Rows 4510 samples 3996 drags 29 deceleration 0

@@ -1,8 +1,10 @@
 # ADR-0036: iOS keyboard-following retained geometry
 
-- **Status:** Proposed — production implementation **BLOCKED** pending owner
-  approval and the route-timing/scroll-lifecycle conditions below.
+- **Status:** Proposed — production implementation **BLOCKED**. The bounded
+  probe demonstrates sheet-show timing, but ordinary root/sheet dismissal nests
+  inside an active native commit; the existing idle handoff cannot consume it.
 - **Date:** 2026-10-10
+- **Investigation update:** 2026-10-11; [trace and decision record](../tasks/phase_15_ios_keyboard_motion_investigation.md).
 - **Scope:** Ordinary docked iOS keyboard show/hide; retained structural frames.
   No public animation API, Android motion admission or Phase 15E implementation.
 - **Preserves:** [ADR-0001](0001-layout-in-dart-no-yoga.md),
@@ -22,6 +24,12 @@ animation timing. On dismissal it restores the previous cached keyboard frame,
 withholding Dart's zero inset until did-hide. UIKit animates native scroll-range
 cleanup meanwhile. Endpoint correctness and identity evidence do not prove smooth
 motion. Removing implicit bottom SafeArea corrects spacing independently.
+
+The authorized disposable probe uses the unchanged public Dart Scaffold demo
+at spacing checkpoint `4c1bd71a77f4fc4eaf2feadda4fd818e56b0150f`. It adds tracing
+and test-only sampling, without changing runtime ordering or frame application.
+Passing characterization tests prove observation/input, **not motion acceptance**.
+No keyboard-motion production implementation is authorized.
 
 Apple's [will-change notification](https://developer.apple.com/documentation/uikit/uiresponder/keyboardwillchangeframenotification)
 is delivered on the main actor before the frame change. Its
@@ -58,9 +66,10 @@ Existing abstractions inspected:
 | [AppDelegate rotation handoff](../../example/counter/ios/Runner/AppDelegate.swift) | Precedent for environment callback return followed by idle runtime handoff inside native timing. Its two root/route flushes are not a keyboard recipe. |
 
 Reason a new abstraction is necessary: **no separate abstraction is justified**.
-A private synchronous host timing scope would extend the existing observer and
-validated mutation application. It must expire before notification processing
-returns; it is not a queued transition, transport field or application API.
+The probe shows that the existing sheet layout handoff already joins UIKit's
+animation context on show. A notification-only private scope would expire before
+that later measured callback and cannot solve dismissal during a native commit.
+Do not implement or persist such a scope as if it resolved the complete contract.
 
 Ownership analysis:
 
@@ -71,12 +80,15 @@ Ownership analysis:
 - UIKit owns keyboard and sheet transitions, native presentation interpolation,
   focus, scroll offset/range, gestures and interruption.
 - Platform requirement: retained content can follow an ordinary docked keyboard
-  using its supplied transition timing. Existing endpoint ownership is sufficient;
-  the missing mapping is native timing and a safe earlier hide endpoint.
+  using its supplied transition timing. Existing endpoint owners are reusable,
+  but source-level focus application can synchronously initiate UIKit dismissal
+  while the engine is committing. An idle notification handoff is insufficient.
 
 ## Proposed ordering within one canonical transaction
 
-This is a conditional design, not implementation approval.
+This is the original conditional candidate, **not a sufficient implementation
+plan or approval**. The dismissal sequence below prevents Step 3; resolving that
+ordering within existing owners requires further owner review.
 
 1. In the existing main-actor will-change observer, validate finite duration and
    end frame and preserve the raw curve. Convert the endpoint through existing
@@ -86,8 +98,9 @@ This is a conditional design, not implementation approval.
    authoritative for the target transaction. Refresh root and live route snapshots
    through the existing channels. Let every synchronous Dart environment callback
    return. No mutation commit inside those callbacks.
-3. Install the private, synchronous timing scope and invoke the existing runtime
-   frame handoff **once**. `flushPendingNow` consumes pending work only when idle.
+3. Where the transaction is idle, install a private, synchronous timing scope
+   and invoke the existing runtime frame handoff **once**. `flushPendingNow`
+   consumes pending work only when idle.
    Existing layout computes the endpoint, including measured-slot dependencies,
    then materialises one canonical batch. No extra global build/layout phase.
 4. Inside `applyMutations`, complete existing Phase A validation first. In the
@@ -112,45 +125,91 @@ No batch splitting, extra transport or alternate materialisation path is propose
 ## Dismissal and native scroll lifecycle
 
 The proposed earlier target zero inset must not imply that the physical keyboard
-is already hidden. `keyboardDidHide` remains the authoritative native hidden
-boundary for keyboard-only scroll range. Current code already has a native
+is already hidden. `keyboardDidHide` remains the authoritative native
+actual-hidden notification. Current code already has a native
 `keyboardOcclusionEnded` flag and pending/active cleanup paths; extend those owners
 rather than deriving native lifecycle from the new target MediaQuery.
 
 Concretely, `ensureVisible` currently calls `clearKeyboardRangeWhenHidden` whenever
-its request has zero keyboard occlusion. That implication must be removed for an
-in-flight dismissal. A zero target request may compute reveal against endpoint
-geometry, but cannot independently set `keyboardOcclusionEnded` or retire range.
-The will-change hide observer starts the existing cleanup; did-hide marks actual
-hidden and retires keyboard-only space using its existing drag/inertia-preserving
-path. A positive interrupted transition cancels stale cleanup through existing
-scroll ownership before new target delivery. No gesture-owned offset replay.
+its request has zero keyboard occlusion. The focused characterization proves
+that this sets `keyboardOcclusionEnded` and retires extra range without did-hide;
+during an active cleanup, subsequent reveal movement cancels cleanup and uses
+that premature flag to retire range. A resized body's reveal can also have zero
+residual occlusion while the physical keyboard is visible. Thus request-local
+geometry cannot establish native actual-hidden state.
+
+Minimum proposed correction in the existing scroll owner: gate the zero-request
+hidden cleanup on host-supplied actual-hidden state, preserve that state during
+will-hide, and prevent reveal from cancelling an active native keyboard cleanup
+merely because an endpoint/residual request is zero. Preserve positive-occlusion
+interruption and user-owned drag/inertia paths. Reveal still uses its actual
+local viewport; do not restore already consumed keyboard insets.
+
+The will-change hide observer already starts cleanup. Its native completion, or
+an offset already inside normal range, can legitimately finalize temporary range
+before did-hide under the accepted contract. This proposal does **not** require
+keeping all extra range until did-hide or changing that completion rule. Did-hide
+supplies actual-hidden truth and invokes the existing cleanup/gesture-preserving
+path. Any stronger range-retention policy is a separate owner decision.
 
 The actual-hidden predicate must be supplied by the existing host notification
-owner, including newly created scroll views during an active keyboard transition
-and host reset. It must not be inferred from endpoint I=0. Exactly how existing
-`keyboardOcclusionEnded` initialization and zero-request reveal interact with the
-active cleanup must pass the finite tests below before motion is admitted. This
-is an explicit native-lifecycle semantic amendment requiring owner approval;
-spacing approval does not grant it.
+owner to existing and newly registered scroll views, including during a
+transition and host reset. Currently a fresh scroll starts with the same false
+flag irrespective of host state; no host initialization mapping exists. Proposed
+minimum: existing will-positive marks not hidden; will-zero preserves actual
+state; did-hide marks hidden. Initialize/reset from that host lifecycle, not
+endpoint I=0. This internal state uses the existing event owner and needs no new
+environment packet or ABI. The finite tests below and explicit owner approval
+are required; spacing approval does not grant this lifecycle correction.
 
 ## Sheet timing blocker, reentrancy and failure
 
-The accepted smaller-sheet evidence records H≈469.667 hidden and H=812 with the
-keyboard. `refreshEnvironment` samples **current** bounds; it does not predict
-final presentation size. `viewDidLayoutSubviews` publishes changed actual metrics
-and uses the existing frame handoff, but source inspection and settled endpoint
-samples do not establish that this callback arrives early enough to join the
-keyboard transition. A will-change screen endpoint alone cannot establish it.
+The probe resolves the prior sheet-show uncertainty. Times below are milliseconds
+from each `keyboardWillChangeFrame` entry, using one monotonic clock:
 
-**BLOCKED for a complete root-plus-sheet implementation:** establish notification,
-authoritative route-measurement, canonical-commit and presentation-layer timing
-with one narrow nonproduction trace before production code. If route bounds are
-not authoritative within an existing UIKit timing opportunity, retain ordinary
-measured route behaviour and stop for owner review. Do not open a second flush,
-predict a sheet target, install a timer/display-link scheduler or delay navigation.
-Any root-only admission would require an explicit scoped owner decision and
-must not claim the existing smaller-sheet requirement passed.
+| Transition | Authoritative geometry and existing transaction result |
+|---|---|
+| Root show | Root 402×874 / I=345 available inside UIKit's 383.3 ms context. Observer returns at +1.689; ordinary action frame applies at +24.752 outside it. No synchronous root handoff was added or proven. |
+| Root hide | Will-change is nested inside the existing focus commit. It returns +0.213; that commit returns +2.466. Zero arrives only at did-hide +15.161; final frame applies +25.947 outside UIKit timing. |
+| Sheet show | Will-change samples current H=469.667 / I≈347.252. At +5.202, measured layout is H=812 / I=345 inside UIKit's context; idle handoff consumes pending work and action frames apply +8.924/+9.154 within it. 23 of 29 sampled sheet frames in the first 500 ms differ from their final model frames. |
+| Sheet hide | Measured H=469.667 arrives +4.904 inside UIKit timing, with previous cached I≈347.252. Handoff at +5.436 sees no pending session flush and `EngineState.committingNative`, returns false. Focus commit returns +7.931. Ordinary geometry +14.378 combines smaller bounds and old I; did-hide +22.310 then yields final frames +30.909/+30.977 outside timing. |
+
+The measured sheet callbacks have no `transitionCoordinator`; they do have
+nonzero [inherited animation duration](https://developer.apple.com/documentation/uikit/uiview/inheritedanimationduration).
+A nil [controller coordinator](https://developer.apple.com/documentation/uikit/uiviewcontroller/transitioncoordinator)
+does not rule out UIKit's current UIView animation block. Sheet show needs no
+saved notification metadata to demonstrate native interpolation. Its later
+127-byte reveal batch contains no action geometry; it is not a duplicate endpoint
+commit. The probe does not prove eligibility isolation for arbitrary coalesced
+mutations.
+
+Concrete dismissal execution in the existing owners:
+
+1. Public Done/unfocus changes `TextField` focus configuration through ordinary
+   rebuild/layout/materialisation and enters the canonical native commit.
+2. `NativelyIosHost.applyProperty(isFocused: false)` calls UIKit
+   `resignFirstResponder()` inside Phase B. UIKit synchronously enters will-change;
+   root and sheet notification processing run inside that still-active commit.
+3. The host starts native scroll cleanup and retains the old cached keyboard
+   frame until did-hide. UIKit lays out the smaller live sheet; its controller
+   publishes actual metrics, then invokes the existing runtime-frame event.
+4. `RuntimeSession.flushPendingNow` refuses the non-idle handoff. Reentrantly
+   flushing here would violate the engine guard and single canonical transaction.
+5. The original focus commit returns; deferred/scheduled ordinary work can then
+   materialise. UIKit's measured animation callback has already returned. No
+   current synchronous timing handoff remains demonstrated for that geometry.
+6. Did-hide publishes actual zero through the existing root/route channels;
+   subsequent ordinary geometry reaches the correct final endpoint.
+
+**BLOCKED for complete ordinary root-plus-sheet show/hide.** Root show has a
+concrete idle-handoff candidate; sheet show is empirically demonstrated. Neither
+establishes ordinary hide. Recommend leaving motion deferred, with no implicit
+root-only promise. A further bounded investigation must determine whether the
+existing focus/native-commit interaction boundary can safely provide an idle,
+authoritative target opportunity. Do not weaken the guard, change public Done
+semantics, predict bounds, persist timing, introduce a post-commit queue, or alter
+the lifecycle solely to support this animation. No safe complete mechanism was
+demonstrated by this authorized investigation.
 
 - Reentrancy: never recursively flush. If the runtime is non-idle or no work is
   consumed, expire timing immediately; retain ordinary pending work. It may later
@@ -178,16 +237,17 @@ must not claim the existing smaller-sheet requirement passed.
 | UIKit keyboard-layout-guide constraints for Scaffold/FAB | Gives native constraints Dart structural-layout ownership; guide may be observational evidence only. |
 | Copy rotation's two-flush sequence or add a layout phase | Does not prove sheet timing and adds ordering solely to conceal unmeasured bounds. |
 | Persist timing for the next successful unrelated commit | Stale animation context and unclear interruption/lifecycle ownership. |
+| Recursively flush from nested will-change/sheet layout or defer focus just for motion | Violates the active canonical commit or changes native focus ownership; no approved mapping. |
 | Animate the whole batch or use a FAB entrance animator | Broad implicit animation; different public contract. |
 
 ## Finite acceptance before production admission
 
 | Requirement | Evidence / stop condition |
 |---|---|
-| Environment callbacks unwind, idle handoff consumes once, previous scheduled callback does not duplicate commit | Existing runtime adapter/engine deterministic tests with fake scheduling; one canonical endpoint batch. Non-idle/no-work/failure clears timing; no recursion or extra phase. |
-| Earlier hide target does not prematurely retire native range | Focused iOS scroll unit tests: zero target during hide, positive interruption, new scroll during transition, zero-duration hide, actual did-hide and active native drag/inertia. Keep ADR-0017 offset ownership. |
+| Environment callbacks unwind, idle handoff consumes once, previous scheduled callback does not duplicate commit | Existing runtime adapter/engine deterministic tests with fake scheduling; one canonical endpoint batch. Explicit nested focus-commit case must retain the non-idle guard and cannot pass by skipping ordinary hide. Non-idle/no-work/failure leaves no timing metadata; no recursion or extra phase. |
+| Earlier hide target does not prematurely establish actual-hidden state or cancel native cleanup | Focused iOS scroll unit tests: zero residual/target while visible and during cleanup, positive interruption, new scroll in hidden/show/hide states, zero duration, actual did-hide, native cleanup completion and active native drag/inertia. Preserve legitimate completion retirement and ADR-0017 offset ownership. |
 | Retained frames only; unrelated properties/recycled/removal behaviour | Existing iOS host mutation tests with recorded notification timing; no animation for unrelated properties or recycled rebinds; compatible identity unchanged. Failed validation starts neither frames nor animation. |
-| Authoritative smaller-route timing | One nonproduction public-demo trace of will/did notifications, actual route measurement, commit and presentation samples. Stop if final route geometry cannot join through existing owners. Endpoint samples alone cannot pass. |
+| Authoritative root/smaller-route timing and safe ordinary hide | Reuse this show trace. A subsequently approved source-mapped solution must independently demonstrate authoritative constraints/media and idle endpoint commit on root and sheet hide within UIKit timing. Stop if it requires recursion, stale metadata or another transaction owner. |
 | Ordinary docked show/hide and one interruption | One real shared Dart demo on the accepted iOS simulator with full software keyboard; independent presentation-layer samples during notification interval and final root/smaller-sheet geometry, real focus/scroll, preserved identities and actual-hidden cleanup. No did-hide snap; zero-duration is immediate. |
 | Architecture/API gate | One canonical mutation path, root NATE v3 **192 bytes**, route NATE v2 **176 bytes**, mutation ABI **v5**, unchanged navigation owners and no public member. Existing valid 15B–15D evidence retained. |
 
@@ -196,16 +256,19 @@ floating keyboard, app-defined FAB animation or new Stage 2 capability is admitt
 
 ## Exact owner decisions
 
-1. Accept or reject this narrow native timing/earlier-hide lifecycle direction
-   after the actual-hidden initialization/cleanup tests and route timing evidence
-   resolve the blockers. It is **Proposed**, not automatically accepted.
-2. Approve a root-only limitation explicitly if sheet timing cannot fit existing
-   owners; otherwise keep motion deferred. No implicit root-only fallback claim.
-3. Confirm bounded ordinary docked transition admission, with interactive/spring
-   parity deferred. Public APIs and ABI require no new member or field.
+1. Keep complete motion deferred, or authorize a further bounded investigation
+   of the existing focus/native-commit boundary to resolve ordinary hide. This
+   evidence does not support accepting ADR-0036 or implementing its earlier plan.
+2. Approve or reject the minimal host-to-scroll actual-hidden initialization and
+   zero-request cleanup correction independently. Preserve current native cleanup
+   completion; a policy retaining range until did-hide would need separate approval.
+3. After a complete ordering solution exists, approve its exact architecture and
+   ordinary docked scope before production. Interactive/spring parity remains
+   deferred. No new public member or ABI field is currently justified.
 
-Ordered implementation, only after approval: obtain the timing evidence; resolve
-native hidden/cleanup tests; implement scoped host frame timing and one existing
-runtime handoff; run focused deterministic/mutation checks; run the one genuine
-root/sheet motion flow; update experimental claims only after pass. A necessary
-new owner/lifecycle or ABI change stops for a separate architectural review.
+Next sequence is investigation-only until explicitly approved: resolve the nested
+focus boundary → revise this proposed ADR with a concrete complete sequence →
+obtain architectural approval → required scroll/runtime/mutation tests → bounded
+production mapping → one genuine root/sheet show/hide/interruption acceptance.
+Reuse this evidence and all accepted spacing/15B–15D results. Phase 15E remains
+paused; no production keyboard timing or lifecycle changes accompany this update.

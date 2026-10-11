@@ -1,0 +1,125 @@
+from pathlib import Path
+from urllib.parse import unquote
+import hashlib
+import json
+import re
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[3]
+evidence = Path(__file__).resolve().parent
+checkpoint = '4c1bd71a77f4fc4eaf2feadda4fd818e56b0150f'
+adr = 'docs/adr/0036-ios-keyboard-following-geometry.md'
+review = 'docs/tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md'
+record = 'docs/tasks/phase_15_ios_keyboard_motion_investigation.md'
+pending = 'docs/tasks/phase_15e_bottom_body_extension_preimplementation.md'
+authored = [root / adr, root / review, root / record,
+            evidence / 'README.md', evidence / 'file_manifest.md',
+            evidence / 'analyze.py.txt', Path(__file__).resolve()]
+report = []
+
+
+def run(*args, cwd=root):
+    return subprocess.check_output(args, cwd=cwd, text=True)
+
+
+def anchors(path):
+    seen = {}
+    result = set()
+    for heading in re.findall(r'^#{1,6}\s+(.+?)\s*#*$', path.read_text(), re.M):
+        heading = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', heading)
+        heading = re.sub(r'<[^>]+>', '', heading)
+        slug = ''.join(char for char in heading.lower()
+                       if char.isalnum() or char in '_- ').replace(' ', '-')
+        ordinal = seen.get(slug, 0)
+        seen[slug] = ordinal + 1
+        result.add(slug if ordinal == 0 else f'{slug}-{ordinal}')
+    return result
+
+
+assert run('git', 'branch', '--show-current').strip() == 'phase/15-theme-adaptive-design'
+assert run('git', 'rev-parse', 'HEAD').strip() == checkpoint
+assert not run('git', 'diff', '--cached', '--name-only').strip()
+assert set(run('git', 'diff', '--name-only').splitlines()) == {adr, review}
+run('git', 'diff', '--check')
+assert hashlib.sha256((root / pending).read_bytes()).hexdigest() == (
+    '6bf2732734d20ae212c6bb46a6ed9ef3a528b935b02351fceb727310e85e2dca')
+report.append('PASS: correct branch/checkpoint; index empty; only ADR/review tracked diffs; no production diff; Phase 15E unchanged.')
+
+references = 0
+headings = 0
+for path in authored:
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        assert line.rstrip(' \t') == line, f'Trailing whitespace: {path}:{number}'
+    if path.suffix != '.md':
+        continue
+    for raw in re.findall(r'\]\(([^)]+)\)', path.read_text()):
+        destination = raw.strip().split(' "', 1)[0].strip('<>')
+        if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', destination):
+            continue
+        target, _, fragment = destination.partition('#')
+        resolved = (path.parent / unquote(target)).resolve() if target else path
+        references += 1
+        assert resolved.exists(), f'Missing target: {path}: {destination}'
+        if fragment and resolved.suffix == '.md':
+            headings += 1
+            assert unquote(fragment) in anchors(resolved), destination
+report.append(f'PASS: {len(authored)} authored files whitespace clean; {references} local references / {headings} heading links resolve; git diff --check clean.')
+
+historical = root / 'docs/tasks/phase_15_scaffold_spacing_evidence/SHA256SUMS'
+historical_count = 0
+for line in historical.read_text().splitlines():
+    expected, filename = line.split('  ', 1)
+    if filename == pending:
+        content = (root / filename).read_bytes()
+    else:
+        content = subprocess.check_output(['git', 'show', checkpoint + ':' + filename], cwd=root)
+    assert hashlib.sha256(content).hexdigest() == expected, filename
+    historical_count += 1
+report.append(f'PASS: {historical_count} historical spacing checksums verified against committed blobs/unchanged pending proposal; historical manifest not regenerated.')
+
+patch = evidence / 'disposable-probe.patch.txt'
+source_files = re.findall(r'^--- a/(.+)$', patch.read_text(), re.M)
+assert len(source_files) == 7
+with tempfile.TemporaryDirectory(prefix='adr0036-patch-check-') as directory:
+    archive = Path(directory)
+    for filename in source_files:
+        destination = archive / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(subprocess.check_output(
+            ['git', 'show', checkpoint + ':' + filename], cwd=root))
+    run('git', 'apply', '--check', str(patch), cwd=archive)
+    run('git', 'apply', str(patch), cwd=archive)
+    for filename in source_files:
+        assert (archive / filename).read_bytes() == (
+            Path('/tmp/natively-adr0036-probe') / filename).read_bytes(), filename
+report.append('PASS: retained seven-file instrumentation patch applies to checkpoint and reproduces executed disposable probe exactly.')
+
+with tempfile.TemporaryDirectory(prefix='adr0036-analysis-check-') as directory:
+    timeline = run('python3', str(evidence / 'analyze.py.txt'), cwd=directory)
+    assert (Path(directory) / 'derived-trace.jsonl').read_bytes() == (
+        evidence / 'trace.jsonl').read_bytes()
+    assert timeline == (evidence / 'timeline.txt').read_text()
+rows = [json.loads(line) for line in (evidence / 'trace.jsonl').read_text().splitlines()]
+assert len(rows) == 4510
+assert sum(row['event'] == 'sample' for row in rows) == 3996
+assert sum(row['event'] == 'will-enter' for row in rows) == 4
+assert all(row['retained'] for row in rows if row['event'] == 'sample')
+report.append('PASS: trace/timeline reproduced; 4 notifications, 4510 records, 3996 samples; all sampled action identities retained. Not motion acceptance.')
+
+inputs = sorted(set(authored + [path for path in evidence.iterdir()
+                              if path.is_file() and path.name not in
+                              ('SHA256SUMS', 'documentation-check.log')]))
+checksums = []
+for path in inputs:
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    checksums.append(f'{digest}  {path.relative_to(root)}')
+(evidence / 'SHA256SUMS').write_text('\n'.join(checksums) + '\n')
+for line in checksums:
+    expected, filename = line.split('  ', 1)
+    assert hashlib.sha256((root / filename).read_bytes()).hexdigest() == expected
+report.append(f'PASS: {len(checksums)} new authored/evidence SHA256 entries verified; checksum manifest and changing validation log excluded to avoid self-reference.')
+
+text = '\n'.join(report) + '\n'
+(evidence / 'documentation-check.log').write_text(text)
+print(text, end='')

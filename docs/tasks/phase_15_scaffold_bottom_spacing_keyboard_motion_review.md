@@ -445,8 +445,8 @@ Part B is delivered as [proposed ADR-0036](../adr/0036-ios-keyboard-following-ge
 It maps notification timing to retained frame application through existing host
 and idle runtime owners, one canonical commit, and UIKit interpolation. It
 requires earlier hide endpoints to remain distinct from actual-hidden native
-scroll cleanup. Current source and endpoint evidence do not prove authoritative
-smaller-sheet bounds are available within that timing opportunity. No timing
+scroll cleanup. At this completion, source and endpoint evidence did not prove
+authoritative smaller-sheet bounds were available within that timing opportunity. No timing
 probe or motion acceptance is claimed. Motion remains **BLOCKED** until that
 bounded trace and cleanup rules resolve, followed by explicit architectural
 approval; a root-only limitation would need separate owner approval.
@@ -467,3 +467,27 @@ Historical investigation-only verification (before the approval recorded in
 Section 7): documentation/link/whitespace checks only; the two pre-existing
 working-tree files stayed unchanged and no production implementation was made.
 Section 7 records the subsequently approved spacing correction separately.
+
+## 8. Authorized checkpoint and bounded timing investigation — 2026-10-11
+
+The owner subsequently authorized local spacing checkpoints and a disposable
+root/sheet timing investigation, without keyboard-motion production work.
+Reviewed spacing changes are committed locally as
+`12431fa89f95b83be0a92ebc784d854a362826d0` (implementation/tests/demo) and
+`4c1bd71a77f4fc4eaf2feadda4fd818e56b0150f` (contracts/evidence, Proposed ADR).
+Completed acceptance was preserved and not repeated. No push or history rewrite.
+
+The [new investigation record](phase_15_ios_keyboard_motion_investigation.md)
+and [trace index](phase_15_ios_keyboard_motion_evidence/README.md) now establish
+that measured sheet-show bounds reach the existing idle handoff inside UIKit
+timing, with retained-view presentation interpolation. Ordinary root/sheet hide
+instead occurs inside the focus native commit; the handoff correctly refuses
+recursive work. Zero reveal requests also prematurely establish native hidden
+state. The [updated ADR-0036](../adr/0036-ios-keyboard-following-geometry.md)
+remains **Proposed / BLOCKED** for complete show/hide. New passing probes are
+characterization, not motion acceptance. Section 7's no-probe/commit boundary
+describes its earlier approval state; this section records the new authorization.
+
+The current investigation documentation/evidence remain unstaged and uncommitted.
+Phase 15E remains paused, unchanged and unapproved. Production keyboard-motion
+implementation still requires explicit architectural approval.

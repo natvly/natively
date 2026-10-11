@@ -1,0 +1,443 @@
+--- a/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ b/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -53,6 +53,24 @@
+ 
+ #if canImport(UIKit)
+ import UIKit
++import Darwin
++
++// Disposable ADR-0036 instrumentation; never part of production architecture.
++var nativelyMotionProbeEnabled = false
++func motionProbe(_ event: String, _ fields: [String: Any] = [:]) {
++    guard nativelyMotionProbeEnabled else { return }
++    var row = fields
++    row["event"] = event
++    row["ticks"] = String(mach_absolute_time())
++    row["inheritedDuration"] = UIView.inheritedAnimationDuration
++    if let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]) {
++        print("MOTION_PROBE " + String(decoding: data, as: UTF8.self))
++    }
++}
++func motionRect(_ value: CGRect) -> [Double] {
++    [Double(value.minX), Double(value.minY), Double(value.width), Double(value.height)]
++}
++
+ 
+ public class NativelyLabel: UILabel {
+     public override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
+@@ -888,7 +906,16 @@
+         cancelActiveAnimation()
+     }
+ 
++    var motionState: [String: Any] {
++        ["scroll": String(describing: ObjectIdentifier(self)),
++         "range": keyboardExtraEndRange, "offset": Double(contentOffset.y),
++         "ended": keyboardOcclusionEnded, "pending": pendingKeyboardRangeCleanup,
++         "active": keyboardRangeCleanupAnimationActive, "drag": isDragging,
++         "tracking": isTracking, "decelerating": isDecelerating]
++    }
++
+     private func setup() {
++        motionProbe("scroll-created", motionState)
+         contentInsetAdjustmentBehavior = .never
+         clipsToBounds = true
+         showsVerticalScrollIndicator = false
+@@ -1018,6 +1045,8 @@
+     }
+ 
+     public func ensureVisible(_ request: NativelyEnsureVisibleRequest) {
++        var entry = motionState; entry["requestOccluded"] = request.hasKeyboardOcclusion; motionProbe("scroll-ensureVisible-enter", entry)
++        defer { motionProbe("scroll-ensureVisible-return", motionState) }
+         if request.hasKeyboardOcclusion {
+             keyboardOcclusionEnded = false
+             if keyboardRangeCleanupAnimationActive {
+@@ -1098,6 +1127,8 @@
+     /// offset reaches the normal range, so shrinking contentSize cannot clamp
+     /// the scroll view underneath the keyboard animation.
+     public func beginKeyboardRangeCleanup(durationMicros: UInt32, curveId: UInt8) {
++        motionProbe("scroll-beginCleanup-enter", motionState)
++        defer { motionProbe("scroll-beginCleanup-return", motionState) }
+         keyboardRangeCleanupDurationMicros = durationMicros
+         keyboardRangeCleanupCurveId = curveId
+         pendingKeyboardRangeCleanup = true
+@@ -1105,6 +1136,8 @@
+     }
+ 
+     public func clearKeyboardRangeWhenHidden(animated: Bool = false) {
++        motionProbe("scroll-clearHidden-enter", motionState)
++        defer { motionProbe("scroll-clearHidden-return", motionState) }
+         keyboardOcclusionEnded = true
+ 
+         // Once UIKit says the keyboard is actually gone, its temporary range
+@@ -1131,6 +1164,8 @@
+     }
+ 
+     private func retireKeyboardRangePreservingPhysicalOffset() {
++        motionProbe("scroll-retire-enter", motionState)
++        defer { motionProbe("scroll-retire-return", motionState) }
+         pendingKeyboardRangeCleanup = false
+         keyboardRangeCleanupAnimationActive = false
+         guard keyboardExtraEndRange != 0 else {
+@@ -1193,6 +1228,8 @@
+     }
+ 
+     private func finalizeKeyboardRangeCleanup() {
++        motionProbe("scroll-finalize-enter", motionState)
++        defer { motionProbe("scroll-finalize-return", motionState) }
+         pendingKeyboardRangeCleanup = false
+         keyboardRangeCleanupAnimationActive = false
+         guard keyboardExtraEndRange != 0 else {
+@@ -1237,6 +1274,8 @@
+     }
+ 
+     public func cancelActiveAnimation(notifyCompletion: Bool = false) {
++        motionProbe("scroll-cancel-enter", motionState)
++        defer { motionProbe("scroll-cancel-return", motionState) }
+         guard animator?.cancel() == true else {
+             return
+         }
+@@ -1260,6 +1299,10 @@
+     }
+ 
+     fileprivate func finishAnimation() {
++        motionProbe("scroll-finish-enter", motionState)
++        defer { motionProbe("scroll-finish-return", motionState) }
++        motionProbe("scroll-finish-enter", motionState)
++        defer { motionProbe("scroll-finish-return", motionState) }
+         currentLogical = currentLogicalOffset()
+         if keyboardRangeCleanupAnimationActive {
+             finalizeKeyboardRangeCleanup()
+@@ -2639,6 +2682,8 @@
+             return false
+         }
+         lastEnvironmentSnapshot = snapshot
++        motionProbe("root-env-deliver", ["height": snapshot.logicalHeight, "inset": snapshot.viewInsetsBottom])
++        defer { motionProbe("root-env-return") }
+         let bytes = snapshot.encodeRoot()
+         bytes.withUnsafeBufferPointer { buf in
+             let eventType = "__natively_environment__"
+@@ -5055,6 +5100,13 @@
+                 queue: .main
+             ) { [weak self] notification in
+                 guard let self else { return }
++                motionProbe("will-enter", [
++                    "begin": motionRect(notification.userInfo?[UIResponder.keyboardFrameBeginUserInfoKey] as? CGRect ?? .zero),
++                    "end": motionRect(notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .zero),
++                    "duration": (notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? -1,
++                    "curve": (notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? NSNumber)?.intValue ?? -1,
++                    "root": motionRect(self.rootView?.bounds ?? .zero)])
++                defer { motionProbe("will-return", ["inset": self.sampleEnvironment().viewInsetsBottom]) }
+                 let previousFrame = self.keyboardFrameInScreen
+                 self.keyboardFrameInScreen = notification.userInfo?[
+                     UIResponder.keyboardFrameEndUserInfoKey
+@@ -5110,6 +5162,8 @@
+                 queue: .main
+             ) { [weak self] _ in
+                 guard let self else { return }
++                motionProbe("didHide-enter", ["root": motionRect(self.rootView?.bounds ?? .zero)])
++                defer { motionProbe("didHide-return") }
+                 self.keyboardFrameInScreen = nil
+                 for view in self.registry.values {
+                     (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden(animated: true)
+@@ -5184,6 +5238,8 @@
+ 
+     /// Atomically validates and applies a binary mutation buffer.
+     public func applyMutations(buffer: UnsafeRawBufferPointer) -> NativelyWireError {
++        motionProbe("native-commit-enter", ["bytes": buffer.count])
++        defer { motionProbe("native-commit-return") }
+         #if canImport(UIKit)
+         guard Thread.isMainThread else {
+             return .threadViolation
+@@ -5761,6 +5817,11 @@
+                     }
+                     scrollBatchNeedsRemap[id] = true
+                 }
++                if let button = view as? UIButton, (button.title(for: .normal) ?? "").hasPrefix("Action:") {
++                    motionProbe("action-setFrame", ["id": String(id), "old": motionRect(view.frame),
++                        "new": motionRect(CGRect(x: x, y: y, width: w, height: h)),
++                        "presentation": motionRect(view.layer.presentation()?.frame ?? .zero)])
++                }
+                 let applyFrame = {
+                     view.frame = CGRect(x: x, y: y, width: w, height: h)
+                     self.applyDecorationLayers(view: view, nodeId: id)
+--- a/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift
++++ b/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift
+@@ -1123,6 +1123,11 @@
+     }
+ 
+     override func viewDidLayoutSubviews() {
++        motionProbe("sheet-layout-enter", ["kind": presentation.kind, "bounds": motionRect(view.bounds),
++            "coordinator": transitionCoordinator != nil,
++            "coordinatorDuration": transitionCoordinator?.transitionDuration ?? 0,
++            "progress": transitionCoordinator?.percentComplete ?? 0])
++        defer { motionProbe("sheet-layout-return", ["bounds": motionRect(view.bounds), "generation": String(generation)]) }
+         super.viewDidLayoutSubviews()
+         let previousGeneration = generation
+         if transaction.phase > 0 || host.isStagedPublicationNode(transaction.identity.navigator) {
+@@ -1138,8 +1143,11 @@
+ 
+     private func publishMetrics() {
+         guard !closed, view.bounds.width > 0, view.bounds.height > 0 else { return }
++        motionProbe("route-sample", ["kind": presentation.kind, "bounds": motionRect(view.bounds)])
+         let next = host.sampleEnvironment(in: view)
+         guard next != measured else { return }
++        motionProbe("route-env-deliver", ["height": next.logicalHeight, "inset": next.viewInsetsBottom, "kind": presentation.kind])
++        defer { motionProbe("route-env-return", ["generation": String(generation)]) }
+         measured = next; generation += 1; readyGeneration = 0
+         do {
+             if transaction.phase == 0 { try transaction.measured(presentation.presentation, generation: generation) }
+@@ -1149,6 +1157,7 @@
+     }
+ 
+     func refreshEnvironment() {
++        motionProbe("route-refresh", ["bounds": motionRect(viewIfLoaded?.bounds ?? .zero)])
+         guard !closed, let routeView = viewIfLoaded,
+               let window = host.rootView?.window,
+               routeView.window === window,
+--- a/packages/natively/lib/src/bootstrap.dart
++++ b/packages/natively/lib/src/bootstrap.dart
+@@ -1,3 +1,4 @@
++import 'dart:ffi' as motionffi;
+ import 'dart:async';
+ import 'dart:convert';
+ import 'dart:developer' as developer;
+@@ -846,12 +847,14 @@
+     final eventBridge = pendingBridge = FfiEventBridge(
+       bindings: bindings,
+       onEvent: (descriptor, [payload]) {
++        motionDart("event-enter:${descriptor.eventType}");
+         if (descriptor.eventType == '__natively_runtime_frame__') {
+           // Native scrolling emits this only after the originating control event
+           // has unwound. Consume already-pending layout work immediately at the
+           // platform frame boundary instead of waiting for a Timer.run that may
+           // be delayed while UIScrollView/Android input tracking is active.
+-          pendingRuntime?.flushPendingNow();
++          final consumed = pendingRuntime?.flushPendingNow();
++          motionDart("runtime-frame-return:$consumed");
+           return;
+         }
+ 
+@@ -866,6 +869,7 @@
+                 : TextDirection.ltr;
+ 
+             sessionRef?.updateEnvironment(newMediaQuery, newTextDirection);
++            motionDart("root-env-staged");
+           } catch (_) {
+             // Malformed environment transport input is rejected safely.
+           }
+@@ -1122,3 +1126,6 @@
+     return requests.map(measure).toList();
+   }
+ }
++
++final _motionClock = motionffi.DynamicLibrary.process().lookupFunction<motionffi.Uint64 Function(), int Function()>('mach_absolute_time');
++void motionDart(String event) { print('MOTION_DART ${_motionClock()} $event'); }
+--- a/packages/natively_engine/lib/src/engine.dart
++++ b/packages/natively_engine/lib/src/engine.dart
+@@ -1,3 +1,4 @@
++import 'dart:ffi' as motionffi;
+ // Production framework execution, flush loop, and coordination engine.
+ //
+ // Conforms to docs/RUNTIME_LIFECYCLE.md, docs/PERFORMANCE_ARCHITECTURE.md,
+@@ -208,6 +209,7 @@
+     dirtyQueue.beginTransaction(maxRebuilds);
+     _state = EngineState.flushingFramework;
+     try {
++      motionDart("transaction-rebuild");
+       // Step 1: Process dirty framework elements.
+       dirtyQueue.flush(maxRebuilds: maxRebuilds);
+ 
+@@ -238,6 +240,7 @@
+         );
+       }
+ 
++      motionDart("materialise-enter");
+       // Step 3: Materialise next desired native logical state. A mounted
+       // framework root requires an explicit materializer; silently treating a
+       // configured tree as empty could generate destructive deletions.
+@@ -344,7 +347,9 @@
+             'a MutationConsumer.',
+           );
+         }
++        motionDart("canonical-commit-enter");
+         activeConsumer.consume(finalBatch);
++        motionDart("canonical-commit-return");
+         // Step 6: Staging commits do not replace the published baseline.
+         if (matResult.promoteSnapshotOnCommit) {
+           _committedSnapshot = nextSnapshot;
+@@ -389,3 +394,6 @@
+     }
+   }
+ }
++
++final _motionClock = motionffi.DynamicLibrary.process().lookupFunction<motionffi.Uint64 Function(), int Function()>('mach_absolute_time');
++void motionDart(String event) { print('MOTION_DART ${_motionClock()} $event'); }
+--- a/packages/natively_runtime/lib/src/runtime_adapter.dart
++++ b/packages/natively_runtime/lib/src/runtime_adapter.dart
+@@ -1,3 +1,4 @@
++import 'dart:ffi' as motionffi;
+ import 'package:natively_engine/natively_engine.dart';
+ 
+ /// Runtime-specific hooks. Scheduling must defer until the native event unwinds.
+@@ -102,6 +103,7 @@
+   /// allowing latency-sensitive viewport maintenance to complete before the next
+   /// frame is presented.
+   bool flushPendingNow() {
++    motionDart("handoff:pending=$_pending,state=${engine.state}");
+     if (_closed || !_pending || engine.state != EngineState.idle) return false;
+     _pending = false;
+     _scheduleGeneration++;
+@@ -110,6 +112,7 @@
+   }
+ 
+   void _flushEngine() {
++    motionDart("flush-engine-enter");
+     engine.flush();
+     afterFlush?.call();
+   }
+@@ -154,3 +157,6 @@
+     }
+   }
+ }
++
++final _motionClock = motionffi.DynamicLibrary.process().lookupFunction<motionffi.Uint64 Function(), int Function()>('mach_absolute_time');
++void motionDart(String event) { print('MOTION_DART ${_motionClock()} $event'); }
+--- a/example/counter/ios/RunnerTests/RunnerTests.swift
++++ b/example/counter/ios/RunnerTests/RunnerTests.swift
+@@ -1,5 +1,6 @@
+ import Flutter
+ import UIKit
++import Darwin
+ import XCTest
+ @testable import Runner
+ 
+@@ -502,6 +503,83 @@
+     attachment.name = "bottom-spacing-native"
+     attachment.lifetime = .keepAlways
+     add(attachment)
++  }
++
++  @MainActor
++  func testADR0036PublicMotionProbe() throws {
++    nativelyMotionProbeEnabled = true
++    var info = mach_timebase_info_data_t(); mach_timebase_info(&info)
++    motionProbe("clock", ["numer": info.numer, "denom": info.denom])
++    let host = NativelyIosHost.shared
++    var seen: Set<String> = []
++    var originals: [String: UIView] = [:]
++    let observer = NativeSequenceFrameObserver()
++    observer.onFrame = {
++      for (name, title) in [("root", "Natively Scaffold demo"), ("sheet", "Scaffold sheet demo")] {
++        guard let heading = host.registry.values.compactMap({ $0 as? UILabel }).first(where: { $0.text == title && $0.window != nil }) else { continue }
++        var responder: UIResponder? = heading.next
++        var container: UIView?
++        while let current = responder {
++          if let controller = current as? UIViewController { container = controller.view; break }
++          responder = current.next
++        }
++        guard let container,
++          let action = host.registry.values.compactMap({ $0 as? UIButton }).first(where: { ($0.title(for: .normal) ?? "").hasPrefix("Action:") && $0.isDescendant(of: container) }),
++          let scroll = host.registry.values.compactMap({ $0 as? NativelyScrollView }).first(where: { $0.isDescendant(of: container) }) else { continue }
++        scroll.accessibilityIdentifier = "motion-" + name
++        if originals[name] == nil { originals[name] = action }
++        let media = host.sampleEnvironment(in: container)
++        if media.viewInsetsBottom > 0 { seen.insert(name) }
++        var row = scroll.motionState
++        row["name"] = name; row["route"] = motionRect(container.bounds)
++        row["inset"] = media.viewInsetsBottom
++        row["model"] = motionRect(action.frame)
++        row["presentation"] = motionRect(action.layer.presentation()?.frame ?? action.frame)
++        row["parentModel"] = motionRect(action.superview?.frame ?? .zero)
++        row["parentPresentation"] = motionRect(action.superview?.layer.presentation()?.frame ?? action.superview?.frame ?? .zero)
++        row["retained"] = originals[name] === action
++        motionProbe("sample", row)
++      }
++    }
++    observer.start()
++    defer { observer.stop(); nativelyMotionProbeEnabled = false }
++    motionProbe("PUBLIC_READY")
++    let deadline = Date().addingTimeInterval(150)
++    while !host.registry.values.compactMap({ $0 as? UILabel }).contains(where: { $0.text == "Count: 1 / light" }) && Date() < deadline {
++      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
++    }
++    XCTAssertEqual(seen, Set(["root", "sheet"]))
++    XCTAssertTrue(host.registry.values.contains(where: { $0 === originals["root"] }))
++    motionProbe("PUBLIC_FINISHED")
++  }
++
++  @MainActor
++  func testADR0036EarlyZeroCharacterization() {
++    nativelyMotionProbeEnabled = true
++    defer { nativelyMotionProbeEnabled = false }
++    func make() -> NativelyScrollView {
++      let scroll = NativelyScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 200))
++      scroll.updateContentSize(width: 100, height: 320)
++      scroll.ensureVisible(NativelyEnsureVisibleRequest(descendantRect: CGRect(x: 0, y: 280, width: 100, height: 40),
++        scrollPadding: NativelyInsets(left: 20, top: 20, right: 20, bottom: 20),
++        viewportInsets: NativelyInsets(left: 0, top: 0, right: 0, bottom: 80),
++        animated: false, durationMicros: 0, curveId: 0))
++      XCTAssertEqual(scroll.keyboardExtraEndRange, 100)
++      return scroll
++    }
++    let zero = NativelyEnsureVisibleRequest(descendantRect: CGRect(x: 0, y: 120, width: 100, height: 20),
++      scrollPadding: NativelyInsets(left: 0, top: 0, right: 0, bottom: 0),
++      viewportInsets: NativelyInsets(left: 0, top: 0, right: 0, bottom: 0),
++      animated: false, durationMicros: 0, curveId: 0)
++    let plain = make(); motionProbe("CASE-zero-without-didHide")
++    plain.ensureVisible(zero)
++    XCTAssertEqual(plain.keyboardExtraEndRange, 0, "Characterizes current premature retirement; not the proposed future requirement")
++    let interrupted = make(); interrupted.beginKeyboardRangeCleanup(durationMicros: 500_000, curveId: 4)
++    motionProbe("CASE-zero-during-cleanup")
++    interrupted.ensureVisible(zero); interrupted.cancelActiveAnimation()
++    XCTAssertEqual(interrupted.keyboardExtraEndRange, 0)
++    let created = NativelyScrollView(frame: .zero)
++    motionProbe("CASE-new-scroll-no-host-inheritance", created.motionState)
+   }
+ 
+   @MainActor
+--- a/tool/ios_navigation_control/ControlTests.swift
++++ b/tool/ios_navigation_control/ControlTests.swift
+@@ -2,6 +2,43 @@
+ import UIKit
+ 
+ final class ControlTests: XCTestCase {
++
++    func testADR0036KeyboardInputProbe() throws {
++        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
++        app.activate()
++        var sheet = false
++        func viewport() -> XCUIElement { app.scrollViews[sheet ? "motion-sheet" : "motion-root"] }
++        func tap(_ title: String) {
++            let candidate = app.buttons.matching(identifier: title).allElementsBoundByIndex.last(where: { $0.isHittable }) ?? app.buttons[title].firstMatch
++            XCTAssertTrue(candidate.waitForExistence(timeout: 10), title)
++            XCTAssertTrue(candidate.isHittable, title)
++            candidate.tap()
++        }
++        func pause() { let e = expectation(description: "bounded sample window"); DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { e.fulfill() }; wait(for: [e], timeout: 2) }
++        XCTAssertTrue(viewport().waitForExistence(timeout: 30))
++        tap("Top: off"); tap("Bottom: off")
++        pause(); tap("Focus visible")
++        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10)); pause()
++        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "root-full-keyboard"; shot.lifetime = .keepAlways; add(shot)
++        let rootView = viewport(), origin = rootView.coordinate(withNormalizedOffset: .zero)
++        origin.withOffset(CGVector(dx: rootView.frame.width * 0.1, dy: rootView.frame.height * 0.85)).press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: rootView.frame.width * 0.1, dy: rootView.frame.height * 0.6)), withVelocity: .slow, thenHoldForDuration: 0.1)
++        pause()
++        app.typeText("\n")
++        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10)); pause()
++        for _ in 0..<4 { if app.buttons["Open sheet"].firstMatch.isHittable { break }; viewport().swipeDown(); pause() }
++        tap("Open sheet"); sheet = true
++        XCTAssertTrue(viewport().waitForExistence(timeout: 15))
++        tap("Top: off"); tap("Bottom: off"); pause()
++        tap("Focus visible")
++        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10)); pause()
++        let sheetShot = XCTAttachment(screenshot: app.screenshot()); sheetShot.name = "sheet-full-keyboard"; sheetShot.lifetime = .keepAlways; add(sheetShot)
++        app.typeText("\n")
++        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10)); pause()
++        for _ in 0..<3 { if app.buttons.matching(identifier: "Dismiss sheet").allElementsBoundByIndex.contains(where: { $0.isHittable }) { break }; viewport().swipeDown(); pause() }
++        tap("Dismiss sheet"); sheet = false
++        XCTAssertTrue(viewport().waitForExistence(timeout: 15)); tap("Increment")
++    }
++
+     func testNativelyScaffoldBottomSpacing() throws {
+         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+         app.activate()

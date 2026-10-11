@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "2E01ABC2-E048-43E6-A833-176EC3742F05.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sheet-full-keyboard_0_A9AA07E5-4991-4385-AC02-63774C93E6F7.png",
+        "timestamp" : 1791697471.297
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "978DCC91-DA07-450A-8EA1-5E1E6ADAC596.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "root-full-keyboard_0_423A8EA5-C167-47DE-BE56-AAB973561193.png",
+        "timestamp" : 1791697455.255
+      }
+    ],
+    "testIdentifier" : "ControlTests/testADR0036KeyboardInputProbe()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testADR0036KeyboardInputProbe"
+  }
+]

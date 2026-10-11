@@ -655,8 +655,8 @@ separately unresolved; current native acceptance is simulator/API 36 evidence.
 | API / contract | Status | Scope and limits |
 | --- | --- | --- |
 | `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `Widget? floatingActionButton`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true), `bool extendBodyBehindAppBar = false`. The nullable entries default to null. |
-| Body / slot media | experimental | Body-only Scaffold retains residual safe-area information. A present appBar consumes body top media; a present bottomNavigationBar consumes body bottom media. Generic bottom child receives media with only top padding removed and has no implicit bottom/side SafeArea; an explicit caller SafeArea contributes to measured D once. Standalone SafeArea/automatic scroll padding, appearance provenance and existing transforms are preserved. |
-| Keyboard / layout | experimental | Resize excludes residual bottom viewInset once. The generic bottomNavigationBar moves above it; this is an intentional Natively policy. Focused-field reveal uses existing presentation-space and native scroll owners. Colour-only changes and compatible updates preserve native identity. |
+| Body / slot media | experimental | Body-only Scaffold retains residual safe-area information. A present appBar consumes body top padding; a present bottomNavigationBar consumes body bottom padding. Generic bottom child receives media with only top padding removed and has no implicit bottom/side SafeArea; resize=false with positive bottom viewInset restores its bottom padding from viewPadding. Only caller SafeArea contributes safe height to measured D. Body removes present-slot padding before resize-dependent bottom viewInset removal. Standalone consumers, appearance provenance and existing transforms remain. |
+| Keyboard / layout | experimental | BottomNavigationBar stays at local [H−D,H], potentially covered by the real keyboard. Body end is max(0,H−max(K,D)), K=local bottom viewInset when effective resize=true, otherwise 0; exclusion occurs once. Focused-field reveal uses existing presentation-space/native scroll owners. Colour-only changes and compatible updates preserve native identity. |
 | Background | experimental | Explicit colour, then ambient Theme background token, then no override; no Material scaffoldBackgroundColor/default styling. |
 
 `appBar` intentionally takes `Widget?` rather than Flutter's PreferredSizeWidget.
@@ -671,7 +671,13 @@ The owner-approved 2026-10-10 generic-bottom spacing revision passed 72 affected
 Dart checks, the pinned Flutter oracle and focused public-runtime comparisons
 on iOS Simulator and Android API 36. See [the revision and measurements](tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md#7-approved-spacing-correction-and-focused-acceptance--2026-10-10).
 Original 15B–15D measurements remain historical evidence of their earlier bar
-composition. Above-keyboard placement remains intentional. Proposed iOS
+composition. The subsequent owner-approved keyboard-policy correction completes
+the current experimental contract with 93 distinct retained deterministic passes,
+paired retained iOS evidence, one required Android public root/sheet flow and an
+eight-state public Flutter/Natively comparison. See [final acceptance](tasks/phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md#10-final-acceptance--2026-10-11).
+It supersedes above-keyboard bottom-bar placement and the older resize-false bar
+media policy. The bar is anchored at local H and may be covered by the IME;
+explicit SafeArea remains optional. Proposed iOS
 keyboard-following motion is not implemented or admitted; [ADR-0036](adr/0036-ios-keyboard-following-geometry.md)
 is Proposed and blocked on native cleanup/route timing, independently of spacing.
 

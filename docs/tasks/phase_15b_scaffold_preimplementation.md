@@ -15,6 +15,13 @@ the original sufficiency assessment did not establish live keyboard propagation.
 covers application widget slots. Genuine native bars, body extension and
 page overlays remain later Stage 2 work. Stage 3 is outside scope.
 
+The approved [2026-10-11 keyboard-policy completion](phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md#10-final-acceptance--2026-10-11)
+supersedes this record's historical implicit bottom SafeArea/above-keyboard slot
+geometry. Current bottom bars have no implicit SafeArea and stay at local H;
+body exclusion is max(K,D), with resize-false bar media restoring bottom padding
+from viewPadding when the IME is present. Original measurements/evidence below
+are retained. Owners, constructor/defaults and navigation boundaries remain.
+
 ## 1. Authority, prior evidence and naming direction
 
 Followed the [AGENTS](../../AGENTS.md) reading sequence: [README](../../README.md),

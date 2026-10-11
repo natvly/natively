@@ -1,0 +1,10 @@
+[1/1] Android SDK
+  ├─ [1/6] android-arm-profile/darwin-x64                           3.1s
+  ├─ [2/6] android-arm-release/darwin-x64                        1,582ms
+  ├─ [3/6] android-arm64-profile/darwin-x64                      1,756ms
+  ├─ [4/6] android-arm64-release/darwin-x64                      2,035ms
+  ├─ [5/6] android-x64-profile/darwin-x64                        1,973ms
+  └─ [6/6] android-x64-release/darwin-x64                        1,497ms
+Upgrading analysis_options.yaml to exclude build and platform directories.
+Running Gradle task 'assembleDebug'...                            112.8s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk

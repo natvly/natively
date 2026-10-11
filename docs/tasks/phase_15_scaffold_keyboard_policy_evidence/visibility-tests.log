@@ -1,0 +1,8 @@
+00:00 +0: loading packages/natively_widgets/test/scaffold_visibility_test.dart
+00:00 +0: resize-false reveal excludes only actual viewport keyboard overlap
+00:00 +1: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +2: resize, zero residual insets, unchanged rebuild / lazy=true
+00:00 +3: moved viewport origin with unchanged dimensions reveals once
+00:00 +4: presentation boundary uses its original local occlusion / resize=true
+00:00 +5: presentation boundary uses its original local occlusion / resize=false
+00:00 +6: All tests passed!

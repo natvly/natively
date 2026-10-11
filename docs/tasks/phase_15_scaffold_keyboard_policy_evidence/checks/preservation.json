@@ -1,0 +1,21 @@
+{
+  "docs/adr/0036-ios-keyboard-following-geometry.md": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/README.md": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/SHA256SUMS": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/analyze.py.txt": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/disposable-probe.patch.txt": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/documentation-check.log": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/early-zero-characterization.log": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/file_manifest.md": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/public-input.log": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/public-mounted.log": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/root-full-keyboard.png": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/screenshot-export.json": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/sheet-full-keyboard.png": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/timeline.txt": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/trace.jsonl": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_evidence/validate.py.txt": true,
+  "docs/tasks/phase_15_ios_keyboard_motion_investigation.md": true,
+  "docs/tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md": true,
+  "docs/tasks/phase_15e_bottom_body_extension_preimplementation.md": true
+}

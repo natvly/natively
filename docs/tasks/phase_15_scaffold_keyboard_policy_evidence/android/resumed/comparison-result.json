@@ -1,0 +1,20 @@
+{
+  "started": "2026-10-11T07:48:10.601201+00:00",
+  "elapsed_seconds": 44.256,
+  "command": [
+    "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+    "-s",
+    "emulator-5560",
+    "shell",
+    "am",
+    "instrument",
+    "-w",
+    "-r",
+    "-e",
+    "class",
+    "com.natively.android.CounterAcceptanceTest#scaffoldBottomSpacingPublicDemo",
+    "com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner"
+  ],
+  "exit_code": 255,
+  "test_apk_sha256": "a863967c1ff740910276e5b11ef2b4e9889184392da26f2105490838e83a3900"
+}

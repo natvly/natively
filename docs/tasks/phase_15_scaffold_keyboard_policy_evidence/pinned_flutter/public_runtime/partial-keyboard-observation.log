@@ -1,0 +1,10 @@
+bare-resize-hidden H 952.0 D 23.0 I 0.0 bodyEnd 929.0
+safe-resize-hidden H 952.0 D 47.0 I 0.0 bodyEnd 905.0
+Traceback (most recent call last):
+  File "/tmp/natively-flutter-keyboard-comparison.py", line 96, in <module>
+    sample('safe-resize-keyboard', True, True, True)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/natively-flutter-keyboard-comparison.py", line 75, in sample
+    assert p['rootMedia']['I'][3] > h / 4, p
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'safeBar': True, 'resize': True, 'rootMedia': {'size': [426.6666666666667, 952.0], 'P': [0.0, 52.0, 0.0, 0.0], 'V': [0.0, 52.0, 0.0, 24.0], 'I': [0.0, 0.0, 0.0, 144.66666666666666]}, 'barMedia': {'size': [426.6666666666667, 952.0], 'P': [0.0, 0.0, 0.0, 0.0], 'V': [0.0, 0.0, 0.0, 24.0], 'I': [0.0, 0.0, 0.0, 144.66666666666666]}, 'scaffold': [0.0, 0.0, 426.6666666666667, 952.0], 'body': [0.0, 56.0, 426.6666666666667, 751.3333333333334], 'bar': [0.0, 929.0, 426.6666666666667, 23.0], 'text': [0.0, 929.0, 426.6666666666667, 23.0], 'action': [298.6666666666667, 743.3333333333334, 112.0, 48.0], 'case': 'safe-resize-keyboard', 'bodyMedia': {'size': [426.6666666666667, 952.0], 'P': [0.0, 0.0, 0.0, 0.0], 'V': [0.0, 0.0, 0.0, 0.0], 'I': [0.0, 0.0, 0.0, 0.0]}}

@@ -1,0 +1,67 @@
+{
+  "date": "2026-10-11",
+  "branch": "phase/15-theme-adaptive-design",
+  "entryHEAD": "4c1bd71a77f4fc4eaf2feadda4fd818e56b0150f",
+  "scope": "authorised accepted keyboard-policy local checkpoint; no Phase 15E implementation",
+  "entryAcceptanceHashes": {
+    "count": 145,
+    "result": "PASS; all matched before review repairs",
+    "manifestSHA256": "238c3a2128d5ea646b1ad6cfd8da365019afe238dd07dd29a277483e626ebf90"
+  },
+  "reviewRepairs": {
+    "packages/natively_widgets/test/scaffold_test.dart": {
+      "before": "21e1cac33379aa919f61b0144a185e5462ff038bc4a7d2274296583477e58551",
+      "after": "a7218b56962766ac11e5777605d614fd33b04c39b94e21ca5025e7576e2ee4c0"
+    },
+    "docs/tasks/phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md": {
+      "before": "12153faee86ada0166ffd47cf0c3e34f09d4ff1ee6359dad9806056335871723",
+      "after": "3e477112a59cd12b1247d3b689dcc3c374c3ff60e67d41281421c6c69bf1cac9"
+    }
+  },
+  "unchangedAcceptedFiles": 141,
+  "unchangedRawAcceptanceEvidenceFiles": 126,
+  "protectedEntryHashes": {
+    "docs/adr/0036-ios-keyboard-following-geometry.md": "5a851efeff21a56af16a19a6d06fe53b2f2bca5d050872f43bd6c7fceb43aa07",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/README.md": "8c32e18ff40c1d1f824471f005f480876ece28c6e57e8966c7cfcb28809ad30b",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/SHA256SUMS": "37501af16af2326c453c49d1941406f31b27c32a5c9d6de832347ca3a03ee5e1",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/analyze.py.txt": "5fdc68fd1ba958d433f92d1435c6f61ab487c79aef40b032a4defef0459b97d5",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/disposable-probe.patch.txt": "ae5ab514760169d716398c67bfa8cdae7fb95e4b815e0defd992489baaef8ae2",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/documentation-check.log": "e2ae8b151a937651ff614eef2d7baf0d311a5e466295b778226a91aaaf48c446",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/early-zero-characterization.log": "0193fc6660c93d945dd037dcd8e213ec7aed5a659e7d8a97509c9916b747250d",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/file_manifest.md": "773a88e241f00461ade938f36c00e07ca32ec1616b2a718600da272617a68ed2",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/public-input.log": "21b28769e9bc9695ffd061c355eb77bd9767f6a00d9e039d3657fbea59219283",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/public-mounted.log": "e9c13fe6f2fa22e5343a77deb9b64fd4286add37fd6ee70eaca6c4182ff838b3",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/root-full-keyboard.png": "50a74cf83e4eefcb1d101ca2cda195bd416fe9234a0bfc18e71fb51e4a45b9cb",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/screenshot-export.json": "bbcd992a93269bcb25b828111f44496f890d80166d5c7db4c8e499d1c8ed3660",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/sheet-full-keyboard.png": "d16f44d1fa3a1c52ac671286427d0e0a378f5becbd440251ec1c8bb4ff63a846",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/timeline.txt": "87c09c2503e1739a3614fde03d380721ef5d1502689adabe231be038b8f5a394",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/trace.jsonl": "0aef67d5eeeb993695583358fd1d45fc1572bd060470960223eb3edb6cefe145",
+    "docs/tasks/phase_15_ios_keyboard_motion_evidence/validate.py.txt": "ed8da4b6b5d72826b87ad570745f3640aca206bf6e9111e985f528cc89ff1308",
+    "docs/tasks/phase_15_ios_keyboard_motion_investigation.md": "009bc346f78d3935291d860c4aa1e5ed1b03d8376bd985386124392f1d23c65d",
+    "docs/tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md": "d679956205efb76bc0f3918638b3ce4b683663db68009354a948d0a42105eb25",
+    "docs/tasks/phase_15e_bottom_body_extension_preimplementation.md": "6bf2732734d20ae212c6bb46a6ed9ef3a528b935b02351fceb727310e85e2dca"
+  },
+  "protectedResult": "PASS; all 19 entry files unchanged before the separate 15E revision",
+  "checks": {
+    "affectedFixturePathTest": "PASS; 1 test: corrected keyboard policy / pinned oracle: hidden",
+    "testFileFormat": "PASS; 1 file, 0 changes",
+    "testFileAnalysis": "PASS; no issues",
+    "documentation": {
+      "result": "PASS",
+      "files": 10,
+      "localLinks": 449,
+      "headingLinks": 47,
+      "errors": []
+    },
+    "gitDiffCheck": "PASS; authored tracked changes",
+    "priorArchitectureAndNativeAcceptance": "retained; not rerun"
+  },
+  "excluded": [
+    "Proposed/BLOCKED ADR-0036 and motion investigation/evidence",
+    "Phase 15E preflight (separate uncommitted revision)",
+    "live emulator log",
+    "checksum-verification output",
+    "generated build metadata"
+  ],
+  "result": "PASS"
+}

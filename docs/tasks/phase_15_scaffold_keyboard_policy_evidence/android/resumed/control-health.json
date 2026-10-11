@@ -1,0 +1,81 @@
+[
+  {
+    "args": [
+      "getprop",
+      "sys.boot_completed"
+    ],
+    "seconds": 0.1,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "args": [
+      "am",
+      "start",
+      "-W",
+      "-a",
+      "android.settings.DATE_SETTINGS"
+    ],
+    "seconds": 0.19,
+    "code": 20,
+    "output": "cmd: Can't find service: activity\n"
+  },
+  {
+    "args": [
+      "uiautomator",
+      "dump",
+      "/sdcard/natively-control-settings.xml"
+    ],
+    "seconds": 0.42,
+    "code": 137,
+    "output": ""
+  },
+  {
+    "args": [
+      "cat",
+      "/sdcard/natively-control-settings.xml"
+    ],
+    "seconds": 0.05,
+    "code": 1,
+    "output": "cat: /sdcard/natively-control-settings.xml: No such file or directory\n"
+  },
+  {
+    "args": [
+      "input",
+      "keyevent",
+      "KEYCODE_HOME"
+    ],
+    "seconds": 0.08,
+    "code": 20,
+    "output": "cmd: Can't find service: input\n"
+  },
+  {
+    "args": [
+      "uiautomator",
+      "dump",
+      "/sdcard/natively-control-home.xml"
+    ],
+    "seconds": 0.28,
+    "code": 137,
+    "output": ""
+  },
+  {
+    "args": [
+      "cat",
+      "/sdcard/natively-control-home.xml"
+    ],
+    "seconds": 0.04,
+    "code": 1,
+    "output": "cat: /sdcard/natively-control-home.xml: No such file or directory\n"
+  },
+  {
+    "args": [
+      "dumpsys",
+      "activity",
+      "lastanr"
+    ],
+    "seconds": 0.04,
+    "code": 0,
+    "output": "Can't find service: activity\n"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "avd": {
+    "elapsed": 0.04,
+    "exit": 0,
+    "output": "Natively_Phase15D_Pixel9Pro_API36\nOK\n"
+  },
+  "fingerprint": {
+    "elapsed": 0.58,
+    "exit": 0,
+    "output": "google/sdk_gphone16k_arm64/emu64a16k:16/BE2A.250530.026.F3/13894323:user/dev-keys\n"
+  },
+  "recent-system-failure": {
+    "elapsed": 0.63,
+    "exit": 0,
+    "output": "10-11 07:44:17.646   669 19008 E ActivityManager: ANR in com.google.android.gms"
+  }
+}

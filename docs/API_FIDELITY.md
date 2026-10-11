@@ -973,7 +973,8 @@ replace the earlier `topBar` / `bottomBar` names without aliases. The pinned
 `Widget?`, rather than Flutter's `PreferredSizeWidget?`; both slots remain generic
 application widgets. The existing complete constructor/member inventory in the
 task record still classifies every omitted member. The approved generic bottom
-slot keyboard policy remains a documented deviation. These names do not admit
+slot keyboard policy was a documented deviation at that checkpoint, superseded
+by the approved 2026-10-11 correction below. These names do not admit
 Material defaults, native bars, tabs or navigation ownership.
 
 Before promotion, the complete pinned constructor/member inventory in Section 3
@@ -1032,7 +1033,8 @@ preserves the earlier failed attempts and the narrow approved Android input fix.
 Intentional deviations remain: stateless Scaffold, generic `Widget? appBar`
 instead of PreferredSizeWidget, actual measured generic slot/safe padding,
 native controls/token defaults, optional-media geometry-only composition,
-generic bottom slot above the IME when resizing, and fixed generic floating
+the then-current generic bottom slot above the IME when resizing (superseded
+by the 2026-10-11 correction below), and fixed generic floating
 placement. No native chrome, Material banners/overlays, bottom extension or
 implicit FAB motion is added. Root NATE v3/192 bytes, route NATE v2/176 bytes and
 mutation v5 are unchanged. Only the approved top-extension slice is complete
@@ -1058,10 +1060,47 @@ framework `d3b14c876900e553bc736ca19295fc09e3853e8e`, Scaffold blob
 See [measured acceptance](tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md#7-approved-spacing-correction-and-focused-acceptance--2026-10-10).
 
 Intentional deviations remain: generic Widget appBar with top/side safe handling,
-Natively's generic bottom slot above the keyboard when resizing, existing
-resize-false media transforms (no Flutter conditional maintainBottomViewPadding
-rewrite), native typography/token defaults, stateless Scaffold and fixed floating
+the then-current generic bottom slot above the keyboard and resize-false media
+transforms (both superseded by the 2026-10-11 correction below), native
+typography/token defaults, stateless Scaffold and fixed floating
 placement. Compare slot height minus independently measured child height, not
 cross-runtime font pixels. No native chrome, bottom body extension or implicit
 motion is admitted. [ADR-0036](adr/0036-ios-keyboard-following-geometry.md) is a
 Proposed keyboard-motion design only, blocked on native lifecycle/route timing.
+
+## Approved bottom-navigation keyboard-policy completion — 2026-10-11
+
+The owner-approved correction completes the existing experimental Scaffold
+keyboard contract: bottomNavigationBar stays at local [H−D,H] and can be covered
+by the real IME; the resized body ends at `max(0,H−max(K,D))`, K being the local
+bottom viewInset only when effective resize is true. Keyboard obstruction and
+bar height are excluded once. Bottom child media removes only top padding,
+retains bottom/side fields and restores bottom padding from viewPadding when
+resize=false and bottom viewInset is positive. Only explicit SafeArea contributes
+safe height to D. No public member/default/export is changed.
+
+Flutter API verified: the complete 28-entry constructor, corresponding public
+properties, static members and ScaffoldState surface in the retained
+[full audit](tasks/phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md#6-complete-public-surface-decision)
+against **Flutter 3.47.2 / Dart 3.13.2**, framework
+`d3b14c876900e553bc736ca19295fc09e3853e8e`, Scaffold blob
+`efe8ff9d1a32c8ddc97303605a39d84104f4b1cf`, plus actual bottom layout/media and
+endFloat contracts. Eight constructor entries remain admitted experimentally;
+every other constructor/public-member admission, deferral and exclusion remains.
+
+[Final acceptance](tasks/phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md#10-final-acceptance--2026-10-11)
+retains 93 distinct deterministic passes, the independent 16-case pinned oracle
+and paired iOS public/native inspection. The required Android public root/sheet
+flow passes one test on Pixel 9 Pro/API 36. An additional eight-state public
+comparison (bare/explicit SafeArea × hidden/full IME × resize true/false) passes
+on both actual runtimes, using independent rectangles and root/bar media.
+No completed programme is rerun or pixel typography equality claimed.
+
+Intentional deviations retained: generic `Widget? appBar` with top/side safe
+handling, native controls/typography/token defaults, stateless Scaffold,
+optional-media composition and fixed 16-pixel generic action placement inside
+its residual-safe body pocket. Flutter endFloat's minimum view-padding rule
+differs for null/short bars; this remains outside the admitted generic action
+contract. No Material styling/motion, native chrome, overlays, bottom extension
+or ScaffoldState semantics are added. ADR-0036 remains Proposed/BLOCKED;
+pending Phase 15E requires separate revision and approval. ABI/owners unchanged.

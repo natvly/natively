@@ -1,0 +1,388 @@
+[
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-default",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,324][1280,2799]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 0,
+      "obstruction": 0,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,2607][1232,2751]",
+      "retained": true,
+      "focus": false,
+      "text": "",
+      "selection": "0/0"
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-extended",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,0][1280,2799]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 0,
+      "obstruction": 0,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,2607][1232,2751]",
+      "retained": true,
+      "focus": false,
+      "text": "",
+      "selection": "0/0"
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-safe",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,324][1280,2799]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 0,
+      "obstruction": 0,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,2607][1232,2751]",
+      "retained": true,
+      "focus": false,
+      "text": "",
+      "selection": "0/0"
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-keyboard",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,324][1280,1848]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 1008,
+      "obstruction": 1008,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,1656][1232,1800]",
+      "retained": true,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Bar safe: off",
+      "attempt": 0,
+      "viewport": "[0,324][1280,1848]",
+      "target": "[853,1056][1280,1170]",
+      "point": "Point(1066, 1113)",
+      "scrollY": 0
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-safe-bar-keyboard",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,324][1280,1848]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 1008,
+      "obstruction": 1008,
+      "D": 57,
+      "resize": true,
+      "safeBar": true,
+      "action": "[896,1656][1232,1800]",
+      "retained": true,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Resize: on",
+      "attempt": 0,
+      "viewport": "[0,324][1280,1848]",
+      "target": "[427,714][854,828]",
+      "point": "Point(640, 771)",
+      "scrollY": 0
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-resize-false-keyboard",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,324][1280,2727]",
+      "top": "[0,156][640,324]",
+      "bottom": "[0,2727][1280,2784]",
+      "ime": 1008,
+      "obstruction": 1008,
+      "D": 129,
+      "resize": false,
+      "safeBar": true,
+      "action": "[896,2535][1232,2679]",
+      "retained": true,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Resize: off",
+      "attempt": 0,
+      "viewport": "[0,324][1280,1848]",
+      "target": "[427,714][854,828]",
+      "point": "Point(640, 771)",
+      "scrollY": 0
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Bar safe: on",
+      "attempt": 0,
+      "viewport": "[0,324][1280,1848]",
+      "target": "[853,1056][1280,1170]",
+      "point": "Point(1066, 1113)",
+      "scrollY": 0
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-tall-keyboard",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,396][1280,1848]",
+      "top": "[0,156][640,396]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 1008,
+      "obstruction": 1008,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,1656][1232,1800]",
+      "retained": true,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Focus final",
+      "attempt": 0,
+      "viewport": "[0,396][1280,1848]",
+      "target": "[427,900][854,1014]",
+      "point": "Point(640, 957)",
+      "scrollY": 0
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Focus visible",
+      "attempt": 0,
+      "viewport": "[0,396][1280,1848]",
+      "target": "[0,-726][427,-612]",
+      "scrollY": 1626
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Focus visible",
+      "attempt": 1,
+      "viewport": "[0,396][1280,1848]",
+      "target": "[0,138][427,252]",
+      "scrollY": 762
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Focus visible",
+      "attempt": 2,
+      "viewport": "[0,396][1280,1848]",
+      "target": "[0,900][427,1014]",
+      "point": "Point(213, 957)",
+      "scrollY": 0
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Extend: on",
+      "attempt": 0,
+      "viewport": "[0,396][1280,2799]",
+      "target": "[427,369][854,483]",
+      "point": "Point(640, 439)",
+      "scrollY": 759
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-hidden",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,396][1280,2799]",
+      "top": "[0,156][640,396]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 0,
+      "obstruction": 0,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,2607][1232,2751]",
+      "retained": true,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "root-restored",
+      "route": "[0,0][1280,2856]",
+      "body": "[0,396][1280,2799]",
+      "top": "[0,156][640,396]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 0,
+      "obstruction": 0,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,2607][1232,2751]",
+      "retained": true,
+      "focus": true,
+      "text": "extended",
+      "selection": "8/8"
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Open sheet",
+      "attempt": 0,
+      "viewport": "[0,396][1280,2799]",
+      "target": "[0,255][1280,369]",
+      "scrollY": 759
+    }
+  },
+  {
+    "tag": "EXTEND_INPUT",
+    "observation": {
+      "control": "Open sheet",
+      "attempt": 1,
+      "viewport": "[0,396][1280,2799]",
+      "target": "[0,1014][1280,1128]",
+      "point": "Point(640, 1071)",
+      "scrollY": 0
+    }
+  },
+  {
+    "tag": "EXTEND_VIEWPORT",
+    "observation": {
+      "rawRoute": "[0,720][1280,3576]",
+      "visibleRoute": "[0,720][1280,2856]",
+      "root": "[0,0][1280,2856]"
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "sheet-extended",
+      "route": "[0,720][1280,2856]",
+      "body": "[0,888][1280,2799]",
+      "top": "[0,720][640,888]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 0,
+      "obstruction": 0,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,2607][1232,2751]",
+      "retained": true,
+      "focus": false,
+      "text": "",
+      "selection": "0/0"
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "sheet-keyboard",
+      "route": "[0,720][1280,2856]",
+      "body": "[0,888][1280,1848]",
+      "top": "[0,720][640,888]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 1008,
+      "obstruction": 1008,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,1656][1232,1800]",
+      "retained": true,
+      "focus": true,
+      "text": "sheet",
+      "selection": "5/5"
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "sheet-hidden",
+      "route": "[0,720][1280,2856]",
+      "body": "[0,888][1280,2799]",
+      "top": "[0,720][640,888]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 0,
+      "obstruction": 0,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,2607][1232,2751]",
+      "retained": true,
+      "focus": true,
+      "text": "sheet",
+      "selection": "5/5"
+    }
+  },
+  {
+    "tag": "EXTEND_NATIVE",
+    "observation": {
+      "checkpoint": "sheet-restored",
+      "route": "[0,720][1280,2856]",
+      "body": "[0,888][1280,2799]",
+      "top": "[0,720][640,888]",
+      "bottom": "[0,2799][1280,2856]",
+      "ime": 0,
+      "obstruction": 0,
+      "D": 57,
+      "resize": true,
+      "safeBar": false,
+      "action": "[896,2607][1232,2751]",
+      "retained": true,
+      "focus": true,
+      "text": "sheet",
+      "selection": "5/5"
+    }
+  }
+]

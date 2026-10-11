@@ -1,0 +1,51 @@
+[
+  {
+    "name": "boot",
+    "seconds": 0.108,
+    "exit_code": 0,
+    "stdout": "1\n",
+    "stderr": ""
+  },
+  {
+    "name": "settings",
+    "seconds": 1.246,
+    "exit_code": 0,
+    "stdout": "Starting: Intent { act=android.settings.DATE_SETTINGS }\nStatus: ok\nLaunchState: WARM\nActivity: com.android.settings/.Settings$DateTimeSettingsActivity\nTotalTime: 1166\nWaitTime: 1169\nComplete\n",
+    "stderr": ""
+  },
+  {
+    "name": "settings-ui",
+    "seconds": 3.309,
+    "exit_code": 0,
+    "stdout": "UI hierchary dumped to: /sdcard/recovery-settings.xml\n",
+    "stderr": ""
+  },
+  {
+    "name": "home",
+    "seconds": 0.058,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "launcher-ui",
+    "seconds": 6.582,
+    "exit_code": 0,
+    "stdout": "UI hierchary dumped to: /sdcard/recovery-launcher.xml\n",
+    "stderr": ""
+  },
+  {
+    "name": "services",
+    "seconds": 0.139,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "lastanr",
+    "seconds": 0.09,
+    "exit_code": 0,
+    "stdout": "ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)\n  <no ANR has occurred since boot>\n",
+    "stderr": ""
+  }
+]

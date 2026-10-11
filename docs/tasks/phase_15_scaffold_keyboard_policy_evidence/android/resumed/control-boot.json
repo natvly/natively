@@ -1,0 +1,62 @@
+[
+  {
+    "attempt": 0,
+    "code": 1,
+    "output": "adb: device offline\n"
+  },
+  {
+    "attempt": 1,
+    "code": 1,
+    "output": "adb: device offline\n"
+  },
+  {
+    "attempt": 2,
+    "code": 1,
+    "output": "adb: device offline\n"
+  },
+  {
+    "attempt": 3,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "attempt": 4,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "attempt": 5,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "attempt": 6,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "attempt": 7,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "attempt": 8,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "attempt": 9,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "attempt": 10,
+    "code": 0,
+    "output": "\n"
+  },
+  {
+    "attempt": 11,
+    "code": 0,
+    "output": "1\n"
+  }
+]

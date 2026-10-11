@@ -1,0 +1,480 @@
+{
+  "result": "PASS",
+  "cases": 8,
+  "scope": "Eight actual public-runtime states; shared geometry/media contract, runtime-specific font and admitted generic action placement.",
+  "nativeBodyMediaEvidence": "Retained deterministic tests; not directly sampled by this public-runtime observer.",
+  "rows": [
+    {
+      "case": "bare-resize-hidden",
+      "native": {
+        "D": 19,
+        "bodyEnd": 933,
+        "actionBottom": 917,
+        "barMedia": {
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "flutter": {
+        "D": 23.0,
+        "bodyEnd": 929.0,
+        "actionBottom": 912.0,
+        "barMedia": {
+          "size": [
+            426.6666666666667,
+            952.0
+          ],
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "addedSafePadding": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "safe-resize-hidden",
+      "native": {
+        "D": 43,
+        "bodyEnd": 909,
+        "actionBottom": 893,
+        "barMedia": {
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "flutter": {
+        "D": 47.0,
+        "bodyEnd": 905.0,
+        "actionBottom": 889.0,
+        "barMedia": {
+          "size": [
+            426.6666666666667,
+            952.0
+          ],
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "addedSafePadding": 24,
+      "result": "PASS"
+    },
+    {
+      "case": "safe-resize-keyboard",
+      "native": {
+        "D": 19,
+        "bodyEnd": 616,
+        "actionBottom": 600,
+        "barMedia": {
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            336.0
+          ]
+        }
+      },
+      "flutter": {
+        "D": 23.0,
+        "bodyEnd": 616.0,
+        "actionBottom": 600.0,
+        "barMedia": {
+          "size": [
+            426.6666666666667,
+            952.0
+          ],
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            336.0
+          ]
+        }
+      },
+      "addedSafePadding": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "bare-resize-keyboard",
+      "native": {
+        "D": 19,
+        "bodyEnd": 616,
+        "actionBottom": 600,
+        "barMedia": {
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            336.0
+          ]
+        }
+      },
+      "flutter": {
+        "D": 23.0,
+        "bodyEnd": 616.0,
+        "actionBottom": 600.0,
+        "barMedia": {
+          "size": [
+            426.6666666666667,
+            952.0
+          ],
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            336.0
+          ]
+        }
+      },
+      "addedSafePadding": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "bare-noresize-keyboard",
+      "native": {
+        "D": 19,
+        "bodyEnd": 933,
+        "actionBottom": 917,
+        "barMedia": {
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            336.0
+          ]
+        }
+      },
+      "flutter": {
+        "D": 23.0,
+        "bodyEnd": 929.0,
+        "actionBottom": 912.0,
+        "barMedia": {
+          "size": [
+            426.6666666666667,
+            952.0
+          ],
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            336.0
+          ]
+        }
+      },
+      "addedSafePadding": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "safe-noresize-keyboard",
+      "native": {
+        "D": 43,
+        "bodyEnd": 909,
+        "actionBottom": 893,
+        "barMedia": {
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            336.0
+          ]
+        }
+      },
+      "flutter": {
+        "D": 47.0,
+        "bodyEnd": 905.0,
+        "actionBottom": 889.0,
+        "barMedia": {
+          "size": [
+            426.6666666666667,
+            952.0
+          ],
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            336.0
+          ]
+        }
+      },
+      "addedSafePadding": 24,
+      "result": "PASS"
+    },
+    {
+      "case": "safe-noresize-hidden",
+      "native": {
+        "D": 43,
+        "bodyEnd": 909,
+        "actionBottom": 893,
+        "barMedia": {
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "flutter": {
+        "D": 47.0,
+        "bodyEnd": 905.0,
+        "actionBottom": 889.0,
+        "barMedia": {
+          "size": [
+            426.6666666666667,
+            952.0
+          ],
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "addedSafePadding": 24,
+      "result": "PASS"
+    },
+    {
+      "case": "bare-noresize-hidden",
+      "native": {
+        "D": 19,
+        "bodyEnd": 933,
+        "actionBottom": 917,
+        "barMedia": {
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "flutter": {
+        "D": 23.0,
+        "bodyEnd": 929.0,
+        "actionBottom": 912.0,
+        "barMedia": {
+          "size": [
+            426.6666666666667,
+            952.0
+          ],
+          "P": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "V": [
+            0.0,
+            0.0,
+            0.0,
+            24.0
+          ],
+          "I": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "addedSafePadding": 0,
+      "result": "PASS"
+    }
+  ]
+}

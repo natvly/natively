@@ -1,0 +1,6 @@
+Authored Markdown files: 5
+Resolved local files/fragments: 143
+Protected task-entry files unchanged: 19
+Branch/HEAD unchanged; index empty
+git diff --check: 0
+PASS: authored local links/fragments, whitespace and preservation checks.

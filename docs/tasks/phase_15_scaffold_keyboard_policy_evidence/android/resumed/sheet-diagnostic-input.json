@@ -1,0 +1,87 @@
+[
+  {
+    "file": "sheet-diagnostic-launch.txt",
+    "command": [
+      "shell",
+      "am",
+      "start",
+      "-W",
+      "-n",
+      "com.natively.counter/com.natively.counter.MainActivity"
+    ],
+    "seconds": 1.221,
+    "exit": 0
+  },
+  {
+    "file": "sheet-diagnostic-before.xml",
+    "command": [
+      "exec-out",
+      "uiautomator",
+      "dump",
+      "/dev/tty"
+    ],
+    "seconds": 1.995,
+    "exit": 0
+  },
+  {
+    "file": "sheet-diagnostic-touch.txt",
+    "command": [
+      "shell",
+      "input",
+      "tap",
+      "640",
+      "831"
+    ],
+    "seconds": 0.037,
+    "exit": 0,
+    "xml_bounds": [
+      0,
+      774,
+      1280,
+      888
+    ]
+  },
+  {
+    "file": "sheet-diagnostic-visible.xml",
+    "command": [
+      "exec-out",
+      "uiautomator",
+      "dump",
+      "/dev/tty"
+    ],
+    "seconds": 2.004,
+    "exit": 0
+  },
+  {
+    "file": "sheet-diagnostic-activity-top.txt",
+    "command": [
+      "shell",
+      "dumpsys",
+      "activity",
+      "top"
+    ],
+    "seconds": 0.063,
+    "exit": 0
+  },
+  {
+    "file": "sheet-diagnostic-window.txt",
+    "command": [
+      "shell",
+      "dumpsys",
+      "window",
+      "windows"
+    ],
+    "seconds": 0.037,
+    "exit": 0
+  },
+  {
+    "file": "sheet-diagnostic-screen.png",
+    "command": [
+      "exec-out",
+      "screencap",
+      "-p"
+    ],
+    "seconds": 0.236,
+    "exit": 0
+  }
+]

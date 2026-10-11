@@ -1,0 +1,44 @@
+[
+  {
+    "file": "acceptance-logcat.log",
+    "elapsed": 0.073,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "file": "post-test-lastanr.txt",
+    "elapsed": 0.037,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "file": "post-test-activity.txt",
+    "elapsed": 0.032,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "file": "post-test-window.txt",
+    "elapsed": 0.034,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "file": "post-test-ui.xml",
+    "elapsed": 1.971,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "file": "post-test-display.txt",
+    "elapsed": 0.036,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "file": "post-test-root-keyboard.png",
+    "elapsed": 0.038,
+    "exit": 0,
+    "stderr": ""
+  }
+]

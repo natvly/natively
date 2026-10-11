@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.natively.counter/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.natively.counter/.MainActivity
+TotalTime: 1142
+WaitTime: 1148
+Complete

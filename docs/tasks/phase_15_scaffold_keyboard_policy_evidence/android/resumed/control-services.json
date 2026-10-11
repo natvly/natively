@@ -1,0 +1,67 @@
+[
+  {
+    "args": [
+      "shell",
+      "dumpsys",
+      "activity",
+      "lastanr"
+    ],
+    "seconds": 0.08,
+    "code": 0,
+    "output": "ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)\n  <no ANR has occurred since boot>\n"
+  },
+  {
+    "args": [
+      "shell",
+      "getprop",
+      "ro.build.fingerprint"
+    ],
+    "seconds": 0.07,
+    "code": 0,
+    "output": "google/sdk_gphone16k_arm64/emu64a16k:16/BE2A.250530.026.F3/13894323:user/dev-keys\n"
+  },
+  {
+    "args": [
+      "shell",
+      "settings",
+      "put",
+      "secure",
+      "show_ime_with_hard_keyboard",
+      "1"
+    ],
+    "seconds": 0.05,
+    "code": 0,
+    "output": ""
+  },
+  {
+    "args": [
+      "install",
+      "-r",
+      "example/counter/build/app/outputs/flutter-apk/app-debug.apk"
+    ],
+    "seconds": 1.54,
+    "code": 0,
+    "output": "Performing Streamed Install\nSuccess\n"
+  },
+  {
+    "args": [
+      "install",
+      "-r",
+      "example/counter/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+    ],
+    "seconds": 1.13,
+    "code": 0,
+    "output": "Performing Streamed Install\nSuccess\n"
+  },
+  {
+    "args": [
+      "shell",
+      "pm",
+      "list",
+      "instrumentation"
+    ],
+    "seconds": 0.09,
+    "code": 0,
+    "output": "instrumentation:com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner (target=com.natively.counter)\n"
+  }
+]

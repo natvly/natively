@@ -1,0 +1,8 @@
+10-11 08:53:42.820  4062  4062 I flutter : BOTTOM_MEDIA safe=false P=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) V=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) I=EdgeInsets.zero
+10-11 08:53:44.158  4062  4062 I flutter : BOTTOM_MEDIA safe=true P=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) V=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) I=EdgeInsets.zero
+10-11 08:53:46.189  4062  4062 I flutter : BOTTOM_MEDIA safe=true P=EdgeInsets.zero V=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) I=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 336.0)
+10-11 08:53:47.861  4062  4062 I flutter : BOTTOM_MEDIA safe=false P=EdgeInsets.zero V=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) I=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 336.0)
+10-11 08:53:49.299  4062  4062 I flutter : BOTTOM_MEDIA safe=false P=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) V=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) I=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 336.0)
+10-11 08:53:50.637  4062  4062 I flutter : BOTTOM_MEDIA safe=true P=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) V=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) I=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 336.0)
+10-11 08:53:52.186  4062  4062 I flutter : BOTTOM_MEDIA safe=true P=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) V=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) I=EdgeInsets.zero
+10-11 08:53:55.273  4062  4062 I flutter : BOTTOM_MEDIA safe=false P=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) V=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0) I=EdgeInsets.zero

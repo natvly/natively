@@ -1,0 +1,434 @@
+[
+  {
+    "phase": "bare-resize-hidden",
+    "safeBar": false,
+    "resize": true,
+    "textHeight": 19,
+    "independentTextHeight": 19,
+    "D": 19,
+    "root": [
+      0,
+      0,
+      426.66666,
+      952
+    ],
+    "body": [
+      0,
+      108,
+      426.66666,
+      825
+    ],
+    "bottom": [
+      0,
+      933,
+      426.66666,
+      19
+    ],
+    "action": [
+      298.66666,
+      869,
+      112,
+      48
+    ],
+    "Pbottom": 24,
+    "Vbottom": 24,
+    "Ibottom": 0,
+    "P": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "V": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "I": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "retained": true
+  },
+  {
+    "phase": "safe-resize-hidden",
+    "safeBar": true,
+    "resize": true,
+    "textHeight": 19,
+    "independentTextHeight": 19,
+    "D": 43,
+    "root": [
+      0,
+      0,
+      426.66666,
+      952
+    ],
+    "body": [
+      0,
+      108,
+      426.66666,
+      801
+    ],
+    "bottom": [
+      0,
+      909,
+      426.66666,
+      19
+    ],
+    "action": [
+      298.66666,
+      845,
+      112,
+      48
+    ],
+    "Pbottom": 24,
+    "Vbottom": 24,
+    "Ibottom": 0,
+    "P": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "V": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "I": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "retained": true
+  },
+  {
+    "phase": "safe-resize-keyboard",
+    "safeBar": true,
+    "resize": true,
+    "textHeight": 19,
+    "independentTextHeight": 19,
+    "D": 19,
+    "root": [
+      0,
+      0,
+      426.66666,
+      952
+    ],
+    "body": [
+      0,
+      108,
+      426.66666,
+      508
+    ],
+    "bottom": [
+      0,
+      933,
+      426.66666,
+      19
+    ],
+    "action": [
+      298.66666,
+      552,
+      112,
+      48
+    ],
+    "Pbottom": 0,
+    "Vbottom": 24,
+    "Ibottom": 336,
+    "P": [
+      0,
+      52,
+      0,
+      0
+    ],
+    "V": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "I": [
+      0,
+      0,
+      0,
+      336
+    ],
+    "retained": true
+  },
+  {
+    "phase": "bare-resize-keyboard",
+    "safeBar": false,
+    "resize": true,
+    "textHeight": 19,
+    "independentTextHeight": 19,
+    "D": 19,
+    "root": [
+      0,
+      0,
+      426.66666,
+      952
+    ],
+    "body": [
+      0,
+      108,
+      426.66666,
+      508
+    ],
+    "bottom": [
+      0,
+      933,
+      426.66666,
+      19
+    ],
+    "action": [
+      298.66666,
+      552,
+      112,
+      48
+    ],
+    "Pbottom": 0,
+    "Vbottom": 24,
+    "Ibottom": 336,
+    "P": [
+      0,
+      52,
+      0,
+      0
+    ],
+    "V": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "I": [
+      0,
+      0,
+      0,
+      336
+    ],
+    "retained": true
+  },
+  {
+    "phase": "bare-noresize-keyboard",
+    "safeBar": false,
+    "resize": false,
+    "textHeight": 19,
+    "independentTextHeight": 19,
+    "D": 19,
+    "root": [
+      0,
+      0,
+      426.66666,
+      952
+    ],
+    "body": [
+      0,
+      108,
+      426.66666,
+      825
+    ],
+    "bottom": [
+      0,
+      933,
+      426.66666,
+      19
+    ],
+    "action": [
+      298.66666,
+      869,
+      112,
+      48
+    ],
+    "Pbottom": 0,
+    "Vbottom": 24,
+    "Ibottom": 336,
+    "P": [
+      0,
+      52,
+      0,
+      0
+    ],
+    "V": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "I": [
+      0,
+      0,
+      0,
+      336
+    ],
+    "retained": true
+  },
+  {
+    "phase": "safe-noresize-keyboard",
+    "safeBar": true,
+    "resize": false,
+    "textHeight": 19,
+    "independentTextHeight": 19,
+    "D": 43,
+    "root": [
+      0,
+      0,
+      426.66666,
+      952
+    ],
+    "body": [
+      0,
+      108,
+      426.66666,
+      801
+    ],
+    "bottom": [
+      0,
+      909,
+      426.66666,
+      19
+    ],
+    "action": [
+      298.66666,
+      845,
+      112,
+      48
+    ],
+    "Pbottom": 0,
+    "Vbottom": 24,
+    "Ibottom": 336,
+    "P": [
+      0,
+      52,
+      0,
+      0
+    ],
+    "V": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "I": [
+      0,
+      0,
+      0,
+      336
+    ],
+    "retained": true
+  },
+  {
+    "phase": "safe-noresize-hidden",
+    "safeBar": true,
+    "resize": false,
+    "textHeight": 19,
+    "independentTextHeight": 19,
+    "D": 43,
+    "root": [
+      0,
+      0,
+      426.66666,
+      952
+    ],
+    "body": [
+      0,
+      108,
+      426.66666,
+      801
+    ],
+    "bottom": [
+      0,
+      909,
+      426.66666,
+      19
+    ],
+    "action": [
+      298.66666,
+      845,
+      112,
+      48
+    ],
+    "Pbottom": 24,
+    "Vbottom": 24,
+    "Ibottom": 0,
+    "P": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "V": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "I": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "retained": true
+  },
+  {
+    "phase": "bare-noresize-hidden",
+    "safeBar": false,
+    "resize": false,
+    "textHeight": 19,
+    "independentTextHeight": 19,
+    "D": 19,
+    "root": [
+      0,
+      0,
+      426.66666,
+      952
+    ],
+    "body": [
+      0,
+      108,
+      426.66666,
+      825
+    ],
+    "bottom": [
+      0,
+      933,
+      426.66666,
+      19
+    ],
+    "action": [
+      298.66666,
+      869,
+      112,
+      48
+    ],
+    "Pbottom": 24,
+    "Vbottom": 24,
+    "Ibottom": 0,
+    "P": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "V": [
+      0,
+      52,
+      0,
+      24
+    ],
+    "I": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "retained": true
+  }
+]

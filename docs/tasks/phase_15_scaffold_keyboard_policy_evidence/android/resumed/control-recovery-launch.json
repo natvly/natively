@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/Users/binemmanuel/Library/Android/sdk/emulator/emulator",
+    "-avd",
+    "Natively_KeyboardPolicy_Pixel9Pro_API36_Control",
+    "-port",
+    "5560",
+    "-gpu",
+    "auto",
+    "-no-snapshot-load",
+    "-no-snapshot-save"
+  ],
+  "pid": 86834,
+  "started": "2026-10-11T07:49:39.317697+00:00",
+  "policy": "One bounded recovery of task-created control, same graphics; no wipe, snapshot deletion or global ADB restart."
+}

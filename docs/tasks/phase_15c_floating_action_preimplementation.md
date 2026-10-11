@@ -25,6 +25,13 @@ and no implicit FAB animation. Existing defaults, owners and ABI contracts remai
 No location/animator, Hero, docking, styling or aliases are approved. Implement
 and accept this slice only; **do not stage, commit or push** its changes.
 
+The approved [2026-10-11 keyboard-policy completion](phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md#10-final-acceptance--2026-10-11)
+supersedes historical bottom-slot/IME arithmetic in this record. Current body end
+is H−max(K,D), with the generic action's existing residual-safe-area/16-pixel
+pocket; the bar remains at H. Earlier native test expectations are aligned for
+future reuse without repeating this completed programme. Original evidence,
+public API, native identity and no-implicit-motion boundaries remain.
+
 ## 1. Accepted checkpoint
 
 Reviewed implementation, tests, public demos, specifications, task records and

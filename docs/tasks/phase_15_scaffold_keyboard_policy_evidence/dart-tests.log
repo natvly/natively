@@ -1,0 +1,96 @@
+00:00 +0: loading packages/natively_widgets/test/scaffold_test.dart
+00:00 +0: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +1: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +2: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +3: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +4: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +5: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +6: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +7: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +8: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +9: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +10: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +11: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +12: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +13: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +14: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +15: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +16: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +17: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +18: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +19: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +20: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +21: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +22: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +23: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +24: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +25: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +26: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +27: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +28: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +29: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +30: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +31: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +32: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +33: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +34: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +35: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +36: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +37: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +38: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +39: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +40: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +41: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +42: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +43: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=false
+00:00 +44: packages/natively_widgets/test/scaffold_body_extension_test.dart: extended rectangles and residual media: large IME
+00:00 +45: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +46: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +46: packages/natively_widgets/test/scaffold_test.dart: overflow follows existing flex positions, with zero body
+[Natively.Layout] A Natively Flex overflowed by 10.0 logical pixels on the bottom. direction=vertical, available=100.0, required=110.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +47: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +48: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +49: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +50: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +51: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +52: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +53: packages/natively_widgets/test/scaffold_visibility_test.dart: resize, zero residual insets, unchanged rebuild / lazy=true
+00:00 +54: packages/natively_widgets/test/scaffold_test.dart: nested safe / null or explicit list padding: false false false
+00:00 +55: packages/natively_widgets/test/scaffold_test.dart: nested safe / null or explicit list padding: false false false
+00:00 +56: packages/natively_widgets/test/scaffold_test.dart: nested safe / null or explicit list padding: false false false
+00:00 +57: packages/natively_widgets/test/scaffold_body_extension_test.dart: retained identical body receives current height before one commit
+00:00 +58: packages/natively_widgets/test/scaffold_visibility_test.dart: presentation boundary uses its original local occlusion / resize=true
+00:00 +59: packages/natively_widgets/test/scaffold_visibility_test.dart: presentation boundary uses its original local occlusion / resize=true
+00:00 +60: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +61: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +62: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +63: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +64: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +65: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +66: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +67: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +68: packages/natively_widgets/test/scaffold_body_extension_test.dart: pinned Flutter false/true top extension oracle
+00:00 +69: packages/natively_widgets/test/scaffold_test.dart: compatible body, decoration and State survive slot/theme changes
+00:00 +70: packages/natively_widgets/test/scaffold_test.dart: compatible body, decoration and State survive slot/theme changes
+00:00 +71: packages/natively_widgets/test/scaffold_test.dart: compatible body, decoration and State survive slot/theme changes
+00:00 +72: packages/natively_widgets/test/scaffold_test.dart: compatible body, decoration and State survive slot/theme changes
+00:00 +73: packages/natively_widgets/test/scaffold_test.dart: compatible body, decoration and State survive slot/theme changes
+00:00 +74: packages/natively_widgets/test/scaffold_body_extension_test.dart: extended ListView automatic/explicit padding: false
+00:00 +75: packages/natively_widgets/test/scaffold_test.dart: bare Text and explicit SafeArea match pinned child-height oracle
+00:00 +76: packages/natively_widgets/test/scaffold_test.dart: bare Text and explicit SafeArea match pinned child-height oracle
+00:00 +77: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: hidden
+00:00 +78: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: short
+00:00 +79: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: equal
+00:00 +80: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: tall
+00:00 +81: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: resizeFalse
+00:00 +82: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: safeShort
+00:00 +83: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: safeResizeFalse
+00:00 +84: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: overrideSafe
+00:00 +85: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: nullShort
+00:00 +86: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: zeroHidden
+00:00 +87: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: bothTall
+00:00 +88: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: smaller
+00:00 +89: packages/natively_widgets/test/scaffold_test.dart: absent/zero bottom: presence consumes media, not implicit height: null
+00:00 +90: packages/natively_widgets/test/scaffold_test.dart: absent/zero bottom: presence consumes media, not implicit height: SizedBox(width: 0.0, height: 0.0)
+00:00 +91: packages/natively_widgets/test/scaffold_test.dart: Scaffold color updates do not measure text or emit frame changes
+00:00 +92: All tests passed!

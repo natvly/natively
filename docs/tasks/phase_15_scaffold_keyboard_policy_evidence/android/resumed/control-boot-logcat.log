@@ -1,0 +1,151 @@
+--------- beginning of main
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:642 init: 
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:670 init: OPUS codec disabled, updated priority to -1
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec LDAC, idx 4
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec aptX-HD, idx 3
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec aptX, idx 2
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec AAC, idx 1
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec SBC, idx 0
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec Opus SINK, idx 13
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec AAC SINK, idx 12
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec SBC SINK, idx 11
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:642 init: 
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:670 init: OPUS codec disabled, updated priority to -1
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec LDAC, idx 4
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec aptX-HD, idx 3
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec aptX, idx 2
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec AAC, idx 1
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec SBC, idx 0
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec Opus SINK, idx 13
+10-11 08:32:05.675  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec AAC SINK, idx 12
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec SBC SINK, idx 11
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:642 init: 
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:670 init: OPUS codec disabled, updated priority to -1
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec LDAC, idx 4
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec aptX-HD, idx 3
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec aptX, idx 2
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec AAC, idx 1
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec SBC, idx 0
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec Opus SINK, idx 13
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec AAC SINK, idx 12
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec SBC SINK, idx 11
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:642 init: 
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:670 init: OPUS codec disabled, updated priority to -1
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec LDAC, idx 4
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec aptX-HD, idx 3
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec aptX, idx 2
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec AAC, idx 1
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:699 init: initialized Source codec SBC, idx 0
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec Opus SINK, idx 13
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec AAC SINK, idx 12
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/stack/a2dp/a2dp_codec_config.cc:706 init: initialized Sink codec SBC SINK, idx 11
+10-11 08:32:05.676  1353  1562 I bluetooth-a2dp: system/btif/src/btif_a2dp_source.cc:329 btif_a2dp_source_init: 
+10-11 08:32:05.676  1353  1622 I bluetooth: system/common/message_loop_thread.cc:176 Run: message loop starting for thread bt_a2dp_source_worker_thread
+10-11 08:32:05.677  1353  1562 I bluetooth-a2dp: system/btif/src/btif_av.cc:3795 btif_av_source_execute_service: enable=true
+10-11 08:32:05.677  1353  1562 I bt_btif_storage: system/btif/src/btif_storage.cc:635 btif_storage_get_adapter_property: Service_mask=0x20000008
+10-11 08:32:05.677  1353  1562 I bluetooth-a2dp: system/btif/src/btif_a2dp_source.cc:410 btif_a2dp_source_init_delayed: 
+10-11 08:32:05.677  1353  1562 I BTAudioA2dpAIDL: system/audio_hal_interface/aidl/a2dp/a2dp_encoding_aidl.cc:367 init: 
+10-11 08:32:05.678   452   461 I BTAudioProviderFactoryAIDL: getProviderCapabilities - SessionType=A2DP_SOFTWARE_ENCODING_DATAPATH supports 1 codecs
+10-11 08:32:05.678  1353  1562 I BTAudioClientAIDL: system/audio_hal_interface/aidl/a2dp/client_interface_aidl.cc:196 FetchAudioProvider: BluetoothAudioHal SessionType=A2DP_SOFTWARE_ENCODING_DATAPATH has 1 AudioCapabilities
+10-11 08:32:05.678   452   462 I BTAudioProviderFactoryAIDL: openProvider - SessionType=A2DP_SOFTWARE_ENCODING_DATAPATH
+10-11 08:32:05.678   452   462 I BTAudioProviderA2dpSW: A2dpSoftwareAudioProvider - size of audio buffer 7680 byte(s)
+10-11 08:32:05.679  1353  1562 W droid.bluetooth: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. This might not be intended. AIBinder_DeathRecipient_setOnUnlinked should be called first.
+10-11 08:32:05.679  1353  1562 I BTAudioClientAIDL: system/audio_hal_interface/aidl/a2dp/client_interface_aidl.cc:217 FetchAudioProvider: IBluetoothAudioProvidersFactory::openProvider() returned 0xb400753731377bc0 (remote)
+10-11 08:32:05.679  1353  1562 I bluetooth-a2dp: system/bta/av/bta_av_main.cc:460 bta_av_api_register: AVRCP version used for sdp: 0x105
+10-11 08:32:05.679  1353  1562 I bt_l2cap: system/stack/l2cap/l2c_api.cc:158 L2CA_Register: L2CAP Registered service classic PSM: 0x0019
+10-11 08:32:05.679  1353  1562 I bt_l2cap: system/stack/l2cap/l2c_api.cc:158 L2CA_Register: L2CAP Registered service classic PSM: 0x0017
+10-11 08:32:05.679  1353  1562 I bt_l2cap: system/stack/l2cap/l2c_api.cc:158 L2CA_Register: L2CAP Registered service classic PSM: 0x001b
+10-11 08:32:05.679  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1359 bta_dm_eir_update_uuid: EIR Adding UUID=0x110A into extended inquiry response
+10-11 08:32:05.679  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1090 bta_dm_set_eir: Generating extended inquiry response packet EIR
+10-11 08:32:05.679  1353  1562 I bluetooth-a2dp: system/bta/av/bta_av_act.cc:345 bta_av_rc_create: Skipping RC creation for the old AVRCP profile
+10-11 08:32:05.679  1353  1562 I bluetooth-a2dp: system/bta/av/bta_av_main.cc:460 bta_av_api_register: AVRCP version used for sdp: 0x105
+10-11 08:32:05.679  1353  1562 I bluetooth-a2dp: system/bta/av/bta_av_main.cc:460 bta_av_api_register: AVRCP version used for sdp: 0x105
+10-11 08:32:05.679  1353  1562 I bluetooth-a2dp: system/bta/av/bta_av_main.cc:460 bta_av_api_register: AVRCP version used for sdp: 0x105
+10-11 08:32:05.679  1353  1562 I bluetooth-a2dp: system/bta/av/bta_av_main.cc:460 bta_av_api_register: AVRCP version used for sdp: 0x105
+10-11 08:32:05.679  1353  1562 I bluetooth-a2dp: system/bta/av/bta_av_main.cc:460 bta_av_api_register: AVRCP version used for sdp: 0x105
+10-11 08:32:05.679  1353  1353 I BluetoothAdapterService: setProfileServiceState(A2DP, 12): completed in 27ms
+10-11 08:32:05.679  1353  1353 I BluetoothAdapterService: setProfileServiceState(AVRCP, 12): starting profile
+10-11 08:32:05.695   669  1298 I DefaultPermGrantPolicy: Revoking permissions from disabled data services for user:0
+10-11 08:32:05.695   669  1089 D MediaSessionService: The MediaKeyEventSessionChangedListener (android.os.BinderProxy@9dcda60) is added by com.google.android.bluetooth
+10-11 08:32:05.723   634   643 W HWUI    : Image decoding logging dropped!
+10-11 08:32:05.725  1353  1353 I AvrcpTargetService: Starting the AVRCP Target Service
+10-11 08:32:05.736  1353  1562 I bluetooth: system/btif/avrcp/avrcp_service.cc:395 Init: AVRCP Target Service started
+10-11 08:32:05.736  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1359 bta_dm_eir_update_uuid: EIR Adding UUID=0x110C into extended inquiry response
+10-11 08:32:05.736  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1090 bta_dm_set_eir: Generating extended inquiry response packet EIR
+10-11 08:32:05.736  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1359 bta_dm_eir_update_uuid: EIR Adding UUID=0x110E into extended inquiry response
+10-11 08:32:05.736  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1090 bta_dm_set_eir: Generating extended inquiry response packet EIR
+10-11 08:32:05.736  1353  1562 I avrcp   : system/profile/avrcp/connection_handler.cc:221 AvrcpConnect: Connect to device ff:ff:ff:ff:ff:ff
+10-11 08:32:05.736  1353  1562 I avrcp   : system/profile/avrcp/connection_handler.cc:240 AvrcpConnect: handle=0x0 status=0x0
+10-11 08:32:05.738  1353  1353 E AvrcpTargetService: Please use AVRCP version 1.6 to enable cover art
+10-11 08:32:05.738  1353  1353 I BluetoothAdapterService: setProfileServiceState(AVRCP, 12): completed in 58ms
+10-11 08:32:05.738  1353  1353 I BluetoothAdapterService: setProfileServiceState(HEADSET, 12): starting profile
+10-11 08:32:05.764  1353  1353 I HeadsetService: mIsAptXSwbEnabled: false
+10-11 08:32:05.764  1353  1353 I HeadsetService: mIsAptXSwbPmEnabled: false
+10-11 08:32:05.764  1353  1353 W HeadsetClientService: getHeadsetClientService(): service is null
+10-11 08:32:05.764  1353  1353 I bt_btif : system/btif/src/bluetooth.cc:915 get_profile_interface: id = handsfree
+10-11 08:32:05.764  1353  1353 I bt_btif_hf: system/btif/src/btif_hf.cc:1608 ExecuteService: service starts to: Initialize
+10-11 08:32:05.764  1353  1353 I bt_btif_storage: system/btif/src/btif_storage.cc:635 btif_storage_get_adapter_property: Service_mask=0x20000048
+10-11 08:32:05.765  1353  1353 E BluetoothHeadsetServiceJni: android/app/jni/com_android_bluetooth_hfp.cpp:973 enableSwbNative: Failed to disable
+10-11 08:32:05.765  1353  1353 I BluetoothAdapterService: setProfileServiceState(HEADSET, 12): completed in 26ms
+10-11 08:32:05.765  1353  1353 I BluetoothAdapterService: setProfileServiceState(HEARING_AID, 12): starting profile
+10-11 08:32:05.765  1353  1562 I bluetooth: system/bta/ag/bta_ag_main.cc:408 bta_ag_api_enable: AG api enable
+10-11 08:32:05.765  1353  1562 I bluetooth: system/bta/ag/bta_ag_sdp.cc:178 bta_ag_add_record: features: 135023
+10-11 08:32:05.765  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1359 bta_dm_eir_update_uuid: EIR Adding UUID=0x1112 into extended inquiry response
+10-11 08:32:05.765  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1090 bta_dm_set_eir: Generating extended inquiry response packet EIR
+10-11 08:32:05.765  1353  1562 I bluetooth: system/bta/ag/bta_ag_sdp.cc:178 bta_ag_add_record: features: 135023
+10-11 08:32:05.772  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1359 bta_dm_eir_update_uuid: EIR Adding UUID=0x111F into extended inquiry response
+10-11 08:32:05.772  1353  1562 I bt_bta_dm: system/bta/dm/bta_dm_act.cc:1090 bta_dm_set_eir: Generating extended inquiry response packet EIR
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=2, is_server=true, mtu=256, uuid=0x1112, dlci=4, signal_state=0xb, p_port=0x7535d29b2398
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=3, is_server=true, mtu=256, uuid=0x111f, dlci=6, signal_state=0xb, p_port=0x7535d29b2488
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=2, is_server=true, mtu=256, uuid=0x1112, dlci=4, signal_state=0xb, p_port=0x7535d29b2578
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=3, is_server=true, mtu=256, uuid=0x111f, dlci=6, signal_state=0xb, p_port=0x7535d29b2668
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=2, is_server=true, mtu=256, uuid=0x1112, dlci=4, signal_state=0xb, p_port=0x7535d29b2758
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=3, is_server=true, mtu=256, uuid=0x111f, dlci=6, signal_state=0xb, p_port=0x7535d29b2848
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=2, is_server=true, mtu=256, uuid=0x1112, dlci=4, signal_state=0xb, p_port=0x7535d29b2938
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=3, is_server=true, mtu=256, uuid=0x111f, dlci=6, signal_state=0xb, p_port=0x7535d29b2a28
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=2, is_server=true, mtu=256, uuid=0x1112, dlci=4, signal_state=0xb, p_port=0x7535d29b2b18
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=3, is_server=true, mtu=256, uuid=0x111f, dlci=6, signal_state=0xb, p_port=0x7535d29b2c08
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=2, is_server=true, mtu=256, uuid=0x1112, dlci=4, signal_state=0xb, p_port=0x7535d29b2cf8
+10-11 08:32:05.772  1353  1562 W rfcomm_port_utils: system/stack/rfcomm/port_utils.cc:289 port_find_mcb: not found, bd_addr:ff:ff:ff:ff:ff:ff
+10-11 08:32:05.772  1353  1562 I bt_port_api: system/stack/rfcomm/port_api.cc:226 RFCOMM_CreateConnectionWithSecurity: bd_addr=ff:ff:ff:ff:ff:ff, scn=3, is_server=true, mtu=256, uuid=0x111f, dlci=6, signal_state=0xb, p_port=0x7535d29b2de8
+10-11 08:32:05.773  1353  1590 I bt_btif_hf: system/btif/src/btif_hf.cc:335 btif_hf_upstreams_evt: AG enable/disable event 0
+10-11 08:32:05.781   634   643 W HWUI    : Image decoding logging dropped!
+10-11 08:32:05.793  1353  1353 I bt_btif : system/btif/src/bluetooth.cc:915 get_profile_interface: id = hearing_aid
+10-11 08:32:05.793  1353  1353 I BluetoothAdapterService: setProfileServiceState(HEARING_AID, 12): completed in 28ms
+10-11 08:32:05.793  1353  1353 I BluetoothAdapterService: setProfileServiceState(HID_DEVICE, 12): starting profile
+10-11 08:32:05.794  1353  1353 I bt_btif : system/btif/src/bluetooth.cc:915 get_profile_interface: id = hiddev
+10-11 08:32:05.794  1353  1353 I bt_btif_storage: system/btif/src/btif_storage.cc:635 btif_storage_get_adapter_property: Service_mask=0x60000048
+10-11 08:32:05.794  1353  1562 I bluetooth-asha: system/bta/hearing_aid/hearing_aid.cc:327 HearingAidImpl: default_data_interval_ms=20 overwrite_min_ce_len=-1 overwrite_max_ce_len=-1
+10-11 08:32:05.794  1353  1562 I bluetooth: system/stack/btm/btm_iso_impl.h:98 iso_impl: 0xb4007537b135c3d0 created, iso credits: 12, buffer size: 1021.
+10-11 08:32:05.794  1353  1562 I BTAudioHearingAidAIDL: system/audio_hal_interface/aidl/hearing_aid_software_encoding_aidl.cc:176 init: 
+10-11 08:32:05.796  1353  1353 I BluetoothAdapterService: setProfileServiceState(HID_DEVICE, 12): completed in 2ms
+10-11 08:32:05.796  1353  1353 I BluetoothAdapterService: setProfileServiceState(HID_HOST, 12): starting profile
+10-11 08:32:05.796  1353  1353 I bt_btif : system/btif/src/bluetooth.cc:915 get_profile_interface: id = hidhost
+10-11 08:32:05.797  1353  1353 I bt_btif_storage: system/btif/src/btif_storage.cc:635 btif_storage_get_adapter_property: Service_mask=0x60100048
+10-11 08:32:05.797  1353  1353 I BluetoothAdapterService: setProfileServiceState(HID_HOST, 12): completed in 0ms
+10-11 08:32:05.797  1353  1353 I BluetoothAdapterService: setProfileServiceState(MAP, 12): starting profile
+10-11 08:32:05.797   452   462 I BTAudioProviderFactoryAIDL: getProviderCapabilities - SessionType=HEARING_AID_SOFTWARE_ENCODING_DATAPATH supports 1 codecs
+10-11 08:32:05.802  1353  1562 I BTAudioClientAIDL: system/audio_hal_interface/aidl/client_interface_aidl.cc:163 FetchAudioProvider: BluetoothAudioHal SessionType=HEARING_AID_SOFTWARE_ENCODING_DATAPATH has 1 AudioCapabilities
+10-11 08:32:05.809   452   462 I BTAudioProviderFactoryAIDL: openProvider - SessionType=HEARING_AID_SOFTWARE_ENCODING_DATAPATH
+10-11 08:32:05.809   452   462 I BTAudioProviderHearingAid: HearingAidAudioProvider - size of audio buffer 3584 byte(s)
+10-11 08:32:05.809  1353  1562 W droid.bluetooth: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. This might not be intended. AIBinder_DeathRecipient_setOnUnlinked should be called first.
+10-11 08:32:05.809  1353  1562 I BTAudioClientAIDL: system/audio_hal_interface/aidl/client_interface_aidl.cc:184 FetchAudioProvider: IBluetoothAudioProvidersFactory::openProvider() returned 0xb400753731377aa0 (remote)
+10-11 08:32:05.809  1353  1562 I gatt_api: system/stack/gatt/gatt_api.cc:1261 GATT_Register: Allocated name:asha uuid:538ae4a5-6c27-9892-8b73-ce56fb652232 gatt_if:47 eatt_support:false
+10-11 08:32:05.809  1353  1562 I bt_l2cap: system/stack/l2cap/l2c_api.cc:158 L2CA_Register: L2CAP Registered service classic PSM: 0x0011
+10-11 08:32:05.809  1353  1562 I bt_l2cap: system/stack/l2cap/l2c_api.cc:158 L2CA_Register: L2CAP Registered service classic PSM: 0x0013
+10-11 08:32:05.809  1353  1562 I bluetooth: system/bta/le_audio/client.cc:7015 RegisterIsoDataConsumer: ISO data consumer changed
+10-11 08:32:05.809  1353  1562 I gatt_api: system/stack/gatt/gatt_api.cc:1261 GATT_Register: Allocated name:hid uuid:1bfc153c-0142-472d-2115-520f1ea28249 gatt_if:48 eatt_support:false
+10-11 08:32:05.830  1353  1353 I BluetoothAdapterService: setProfileServiceState(MAP, 12): completed in 33ms
+10-11 08:32:05.830  1353  1353 I BluetoothAdapterService: setProfileServiceState(MCP_SERVER, 12): starting profile
+10-11 08:32:05.834  1634  1634 W service : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: activity

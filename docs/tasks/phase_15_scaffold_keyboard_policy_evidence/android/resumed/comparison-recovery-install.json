@@ -1,0 +1,37 @@
+[
+  {
+    "name": "device",
+    "seconds": 0.052,
+    "exit_code": 0,
+    "stdout": "device\n",
+    "stderr": ""
+  },
+  {
+    "name": "public-install",
+    "seconds": 3.28,
+    "exit_code": 0,
+    "stdout": "Performing Streamed Install\nSuccess\n",
+    "stderr": ""
+  },
+  {
+    "name": "test-install",
+    "seconds": 0.276,
+    "exit_code": 0,
+    "stdout": "Performing Streamed Install\nSuccess\n",
+    "stderr": ""
+  },
+  {
+    "name": "services",
+    "seconds": 0.046,
+    "exit_code": 0,
+    "stdout": "instrumentation:com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner (target=com.natively.counter)\n",
+    "stderr": ""
+  },
+  {
+    "name": "keyboard",
+    "seconds": 0.044,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

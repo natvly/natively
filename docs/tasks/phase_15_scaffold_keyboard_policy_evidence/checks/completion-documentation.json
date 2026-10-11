@@ -1,0 +1,38 @@
+{
+  "result": "PASS",
+  "authoredMarkdownFiles": 10,
+  "localLinksChecked": 444,
+  "errors": [],
+  "protectedFiles": 19,
+  "retainedCheckpointFiles": 45,
+  "index": "empty",
+  "HEAD": "4c1bd71a77f4fc4eaf2feadda4fd818e56b0150f",
+  "sourceFiles": [
+    "docs/LAYOUT.md",
+    "docs/adr/0035-layout-local-descendant-configuration.md",
+    "packages/natively_layout/lib/src/multi_child_layout_node.dart",
+    "packages/natively_widgets/lib/src/scaffold.dart",
+    "packages/natively_widgets/test/scaffold_test.dart",
+    "packages/natively_widgets/test/scaffold_body_extension_test.dart",
+    "packages/natively_widgets/test/scaffold_floating_action_test.dart",
+    "packages/natively_widgets/test/scaffold_visibility_test.dart",
+    "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+    "example/counter/ios/RunnerTests/RunnerTests.swift",
+    "tool/ios_navigation_control/ControlTests.swift",
+    "docs/tasks/phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md",
+    "docs/API_FIDELITY.md",
+    "docs/SUPPORTED_SURFACE.md",
+    "docs/tasks/phase_15b_scaffold_preimplementation.md",
+    "docs/tasks/phase_15c_floating_action_preimplementation.md",
+    "docs/tasks/phase_15d_body_extension_preimplementation.md"
+  ],
+  "evidenceFiles": 128,
+  "checks": {
+    "DartFormat": "PASS; 6 files, 0 changes",
+    "analysis": "PASS; 6 affected files",
+    "architecture": "PASS; 12 packages, 0 violations",
+    "hygiene": "PASS; 6 suites, 0 violations",
+    "SwiftSyntax": "PASS; not a new native programme",
+    "Kotlin": "instrumentation APK built, two selected methods independently passed with their recorded APK hashes"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "source": "Bounded control checks in this task; output retained from tool results. No acceptance instrumentation started.",
+  "serial": "emulator-5558",
+  "avd": "Natively_Phase15D_Pixel9Pro_API36",
+  "api": 36,
+  "boot_completed": "1",
+  "emulator_version": "37.2.12.0",
+  "emulator_build": 16428233,
+  "image": "system-images/android-36/google_apis_playstore_ps16k/arm64-v8a/",
+  "fingerprint": "google/sdk_gphone16k_arm64/emu64a16k:16/BE2A.250530.026.F3/13894323:user/dev-keys",
+  "cpu": "arm64-v8a",
+  "configured_cores": 4,
+  "configured_ram_mib": 3072,
+  "runtime_command": "qemu-system-aarch64 -avd Natively_Phase15D_Pixel9Pro_API36 -port 5558 -gpu auto -no-snapshot-load -no-snapshot-save",
+  "graphics_config": "auto",
+  "renderer": "ANGLE Vulkan 1.3.0 SwiftShader; GLES 3.1",
+  "host_disk_free_gib": 63,
+  "host_ram_bytes": 34359738368,
+  "host_memory_pressure_free_percent": 40,
+  "checks": [
+    {
+      "operation": "Settings homepage launch",
+      "status": "ok",
+      "wait_ms": 8827,
+      "qualification": "Slow control, not sufficient health proof"
+    },
+    {
+      "operation": "Date settings launch",
+      "status": "timeout",
+      "wait_ms": 12340
+    },
+    {
+      "operation": "First UI hierarchy",
+      "status": "ERROR: null root node returned by UiTestAutomationBridge."
+    },
+    {
+      "operation": "Final boot completion query",
+      "exit": 0,
+      "elapsed_seconds": 2.76,
+      "output": "1"
+    },
+    {
+      "operation": "Final Settings homepage launch",
+      "exit": 0,
+      "elapsed_seconds": 14.93,
+      "status": "timeout",
+      "wait_ms": 12979
+    },
+    {
+      "operation": "Final UI hierarchy",
+      "elapsed_seconds": 15.01,
+      "status": "host deadline exceeded"
+    }
+  ],
+  "system_log_evidence": [
+    "10-11 07:39:30.902 WindowManager: ANR in com.android.settings/.homepage.SettingsHomepageActivity. Reason: Input dispatching timed out. Waited 5109ms for FocusEvent(hasFocus=false).",
+    "10-11 07:40:03.143 ActivityManager: ANR in com.android.settings; Input dispatching timed out.",
+    "10-11 07:44:17.646 ActivityManager: ANR in com.google.android.gms"
+  ],
+  "install": "Public APK install succeeded. Test APK install remained pending over three minutes and its task-owned host adb client was terminated (exit 143). Guest test-APK outcome unknown.",
+  "verdict": "BLOCKED before instrumentation: unrelated system controls unhealthy; root cause not established.",
+  "preservation": "No emulator wipe/reboot/graphics change/global adb restart."
+}

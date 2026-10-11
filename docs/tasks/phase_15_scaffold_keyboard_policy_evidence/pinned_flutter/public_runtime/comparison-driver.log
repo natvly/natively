@@ -1,0 +1,9 @@
+bare-resize-hidden H 952.0 D 23.0 I 0.0 bodyEnd 929.0
+safe-resize-hidden H 952.0 D 47.0 I 0.0 bodyEnd 905.0
+safe-resize-keyboard H 952.0 D 23.0 I 336.0 bodyEnd 616.0
+bare-resize-keyboard H 952.0 D 23.0 I 336.0 bodyEnd 616.0
+bare-noresize-keyboard H 952.0 D 23.0 I 336.0 bodyEnd 929.0
+safe-noresize-keyboard H 952.0 D 47.0 I 336.0 bodyEnd 905.0
+safe-noresize-hidden H 952.0 D 47.0 I 0.0 bodyEnd 905.0
+bare-noresize-hidden H 952.0 D 23.0 I 0.0 bodyEnd 929.0
+PASS: eight actual public-runtime states

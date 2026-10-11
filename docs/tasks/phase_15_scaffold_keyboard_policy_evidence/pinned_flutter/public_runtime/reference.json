@@ -1,0 +1,17 @@
+{
+  "baseline": "Flutter 3.47.2 / Dart 3.13.2",
+  "framework": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "engine": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+  "Scaffold_blob": "efe8ff9d1a32c8ddc97303605a39d84104f4b1cf",
+  "package": "com.natively.comparison.natively_spacing_flutter_public",
+  "device": "emulator-5560",
+  "adapter_origin": "Existing retained public demo adapter, extended with observation-only GlobalKeys and _BodyMediaProbe. Same relevant Scaffold widget configuration; no sheet invocation.",
+  "apk_sha256": "3a17d1114da879944a9f438b5c0fe29a40e22a5b0c249e28455ff995dac4aabd",
+  "observations": 8,
+  "result": "PASS",
+  "early_attempts": [
+    "First observer expected generic margin instead of documented Material short-bar minimum: corrected comparison formula after checking pinned source.",
+    "Second observer sampled an in-progress keyboard inset (144.667) instead of the full settled keyboard; full-height state awaited, no native/API change."
+  ],
+  "preservation": "Historical 16-case oracle and older demo source/measurements unchanged."
+}

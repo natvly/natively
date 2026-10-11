@@ -472,26 +472,37 @@ Phase 2 implements the pure Dart constraints-based layout kernel:
 
 Owner approval: 2026-10-09. Implementation and native acceptance are recorded
 separately in [the Phase 15B task](tasks/phase_15b_scaffold_preimplementation.md).
-`natively_widgets` composes existing DecoratedBox, Padding, SafeArea, Column and
-Expanded; it introduces no layout primitive or native chrome owner.
+`natively_widgets` retains DecoratedBox, Padding, SafeArea and stable body/bar
+branches. The accepted ADR-0035 measured-slot adapter owns current bar measurement
+and body configuration; there is no separate layout system or native chrome owner.
 
 Incoming finite constraints determine the composition size. A body-only Scaffold
-applies no safe padding. Effective resize defaults true: exclude only ambient
-`viewInsets.bottom` from the whole column and apply existing `removeViewInsets`
-to bottom descendant media. Do not reconstruct independent P/V/I fields or recover
-ancestor-consumed regions. `appBar` consumes top/left/right padding through SafeArea.
+applies no safe padding. Owner-approved keyboard-policy revision, 2026-10-11,
+supersedes whole-composition keyboard exclusion and above-keyboard bottom-bar
+placement. Measure with full incoming local height H; effective resize defaults
+true and K is the current local `viewInsets.bottom` when resizing, otherwise zero.
+For measured bottom height D, body/action content ends at
+`max(0, H - max(K, D))`. Fitting bottom bars end at H, independently of K, and can
+be covered by the keyboard. Preserve top-extension geometry, the existing action
+residual SafeArea/margin and the zero-valued outer Padding ancestor for identity.
+Do not reconstruct independent P/V/I fields or recover ancestor-consumed regions.
+`appBar` consumes top/left/right padding through SafeArea over full local media.
 Owner-approved revision, 2026-10-10: generic `bottomNavigationBar` has no implicit
 SafeArea. Its media removes only top padding; bottom and side fields remain for
-explicit child consumers. Measure the supplied child at the available width;
+explicit child consumers. When resize is false and bottom viewInsets is nonzero,
+replace only bottom padding with bottom viewPadding in that child media.
+Measure the supplied child at the available width;
 an explicit `SafeArea(top: false, child: ...)` contributes its own height once.
 Present bars still remove top/bottom body padding through existing `removePadding`,
-based on presence, even for a zero-height bottom child. Residual side
+based on presence, even for a zero-height bottom child, then remove bottom
+viewInsets only when resizing. Residual side
 information remains available to explicit body consumers. Appearance provenance
 and other media fields survive each existing transform.
 
-The generic bottom slot sits above the represented keyboard when resizing, and
-at the original bottom otherwise. This is a Natively policy, not native bar or
-Flutter bottomNavigationBar support. Flex overflow/unbounded-constraint behaviour
+Local-bottom anchoring and max(K,D) exclusion follow the pinned Flutter subset;
+generic slots do not promise native bars or Material components. The
+[approved correction](tasks/phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md)
+records the per-slot fields and independent geometry. Flex overflow/unbounded-constraint behaviour
 remains explicit. No device/media-size fallback, blanket body safe padding,
 floating keyboard geometry or overlay ownership is admitted. Subsequent approved
 floating-action/top-extension slices retain their recorded contracts. The

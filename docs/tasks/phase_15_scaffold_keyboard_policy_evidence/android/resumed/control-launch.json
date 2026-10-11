@@ -1,0 +1,17 @@
+{
+  "avd": "Natively_KeyboardPolicy_Pixel9Pro_API36_Control",
+  "serial": "emulator-5560",
+  "pid": 75366,
+  "command": [
+    "/Users/binemmanuel/Library/Android/sdk/emulator/emulator",
+    "-avd",
+    "Natively_KeyboardPolicy_Pixel9Pro_API36_Control",
+    "-port",
+    "5560",
+    "-gpu",
+    "auto",
+    "-no-snapshot-load",
+    "-no-snapshot-save"
+  ],
+  "created_utc": "2026-10-11T07:31:18Z"
+}

@@ -139,15 +139,25 @@ navigation owner or native animation change is required.
 
 1. The ordinary engine dirty drain processes changed application configuration.
    App-bar widgets receive current inputs before measurement.
-2. LayoutOwner reaches the private composition node with the existing finite
-   local constraints, after Scaffold's existing keyboard exclusion. It measures
+2. LayoutOwner reaches the private composition node with full finite incoming
+   local constraints. Owner-approved keyboard-policy revision (2026-10-11)
+   supersedes the earlier whole-composition exclusion and above-keyboard bottom
+   placement: numeric K is the effective local bottom viewInset when resizing,
+   otherwise zero. Measure with full H, anchor fitting bottom bars at H-D and
+   end body/action allocation at max(0,H-max(K,D)). It measures
    the top SafeArea-wrapped bar and the supplied generic bottom child, obtaining
    current T and D. Owner-approved spacing revision (2026-10-10): the bottom
-   child has no implicit SafeArea; its media removes only top padding. A caller's
-   explicit SafeArea contributes measured height once. This semantic correction
+   child has no implicit SafeArea; its media removes only top padding. Resize
+   false with nonzero bottom viewInset preserves bottom viewPadding as that
+   child's bottom padding. A caller's explicit SafeArea contributes measured
+   height once. This semantic correction
    changes neither the measured callback ordering nor dependency ownership.
-3. The widgets callback derives Q, R0 and R exactly as Phase 15D Section 5
-   specifies, using the current explicit/transformed local media. It enters the
+3. The widgets callback removes padding for present bars from full local media,
+   then removes bottom viewInsets only when resizing, then applies the existing
+   measured top synthesis. This approved revision supersedes Phase 15D Section
+   5's earlier Q/R ordering; independent overrides and appearance provenance
+   remain intact. See the [exact fields and arithmetic](../tasks/phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md#3-exact-proposed-geometry-media-and-public-defaults).
+   It enters the
    body scheduler scope and updates that slot's ordinary immutable MediaQuery
    configuration. The provider must be actual `MediaQuery`, not a subclass:
    inherited lookup keys currently use widget runtime type.

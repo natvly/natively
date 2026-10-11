@@ -26,6 +26,14 @@ Completed [15A](phase_15a_theme_foundation_preimplementation.md),
 [rotation](phase_15_ios_rotation.md), [15B](phase_15b_scaffold_preimplementation.md)
 and [15C](phase_15c_floating_action_preimplementation.md) evidence is reused.
 
+The approved [2026-10-11 keyboard-policy completion](phase_15_scaffold_bottom_bar_keyboard_policy_preimplementation.md#10-final-acceptance--2026-10-11)
+supersedes historical bottom-slot/IME geometry in this record. Current bars stay
+at local H, body exclusion uses max(K,D) and explicit bar SafeArea with resize
+false restores bottom padding from viewPadding. The resumed Android assertion
+uses ADR-0023's independently clipped sheet viewport rather than raw off-window
+view height. Earlier evidence is retained; ADR-0035 transaction ordering,
+top-extension API, inset ownership and navigation/ABI contracts remain.
+
 ## 1. Local checkpoint and retained limitations
 
 | Local commit | Reviewed scope |

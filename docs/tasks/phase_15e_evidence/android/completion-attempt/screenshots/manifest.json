@@ -1,0 +1,59 @@
+{
+  "source": "unchanged public test UiAutomation.takeScreenshot",
+  "entries": [
+    {
+      "file": "screenshots/bottom-extension-root-bottom-extended.png",
+      "source": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-root-bottom-extended.png",
+      "exit": 0,
+      "output": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-root-bottom-extended.png: 1 file pulled, 0 skipped. 43.0 MB/s (214449 bytes in 0.005s)\n",
+      "seconds": 0.025,
+      "bytes": 214449,
+      "sha256": "934a3e38b5fe92d98bd845cedc1a1de775ad8a99103d99a92f95c87056c40aea"
+    },
+    {
+      "file": "screenshots/bottom-extension-root-keyboard.png",
+      "source": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-root-keyboard.png",
+      "exit": 0,
+      "output": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-root-keyboard.png: 1 file pulled, 0 skipped. 47.9 MB/s (277500 bytes in 0.006s)\n",
+      "seconds": 0.027,
+      "bytes": 277500,
+      "sha256": "430940f1cdaa987f364153a66fd14f623c66dbdc6645110fe697a8ccb6ce6cfa"
+    },
+    {
+      "file": "screenshots/bottom-extension-root-hidden-raw.png",
+      "source": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-root-hidden-raw.png",
+      "exit": 0,
+      "output": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-root-hidden-raw.png: 1 file pulled, 0 skipped. 46.0 MB/s (214916 bytes in 0.004s)\n",
+      "seconds": 0.024,
+      "bytes": 214916,
+      "sha256": "90c2135dde72dfa7f59f5630abc7235b15d6d8e7651c413b7a1eacc159cc2e4f"
+    },
+    {
+      "file": "screenshots/bottom-extension-sheet-bottom-extended.png",
+      "source": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-sheet-bottom-extended.png",
+      "exit": 0,
+      "output": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-sheet-bottom-extended.png: 1 file pulled, 0 skipped. 49.8 MB/s (254360 bytes in 0.005s)\n",
+      "seconds": 0.027,
+      "bytes": 254360,
+      "sha256": "b98d4cdac1ef40164f04cbc874cda27bc5f3040a7c888ec13e9e54629f029730"
+    },
+    {
+      "file": "screenshots/bottom-extension-sheet-keyboard.png",
+      "source": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-sheet-keyboard.png",
+      "exit": 0,
+      "output": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-sheet-keyboard.png: 1 file pulled, 0 skipped. 47.4 MB/s (304516 bytes in 0.006s)\n",
+      "seconds": 0.027,
+      "bytes": 304516,
+      "sha256": "edda0111886cbbfaf0db899da573333a7d167a2acf0e8bbf0b5e37a0ecd119ce"
+    },
+    {
+      "file": "screenshots/bottom-extension-sheet-hidden-raw.png",
+      "source": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-sheet-hidden-raw.png",
+      "exit": 0,
+      "output": "/sdcard/Android/data/com.natively.counter/files/bottom-extension-sheet-hidden-raw.png: 1 file pulled, 0 skipped. 51.5 MB/s (244551 bytes in 0.005s)\n",
+      "seconds": 0.026,
+      "bytes": 244551,
+      "sha256": "c5e84c0b12f2483b6c54b8b1ebf6dd96340bf03f3189c9847bb94ac0fd6389b3"
+    }
+  ]
+}

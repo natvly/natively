@@ -1,0 +1,37 @@
+[
+  {
+    "attempt": 0,
+    "elapsed": 0.091,
+    "exit": 0,
+    "output": "",
+    "error": ""
+  },
+  {
+    "attempt": 1,
+    "elapsed": 0.075,
+    "exit": 0,
+    "output": "",
+    "error": ""
+  },
+  {
+    "attempt": 2,
+    "elapsed": 0.077,
+    "exit": 0,
+    "output": "",
+    "error": ""
+  },
+  {
+    "attempt": 3,
+    "elapsed": 0.162,
+    "exit": 0,
+    "output": "",
+    "error": ""
+  },
+  {
+    "attempt": 4,
+    "elapsed": 0.038,
+    "exit": 0,
+    "output": "1",
+    "error": ""
+  }
+]

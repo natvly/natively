@@ -1,0 +1,617 @@
+-------------------------------------
+Translated Report (Full Report Below)
+-------------------------------------
+Process:             ControlTests-Runner [30912]
+Path:                /Users/USER/Library/Developer/CoreSimulator/Devices/A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B/data/Containers/Bundle/Application/0E4076CB-B37B-4C75-B2AB-E11F28A43CF0/ControlTests-Runner.app/ControlTests-Runner
+Identifier:          com.natively.uikitcontrol.tests.xctrunner
+Version:             1.0 (1)
+Code Type:           ARM-64 (Native)
+Role:                Non UI
+Parent Process:      launchd_sim [10134]
+Coalition:           com.apple.CoreSimulator.SimDevice.A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B [78848]
+Responsible Process: SimulatorTrampoline [17272]
+User ID:             501
+
+Date/Time:           2026-10-11 10:19:17.2399 +0100
+Launch Time:         2026-10-11 10:18:55.4061 +0100
+Hardware Model:      MacBookPro18,2
+OS Version:          macOS 27.0.1 (26A434)
+Release Type:        User
+
+Crash Reporter Key:  9E0EE942-21AA-8A6B-C8A2-07989C54196F
+Incident Identifier: 23D95EA9-9421-484F-8CDB-4DEBAAA0BC3E
+
+Sleep/Wake UUID:       3CBA6E90-A722-4108-B578-5B3695C95936
+
+Time Awake Since Boot: 300000 seconds
+Time Since Wake:       52993 seconds
+
+System Integrity Protection: enabled
+
+Triggered by Thread: 0, Dispatch Queue: com.apple.main-thread
+
+Exception Type:    EXC_BREAKPOINT (SIGTRAP)
+Exception Codes:   0x0000000000000001, 0x00000001970f6f70
+
+Termination Reason:  Namespace SIGNAL, Code 5, Trace/BPT trap: 5
+Terminating Process: exc handler [30912]
+
+
+Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+0   libswiftCore.dylib            	       0x1970f6f70 _assertionFailure(_:_:file:line:flags:) + 284
+1   libswiftCore.dylib            	       0x1970defdc Array._checkSubscript(_:wasNativeTypeChecked:) + 152
+2   libswiftCore.dylib            	       0x1970df780 Array.subscript.getter + 84
+3   ControlTests                  	       0x1063c14f4 geometry #1 (_:extended:safe:tall:) in ControlTests.testNativelyScaffoldBodyExtension() + 2012 (ControlTests.swift:298)
+4   ControlTests                  	       0x1063bacc4 ControlTests.testNativelyScaffoldBodyExtension() + 528 (ControlTests.swift:309)
+5   ControlTests                  	       0x1063c67e0 @objc ControlTests.testNativelyScaffoldBodyExtension() + 56
+6   CoreFoundation                	       0x1804fa3b0 __invoking___ + 144
+7   CoreFoundation                	       0x1804f755c -[NSInvocation invoke] + 276
+8   XCTestCore                    	       0x10179fb94 +[XCTFailableInvocation invokeErrorConventionInvocation:completion:] + 84
+9   XCTestCore                    	       0x10179fb38 __90+[XCTFailableInvocation invokeInvocation:withTestMethodConvention:lastObservedErrorIssue:]_block_invoke + 24
+10  XCTestCore                    	       0x10179f610 __81+[XCTFailableInvocation invokeWithAsynchronousWait:lastObservedErrorIssue:block:]_block_invoke + 292
+11  XCTestCore                    	       0x101790fa8 __49+[XCTSwiftErrorObservation observeErrorsInBlock:]_block_invoke + 28
+12  XCTestCore                    	       0x10180243c specialized static XCTSwiftErrorObservation._observeErrors(in:) + 172
+13  XCTestCore                    	       0x101802490 @objc static XCTSwiftErrorObservation._observeErrors(in:) + 28
+14  XCTestCore                    	       0x101790ecc +[XCTSwiftErrorObservation observeErrorsInBlock:] + 156
+15  XCTestCore                    	       0x10179f414 +[XCTFailableInvocation invokeWithAsynchronousWait:lastObservedErrorIssue:block:] + 176
+16  XCTestCore                    	       0x10179f9bc +[XCTFailableInvocation invokeInvocation:withTestMethodConvention:lastObservedErrorIssue:] + 140
+17  XCTestCore                    	       0x10179fe04 +[XCTFailableInvocation invokeInvocation:lastObservedErrorIssue:] + 64
+18  XCTestCore                    	       0x1017b24fc -[XCTestCase invokeTestMethod:] + 56
+19  XCTestCore                    	       0x1017b2ad8 __24-[XCTestCase invokeTest]_block_invoke.98 + 60
+20  XCTestCore                    	       0x1017b7d80 -[XCTestCase(XCTIssueHandling) _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:] + 144
+21  XCTestCore                    	       0x1017b2708 -[XCTestCase invokeTest] + 476
+22  XCTestCore                    	       0x1017b3e74 __45-[XCTestCase _invokeTestIfSupportedOSVersion]_block_invoke + 32
+23  XCTestCore                    	       0x1017b7d80 -[XCTestCase(XCTIssueHandling) _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:] + 144
+24  XCTestCore                    	       0x1017b3d4c -[XCTestCase _invokeTestIfSupportedOSVersion] + 156
+25  XCTestCore                    	       0x1017b3844 __26-[XCTestCase performTest:]_block_invoke.125 + 324
+26  XCTestCore                    	       0x10178e434 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 152
+27  XCTestCore                    	       0x10178e358 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 88
+28  XCTestCore                    	       0x1017b3444 -[XCTestCase performTest:] + 236
+29  XCTestCore                    	       0x1017afb5c -[XCTest runTest] + 44
+30  XCTestCore                    	       0x1017bdae4 -[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:] + 60
+31  XCTestCore                    	       0x1017bd91c __27-[XCTestSuite performTest:]_block_invoke + 172
+32  XCTestCore                    	       0x1017bd024 __59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke + 40
+33  XCTestCore                    	       0x10178e434 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 152
+34  XCTestCore                    	       0x10178e358 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 88
+35  XCTestCore                    	       0x1017bcfa4 -[XCTestSuite _performProtectedSectionForTest:testSection:] + 140
+36  XCTestCore                    	       0x1017bd45c -[XCTestSuite performTest:] + 208
+37  XCTestCore                    	       0x1017afb5c -[XCTest runTest] + 44
+38  XCTestCore                    	       0x1017bdae4 -[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:] + 60
+39  XCTestCore                    	       0x1017bd91c __27-[XCTestSuite performTest:]_block_invoke + 172
+40  XCTestCore                    	       0x1017bd024 __59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke + 40
+41  XCTestCore                    	       0x10178e434 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 152
+42  XCTestCore                    	       0x10178e358 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 88
+43  XCTestCore                    	       0x1017bcfa4 -[XCTestSuite _performProtectedSectionForTest:testSection:] + 140
+44  XCTestCore                    	       0x1017bd45c -[XCTestSuite performTest:] + 208
+45  XCTestCore                    	       0x1017afb5c -[XCTest runTest] + 44
+46  XCTestCore                    	       0x1017bdae4 -[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:] + 60
+47  XCTestCore                    	       0x1017bd91c __27-[XCTestSuite performTest:]_block_invoke + 172
+48  XCTestCore                    	       0x1017bd024 __59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke + 40
+49  XCTestCore                    	       0x10178e434 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 152
+50  XCTestCore                    	       0x10178e358 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 88
+51  XCTestCore                    	       0x1017bcfa4 -[XCTestSuite _performProtectedSectionForTest:testSection:] + 140
+52  XCTestCore                    	       0x1017bd45c -[XCTestSuite performTest:] + 208
+53  XCTestCore                    	       0x1017afb5c -[XCTest runTest] + 44
+54  XCTestCore                    	       0x1017d75fc __89-[XCTTestRunSession executeTestsWithIdentifiers:skippingTestsWithIdentifiers:completion:]_block_invoke + 100
+55  XCTestCore                    	       0x10178e434 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 152
+56  XCTestCore                    	       0x10178e358 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 88
+57  XCTestCore                    	       0x1017d74bc -[XCTTestRunSession executeTestsWithIdentifiers:skippingTestsWithIdentifiers:completion:] + 288
+58  XCTestCore                    	       0x1017ce288 __72-[XCTExecutionWorker enqueueTestIdentifiersToRun:testIdentifiersToSkip:]_block_invoke_2 + 116
+59  XCTestCore                    	       0x1017cf098 __XCTAsyncEnumerateWithWaiter_block_invoke + 212
+60  XCTestCore                    	       0x1017cf204 __XCTAsyncEnumerate_block_invoke.99 + 52
+61  XCTestCore                    	       0x1017ce120 XCTAsyncEnumerateWithWaiter + 464
+62  XCTestCore                    	       0x1017cdf04 __72-[XCTExecutionWorker enqueueTestIdentifiersToRun:testIdentifiersToSkip:]_block_invoke + 108
+63  XCTestCore                    	       0x1017ce398 -[XCTExecutionWorker runWithError:] + 68
+64  XCTestCore                    	       0x1017cc3ec __25-[XCTestDriver _runTests]_block_invoke.324 + 52
+65  XCTestCore                    	       0x1017dc0d0 -[XCTestObservationCenter _observeTestExecutionForTestBundle:inBlock:] + 92
+66  XCTestCore                    	       0x1017cbf28 -[XCTestDriver _runTests] + 932
+67  XCTestCore                    	       0x1017cdc1c _XCTestMain + 84
+68  ControlTests-Runner           	       0x1006a9e6c _XCTRunnerRunTests + 372
+69  ControlTests-Runner           	       0x1006a9cf8 __46-[_XCTRunnerAppDelegate runTestsInBackground:]_block_invoke + 12
+70  CoreFoundation                	       0x18044d2a8 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__ + 20
+71  CoreFoundation                	       0x18044ca30 __CFRunLoopDoBlocks + 340
+72  CoreFoundation                	       0x18044bd74 __CFRunLoopRun + 744
+73  CoreFoundation                	       0x180446e24 _CFRunLoopRunSpecificWithOptions + 496
+74  GraphicsServices              	       0x1925319bc GSEventRunModal + 116
+75  UIKitCore                     	       0x18625fc3c -[UIApplication _run] + 772
+76  UIKitCore                     	       0x186263e64 UIApplicationMain + 124
+77  ControlTests-Runner           	       0x1006aa190 main + 160
+78  dyld_sim                      	       0x1007e13d0 start_sim + 20
+79  dyld                          	       0x100a09e80 start + 6688
+
+Thread 1:: com.apple.uikit.eventfetch-thread
+0   libsystem_kernel.dylib        	       0x101518b5c mach_msg2_trap + 8
+1   libsystem_kernel.dylib        	       0x10152a0e4 mach_msg2_internal + 72
+2   libsystem_kernel.dylib        	       0x101520c58 mach_msg_overwrite + 484
+3   libsystem_kernel.dylib        	       0x101518edc mach_msg + 20
+4   CoreFoundation                	       0x18044cd3c __CFRunLoopServiceMachPort + 156
+5   CoreFoundation                	       0x18044bef4 __CFRunLoopRun + 1128
+6   CoreFoundation                	       0x180446e24 _CFRunLoopRunSpecificWithOptions + 496
+7   Foundation                    	       0x1810f1cac -[NSRunLoop(NSRunLoop) runMode:beforeDate:] + 208
+8   Foundation                    	       0x1810f1ecc -[NSRunLoop(NSRunLoop) runUntilDate:] + 60
+9   UIKitCore                     	       0x1863170f8 -[UIEventFetcher threadMain] + 392
+10  Foundation                    	       0x181118b78 __NSThread__start__ + 716
+11  libsystem_pthread.dylib       	       0x10098a680 _pthread_start + 104
+12  libsystem_pthread.dylib       	       0x100985a88 thread_start + 8
+
+Thread 2:
+
+Thread 3:
+
+Thread 4:
+
+Thread 5:
+
+Thread 6:
+
+
+Thread 0 crashed with ARM Thread State (64-bit):
+    x0: 0x000000001a000000   x1: 0x0000000000000000   x2: 0x0000000000000000   x3: 0x0000600000280120
+    x4: 0x0000000000000000   x5: 0x000000016f750580   x6: 0x0000000000000065   x7: 0x0000000000000000
+    x8: 0x0000000000000200   x9: 0x0000000099e0795a  x10: 0x00000000000001ff  x11: 0x0000000000000100
+   x12: 0x00000000000007fb  x13: 0x00000000000007fd  x14: 0x000000009a008009  x15: 0x0000000099e0795a
+   x16: 0x000000009a000000  x17: 0x0000000000000009  x18: 0x0000000000000000  x19: 0x000000016f750610
+   x20: 0x00000001f31cf588  x21: 0x0000000000000003  x22: 0x00000001f31cf588  x23: 0x00000000ffffffff
+   x24: 0x0000600001708000  x25: 0x0000600001708000  x26: 0x00000001f29b26e8  x27: 0x0000000000000000
+   x28: 0x0000600000239160   fp: 0x000000016f750690   lr: 0x00000001970f6f70
+    sp: 0x000000016f750610   pc: 0x00000001970f6f70 cpsr: 0x60001000
+   far: 0x0000000000000000  esr: 0xf2000001 (Breakpoint) brk 1
+
+Binary Images:
+       0x1006a8000 -        0x1006affff com.natively.uikitcontrol.tests.xctrunner (1.0) <3464360a-0b4c-3ad7-a7da-7a3f1f63eb75> /Users/USER/Library/Developer/CoreSimulator/Devices/A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B/data/Containers/Bundle/Application/0E4076CB-B37B-4C75-B2AB-E11F28A43CF0/ControlTests-Runner.app/ControlTests-Runner
+       0x1007e0000 -        0x10082ffff dyld_sim (*) <488cd2c7-4da1-3d87-900d-b2c901c6a8a4> /Volumes/VOLUME/*/dyld_sim
+       0x100b44000 -        0x100bdffff libRPAC.dylib (*) <be30af5c-0d71-374a-a3be-6621dd10d193> /Volumes/VOLUME/*/libRPAC.dylib
+       0x1011fc000 -        0x10123ffff libMainThreadChecker.dylib (*) <4afbc716-731d-3e19-8416-5c3dada06d45> /Volumes/VOLUME/*/libMainThreadChecker.dylib
+       0x10077c000 -        0x100783fff com.apple.dt.XCTest (16.0) <b1404a0a-b4c6-3529-8e75-3ea7863a689e> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework/XCTest
+       0x101784000 -        0x10188bfff com.apple.dt.XCTestCore (16.0) <962dbc59-ba93-397b-8609-05448042ac73> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore
+       0x1019a4000 -        0x101a7ffff com.apple.dt.XCUIAutomation (16.0) <6c9998e3-2351-34d3-baab-b523f500a26a> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/XCUIAutomation
+       0x10089c000 -        0x1008f3fff com.apple.dt.XCTAutomationSupport (16.0) <2afddabb-38f9-38f3-b805-ac3b60bdf165> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework/XCTAutomationSupport
+       0x101588000 -        0x1015dffff com.apple.dt.ResultDataPublisher (16.0) <b1b2179b-13d0-3774-be06-cfbc1bdbcd35> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/ResultDataPublisher.framework/ResultDataPublisher
+       0x102214000 -        0x102373fff com.apple.dt.swift-testing (1.0) <6e9d2d55-5bc3-3d75-9bfe-b39f18a19914> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework/Testing
+       0x100748000 -        0x100753fff com.apple.dt.XCTestSupport (16.0) <64c9c910-a48c-3866-b0d6-c19391642aba> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework/XCTestSupport
+       0x1007bc000 -        0x1007bffff lib_TestingInterop.dylib (*) <18e7107c-9dc3-3eb0-b737-2a7b677ef62a> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/lib_TestingInterop.dylib
+       0x100958000 -        0x100963fff libsystem_platform.dylib (*) <284a4cd2-a934-3ba7-9277-47f5ef53d245> /usr/lib/system/libsystem_platform.dylib
+       0x101518000 -        0x101557fff libsystem_kernel.dylib (*) <b07862d0-c2de-3aed-898c-88190e38064e> /usr/lib/system/libsystem_kernel.dylib
+       0x100984000 -        0x100993fff libsystem_pthread.dylib (*) <08833bec-e49c-31b7-85fd-6ef2bac2b425> /usr/lib/system/libsystem_pthread.dylib
+       0x101718000 -        0x101723fff libobjc-trampolines.dylib (*) <78c22921-6ad3-3681-bedb-525a69493719> /Volumes/VOLUME/*/libobjc-trampolines.dylib
+       0x1063b0000 -        0x10640bfff com.natively.uikitcontrol.tests (*) <5fda915a-7dcc-3ca4-98a5-577288d916b0> /Users/USER/Library/Developer/CoreSimulator/Devices/A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B/data/Containers/Bundle/Application/0E4076CB-B37B-4C75-B2AB-E11F28A43CF0/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests
+       0x106670000 -        0x1066d3fff libXCTestSwiftSupport.dylib (*) <508d023a-507f-3e85-b6ce-05cb5c89916a> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib
+       0x10174c000 -        0x101753fff com.apple.dt.swift-testing.overlay.Foundation (1.0) <154074a2-a7bb-3dc1-aec2-dac4678aab9b> /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/_Testing_Foundation.framework/_Testing_Foundation
+       0x1009d8000 -        0x100a97fff dyld (*) <d341ddcb-7969-3a9c-8e03-0cf4751398a9> /usr/lib/dyld
+       0x196ff3000 -        0x197495d3f libswiftCore.dylib (*) <cf5d6590-bc60-363f-858f-9f3ae0a2ea8b> /Volumes/VOLUME/*/libswiftCore.dylib
+       0x1803ba000 -        0x1807dae3f com.apple.CoreFoundation (6.9) <6e5cfb28-dd41-3756-9786-3ef0adcd9d38> /Volumes/VOLUME/*/CoreFoundation.framework/CoreFoundation
+       0x19252f000 -        0x192536dbf com.apple.GraphicsServices (1.0) <02f377dd-50ff-356a-bcea-2c061ebe5045> /Volumes/VOLUME/*/GraphicsServices.framework/GraphicsServices
+       0x185156000 -        0x1872d0b5f com.apple.UIKitCore (1.0) <f3921c0a-1332-3779-97c7-62d9f3fa6b77> /Volumes/VOLUME/*/UIKitCore.framework/UIKitCore
+               0x0 - 0xffffffffffffffff ??? (*) <00000000-0000-0000-0000-000000000000> ???
+       0x18085a000 -        0x1815b48ff com.apple.Foundation (6.9) <7f5d43f6-db50-3a9c-be1f-9993bcba10d0> /Volumes/VOLUME/*/Foundation.framework/Foundation
+
+External Modification Summary:
+  Calls made by other processes targeting this process:
+    task_for_pid: 0
+    thread_create: 0
+    thread_set_state: 0
+  Calls made by this process:
+    task_for_pid: 0
+    thread_create: 0
+    thread_set_state: 0
+  Calls made by all processes on this machine:
+    task_for_pid: 471
+    thread_create: 0
+    thread_set_state: 72
+
+VM Region Summary:
+ReadOnly portion of Libraries: Total=1.7G resident=0K(0%) swapped_out_or_unallocated=1.7G(100%)
+Writable regions: Total=1.4G written=2035K(0%) resident=2035K(0%) swapped_out=0K(0%) unallocated=1.4G(100%)
+
+                                VIRTUAL   REGION 
+REGION TYPE                        SIZE    COUNT (non-coalesced) 
+===========                     =======  ======= 
+Activity Tracing                   256K        1 
+ColorSync                           64K        4 
+Dyld Private Memory               53.1G       13 
+Foundation                          16K        1 
+Guard                            385.0G        1 
+Malloc                             1.4G       46 
+Malloc Guard Page                  192K       12 
+OS Alloc Once                       32K        1 
+Stack                             11.2M        7 
+Stack Guard                       56.1M        7 
+Untagged                           560K        3 
+__AUTH_CONST                        32K        1 
+__DATA                            52.2M      937 
+__DATA_CONST                     110.8M      962 
+__DATA_DIRTY                       139K       14 
+__FONT_DATA                        2352        1 
+__LINKEDIT                       706.1M       21 
+__OBJC_RO                         62.5M        1 
+__OBJC_RW                         2768K        1 
+__TEXT                             1.0G      975 
+__TPRO_CONST                       180K        4 
+mapped file                      204.9M        5 
+page table in kernel              2035K        1 
+shared memory                       16K        1 
+===========                     =======  ======= 
+TOTAL                            441.7G     3020 
+
+
+-----------
+Full Report
+-----------
+
+{"app_name":"ControlTests-Runner","timestamp":"2026-10-11 10:19:19.00 +0100","app_version":"1.0","slice_uuid":"3464360a-0b4c-3ad7-a7da-7a3f1f63eb75","build_version":"1","platform":7,"bundleID":"com.natively.uikitcontrol.tests.xctrunner","share_with_app_devs":1,"is_first_party":0,"bug_type":"309","os_version":"macOS 27.0.1 (26A434)","roots_installed":0,"name":"ControlTests-Runner","incident_id":"23D95EA9-9421-484F-8CDB-4DEBAAA0BC3E"}
+{
+  "uptime" : 300000,
+  "procRole" : "Non UI",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "MacBookPro18,2",
+  "coalitionID" : 78848,
+  "osVersion" : {
+    "train" : "macOS 27.0.1",
+    "build" : "26A434",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-11 10:19:17.2399 +0100",
+  "codeSigningMonitor" : 2,
+  "incident" : "23D95EA9-9421-484F-8CDB-4DEBAAA0BC3E",
+  "pid" : 30912,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "procLaunch" : "2026-10-11 10:18:55.4061 +0100",
+  "procStartAbsTime" : 7410210624973,
+  "procExitAbsTime" : 7410731961256,
+  "procName" : "ControlTests-Runner",
+  "procPath" : "\/Users\/USER\/Library\/Developer\/CoreSimulator\/Devices\/A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B\/data\/Containers\/Bundle\/Application\/0E4076CB-B37B-4C75-B2AB-E11F28A43CF0\/ControlTests-Runner.app\/ControlTests-Runner",
+  "bundleInfo" : {"CFBundleShortVersionString":"1.0","CFBundleVersion":"1","CFBundleIdentifier":"com.natively.uikitcontrol.tests.xctrunner"},
+  "storeInfo" : {"deviceIdentifierForVendor":"6F81D55F-799E-5AFF-9A80-A453E447B2BD","thirdParty":true},
+  "parentProc" : "launchd_sim",
+  "parentPid" : 10134,
+  "coalitionName" : "com.apple.CoreSimulator.SimDevice.A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+  "crashReporterKey" : "9E0EE942-21AA-8A6B-C8A2-07989C54196F",
+  "chargingStatus" : {"externalSourceConnected":true},
+  "developerMode" : 1,
+  "responsiblePid" : 17272,
+  "responsibleProc" : "SimulatorTrampoline",
+  "codeSigningID" : "com.apple.XCTRunner",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570442241,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"K\/1f0+sNALXL\/GDT6wgAteEDA6riAwSq4wMKquQDCKrlAwmqAl\/\/lw==","atPC":"IAAg1Ij8YNPIBwC1iPxQ0x9BAPEIBQBUiFB1kgkAm1IfAQnrgAQAVA=="},
+  "bootSessionUUID" : "05D6FDDA-9732-4D15-84D5-166A2094DC69",
+  "wakeTime" : 52993,
+  "sleepWakeUUID" : "3CBA6E90-A722-4108-B578-5B3695C95936",
+  "sip" : "enabled",
+  "exception" : {"codes":"0x0000000000000001, 0x00000001970f6f70","rawCodes":[1,6829338480],"type":"EXC_BREAKPOINT","signal":"SIGTRAP"},
+  "termination" : {"flags":0,"code":5,"namespace":"SIGNAL","indicator":"Trace\/BPT trap: 5","byProc":"exc handler","byPid":30912},
+  "os_fault" : {"process":"ControlTests-Runner"},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":72,"task_for_pid":471},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 0,
+  "threads" : [{"triggered":true,"id":16336700,"threadState":{"x":[{"value":436207616},{"value":0},{"value":0},{"value":105553118888224},{"value":0},{"value":6164907392},{"value":101},{"value":0},{"value":512},{"value":2581625178},{"value":511},{"value":256},{"value":2043},{"value":2045},{"value":2583724041},{"value":2581625178},{"value":2583691264},{"value":9},{"value":0},{"value":6164907536},{"value":8373728648,"symbolLocation":0,"symbol":"_swiftEmptyArrayStorage"},{"value":3},{"value":8373728648,"symbolLocation":0,"symbol":"_swiftEmptyArrayStorage"},{"value":4294967295},{"value":105553140416512},{"value":105553140416512},{"value":8365221608,"symbolLocation":0,"symbol":"_NSConcreteStackBlock"},{"value":0},{"value":105553118597472}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6829338480},"cpsr":{"value":1610616832},"fp":{"value":6164907664},"sp":{"value":6164907536},"esr":{"value":4060086273,"description":"(Breakpoint) brk 1"},"pc":{"value":6829338480,"matchesCrashFrame":1},"far":{"value":0}},"queue":"com.apple.main-thread","frames":[{"imageOffset":1064816,"symbol":"_assertionFailure(_:_:file:line:flags:)","symbolLocation":284,"imageIndex":20},{"imageOffset":966620,"symbol":"Array._checkSubscript(_:wasNativeTypeChecked:)","symbolLocation":152,"imageIndex":20},{"imageOffset":968576,"symbol":"Array.subscript.getter","symbolLocation":84,"imageIndex":20},{"imageOffset":70900,"sourceLine":298,"sourceFile":"ControlTests.swift","symbol":"geometry #1 (_:extended:safe:tall:) in ControlTests.testNativelyScaffoldBodyExtension()","imageIndex":16,"symbolLocation":2012},{"imageOffset":44228,"sourceLine":309,"sourceFile":"ControlTests.swift","symbol":"ControlTests.testNativelyScaffoldBodyExtension()","imageIndex":16,"symbolLocation":528},{"imageOffset":92128,"sourceFile":"\/<compiler-generated>","symbol":"@objc ControlTests.testNativelyScaffoldBodyExtension()","symbolLocation":56,"imageIndex":16},{"imageOffset":1311664,"symbol":"__invoking___","symbolLocation":144,"imageIndex":21},{"imageOffset":1299804,"symbol":"-[NSInvocation invoke]","symbolLocation":276,"imageIndex":21},{"imageOffset":113556,"symbol":"+[XCTFailableInvocation invokeErrorConventionInvocation:completion:]","symbolLocation":84,"imageIndex":5},{"imageOffset":113464,"symbol":"__90+[XCTFailableInvocation invokeInvocation:withTestMethodConvention:lastObservedErrorIssue:]_block_invoke","symbolLocation":24,"imageIndex":5},{"imageOffset":112144,"symbol":"__81+[XCTFailableInvocation invokeWithAsynchronousWait:lastObservedErrorIssue:block:]_block_invoke","symbolLocation":292,"imageIndex":5},{"imageOffset":53160,"symbol":"__49+[XCTSwiftErrorObservation observeErrorsInBlock:]_block_invoke","symbolLocation":28,"imageIndex":5},{"imageOffset":517180,"symbol":"specialized static XCTSwiftErrorObservation._observeErrors(in:)","symbolLocation":172,"imageIndex":5},{"imageOffset":517264,"symbol":"@objc static XCTSwiftErrorObservation._observeErrors(in:)","symbolLocation":28,"imageIndex":5},{"imageOffset":52940,"symbol":"+[XCTSwiftErrorObservation observeErrorsInBlock:]","symbolLocation":156,"imageIndex":5},{"imageOffset":111636,"symbol":"+[XCTFailableInvocation invokeWithAsynchronousWait:lastObservedErrorIssue:block:]","symbolLocation":176,"imageIndex":5},{"imageOffset":113084,"symbol":"+[XCTFailableInvocation invokeInvocation:withTestMethodConvention:lastObservedErrorIssue:]","symbolLocation":140,"imageIndex":5},{"imageOffset":114180,"symbol":"+[XCTFailableInvocation invokeInvocation:lastObservedErrorIssue:]","symbolLocation":64,"imageIndex":5},{"imageOffset":189692,"symbol":"-[XCTestCase invokeTestMethod:]","symbolLocation":56,"imageIndex":5},{"imageOffset":191192,"symbol":"__24-[XCTestCase invokeTest]_block_invoke.98","symbolLocation":60,"imageIndex":5},{"imageOffset":212352,"symbol":"-[XCTestCase(XCTIssueHandling) _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:]","symbolLocation":144,"imageIndex":5},{"imageOffset":190216,"symbol":"-[XCTestCase invokeTest]","symbolLocation":476,"imageIndex":5},{"imageOffset":196212,"symbol":"__45-[XCTestCase _invokeTestIfSupportedOSVersion]_block_invoke","symbolLocation":32,"imageIndex":5},{"imageOffset":212352,"symbol":"-[XCTestCase(XCTIssueHandling) _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:]","symbolLocation":144,"imageIndex":5},{"imageOffset":195916,"symbol":"-[XCTestCase _invokeTestIfSupportedOSVersion]","symbolLocation":156,"imageIndex":5},{"imageOffset":194628,"symbol":"__26-[XCTestCase performTest:]_block_invoke.125","symbolLocation":324,"imageIndex":5},{"imageOffset":42036,"symbol":"+[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:]","symbolLocation":152,"imageIndex":5},{"imageOffset":41816,"symbol":"+[XCTContext runInContextForTestCase:markAsReportingBase:block:]","symbolLocation":88,"imageIndex":5},{"imageOffset":193604,"symbol":"-[XCTestCase performTest:]","symbolLocation":236,"imageIndex":5},{"imageOffset":179036,"symbol":"-[XCTest runTest]","symbolLocation":44,"imageIndex":5},{"imageOffset":236260,"symbol":"-[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:]","symbolLocation":60,"imageIndex":5},{"imageOffset":235804,"symbol":"__27-[XCTestSuite performTest:]_block_invoke","symbolLocation":172,"imageIndex":5},{"imageOffset":233508,"symbol":"__59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke","symbolLocation":40,"imageIndex":5},{"imageOffset":42036,"symbol":"+[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:]","symbolLocation":152,"imageIndex":5},{"imageOffset":41816,"symbol":"+[XCTContext runInContextForTestCase:markAsReportingBase:block:]","symbolLocation":88,"imageIndex":5},{"imageOffset":233380,"symbol":"-[XCTestSuite _performProtectedSectionForTest:testSection:]","symbolLocation":140,"imageIndex":5},{"imageOffset":234588,"symbol":"-[XCTestSuite performTest:]","symbolLocation":208,"imageIndex":5},{"imageOffset":179036,"symbol":"-[XCTest runTest]","symbolLocation":44,"imageIndex":5},{"imageOffset":236260,"symbol":"-[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:]","symbolLocation":60,"imageIndex":5},{"imageOffset":235804,"symbol":"__27-[XCTestSuite performTest:]_block_invoke","symbolLocation":172,"imageIndex":5},{"imageOffset":233508,"symbol":"__59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke","symbolLocation":40,"imageIndex":5},{"imageOffset":42036,"symbol":"+[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:]","symbolLocation":152,"imageIndex":5},{"imageOffset":41816,"symbol":"+[XCTContext runInContextForTestCase:markAsReportingBase:block:]","symbolLocation":88,"imageIndex":5},{"imageOffset":233380,"symbol":"-[XCTestSuite _performProtectedSectionForTest:testSection:]","symbolLocation":140,"imageIndex":5},{"imageOffset":234588,"symbol":"-[XCTestSuite performTest:]","symbolLocation":208,"imageIndex":5},{"imageOffset":179036,"symbol":"-[XCTest runTest]","symbolLocation":44,"imageIndex":5},{"imageOffset":236260,"symbol":"-[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:]","symbolLocation":60,"imageIndex":5},{"imageOffset":235804,"symbol":"__27-[XCTestSuite performTest:]_block_invoke","symbolLocation":172,"imageIndex":5},{"imageOffset":233508,"symbol":"__59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke","symbolLocation":40,"imageIndex":5},{"imageOffset":42036,"symbol":"+[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:]","symbolLocation":152,"imageIndex":5},{"imageOffset":41816,"symbol":"+[XCTContext runInContextForTestCase:markAsReportingBase:block:]","symbolLocation":88,"imageIndex":5},{"imageOffset":233380,"symbol":"-[XCTestSuite _performProtectedSectionForTest:testSection:]","symbolLocation":140,"imageIndex":5},{"imageOffset":234588,"symbol":"-[XCTestSuite performTest:]","symbolLocation":208,"imageIndex":5},{"imageOffset":179036,"symbol":"-[XCTest runTest]","symbolLocation":44,"imageIndex":5},{"imageOffset":341500,"symbol":"__89-[XCTTestRunSession executeTestsWithIdentifiers:skippingTestsWithIdentifiers:completion:]_block_invoke","symbolLocation":100,"imageIndex":5},{"imageOffset":42036,"symbol":"+[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:]","symbolLocation":152,"imageIndex":5},{"imageOffset":41816,"symbol":"+[XCTContext runInContextForTestCase:markAsReportingBase:block:]","symbolLocation":88,"imageIndex":5},{"imageOffset":341180,"symbol":"-[XCTTestRunSession executeTestsWithIdentifiers:skippingTestsWithIdentifiers:completion:]","symbolLocation":288,"imageIndex":5},{"imageOffset":303752,"symbol":"__72-[XCTExecutionWorker enqueueTestIdentifiersToRun:testIdentifiersToSkip:]_block_invoke_2","symbolLocation":116,"imageIndex":5},{"imageOffset":307352,"symbol":"__XCTAsyncEnumerateWithWaiter_block_invoke","symbolLocation":212,"imageIndex":5},{"imageOffset":307716,"symbol":"__XCTAsyncEnumerate_block_invoke.99","symbolLocation":52,"imageIndex":5},{"imageOffset":303392,"symbol":"XCTAsyncEnumerateWithWaiter","symbolLocation":464,"imageIndex":5},{"imageOffset":302852,"symbol":"__72-[XCTExecutionWorker enqueueTestIdentifiersToRun:testIdentifiersToSkip:]_block_invoke","symbolLocation":108,"imageIndex":5},{"imageOffset":304024,"symbol":"-[XCTExecutionWorker runWithError:]","symbolLocation":68,"imageIndex":5},{"imageOffset":295916,"symbol":"__25-[XCTestDriver _runTests]_block_invoke.324","symbolLocation":52,"imageIndex":5},{"imageOffset":360656,"symbol":"-[XCTestObservationCenter _observeTestExecutionForTestBundle:inBlock:]","symbolLocation":92,"imageIndex":5},{"imageOffset":294696,"symbol":"-[XCTestDriver _runTests]","symbolLocation":932,"imageIndex":5},{"imageOffset":302108,"symbol":"_XCTestMain","symbolLocation":84,"imageIndex":5},{"imageOffset":7788,"symbol":"_XCTRunnerRunTests","symbolLocation":372,"imageIndex":0},{"imageOffset":7416,"symbol":"__46-[_XCTRunnerAppDelegate runTestsInBackground:]_block_invoke","symbolLocation":12,"imageIndex":0},{"imageOffset":602792,"symbol":"__CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__","symbolLocation":20,"imageIndex":21},{"imageOffset":600624,"symbol":"__CFRunLoopDoBlocks","symbolLocation":340,"imageIndex":21},{"imageOffset":597364,"symbol":"__CFRunLoopRun","symbolLocation":744,"imageIndex":21},{"imageOffset":577060,"symbol":"_CFRunLoopRunSpecificWithOptions","symbolLocation":496,"imageIndex":21},{"imageOffset":10684,"symbol":"GSEventRunModal","symbolLocation":116,"imageIndex":22},{"imageOffset":17865788,"symbol":"-[UIApplication _run]","symbolLocation":772,"imageIndex":23},{"imageOffset":17882724,"symbol":"UIApplicationMain","symbolLocation":124,"imageIndex":23},{"imageOffset":8592,"symbol":"main","symbolLocation":160,"imageIndex":0},{"imageOffset":5072,"symbol":"start_sim","symbolLocation":20,"imageIndex":1},{"imageOffset":204416,"symbol":"start","symbolLocation":6688,"imageIndex":19}]},{"id":16336849,"name":"com.apple.uikit.eventfetch-thread","threadState":{"x":[{"value":268451845},{"value":21592279046},{"value":8589934592},{"value":52789443035136},{"value":0},{"value":52789443035136},{"value":2},{"value":4294967295},{"value":0},{"value":17179869184},{"value":0},{"value":2},{"value":0},{"value":0},{"value":12291},{"value":3072},{"value":18446744073709551569},{"value":6448076628,"symbolLocation":0,"symbol":"-[NSConstantDate timeIntervalSinceReferenceDate]"},{"value":0},{"value":4294967295},{"value":2},{"value":52789443035136},{"value":0},{"value":52789443035136},{"value":21592279046},{"value":6168354184},{"value":8589934592},{"value":18446744073709550527},{"value":4317380608,"symbolLocation":0,"symbol":"_libkernel_string_functions"}],"flavor":"ARM_THREAD_STATE64","lr":{"value":4317159652},"cpsr":{"value":4096},"fp":{"value":6168354032},"sp":{"value":6168353952},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":4317088604},"far":{"value":0}},"frames":[{"imageOffset":2908,"symbol":"mach_msg2_trap","symbolLocation":8,"imageIndex":13},{"imageOffset":73956,"symbol":"mach_msg2_internal","symbolLocation":72,"imageIndex":13},{"imageOffset":35928,"symbol":"mach_msg_overwrite","symbolLocation":484,"imageIndex":13},{"imageOffset":3804,"symbol":"mach_msg","symbolLocation":20,"imageIndex":13},{"imageOffset":601404,"symbol":"__CFRunLoopServiceMachPort","symbolLocation":156,"imageIndex":21},{"imageOffset":597748,"symbol":"__CFRunLoopRun","symbolLocation":1128,"imageIndex":21},{"imageOffset":577060,"symbol":"_CFRunLoopRunSpecificWithOptions","symbolLocation":496,"imageIndex":21},{"imageOffset":9010348,"symbol":"-[NSRunLoop(NSRunLoop) runMode:beforeDate:]","symbolLocation":208,"imageIndex":25},{"imageOffset":9010892,"symbol":"-[NSRunLoop(NSRunLoop) runUntilDate:]","symbolLocation":60,"imageIndex":25},{"imageOffset":18616568,"symbol":"-[UIEventFetcher threadMain]","symbolLocation":392,"imageIndex":23},{"imageOffset":9169784,"symbol":"__NSThread__start__","symbolLocation":716,"imageIndex":25},{"imageOffset":26240,"symbol":"_pthread_start","symbolLocation":104,"imageIndex":14},{"imageOffset":6792,"symbol":"thread_start","symbolLocation":8,"imageIndex":14}]},{"id":16336850,"frames":[],"threadState":{"x":[{"value":6168932352},{"value":20487},{"value":6168395776},{"value":0},{"value":409604},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6168932352},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":4304951924},"far":{"value":0}}},{"id":16336851,"frames":[],"threadState":{"x":[{"value":6169505792},{"value":20227},{"value":6168969216},{"value":0},{"value":409604},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6169505792},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":4304951924},"far":{"value":0}}},{"id":16336856,"frames":[],"threadState":{"x":[{"value":6172372992},{"value":18435},{"value":6171836416},{"value":0},{"value":409604},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6172372992},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":4304951924},"far":{"value":0}}},{"id":16336867,"frames":[],"threadState":{"x":[{"value":6178680832},{"value":22531},{"value":6178144256},{"value":0},{"value":409604},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6178680832},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":4304951924},"far":{"value":0}}},{"id":16336873,"frames":[],"threadState":{"x":[{"value":6182121472},{"value":0},{"value":6181584896},{"value":0},{"value":278532},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6182121472},"esr":{"value":0},"pc":{"value":4304951924},"far":{"value":0}}}],
+  "usedImages" : [
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4301946880,
+    "CFBundleShortVersionString" : "1.0",
+    "CFBundleIdentifier" : "com.natively.uikitcontrol.tests.xctrunner",
+    "size" : 32768,
+    "uuid" : "3464360a-0b4c-3ad7-a7da-7a3f1f63eb75",
+    "path" : "\/Users\/USER\/Library\/Developer\/CoreSimulator\/Devices\/A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B\/data\/Containers\/Bundle\/Application\/0E4076CB-B37B-4C75-B2AB-E11F28A43CF0\/ControlTests-Runner.app\/ControlTests-Runner",
+    "name" : "ControlTests-Runner",
+    "CFBundleVersion" : "1"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4303224832,
+    "size" : 327680,
+    "uuid" : "488cd2c7-4da1-3d87-900d-b2c901c6a8a4",
+    "path" : "\/Volumes\/VOLUME\/*\/dyld_sim",
+    "name" : "dyld_sim"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4306780160,
+    "size" : 638976,
+    "uuid" : "be30af5c-0d71-374a-a3be-6621dd10d193",
+    "path" : "\/Volumes\/VOLUME\/*\/libRPAC.dylib",
+    "name" : "libRPAC.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4313825280,
+    "size" : 278528,
+    "uuid" : "4afbc716-731d-3e19-8416-5c3dada06d45",
+    "path" : "\/Volumes\/VOLUME\/*\/libMainThreadChecker.dylib",
+    "name" : "libMainThreadChecker.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4302815232,
+    "CFBundleShortVersionString" : "16.0",
+    "CFBundleIdentifier" : "com.apple.dt.XCTest",
+    "size" : 32768,
+    "uuid" : "b1404a0a-b4c6-3529-8e75-3ea7863a689e",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/Library\/Frameworks\/XCTest.framework\/XCTest",
+    "name" : "XCTest",
+    "CFBundleVersion" : "25228"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4319625216,
+    "CFBundleShortVersionString" : "16.0",
+    "CFBundleIdentifier" : "com.apple.dt.XCTestCore",
+    "size" : 1081344,
+    "uuid" : "962dbc59-ba93-397b-8609-05448042ac73",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/Library\/PrivateFrameworks\/XCTestCore.framework\/XCTestCore",
+    "name" : "XCTestCore",
+    "CFBundleVersion" : "25228"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4321853440,
+    "CFBundleShortVersionString" : "16.0",
+    "CFBundleIdentifier" : "com.apple.dt.XCUIAutomation",
+    "size" : 901120,
+    "uuid" : "6c9998e3-2351-34d3-baab-b523f500a26a",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/Library\/Frameworks\/XCUIAutomation.framework\/XCUIAutomation",
+    "name" : "XCUIAutomation",
+    "CFBundleVersion" : "25228"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4303994880,
+    "CFBundleShortVersionString" : "16.0",
+    "CFBundleIdentifier" : "com.apple.dt.XCTAutomationSupport",
+    "size" : 360448,
+    "uuid" : "2afddabb-38f9-38f3-b805-ac3b60bdf165",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/Library\/PrivateFrameworks\/XCTAutomationSupport.framework\/XCTAutomationSupport",
+    "name" : "XCTAutomationSupport",
+    "CFBundleVersion" : "25228"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4317544448,
+    "CFBundleShortVersionString" : "16.0",
+    "CFBundleIdentifier" : "com.apple.dt.ResultDataPublisher",
+    "size" : 360448,
+    "uuid" : "b1b2179b-13d0-3774-be06-cfbc1bdbcd35",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/Library\/PrivateFrameworks\/ResultDataPublisher.framework\/ResultDataPublisher",
+    "name" : "ResultDataPublisher",
+    "CFBundleVersion" : "25115"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4330700800,
+    "CFBundleShortVersionString" : "1.0",
+    "CFBundleIdentifier" : "com.apple.dt.swift-testing",
+    "size" : 1441792,
+    "uuid" : "6e9d2d55-5bc3-3d75-9bfe-b39f18a19914",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/Library\/Frameworks\/Testing.framework\/Testing",
+    "name" : "Testing",
+    "CFBundleVersion" : "2084"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4302602240,
+    "CFBundleShortVersionString" : "16.0",
+    "CFBundleIdentifier" : "com.apple.dt.XCTestSupport",
+    "size" : 49152,
+    "uuid" : "64c9c910-a48c-3866-b0d6-c19391642aba",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/Library\/PrivateFrameworks\/XCTestSupport.framework\/XCTestSupport",
+    "name" : "XCTestSupport",
+    "CFBundleVersion" : "25228"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4303077376,
+    "size" : 16384,
+    "uuid" : "18e7107c-9dc3-3eb0-b737-2a7b677ef62a",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/usr\/lib\/lib_TestingInterop.dylib",
+    "name" : "lib_TestingInterop.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4304764928,
+    "size" : 49152,
+    "uuid" : "284a4cd2-a934-3ba7-9277-47f5ef53d245",
+    "path" : "\/usr\/lib\/system\/libsystem_platform.dylib",
+    "name" : "libsystem_platform.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4317085696,
+    "size" : 262144,
+    "uuid" : "b07862d0-c2de-3aed-898c-88190e38064e",
+    "path" : "\/usr\/lib\/system\/libsystem_kernel.dylib",
+    "name" : "libsystem_kernel.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4304945152,
+    "size" : 65536,
+    "uuid" : "08833bec-e49c-31b7-85fd-6ef2bac2b425",
+    "path" : "\/usr\/lib\/system\/libsystem_pthread.dylib",
+    "name" : "libsystem_pthread.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4319182848,
+    "size" : 49152,
+    "uuid" : "78c22921-6ad3-3681-bedb-525a69493719",
+    "path" : "\/Volumes\/VOLUME\/*\/libobjc-trampolines.dylib",
+    "name" : "libobjc-trampolines.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4399497216,
+    "CFBundleIdentifier" : "com.natively.uikitcontrol.tests",
+    "size" : 376832,
+    "uuid" : "5fda915a-7dcc-3ca4-98a5-577288d916b0",
+    "path" : "\/Users\/USER\/Library\/Developer\/CoreSimulator\/Devices\/A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B\/data\/Containers\/Bundle\/Application\/0E4076CB-B37B-4C75-B2AB-E11F28A43CF0\/ControlTests-Runner.app\/PlugIns\/ControlTests.xctest\/ControlTests",
+    "name" : "ControlTests"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4402380800,
+    "size" : 409600,
+    "uuid" : "508d023a-507f-3e85-b6ce-05cb5c89916a",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/usr\/lib\/libXCTestSwiftSupport.dylib",
+    "name" : "libXCTestSwiftSupport.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4319395840,
+    "CFBundleShortVersionString" : "1.0",
+    "CFBundleIdentifier" : "com.apple.dt.swift-testing.overlay.Foundation",
+    "size" : 32768,
+    "uuid" : "154074a2-a7bb-3dc1-aec2-dac4678aab9b",
+    "path" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/iPhoneSimulator.platform\/Developer\/Library\/Frameworks\/_Testing_Foundation.framework\/_Testing_Foundation",
+    "name" : "_Testing_Foundation",
+    "CFBundleVersion" : "2084"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 4305289216,
+    "size" : 786432,
+    "uuid" : "d341ddcb-7969-3a9c-8e03-0cf4751398a9",
+    "path" : "\/usr\/lib\/dyld",
+    "name" : "dyld"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 6828273664,
+    "size" : 4861248,
+    "uuid" : "cf5d6590-bc60-363f-858f-9f3ae0a2ea8b",
+    "path" : "\/Volumes\/VOLUME\/*\/libswiftCore.dylib",
+    "name" : "libswiftCore.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 6446358528,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.CoreFoundation",
+    "size" : 4329024,
+    "uuid" : "6e5cfb28-dd41-3756-9786-3ef0adcd9d38",
+    "path" : "\/Volumes\/VOLUME\/*\/CoreFoundation.framework\/CoreFoundation",
+    "name" : "CoreFoundation",
+    "CFBundleVersion" : "4040.1"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 6749876224,
+    "CFBundleShortVersionString" : "1.0",
+    "CFBundleIdentifier" : "com.apple.GraphicsServices",
+    "size" : 32192,
+    "uuid" : "02f377dd-50ff-356a-bcea-2c061ebe5045",
+    "path" : "\/Volumes\/VOLUME\/*\/GraphicsServices.framework\/GraphicsServices",
+    "name" : "GraphicsServices",
+    "CFBundleVersion" : "1.0"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 6527737856,
+    "CFBundleShortVersionString" : "1.0",
+    "CFBundleIdentifier" : "com.apple.UIKitCore",
+    "size" : 35105632,
+    "uuid" : "f3921c0a-1332-3779-97c7-62d9f3fa6b77",
+    "path" : "\/Volumes\/VOLUME\/*\/UIKitCore.framework\/UIKitCore",
+    "name" : "UIKitCore",
+    "CFBundleVersion" : "9088.1.113"
+  },
+  {
+    "size" : 0,
+    "source" : "A",
+    "base" : 0,
+    "uuid" : "00000000-0000-0000-0000-000000000000"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 6451208192,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.Foundation",
+    "size" : 14002432,
+    "uuid" : "7f5d43f6-db50-3a9c-be1f-9993bcba10d0",
+    "path" : "\/Volumes\/VOLUME\/*\/Foundation.framework\/Foundation",
+    "name" : "Foundation",
+    "CFBundleVersion" : "4040.1"
+  }
+],
+  "sharedCache" : {
+  "base" : 6442450944,
+  "size" : 4274028544,
+  "uuid" : "826de5ca-1130-395a-b7f3-c1e383aafbe2"
+},
+  "vmSummary" : "ReadOnly portion of Libraries: Total=1.7G resident=0K(0%) swapped_out_or_unallocated=1.7G(100%)\nWritable regions: Total=1.4G written=2035K(0%) resident=2035K(0%) swapped_out=0K(0%) unallocated=1.4G(100%)\n\n                                VIRTUAL   REGION \nREGION TYPE                        SIZE    COUNT (non-coalesced) \n===========                     =======  ======= \nActivity Tracing                   256K        1 \nColorSync                           64K        4 \nDyld Private Memory               53.1G       13 \nFoundation                          16K        1 \nGuard                            385.0G        1 \nMalloc                             1.4G       46 \nMalloc Guard Page                  192K       12 \nOS Alloc Once                       32K        1 \nStack                             11.2M        7 \nStack Guard                       56.1M        7 \nUntagged                           560K        3 \n__AUTH_CONST                        32K        1 \n__DATA                            52.2M      937 \n__DATA_CONST                     110.8M      962 \n__DATA_DIRTY                       139K       14 \n__FONT_DATA                        2352        1 \n__LINKEDIT                       706.1M       21 \n__OBJC_RO                         62.5M        1 \n__OBJC_RW                         2768K        1 \n__TEXT                             1.0G      975 \n__TPRO_CONST                       180K        4 \nmapped file                      204.9M        5 \npage table in kernel              2035K        1 \nshared memory                       16K        1 \n===========                     =======  ======= \nTOTAL                            441.7G     3020 \n",
+  "legacyInfo" : {
+  "threadTriggered" : {
+    "queue" : "com.apple.main-thread"
+  }
+},
+  "logWritingSignature" : "906c25d49d5ae6a99778745c47255e8aa68ad846",
+  "bug_type" : "309",
+  "roots_installed" : 0,
+  "trmStatus" : 1,
+  "trialInfo" : {
+  "rollouts" : [
+    {
+      "rolloutId" : "63508950b3714d3622fc77f7",
+      "factorPackIds" : [
+        "6526e111d0c9ce2f459b54a8"
+      ],
+      "deploymentId" : 240000015
+    },
+    {
+      "rolloutId" : "67648e5334a82511f4acf879",
+      "factorPackIds" : [
+
+      ],
+      "deploymentId" : 240000008
+    }
+  ],
+  "experiments" : [
+
+  ]
+}
+}
+
+Model: MacBookPro18,2, BootROM 20457.1.29, proc 10:0:8:2 processors, 32 GB, SMC 
+Graphics: Apple M1 Max, Apple M1 Max, Built-In
+Display: Color LCD, 3456 x 2234 Retina, Main, MirrorOff, Online
+Display: Mi monitor, 3440 x 1440 (UWQHD - Ultra-Wide Quad HD), MirrorOff, Online
+Memory Module: LPDDR5, Samsung
+AirPort: spairport_wireless_card_type_wifi (0x14E4, 0x4387), wl0: Jul  2 2026 03:54:03 version 20.10.1214.0.8.7.210 FWID 01-f7644449
+IO80211_driverkit-1585.80 "IO80211_driverkit-1585.80" Sep 18 2026 22:02:52
+AirPort: 
+Bluetooth: Version (null), 0 services, 0 devices, 0 incoming serial ports
+Network Service: USB 10/100 LAN, Ethernet, en8
+Network Service: Wi-Fi, AirPort, en0
+Thunderbolt Bus: MacBook Pro, Apple Inc.
+Thunderbolt Bus: MacBook Pro, Apple Inc.
+Thunderbolt Bus: MacBook Pro, Apple Inc.

@@ -1,0 +1,61 @@
+{
+  "recorded_at": "2026-10-11T10:02:11.922848+01:00",
+  "checks": [
+    {
+      "command": [
+        "df",
+        "-h",
+        "."
+      ],
+      "exit": 0,
+      "stdout": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   926Gi   831Gi    59Gi    94%    9.8M  618M    2%   /System/Volumes/Data\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "memory_pressure"
+      ],
+      "exit": 0,
+      "stdout": "The system has 34359738368 (2097152 pages with a page size of 16384).\n\nStats: \nPages free: 32322 \nPages purgeable: 542 \nPages purged: 199273968 \n\nSwap I/O:\nSwapins: 17453952 \nSwapouts: 22997851 \n\nPage Q counts:\nPages active: 548993 \nPages inactive: 497608 \nPages speculative: 5617 \nPages throttled: 0 \nPages wired down: 242377 \n\nCompressor Stats:\nPages used by compressor: 713805 \nPages decompressed: 1639181075 \nPages compressed: 1848647268 \n\nFile I/O:\nPageins: 184159230 \nPageouts: 1229734 \n\nSystem-wide memory free percentage: 53%\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+        "devices",
+        "-l"
+      ],
+      "exit": 0,
+      "stdout": "List of devices attached\nemulator-5560          device product:sdk_gphone16k_arm64 model:sdk_gphone16k_arm64 device:emu64a16k transport_id:24\n\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+        "-s",
+        "emulator-5560",
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "exit": 0,
+      "stdout": "1\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+        "-s",
+        "emulator-5560",
+        "shell",
+        "am",
+        "start",
+        "-a",
+        "android.settings.DATE_SETTINGS"
+      ],
+      "exit": 0,
+      "stdout": "Starting: Intent { act=android.settings.DATE_SETTINGS }\n",
+      "stderr": "Warning: Activity not started, its current task has been brought to the front\n"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"args": ["shell", "getprop", "sys.boot_completed"], "seconds": 0.069, "exit": 0}
+1

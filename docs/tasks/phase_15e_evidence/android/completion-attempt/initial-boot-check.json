@@ -1,0 +1,55 @@
+[
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "devices",
+      "-l"
+    ],
+    "seconds": 0.016,
+    "exit": 0,
+    "stdout": "List of devices attached\nemulator-5560          offline transport_id:26\n\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "getprop",
+      "sys.boot_completed"
+    ],
+    "seconds": 0.016,
+    "exit": 1,
+    "stdout": "",
+    "stderr": "adb: device offline\n"
+  },
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "getprop",
+      "ro.build.fingerprint"
+    ],
+    "seconds": 0.017,
+    "exit": 1,
+    "stdout": "",
+    "stderr": "adb: device offline\n"
+  },
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "cat",
+      "/proc/uptime"
+    ],
+    "seconds": 0.016,
+    "exit": 1,
+    "stdout": "",
+    "stderr": "adb: device offline\n"
+  }
+]

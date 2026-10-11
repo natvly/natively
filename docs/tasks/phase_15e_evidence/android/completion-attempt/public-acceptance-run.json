@@ -1,0 +1,27 @@
+{
+  "startUTC": "2026-10-11T09:57:28.254992+00:00",
+  "endUTC": "2026-10-11T09:57:57.289559+00:00",
+  "command": [
+    "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+    "-s",
+    "emulator-5562",
+    "shell",
+    "am",
+    "instrument",
+    "-w",
+    "-r",
+    "-e",
+    "class",
+    "com.natively.android.CounterAcceptanceTest#scaffoldBodyExtensionPublicDemo",
+    "com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner"
+  ],
+  "device": "emulator-5562",
+  "avd": "Natively_Phase15E_Pixel9Pro_API36_Control_20261011",
+  "runner": "androidx.test.runner.AndroidJUnitRunner",
+  "method": "CounterAcceptanceTest#scaffoldBodyExtensionPublicDemo",
+  "assertions": "unchanged",
+  "result": {
+    "exit": 0,
+    "seconds": 29.031
+  }
+}

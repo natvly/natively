@@ -1,0 +1,85 @@
+[
+  {
+    "name": "counter-stop",
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "am",
+      "force-stop",
+      "com.natively.counter"
+    ],
+    "exit": 0,
+    "seconds": 0.039
+  },
+  {
+    "name": "settings-launch",
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "am",
+      "start",
+      "-W",
+      "-a",
+      "android.settings.SETTINGS"
+    ],
+    "exit": 0,
+    "seconds": 0.782
+  },
+  {
+    "name": "settings-ui",
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "uiautomator",
+      "dump",
+      "/sdcard/natively-phase15e-settings.xml"
+    ],
+    "exit": 0,
+    "seconds": 2.976
+  },
+  {
+    "name": "settings-ui-read",
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "cat",
+      "/sdcard/natively-phase15e-settings.xml"
+    ],
+    "exit": 0,
+    "seconds": 0.03
+  },
+  {
+    "name": "services",
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "pm",
+      "list",
+      "instrumentation"
+    ],
+    "exit": 0,
+    "seconds": 0.03
+  },
+  {
+    "name": "properties",
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "getprop"
+    ],
+    "exit": 0,
+    "seconds": 0.027
+  }
+]

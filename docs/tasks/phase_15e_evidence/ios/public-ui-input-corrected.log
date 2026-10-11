@@ -1,0 +1,124 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testNativelyScaffoldBodyExtension" -resultBundlePath /tmp/natively-phase15e-ios-ui-input-corrected.xcresult
+
+Writing result bundle at path:
+	/tmp/natively-phase15e-ios-ui-input-corrected.xcresult
+
+2026-10-11 10:18:56.028488+0100 ControlTests-Runner[30912:16336700] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-11 10:18:56.655.
+Test Suite 'ControlTests.xctest' started at 2026-10-11 10:18:56.656.
+Test Suite 'ControlTests' started at 2026-10-11 10:18:56.656.
+Test Case '-[ControlTests.ControlTests testNativelyScaffoldBodyExtension]' started.
+    t =     0.00s Start Test at 2026-10-11 10:18:56.657
+    t =     0.02s Set Up
+    t =     0.03s Open com.natively.example.counter
+    t =     0.03s     Activate com.natively.example.counter
+    t =     0.03s         Wait for com.natively.example.counter to idle
+    t =     0.07s Waiting 30.0s for "extension-root-inspection" ScrollView to exist
+    t =     1.08s     Checking `Expect predicate `existsNoRetry == 1` for object "extension-root-inspection" ScrollView`
+    t =     1.08s         Checking existence of `"extension-root-inspection" ScrollView`
+    t =     1.13s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =     1.16s Find the "Top: off" Button
+    t =     1.20s Find the "Top: off" Button
+    t =     1.23s Waiting 10.0s for "Top: off" Button to exist
+    t =     2.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =     2.25s         Checking existence of `"Top: off" Button`
+    t =     2.28s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =     2.31s Find the "Top: off" Button
+    t =     2.34s Find the "Top: off" Button
+    t =     2.37s Find the "Top: off" Button
+    t =     2.40s Find the "extension-root-inspection" ScrollView
+    t =     2.42s Find the "extension-root-inspection" ScrollView
+    t =     2.45s Find the "extension-root-inspection" ScrollView
+    t =     2.47s Checking existence of `Keyboard (First Match)`
+    t =     2.51s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =     2.53s Find the "Top: off" Button
+    t =     2.57s Find the "Top: off" Button
+    t =     2.60s Find the "Top: off" Button
+    t =     2.63s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =     2.67s Find the "Top: off" Button
+    t =     2.71s Find the "Top: off" Button
+    t =     2.75s Tap "Top: off" Button[0.00, 0.00] -> (67.0, 19.0)
+    t =     2.75s     Wait for com.natively.example.counter to idle
+    t =     2.75s     Find the "Top: off" Button
+    t =     2.78s     Check for interrupting elements affecting "Top: off" Button
+    t =     2.80s     Synthesize event
+    t =     2.80s         Find the "Top: off" Button
+    t =     2.83s         Find the "Top: off" Button
+    t =     2.97s         Find the "Top: off" Button
+    t =     3.28s     Wait for com.natively.example.counter to idle
+    t =     3.29s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =     3.32s Find the "Bottom: off" Button
+    t =     3.36s Find the "Bottom: off" Button
+    t =     3.40s Waiting 10.0s for "Bottom: off" Button to exist
+    t =     4.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =     4.45s         Checking existence of `"Bottom: off" Button`
+    t =     4.49s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =     4.52s Find the "Bottom: off" Button
+    t =     4.55s Find the "Bottom: off" Button
+    t =     4.59s Find the "Bottom: off" Button
+    t =     4.61s Find the "extension-root-inspection" ScrollView
+    t =     4.64s Find the "extension-root-inspection" ScrollView
+    t =     4.66s Find the "extension-root-inspection" ScrollView
+    t =     4.68s Checking existence of `Keyboard (First Match)`
+    t =     4.73s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =     4.75s Find the "Bottom: off" Button
+    t =     4.79s Find the "Bottom: off" Button
+    t =     4.83s Find the "Bottom: off" Button
+    t =     4.86s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =     4.88s Find the "Bottom: off" Button
+    t =     4.92s Find the "Bottom: off" Button
+    t =     4.96s Tap "Bottom: off" Button[0.00, 0.00] -> (67.0, 19.0)
+    t =     4.96s     Wait for com.natively.example.counter to idle
+    t =     4.96s     Find the "Bottom: off" Button
+    t =     4.98s     Check for interrupting elements affecting "Bottom: off" Button
+    t =     5.01s     Synthesize event
+    t =     5.01s         Find the "Bottom: off" Button
+    t =     5.04s         Find the "Bottom: off" Button
+    t =     5.07s         Find the "Bottom: off" Button
+    t =     5.38s     Wait for com.natively.example.counter to idle
+    t =     6.42s Find the "extension-root-inspection" ScrollView
+    t =     7.41s Find the "extension-root-inspection" ScrollView
+    t =     8.40s Find the "extension-root-inspection" ScrollView
+    t =     9.39s Find the "extension-root-inspection" ScrollView
+    t =    10.46s Find the "extension-root-inspection" ScrollView
+    t =    11.45s Find the "extension-root-inspection" ScrollView
+    t =    12.43s Find the "extension-root-inspection" ScrollView
+    t =    13.40s Find the "extension-root-inspection" ScrollView
+    t =    14.47s Find the "extension-root-inspection" ScrollView
+    t =    15.44s Find the "extension-root-inspection" ScrollView
+    t =    16.41s Find the "extension-root-inspection" ScrollView
+    t =    17.39s Find the "extension-root-inspection" ScrollView
+    t =    18.47s Find the "extension-root-inspection" ScrollView
+    t =    19.43s Find the "extension-root-inspection" ScrollView
+    t =    20.40s Find the "extension-root-inspection" ScrollView
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:288: error: -[ControlTests.ControlTests testNativelyScaffoldBodyExtension] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)")
+    t =    20.45s Find the "extension-root-inspection" ScrollView
+Swift/ContiguousArrayBuffer.swift:691: Fatal error: Index out of range
+2026-10-11 10:19:17.127729+0100 ControlTests-Runner[30912:16336700] Swift/ContiguousArrayBuffer.swift:691: Fatal error: Index out of range
+2026-10-11 10:19:22.250979+0100 ControlTests-Runner[31469:16338659] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-10-11 10:19:23.000.
+Test Suite 'ControlTests.xctest' started at 2026-10-11 10:19:23.000.
+Test Suite 'ControlTests.xctest' passed at 2026-10-11 10:19:23.000.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-10-11 10:19:23.001.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+2026-10-11 10:24:56.985 xcodebuild[30876:16336379] [MT] IDETestOperationsObserverDebug: 361.845 elapsed -- Testing started completed.
+2026-10-11 10:24:56.985 xcodebuild[30876:16336379] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-11 10:24:56.985 xcodebuild[30876:16336379] [MT] IDETestOperationsObserverDebug: 361.845 sec, +361.845 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-phase15e-ios-ui-input-corrected.xcresult
+
+Failing tests:
+	ControlTests.testNativelyScaffoldBodyExtension()
+	ControlTests.testNativelyScaffoldBodyExtension()
+
+** TEST EXECUTE FAILED **
+
+Testing started

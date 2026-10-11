@@ -1104,3 +1104,57 @@ differs for null/short bars; this remains outside the admitted generic action
 contract. No Material styling/motion, native chrome, overlays, bottom extension
 or ScaffoldState semantics are added. ADR-0036 remains Proposed/BLOCKED;
 pending Phase 15E requires separate revision and approval. ABI/owners unchanged.
+
+## Phase 15E approved bottom body extension complete — 2026-10-11
+
+Owner approval admits exactly `bool extendBody = false` and its matching final
+property on the existing experimental Scaffold. Its complete public constructor
+now has nine entries: `key`, `body`, `appBar`, `bottomNavigationBar`,
+`floatingActionButton`, `backgroundColor`, `resizeToAvoidBottomInset`,
+`extendBodyBehindAppBar` and `extendBody`. Existing types/defaults remain;
+both extension flags default false, nullable fields default null and effective
+resize defaults true. No additional member, alias, export or ScaffoldState API.
+
+Flutter API verified: all **28** pinned constructor entries and matching
+properties, relevant static members and ScaffoldState public surface, plus
+`_BodyBuilder`, `_BodyBoxConstraints`, measured layout and bottom-media guard.
+Flutter baseline: **Flutter 3.47.2 / Dart 3.13.2**, framework
+`d3b14c876900e553bc736ca19295fc09e3853e8e`, Scaffold blob
+`efe8ff9d1a32c8ddc97303605a39d84104f4b1cf`. The
+[complete inventory](tasks/phase_15e_bottom_body_extension_preimplementation.md#3-pinned-flutter-api-audit-and-semantic-precedent)
+classifies every entry. This completion supersedes only earlier `extendBody`
+deferral; every other admission, deferral and exclusion remains unchanged.
+
+Shared bounded semantics: current finite local H and measured bar height D own
+geometry; `K = effectiveResize ? localViewInsets.bottom : 0` and
+`E=max(0,H-max(K,D))`. True extends behind a present bottom bar only when
+`K<=D`; `K>D` suppresses extension. The bar stays [H-D,H] without implicit
+SafeArea. Body media uses `max(residualPadding.bottom, admittedExtension ? D : 0)`
+after existing per-slot padding/resize-inset transforms; independent P/V/I are
+not reconstructed. Both flags compose, with measured top synthesis unchanged.
+The floating action receives unsynthesised bottom media and retains its separate
+unextended E pocket; the body flag cannot move it. Explicit SafeArea and automatic
+scroll padding remain distinct consumers. Retained const dependencies complete
+through existing ADR-0035 before layout/materialisation and one canonical commit.
+
+[Final evidence](tasks/phase_15e_evidence/README.md) retains **211 distinct Dart
+passes**, six additional pinned oracle captures plus the unchanged keyboard
+oracle, and the complete paired iOS public/native flow. The unchanged Android
+public method passes **1 test / 0 failures / 28.289 seconds** on one independently
+checked Pixel 9 Pro/API 36 control, with all 17 checkpoints, full software keyboard,
+clipped route-local sheet geometry, genuine input, hide/restoration and native
+identity assertions. These prior Dart/oracle/iOS programmes were not rerun for
+Android completion. Later unrelated system-app instability remains documented;
+physical-device/all-version coverage is not claimed.
+
+Intentional deviations: stateless optional Scaffold; generic `Widget? appBar`
+with existing safe handling rather than PreferredSizeWidget/Material chrome;
+native controls, typography and token defaults; finite tight structural layout
+and diagnosed shortage; optional-media geometry without invented inherited data;
+fixed residual-safe 16-logical-pixel action placement rather than full Material
+endFloat/Hero/motion; existing interior bar/action focus-occlusion limitations.
+No native chrome, configurable floating placement, footer/overlay catalogue,
+keyboard animation or ScaffoldState semantics is admitted. ADR-0036 remains
+Proposed/BLOCKED; root NATE v3/192 bytes, route v2/176 bytes and mutation v5 remain.
+Only the approved experimental bottom-extension slice is complete; Stage 2 and
+Phase 15 remain incomplete.

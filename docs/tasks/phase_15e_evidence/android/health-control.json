@@ -1,0 +1,75 @@
+{
+  "recorded_at": "2026-10-11T10:04:06.306103+01:00",
+  "checks": [
+    {
+      "args": [
+        "emu",
+        "avd",
+        "name"
+      ],
+      "exit": 0,
+      "stdout": "Natively_KeyboardPolicy_Pixel9Pro_API36_Control\nOK\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "getprop",
+        "ro.build.fingerprint"
+      ],
+      "exit": 0,
+      "stdout": "google/sdk_gphone16k_arm64/emu64a16k:16/BE2A.250530.026.F3/13894323:user/dev-keys\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "getprop",
+        "ro.build.version.sdk"
+      ],
+      "exit": 0,
+      "stdout": "36\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "getprop",
+        "ro.product.cpu.abi"
+      ],
+      "exit": 0,
+      "stdout": "arm64-v8a\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "uiautomator",
+        "dump",
+        "/sdcard/phase15e-health.xml"
+      ],
+      "timeout": 20
+    },
+    {
+      "args": [
+        "shell",
+        "cat",
+        "/sdcard/phase15e-health.xml"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "cat: /sdcard/phase15e-health.xml: No such file or directory\n"
+    },
+    {
+      "args": [
+        "shell",
+        "cmd",
+        "activity",
+        "get-current-user"
+      ],
+      "exit": 0,
+      "stdout": "0\n",
+      "stderr": ""
+    }
+  ]
+}

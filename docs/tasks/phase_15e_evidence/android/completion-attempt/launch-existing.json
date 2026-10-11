@@ -1,0 +1,17 @@
+{
+  "dateUTC": "2026-10-11T09:52:17.744899+00:00",
+  "command": [
+    "/Users/binemmanuel/Library/Android/sdk/emulator/emulator",
+    "-avd",
+    "Natively_KeyboardPolicy_Pixel9Pro_API36_Control",
+    "-port",
+    "5560",
+    "-gpu",
+    "auto",
+    "-no-snapshot-load",
+    "-no-snapshot-save"
+  ],
+  "pid": 46383,
+  "preservedSnapshots": true,
+  "entryFilesHashed": 197
+}

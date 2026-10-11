@@ -1,0 +1,22 @@
+[
+  {
+    "name": "clean-settings-launch",
+    "exit": 0,
+    "seconds": 1.955
+  },
+  {
+    "name": "clean-settings-ui",
+    "exit": 0,
+    "seconds": 3.56
+  },
+  {
+    "name": "clean-settings-ui-read",
+    "exit": 0,
+    "seconds": 0.042
+  },
+  {
+    "name": "clean-lastanr",
+    "exit": 0,
+    "seconds": 0.044
+  }
+]

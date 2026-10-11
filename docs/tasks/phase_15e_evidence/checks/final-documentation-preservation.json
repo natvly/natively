@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "dateUTC": "2026-10-11T09:32:52.790480+00:00",
+  "branch": "phase/15-theme-adaptive-design",
+  "headUnchanged": "6a9b95298f70eb818032736b0f9ce3a8d5d3bd96",
+  "index": "empty",
+  "authoredFilesReviewed": 14,
+  "authoredTrackedChanges": 9,
+  "protectedFilesBytePreserved": 19,
+  "acceptedKeyboardPolicyManifestEntriesHEADVerified": 147,
+  "acceptedDiskHashesVerifiedExceptApprovedEditedSources": 142,
+  "documentation": {
+    "files": 2,
+    "relativeLinks": 95,
+    "headingLinks": 4,
+    "errors": []
+  },
+  "whitespace": "PASS: authored files and tracked diff",
+  "pinnedScaffoldConstructorProperties": 28,
+  "FlutterBaseline": "Flutter 3.47.2 / Dart 3.13.2",
+  "noChangesTo": [
+    "native hosts",
+    "ABI",
+    "engine",
+    "dirty queue",
+    "navigation",
+    "animation",
+    "dependencies",
+    "SDK floors"
+  ],
+  "completedEarlierAcceptanceReruns": 0,
+  "experimentalCompletion": "BLOCKED: Android system control failed before Counter instrumentation"
+}

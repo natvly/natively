@@ -1,0 +1,64 @@
+{
+  "recorded_at": "2026-10-11T10:07:32.916473+01:00",
+  "checks": [
+    {
+      "args": [
+        "shell",
+        "cat",
+        "/proc/uptime"
+      ],
+      "exit": 0,
+      "elapsed_seconds": 2.58,
+      "stdout": "4666.16 9130.54\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "am",
+        "start",
+        "-a",
+        "android.settings.DATE_SETTINGS"
+      ],
+      "exit": 224,
+      "elapsed_seconds": 2.19,
+      "stdout": "cmd: Failure calling service activity: Broken pipe (32)\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "exec-out",
+        "screencap",
+        "-p"
+      ],
+      "exit": 0,
+      "elapsed_seconds": 1.16,
+      "stdout": "0 png bytes",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "input",
+        "keyevent",
+        "BACK"
+      ],
+      "exit": 1,
+      "elapsed_seconds": 0.02,
+      "stdout": "",
+      "stderr": "adb: device offline\n"
+    },
+    {
+      "args": [
+        "shell",
+        "dumpsys",
+        "activity",
+        "activities"
+      ],
+      "exit": 1,
+      "elapsed_seconds": 0.03,
+      "stdout": "saved",
+      "stderr": "adb: device offline\n"
+    }
+  ]
+}

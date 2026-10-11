@@ -481,7 +481,7 @@ applies no safe padding. Owner-approved keyboard-policy revision, 2026-10-11,
 supersedes whole-composition keyboard exclusion and above-keyboard bottom-bar
 placement. Measure with full incoming local height H; effective resize defaults
 true and K is the current local `viewInsets.bottom` when resizing, otherwise zero.
-For measured bottom height D, body/action content ends at
+For measured bottom height D, unextended body/action content ends at
 `max(0, H - max(K, D))`. Fitting bottom bars end at H, independently of K, and can
 be covered by the keyboard. Preserve top-extension geometry, the existing action
 residual SafeArea/margin and the zero-valued outer Padding ancestor for identity.
@@ -508,3 +508,15 @@ floating keyboard geometry or overlay ownership is admitted. Subsequent approved
 floating-action/top-extension slices retain their recorded contracts. The
 [spacing review](tasks/phase_15_scaffold_bottom_spacing_keyboard_motion_review.md)
 records the correction and preserves historical evidence.
+
+Owner-approved Phase 15E additionally admits `extendBody = false` experimentally.
+Let E be that unextended endpoint. With a present bottom bar and `extendBody`
+true, extend the raw body endpoint to H only when K<=D; K>D retains E.
+`extendBodyBehindAppBar` independently chooses body top 0 or measured T.
+Body media synthesises bottom padding `max(residualPadding.bottom, extended ? D : 0)`
+after existing slot/resize transforms. The action retains separate media and its
+unextended E pocket, even when the body extends. Current measured constraints,
+existing ADR-0035 scoped configuration, stable branches and one canonical commit
+remain the owners. No host, environment or layout lifecycle change. See
+[the accepted bottom-extension record](tasks/phase_15e_bottom_body_extension_preimplementation.md)
+for independent geometry/media fixtures and complete native acceptance.

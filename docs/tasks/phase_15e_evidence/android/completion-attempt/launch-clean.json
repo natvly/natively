@@ -1,0 +1,21 @@
+{
+  "dateUTC": "2026-10-11T09:54:26.819703+00:00",
+  "command": [
+    "/Users/binemmanuel/Library/Android/sdk/emulator/emulator",
+    "-avd",
+    "Natively_Phase15E_Pixel9Pro_API36_Control_20261011",
+    "-port",
+    "5562",
+    "-gpu",
+    "auto",
+    "-memory",
+    "4096",
+    "-cores",
+    "4",
+    "-no-snapshot-load",
+    "-no-snapshot-save"
+  ],
+  "pid": 47652,
+  "newAvdsCreated": 1,
+  "destructiveOperations": 0
+}

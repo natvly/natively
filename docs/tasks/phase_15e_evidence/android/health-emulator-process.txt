@@ -1,0 +1,1 @@
+86834    01:16:03   2.7  1.6 /Users/binemmanuel/Library/Android/sdk/emulator/qemu/darwin-aarch64/qemu-system-aarch64 -avd Natively_KeyboardPolicy_Pixel9Pro_API36_Control -port 5560 -gpu auto -no-snapshot-load -no-snapshot-save

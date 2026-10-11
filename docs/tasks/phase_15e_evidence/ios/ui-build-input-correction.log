@@ -1,0 +1,47 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build-for-testing -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B"
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -o /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+
+SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/tool/ios_navigation_control -experimental-emit-module-separately -disable-cmo
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:248:115: error: Cannot find ')' to match opening '(' in string interpolation (in target 'ControlTests' from project 'Control')
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:248:23: error: Unterminated string literal (in target 'ControlTests' from project 'Control')
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/Library/Developer/Xcode/DerivedData/Control-eilkmbhdaqdrwwdjfcgqaxnzprro/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+** TEST BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+	Building project Control for testing with scheme Control
+(2 failures)

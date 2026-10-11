@@ -1,0 +1,15 @@
+{
+  "devices": {
+    "exit": 0
+  },
+  "posttest-boot": {
+    "exit": 0
+  },
+  "posttest-anr": {
+    "timeoutSeconds": 8
+  },
+  "posttest-files": {
+    "timeoutSeconds": 8
+  },
+  "dateUTC": "2026-10-11T10:01:51.755123+00:00"
+}

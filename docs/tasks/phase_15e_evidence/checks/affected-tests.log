@@ -1,0 +1,233 @@
+00:00 +0: loading packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart
+00:00 +0: packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart: public default remains false
+00:00 +1: packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart: independent geometry and media: default
+00:00 +2: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +3: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +4: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +5: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +6: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +7: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +8: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +9: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +10: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +11: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +12: packages/natively_widgets/test/scaffold_body_extension_test.dart: const body keeps State/media/native identity across keyboard and resize
+00:00 +13: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +14: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +15: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +16: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +17: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +18: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +19: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +20: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +21: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +22: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +23: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +24: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +25: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +26: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +27: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +28: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +29: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +30: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +31: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +32: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +33: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +34: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +35: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +36: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +37: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +38: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +38: packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart: finite shortage offsets pocket by 20 rather than measured D=48
+[Natively.Layout] A Natively Flex overflowed by 28.0 logical pixels on the bottom. direction=vertical, available=100.0, required=128.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +39: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +40: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +41: packages/natively_widgets/test/scaffold_test.dart: no keyboard / bars=false: rectangles and separate descendant media
+00:00 +42: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +43: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +44: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +45: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +46: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +47: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +48: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +49: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +50: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +51: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +52: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +53: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +54: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +55: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +56: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +57: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +58: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +59: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +60: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +61: packages/natively_widgets/test/scaffold_floating_action_test.dart: body only: body unchanged, action position and residual media
+00:00 +62: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +63: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +64: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +65: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +66: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +67: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +68: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +69: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +70: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +71: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +72: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +73: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +74: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +75: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +76: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +77: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +78: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +79: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +80: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +81: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +82: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +83: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +84: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +85: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +86: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +87: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +88: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +89: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +90: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +91: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +91 -1: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +92 -1: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +92 -1: packages/natively_widgets/test/scaffold_test.dart: overflow follows existing flex positions, with zero body
+[Natively.Layout] A Natively Flex overflowed by 10.0 logical pixels on the bottom. direction=vertical, available=100.0, required=110.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +93 -1: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +94 -1: packages/natively_widgets/test/measured_configuration_test.dart: clean leaf failure blocks geometry publication and same-constraint retry
+00:00 +95 -1: packages/natively_widgets/test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:00 +96 -1: packages/natively_widgets/test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:00 +97 -1: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+00:00 +97 -1: packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart: finite constraints remain mandatory and null action stays virtual [E]
+  Expected: an object with length of <1>
+    Actual: {
+              NativeNodeId:NativeNodeId(0): NativeNode:NativeNode(NativeNodeId(0), type: NativeViewType("UIView"), frame: Rect.fromLTRB(0.0, 0.0, 400.0, 800.0), children: 1, props: 0, events: 0),
+              NativeNodeId:NativeNodeId(1): NativeNode:NativeNode(NativeNodeId(1), type: NativeViewType("UIView"), frame: Rect.fromLTRB(0.0, 0.0, 400.0, 800.0), children: 0, props: 0, events: 0)
+            }
+     Which: has length of <2>
+  
+  package:matcher                                                                expect
+  packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart 707:5  main.<fn>
+  
+00:00 +98 -1: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+00:00 +99 -1: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+00:00 +100 -1: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+00:00 +101 -1: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+00:00 +102 -1: packages/natively_widgets/test/measured_configuration_test.dart: current initial and retained height precedes materialisation; aspects isolate
+00:00 +103 -1: packages/natively_widgets/test/scaffold_floating_action_test.dart: pinned Flutter basic no-keyboard endFloat oracle
+00:00 +104 -1: packages/natively_widgets/test/scaffold_floating_action_test.dart: pinned Flutter basic no-keyboard endFloat oracle
+00:00 +105 -1: packages/natively_widgets/test/scaffold_floating_action_test.dart: pinned Flutter basic no-keyboard endFloat oracle
+00:00 +106 -1: packages/natively_widgets/test/scaffold_floating_action_test.dart: pinned Flutter basic no-keyboard endFloat oracle
+00:00 +107 -1: packages/natively_widgets/test/measured_configuration_test.dart: direct retained update failure is queued for ordinary retry
+00:00 +108 -1: packages/natively_widgets/test/scaffold_test.dart: actual ancestor SafeArea consumes its geometry and media once
+00:00 +109 -1: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +110 -1: packages/natively_widgets/test/scaffold_floating_action_test.dart: floating typography remeasures and repositions; colour only does not
+00:00 +111 -1: packages/natively_widgets/test/scaffold_test.dart: compatible body, decoration and State survive slot/theme changes
+00:00 +112 -1: packages/natively_widgets/test/measured_configuration_test.dart: retained editor scroll action and keyed native projection across overlap
+00:00 +113 -1: packages/natively_widgets/test/measured_configuration_test.dart: retained editor scroll action and keyed native projection across overlap
+00:00 +114 -1: packages/natively_widgets/test/measured_configuration_test.dart: retained editor scroll action and keyed native projection across overlap
+00:00 +115 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: hidden
+00:00 +116 -1: packages/natively_widgets/test/measured_configuration_test.dart: nested compositions execute sequential scopes in one transaction
+00:00 +117 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: short
+00:00 +118 -1: packages/natively_widgets/test/measured_configuration_test.dart: lazy layout-time materialisation satisfies final pending-work boundary
+00:00 +119 -1: packages/natively_widgets/test/measured_configuration_test.dart: lazy layout-time materialisation satisfies final pending-work boundary
+00:00 +120 -1: packages/natively_widgets/test/measured_configuration_test.dart: lazy layout-time materialisation satisfies final pending-work boundary
+00:00 +121 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: resizeFalse
+00:00 +122 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: safeShort
+00:00 +123 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: safeResizeFalse
+00:00 +124 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: overrideSafe
+00:00 +125 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: nullShort
+00:00 +126 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: zeroHidden
+00:00 +127 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: bothTall
+00:00 +128 -1: packages/natively_widgets/test/scaffold_test.dart: corrected keyboard policy / pinned oracle: smaller
+00:00 +129 -1: packages/natively_widgets/test/scaffold_test.dart: absent/zero bottom: presence consumes media, not implicit height: null
+00:00 +130 -1: packages/natively_widgets/test/scaffold_test.dart: absent/zero bottom: presence consumes media, not implicit height: SizedBox(width: 0.0, height: 0.0)
+00:00 +131 -1: packages/natively_widgets/test/scaffold_test.dart: Scaffold color updates do not measure text or emit frame changes
+00:00 +132 -1: packages/natively/test/bootstrap_test.dart: bootstrap promotes two pending no-slot publications: reverse=false
+00:00 +133 -1: packages/natively/test/bootstrap_test.dart: bootstrap promotes two pending no-slot publications: reverse=true
+00:00 +134 -1: packages/natively/test/bootstrap_test.dart: native callback defers incompatible replacement to one flush
+00:00 +135 -1: packages/natively/test/bootstrap_test.dart: navigation ingress decodes copied payload and rejects mismatched targets
+00:00 +136 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) measured real bootstrap stages first root before materialisation
+00:00 +137 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) measured viewport coalesces current media and retries without publication
+00:00 +138 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) measured bootstrap reassembly retains identity and restart resets
+00:00 +139 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) public extended Scaffold uses bootstrap reload and restart lifecycle
+00:00 +140 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) native malformed cold read reports once without Home
+00:00 +141 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) malformed cold URI reports once without preparing Home
+00:00 +142 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) unmatched cold URI reports once without preparing Home
+00:00 +143 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) asynchronous policy failure cold URI reports once without preparing Home
+00:00 +144 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm URI on imperative root reports once and preserves Home
+00:00 +145 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm native URI reaches a public driver as canonical go
+00:00 +146 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) identical warm URL openings acknowledge twice without replay
+00:00 +147 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) replayed warm envelope ID resolves only once
+00:00 +148 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) newer warm URI supersedes an asynchronous guarded URI
+00:00 +149 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) invalid warm URI reports once and retains the committed page
+00:00 +150 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm links retain a compatible parent State and presenter
+00:00 +151 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot reload retains cold ingress state and accepts a new warm URI
+00:00 +152 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot restart rejects old ingress callback and accepts new delivery
+00:00 +153 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) retired ingress root ignores late guarded URI result
+00:00 +154 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm URI waits for an accepted page transition
+00:00 +155 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) queued warm URI revalidates after cancelled
+00:00 +156 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) queued warm URI revalidates after rolledBack
+00:00 +157 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) newer warm URI supersedes a queued warm URI
+00:00 +158 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm URI abandons redirected typed caller only after settlement
+00:00 +159 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) query-only warm URI retains route State and native presenter
+00:00 +160 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) NativeApp home mounts one initial native page
+00:00 +161 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) NativeApp.router starts at the driver default location
+00:00 +162 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) cold ingress waits for async guard before native preparation
+00:00 +163 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) cold ingress rejects an imperative-only root before preparation
+00:00 +164 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) unmatched cold ingress does not prepare default Home
+00:00 +165 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) NativeApp.router reload retains its root and restart resolves again
+00:00 +166 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) session close releases injected clipboard platform service
+00:00 +167 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) ordinary native control events schedule a Dart event-loop wake turn
+00:00 +168 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed bootstrap releases injected clipboard platform service
+00:00 +169 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) missing Flutter Zero hot restart capability fails loudly
+00:00 +170 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) off-thread bootstrap has no host side effects
+00:00 +171 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) initial build failure disposes state before runtime start
+00:00 +172 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) adapter thread contract is checked before reset
+00:00 +173 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during bridge rolls back and permits fresh bootstrap
+00:00 +174 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during start rolls back and permits fresh bootstrap
+00:00 +175 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during schedule rolls back and permits fresh bootstrap
+00:00 +176 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during commit rolls back and permits fresh bootstrap
+00:00 +177 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during mount rolls back and permits fresh bootstrap
+00:00 +178 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) initial bootstrap creates engine, commits initial batch, and mounts content root
+00:00 +179 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) repeated runApp call updates root element without creating duplicate engine or session
+00:00 +180 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) event bridge closes even when lifecycle hook removal fails
+00:00 +181 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) public Navigator nearest/root/missing lookup
+00:00 +182 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) public Navigator scope, committed queries and typed results
+00:00 +183 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) mounted navigation first route and push/pop use application runtime
+00:00 +184 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) native reset precedes Element disposal on session close
+00:00 +185 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed native reset retains old tree until retry before new app
+00:00 +186 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) reset requires fresh epoch before disposal (unavailable=true)
+00:00 +187 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) reset requires fresh epoch before disposal (unavailable=false)
+00:00 +188 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot restart clears session and resets host
+00:00 +189 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot restart supersedes a pending scoped Navigator release
+00:00 +190 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot reload (reassemble) triggers framework rebuild and flush
+00:00 +191 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) native node readiness follows successful application root mounting
+00:00 +192 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed application mount never notifies native node readiness
+00:00 +193 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) unavailable native epoch fails before tree mounting or callback registration
+00:00 +194 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) rejects incompatible ABI version with clear StateError
+00:00 +195 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) rejects an older ABI v4 host without retirement capability before reset
+00:00 +196 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) rejects a host without zero-edit navigation before reset
+00:00 +197 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) rejects unready host with clear StateError
+00:00 +198 -1: packages/natively/test/bootstrap_test.dart: Natively canonical bootstrap (runApp) rejects unsupported desktop platform without test overrides
+00:00 +199 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation theme root v3 events, reload retention and fresh restart sampling
+00:00 +200 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation initial environment snapshot synchronously configures viewport and MediaQuery
+00:00 +201 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation dynamic environment event updates session metrics without app restart
+00:00 +202 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation viewport change updates root constraints and marks geometry changed without recreating native root
+00:00 +203 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation full end-to-end environment update: native event -> Dart MediaQuery/Directionality -> SafeArea/Stack layout -> native frame mutation -> retained identity
+00:00 +204 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation malformed environment transport payload is safely ignored
+00:00 +205 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation unchanged environment snapshot does not trigger redundant flush
+00:00 +206 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation bootstrap throws StateError when native host environment is missing
+00:00 +207 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation runtime environment update rejects zero viewport before mutating session state
+00:00 +208 -1: packages/natively/test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation bootstrap throws StateError when native viewport dimensions are non-positive
+00:00 +209 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart: finite constraints remain mandatory and null action stays virtual
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

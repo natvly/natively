@@ -1,0 +1,20 @@
+Syncing Natively assets...
+✓ Synced 1 Natively asset.
+Resolving Natively runtime...
+✓ Using verified cached runtime (0.1.0-851a7be53b09c99a7ca52a5f32e5b627592ba1de)
+Building apk via managed runtime...
+Resolving dependencies...
+Downloading packages...
+! natively 0.1.0 from path ../../packages/natively (overridden)
+! natively_engine 0.1.0 from path ../../packages/natively_engine (overridden)
+! natively_ffi 0.1.0 from path ../../packages/natively_ffi (overridden)
+! natively_foundation 0.1.0 from path ../../packages/natively_foundation (overridden)
+! natively_framework 0.1.0 from path ../../packages/natively_framework (overridden)
+! natively_geometry 0.1.0 from path ../../packages/natively_geometry (overridden)
+! natively_layout 0.1.0 from path ../../packages/natively_layout (overridden)
+! natively_native_model 0.1.0 from path ../../packages/natively_native_model (overridden)
+! natively_runtime 0.1.0 from path ../../packages/natively_runtime (overridden)
+! natively_widgets 0.1.0 from path ../../packages/natively_widgets (overridden)
+Got dependencies!
+Running Gradle task 'assembleDebug'...                              4.9s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk

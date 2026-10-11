@@ -1,0 +1,20 @@
+[
+  {
+    "name": "control-current",
+    "exit": 0,
+    "stdout": "\n",
+    "stderr": ""
+  },
+  {
+    "name": "host-current",
+    "exit": 0,
+    "stdout": "The system has 34359738368 (2097152 pages with a page size of 16384).\n\nStats: \nPages free: 4390 \nPages purgeable: 1592 \nPages purged: 200473516 \n\nSwap I/O:\nSwapins: 17521591 \nSwapouts: 23033204 \n\nPage Q counts:\nPages active: 526596 \nPages inactive: 524526 \nPages speculative: 851 \nPages throttled: 0 \nPages wired down: 308518 \n\nCompressor Stats:\nPages used by compressor: 675841 \nPages decompressed: 1653246067 \nPages compressed: 1864263207 \n\nFile I/O:\nPageins: 186867189 \nPageouts: 1245067 \n\nSystem-wide memory free percentage: 51%\n",
+    "stderr": ""
+  },
+  {
+    "name": "system-current",
+    "exit": 0,
+    "stdout": "ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)\n  <no ANR has occurred since boot>\n",
+    "stderr": ""
+  }
+]

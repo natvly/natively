@@ -654,9 +654,9 @@ separately unresolved; current native acceptance is simulator/API 36 evidence.
 
 | API / contract | Status | Scope and limits |
 | --- | --- | --- |
-| `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `Widget? floatingActionButton`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true), `bool extendBodyBehindAppBar = false`. The nullable entries default to null. |
+| `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `Widget? floatingActionButton`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true), `bool extendBodyBehindAppBar = false`, `bool extendBody = false`. The nullable entries default to null. Later approved extension slices are specified below. |
 | Body / slot media | experimental | Body-only Scaffold retains residual safe-area information. A present appBar consumes body top padding; a present bottomNavigationBar consumes body bottom padding. Generic bottom child receives media with only top padding removed and has no implicit bottom/side SafeArea; resize=false with positive bottom viewInset restores its bottom padding from viewPadding. Only caller SafeArea contributes safe height to measured D. Body removes present-slot padding before resize-dependent bottom viewInset removal. Standalone consumers, appearance provenance and existing transforms remain. |
-| Keyboard / layout | experimental | BottomNavigationBar stays at local [H−D,H], potentially covered by the real keyboard. Body end is max(0,H−max(K,D)), K=local bottom viewInset when effective resize=true, otherwise 0; exclusion occurs once. Focused-field reveal uses existing presentation-space/native scroll owners. Colour-only changes and compatible updates preserve native identity. |
+| Keyboard / layout | experimental | BottomNavigationBar stays at local [H−D,H], potentially covered by the real keyboard. Unextended body/action content end is max(0,H−max(K,D)), K=local bottom viewInset when effective resize=true, otherwise 0; exclusion occurs once. The 15E body extension is specified below. Focused-field reveal uses existing presentation-space/native scroll owners. Colour-only changes and compatible updates preserve native identity. |
 | Background | experimental | Explicit colour, then ambient Theme background token, then no override; no Material scaffoldBackgroundColor/default styling. |
 
 `appBar` intentionally takes `Widget?` rather than Flutter's PreferredSizeWidget.
@@ -664,7 +664,7 @@ Neither slot promises a native bar, tab owner or Material component. The complet
 Flutter 3.47.2 / Dart 3.13.2 constructor/member classification remains in
 [Section 3](tasks/phase_15b_scaffold_preimplementation.md#3-verified-references-and-pinned-api-audit).
 ScaffoldState lookup/imperative helpers and drawers are not admitted; native
-chrome, general overlays, configurable floating placement, bottom body extension and related
+chrome, general overlays, configurable floating placement and related
 individually audited members remain later Stage 2. Stage 3 adaptive controls remain outside this subset.
 
 The owner-approved 2026-10-10 generic-bottom spacing revision passed 72 affected
@@ -690,7 +690,7 @@ See [the approved contract and final acceptance](tasks/phase_15c_floating_action
 
 | API / contract | Status | Scope and limits |
 | --- | --- | --- |
-| `Scaffold.floatingActionButton` | experimental | Nullable generic `Widget?`, default null. Fixed directional trailing-bottom placement inside the allocated body, 16 logical pixels beyond residual safe padding. Native content uses existing widget/control mappings; no new FAB control or Material styling. |
+| `Scaffold.floatingActionButton` | experimental | Nullable generic `Widget?`, default null. Fixed directional trailing-bottom placement inside the unextended content pocket, 16 logical pixels beyond residual safe padding. Body extension does not move it. Native content uses existing widget/control mappings; no new FAB control or Material styling. |
 | Body, media and identity | experimental | The body rectangle and media remain unchanged by the action. Stable virtual branches retain compatible body State/native identity; native leaves place the action above the body without a full-area touch shield. Removing the action retires only its content. |
 | Keyboard and motion | experimental | Effective resize true places the action above the represented residual keyboard obstruction; false may leave it obscured. Ordinary layout/property delivery only, no implicit FAB animation. Native keyboard, control and presentation animation ownership remains unchanged. |
 
@@ -714,9 +714,38 @@ See [the approved contract and final acceptance](tasks/phase_15d_body_extension_
 | Measured body media | experimental | Current measured generic appBar occupied height reaches retained body consumers before body layout/native materialisation, through accepted ADR-0035 and existing owners. Explicit SafeArea and automatic ListView/GridView padding remain distinct consumers. Residual inset arithmetic and appearance provenance are preserved. Without MediaQuery, geometry-only composition does not fabricate media. |
 | Native interaction and identity | experimental | Actual bar leaves paint/hit above the body; compatible State, editor/scroll/action native identity and platform touch/focus/IME/navigation ownership remain. Existing root/route viewport and keyboard-hide contracts apply. No second scheduler, environment channel or ABI change. |
 
-This admits generic top overlap only. It does not admit native chrome, Material
-AppBar/ScaffoldState semantics, bottom `extendBody`, banners, overlays, configurable
-floating placement or implicit motion. All other pinned constructor/member
+The 15D approval admits generic top overlap only. It does not admit native chrome,
+Material AppBar/ScaffoldState semantics, banners, overlays, configurable floating
+placement or implicit motion. All other pinned constructor/member
 classifications remain in the complete 15B–15D audits. Stage 2 and Phase 15 remain
 incomplete. Physical-device/all-version validation, recorded nonfatal dismissal
 overflow diagnostics and the historical API 37 ANR remain limitations.
+
+## Phase 15E: approved bottom body extension
+
+The bounded bottom-extension slice is **complete and experimental**. Retained
+211 distinct affected Dart passes, pinned Flutter fixtures and the complete
+iPhone 17 Pro/iOS 26.0 public flow are joined by the unchanged complete Android
+public method: **1 test / 0 failures / 28.289 seconds**, all 17 checkpoints on
+`Natively_Phase15E_Pixel9Pro_API36_Control_20261011`, Pixel 9 Pro/API 36,
+Google Play 16 KiB arm64 image revision 7. Controls were independently healthy
+before Counter; later unrelated Google Photos instability is preserved without
+claiming permanent AVD health. See [final evidence](tasks/phase_15e_evidence/README.md).
+
+| API / contract | Status | Scope and limits |
+|---|---|---|
+| `Scaffold.extendBody` | experimental | `bool`, default false, matching final property. Extends the raw body behind a present generic bottomNavigationBar when effective K<=measured D; suppresses extension for K>D. K is local bottom viewInset when resizing, otherwise zero. False/no bar preserve the existing allocation. |
+| Measured body/media and action separation | experimental | Current local finite constraints own H; bar stays [H-D,H], unextended content end E=max(0,H-max(K,D)). Body synthesises bottom padding max(residual padding, admitted D) after existing slot/resize transforms. Both flags compose without double consumption; action uses separate media and unextended E. Explicit SafeArea/automatic ListView/GridView padding and appearance provenance remain. No implicit bottom bar SafeArea. |
+| Transaction, native input and identity | experimental | Existing measured slots and accepted ADR-0035 complete retained body dependencies before layout/materialisation and one commit. Real bar/action input, full keyboard/hide, final-editor scrolling, smaller clipped native sheet and restored parent/editor/scroll/bar/action identities pass independently on iOS and Android. No new framework/native ownership or ABI. |
+
+This is the ninth admitted constructor entry. The complete pinned
+Flutter 3.47.2 / Dart 3.13.2 [28-entry/member audit](tasks/phase_15e_bottom_body_extension_preimplementation.md#3-pinned-flutter-api-audit-and-semantic-precedent)
+supersedes only bottom extension's earlier deferral. Generic application-widget
+bars/native typography, stateless optional composition, finite-shortage
+diagnostics, fixed generic action placement and existing interior focus/occlusion
+limitations remain intentional deviations. No arbitrary floating keyboard
+avoidance, full Material endFloat, native chrome, footer/overlay system,
+ScaffoldState API or implicit animation is admitted.
+ADR-0036 remains Proposed/BLOCKED. Recorded nonfatal shrinking-sheet diagnostics,
+physical-device/all-version coverage and historical API 37 ANR remain separate
+limitations. Stage 2 and Phase 15 remain incomplete.

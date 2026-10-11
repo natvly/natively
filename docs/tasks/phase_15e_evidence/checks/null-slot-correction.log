@@ -1,0 +1,14 @@
+00:00 +0: loading packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart
+00:00 +0: finite constraints remain mandatory and null action stays virtual
+00:00 +0 -1: finite constraints remain mandatory and null action stays virtual [E]
+  Invalid argument (constraints): Finite root constraints required: Instance of 'BoxConstraints'
+  package:natively_layout/src/layout_owner.dart 63:7                              LayoutOwner.stageRootConstraints
+  packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart 710:19  main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart: finite constraints remain mandatory and null action stays virtual
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

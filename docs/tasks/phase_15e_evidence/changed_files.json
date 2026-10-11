@@ -1,0 +1,1786 @@
+{
+  "branch": "phase/15-theme-adaptive-design",
+  "unchangedHead": "6a9b95298f70eb818032736b0f9ce3a8d5d3bd96",
+  "status": "COMPLETE: approved experimental Phase 15E scope only",
+  "scope": "Owner-approved Phase 15E implementation, affected tests/demo/oracle and honest acceptance evidence",
+  "authoredFiles": [
+    "packages/natively_widgets/lib/src/scaffold.dart",
+    "packages/natively_layout/lib/src/multi_child_layout_node.dart",
+    "packages/natively_widgets/test/measured_configuration_test.dart",
+    "packages/natively/test/bootstrap_test.dart",
+    "packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart",
+    "example/counter/lib/scaffold_demo.dart",
+    "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+    "example/counter/ios/RunnerTests/RunnerTests.swift",
+    "tool/ios_navigation_control/ControlTests.swift",
+    "tool/flutter_scaffold_oracle/generate.dart",
+    "tool/flutter_scaffold_oracle/bottom_body_extension_test.dart.template",
+    "tool/flutter_scaffold_oracle/fixtures/bottom_body_extension.json",
+    "docs/tasks/phase_15e_bottom_body_extension_preimplementation.md",
+    "docs/tasks/phase_15e_evidence/README.md",
+    "docs/API_FIDELITY.md",
+    "docs/SUPPORTED_SURFACE.md",
+    "docs/LAYOUT.md"
+  ],
+  "excluded": [
+    "pre-existing ADR-0036/motion investigation",
+    "generated app/build metadata",
+    "temporary xcresult bundles",
+    "manifest self-hash",
+    "checksum ledger self-hash"
+  ],
+  "entries": [
+    {
+      "path": "docs/API_FIDELITY.md",
+      "bytes": 79145,
+      "sha256": "096adeaa86bd985bcbff79e05b727d9189e604803c59a900e6d3758ace3e919b",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/LAYOUT.md",
+      "bytes": 15192,
+      "sha256": "c13900fe6d31fe4b208c101859db577b2c593504cb26fd1dab8e7c3fea9bff56",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "bytes": 81544,
+      "sha256": "c9c1b378b08aa61f9ebf7915bb6288574744475df146156023ff6ada37939b34",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/tasks/phase_15e_bottom_body_extension_preimplementation.md",
+      "bytes": 48569,
+      "sha256": "ca50cca0488eda61c84b7242cff6d5e48c7a027c2c4870aa11747ec67fcdb74b",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/README.md",
+      "bytes": 25906,
+      "sha256": "1ac602f7088899a6583103d773ec3e922a329a150724316aea6e966b71e5669c",
+      "role": "authored_change"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/activity-anr.log",
+      "bytes": 171,
+      "sha256": "6744f72b1e428844aa4720bda5bbb7075fda9c371c75aab0165c317213b058e1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/apk-hashes.json",
+      "bytes": 399,
+      "sha256": "54c8aa06549dfc2f8dffc8942caab55fb05d8f6b4f4fca061a8325b922882490",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/boot-current.log",
+      "bytes": 84,
+      "sha256": "65da2a43c75034fae13171932238afaedbb85e72cb310a48c9f517aa772282cc",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/boot-settlement.json",
+      "bytes": 494,
+      "sha256": "ab80d60b430b47f1d5f348764c15cb0651381aad3f5e6e394002a15d10796d4b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-avd-config.txt",
+      "bytes": 3650,
+      "sha256": "5e150352af9ef25d2067412f5b0d8d7934e3a69805368523658f29d0a065d8af",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-avd-create-installed-image.log",
+      "bytes": 36,
+      "sha256": "69b9f2e1ed25b6e742684d3d28a9e8ad8c12c15d312dc357c72efefe9a18b75d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-avd-create.log",
+      "bytes": 535,
+      "sha256": "f296ac339107da866fa2ad6a6a9ce7fc3ad1d15120b03e9bcacb034dbda61683",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-boot-settlement.json",
+      "bytes": 631,
+      "sha256": "84004615218e1d3fbbff1300cce4642dcd81cc35028cb4f0ba9845127deb19b2",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-controls-anr.log",
+      "bytes": 88,
+      "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-controls-fingerprint.log",
+      "bytes": 82,
+      "sha256": "1ce5a85d3dc615095f9155b2eefd0380ee465ddb0c941e872b132621fed99e0b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-controls-ime.log",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-current-health.json",
+      "bytes": 922,
+      "sha256": "3e0ff086c7ed69a1ff9e3b45c814abf8dc72efb3688654659380a987eed7e8f9",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-genuine-control-run.json",
+      "bytes": 2661,
+      "sha256": "bc35edc0fe3d02b61c4f6c50a969dd2e9151232feada882a52c0f5599ac42b77",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-home.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-lastanr.log",
+      "bytes": 88,
+      "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher-apps-dump.log",
+      "bytes": 62,
+      "sha256": "0e758a8b4e7c20f74a4b6dfc5a8f61861e5a49bf0d3521d8834601e046a1ed1d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher-apps.log",
+      "bytes": 20008,
+      "sha256": "3439137a8faa4b760f64220e76219e4a906161acd3f945daaf6c2493fd660411",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher-dump.log",
+      "bytes": 62,
+      "sha256": "0e758a8b4e7c20f74a4b6dfc5a8f61861e5a49bf0d3521d8834601e046a1ed1d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher-swipe.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-launcher.log",
+      "bytes": 13629,
+      "sha256": "17389d9bbaebc66ac471c91e2e6b3e20ab31979f25ccc947a0d884d516d0b2ce",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-logcat-auto.log",
+      "bytes": 40285,
+      "sha256": "301043f01bd81c405c092608bc8714ca3764f8d642bce38de4a772971af034fb",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-launch.log",
+      "bytes": 186,
+      "sha256": "8292e0c4610bc7fd7b515452dc6302315eb14f20af8f83ef9e795dda785bdb65",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-network-dump.log",
+      "bytes": 62,
+      "sha256": "0e758a8b4e7c20f74a4b6dfc5a8f61861e5a49bf0d3521d8834601e046a1ed1d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-network.log",
+      "bytes": 24549,
+      "sha256": "1163730f7386395417564d5463d59aec405cdaa8d4a66df68e66bff1f2abb54a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-run.json",
+      "bytes": 319,
+      "sha256": "2e146b17986c2a13b6bc277becd0be065f5b6aa0382f3d6f26e5079bb347e214",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-touch.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-ui-read.log",
+      "bytes": 29322,
+      "sha256": "21a80ba81dcbd3497b38621f1d4b4afd50db77e25a83b9992569a688c633020a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-settings-ui.log",
+      "bytes": 69,
+      "sha256": "6626d390bf172f9d82025cb796e46a24d25a15669ca3abcb37c9002a3ed5de2a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-system-image.properties",
+      "bytes": 425,
+      "sha256": "97ea8abb64c35f0336fb0d3e69990790287e4c5b09904a23606f58a24bd4ef3c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/clean-uptime.log",
+      "bytes": 12,
+      "sha256": "0c622a053560a7636d4a2ee72bfb0b06343bf672eebd546928cd42749eadb3ad",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/counter-stop.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/current-build-run.json",
+      "bytes": 590,
+      "sha256": "0e6053d682a2eed922852dab9cdbd217e794c2c0eb3b01bdade76e44fb87059c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/devices.log",
+      "bytes": 143,
+      "sha256": "e90e2ae5a33fb49327527b01fdcd3cc7fbfdd447654d65990710fb15783694fe",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/emulator-clean-auto.log",
+      "bytes": 9387,
+      "sha256": "50b2ca021ddbf56905c209310837b58ba221a5a8e00eb9fb5404b54a2afcd68d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/emulator-existing-auto.log",
+      "bytes": 10293,
+      "sha256": "60ca88ac29cee012da73be8106c6c04d5c00e58a4902f8a45ed9e4b7f039a55a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-activity.log",
+      "bytes": 30613,
+      "sha256": "51030f814d722f2f7794badcefa9dca5d3d484ac1bb4208f26055edb346b5042",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-anr-files.log",
+      "bytes": 636,
+      "sha256": "178b2b44b8d88464bca333557fe7a196f32cb659b4e2707316a6db9049e4d0b3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-avd-config.txt",
+      "bytes": 3654,
+      "sha256": "8f40dee2082aa3de6f75ffbb646592f93646e9e68ff904f1eda0b1983f070abd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-cpu.log",
+      "bytes": 4041,
+      "sha256": "e05f7721af3a4ddaf7e53f1d58347adb62f2a5d08e055a3383dcd9fe240e08cf",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-renderer.log",
+      "bytes": 51685,
+      "sha256": "40b84c489a10fc60c7e32c1b7a2f202295d3aa36cba61fd182065f13502534bd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-shutdown.log",
+      "bytes": 33,
+      "sha256": "e2d4238ce853e3f4c1ba7b36adf25ff824d93c36a0b94db50cb96dc047aac6d3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-system-failure-run.json",
+      "bytes": 471,
+      "sha256": "65e70640847866e74d0d9bdb87646e7ed9e9a1f3575036667300c9d0467747d0",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/existing-system-logcat.log",
+      "bytes": 68598,
+      "sha256": "e7db190ea544f4af34c5f90915c83d405cd05ea42f5a440f777541b3ab9db80e",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/host-environment.log",
+      "bytes": 228151,
+      "sha256": "bff86c4a273a0cd9cff3ac77fec225119899f04ea5963f055ebfa856b16e5214",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/initial-boot-check.json",
+      "bytes": 1132,
+      "sha256": "33c360f52e8db4bad81248fccac4d86e4e2dff38ac5287801c4f50f1ba12872d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/input-state.log",
+      "bytes": 78254,
+      "sha256": "e74ae3bbec0670af4bd3494225c4dae6b8e124950de4042f0edb8c5a3b12fcd4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/install-public.log",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/install-services-run.json",
+      "bytes": 1827,
+      "sha256": "f0c03fca05a0024f524a4439e4f455da261dcda482fcb9e195f26aa5b64a4ad3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/install-test.log",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/instrumentation-collect.log",
+      "bytes": 754,
+      "sha256": "6195dc01ebddec3f7b888908f72e3da72c27c058076491cd18ac3b5d6d52f513",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/instrumentation-list.log",
+      "bytes": 112,
+      "sha256": "50eb6337733d1bc2d2533550fea4a4e45041dd94e99855db4df00d7bf743c039",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/launch-clean.json",
+      "bytes": 423,
+      "sha256": "937dfb0cce708ffb13251448a94982545f76d36c4300f379e141202b1b7309a4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/launch-existing.json",
+      "bytes": 374,
+      "sha256": "ba6adda09278930c3eb7ebdccff3d71d7bf4be88706d7a258f53bf2803af783a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/native-observations.json",
+      "bytes": 14627,
+      "sha256": "6a41614feb9d6818c09644615c0774a885cdcda55f23f4c09d9b106c2658d30c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-anr.log",
+      "bytes": 24,
+      "sha256": "5c895c3254a1c1c9c39d00631e1e94087d5c4e098d965e36f4e0edfd640ef597",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-boot.log",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-files.log",
+      "bytes": 24,
+      "sha256": "5c895c3254a1c1c9c39d00631e1e94087d5c4e098d965e36f4e0edfd640ef597",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-health.json",
+      "bytes": 226,
+      "sha256": "5ad6b264d832737561ac5366584aed68d290da6a07bc29d5ae2b26d4bb337ced",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-host-disk.log",
+      "bytes": 164,
+      "sha256": "f826be12565ce08eeb1e2837c224b18fcaeef51536bddc97060fdceb55ee01f1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-host-memory.log",
+      "bytes": 536,
+      "sha256": "058511328bc8cce74f0e38bf43c966a19e8b84fba788d341de50308b22dad0d0",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnect.json",
+      "bytes": 268,
+      "sha256": "6d15b01336e3b20fe85a61e624473f4d7ebd884f93e68453cf9dcf9608054eb7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnected-anr.log",
+      "bytes": 88,
+      "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnected-health.json",
+      "bytes": 396,
+      "sha256": "b95da7e5a3f6221039d433342281bdaf0350656910998fcf8e8547261a17f024",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnected-host-memory.log",
+      "bytes": 82,
+      "sha256": "1ce5a85d3dc615095f9155b2eefd0380ee465ddb0c941e872b132621fed99e0b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/posttest-reconnected-logcat.log",
+      "bytes": 13152829,
+      "sha256": "a7e5f60e1fbc42b348e612ddf314d0dd97b6147e30e9b2bb6a3c65cd5d213a53",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/pretest-anr.log",
+      "bytes": 88,
+      "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/pretest-device.log",
+      "bytes": 82,
+      "sha256": "1ce5a85d3dc615095f9155b2eefd0380ee465ddb0c941e872b132621fed99e0b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/processes.log",
+      "bytes": 9965,
+      "sha256": "9747832cef85e01e267ac22270a511869ce01fe263e78daba18e67484e4910ce",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/properties.log",
+      "bytes": 23084,
+      "sha256": "15179a9dedb7c4d08dbbbaf784970a4f87f787157883f5f72f64d45548878371",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/public-acceptance-run.json",
+      "bytes": 756,
+      "sha256": "ce785729b640e991b5d067edf10755c3ba71a04faf6c0a4d325a3528252c121b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/public-acceptance.log",
+      "bytes": 755,
+      "sha256": "7d61c259eb29b99e95c1082cf5f6b8f98f3435c966afd888e0acdd2fa0f27743",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/public-build.log",
+      "bytes": 1648,
+      "sha256": "5ba38128d06ac87df10eb1b9e19a5955b03cb6f873632aaa5d541deabb187bf8",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/public-logcat.log",
+      "bytes": 549534,
+      "sha256": "3b1c066aada7ff3ea9b462163b5af0933d028f30afa934abe77c6d72dba9e575",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-root-bottom-extended.png",
+      "bytes": 214449,
+      "sha256": "934a3e38b5fe92d98bd845cedc1a1de775ad8a99103d99a92f95c87056c40aea",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-root-hidden-raw.png",
+      "bytes": 214916,
+      "sha256": "90c2135dde72dfa7f59f5630abc7235b15d6d8e7651c413b7a1eacc159cc2e4f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-root-keyboard.png",
+      "bytes": 277500,
+      "sha256": "430940f1cdaa987f364153a66fd14f623c66dbdc6645110fe697a8ccb6ce6cfa",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-sheet-bottom-extended.png",
+      "bytes": 254360,
+      "sha256": "b98d4cdac1ef40164f04cbc874cda27bc5f3040a7c888ec13e9e54629f029730",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-sheet-hidden-raw.png",
+      "bytes": 244551,
+      "sha256": "c5e84c0b12f2483b6c54b8b1ebf6dd96340bf03f3189c9847bb94ac0fd6389b3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/bottom-extension-sheet-keyboard.png",
+      "bytes": 304516,
+      "sha256": "edda0111886cbbfaf0db899da573333a7d167a2acf0e8bbf0b5e37a0ecd119ce",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/screenshots/manifest.json",
+      "bytes": 3102,
+      "sha256": "056a5b796cb00cbe6d9be7f8ac462731ccbfc5cfc55a9dbeb78e739c734de172",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/services.log",
+      "bytes": 112,
+      "sha256": "50eb6337733d1bc2d2533550fea4a4e45041dd94e99855db4df00d7bf743c039",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/settings-control-run.json",
+      "bytes": 1639,
+      "sha256": "715c01675b924d88e84646e950d08c13972b031e1baa9815dd8910d55110c104",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/settings-launch.log",
+      "bytes": 184,
+      "sha256": "4064089af2e6b9a1e598bcf9a6a93015d493a0586d2e750859f43da5845f64c3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/settings-ui-read.log",
+      "bytes": 4465,
+      "sha256": "9f371ccc71f755211fc4ea6ade9a4b3501e36fb410071529485536cd410d902b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/settings-ui.log",
+      "bytes": 63,
+      "sha256": "80ffb120abacf3d28f5f16af6a8acdadaafbd065e83d032e301713eded6a1ae1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/software-ime-confirm.log",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/software-ime-enable.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/system-image.properties",
+      "bytes": 425,
+      "sha256": "97ea8abb64c35f0336fb0d3e69990790287e4c5b09904a23606f58a24bd4ef3c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/test-build.log",
+      "bytes": 5713,
+      "sha256": "d25b80b6097e7ac75ec3000fe377e68d12cfc026488b2ffd6db8b1a7bb3a76cc",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-activities.txt",
+      "bytes": 16274,
+      "sha256": "e2f8ab794418ed5119694a73daf785cba22294ab921851ed092690dd9b7a48cd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-after-reboot.json",
+      "bytes": 1191,
+      "sha256": "f475049b4dcce4aa06deb79940dcdd838b8324b235189183899252b44c10a421",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-control-final.json",
+      "bytes": 376,
+      "sha256": "2c1dcc451a80a811b955f62b309e2fd1459d073c652de24a150953883246b7a9",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-control.json",
+      "bytes": 1398,
+      "sha256": "20514c3f46d78a318d8e5bfd934b1ffa00ad30b5c9b00065c749cab623f4c906",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-diagnostics.json",
+      "bytes": 472,
+      "sha256": "f0cbc055b67d2ed793e073a4719d3ec86b6eb2b0facc52631b8af1a1691cdf24",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-emulator-process.txt",
+      "bytes": 227,
+      "sha256": "56d093c1087b7d54041ef5bf70789a16a3b3ea0301aa5343bc68422bc4c3ae7d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-processes.txt",
+      "bytes": 30148,
+      "sha256": "a79e329374fd366e2ae0fb1ba2d980755c9d06c866f784a18c2f0fc6c18814e4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-reboot-settlement.json",
+      "bytes": 1775,
+      "sha256": "5b8e86cf1590df6f44bb96e2211db843887799478f7c138d246cc3ed94ef3ed0",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-reboot.json",
+      "bytes": 113,
+      "sha256": "967aca6b3b84e7c8c508f9083ed2e0b83a5aa0a02dcce480a6d39d5756df35d3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-recheck.json",
+      "bytes": 2123,
+      "sha256": "90f95ca3380e5b380b31689e12a3b9d83374f7c1089bea5300237737252e4869",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-settings-after-reboot.png",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "failed_command_artifact_not_image_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-settings-back.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/health-system-diagnostics.txt",
+      "bytes": 24611,
+      "sha256": "55bac02ffe7dbce26fefde6095ea5324d1ac09283de5585e7385ce76742ed915",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/public-build-final.log",
+      "bytes": 1194,
+      "sha256": "7e023fddf71bd8e18757d74bd92ee66843f5a4e3a8207be3b6c218c8db57ea6b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/public-build.log",
+      "bytes": 1194,
+      "sha256": "4499191648bcdff36e3e8f516f14019c64e0189e77256626eac6fceb6b7e58a9",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/android/test-build.log",
+      "bytes": 4916,
+      "sha256": "07aeaecb67ba55d5d95deead35df263d16a5c25dff90399b1a98c3d6e45810e7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/affected-tests.log",
+      "bytes": 32974,
+      "sha256": "8e97ca9f617f946e0274f730a34d7338e3e5a8b07c152a09f55b5a7e6ed290c6",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/analyze-final.log",
+      "bytes": 206,
+      "sha256": "5ccaf3a1c412d29f2d89c374716acb9be10d1733294649304e861635b26efa2b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/analyze.log",
+      "bytes": 2851,
+      "sha256": "8f2ce44849aedcab205960e357325cf7952359b5640bb8338fba338bdc30060b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-analysis.log",
+      "bytes": 206,
+      "sha256": "5ccaf3a1c412d29f2d89c374716acb9be10d1733294649304e861635b26efa2b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-architecture.log",
+      "bytes": 298,
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-checks.json",
+      "bytes": 3046,
+      "sha256": "d8d82ef173239c9e735f7b3d2ecec94b156211b14a71339f9f827fba5098e748",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-documentation-preservation.json",
+      "bytes": 1486,
+      "sha256": "e584436660986f62308120abcd735eb74fe9a535bc00d4f409a038ef17b79339",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-format.log",
+      "bytes": 47,
+      "sha256": "d80dcc175d57d8b2c1b3b24670ca09c7da0639e5f8a9a1f9a982a4dfb5387936",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/android-completion-hygiene.log",
+      "bytes": 341,
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/architecture.log",
+      "bytes": 298,
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/bottom-extension-tests.log",
+      "bytes": 2165,
+      "sha256": "a15551389c50ff58f80d36228faa58a29f4ff2d5ed97dac2160df0ca4cbe9781",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/demo-test-format.log",
+      "bytes": 47,
+      "sha256": "86cbe6234237454cd872d2340a34541d75abeb076ec9f849ac6f88fbd2f5cdeb",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/final-added-tests.log",
+      "bytes": 275,
+      "sha256": "607068901410e42412b87bb8e38841534d01a827cd267164a6a9bb9a8a151cb5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/final-documentation-preservation.json",
+      "bytes": 988,
+      "sha256": "6b2f11876582be48d081806d363a1925f55633d9875ca091450121ea955fa1f7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/final-test-format.log",
+      "bytes": 128,
+      "sha256": "7f809bd44f5ddd078dfc09f0bd0a3286db95f9d911030d6895bcaef418a35b65",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/flutter-oracle.log",
+      "bytes": 230,
+      "sha256": "6fccec92f962b71944343050ab05c1f8cb20eb667e3961dc935faf6ca21d55a5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/format-check.log",
+      "bytes": 47,
+      "sha256": "f8f6824aff8501eaf6bfb03cf8942be8be1a302418230ada30706ebfcc43f092",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/hygiene.log",
+      "bytes": 341,
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/null-slot-correction.log",
+      "bytes": 876,
+      "sha256": "ab6d13ed5da7267946f7cecfffa173cbd78f48cb744efc431907b8ffd23b8169",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/oracle-template-format.log",
+      "bytes": 126,
+      "sha256": "515f1a1e384e3e7e00dcaeb5df201b27b9ad8ac17411ccc8ccdbca6301e8f311",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/tests-first.log",
+      "bytes": 1386,
+      "sha256": "4052c70eaab6034e046ef144fe5419df04469d206cd16e973546a4f03c3dfc24",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/checks/typed-fixture-check.log",
+      "bytes": 199,
+      "sha256": "bc45e4c3c9a9c0cc72c05a435deba9ea00916b21301d1db8024d7ef626b7bf87",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/interrupted-native-observations.json",
+      "bytes": 122128,
+      "sha256": "dd9c44520198c15d8054c2bb20f6605cfc62325eaf1de017586f858f9e193064",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/interrupted-presented-sheet.png",
+      "bytes": 179673,
+      "sha256": "d7fdcf98bec5e642e6a4b7827468e50c6eaf50d704c3ae119f15530b0d482900",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/interrupted-ui-attachments/manifest.json",
+      "bytes": 4,
+      "sha256": "ace810d7e2cbb4f8c40ce09dc8e191ae466adb4e1a7d49c59f2215b411d38b05",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/mounted-build-final.log",
+      "bytes": 380622,
+      "sha256": "ae3f335825bf581ee4453a7b5ddebdd090dda48d18b5a0c914f7384d8798b330",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/mounted-build.log",
+      "bytes": 395461,
+      "sha256": "02b6a8b0a946c22633ffd6575d9c39140eef365d6441fba8dbb5191e92be612d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/native-observations.json",
+      "bytes": 43884,
+      "sha256": "8a0e4d973a8cc746040b53b6638a941ffe32720317f7906e20615eda47dca88f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-build-concurrent-failure.log",
+      "bytes": 270,
+      "sha256": "e23fb47151a3d46e057f505611ba66a308d84225cac6f90b2c23fd0b33596513",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-build-final.log",
+      "bytes": 1306,
+      "sha256": "f62ef924f6e3933a1086f8b13c5dfa02adee6db22c8d3b6f59b63fc13926932d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-build.log",
+      "bytes": 1306,
+      "sha256": "1c5f02c7fc70808ded28c3d7237701c0374fd1d5418e99089999a949423fd0ca",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-mounted-final.log",
+      "bytes": 148965,
+      "sha256": "e341c8f57dcf5dd7207d764a6cb803111446a261330599c006dc03d5133db1a4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-mounted-input-corrected.log",
+      "bytes": 327522,
+      "sha256": "d7cfb2fb2c83897c39c080bd3f1b22c79d492f2a6f0a324419de697e285c7fdf",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-mounted-root-guarded.log",
+      "bytes": 165840,
+      "sha256": "455f262df3d8aa16678010ed640fbc20e17cf1579753db357ab3211bbbe1cdf6",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-mounted.log",
+      "bytes": 136346,
+      "sha256": "590e9ea9f4bd5bfe07222616af522eb1fd1720507baffd2c4c3e88267ed4247f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-ui-final.log",
+      "bytes": 96836,
+      "sha256": "b1a99391218ce0b82ff1080ea6ad42476f8f292957a37a9bc8f6797535a6c39d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-ui-input-corrected.log",
+      "bytes": 8300,
+      "sha256": "bfdd1503a787efd8a31b5f5c1adda3a6353de44ee71198ab4abf3544466fb7d5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-ui-root-guarded.log",
+      "bytes": 93018,
+      "sha256": "cc36fd697ff4b0f446591706a307f9b22b3132afcabaac48959ca8792fcccdbe",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/public-ui.log",
+      "bytes": 98604,
+      "sha256": "dfbc93f5bd4132eeac6f21131696687af4f0678111feb3ed54fd190e789e7411",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/root-guarded-run.json",
+      "bytes": 987,
+      "sha256": "88bcc7d1ad3f10eeed225ec39c8855e6ca4c6f0c655ef14247734139807fa6aa",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/test-runner-crash-report.txt",
+      "bytes": 52257,
+      "sha256": "5d731db960aa40fb2c707443f0376ca4750b72fef2f32ed8dc81a18d8a29ccd2",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-build-crash-guard.log",
+      "bytes": 32421,
+      "sha256": "0e6be0d61cf858ba09a18e0a5a7729d1680cc137382c9a26147c4d2ce94f0208",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-build-input-correction-final.log",
+      "bytes": 32392,
+      "sha256": "8d546d74c4a262303617444e5ce5a4e5920b4ef5a16676e89e29b15f1ea6c583",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-build-input-correction.log",
+      "bytes": 8837,
+      "sha256": "f37482a091ad27caf5a2e99d07dcb9b075fcc17b5071f4363faf8ef69a9e50d8",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-build.log",
+      "bytes": 32421,
+      "sha256": "e8bbadcd7d57c10812b9870d4bb3c35863e67a4470428ab06e29bb7f469372a1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/005C61C9-225A-41C6-B94D-B0B4D8394E68",
+      "bytes": 2095,
+      "sha256": "90e83b1190d4445554f31a0ddbe1bbf8593d95d5b21e6a9365c3c790f7d1dfcd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/0105371D-832A-4C77-945F-7E3FD5711C79",
+      "bytes": 1706,
+      "sha256": "3dff454075654431a993dc9c577a6742b138780f712a1abb9807be45bc5af055",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/040D8CFE-1F0B-45FF-AC3F-CABFBE57360D",
+      "bytes": 1891,
+      "sha256": "ecfad7578af205d292d83fc8f85728f4c6de351fc9bb4f660ec432619fdc3658",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/04B0D58B-CDB2-4AA0-9783-923AC2BAE65B",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/06E642EB-8AE3-4C69-879E-C8ABCE239FED.png",
+      "bytes": 223198,
+      "sha256": "d33327263cfd6bdc484a582309ed9e62c114eeb94956ea7bdd60ce993eda199e",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/07B2F9F5-603E-4AEB-AE48-DF9628977176",
+      "bytes": 1867,
+      "sha256": "cbd184cba19528d6562ff2087fa75b009ed0001da26217f2b5a2721476bcd19a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/08871174-BE70-4CF6-8C7F-0E1EB6307049",
+      "bytes": 2682,
+      "sha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/0C289032-383B-4403-BD7A-913DE3B1C683",
+      "bytes": 2095,
+      "sha256": "90e83b1190d4445554f31a0ddbe1bbf8593d95d5b21e6a9365c3c790f7d1dfcd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/166D91D7-3720-42D4-A05B-B1907C4B0427",
+      "bytes": 1867,
+      "sha256": "98a7dca74864f59c863e6844a66fa1e45fba3fdca1cd59dab32500a9aa3709fd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/1A2190F4-80C4-4F4B-A457-2FA7D8969D9A",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/1C85F33A-02B7-4D75-98AD-A3F63B66CD78",
+      "bytes": 1297,
+      "sha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/1DB02FF1-49FC-49D6-A146-29B1B7ABD2DB",
+      "bytes": 1903,
+      "sha256": "e8d16672502dd60063363bdeb21a0f261e68e2c93ba44cc88fd7800a9d8a5d73",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/1E7A74F1-7454-4966-B251-17722B0A8756",
+      "bytes": 1297,
+      "sha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/2262ADD0-F0B6-4991-B95C-26B013D0617F",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/22874098-9CF6-4AB3-BBEC-A5769519D22B",
+      "bytes": 1903,
+      "sha256": "05ec4ccaf5e990fc43f90b90d27517929f6eb00fbeb94593489822ee886d7638",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/2497774F-4F50-4BD7-8377-DADC8FFA5402",
+      "bytes": 1891,
+      "sha256": "ecfad7578af205d292d83fc8f85728f4c6de351fc9bb4f660ec432619fdc3658",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/27113220-835B-4753-B224-1F68D032AA8C.png",
+      "bytes": 319193,
+      "sha256": "d0bb74e75f6d72315f0e91193199e8b51f28e4ed46b37b1c159032af75549bb0",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/29770645-52A8-49E7-80B9-8131E1CA6CBD",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/31367BC5-FA56-4D71-B3A9-3F2EF2BB68A1",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/32C3CB00-970B-48CE-AC15-D07BE7FA1724",
+      "bytes": 1879,
+      "sha256": "96a217e670ae061958af519de62c1ed58205de0aaa0b628bf84765844c1afb99",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/35DF9F57-1B23-49CE-A71A-62C7D7BB546D",
+      "bytes": 1879,
+      "sha256": "9c8ee472666ef3634251f2269079167003eabc4dcd003b6a6906f24645e6c3b5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/36820F3B-C8E8-41F4-96EA-79D11923DA09",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/36F21CCE-B7A5-487E-B2E1-B6C42F432C66",
+      "bytes": 1879,
+      "sha256": "667a83e0f8377c495ad38f64c9e4dadb2d8bc02650b60e796f2caf02cadeba39",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/3949C1A2-36D6-4A2C-B46B-2A4093971E06",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/3CF1CD44-DE9E-4223-805D-D9550EEB255B",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/3CFE03CA-0882-4EE0-ACAD-6C1686679ACB.png",
+      "bytes": 223690,
+      "sha256": "6e0a9327e1d237397ec496d5ea169fdfbe0333e0373a7eb138f01b0eeea755bf",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/441A675E-EC98-476E-910F-E7DB93142AE3",
+      "bytes": 1297,
+      "sha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/47881B46-9423-4553-A57E-61576A01E9DD.png",
+      "bytes": 317496,
+      "sha256": "65a9337922f0a32bb87c621e1a91c172d828fec8301e0b14ebaff0e864669c8b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/4A215767-54FB-444F-99F1-575ABEC498C9",
+      "bytes": 1297,
+      "sha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/4C0A2613-649F-40C6-A94D-91E34AC519AA",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/4C7B5F78-8B55-41FB-AD52-A6AD5AB5E38D",
+      "bytes": 2682,
+      "sha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/50C2F4A3-DCF5-47D9-8DC9-0033E6AF3B42",
+      "bytes": 1879,
+      "sha256": "5f6984ebaf483e137de896438b2708ce1ffa547ebda98ca287c81bb5ccb5d440",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/51781937-9018-41CB-BD9A-6BB77674E9F5",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/52B1AF1E-ACBC-4E9A-9752-42025F8C462D",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/54D20E6A-B690-4373-BA61-511EBA3B591C",
+      "bytes": 1867,
+      "sha256": "d5e5da94bec866055773ba8c8ba514ee096706eb8453912af466c59040ae7924",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/5709D7B3-8D89-4F90-B304-0BE06985B70D",
+      "bytes": 1879,
+      "sha256": "032d748a9485deebb862a1bce7d039d3c80291882b2a3a967ff98e0592510cd8",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/615CB528-0E3B-42F1-9FA7-A1A4F3F6A3B5",
+      "bytes": 1690,
+      "sha256": "5c74c563f3811b1ab6588c18fa576ef9f5ee6b526159db7450be32cfe67dd4ca",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/646B39AD-E61F-4F5C-80C1-453546F2C625",
+      "bytes": 1698,
+      "sha256": "36c4e2e9e7cbd70456152123d033d41ac0046d10f81ede114f1ce9f899e4a31a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/6D6813C7-7BF0-4B55-9584-693616FBC4FC",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/6E649F96-B9FF-4343-AC94-E50E66324B2B.png",
+      "bytes": 157012,
+      "sha256": "2d4c6f5e11a41f289e11af2ddf22b5a00766b630f6a3fc67d60abd206fa44d41",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/747A4B3E-3FC0-49F5-97A2-FAA3272332B0",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/76712A14-B1CA-4587-B815-8B9E92DC7601",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/78E917A6-C467-4E47-850E-B9AD80C27A5E",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/7C03915F-8BD7-4AC2-BD9F-EE7A14DC4D68.png",
+      "bytes": 156508,
+      "sha256": "d2b4f87812a9967e8cfe5c9470251d215b27fe9ff5f1d6fe4683c5c7d3181f0b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/7F44983F-6FDC-46AC-B2C6-16890C330482",
+      "bytes": 1867,
+      "sha256": "d98d717b3e902b8f76402704a06c920897ba6e79c35829849a6da9813f4a18c9",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/7F6E43D0-42DC-4B23-8D2A-BB521D0B2681",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/81463C7E-7D36-4101-9E75-4617C155EDCC",
+      "bytes": 1891,
+      "sha256": "4759c962ed904fae71ae9092ed6b6917a58c885da0eb7b8c007e3f2160ba0551",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/816EB166-81A1-4647-892E-E45C75E50C88",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/825903D6-5D91-444D-A17E-ACE0A25FF966",
+      "bytes": 2682,
+      "sha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/84B95874-27D5-4094-BEFF-EA9CFA8B0911",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8668B4A3-A9F7-496C-987F-5DA7255386F3",
+      "bytes": 2682,
+      "sha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8782732F-1720-45C3-80FC-DA2DF60F2264",
+      "bytes": 1903,
+      "sha256": "e8d16672502dd60063363bdeb21a0f261e68e2c93ba44cc88fd7800a9d8a5d73",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8B7803B4-37AB-44EF-86AE-1D0AD63BF138",
+      "bytes": 1297,
+      "sha256": "77d38a16f1b880aa6ca785e9a01558376938ab7a01ea86f0d1a058715a7ff4b7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8DA4B857-DAFD-4CA8-8251-33A2BB4301E4",
+      "bytes": 1891,
+      "sha256": "02e1213495ff00309e88de427436e6181b9e5d23faef0dde460b1687de8c2b11",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/8E8D320C-B470-430D-A3ED-03125C42D5B3",
+      "bytes": 1903,
+      "sha256": "39122950b22b6c9c3c52da36386cf7dca192bf773907e3e78c27bdbdebe6fb8c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/91C6D0DB-7A84-4412-A21D-829A054DB4BC.png",
+      "bytes": 154867,
+      "sha256": "50f7b27f9ecc570b7c69342fbd22c9bcfd6be0a02ecd47de02d5cfa63f956418",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/930B7D78-5269-49A3-B373-33FBAE420784",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/9493FDE4-17B6-40EE-9CCE-483B566B6592",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/94A7AEC8-559F-4ABD-ABB4-F4078AAB4235",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/9D8EDC85-544C-4CCF-83C2-73B7C687C37A",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/9EA785EC-1DB9-493B-A18C-C28FAA5EEE03",
+      "bytes": 1867,
+      "sha256": "7f1f2a0953f0bba4f1190226de14f88fcf7d8510a49d0ff9b7e7aeb30e33da25",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/A18EF9BB-206B-4085-AC91-B53A3B98836C",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/A275D312-AC84-4859-AC73-023BF4101D3A.png",
+      "bytes": 157410,
+      "sha256": "85a2bb3f42ef23c825fcbb77c6fdb879b5da1c031a1bfc4710cf711bd23afb4a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/A7F9601E-1883-4CA7-BA55-1213207F4834",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/AA1D890B-8AA9-4F85-AF74-968106039C24.png",
+      "bytes": 220512,
+      "sha256": "350d83d1d39561749fa6cb51b75fdb70ec611d5bcc9d25be0886514bfd1163e4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/AB9C767A-DB6C-434E-8AFA-C58E14CBF516",
+      "bytes": 1903,
+      "sha256": "62e0a6e5107db174382cd080a5f0798fb3dc851a8deeb8189bafe994dae0480d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/ADD3B8DC-A4EE-4C9C-9FD5-218CEAB04D2F",
+      "bytes": 1891,
+      "sha256": "84c2d1affbaf096d535f25b0ec4f84c7b9ddb8c32d48dcacb277fa30b3a7e933",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/AE8893C8-125D-45F8-B808-C60F8B891774",
+      "bytes": 2682,
+      "sha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B193C811-A3A5-4C0A-8268-E3AD2BA44981",
+      "bytes": 1867,
+      "sha256": "d5e5da94bec866055773ba8c8ba514ee096706eb8453912af466c59040ae7924",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B1F7460B-65C1-4747-8C29-BE2DDB10B77E",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B2572FBC-6DAD-4142-89E7-B677A3DD0342",
+      "bytes": 1690,
+      "sha256": "5c74c563f3811b1ab6588c18fa576ef9f5ee6b526159db7450be32cfe67dd4ca",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B2F30930-D347-488F-9FB8-D96DAAD038BB.png",
+      "bytes": 220156,
+      "sha256": "1ea7ebf6814a28fefc9e4aef92bcc9d1deeb39b40f0c28ba0c8fca54d74f6564",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B31185C9-A750-4690-8F71-C064E24651D6",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B62F64F9-E019-4C2D-8770-F7F8D6EB285C",
+      "bytes": 1879,
+      "sha256": "e5b7082b4b84a1bbdb1e870aac63ef021538cb8af27f25e0c10c48c464ffb4cd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B7A474D0-2449-4DB1-9D17-84BDA3A64ABC",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/B8592047-32F8-41AC-BD55-9F4533E538FE",
+      "bytes": 2682,
+      "sha256": "9b15ae53c21ed17dd87bf52e7b1efdb72a6161516f5407a21e54cefb13ac8400",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/BBFFC6E2-4B62-45AE-864E-2A11DA07163B",
+      "bytes": 1867,
+      "sha256": "211bfad2d8ac875c9ac3341a2071619c61679831abaf4c146ab289082c2d2a16",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/BFDDC0D9-C861-4039-9E81-CD18C5414F02",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/BFF2AE5A-9D77-4BAA-84CB-6791C60C2EA5.png",
+      "bytes": 220188,
+      "sha256": "b4dcaf7e230a9741dd979da8853e327cedafb406c0828edaafaa7f101cfa64b4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/C2109574-B861-46F0-96B4-CE205A69F3A8",
+      "bytes": 2682,
+      "sha256": "a36adcba2e6f9d4867d946d98191dee64603a259b19d709ae03b14e88190d156",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/C21E4626-8E71-44D4-A283-B1628287529A.png",
+      "bytes": 318844,
+      "sha256": "438a03e0efd0aa314f85b9f2a598b4a75eb45fddb87e0facfc702f4da03ff227",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/C4E68D73-46E0-4C15-8A42-3FB839D39F73",
+      "bytes": 1879,
+      "sha256": "c37d050169937ab1f43206e26cbf368ab908db284aa43346bee6445703efc3a9",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/C9DC25C9-C42E-4D55-966A-BA650F86E714",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/CA208AD4-887B-4970-BAA4-E5F59C3EAEA6",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/CB340E56-900B-4D36-A5F6-54B6B5C1707E",
+      "bytes": 1903,
+      "sha256": "e8d16672502dd60063363bdeb21a0f261e68e2c93ba44cc88fd7800a9d8a5d73",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/CCD30BBB-27A3-4578-9D1F-EDB829160C38",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/D29B9DA9-E451-42BC-953B-FF066FFA4B4E.png",
+      "bytes": 156637,
+      "sha256": "019b60fb630594ef5f650ac03cda479dc480b907abf106ff5f68cea78718adda",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/D7B1BB8F-D4E2-4558-A310-5B32F5C6FC20.png",
+      "bytes": 317945,
+      "sha256": "00554e306e94e20c1d9b8e807fd30888d31128b0f2e8e64b895528272caa79e9",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/D8ADFC58-74B2-4260-9F18-950662D00FB6",
+      "bytes": 1879,
+      "sha256": "032d748a9485deebb862a1bce7d039d3c80291882b2a3a967ff98e0592510cd8",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/DB563D4B-D578-4488-8709-B09DD82149C4",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/DCB5B3C4-D95F-4C8F-AC46-D60A24EDEC84",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/DDB4363E-53E3-462B-9ECF-777D91504E04.png",
+      "bytes": 157528,
+      "sha256": "5039d6e60474b79598ee184b62a37c52c2668846ff387726b096df926504348b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/E4829FEC-89B9-45C1-B357-79007EC17AAD",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/E63B7E9C-9F7A-48C6-949B-BBBBC40AEC85",
+      "bytes": 1903,
+      "sha256": "d329b9966f9fe97aa2f746518706af22c96762ff596843664c1060df0b36a616",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/EB3C1EF2-2085-4761-9271-C9DB8ABB76DD.mp4",
+      "bytes": 24552101,
+      "sha256": "4f0cf3805942253aa660b179f43c1a3130b389e82a8732fc36ef9bf577424bc4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/ED286314-6098-442A-B3E6-1143B5DCEE04",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/ED7D9BD7-76EF-4FEC-BD9F-98CF55398AC7",
+      "bytes": 1879,
+      "sha256": "5dbb84dcea17c3e4e545168b4227bec27f19250baeb68eba3050cf5204fd6985",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F0381EEC-5FA1-4DC3-9E55-BA382C1D688D",
+      "bytes": 1879,
+      "sha256": "9c8ee472666ef3634251f2269079167003eabc4dcd003b6a6906f24645e6c3b5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F0397CC4-90E7-478D-8FB4-1EBA4EEA5306",
+      "bytes": 1211,
+      "sha256": "2ef408eedc00e3312ffa87a3707581d00f3e4c46a1a1d3e727aeeb7ed46bb842",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F2BF64DD-D4FD-44A4-BD93-978CE382685C.png",
+      "bytes": 157524,
+      "sha256": "9ce7bb97900df2c4d1a04a309a79c276f222c00c4940f0c43546b2902ed374fa",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F3EB1C95-437D-4D1D-96E0-B546AAD2EC80",
+      "bytes": 1698,
+      "sha256": "14e4ee33ca9a94674e67e45ca7bda3bf5ec805cf7741e901faeaba73f4ac9fa4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F46C93A6-62C7-401E-BF8C-E19D75351FFD.png",
+      "bytes": 318805,
+      "sha256": "9c4e62fc4eb90a425956faf0b7161394e61d573e277542b4dcca45cac65366c2",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/F69D181D-2CB7-4172-BA53-259F5AF1D314",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/FD1C6399-BF86-437D-8713-62D91ED23E46",
+      "bytes": 2095,
+      "sha256": "90e83b1190d4445554f31a0ddbe1bbf8593d95d5b21e6a9365c3c790f7d1dfcd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/FD4CD940-10EC-4D15-AA0D-5AAF0F5E8E81",
+      "bytes": 1354,
+      "sha256": "cfd5278bae3b88ddbe9bc90d3d6d15fcb576958c2dd9a61bade1987bc6ad7887",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/FE7082E5-A176-40F2-949C-66E0BED58016",
+      "bytes": 2095,
+      "sha256": "90e83b1190d4445554f31a0ddbe1bbf8593d95d5b21e6a9365c3c790f7d1dfcd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-final-attachments/manifest.json",
+      "bytes": 43399,
+      "sha256": "9247486a5540c0859e85dbe494c9703510d542d1b9b2dbf11067a6f6976e901c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/15D2D1BE-BA0F-4940-972A-AD4875698AD3.png",
+      "bytes": 319410,
+      "sha256": "c3319b836faedf15858c6a51d866987f77cdd009e6739d329306e10da33a84c8",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/1F3C7942-09D1-4096-B565-F0D583BA53CA.png",
+      "bytes": 222643,
+      "sha256": "1757acc21d3b594e343ee327aece4f53d8c971ee5cd1e99a79e6ab5bcc550b98",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/2CDA4C8F-A911-40DC-9B44-A5D642B02A02.png",
+      "bytes": 158705,
+      "sha256": "499d3dea200b3a5d62c37aa93cd9d6f31571a948c7d4daa77a47fb19182bb76e",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/30E94017-5D56-4201-A2AF-F1F30D0C6732.png",
+      "bytes": 156963,
+      "sha256": "4766e04d742df056ca02bc60622d1e932b0310e97dae3e8230e4823e74786d89",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/38960F65-C83D-47FE-9ACE-B28872C26333.png",
+      "bytes": 222123,
+      "sha256": "edd8b79b153a61a43c58a2926b0e6bf395a4c359e6f89925642282a884147be2",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/4DC01A49-9DDA-4D99-8FE1-8B386C9CA2C1.png",
+      "bytes": 158304,
+      "sha256": "64995d010aa79f5a54e2f4c27f5925f3984417bc9739ab50389a7c61df459594",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/6FDDFFB0-B3C9-47DC-9C6B-836CB0200C78.png",
+      "bytes": 317992,
+      "sha256": "6a456adc346b775faa813467f0a13a1569fde3aacc19f735e7c7f0909b439a00",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/A106ABF7-B9ED-48EB-8321-99250EF8E10C.png",
+      "bytes": 318449,
+      "sha256": "cabe25377e387f52339d64442880aae403ac27f01233ec05c9bc69bb82898579",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/A2F8E30F-CB5A-4A98-87DD-25DD4BC6A859.png",
+      "bytes": 158705,
+      "sha256": "072bc53736ee42d65fa6841971ef018c5b7c208a7d2eefc6f549d2bd9f9b859b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/BB1C0217-BBD3-4397-9B43-DFA171F6BC37.png",
+      "bytes": 158822,
+      "sha256": "03f6b950d9266a2dc28f83b60631d133ddafeef57926ba3d3a2f78e8f0c6b14c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/C5D1FB5B-C736-4C4F-BCAB-39739FB535D2.png",
+      "bytes": 319059,
+      "sha256": "b3e78a7f573a884ca6840826e048af24a6073cbec47783fce8662dae8475324f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/D452A268-9047-4758-886F-56416C2EC583.png",
+      "bytes": 225734,
+      "sha256": "fbc9b71f5aad6b456c93e17333d19e4f6bbf09d78dd8c42e8f8cfd4a0810dabb",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/DA3029A8-B1F1-462C-A9F7-CEE63D127B33.png",
+      "bytes": 319019,
+      "sha256": "12dd860bde5e77e34e7f1fae84ba9a1822a0a4928789a18d71441335c0b60664",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/DD43F1A6-74F2-4135-AA4B-6FA149F3EECD.png",
+      "bytes": 158432,
+      "sha256": "7b669a0d3a11ae23368a3decd597882bfb1a9f8d98dabfdfcaff2119b46bdf0a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/DF7D4A92-CF1C-4B86-9641-8A1EBF3121EA.png",
+      "bytes": 222034,
+      "sha256": "ba86701dc5e7caf382938a465254257823fea3e52c91985c144d4a2e126ce442",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/E2FC7091-28D0-4665-B3AD-7AEE20174D83.png",
+      "bytes": 223393,
+      "sha256": "a23ba7559b1e05d194cb5a1cba23f0e27085c3c8126ba9afb2318d4531c59e11",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/F0E4FED6-A72F-44E1-8E90-ED604260166B.png",
+      "bytes": 158601,
+      "sha256": "8a5d80e391da08d78bf30412e6cdb609e87dc50e4cc2dbfedefab1c92d3b0c98",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/phase_15e_evidence/ios/ui-root-guarded-attachments/manifest.json",
+      "bytes": 7618,
+      "sha256": "5550d409073a5d84bf4d7567f5f56f44275e10b6a6be623d2b60a1be455e4b5b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "bytes": 168071,
+      "sha256": "a9ccecb07724c40d8659ea799067490d4a2491d8e140c8eee897c8d0e9d06fac",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/ios/RunnerTests/RunnerTests.swift",
+      "bytes": 377407,
+      "sha256": "983d8ed87e45829225ea41ad224da1b43133d08ea6d72f9bf584094cc93c0fd1",
+      "role": "authored_change"
+    },
+    {
+      "path": "example/counter/lib/scaffold_demo.dart",
+      "bytes": 9269,
+      "sha256": "39fb4e08ff5e5aa8e64eb07dab267dc29269057fb3cea1fc22b6c4c9c94f1117",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively/test/bootstrap_test.dart",
+      "bytes": 140981,
+      "sha256": "06f990c99a0f8e03aae2f48ee856272dfae4df7024d610edc5b92258a5373a15",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/multi_child_layout_node.dart",
+      "bytes": 7018,
+      "sha256": "41343bfeb5d0b44e91d8dc0d04342f65f3b38e3c16c405131152208c1a7e0717",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/scaffold.dart",
+      "bytes": 12289,
+      "sha256": "ab9cb30b47845a3b97253eb1927cebbe6a49641f3faaac63ee9084bb6528502f",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/measured_configuration_test.dart",
+      "bytes": 17268,
+      "sha256": "109dc3d3ab135e8c0a90a408bb5fb8b6e5dd5a4e8ab72b9ea17afdaab66a9801",
+      "role": "authored_change"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart",
+      "bytes": 22831,
+      "sha256": "d24c6810dd08c045fce8fc71098dd3cda95a4ef57d44fbab7f1024a85f568a00",
+      "role": "authored_change"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/bottom_body_extension_test.dart.template",
+      "bytes": 3227,
+      "sha256": "53d4cf800c9490457276e4d31215a0f931961e443fa7c3163a49f9f201c98ddf",
+      "role": "authored_change"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/fixtures/bottom_body_extension.json",
+      "bytes": 3171,
+      "sha256": "2a282269d015885990f74d9fabef745e458cd329b80c70875578873c4c57ff31",
+      "role": "authored_change"
+    },
+    {
+      "path": "tool/flutter_scaffold_oracle/generate.dart",
+      "bytes": 4128,
+      "sha256": "04f793f6dcacb6f27e9eb3fd32da15dd87a315c88ffb840df81559192babe4d8",
+      "role": "authored_change"
+    },
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "bytes": 94102,
+      "sha256": "55c359e5f829a955b2bfb35c45a686dbc13842162249712fb60f256396255cc9",
+      "role": "authored_change"
+    }
+  ]
+}

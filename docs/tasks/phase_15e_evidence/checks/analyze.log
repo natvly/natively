@@ -1,0 +1,17 @@
+Analyzing scaffold.dart, multi_child_layout_node.dart, scaffold_bottom_body_extension_test.dart, measured_configuration_test.dart, bootstrap_test.dart, scaffold_demo.dart, generate.dart...
+
+warning - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:32:10 - A value for optional parameter 'top' isn't ever given. Try removing the unused parameter. - unused_element_parameter
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:735:14 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:736:14 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:739:23 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:752:24 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:753:21 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:757:16 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:757:38 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:762:54 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:769:14 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:775:14 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:781:14 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+   info - packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:800:41 - Method invocation or property access on a 'dynamic' target. Try giving the target a type. - avoid_dynamic_calls
+
+13 issues found.

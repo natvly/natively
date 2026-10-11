@@ -1,0 +1,18 @@
+{
+  "posttest-reconnected-anr": {
+    "exit": 0,
+    "seconds": 0.026
+  },
+  "posttest-reconnected-logcat": {
+    "exit": 0,
+    "seconds": 0.29
+  },
+  "ANRlines": [
+    "10-11 11:01:55.735   669  6991 E ActivityManager: ANR in com.google.android.apps.photos"
+  ],
+  "posttest-reconnected-host-memory": {
+    "exit": 0,
+    "seconds": 0.025
+  },
+  "dateUTC": "2026-10-11T10:02:38.475814+00:00"
+}

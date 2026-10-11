@@ -1,0 +1,232 @@
+--------- beginning of system
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 673
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 463
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 1198
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 495
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 1571
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 3611
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 46
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 5466
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 5874
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 1123
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 1042
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 457
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 439
+10-11 10:04:48.281   673  5864 I ActivityManager: Skipping next CPU consuming process, not a java proc: 373
+10-11 10:04:48.583   673  5863 W ActivityManager: Native stack dump failed!
+10-11 10:04:48.584   673  5863 E ActivityManager: Aborting stack trace dump (current firstPid=673); deadline exceeded.
+10-11 10:04:56.291   673   722 I ActivityManager: dumpStackTraces pids={}
+10-11 10:04:56.371   673  5863 W ActivityManager: Stale PhantomProcessRecord {dcf114b 5876:1198:/1000}, removing
+10-11 10:04:56.458   673  5863 E ActivityManager: ANR in com.android.settings (com.android.settings/.Settings$DateTimeSettingsActivity)
+10-11 10:04:56.458   673  5863 E ActivityManager: PID: 1198
+10-11 10:04:56.458   673  5863 E ActivityManager: Reason: Input dispatching timed out (77e057b com.android.settings/com.android.settings.Settings$DateTimeSettingsActivity is not responding. Waited 5142ms for FocusEvent(hasFocus=true)).
+10-11 10:04:56.458   673  5863 E ActivityManager: Parent: com.android.settings/.Settings$DateTimeSettingsActivity
+10-11 10:04:56.458   673  5863 E ActivityManager: ErrorId: 11784e33-7a2a-4cc2-8153-16043883d33b
+10-11 10:04:56.458   673  5863 E ActivityManager: Frozen: false
+10-11 10:04:56.458   673  5863 E ActivityManager: Load: 42.25 / 33.17 / 23.09
+10-11 10:04:56.458   673  5863 E ActivityManager: ----- Output from /proc/pressure/memory -----
+10-11 10:04:56.458   673  5863 E ActivityManager: some avg10=0.00 avg60=1.25 avg300=2.01 total=37757919
+10-11 10:04:56.458   673  5863 E ActivityManager: full avg10=0.00 avg60=0.53 avg300=0.73 total=10767757
+10-11 10:04:56.458   673  5863 E ActivityManager: ----- End output from /proc/pressure/memory -----
+10-11 10:04:56.458   673  5863 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+10-11 10:04:56.458   673  5863 E ActivityManager: some avg10=77.29 avg60=77.46 avg300=57.69 total=1619998144
+10-11 10:04:56.458   673  5863 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+10-11 10:04:56.458   673  5863 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+10-11 10:04:56.458   673  5863 E ActivityManager: ----- Output from /proc/pressure/io -----
+10-11 10:04:56.458   673  5863 E ActivityManager: some avg10=7.90 avg60=10.11 avg300=7.65 total=182599171
+10-11 10:04:56.458   673  5863 E ActivityManager: full avg10=0.01 avg60=0.53 avg300=0.67 total=25864197
+10-11 10:04:56.458   673  5863 E ActivityManager: ----- End output from /proc/pressure/io -----
+10-11 10:04:56.458   673  5863 E ActivityManager: 
+10-11 10:04:56.458   673  5863 E ActivityManager: CPU usage from 206ms to 41010ms later (2026-10-11 10:04:07.780 to 2026-10-11 10:04:48.585):
+10-11 10:04:56.458   673  5863 E ActivityManager:   85% 673/system_server: 41% user + 44% kernel / faults: 873 minor 12 major
+10-11 10:04:56.458   673  5863 E ActivityManager:   51% 463/android.hardware.graphics.composer3-service.ranchu: 1.9% user + 49% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   35% 3611/com.android.systemui: 21% user + 13% kernel / faults: 126 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:   30% 1198/com.android.settings: 16% user + 14% kernel / faults: 2294 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:   18% 5660/kworker/0:2-events: 0% user + 18% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   15% 1042/com.android.networkstack.process: 9.2% user + 6% kernel / faults: 81 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:   13% 495/surfaceflinger: 1.6% user + 11% kernel / faults: 2 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:   9.4% 490/ip6tables-restore: 3.3% user + 6% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   8.5% 1571/com.google.android.inputmethod.latin: 7.5% user + 1% kernel / faults: 274 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:   8% 1258/com.google.android.gms: 5.8% user + 2.1% kernel / faults: 33 minor
+10-11 10:04:56.458   673  5863 E ActivityManager: 99% TOTAL: 16% user + 29% kernel + 0.2% iowait + 46% irq + 5.9% softirq
+10-11 10:04:56.458   673  5863 E ActivityManager: CPU usage from 17615ms to 34015ms later (2026-10-11 10:04:25.189 to 2026-10-11 10:04:41.590):
+10-11 10:04:56.458   673  5863 E ActivityManager:   104% 673/system_server: 51% user + 52% kernel / faults: 577 minor 10 major
+10-11 10:04:56.458   673  5863 E ActivityManager:     29% 5864/AnrAuxiliaryTas: 8.9% user + 20% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     20% 681/Signal Catcher: 14% user + 6.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     5.6% 804/CachedAppOptimi: 0.3% user + 5.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     5.2% 5863/AnrConsumer: 0% user + 5.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     4.8% 2081/binder:673_15: 2% user + 2.8% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     4.6% 853/NetworkPolicy: 3% user + 1.6% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     4.5% 1826/binder:673_10: 3.6% user + 0.9% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     3.5% 855/WifiHandlerThre: 2.4% user + 1.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     3.4% 2109/binder:673_16: 2% user + 1.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     2.8% 673/system_server: 2.2% user + 0.6% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     2.4% 2526/binder:673_1F: 1% user + 1.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     2.2% 2389/binder:673_19: 1.6% user + 0.6% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     2% 1824/binder:673_F: 0.7% user + 1.3% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.3% 689/binder:673_1: 1.2% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.3% 821/android.imms: 1% user + 0.3% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.1% 890/ConnectivityThr: 1.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1% 865/ConnectivitySer: 0.8% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.9% 725/ActivityManager: 0% user + 0.9% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.9% 815/BluetoothManage: 0.3% user + 0.6% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.8% 1772/binder:673_C: 0.6% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.8% 1560/PowerStatsServi: 0% user + 0.8% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.7% 727/ActivityManager: 0.7% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.7% 2525/binder:673_1E: 0.3% user + 0.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.6% 790/eduling.default: 0.6% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.6% 792/SensorService: 0.4% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.6% 813/InputDispatcher: 0.5% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.4% 717/android.ui: 0.3% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.4% 776/binder:673_4: 0.4% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 735/batterystats-ha: 0.2% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 2391/binder:673_1B: 0% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 732/OomAdjuster: 0.2% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 863/WifiScanningSer: 0.2% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 1827/binder:673_11: 0% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 2392/binder:673_1C: 0% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 685/HeapTaskDaemon: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 690/binder:673_2: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 716/android.fg: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 721/android.anim.lf: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 745/PowerManagerSer: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 816/NetworkWatchlis: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 852/NetworkStats: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 895/NetworkTimeUpda: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   49% 463/android.hardware.graphics.composer3-service.ranchu: 2.5% user + 47% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     46% 463/binder:463_2: 1.4% user + 44% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     3.5% 620/_thread: 0.8% user + 2.7% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   49% 1198/com.android.settings: 29% user + 19% kernel / faults: 1334 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     22% 1201/Signal Catcher: 14% user + 8.5% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     10% 1204/HeapTaskDaemon: 9.2% user + 1.6% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     9% 1198/ndroid.settings: 6.1% user + 2.9% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     6.7% 3171/RenderThread: 1.3% user + 5.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 3259/binder:1198_5: 0% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 3213/TracingMuxer: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 3282/binder:1198_8: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   20% 495/surfaceflinger: 1.7% user + 18% kernel / faults: 2 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     11% 599/RenderEngine: 0.3% user + 11% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     3.7% 627/RegionSampling: 0.1% user + 3.5% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1% 748/binder:495_4: 0.1% user + 0.9% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.6% 625/app: 0.1% user + 0.5% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.5% 750/binder:495_5: 0% user + 0.5% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.5% 592/binder:495_1: 0.3% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.5% 633/BckgrndExec HP: 0% user + 0.5% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.4% 495/surfaceflinger: 0% user + 0.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.4% 624/TimerDispatch: 0% user + 0.3% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 593/binder:495_2: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 628/RegSampIdle: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   14% 1571/com.google.android.inputmethod.latin: 12% user + 1.4% kernel / faults: 270 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     3.9% 1595/HeapTaskDaemon: 3.9% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     3.2% 1645/Profile Saver: 2.9% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.1% 2285/CronetInit: 0.9% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.7% 1594/Jit thread pool: 0.7% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 1571/putmethod.latin: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 2336/CronetNet: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 1599/binder:1571_1: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 2318/ThreadPoolServi: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:    +0% 5879/Light-P0-19: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:    +0% 5881/Block-P11-59: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:    +0% 5882/Block-P11-60: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:    +0% 5883/Light-P0-20: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:    +0% 5885/Back-P10-40: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   24% 3611/com.android.systemui: 17% user + 7.1% kernel / faults: 9 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     15% 3616/HeapTaskDaemon: 14% user + 1.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     6.5% 3611/ndroid.systemui: 6.2% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.9% 3672/RenderThread: 0.2% user + 1.6% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.8% 3660/SysUiBg: 0.5% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 3658/SystemUIBg-1: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   8% 46/kcompactd0: 0% user + 8% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   7.7% 1258/com.google.android.gms: 5.9% user + 1.7% kernel / faults: 20 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.8% 5766/lowpool[188]: 1.8% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.7% 5504/lowpool[171]: 1.1% user + 0.5% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.1% 2263/binder:1258_7: 0.3% user + 0.7% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.8% 1641/ConnectivityThr: 0.8% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.5% 5666/lowpool[176]: 0% user + 0.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.4% 1258/gle.android.gms: 0.4% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 5217/highpool[75]: 0.1% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 5580/highpool[90]: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 5395/highpool[81]: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 2468/binder:1258_D: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 3529/CronetInit: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 5758/lowpool[186]: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   13% 5466/kworker/u8:1+loop31: 0% user + 13% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   12% 5874/crash_dump64: 7.8% user + 4.4% kernel / faults: 148 minor 4 major
+10-11 10:04:56.458   673  5863 E ActivityManager:   4% 1123/com.android.phone: 2.3% user + 1.7% kernel / faults: 31 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     2.9% 1323/binder:1123_A: 1.6% user + 1.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.9% 1134/binder:1123_2: 0.5% user + 0.3% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 1123/m.android.phone: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 1270/SatelliteDataUs: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   3.1% 1042/com.android.networkstack.process: 2.1% user + 1% kernel / faults: 21 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.7% 1440/NetworkMonitor/: 0.7% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.4% 1083/droid.tethering: 0.2% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 1190/binder:1042_4: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 1051/HeapTaskDaemon: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 1176/IpClient.wlan0: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 5032/binder:1042_B: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   2.5% 457/android.hardware.sensors-service.multihal: 1.2% user + 1.3% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.8% 485/android.hardwar: 1% user + 0.8% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.7% 484/android.hardwar: 0% user + 0.7% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   2.2% 439/netd: 0.3% user + 1.9% kernel / faults: 8 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.9% 5281/binder:439_6: 0.2% user + 1.7% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 559/netd: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   1.2% 373/kworker/1:4H-kblockd: 0% user + 1.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   1.3% 1124/com.google.android.apps.nexuslauncher: 1% user + 0.3% kernel / faults: 12 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     1.1% 1124/s.nexuslauncher: 1.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 1227/binder:1124_4: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   1.8% 2712/com.google.android.gms.unstable: 1.7% user + 0% kernel / faults: 4 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.5% 2861/CronetNet: 0.3% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.4% 2855/CronetInit: 0.4% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   1.2% 16/rcu_preempt: 0% user + 1.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   1.2% 273/tombstoned: 0.1% user + 1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   1.3% 489/iptables-restore: 0.6% user + 0.6% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   1.3% 1995/com.google.android.apps.messaging: 0.2% user + 1.1% kernel / faults: 5 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.7% 2114/BG Thread #0: 0.6% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.5% 5859/Blocking Thread: 0.1% user + 0.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 1995/.apps.messaging: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 5860/Blocking Thread: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:    +0% 5884/Blocking Thread: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   1% 497/adbd: 0.5% user + 0.5% kernel / faults: 410 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.6% 497/adbd: 0.5% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:    +0% 5890/shell svc 5889: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.9% 221/servicemanager: 0.6% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.9% 221/servicemanager: 0.6% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   2.1% 5660/kworker/0:2-events: 0% user + 2.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.7% 1686/com.google.android.googlequicksearchbox:interactor: 0.7% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.8% 1965/BG Thread #2: 0.7% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.7% 462/android.hardware.bluetooth-service.default: 0.3% user + 0.3% kernel / faults: 22 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.5% 442/zygote64: 0.1% user + 0.3% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.4% 57/erofs_worker/0: 0% user + 0.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.3% 268/jbd2/dm-53-8: 0% user + 0.3% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.3% 1713/com.google.android.apps.messaging:rcs: 0.1% user + 0.1% kernel / faults: 2 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.2% 2184/ConnectivityThr: 0.2% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.2% 1644/kworker/1:2-mm_percpu_wq: 0% user + 0.2% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.1% 456/android.hardware.radio-service.ranchu: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 1221/android.hardwar: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.2% 534/wificond: 0.2% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.4% 5703/kworker/u8:0-phy1: 0% user + 0.4% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0.1% 15/ksoftirqd/0: 0% user + 0.1% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 18/rcu_exp_gp_kthread_worker: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 219/logd: 0% user + 0% kernel / faults: 2 minor
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 224/logd.writer: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 441/statsd: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 450/statsd.reader: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 454/android.hardware.health-service.example: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 460/android.hardware.wifi-service: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0.1% 4351/binder:460_3: 0.1% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 490/ip6tables-restore: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 533/storaged: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:     0% 772/binder:533_2: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 695/kworker/0:4H-kblockd: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 933/ot-daemon: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 937/wpa_supplicant: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:   0% 1316/kworker/u9:4-hci0: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:  +0% 5876/com.android.settings: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager:  +0% 5889/ps: 0% user + 0% kernel
+10-11 10:04:56.458   673  5863 E ActivityManager: 99% TOTAL: 20% user + 29% kernel + 0.5% iowait + 44% irq + 4% softirq
+10-11 10:04:56.708   673   716 V WindowManager: Sent Transition (#18) createdAt=10-11 10:04:43.296 via request=TransitionRequestInfo { type = CLOSE, triggerTask = null, pipChange = null, remoteTransition = RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@2279f19, appThread = null, debugName = TaskFragmentComponent }, displayChange = null, flags = 0, debugId = 18 }
+10-11 10:04:56.708   673   716 V WindowManager:     startWCT=WindowContainerTransaction { changes= {} hops= [] errorCallbackToken=null taskFragmentOrganizer=null }
+10-11 10:04:56.708   673   716 V WindowManager:     info={id=18 t=CLOSE f=0x0 trk=0 r=[] c=[]}
+10-11 10:05:17.272   673  5863 D ActivityManager: Completed ANR of com.android.settings in 69152ms, latency 392ms
+10-11 10:05:26.159   673   716 V WindowManager: Finish Transition (#18): created at 10-11 10:04:43.296 collect-started=0.184ms request-sent=12853.238ms started=13033.162ms ready=-4499946.468ms sent=13396.862ms commit=14846.216ms finished=42428.96ms
+

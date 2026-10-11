@@ -1,0 +1,140 @@
+{
+  "result": "PASS",
+  "controls": "Measured Settings row touch opens Internet; HOME opens launcher; measured launcher swipe opens app drawer",
+  "steps": [
+    {
+      "name": "clean-settings-touch",
+      "command": [
+        "shell",
+        "input",
+        "tap",
+        "488",
+        "814"
+      ],
+      "seconds": 0.096,
+      "exit": 0
+    },
+    {
+      "name": "clean-settings-network-dump",
+      "command": [
+        "shell",
+        "uiautomator",
+        "dump",
+        "/sdcard/natively-phase15e-control.xml"
+      ],
+      "seconds": 4.532,
+      "exit": 0
+    },
+    {
+      "name": "clean-settings-network",
+      "command": [
+        "shell",
+        "cat",
+        "/sdcard/natively-phase15e-control.xml"
+      ],
+      "seconds": 0.036,
+      "exit": 0
+    },
+    {
+      "name": "clean-home",
+      "command": [
+        "shell",
+        "input",
+        "keyevent",
+        "HOME"
+      ],
+      "seconds": 0.049,
+      "exit": 0
+    },
+    {
+      "name": "clean-launcher-dump",
+      "command": [
+        "shell",
+        "uiautomator",
+        "dump",
+        "/sdcard/natively-phase15e-control.xml"
+      ],
+      "seconds": 4.101,
+      "exit": 0
+    },
+    {
+      "name": "clean-launcher",
+      "command": [
+        "shell",
+        "cat",
+        "/sdcard/natively-phase15e-control.xml"
+      ],
+      "seconds": 0.095,
+      "exit": 0
+    },
+    {
+      "name": "clean-launcher-swipe",
+      "command": [
+        "shell",
+        "input",
+        "swipe",
+        "640",
+        "2284",
+        "640",
+        "856",
+        "400"
+      ],
+      "seconds": 1.037,
+      "exit": 0
+    },
+    {
+      "name": "clean-launcher-apps-dump",
+      "command": [
+        "shell",
+        "uiautomator",
+        "dump",
+        "/sdcard/natively-phase15e-control.xml"
+      ],
+      "seconds": 2.198,
+      "exit": 0
+    },
+    {
+      "name": "clean-launcher-apps",
+      "command": [
+        "shell",
+        "cat",
+        "/sdcard/natively-phase15e-control.xml"
+      ],
+      "seconds": 0.03,
+      "exit": 0
+    },
+    {
+      "name": "clean-controls-anr",
+      "command": [
+        "shell",
+        "dumpsys",
+        "activity",
+        "lastanr"
+      ],
+      "seconds": 0.032,
+      "exit": 0
+    },
+    {
+      "name": "clean-controls-fingerprint",
+      "command": [
+        "shell",
+        "getprop",
+        "ro.build.fingerprint"
+      ],
+      "seconds": 0.033,
+      "exit": 0
+    },
+    {
+      "name": "clean-controls-ime",
+      "command": [
+        "shell",
+        "settings",
+        "get",
+        "secure",
+        "show_ime_with_hard_keyboard"
+      ],
+      "seconds": 0.034,
+      "exit": 0
+    }
+  ]
+}

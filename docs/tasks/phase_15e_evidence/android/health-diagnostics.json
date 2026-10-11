@@ -1,0 +1,30 @@
+[
+  {
+    "command": [
+      "ps",
+      "-axo",
+      "pid,etime,pcpu,pmem,command"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+      "-s",
+      "emulator-5560",
+      "shell",
+      "logcat",
+      "-d",
+      "-t",
+      "180",
+      "-s",
+      "ActivityManager",
+      "WindowManager",
+      "SurfaceFlinger",
+      "AndroidRuntime"
+    ],
+    "exit": 0,
+    "stderr": ""
+  }
+]

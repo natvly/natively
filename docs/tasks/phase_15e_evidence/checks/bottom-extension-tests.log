@@ -1,0 +1,36 @@
+00:00 +0: loading packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart
+00:00 +0: public default remains false
+00:00 +1: independent geometry and media: default
+00:00 +2: independent geometry and media: hidden
+00:00 +3: independent geometry and media: both
+00:00 +4: independent geometry and media: small
+00:00 +5: independent geometry and media: viewPadding equal
+00:00 +6: independent geometry and media: bar equal
+00:00 +7: independent geometry and media: tall
+00:00 +8: independent geometry and media: both tall
+00:00 +9: independent geometry and media: resize false
+00:00 +10: independent geometry and media: safe consumed
+00:00 +11: independent geometry and media: keyboard consumed
+00:00 +12: independent geometry and media: override P
+00:00 +13: independent geometry and media: override V
+00:00 +14: independent geometry and media: null bar
+00:00 +15: independent geometry and media: zero bar
+00:00 +16: independent geometry and media: zero residual V
+00:00 +17: independent geometry and media: safe bar
+00:00 +18: independent geometry and media: safe bar resize false
+00:00 +19: independent geometry and media: no media
+00:00 +20: independent geometry and media: sheet
+00:00 +21: independent geometry and media: sheet both
+00:00 +22: independent geometry and media: sheet tall
+00:00 +23: independent geometry and media: sheet both tall
+00:00 +24: independent geometry and media: sheet resize false
+00:00 +25: explicit SafeArea uses synthetic D once
+00:00 +26: explicit SafeArea uses residual V once
+00:00 +27: finite shortage offsets pocket by 20 rather than measured D=48
+[Natively.Layout] A Natively Flex overflowed by 28.0 logical pixels on the bottom. direction=vertical, available=100.0, required=128.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +28: RTL remains trailing in a local smaller viewport
+00:00 +29: ListView padding / safe=false explicit=false
+00:00 +30: ListView padding / safe=false explicit=true
+00:00 +31: ListView padding / safe=true explicit=false
+00:00 +32: ListView padding / safe=true explicit=true
+00:00 +33: All tests passed!

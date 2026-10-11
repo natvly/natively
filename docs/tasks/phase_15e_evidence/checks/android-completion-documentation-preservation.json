@@ -1,0 +1,50 @@
+{
+  "result": "PASS",
+  "dateUTC": "2026-10-11T10:11:00.587631+00:00",
+  "branch": "phase/15-theme-adaptive-design",
+  "headUnchanged": "6a9b95298f70eb818032736b0f9ce3a8d5d3bd96",
+  "index": "empty",
+  "entryFilesBytePreserved": 194,
+  "completionTaskSourceChanges": 0,
+  "completionDocumentationFiles": 5,
+  "authoredFilesReviewed": 17,
+  "authoredTrackedChanges": 12,
+  "protectedFilesBytePreserved": 19,
+  "acceptedKeyboardPolicyManifestEntriesHEADVerified": 147,
+  "acceptedDiskHashesVerifiedExceptApprovedEditedSources": 139,
+  "documentation": {
+    "files": 5,
+    "relativeLinks": 159,
+    "headingLinks": 27,
+    "errors": []
+  },
+  "whitespace": "PASS: authored files and tracked diff",
+  "pinnedScaffoldConstructorProperties": 28,
+  "FlutterBaseline": "Flutter 3.47.2 / Dart 3.13.2",
+  "noChangesTo": [
+    "native hosts",
+    "ABI",
+    "engine",
+    "dirty queue",
+    "navigation",
+    "animation",
+    "dependencies",
+    "SDK floors"
+  ],
+  "completedEarlierAcceptanceReruns": 0,
+  "experimentalCompletion": "COMPLETE: approved experimental Phase 15E scope only",
+  "androidPublicFlow": {
+    "tests": 1,
+    "failures": 0,
+    "seconds": 28.289,
+    "checkpoints": 17
+  },
+  "retainedDartCases": 211,
+  "retainedIOS": "complete paired public/native flow; not rerun",
+  "environmentLimitations": [
+    "post-run unrelated Google Photos startup ANR",
+    "historical API 37 ANR untouched"
+  ],
+  "Stage2Complete": false,
+  "ADR0036": "Proposed/BLOCKED; byte-preserved"
+}

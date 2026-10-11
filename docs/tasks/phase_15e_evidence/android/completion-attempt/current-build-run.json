@@ -1,0 +1,27 @@
+[
+  {
+    "name": "public-build",
+    "command": [
+      "/Users/binemmanuel/.pub-cache/bin/natively",
+      "build",
+      "apk",
+      "--debug",
+      "--target",
+      "lib/scaffold_demo.dart"
+    ],
+    "cwd": "/Users/binemmanuel/Projects/natively (antigravity)/example/counter",
+    "exit": 0,
+    "seconds": 6.364
+  },
+  {
+    "name": "test-build",
+    "command": [
+      "./gradlew",
+      ":app:assembleDebugAndroidTest",
+      "--no-daemon"
+    ],
+    "cwd": "/Users/binemmanuel/Projects/natively (antigravity)/example/counter/android",
+    "exit": 0,
+    "seconds": 11.769
+  }
+]

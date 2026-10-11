@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/Users/binemmanuel/Library/Android/sdk/platform-tools/adb",
+    "-s",
+    "emulator-5562",
+    "reconnect"
+  ],
+  "exit": 0,
+  "stdout": "reconnecting emulator-5562 [device]\n\n",
+  "stderr": "",
+  "dateUTC": "2026-10-11T10:02:07.211960+00:00"
+}

@@ -1,0 +1,62 @@
+{
+  "dateUTC": "2026-10-11T10:07:15.706837+00:00",
+  "DartSDK": "3.13.2",
+  "checks": {
+    "android-completion-format": {
+      "command": [
+        "/tmp/natively-phase15-flutter-oracle/bin/cache/dart-sdk/bin/dart",
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "packages/natively_widgets/lib/src/scaffold.dart",
+        "packages/natively_layout/lib/src/multi_child_layout_node.dart",
+        "packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart",
+        "packages/natively_widgets/test/measured_configuration_test.dart",
+        "packages/natively/test/bootstrap_test.dart",
+        "example/counter/lib/scaffold_demo.dart",
+        "tool/flutter_scaffold_oracle/generate.dart",
+        "tool/flutter_scaffold_oracle/bottom_body_extension_test.dart.template"
+      ],
+      "exit": 0,
+      "seconds": 0.224,
+      "output": "Formatted 8 files (0 changed) in 0.10 seconds.\n"
+    },
+    "android-completion-analysis": {
+      "command": [
+        "/tmp/natively-phase15-flutter-oracle/bin/cache/dart-sdk/bin/dart",
+        "analyze",
+        "packages/natively_widgets/lib/src/scaffold.dart",
+        "packages/natively_layout/lib/src/multi_child_layout_node.dart",
+        "packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart",
+        "packages/natively_widgets/test/measured_configuration_test.dart",
+        "packages/natively/test/bootstrap_test.dart",
+        "example/counter/lib/scaffold_demo.dart",
+        "tool/flutter_scaffold_oracle/generate.dart"
+      ],
+      "exit": 0,
+      "seconds": 1.296,
+      "output": "Analyzing scaffold.dart, multi_child_layout_node.dart, scaffold_bottom_body_extension_test.dart, measured_configuration_test.dart, bootstrap_test.dart, scaffold_demo.dart, generate.dart...\nNo issues found!\n"
+    },
+    "android-completion-architecture": {
+      "command": [
+        "/tmp/natively-phase15-flutter-oracle/bin/cache/dart-sdk/bin/dart",
+        "run",
+        "tool/verify_architecture.dart"
+      ],
+      "exit": 0,
+      "seconds": 5.888,
+      "output": "====================================================\n  Natively Architecture & Boundary Validator\n  Specification: docs/MODULE_BOUNDARIES.md\n====================================================\n\nSUCCESS: All packages adhere to docs/MODULE_BOUNDARIES.md.\nValidated 12 packages. 0 violations found.\n\n"
+    },
+    "android-completion-hygiene": {
+      "command": [
+        "/tmp/natively-phase15-flutter-oracle/bin/cache/dart-sdk/bin/dart",
+        "run",
+        "tool/verify_hygiene.dart"
+      ],
+      "exit": 0,
+      "seconds": 0.886,
+      "output": "====================================================\n  Natively Repository Hygiene & Integrity Validator\n  Checks: approved dependencies, metadata, gate bar, phase bounds, toolchain\n====================================================\n\nSUCCESS: Repository hygiene and integrity checks passed.\nAll 6 hygiene suites passed with 0 violations.\n\n"
+    }
+  },
+  "completedAcceptanceReruns": 0
+}

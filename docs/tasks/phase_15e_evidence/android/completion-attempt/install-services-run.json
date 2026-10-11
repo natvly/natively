@@ -1,0 +1,98 @@
+[
+  {
+    "name": "install-public",
+    "command": [
+      "install",
+      "-r",
+      "/Users/binemmanuel/Projects/natively (antigravity)/example/counter/build/app/outputs/flutter-apk/app-debug.apk"
+    ],
+    "exit": 0,
+    "seconds": 3.943
+  },
+  {
+    "name": "install-test",
+    "command": [
+      "install",
+      "-r",
+      "/Users/binemmanuel/Projects/natively (antigravity)/example/counter/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+    ],
+    "exit": 0,
+    "seconds": 0.406
+  },
+  {
+    "name": "instrumentation-list",
+    "command": [
+      "shell",
+      "pm",
+      "list",
+      "instrumentation"
+    ],
+    "exit": 0,
+    "seconds": 0.046
+  },
+  {
+    "name": "instrumentation-collect",
+    "command": [
+      "shell",
+      "am",
+      "instrument",
+      "-w",
+      "-r",
+      "-e",
+      "log",
+      "true",
+      "-e",
+      "class",
+      "com.natively.android.CounterAcceptanceTest#scaffoldBodyExtensionPublicDemo",
+      "com.natively.counter.test/androidx.test.runner.AndroidJUnitRunner"
+    ],
+    "exit": 0,
+    "seconds": 0.984
+  },
+  {
+    "name": "software-ime-enable",
+    "command": [
+      "shell",
+      "settings",
+      "put",
+      "secure",
+      "show_ime_with_hard_keyboard",
+      "1"
+    ],
+    "exit": 0,
+    "seconds": 0.03
+  },
+  {
+    "name": "software-ime-confirm",
+    "command": [
+      "shell",
+      "settings",
+      "get",
+      "secure",
+      "show_ime_with_hard_keyboard"
+    ],
+    "exit": 0,
+    "seconds": 0.034
+  },
+  {
+    "name": "pretest-anr",
+    "command": [
+      "shell",
+      "dumpsys",
+      "activity",
+      "lastanr"
+    ],
+    "exit": 0,
+    "seconds": 0.026
+  },
+  {
+    "name": "pretest-device",
+    "command": [
+      "shell",
+      "getprop",
+      "ro.build.fingerprint"
+    ],
+    "exit": 0,
+    "seconds": 0.028
+  }
+]

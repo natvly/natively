@@ -1,0 +1,18 @@
+00:00 +0: loading packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart
+00:00 +0 -1: loading packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart [E]
+  Failed to load "packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart":
+  packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:56:9: Error: No named parameter with the name 'extendBody'.
+          extendBody: extend,
+          ^^^^^^^^^^
+  packages/natively_widgets/lib/src/scaffold.dart:24:9: Context: Found this candidate, but the arguments don't match.
+    const Scaffold({
+          ^^^^^^^^
+  packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart:142:70: Error: The getter 'extendBody' isn't defined for the type 'Scaffold'.
+   - 'Scaffold' is from 'package:natively_widgets/src/scaffold.dart' ('packages/natively_widgets/lib/src/scaffold.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'extendBody'.
+    test('public default remains false', () => expect(const Scaffold().extendBody, isFalse));
+                                                                       ^^^^^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart: loading packages/natively_widgets/test/scaffold_bottom_body_extension_test.dart

@@ -1,0 +1,31 @@
+[
+  {
+    "args": [
+      "shell",
+      "dumpsys",
+      "activity",
+      "activities"
+    ],
+    "exit": 0,
+    "output": "saved",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "shell",
+      "ps",
+      "-A"
+    ],
+    "exit": 0,
+    "output": "saved",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "exec-out",
+      "screencap",
+      "-p"
+    ],
+    "timeout": 20
+  }
+]

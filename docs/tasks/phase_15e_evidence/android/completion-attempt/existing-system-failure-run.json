@@ -1,0 +1,32 @@
+[
+  {
+    "name": "existing-system-logcat",
+    "exit": 0,
+    "seconds": 0.05
+  },
+  {
+    "name": "existing-activity",
+    "exit": 0,
+    "seconds": 0.028
+  },
+  {
+    "name": "existing-cpu",
+    "exit": 0,
+    "seconds": 0.027
+  },
+  {
+    "name": "existing-renderer",
+    "exit": 0,
+    "seconds": 0.031
+  },
+  {
+    "name": "existing-anr-files",
+    "exit": 0,
+    "seconds": 0.031
+  },
+  {
+    "name": "existing-shutdown",
+    "exit": 0,
+    "seconds": 0.018
+  }
+]

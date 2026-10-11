@@ -1,0 +1,35 @@
+{
+  "mountedExit": 0,
+  "uiExit": 0,
+  "seconds": 123.663,
+  "mountedCommand": [
+    "xcodebuild",
+    "test-without-building",
+    "-workspace",
+    "ios/Runner.xcworkspace",
+    "-scheme",
+    "Runner",
+    "-destination",
+    "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+    "-parallel-testing-enabled",
+    "NO",
+    "-only-testing:RunnerTests/RunnerTests/testScaffoldBodyExtensionMountedInspection()",
+    "-resultBundlePath",
+    "/tmp/natively-phase15e-ios-mounted-root-guarded.xcresult"
+  ],
+  "uiCommand": [
+    "xcodebuild",
+    "test-without-building",
+    "-project",
+    "tool/ios_navigation_control/Control.xcodeproj",
+    "-scheme",
+    "Control",
+    "-destination",
+    "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+    "-parallel-testing-enabled",
+    "NO",
+    "-only-testing:ControlTests/ControlTests/testNativelyScaffoldBodyExtension",
+    "-resultBundlePath",
+    "/tmp/natively-phase15e-ios-ui-root-guarded.xcresult"
+  ]
+}

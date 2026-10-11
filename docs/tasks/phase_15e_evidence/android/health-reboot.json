@@ -1,0 +1,11 @@
+[
+  {
+    "reboot_timeout": 10
+  },
+  {
+    "attempt": 0,
+    "exit": 0,
+    "boot": "1",
+    "stderr": ""
+  }
+]

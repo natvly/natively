@@ -31,7 +31,7 @@ class _HomeState extends State<_Home> {
       width: 240,
       height: 60,
       child: Button(
-        title: returns == 0
+        label: returns == 0
             ? 'Open probe detail'
             : 'Probe home returned $returns',
         onPressed: openDetail,
@@ -68,7 +68,7 @@ class _DetailState extends State<_Detail> {
             width: 240,
             height: 60,
             child: Button(
-              title: 'Pop detail',
+              label: 'Pop detail',
               onPressed: () => Navigator.of(context).pop<String>('done'),
             ),
           ),
@@ -81,7 +81,7 @@ class _DetailState extends State<_Detail> {
             width: 240,
             height: 60,
             child: Button(
-              title: 'Focus detail editor',
+              label: 'Focus detail editor',
               onPressed: focus.requestFocus,
             ),
           ),

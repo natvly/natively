@@ -12,7 +12,7 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     observe(context);
-    return Button(title: 'Ready', onPressed: () {});
+    return Button(label: 'Ready', onPressed: () {});
   }
 }
 

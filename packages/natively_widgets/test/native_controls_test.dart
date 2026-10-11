@@ -48,7 +48,7 @@ void main() {
       var first = 0;
       var second = 0;
       final root = NativeControlRoot(
-        child: Button(title: 'Press', onPressed: () => first++),
+        child: Button(label: 'Press', onPressed: () => first++),
       ).createElement();
       root.mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(const Size(200, 50)));
@@ -63,7 +63,7 @@ void main() {
       );
       root.update(
         NativeControlRoot(
-          child: Button(title: 'Press', onPressed: () => second++),
+          child: Button(label: 'Press', onPressed: () => second++),
         ),
       );
       final after = root.materialiseIncremental(before);
@@ -162,7 +162,7 @@ void main() {
     final root = const NativeControlRoot(
       child: Phase4VerticalFixture(
         first: Text('A'),
-        second: Button(title: 'B', onPressed: _noop),
+        second: Button(label: 'B', onPressed: _noop),
       ),
     ).createElement();
     root.mount(null, null);

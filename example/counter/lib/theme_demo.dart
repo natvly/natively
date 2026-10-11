@@ -62,7 +62,7 @@ class _ThemePage extends StatelessWidget {
                       child: SizedBox(
                         height: 48,
                         child: Button(
-                          title: switch (mode) {
+                          label: switch (mode) {
                             ThemeMode.system => 'System',
                             ThemeMode.light => 'Light',
                             ThemeMode.dark => 'Dark',
@@ -107,7 +107,7 @@ class _DemoCounterState extends State<_DemoCounter> {
       SizedBox(
         height: 48,
         child: Button(
-          title: 'Increment',
+          label: 'Increment',
           onPressed: () => setState(() => _count++),
         ),
       ),

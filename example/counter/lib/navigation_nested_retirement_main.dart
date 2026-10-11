@@ -42,7 +42,7 @@ class _NestedRetirementFixtureState extends State<_NestedRetirementFixture> {
             width: 300,
             height: 56,
             child: Button(
-              title: showParent ? 'Remove parent' : 'Recreate parent',
+              label: showParent ? 'Remove parent' : 'Recreate parent',
               onPressed: () => setState(() {
                 if (!showParent) parentGeneration++;
                 showParent = !showParent;
@@ -94,7 +94,7 @@ class _ParentPageState extends State<_ParentPage> {
           width: 300,
           height: 56,
           child: Button(
-            title: showChild ? 'Remove child' : 'Recreate child',
+            label: showChild ? 'Remove child' : 'Recreate child',
             onPressed: () => setState(() {
               if (!showChild) childGeneration++;
               showChild = !showChild;
@@ -105,7 +105,7 @@ class _ParentPageState extends State<_ParentPage> {
           width: 300,
           height: 56,
           child: Button(
-            title: 'Push parent detail',
+            label: 'Push parent detail',
             onPressed: () => Navigator.of(context)
                 .push<String>(
                   NativePageRoute<String>(
@@ -145,7 +145,7 @@ class _ChildPage extends StatelessWidget {
         width: 250,
         height: 56,
         child: Button(
-          title: 'Push child detail',
+          label: 'Push child detail',
           onPressed: () => Navigator.of(context)
               .push<String>(
                 NativePageRoute<String>(
@@ -172,7 +172,7 @@ class _DetailPage extends StatelessWidget {
         width: 250,
         height: 56,
         child: Button(
-          title: 'Pop $owner detail',
+          label: 'Pop $owner detail',
           onPressed: () => Navigator.of(context).pop<String>('done'),
         ),
       ),

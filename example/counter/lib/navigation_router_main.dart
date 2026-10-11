@@ -83,7 +83,7 @@ class _HomePageState extends State<_HomePage> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Push store 42',
+            label: 'Push store 42',
             onPressed: () => Navigator.of(context).pushPath('/store/42'),
           ),
         ),
@@ -91,7 +91,7 @@ class _HomePageState extends State<_HomePage> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Go to store 42',
+            label: 'Go to store 42',
             onPressed: () => Navigator.of(context).goPath('/store/42'),
           ),
         ),
@@ -99,7 +99,7 @@ class _HomePageState extends State<_HomePage> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Go to product 100',
+            label: 'Go to product 100',
             onPressed: () =>
                 Navigator.of(context).goPath('/store/42/product/100'),
           ),
@@ -108,7 +108,7 @@ class _HomePageState extends State<_HomePage> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Present modal',
+            label: 'Present modal',
             onPressed: () => _open(context, '/modal'),
           ),
         ),
@@ -116,7 +116,7 @@ class _HomePageState extends State<_HomePage> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Present sheet',
+            label: 'Present sheet',
             onPressed: () => _open(context, '/sheet'),
           ),
         ),
@@ -143,7 +143,7 @@ class _OverlayPage extends StatelessWidget {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Dismiss with result',
+            label: 'Dismiss with result',
             onPressed: () => Navigator.of(context).pop('done'),
           ),
         ),
@@ -178,7 +178,7 @@ class _StorePageState extends State<_StorePage> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Push product 100',
+            label: 'Push product 100',
             onPressed: () async {
               final value = await Navigator.of(context).pushNamed<String>(
                 'product',
@@ -193,7 +193,7 @@ class _StorePageState extends State<_StorePage> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Go home',
+            label: 'Go home',
             onPressed: () => Navigator.of(context).goNamed('home'),
           ),
         ),
@@ -201,7 +201,7 @@ class _StorePageState extends State<_StorePage> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Replace with store 99',
+            label: 'Replace with store 99',
             onPressed: () => Navigator.of(context).replacePath('/store/99'),
           ),
         ),
@@ -227,7 +227,7 @@ class _ProductPage extends StatelessWidget {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Pop with result',
+            label: 'Pop with result',
             onPressed: () => Navigator.of(context).pop('done'),
           ),
         ),
@@ -235,7 +235,7 @@ class _ProductPage extends StatelessWidget {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Go to product 101',
+            label: 'Go to product 101',
             onPressed: () =>
                 Navigator.of(context).goPath('/store/42/product/101'),
           ),
@@ -244,7 +244,7 @@ class _ProductPage extends StatelessWidget {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Go to store 99',
+            label: 'Go to store 99',
             onPressed: () => Navigator.of(context).goPath('/store/99'),
           ),
         ),
@@ -290,7 +290,7 @@ class _LinkEditorPageState extends State<_LinkEditorPage> {
           width: 300,
           height: 60,
           child: Button(
-            title: 'Focus link editor',
+            label: 'Focus link editor',
             onPressed: focus.requestFocus,
           ),
         ),

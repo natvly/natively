@@ -29,6 +29,145 @@ import kotlin.math.ceil
 class CounterAcceptanceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
+    /** Shared Dart Button demo, actual Android input, registry and accessibility. */
+    @Test
+    fun buttonLabelDisabledPublicDemo() {
+        instrumentation.startActivitySync(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        val samples = org.json.JSONArray()
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+        fun await(message: String, condition: () -> Boolean) {
+            val end = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+            assertTrue(message, condition())
+        }
+        fun button(label: String) = host.registry.values.filterIsInstance<Button>()
+            .singleOrNull { it.text.toString() == label }
+        fun text(value: String) = host.registry.values.filterIsInstance<TextView>()
+            .firstOrNull { it !is Button && it.text.toString() == value }
+        fun bounds(view: View): android.graphics.Rect {
+            val at = IntArray(2)
+            view.getLocationOnScreen(at)
+            return android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+        fun touch(x: Float, y: Float) {
+            val down = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                try { assertTrue(automation.injectInputEvent(event, true)) } finally { event.recycle() }
+                SystemClock.sleep(80)
+            }
+            SystemClock.sleep(300)
+        }
+        fun tap(label: String) {
+            await("Public button: $label") { main { button(label) != null } }
+            val point = main {
+                val view = button(label)!!
+                val r = bounds(view)
+                val visible = android.graphics.Rect()
+                assertTrue("Measured visible rectangle", view.getGlobalVisibleRect(visible))
+                assertTrue("Full finite button is uncovered", visible.contains(r))
+                val root = bounds(host.rootView!!)
+                val keyboardTop = root.bottom - (host.sampleEnvironment().viewInsetsBottom * view.resources.displayMetrics.density).toInt()
+                assertTrue("Measured hit point in current unobscured root",
+                    root.contains(r.centerX(), r.centerY()) && r.centerY() < keyboardTop)
+                assertTrue("Foreground window", view.hasWindowFocus())
+                // This demo has no overlapping slots/overlays; the target's
+                // measured full rectangle is within its native ancestor chain.
+                Pair(r.exactCenterX(), r.exactCenterY())
+            }
+            touch(point.first, point.second)
+        }
+        fun phase(value: String) = await("Dart phase: $value") {
+            main { text("Button phase: $value") != null }
+        }
+        phase("ready")
+        val target = main { button("Save")!! }
+        val id = main { host.registry.entries.single { it.value === target }.key }
+        val sibling = main { text("Old: 0 / New: 0")!! }
+        val siblingId = main { host.registry.entries.single { it.value === sibling }.key }
+        val originalBounds = main { bounds(target) }
+        val originalParent = main { target.parent }
+
+        fun sample(name: String, enabled: Boolean, label: String) = main {
+            assertSame(target, host.registry[id])
+            assertSame(originalParent, target.parent)
+            assertSame(sibling, host.registry[siblingId])
+            assertEquals(originalBounds, bounds(target))
+            assertEquals(enabled, target.isEnabled)
+            assertEquals(enabled, target.hasOnClickListeners())
+            assertEquals(label, target.text.toString())
+            val info = target.createAccessibilityNodeInfo()
+            assertEquals(enabled, info.isEnabled)
+            assertEquals(label, info.text.toString())
+            assertTrue("Native label fits available width", target.paint.measureText(label) <= target.width - target.compoundPaddingLeft - target.compoundPaddingRight)
+            assertNotNull(target.layout)
+            assertTrue("Native text fits finite height", target.layout.height <= target.height - target.compoundPaddingTop - target.compoundPaddingBottom)
+            samples.put(org.json.JSONObject().put("phase", name).put("id", id)
+                .put("enabled", enabled).put("label", label).put("bounds", bounds(target).toShortString())
+                .put("fontScale", target.resources.configuration.fontScale)
+                .put("textSizePx", target.textSize).put("textHeight", target.layout.height)
+                .put("nativeFocused", target.isFocused).put("accessibilityEnabled", info.isEnabled)
+                .put("accessibilityLabel", info.text.toString()).put("retained", true))
+            android.util.Log.i("BUTTON_ACCEPTANCE", samples.getJSONObject(samples.length() - 1).toString())
+        }
+        sample("ready", true, "Save")
+        tap("Save"); phase("old-tap")
+        assertNotNull(main { text("Old: 1 / New: 0") })
+        tap("Disable"); phase("disabled")
+        sample("disabled", false, "Save")
+        tap("Save")
+        assertNotNull(main { text("Old: 1 / New: 0") })
+        phase("disabled")
+        tap("Enable latest"); phase("reenabled")
+        sample("reenabled", true, "Save")
+        tap("Save"); phase("new-tap-1")
+        assertNotNull(main { text("Old: 1 / New: 1") })
+        tap("Change label"); phase("renamed")
+        sample("renamed", true, "Saved")
+        tap("Open page")
+        await("Actual native page covers root") { main { text("Button covered page")?.isShown == true } }
+        // Native input at the formerly uncovered measured target now hits the
+        // covering presentation. Dart's activity rejection is tested separately.
+        touch(originalBounds.exactCenterX(), originalBounds.exactCenterY())
+        assertNotNull(main { text("Old: 1 / New: 1") })
+        samples.put(org.json.JSONObject().put("phase", "covered").put("calls", "1/1"))
+        tap("Return")
+        await("Native page dismissed") { main { text("Button covered page") == null } }
+        tap("Restore check"); phase("restored")
+        sample("restored", true, "Saved")
+        tap("Saved"); phase("new-tap-2")
+        assertNotNull(main { text("Old: 1 / New: 2") })
+        tap("Remove"); phase("removed")
+        main {
+            assertNull(host.registry[id])
+            assertNull(target.parent)
+            assertFalse(target.hasOnClickListeners())
+            assertEquals(-1, host.triggerEvent(id, "onPressed"))
+            assertSame(sibling, host.registry[siblingId])
+        }
+        samples.put(org.json.JSONObject().put("phase", "removed").put("registryAbsent", true)
+            .put("listenerAbsent", true).put("parentAbsent", true))
+        val directory = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "button-label-disabled")
+        assertTrue(directory.exists() || directory.mkdirs())
+        java.io.File(directory, "observations.json").writeText(samples.toString(2))
+        java.io.File(directory, "removed.png").outputStream().use {
+            automation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        tap("Finish"); phase("complete")
+    }
+
     /** Eight bottom-bar/keyboard/resize states through the shared public demo. */
     @Test
     fun scaffoldBottomSpacingPublicDemo() {

@@ -253,7 +253,7 @@ class _FlexAcceptanceWidgetState extends State<_FlexAcceptanceWidget> {
           width: 100,
           height: 44,
           child: Button(
-            title: 'Action',
+            label: 'Action',
             onPressed: () => setState(() => count++),
           ),
         ),

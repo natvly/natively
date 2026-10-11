@@ -229,6 +229,97 @@ private final class ThemeRotationProbeController: NativelyViewController {
 }
 
 final class RunnerTests: XCTestCase {
+  @MainActor
+  func testButtonLabelDisabledMountedInspection() throws {
+    let host = NativelyIosHost.shared
+    let deadline = Date().addingTimeInterval(150)
+    var target: UIButton?
+    var targetId: UInt64?
+    var sibling: UILabel?
+    var siblingId: UInt64?
+    var originalFrame = CGRect.zero
+    weak var originalParent: UIView?
+    var samples: [[String: Any]] = []
+    var phases = Set<String>()
+
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      guard let marker = host.registry.values.compactMap({ $0 as? UILabel }).first(where: {
+        ($0.text ?? "").hasPrefix("Button phase:") }), let phaseText = marker.text else { return }
+      let phase = String(phaseText.dropFirst("Button phase: ".count))
+      if target == nil {
+        target = host.registry.values.compactMap { $0 as? UIButton }.first { $0.currentTitle == "Save" }
+        guard let button = target else { return }
+        targetId = host.registry.first { $0.value === button }?.key
+        sibling = host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == "Old: 0 / New: 0" }
+        siblingId = host.registry.first { $0.value === sibling }?.key
+        originalFrame = button.frame
+        originalParent = button.superview
+      }
+      guard let button = target, let id = targetId, let status = sibling,
+        let statusId = siblingId else { return }
+      let removed = phase == "removed" || phase == "complete"
+      let expectedEnabled = phase != "disabled"
+      let title = button.title(for: .normal) ?? ""
+      let registered = !(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true)
+      let retained = removed ? host.registry[id] == nil : host.registry[id] === button
+      let valid = retained && host.registry[statusId] === status &&
+        (removed ? button.superview == nil && !registered : button.isEnabled == expectedEnabled && registered == expectedEnabled)
+      guard valid else { return }
+      let frame = button.convert(button.bounds, to: button.window)
+      let label = button.titleLabel
+      let fit = label?.sizeThatFits(button.bounds.size) ?? .zero
+      let sample: [String: Any] = ["phase": phase, "id": id,
+        "enabled": button.isEnabled, "registered": registered, "label": title,
+        "accessibilityLabel": button.accessibilityLabel ?? title,
+        "accessibilityNotEnabled": button.accessibilityTraits.contains(.notEnabled),
+        "firstResponder": button.isFirstResponder,
+        "contentSizeCategory": button.traitCollection.preferredContentSizeCategory.rawValue,
+        "fontSize": label?.font.pointSize ?? 0,
+        "labelFit": [fit.width, fit.height],
+        "frame": [frame.minX, frame.minY, frame.width, frame.height],
+        "retained": retained, "calls": status.text ?? "", "removed": removed]
+      marker.accessibilityIdentifier = "button-inspection"
+      if let data = try? JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys]) {
+        marker.accessibilityValue = String(decoding: data, as: UTF8.self)
+      }
+      if phases.insert(phase).inserted {
+        XCTAssertTrue(retained)
+        XCTAssertTrue(host.registry[statusId] === status)
+        if !removed {
+          XCTAssertTrue(button.superview === originalParent)
+          // Compare in the retained parent's coordinates. UIKit owns the
+          // covering page's presentation and may move that parent on screen.
+          XCTAssertEqual(button.frame, originalFrame)
+          XCTAssertEqual(button.isEnabled, expectedEnabled)
+          XCTAssertEqual(button.accessibilityTraits.contains(.notEnabled), !expectedEnabled)
+          XCTAssertLessThanOrEqual(fit.width, button.bounds.width)
+          XCTAssertLessThanOrEqual(fit.height, button.bounds.height)
+          XCTAssertEqual(button.accessibilityLabel ?? title, title)
+        } else {
+          XCTAssertNil(button.superview)
+          XCTAssertFalse(registered)
+          XCTAssertEqual(host.triggerEvent(nodeId: id, eventType: "onPressed"), -1)
+        }
+        samples.append(sample)
+        print("BUTTON_NATIVE \(sample)")
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    print("BUTTON_INSPECTION_READY")
+    while Date() < deadline && !phases.contains("complete") {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertTrue(phases.isSuperset(of: ["ready", "old-tap", "disabled", "reenabled",
+      "new-tap-1", "renamed", "covered", "restored", "new-tap-2", "removed", "complete"]))
+    let data = try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys])
+    let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+    attachment.name = "button-label-disabled-native"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
   @available(iOS 16.0, *)
   @MainActor
   func testThemeDemoRotationGeometryAndIdentity() throws {

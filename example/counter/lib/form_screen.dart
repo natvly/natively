@@ -102,7 +102,7 @@ class _FormScreenState extends State<FormScreen> {
               SizedBox(
                 height: 50,
                 child: Button(
-                  title:
+                  label:
                       'Switch editor: $_editorLines → ${_editorLines == 5 ? 1 : 5}',
                   onPressed: () => setState(() {
                     _editorLines = _editorLines == 5 ? 1 : 5;
@@ -147,7 +147,7 @@ class _FormScreenState extends State<FormScreen> {
 
               SizedBox(
                 height: 50,
-                child: Button(title: 'Submit', onPressed: () {}),
+                child: Button(label: 'Submit', onPressed: () {}),
               ),
             ],
           ),

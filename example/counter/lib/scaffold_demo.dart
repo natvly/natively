@@ -223,7 +223,7 @@ class _ScreenState extends State<_Screen> {
           SizedBox(
             height: 48,
             child: Button(
-              title: 'Body taps: $_bodyCount',
+              label: 'Body taps: $_bodyCount',
               onPressed: () => setState(() => _bodyCount++),
             ),
           ),
@@ -256,7 +256,7 @@ class _ScreenState extends State<_Screen> {
               width: 112,
               height: 48,
               child: Button(
-                title: 'Action: $_actionCount',
+                label: 'Action: $_actionCount',
                 onPressed: () => setState(() => _actionCount++),
               ),
             )
@@ -277,7 +277,7 @@ class _DemoButton extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
     child: SizedBox(
       height: 38,
-      child: Button(title: title, onPressed: onPressed),
+      child: Button(label: title, onPressed: onPressed),
     ),
   );
 }
@@ -299,7 +299,7 @@ class _DemoAppBar extends StatelessWidget {
     children: [
       Expanded(child: Text('Generic top slot', style: style)),
       Expanded(
-        child: Button(title: 'Bar taps: $count', onPressed: onPressed),
+        child: Button(label: 'Bar taps: $count', onPressed: onPressed),
       ),
     ],
   );

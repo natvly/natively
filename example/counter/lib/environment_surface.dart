@@ -54,7 +54,7 @@ class _EnvironmentAcceptanceSurfaceState
               SizedBox(
                 height: 48,
                 child: Button(
-                  title: effectiveDir == TextDirection.rtl
+                  label: effectiveDir == TextDirection.rtl
                       ? 'Switch to LTR'
                       : 'Switch to RTL',
                   onPressed: _toggleDirection,

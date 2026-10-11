@@ -46,13 +46,13 @@ class _EditorPageState extends State<_EditorPage> {
           SizedBox(
             width: 300,
             height: 60,
-            child: Button(title: 'Focus editor', onPressed: focus.requestFocus),
+            child: Button(label: 'Focus editor', onPressed: focus.requestFocus),
           ),
           SizedBox(
             width: 300,
             height: 60,
             child: Button(
-              title: 'Cover editor',
+              label: 'Cover editor',
               onPressed: () async {
                 final value = await Navigator.of(context).push<String>(
                   NativePageRoute<String>(
@@ -60,7 +60,7 @@ class _EditorPageState extends State<_EditorPage> {
                       color: Colors.white,
                       child: SafeArea(
                         child: Button(
-                          title: 'Reveal editor',
+                          label: 'Reveal editor',
                           onPressed: () =>
                               Navigator.of(context).pop('returned'),
                         ),

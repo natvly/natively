@@ -457,6 +457,85 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
+    func testButtonEnabledUsesExistingPropertyAndEventLifetime() {
+        let host = NativelyIosHost.shared
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 20, viewType: "UIButton"),
+            .createNode(id: 21, viewType: "UITextField"),
+            .setProperty(id: 20, name: "title", value: .stringValue("Save")),
+            .setProperty(id: 20, name: "enabled", value: .boolValue(true)),
+            .setProperty(id: 21, name: "enabled", value: .boolValue(false)),
+            .registerEvent(id: 20, eventType: "onPressed")
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        guard let retained = host.registry[20] else { return XCTFail("Missing button") }
+        host.eventDispatcher = testEventDispatcher
+        sEventCount = 0
+        XCTAssertEqual(host.triggerEvent(nodeId: 20, eventType: "onPressed"), 0)
+
+        let disable = buildBatchBuffer(commands: [
+            .unregisterEvent(id: 20, eventType: "onPressed"),
+            .setProperty(id: 20, name: "enabled", value: .boolValue(false))
+        ])
+        disable.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertTrue(host.registry[20] === retained)
+        XCTAssertEqual(host.triggerEvent(nodeId: 20, eventType: "onPressed"), -1)
+        XCTAssertEqual(sEventCount, 1)
+        #if canImport(UIKit)
+        let button = retained as! UIButton
+        XCTAssertFalse(button.isEnabled)
+        XCTAssertFalse((host.registry[21] as! UITextField).isEnabled)
+        XCTAssertTrue(button.actions(forTarget: host, forControlEvent: .touchUpInside)?.isEmpty ?? true)
+        #endif
+
+        let enable = buildBatchBuffer(commands: [
+            .setProperty(id: 20, name: "enabled", value: .boolValue(true)),
+            .setProperty(id: 20, name: "title", value: .stringValue("Saved")),
+            .setProperty(id: 21, name: "enabled", value: .nullValue),
+            .registerEvent(id: 20, eventType: "onPressed")
+        ])
+        enable.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertTrue(host.registry[20] === retained)
+        #if canImport(UIKit)
+        XCTAssertTrue(button.isEnabled)
+        XCTAssertEqual(button.currentTitle, "Saved")
+        XCTAssertTrue((host.registry[21] as! UITextField).isEnabled)
+        #endif
+        XCTAssertEqual(host.triggerEvent(nodeId: 20, eventType: "onPressed"), 0)
+        XCTAssertEqual(sEventCount, 2)
+    }
+
+    func testButtonEnabledValidationRemainsAtomicAndControlSpecific() {
+        let host = NativelyIosHost.shared
+        let setup = buildBatchBuffer(commands: [
+            .createNode(id: 20, viewType: "UIButton"),
+            .setProperty(id: 20, name: "title", value: .stringValue("Save")),
+            .setProperty(id: 20, name: "enabled", value: .boolValue(true))
+        ])
+        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        let retained = host.registry[20]
+        for value in [NativelyValue.stringValue("false"), .intValue(0), .doubleValue(0)] {
+            let invalid = buildBatchBuffer(commands: [
+                .setProperty(id: 20, name: "title", value: .stringValue("Must not apply")),
+                .setProperty(id: 20, name: "enabled", value: value)
+            ])
+            invalid.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidPropertyType) }
+            XCTAssertTrue(host.registry[20] === retained)
+            #if canImport(UIKit)
+            XCTAssertEqual((retained as! UIButton).currentTitle, "Save")
+            XCTAssertTrue((retained as! UIButton).isEnabled)
+            #endif
+        }
+        for type in ["UIView", "UILabel"] {
+            let invalid = buildBatchBuffer(commands: [
+                .createNode(id: 22, viewType: type),
+                .setProperty(id: 22, name: "enabled", value: .boolValue(false))
+            ])
+            invalid.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidPropertyType) }
+            XCTAssertNil(host.registry[22])
+        }
+    }
+
     func testOnPressedUnregisterAndResetLifetime() {
         let host = NativelyIosHost.shared
         let setup = buildBatchBuffer(commands: [

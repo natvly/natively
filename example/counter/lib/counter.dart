@@ -27,7 +27,7 @@ class CounterState extends State<Counter> {
               width: 200,
               height: 50,
               child: Button(
-                title: 'Increment',
+                label: 'Increment',
                 onPressed: () => setState(() => count++),
               ),
             ),

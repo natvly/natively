@@ -40,7 +40,7 @@ void main() {
             child: _Presentation(
               child: Padding(
                 padding: EdgeInsets.all(inner),
-                child: Button(title: 'Route', onPressed: () {}),
+                child: Button(label: 'Route', onPressed: () {}),
               ),
             ),
           ),
@@ -106,14 +106,14 @@ void main() {
               width: 200,
               height: 40,
               child: _Presentation(
-                child: Button(title: 'First', onPressed: () => calls++),
+                child: Button(label: 'First', onPressed: () => calls++),
               ),
             ),
             SizedBox(
               width: 200,
               height: 60,
               child: _Presentation(
-                child: Button(title: 'Second', onPressed: () => calls += 10),
+                child: Button(label: 'Second', onPressed: () => calls += 10),
               ),
             ),
           ],

@@ -130,7 +130,7 @@ void main() {
             width: 200,
             height: 50,
             child: Button(
-              title: 'Child action',
+              label: 'Child action',
               onPressed: () => childActions++,
             ),
           ),

@@ -31,7 +31,7 @@ class _HomeState extends State<_Home> {
           width: 240,
           height: 60,
           child: Button(
-            title: result == null ? 'Push details' : 'Push again ($result)',
+            label: result == null ? 'Push details' : 'Push again ($result)',
 
             onPressed: () async {
               if (const bool.fromEnvironment('NATIVELY_NAV_BENCH')) {
@@ -57,7 +57,7 @@ class _HomeState extends State<_Home> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Open Form 2',
+            label: 'Open Form 2',
 
             onPressed: () async {
               Navigator.of(context).push(

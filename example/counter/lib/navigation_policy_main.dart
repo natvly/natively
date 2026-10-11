@@ -41,7 +41,7 @@ final router = Router(
                   width: 240,
                   height: 60,
                   child: Button(
-                    title: 'Dismiss buy',
+                    label: 'Dismiss buy',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
@@ -96,13 +96,13 @@ class _HomePageState extends State<_HomePage> {
     title: 'Policy home',
     actions: [
       Text('Account result: $_accountResult', textAlign: .center),
-      Button(title: 'Open protected account', onPressed: _openAccount),
+      Button(label: 'Open protected account', onPressed: _openAccount),
       Button(
-        title: 'Open async premium',
+        label: 'Open async premium',
         onPressed: () => Navigator.of(context).pushPath('/premium/buy'),
       ),
       Button(
-        title: 'Approve async premium',
+        label: 'Approve async premium',
         onPressed: () {
           if (!premiumDecision.isCompleted) premiumDecision.complete(null);
         },
@@ -117,7 +117,7 @@ class _LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Page(
     title: 'Policy login',
-    actions: [Button(title: 'Sign in', onPressed: auth.signIn)],
+    actions: [Button(label: 'Sign in', onPressed: auth.signIn)],
   );
 }
 
@@ -128,9 +128,9 @@ class _AccountPage extends StatelessWidget {
   Widget build(BuildContext context) => _Page(
     title: 'Policy account',
     actions: [
-      Button(title: 'Sign out', onPressed: auth.signOut),
+      Button(label: 'Sign out', onPressed: auth.signOut),
       Button(
-        title: 'Complete account',
+        label: 'Complete account',
         onPressed: () => Navigator.of(context).pop(_AccountResult.approved),
       ),
     ],
@@ -145,11 +145,11 @@ class _PremiumPage extends StatelessWidget {
     title: 'Policy premium',
     actions: [
       Button(
-        title: 'Open buy from premium',
+        label: 'Open buy from premium',
         onPressed: () => Navigator.of(context).pushPath('/premium/buy'),
       ),
       Button(
-        title: 'Pop premium',
+        label: 'Pop premium',
         onPressed: () => Navigator.of(context).pop(),
       ),
     ],

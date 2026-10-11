@@ -1226,6 +1226,73 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun testButtonEnabledUsesExistingPropertyAndEventLifetime() {
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(20L, "UIButton"),
+            NativelyCommand.CreateNode(21L, "UITextField"),
+            NativelyCommand.SetProperty(20L, "title", NativelyValue.StringValue("Save")),
+            NativelyCommand.SetProperty(20L, "enabled", NativelyValue.BoolValue(true)),
+            NativelyCommand.SetProperty(21L, "enabled", NativelyValue.BoolValue(false)),
+            NativelyCommand.RegisterEvent(20L, "onPressed"),
+        ))))
+        val button = host.registry[20L] as Button
+        val editor = host.registry[21L]!!
+        var calls = 0
+        host.eventDispatcher = { _, _, _ -> calls++ }
+        assertEquals(0, host.triggerEvent(20L, "onPressed"))
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.UnregisterEvent(20L, "onPressed"),
+            NativelyCommand.SetProperty(20L, "enabled", NativelyValue.BoolValue(false)),
+        ))))
+        assertSame(button, host.registry[20L])
+        assertFalse(button.isEnabled)
+        assertFalse(button.hasOnClickListeners())
+        assertFalse(editor.isEnabled)
+        assertEquals(-1, host.triggerEvent(20L, "onPressed"))
+        assertEquals(1, calls)
+
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(20L, "enabled", NativelyValue.BoolValue(true)),
+            NativelyCommand.SetProperty(20L, "title", NativelyValue.StringValue("Saved")),
+            NativelyCommand.SetProperty(21L, "enabled", NativelyValue.NullValue),
+            NativelyCommand.RegisterEvent(20L, "onPressed"),
+        ))))
+        assertSame(button, host.registry[20L])
+        assertTrue(button.isEnabled)
+        assertTrue(button.hasOnClickListeners())
+        assertTrue(editor.isEnabled)
+        assertEquals("Saved", button.text.toString())
+        assertEquals(0, host.triggerEvent(20L, "onPressed"))
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun testButtonEnabledValidationRemainsAtomicAndControlSpecific() {
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(20L, "UIButton"),
+            NativelyCommand.SetProperty(20L, "title", NativelyValue.StringValue("Save")),
+            NativelyCommand.SetProperty(20L, "enabled", NativelyValue.BoolValue(true)),
+        ))))
+        val button = host.registry[20L] as Button
+        for (value in listOf(NativelyValue.StringValue("false"), NativelyValue.IntValue(0L), NativelyValue.DoubleValue(0.0))) {
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(20L, "title", NativelyValue.StringValue("Must not apply")),
+                NativelyCommand.SetProperty(20L, "enabled", value),
+            ))))
+            assertSame(button, host.registry[20L])
+            assertEquals("Save", button.text.toString())
+            assertTrue(button.isEnabled)
+        }
+        for (type in listOf("UIView", "UILabel")) {
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.CreateNode(22L, type),
+                NativelyCommand.SetProperty(22L, "enabled", NativelyValue.BoolValue(false)),
+            ))))
+            assertNull(host.registry[22L])
+        }
+    }
+
+    @Test
     fun testNativeButtonEventDispatchesToDart() {
         host.applyMutations(buildCounterBatch(0))
         host.mountContentRoot(0)

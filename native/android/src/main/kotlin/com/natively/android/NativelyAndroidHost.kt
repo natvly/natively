@@ -2698,9 +2698,11 @@ class NativelyAndroidHost(
                 (viewType == null || isEditableTextType(viewType)) &&
                     ((value is NativelyValue.DoubleValue && value.value >= 0.0) || value is NativelyValue.NullValue)
             "isFocused", "readOnly", "obscureText", "autocorrect", "enableSuggestions",
-            "numberSigned", "numberDecimal", "enabled", "selectAllOnFocus" ->
+            "numberSigned", "numberDecimal", "selectAllOnFocus" ->
                 (viewType == null || isEditableTextType(viewType)) &&
                     (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
+            "enabled" -> (viewType == null || viewType == "UIButton" || isEditableTextType(viewType)) &&
+                (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
             "keyboardType" -> (viewType == null || isEditableTextType(viewType)) &&
                 ((value is NativelyValue.IntValue && value.value in 0L..12L) || value is NativelyValue.NullValue)
             "textInputAction" -> (viewType == null || isEditableTextType(viewType)) &&

@@ -41,7 +41,7 @@ class _BodyState extends State<_RetainedBody> {
   @override
   Widget build(BuildContext context) {
     _RetainedBody.latest = this;
-    return const Button(title: 'Body', onPressed: _noop);
+    return const Button(label: 'Body', onPressed: _noop);
   }
 }
 
@@ -646,7 +646,7 @@ class _IdentityFixture extends StatelessWidget {
                 height: 48,
                 child: Button(
                   key: ValueKey('action'),
-                  title: 'Action',
+                  label: 'Action',
                   onPressed: _noop,
                 ),
               )

@@ -1695,6 +1695,7 @@ public class UITextView: UIView {
 public class UIControl: UIView {}
 
 public class UIButton: UIControl {
+    public var isEnabled: Bool = true
     public var title: String?
 
     public func setTitle(_ title: String?, for state: Int) {
@@ -6230,7 +6231,7 @@ public final class NativelyIosHost {
             }
 
         case "enabled":
-            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+            if viewType == nil || viewType == "UIButton" || viewType == "UITextField" || viewType == "NativelyTextView" {
                 if case .boolValue = value { return true }
                 if case .nullValue = value { return true }
             }
@@ -7144,10 +7145,12 @@ public final class NativelyIosHost {
             (view as? UITextView)?.isEditable = false
 
         case ("enabled", .boolValue(let enabled)):
+            (view as? UIButton)?.isEnabled = enabled
             (view as? UITextField)?.isEnabled = enabled
             (view as? NativelyTextView)?.isUserInteractionEnabled = enabled
 
         case ("enabled", .nullValue):
+            (view as? UIButton)?.isEnabled = true
             (view as? UITextField)?.isEnabled = true
             (view as? NativelyTextView)?.isUserInteractionEnabled = true
 

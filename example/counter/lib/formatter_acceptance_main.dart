@@ -16,7 +16,7 @@ class _FormatterAcceptanceState extends State<FormatterAcceptanceScreen> {
 
   Widget _button(String title, VoidCallback action) => SizedBox(
     height: 44,
-    child: Button(title: title, onPressed: action),
+    child: Button(label: title, onPressed: action),
   );
 
   @override

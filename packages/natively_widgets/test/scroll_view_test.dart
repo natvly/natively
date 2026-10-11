@@ -524,7 +524,7 @@ void main() {
                 child: SizedBox(
                   width: 200,
                   height: 48,
-                  child: Button(title: 'Probe', onPressed: () {}),
+                  child: Button(label: 'Probe', onPressed: () {}),
                 ),
               ),
             ),

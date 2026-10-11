@@ -99,7 +99,7 @@ class _HomeState extends State<_Home> {
   @override
   Widget build(BuildContext context) {
     return Button(
-      title: result == null ? 'Push details' : 'Push again ($result)',
+      label: result == null ? 'Push details' : 'Push again ($result)',
       onPressed: () async {
         final value = await widget.push();
         if (!mounted) return;
@@ -131,6 +131,6 @@ class _DetailsState extends State<_Details> {
 
   @override
   Widget build(BuildContext context) {
-    return Button(title: widget.title, onPressed: widget.pop);
+    return Button(label: widget.title, onPressed: widget.pop);
   }
 }

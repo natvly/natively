@@ -709,7 +709,7 @@ class _ButtonProbe extends StatelessWidget {
     return SizedBox(
       width: 200,
       height: 50,
-      child: Button(title: 'Probe', onPressed: onPressed),
+      child: Button(label: 'Probe', onPressed: onPressed),
     );
   }
 }
@@ -2948,7 +2948,7 @@ void main() {
                 width: 200,
                 height: 50,
                 child: Button(
-                  title: 'Home action',
+                  label: 'Home action',
                   onPressed: () => staleHomePresses++,
                 ),
               ),

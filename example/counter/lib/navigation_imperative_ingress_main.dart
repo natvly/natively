@@ -50,7 +50,7 @@ class _ImperativeHomeState extends State<_ImperativeHome> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Tap Home',
+            label: 'Tap Home',
             onPressed: () => setState(() => taps++),
           ),
         ),
@@ -58,7 +58,7 @@ class _ImperativeHomeState extends State<_ImperativeHome> {
           width: 240,
           height: 60,
           child: Button(
-            title: 'Push details',
+            label: 'Push details',
             onPressed: () => Navigator.of(context).push<void>(
               NativePageRoute<void>(builder: (_) => const _ImperativeDetails()),
             ),

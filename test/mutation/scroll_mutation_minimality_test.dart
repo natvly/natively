@@ -30,13 +30,13 @@ void main() {
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(title: 'Button 1', onPressed: _noop),
+                    child: Button(label: 'Button 1', onPressed: _noop),
                   ),
                   SizedBox(width: 390, height: 1000),
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(title: 'Button 2', onPressed: _noop),
+                    child: Button(label: 'Button 2', onPressed: _noop),
                   ),
                 ],
               ),
@@ -118,7 +118,7 @@ void main() {
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(title: 'Bottom', onPressed: _noop),
+                    child: Button(label: 'Bottom', onPressed: _noop),
                   ),
                 ],
               ),
@@ -277,13 +277,13 @@ void main() {
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(title: 'Button 1', onPressed: _noop),
+                    child: Button(label: 'Button 1', onPressed: _noop),
                   ),
                   SizedBox(width: 390, height: 1000),
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(title: 'Button 2', onPressed: _noop),
+                    child: Button(label: 'Button 2', onPressed: _noop),
                   ),
                 ],
               ),

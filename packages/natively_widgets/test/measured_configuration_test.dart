@@ -164,7 +164,7 @@ class _ConsumerState extends State<_Consumer> {
     return SizedBox(
       width: 400,
       height: 40,
-      child: Button(title: widget.aspect, onPressed: _noop),
+      child: Button(label: widget.aspect, onPressed: _noop),
     );
   }
 }
@@ -473,7 +473,7 @@ void main() {
             height: 56,
             child: Button(
               key: ValueKey('action'),
-              title: 'Action',
+              label: 'Action',
               onPressed: _noop,
             ),
           ),
@@ -542,7 +542,7 @@ void main() {
             itemExtent: 40,
             itemBuilder: (context, index) => SizedBox(
               height: 40,
-              child: Button(title: 'Item $index', onPressed: _noop),
+              child: Button(label: 'Item $index', onPressed: _noop),
             ),
           ),
         ),

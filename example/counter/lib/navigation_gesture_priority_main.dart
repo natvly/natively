@@ -21,7 +21,7 @@ class _Home extends StatelessWidget {
       width: 240,
       height: 60,
       child: Button(
-        title: 'Open gesture priority',
+        label: 'Open gesture priority',
         onPressed: () => Navigator.of(context).push<void>(
           NativePageRoute<void>(builder: (_) => const _PriorityPage()),
         ),
@@ -77,7 +77,7 @@ class _PriorityPageState extends State<_PriorityPage> {
               width: 100,
               height: 56,
               child: Button(
-                title: 'Edge action',
+                label: 'Edge action',
                 onPressed: () => setState(() => taps++),
               ),
             ),
@@ -86,7 +86,7 @@ class _PriorityPageState extends State<_PriorityPage> {
             width: 240,
             height: 56,
             child: Button(
-              title: 'Content action',
+              label: 'Content action',
               onPressed: () => setState(() => taps++),
             ),
           ),

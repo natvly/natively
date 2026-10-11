@@ -153,7 +153,7 @@ void main() {
             SizedBox(
               width: 100,
               height: 40,
-              child: Button(title: 'Action', onPressed: _noop),
+              child: Button(label: 'Action', onPressed: _noop),
             ),
           ],
         ),

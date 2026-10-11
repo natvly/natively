@@ -279,7 +279,7 @@ class _RetirementButton extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: 300,
     height: 56,
-    child: Button(title: title, onPressed: onPressed),
+    child: Button(label: title, onPressed: onPressed),
   );
 }
 
@@ -340,7 +340,7 @@ class _RoutePageState extends State<_RoutePage> {
           width: 250,
           height: 56,
           child: Button(
-            title: widget.detail
+            label: widget.detail
                 ? 'Pop ${widget.owner} detail'
                 : 'Push ${widget.owner} detail',
             onPressed: () {
@@ -370,7 +370,7 @@ class _RoutePageState extends State<_RoutePage> {
             width: 250,
             height: 56,
             child: Button(
-              title: widget.detail ? 'Pop A then retire' : 'Push A then retire',
+              label: widget.detail ? 'Pop A then retire' : 'Push A then retire',
               onPressed: () {
                 if (widget.detail) {
                   Navigator.of(context).pop<String>('done');

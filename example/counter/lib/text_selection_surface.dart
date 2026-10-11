@@ -142,7 +142,7 @@ class _TextSelectionAcceptanceSurfaceState
             SizedBox(
               height: 40,
               child: Button(
-                title: 'Rebuild Parent (Counter: $_unrelatedCounter)',
+                label: 'Rebuild Parent (Counter: $_unrelatedCounter)',
                 onPressed: () => setState(() => _unrelatedCounter++),
               ),
             ),
@@ -167,7 +167,7 @@ class _TextSelectionAcceptanceSurfaceState
             SizedBox(
               height: 40,
               child: Button(
-                title: 'Toggle Text Content (v$_textVersion)',
+                label: 'Toggle Text Content (v$_textVersion)',
                 onPressed: () => setState(() {
                   _textVersion = _textVersion == 1 ? 2 : 1;
                 }),
@@ -187,7 +187,7 @@ class _TextSelectionAcceptanceSurfaceState
                   child: SizedBox(
                     height: 40,
                     child: Button(
-                      title: 'Copy to Clipboard',
+                      label: 'Copy to Clipboard',
                       onPressed: _writeToClipboard,
                     ),
                   ),
@@ -197,7 +197,7 @@ class _TextSelectionAcceptanceSurfaceState
                   child: SizedBox(
                     height: 40,
                     child: Button(
-                      title: 'Read Clipboard',
+                      label: 'Read Clipboard',
                       onPressed: _checkClipboard,
                     ),
                   ),
@@ -346,7 +346,7 @@ class _TextSelectionAcceptanceSurfaceState
             SizedBox(
               height: 40,
               child: Button(
-                title: 'Toggle Rich Content (v$_richVersion)',
+                label: 'Toggle Rich Content (v$_richVersion)',
                 onPressed: () => setState(() {
                   _richVersion = _richVersion == 1 ? 2 : 1;
                 }),
@@ -378,7 +378,7 @@ class _TextSelectionAcceptanceSurfaceState
             SizedBox(
               height: 40,
               child: Button(
-                title: _interactiveSelectionEnabled
+                label: _interactiveSelectionEnabled
                     ? 'Disable Native Selection'
                     : 'Enable Native Selection',
                 onPressed: () => setState(() {

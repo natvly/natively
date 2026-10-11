@@ -2,6 +2,65 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    func testNativelyButtonLabelDisabled() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let inspection = app.staticTexts["button-inspection"]
+        XCTAssertTrue(inspection.waitForExistence(timeout: 30))
+        var targetFrame = CGRect.zero
+        func phase(_ name: String, _ calls: String) {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = inspection.value as? String,
+                    let s = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any]
+                    else { return false }
+                return s["phase"] as? String == name && s["retained"] as? Bool == true &&
+                    s["calls"] as? String == calls
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed, name)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "button-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("BUTTON_UI \(name) \(String(describing: inspection.value))")
+        }
+        func tap(_ label: String) {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            let frame = button.frame
+            XCTAssertTrue(app.frame.contains(frame), "Full measured button inside foreground window")
+            XCTAssertGreaterThan(frame.width, 0)
+            XCTAssertGreaterThan(frame.height, 0)
+            XCTAssertEqual(app.keyboards.count, 0)
+            // Disabled controls intentionally are not isHittable. A genuine
+            // coordinate tap at their measured centre proves native suppression.
+            if button.isEnabled { XCTAssertTrue(button.isHittable) }
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        phase("ready", "Old: 0 / New: 0")
+        targetFrame = app.buttons["Save"].frame
+        tap("Save"); phase("old-tap", "Old: 1 / New: 0")
+        tap("Disable"); phase("disabled", "Old: 1 / New: 0")
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        tap("Save"); phase("disabled", "Old: 1 / New: 0")
+        tap("Enable latest"); phase("reenabled", "Old: 1 / New: 0")
+        tap("Save"); phase("new-tap-1", "Old: 1 / New: 1")
+        tap("Change label"); phase("renamed", "Old: 1 / New: 1")
+        XCTAssertEqual(app.buttons["Saved"].frame, targetFrame)
+        tap("Open page")
+        XCTAssertTrue(app.staticTexts["Button covered page"].waitForExistence(timeout: 15))
+        // Convert the previously measured root hit point to the app coordinate
+        // space. The covering page must own this touch rather than the old button.
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: targetFrame.midX - app.frame.minX, dy: targetFrame.midY - app.frame.minY)).tap()
+        tap("Return")
+        XCTAssertTrue(app.staticTexts["Button covered page"].waitForNonExistence(timeout: 15))
+        tap("Restore check"); phase("restored", "Old: 1 / New: 1")
+        tap("Saved"); phase("new-tap-2", "Old: 1 / New: 2")
+        tap("Remove"); phase("removed", "Old: 1 / New: 2")
+        XCTAssertTrue(app.buttons["Saved"].waitForNonExistence(timeout: 10))
+        tap("Finish")
+    }
+
     func testNativelyScaffoldBottomSpacing() throws {
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
         app.activate()

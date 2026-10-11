@@ -94,6 +94,11 @@ void main() {
         ),
         SetPropertyMutation(
           id: NativeNodeId(2),
+          name: 'enabled',
+          value: NativeBoolValue(true),
+        ),
+        SetPropertyMutation(
+          id: NativeNodeId(2),
           name: 'title',
           value: NativeStringValue('Increment'),
         ),
@@ -122,6 +127,7 @@ void main() {
         'textDirection': const NativeIntValue(1),
       });
       expect(before[const NativeNodeId(2)]!.properties, {
+        'enabled': const NativeBoolValue(true),
         'title': const NativeStringValue('Increment'),
       });
       expect(before[const NativeNodeId(2)]!.eventTypes, {'onPressed'});
@@ -208,7 +214,7 @@ class _CounterState extends State<_Counter> {
   Widget build(BuildContext context) => Phase4VerticalFixture(
     first: Text('Count: $count'),
     second: Button(
-      title: 'Increment',
+      label: 'Increment',
       onPressed: () {
         setState(() {
           count++;

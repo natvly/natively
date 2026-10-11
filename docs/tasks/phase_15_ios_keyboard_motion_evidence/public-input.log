@@ -1,0 +1,205 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /tmp/adr0036-control-build/Build/Products/Control_iphonesimulator27.0-arm64.xctestrun -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testADR0036KeyboardInputProbe" -resultBundlePath /tmp/adr0036-public-input.xcresult
+
+Writing result bundle at path:
+	/tmp/adr0036-public-input.xcresult
+
+2026-10-11 06:44:04.638198+0100 ControlTests-Runner[11295:15570408] [Default] Running tests...
+2026-10-11 06:44:04.750510+0100 ControlTests-Runner[11295:15570428] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-10-11 06:44:05.183310+0100 ControlTests-Runner[11295:15570426] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-10-11 06:44:06.471.
+Test Suite 'ControlTests.xctest' started at 2026-10-11 06:44:06.472.
+Test Suite 'ControlTests' started at 2026-10-11 06:44:06.472.
+Test Case '-[ControlTests.ControlTests testADR0036KeyboardInputProbe]' started.
+    t =     0.00s Start Test at 2026-10-11 06:44:06.473
+    t =     0.30s Set Up
+    t =     0.30s Open com.natively.example.counter
+    t =     0.31s     Activate com.natively.example.counter
+    t =     0.32s         Wait for com.natively.example.counter to idle
+    t =     0.36s Waiting 30.0s for "motion-root" ScrollView to exist
+    t =     1.41s     Checking `Expect predicate `existsNoRetry == 1` for object "motion-root" ScrollView`
+    t =     1.41s         Checking existence of `"motion-root" ScrollView`
+    t =     1.45s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =     1.47s Find the "Top: off" Button
+    t =     1.50s Waiting 10.0s for "Top: off" Button to exist
+    t =     2.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =     2.54s         Checking existence of `"Top: off" Button`
+    t =     2.56s Find the "Top: off" Button
+    t =     2.58s Tap "Top: off" Button
+    t =     2.58s     Wait for com.natively.example.counter to idle
+    t =     2.59s     Find the "Top: off" Button
+    t =     2.60s     Check for interrupting elements affecting "Top: off" Button
+    t =     2.62s     Synthesize event
+    t =     3.02s     Wait for com.natively.example.counter to idle
+    t =     3.02s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =     3.04s Find the "Bottom: off" Button
+    t =     3.07s Waiting 10.0s for "Bottom: off" Button to exist
+    t =     4.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =     4.10s         Checking existence of `"Bottom: off" Button`
+    t =     4.12s Find the "Bottom: off" Button
+    t =     4.15s Tap "Bottom: off" Button
+    t =     4.15s     Wait for com.natively.example.counter to idle
+    t =     4.15s     Find the "Bottom: off" Button
+    t =     4.17s     Check for interrupting elements affecting "Bottom: off" Button
+    t =     4.19s     Synthesize event
+    t =     4.48s     Wait for com.natively.example.counter to idle
+    t =     5.21s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =     5.24s Find the "Focus visible" Button
+    t =     5.27s Waiting 10.0s for "Focus visible" Button to exist
+    t =     6.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =     6.31s         Checking existence of `"Focus visible" Button`
+    t =     6.33s Find the "Focus visible" Button
+    t =     6.36s Tap "Focus visible" Button
+    t =     6.36s     Wait for com.natively.example.counter to idle
+    t =     6.36s     Find the "Focus visible" Button
+    t =     6.38s     Check for interrupting elements affecting "Focus visible" Button
+    t =     6.40s     Synthesize event
+    t =     6.69s     Wait for com.natively.example.counter to idle
+    t =     6.87s Waiting 10.0s for Keyboard (First Match) to exist
+    t =     7.91s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =     7.91s         Checking existence of `Keyboard (First Match)`
+    t =     8.65s Find the Application 'com.natively.example.counter'
+    t =     8.78s Added attachment named 'root-full-keyboard'
+    t =     8.78s Find the "motion-root" ScrollView
+    t =     8.82s Find the "motion-root" ScrollView
+    t =     8.85s Find the "motion-root" ScrollView
+    t =     8.94s Find the "motion-root" ScrollView
+    t =     8.97s Press "motion-root" ScrollView[0.00, 0.00] -> (40.2, 332.3) for 0.1 seconds, then drag to "motion-root" ScrollView[0.00, 0.00] -> (40.2, 234.6) with velocity of 250.00 pixels per second, and then hold for 0.1 seconds 
+    t =     8.97s     Wait for com.natively.example.counter to idle
+    t =     8.98s     Find the "motion-root" ScrollView
+    t =     9.01s     Check for interrupting elements affecting "motion-root" ScrollView
+    t =     9.04s     Synthesize event
+    t =     9.04s         Find the "motion-root" ScrollView
+    t =     9.07s         Find the "motion-root" ScrollView
+    t =     9.10s         Find the "motion-root" ScrollView
+    t =     9.14s         Find the "motion-root" ScrollView
+    t =     9.17s         Find the "motion-root" ScrollView
+    t =    10.05s     Wait for com.natively.example.counter to idle
+    t =    10.78s Type '
+' into Application 'com.natively.example.counter'
+    t =    10.78s     Wait for com.natively.example.counter to idle
+    t =    10.79s     Find the Application 'com.natively.example.counter'
+    t =    10.81s     Check for interrupting elements affecting "Counter" Application
+    t =    10.84s     Synthesize event
+    t =    10.84s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    11.09s     Wait for com.natively.example.counter to idle
+    t =    11.09s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    12.14s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    12.14s         Checking existence of `Keyboard (First Match)`
+    t =    12.89s Find the "Open sheet" Button
+    t =    12.94s Get all elements bound by index for: Elements matching predicate '"Open sheet" IN identifiers'
+    t =    12.96s Find the "Open sheet" Button
+    t =    12.98s Waiting 10.0s for "Open sheet" Button to exist
+    t =    14.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Open sheet" Button`
+    t =    14.02s         Checking existence of `"Open sheet" Button`
+    t =    14.03s Find the "Open sheet" Button
+    t =    14.06s Tap "Open sheet" Button
+    t =    14.06s     Wait for com.natively.example.counter to idle
+    t =    14.06s     Find the "Open sheet" Button
+    t =    14.08s     Check for interrupting elements affecting "Open sheet" Button
+    t =    14.10s     Synthesize event
+    t =    14.40s     Wait for com.natively.example.counter to idle
+    t =    14.80s Waiting 15.0s for "motion-sheet" ScrollView to exist
+    t =    15.81s     Checking `Expect predicate `existsNoRetry == 1` for object "motion-sheet" ScrollView`
+    t =    15.81s         Checking existence of `"motion-sheet" ScrollView`
+    t =    15.85s Get all elements bound by index for: Elements matching predicate '"Top: off" IN identifiers'
+    t =    15.88s Find the "Top: off" Button
+    t =    15.91s Waiting 10.0s for "Top: off" Button to exist
+    t =    16.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Top: off" Button`
+    t =    16.96s         Checking existence of `"Top: off" Button`
+    t =    16.98s Find the "Top: off" Button
+    t =    17.02s Tap "Top: off" Button
+    t =    17.02s     Wait for com.natively.example.counter to idle
+    t =    17.02s     Find the "Top: off" Button
+    t =    17.05s     Check for interrupting elements affecting "Top: off" Button
+    t =    17.07s     Synthesize event
+    t =    17.36s     Wait for com.natively.example.counter to idle
+    t =    18.08s Get all elements bound by index for: Elements matching predicate '"Bottom: off" IN identifiers'
+    t =    18.11s Find the "Bottom: off" Button
+    t =    18.15s Waiting 10.0s for "Bottom: off" Button to exist
+    t =    19.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Bottom: off" Button`
+    t =    19.19s         Checking existence of `"Bottom: off" Button`
+    t =    19.22s Find the "Bottom: off" Button
+    t =    19.26s Tap "Bottom: off" Button
+    t =    19.26s     Wait for com.natively.example.counter to idle
+    t =    19.26s     Find the "Bottom: off" Button
+    t =    19.29s     Check for interrupting elements affecting "Bottom: off" Button
+    t =    19.32s     Synthesize event
+    t =    19.61s     Wait for com.natively.example.counter to idle
+    t =    21.05s Get all elements bound by index for: Elements matching predicate '"Focus visible" IN identifiers'
+    t =    21.08s Find the "Focus visible" Button
+    t =    21.12s Find the "Focus visible" Button
+    t =    21.16s Waiting 10.0s for "Focus visible" Button to exist
+    t =    22.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus visible" Button`
+    t =    22.19s         Checking existence of `"Focus visible" Button`
+    t =    22.24s Find the "Focus visible" Button
+    t =    22.28s Tap "Focus visible" Button
+    t =    22.28s     Wait for com.natively.example.counter to idle
+    t =    22.28s     Find the "Focus visible" Button
+    t =    22.31s     Check for interrupting elements affecting "Focus visible" Button
+    t =    22.33s     Synthesize event
+    t =    22.63s     Wait for com.natively.example.counter to idle
+    t =    22.90s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    23.94s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    23.94s         Checking existence of `Keyboard (First Match)`
+    t =    24.69s Find the Application 'com.natively.example.counter'
+    t =    24.82s Added attachment named 'sheet-full-keyboard'
+    t =    24.83s Type '
+' into Application 'com.natively.example.counter'
+    t =    24.83s     Wait for com.natively.example.counter to idle
+    t =    24.83s     Find the Application 'com.natively.example.counter'
+    t =    24.86s     Check for interrupting elements affecting "Counter" Application
+    t =    24.89s     Synthesize event
+    t =    24.89s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    25.13s     Wait for com.natively.example.counter to idle
+    t =    25.39s Waiting 10.0s for Keyboard (First Match) to not exist
+    t =    26.43s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    26.43s         Checking existence of `Keyboard (First Match)`
+    t =    27.22s Get all elements bound by index for: Elements matching predicate '"Dismiss sheet" IN identifiers'
+    t =    27.25s Find the "Dismiss sheet" Button
+    t =    27.28s Get all elements bound by index for: Elements matching predicate '"Dismiss sheet" IN identifiers'
+    t =    27.31s Find the "Dismiss sheet" Button
+    t =    27.34s Waiting 10.0s for "Dismiss sheet" Button to exist
+    t =    28.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Dismiss sheet" Button`
+    t =    28.39s         Checking existence of `"Dismiss sheet" Button`
+    t =    28.42s Find the "Dismiss sheet" Button
+    t =    28.46s Tap "Dismiss sheet" Button
+    t =    28.46s     Wait for com.natively.example.counter to idle
+    t =    28.46s     Find the "Dismiss sheet" Button
+    t =    28.49s     Check for interrupting elements affecting "Dismiss sheet" Button
+    t =    28.51s     Synthesize event
+    t =    28.81s     Wait for com.natively.example.counter to idle
+    t =    29.16s Waiting 15.0s for "motion-root" ScrollView to exist
+    t =    30.19s     Checking `Expect predicate `existsNoRetry == 1` for object "motion-root" ScrollView`
+    t =    30.19s         Checking existence of `"motion-root" ScrollView`
+    t =    30.22s Get all elements bound by index for: Elements matching predicate '"Increment" IN identifiers'
+    t =    30.24s Find the "Increment" Button
+    t =    30.27s Waiting 10.0s for "Increment" Button to exist
+    t =    31.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Increment" Button`
+    t =    31.31s         Checking existence of `"Increment" Button`
+    t =    31.33s Find the "Increment" Button
+    t =    31.36s Tap "Increment" Button
+    t =    31.36s     Wait for com.natively.example.counter to idle
+    t =    31.36s     Find the "Increment" Button
+    t =    31.38s     Check for interrupting elements affecting "Increment" Button
+    t =    31.40s     Synthesize event
+    t =    31.69s     Wait for com.natively.example.counter to idle
+    t =    31.70s Tear Down
+Test Case '-[ControlTests.ControlTests testADR0036KeyboardInputProbe]' passed (31.780 seconds).
+Test Suite 'ControlTests' passed at 2026-10-11 06:44:38.253.
+	 Executed 1 test, with 0 failures (0 unexpected) in 31.780 (31.781) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-11 06:44:38.254.
+	 Executed 1 test, with 0 failures (0 unexpected) in 31.780 (31.782) seconds
+Test Suite 'Selected tests' passed at 2026-10-11 06:44:38.254.
+	 Executed 1 test, with 0 failures (0 unexpected) in 31.780 (31.782) seconds
+2026-10-11 06:44:38.537 xcodebuild[11219:15570220] [MT] IDETestOperationsObserverDebug: 34.644 elapsed -- Testing started completed.
+2026-10-11 06:44:38.537 xcodebuild[11219:15570220] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-11 06:44:38.537 xcodebuild[11219:15570220] [MT] IDETestOperationsObserverDebug: 34.644 sec, +34.644 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/adr0036-public-input.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

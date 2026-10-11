@@ -1,0 +1,104 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /tmp/adr0036-runner-build/Build/Products/Runner_iphonesimulator27.0-arm64.xctestrun -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -parallel-testing-enabled NO "-only-testing:RunnerTests/RunnerTests/testADR0036EarlyZeroCharacterization" -resultBundlePath /tmp/adr0036-early-zero-2.xcresult
+
+Writing result bundle at path:
+	/tmp/adr0036-early-zero-2.xcresult
+
+2026-10-11 06:43:28.328873+0100 Runner[10782:15567415] [Storyboard] Unknown class FlutterViewController in Interface Builder file.
+[iOS Host] SceneDelegate willConnectTo windowScene, setting up NativelyViewController
+2026-10-11 06:43:28.451263+0100 Runner[10782:15567648] flutter: The Dart VM service is listening on http://127.0.0.1:50569/qZ7ItilttMw=/
+2026-10-11 06:43:28.474002+0100 Runner[10782:15567415] flutter: MOTION_DART 7099965607013 transaction-rebuild
+2026-10-11 06:43:28.476957+0100 Runner[10782:15567415] flutter: MOTION_DART 7099965694274 materialise-enter
+2026-10-11 06:43:28.490198+0100 Runner[10782:15567415] flutter: MOTION_DART 7099966012324 canonical-commit-enter
+2026-10-11 06:43:28.497644+0100 Runner[10782:15567415] flutter: MOTION_DART 7099966191415 canonical-commit-return
+2026-10-11 06:43:28.505521+0100 Runner[10782:15567415] flutter: MOTION_DART 7099966380709 event-enter:__natively_environment__
+2026-10-11 06:43:28.506271+0100 Runner[10782:15567415] flutter: MOTION_DART 7099966399480 root-env-staged
+2026-10-11 06:43:28.557270+0100 Runner[10782:15567415] flutter: MOTION_DART 7099967621919 flush-engine-enter
+2026-10-11 06:43:28.557423+0100 Runner[10782:15567415] flutter: MOTION_DART 7099967627055 transaction-rebuild
+2026-10-11 06:43:28.561940+0100 Runner[10782:15567415] flutter: MOTION_DART 7099967734136 materialise-enter
+2026-10-11 06:43:28.563432+0100 Runner[10782:15567415] flutter: MOTION_DART 7099967769960 canonical-commit-enter
+2026-10-11 06:43:28.584534+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968276401 canonical-commit-return
+2026-10-11 06:43:28.586133+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968315548 flush-engine-enter
+2026-10-11 06:43:28.586246+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968318577 transaction-rebuild
+2026-10-11 06:43:28.586356+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968321541 materialise-enter
+2026-10-11 06:43:28.598719+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968616665 event-enter:navigation
+2026-10-11 06:43:28.602558+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968709322 event-enter:__natively_runtime_frame__
+2026-10-11 06:43:28.602852+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968717532 handoff:pending=true,state=EngineState.idle
+2026-10-11 06:43:28.602957+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968720028 flush-engine-enter
+2026-10-11 06:43:28.603038+0100 Runner[10782:15567415] flutter: MOTION_DART 7099968722072 transaction-rebuild
+2026-10-11 06:43:28.647462+0100 Runner[10782:15567415] flutter: MOTION_DART 7099969786049 materialise-enter
+2026-10-11 06:43:28.655972+0100 Runner[10782:15567415] flutter: MOTION_DART 7099969990958 canonical-commit-enter
+2026-10-11 06:43:28.674068+0100 Runner[10782:15567415] flutter: MOTION_DART 7099970425277 canonical-commit-return
+2026-10-11 06:43:28.674930+0100 Runner[10782:15567415] flutter: MOTION_DART 7099970447027 runtime-frame-return:true
+2026-10-11 06:43:28.675440+0100 Runner[10782:15567415] flutter: MOTION_DART 7099970459598 event-enter:navigation
+2026-10-11 06:43:28.677683+0100 Runner[10782:15567415] flutter: MOTION_DART 7099970511932 event-enter:navigation
+2026-10-11 06:43:28.708845+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971259912 flush-engine-enter
+2026-10-11 06:43:28.708984+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971264221 transaction-rebuild
+2026-10-11 06:43:28.710332+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971296007 materialise-enter
+2026-10-11 06:43:28.713732+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971376981 canonical-commit-enter
+2026-10-11 06:43:28.714253+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971390744 event-enter:navigation
+2026-10-11 06:43:28.714877+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971406006 canonical-commit-return
+2026-10-11 06:43:28.718049+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971480825 flush-engine-enter
+2026-10-11 06:43:28.718156+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971484761 transaction-rebuild
+2026-10-11 06:43:28.718539+0100 Runner[10782:15567415] flutter: MOTION_DART 7099971493130 materialise-enter
+Test Suite 'Selected tests' started at 2026-10-11 06:43:28.749.
+Test Suite 'RunnerTests.xctest' started at 2026-10-11 06:43:28.749.
+Test Suite 'RunnerTests' started at 2026-10-11 06:43:28.749.
+Test Case '-[RunnerTests.RunnerTests testADR0036EarlyZeroCharacterization]' started.
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-created","inheritedDuration":0,"offset":0,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972278474","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-ensureVisible-enter","inheritedDuration":0,"offset":0,"pending":false,"range":0,"requestOccluded":true,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972285853","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-cancel-enter","inheritedDuration":0,"offset":0,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972286818","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-cancel-return","inheritedDuration":0,"offset":0,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972287413","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-ensureVisible-return","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972289177","tracking":false}
+MOTION_PROBE {"event":"CASE-zero-without-didHide","inheritedDuration":0,"ticks":"7099972302334"}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-ensureVisible-enter","inheritedDuration":0,"offset":220,"pending":false,"range":100,"requestOccluded":false,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972304187","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-clearHidden-enter","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972306032","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-finalize-enter","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972307172","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-finalize-return","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972308367","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-clearHidden-return","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972343389","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-ensureVisible-return","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972344583","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-created","inheritedDuration":0,"offset":0,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972349094","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-ensureVisible-enter","inheritedDuration":0,"offset":0,"pending":false,"range":0,"requestOccluded":true,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972350839","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-cancel-enter","inheritedDuration":0,"offset":0,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972351595","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-cancel-return","inheritedDuration":0,"offset":0,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972352123","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-ensureVisible-return","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972353292","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-beginCleanup-enter","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972353856","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-cancel-enter","inheritedDuration":0,"offset":220,"pending":true,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972354358","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-cancel-return","inheritedDuration":0,"offset":220,"pending":true,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972354823","tracking":false}
+MOTION_PROBE {"active":true,"decelerating":false,"drag":false,"ended":false,"event":"scroll-beginCleanup-return","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972356419","tracking":false}
+MOTION_PROBE {"event":"CASE-zero-during-cleanup","inheritedDuration":0,"ticks":"7099972356894"}
+MOTION_PROBE {"active":true,"decelerating":false,"drag":false,"ended":false,"event":"scroll-ensureVisible-enter","inheritedDuration":0,"offset":220,"pending":false,"range":100,"requestOccluded":false,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972357216","tracking":false}
+MOTION_PROBE {"active":true,"decelerating":false,"drag":false,"ended":false,"event":"scroll-clearHidden-enter","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972357738","tracking":false}
+MOTION_PROBE {"active":true,"decelerating":false,"drag":false,"ended":true,"event":"scroll-clearHidden-return","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972358208","tracking":false}
+MOTION_PROBE {"active":true,"decelerating":false,"drag":false,"ended":true,"event":"scroll-cancel-enter","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972358670","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-retire-enter","inheritedDuration":0,"offset":220,"pending":false,"range":100,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972359431","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-retire-return","inheritedDuration":0,"offset":220,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972360789","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-cancel-return","inheritedDuration":0,"offset":220,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972361303","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-ensureVisible-return","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972361951","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-cancel-enter","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972362488","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-cancel-return","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972363034","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-created","inheritedDuration":0,"offset":0,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088cd800)","ticks":"7099972365489","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"CASE-new-scroll-no-host-inheritance","inheritedDuration":0,"offset":0,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088cd800)","ticks":"7099972366699","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-cancel-enter","inheritedDuration":0,"offset":0,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088cd800)","ticks":"7099972367750","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":false,"event":"scroll-cancel-return","inheritedDuration":0,"offset":0,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088cd800)","ticks":"7099972368334","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-cancel-enter","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972420947","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-cancel-return","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x00000001088b1800)","ticks":"7099972422519","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-cancel-enter","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972429147","tracking":false}
+MOTION_PROBE {"active":false,"decelerating":false,"drag":false,"ended":true,"event":"scroll-cancel-return","inheritedDuration":0,"offset":120,"pending":false,"range":0,"scroll":"ObjectIdentifier(0x000000010a81ce00)","ticks":"7099972430545","tracking":false}
+Test Case '-[RunnerTests.RunnerTests testADR0036EarlyZeroCharacterization]' passed (0.008 seconds).
+Test Suite 'RunnerTests' passed at 2026-10-11 06:43:28.759.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-10-11 06:43:28.759.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.008 (0.010) seconds
+Test Suite 'Selected tests' passed at 2026-10-11 06:43:28.759.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.008 (0.010) seconds
+2026-10-11 06:43:29.040 xcodebuild[10597:15565785] [MT] IDETestOperationsObserverDebug: 9.003 elapsed -- Testing started completed.
+2026-10-11 06:43:29.040 xcodebuild[10597:15565785] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-11 06:43:29.040 xcodebuild[10597:15565785] [MT] IDETestOperationsObserverDebug: 9.003 sec, +9.003 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/adr0036-early-zero-2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

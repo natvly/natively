@@ -448,22 +448,25 @@ final class RunnerTests: XCTestCase {
         $0.title(for: .normal) == "Bar safe: on" }
       let e = host.sampleEnvironment()
       let k = CGFloat(e.viewInsetsBottom)
-      let p = CGFloat(e.paddingBottom)
+      let resize = !host.registry.values.compactMap { $0 as? UIButton }.contains {
+        $0.title(for: .normal) == "Resize: off" }
+      let p = CGFloat(!resize && k > 0 ? e.viewPaddingBottom : e.paddingBottom)
       let body = scroll.convert(scroll.bounds, to: root)
       let bar = bottom.convert(bottom.bounds, to: root)
       let fab = action.convert(action.bounds, to: root)
       let d = bottom.bounds.height + (safe ? p : 0)
       // UIFont line metrics are an independent native source, not a Dart fixture.
       let intrinsic = ceil(bottom.font.lineHeight)
-      let stable = abs(bar.minY - (root.bounds.height - k - d)) < 1 &&
-        abs(body.maxY - bar.minY) < 1 && abs(fab.maxY - (bar.minY - 16)) < 1
+      let contentEnd = root.bounds.height - max(resize ? k : 0, d)
+      let stable = abs(bar.minY - (root.bounds.height - d)) < 1 &&
+        abs(body.maxY - contentEnd) < 1 && abs(fab.maxY - (contentEnd - 16)) < 1
       guard stable else { return }
 
       let phase = "\(safe ? "safe" : "bare")-\(k > 0 ? "keyboard" : "hidden")"
       let sample: [String: Any] = ["phase": phase,
         "root": [root.bounds.width, root.bounds.height],
         "textHeight": bottom.bounds.height, "independentFontLineHeight": intrinsic, "D": d,
-        "P": [e.paddingLeft, e.paddingTop, e.paddingRight, p],
+        "P": [e.paddingLeft, e.paddingTop, e.paddingRight, e.paddingBottom],
         "V": [e.viewPaddingLeft, e.viewPaddingTop, e.viewPaddingRight, e.viewPaddingBottom],
         "I": [e.viewInsetsLeft, e.viewInsetsTop, e.viewInsetsRight, k],
         "body": [body.minX, body.minY, body.width, body.height],
@@ -556,7 +559,7 @@ final class RunnerTests: XCTestCase {
         let bottom = host.registry.values.compactMap { $0 as? UILabel }.first {
           $0.text == "Generic bottom slot" && $0.isDescendant(of: container) }
         if originals[name] == nil, let action {
-          originals[name] = [editor, scroll, action].compactMap { view in
+          originals[name] = [editor, scroll, action, scroll.superview!].compactMap { view in
             host.registry.first { $0.value === view }.map { ($0.key, view) }
           }
           annotated.append((scroll, scroll.accessibilityIdentifier, scroll.accessibilityValue))
@@ -586,6 +589,13 @@ final class RunnerTests: XCTestCase {
           "localRoute": [local.minX, local.minY, local.width, local.height],
           "localBody": [body.minX, body.minY, body.width, body.height],
           "localTop": top.map(localRect) ?? [], "localBottom": bottom.map(localRect) ?? [],
+          "localAction": action.map(localRect) ?? [],
+          "barSafe": host.registry.values.compactMap { $0 as? UIButton }.contains {
+            $0.title(for: .normal) == "Bar safe: on" && $0.isDescendant(of: container) },
+          "resize": !host.registry.values.compactMap { $0 as? UIButton }.contains {
+            $0.title(for: .normal) == "Resize: off" && $0.isDescendant(of: container) },
+          "independentTextHeight": bottom.map { ceil($0.font.lineHeight) } ?? 0,
+          "keyboard": [keyboard.minX, keyboard.minY, keyboard.width, keyboard.height],
           "safeTop": container.safeAreaInsets.top, "safeBottom": container.safeAreaInsets.bottom,
           "keyboardOverlap": overlap, "offset": scroll.contentOffset.y,
           "dragging": scroll.isDragging, "decelerating": scroll.isDecelerating,
@@ -691,6 +701,9 @@ final class RunnerTests: XCTestCase {
         let overlap = keyboard.isEmpty ? 0 : max(0,
           min(local.maxY, keyboardLocal.maxY) - max(local.minY, keyboardLocal.minY))
         let actionLocal = action.map { $0.convert($0.bounds, to: container) }
+        let bottomLocal = host.registry.values.compactMap { $0 as? UILabel }.first {
+          $0.text == "Generic bottom slot" && $0.isDescendant(of: container)
+        }.map { $0.convert($0.bounds, to: container) }
 
         let bodyRetained = original.prefix(2).allSatisfy { host.registry[$0.0] === $0.1 }
         let actionRetained = action == nil || host.registry[original[2].0] === action
@@ -701,6 +714,7 @@ final class RunnerTests: XCTestCase {
           "route": rect(container), "body": rect(scroll), "action": action.map(rect) ?? [],
           "localRoute": [local.minX, local.minY, local.width, local.height],
           "localAction": actionLocal.map { [$0.minX, $0.minY, $0.width, $0.height] } ?? [],
+          "localBottom": bottomLocal.map { [$0.minX, $0.minY, $0.width, $0.height] } ?? [],
           "safeBottom": container.safeAreaInsets.bottom, "keyboardOverlap": overlap,
           "offset": scroll.contentOffset.y, "dragging": scroll.isDragging,
           "decelerating": scroll.isDecelerating, "bodyRetained": bodyRetained,
@@ -922,8 +936,11 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(editor.selectedTextRange.map {
       editor.offset(from: editor.beginningOfDocument, to: $0.end) }, selection?.1)
     XCTAssertGreaterThan(environment.viewInsetsBottom, 0)
-    XCTAssertLessThanOrEqual(bottomWindow.maxY, keyboard.minY + 1)
-    XCTAssertEqual(viewport.maxY, bottomWindow.minY, accuracy: 1)
+    let parentWindow = parentRoute.convert(parentRoute.bounds, to: window)
+    XCTAssertEqual(bottomWindow.maxY, parentWindow.maxY, accuracy: 1)
+    XCTAssertGreaterThanOrEqual(bottomWindow.minY, keyboard.minY)
+    XCTAssertEqual(viewport.maxY,
+      parentWindow.maxY - max(CGFloat(environment.viewInsetsBottom), bottomWindow.height), accuracy: 1)
     XCTAssertEqual(parentRoute.bounds, parentBounds,
       "Keyboard refresh must not require a route bounds change")
     XCTAssertTrue(metrics.contains { inset($0) > 0 }, "Route v2 receives keyboard obstruction")
@@ -992,9 +1009,9 @@ final class RunnerTests: XCTestCase {
     // post-keyboard container; Natively does not freeze presentation geometry.
     XCTAssertLessThan(sheetRoute.bounds.height, parentBounds.height)
     XCTAssertEqual(sheetBottom.convert(sheetBottom.bounds, to: window).maxY,
-      sheetRect.maxY - overlap.height, accuracy: 1)
+      sheetRect.maxY, accuracy: 1)
     XCTAssertEqual(sheetScroll.convert(sheetScroll.bounds, to: window).maxY,
-      sheetBottom.convert(sheetBottom.bounds, to: window).minY, accuracy: 1)
+      sheetRect.maxY - max(overlap.height, sheetBottom.bounds.height), accuracy: 1)
     print("SCAFFOLD_SHEET root=\(window.bounds) route=\(sheetRect) keyboard=\(keyboardWindow) localI=\(local.viewInsetsBottom) viewport=\(sheetScroll.convert(sheetScroll.bounds, to: window))")
     sheetEditor.insertText("sheet")
     window.endEditing(true)

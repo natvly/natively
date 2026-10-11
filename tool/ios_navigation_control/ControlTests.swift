@@ -212,7 +212,35 @@ final class ControlTests: XCTestCase {
         }
         func tap(_ title: String) {
             XCTAssertTrue(action(title).waitForExistence(timeout: 10), title)
-            action(title).tap()
+            if title.hasPrefix("Bar taps:") { action(title).tap(); return }
+            for attempt in 0...6 {
+                let target = action(title).frame
+                var visible = viewport().frame
+                if let s = try? sample(), let top = s["top"] as? [Double], top.count == 4 {
+                    let edge = top[1] + top[3]
+                    if edge > visible.minY { visible = CGRect(x: visible.minX, y: edge, width: visible.width, height: max(0, visible.maxY - edge)) }
+                }
+                if app.keyboards.firstMatch.exists {
+                    visible.size.height = max(0, min(visible.maxY, app.keyboards.firstMatch.frame.minY) - visible.minY)
+                }
+                let point = target.intersection(visible)
+                if !point.isNull && point.height >= 8 && action(title).isHittable {
+                    action(title).coordinate(withNormalizedOffset: .zero)
+                      .withOffset(CGVector(dx: point.midX - target.minX, dy: point.midY - target.minY)).tap()
+                    return
+                }
+                XCTAssertGreaterThan(visible.height, 20, "Uncovered measured viewport for \(title)")
+                if attempt == 6 { break }
+                let origin = viewport().coordinate(withNormalizedOffset: .zero)
+                let earlier = target.midY < visible.midY
+                let from = visible.minY + visible.height * (earlier ? 0.2 : 0.8)
+                let to = visible.minY + visible.height * (earlier ? 0.8 : 0.2)
+                origin.withOffset(CGVector(dx: visible.width * 0.1, dy: from - viewport().frame.minY))
+                  .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: visible.width * 0.1, dy: to - viewport().frame.minY)),
+                    withVelocity: .slow, thenHoldForDuration: 0.2)
+                settle()
+            }
+            XCTFail("No uncovered native hit point for \(title) after six scrolls")
         }
         func settle() {
             let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
@@ -234,7 +262,14 @@ final class ControlTests: XCTestCase {
                   let bottom = s["localBottom"] as? [Double],
                   top.count == 4, bottom.count == 4 else { return false }
                 let expectedY = r[1] + (extended && !safe ? 0 : (s["safeTop"] as? Double ?? 0) + (tall ? 80 : 56))
-                return abs(b[1] - expectedY) < 1 && abs(b[1] + b[3] - bottom[1]) < 1 &&
+                let k = s["keyboardOverlap"] as? Double ?? 0
+                let resize = s["resize"] as? Bool ?? true
+                let v = s["safeBottom"] as? Double ?? 0
+                let p = !resize && k > 0 ? v : max(0, v - k)
+                let d = bottom[3] + (s["barSafe"] as? Bool == true ? p : 0)
+                let e = r[1] + r[3] - max(resize ? k : 0, d)
+                return abs(b[1] - expectedY) < 1 && abs(b[1] + b[3] - e) < 1 &&
+                  abs(bottom[1] - (r[1] + r[3] - d)) < 1 &&
                   abs(top[3] - (tall ? 80 : 56)) < 1 && s["dragging"] as? Bool == false && s["decelerating"] as? Bool == false
             }, object: nil)
             XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed)
@@ -243,7 +278,16 @@ final class ControlTests: XCTestCase {
             let route = try XCTUnwrap(s["localRoute"] as? [Double])
             let bottom = try XCTUnwrap(s["localBottom"] as? [Double])
             let overlap = try XCTUnwrap(s["keyboardOverlap"] as? Double)
-            XCTAssertLessThanOrEqual(bottom[1] + bottom[3], route[1] + route[3] - overlap + 1)
+            let resize = try XCTUnwrap(s["resize"] as? Bool)
+            let safeBar = try XCTUnwrap(s["barSafe"] as? Bool)
+            let v = try XCTUnwrap(s["safeBottom"] as? Double)
+            let p = !resize && overlap > 0 ? v : max(0, v - overlap)
+            let d = bottom[3] + (safeBar ? p : 0)
+            XCTAssertEqual(bottom[1] + d, route[1] + route[3], accuracy: 1)
+            XCTAssertEqual(bottom[3], try XCTUnwrap(s["independentTextHeight"] as? Double), accuracy: 1)
+            if overlap > d { XCTAssertGreaterThanOrEqual(bottom[1], route[1] + route[3] - overlap) }
+            let fab = try XCTUnwrap(s["localAction"] as? [Double])
+            XCTAssertEqual(fab[1] + fab[3], route[1] + route[3] - max(resize ? overlap : 0, d) - 16, accuracy: 1)
             print("EXTENSION_UI \(name) \(s)")
             let shot = XCTAttachment(screenshot: app.screenshot())
             shot.name = "extension-" + name; shot.lifetime = .keepAlways; add(shot)
@@ -259,10 +303,23 @@ final class ControlTests: XCTestCase {
         app.typeText("extended")
         keyboardGeometryVisible()
         try geometry("root-keyboard", extended: true, safe: true)
+        tap("Bar safe: off"); try geometry("root-safe-bar-keyboard", extended: true, safe: true)
+        tap("Resize: on"); try geometry("root-resize-false-keyboard", extended: true, safe: true)
+        tap("Resize: off"); tap("Bar safe: on")
         tap("Height: 56"); try geometry("root-tall-keyboard", extended: true, safe: true, tall: true)
         XCTAssertEqual(try sample()["focus"] as? Bool, true)
         XCTAssertEqual(try sample()["text"] as? String, "extended")
         XCTAssertEqual(try sample()["selection"] as? Int, 8)
+        tap("Focus final")
+        let finalField = app.textFields["Final editor"].firstMatch
+        let revealed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            finalField.isHittable && finalField.frame.maxY <= app.keyboards.firstMatch.frame.minY + 1
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [revealed], timeout: 10), .completed)
+        app.typeText("final")
+        XCTAssertEqual(finalField.value as? String, "final")
+        tap("Focus visible")
+        XCTAssertEqual(try sample()["text"] as? String, "extended")
         let view = viewport(), origin = view.coordinate(withNormalizedOffset: .zero)
         origin.withOffset(CGVector(dx: view.frame.width * 0.1, dy: view.frame.height * 0.8))
           .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: view.frame.width * 0.1, dy: view.frame.height * 0.2)),
@@ -277,6 +334,7 @@ final class ControlTests: XCTestCase {
         tap("Extend: on"); try geometry("root-restored", extended: false, safe: true, tall: true)
         tap("Open sheet"); sheet = true
         XCTAssertTrue(viewport().waitForExistence(timeout: 15))
+        XCTAssertLessThan(try XCTUnwrap(try sample()["localRoute"] as? [Double])[3], 874)
         tap("Top: off"); tap("Bottom: off"); tap("Extend: off"); tap("SafeArea: off")
         try geometry("sheet-extended", extended: true, safe: true)
         tap("Focus visible")
@@ -337,8 +395,11 @@ final class ControlTests: XCTestCase {
             guard a.count == 4 else { return }
             let obstruction = try XCTUnwrap(s["keyboardOverlap"] as? Double)
             let residual = max(0, (s["safeBottom"] as? Double ?? 0) - obstruction)
+            let bottom = try XCTUnwrap(s["localBottom"] as? [Double])
+            if bars { XCTAssertEqual(bottom.count, 4) }
+            let d = bars && bottom.count == 4 ? bottom[3] : 0
             XCTAssertEqual(a[0] + a[2], r[0] + r[2] - 16, accuracy: 1)
-            XCTAssertEqual(a[1] + a[3], r[1] + r[3] - (resize ? obstruction : 0) - residual - (bars ? 48 : 0) - 16, accuracy: 1)
+            XCTAssertEqual(a[1] + a[3], r[1] + r[3] - max(resize ? obstruction : 0, d) - (bars ? 0 : residual) - 16, accuracy: 1)
             XCTAssertEqual(a[2], 112, accuracy: 1); XCTAssertEqual(a[3], 48, accuracy: 1)
             XCTAssertEqual(s["bodyRetained"] as? Bool, true)
             if identity { XCTAssertEqual(s["actionRetained"] as? Bool, true) }
@@ -445,7 +506,7 @@ final class ControlTests: XCTestCase {
         XCTAssertTrue(bottom.waitForExistence(timeout: 10))
         XCTAssertEqual(top.frame.height, 56, accuracy: 1)
         XCTAssertEqual(top.frame.minY, firstY, accuracy: 1)
-        XCTAssertEqual(bottom.frame.height, 48, accuracy: 1)
+        XCTAssertGreaterThan(bottom.frame.height, 0)
         XCTAssertEqual(viewport().frame.minY, top.frame.maxY, accuracy: 1)
         XCTAssertEqual(viewport().frame.maxY, bottom.frame.minY, accuracy: 1)
         try tap("Height: 56")
@@ -459,16 +520,16 @@ final class ControlTests: XCTestCase {
         let visible = app.textFields["Visible editor"]
         visible.typeText("retained")
         capture("resize-keyboard")
-        XCTAssertLessThanOrEqual(bottom.frame.maxY, app.keyboards.firstMatch.frame.minY + 1)
-        XCTAssertEqual(viewport().frame.maxY, bottom.frame.minY, accuracy: 1)
+        XCTAssertEqual(bottom.frame.maxY, app.frame.maxY, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(bottom.frame.minY, app.keyboards.firstMatch.frame.minY)
+        XCTAssertEqual(viewport().frame.maxY,
+            min(app.keyboards.firstMatch.frame.minY, bottom.frame.minY), accuracy: 1)
         visible.typeText("\n")
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
         try tap("Resize: on")
         try tap("Focus visible")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
-        // Keyboard appearance removes the residual bottom safe padding even
-        // when resizing is disabled. The bar stays at the container edge;
-        // it does not subtract the keyboard obstruction.
+        // Bare Text remains anchored; resize false leaves body geometry at D.
         XCTAssertEqual(bottom.frame.maxY, app.frame.maxY, accuracy: 1)
         XCTAssertEqual(viewport().frame.maxY, bottom.frame.minY, accuracy: 1)
         capture("no-resize-keyboard")

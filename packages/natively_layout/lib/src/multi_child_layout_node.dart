@@ -19,6 +19,7 @@ abstract class MultiChildLayoutNode extends LayoutNode {
   /// The callback configures current descendants and returns top overlap.
   factory MultiChildLayoutNode.measuredSlots({
     required bool Function(double topHeight, double bottomHeight) configureBody,
+    double Function()? bottomObstruction,
   }) = _MeasuredSlotLayoutNode;
 
   final List<LayoutNode> _children = [];
@@ -111,9 +112,13 @@ abstract class MultiChildLayoutNode extends LayoutNode {
 }
 
 class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
-  _MeasuredSlotLayoutNode({required this.configureBody});
+  _MeasuredSlotLayoutNode({
+    required this.configureBody,
+    this.bottomObstruction,
+  });
 
   final bool Function(double topHeight, double bottomHeight) configureBody;
+  final double Function()? bottomObstruction;
 
   String? _lastOverflowMessage;
 
@@ -132,6 +137,12 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     children[2].layout(barConstraints, parentUsesSize: true);
     final topHeight = children[1].size.height;
     final bottomHeight = children[2].size.height;
+    final obstruction = bottomObstruction?.call() ?? 0.0;
+    if (!obstruction.isFinite || obstruction < 0) {
+      throw StateError(
+        'Measured screen obstruction must be finite and nonnegative.',
+      );
+    }
     final overlapTop = configureBody(topHeight, bottomHeight);
     assert(() {
       final requiredHeight = (overlapTop ? 0.0 : topHeight) + bottomHeight;
@@ -154,7 +165,13 @@ class _MeasuredSlotLayoutNode extends MultiChildLayoutNode {
     // Reconciliation can replace the body node. Fetch it after configuration.
     final body = children[0];
     final bodyTop = overlapTop ? 0.0 : topHeight;
-    final bodyHeight = math.max(0.0, size.height - bodyTop - bottomHeight);
+    // The bar remains at the local bottom. Body exclusion accounts for the
+    // overlapping bar/keyboard regions once rather than adding their heights.
+    final contentBottom = math.max(
+      0.0,
+      size.height - math.max(obstruction, bottomHeight),
+    );
+    final bodyHeight = math.max(0.0, contentBottom - bodyTop);
     body.layout(
       BoxConstraints.tight(Size(size.width, bodyHeight)),
       parentUsesSize: true,

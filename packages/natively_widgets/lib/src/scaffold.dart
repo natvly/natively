@@ -18,7 +18,8 @@ import 'stack.dart';
 /// Optional finite screen composition with generic application-widget bars.
 ///
 /// The body retains unconsumed safe-area information. Bottom keyboard exclusion
-/// defaults to enabled. Bars are generic widgets rather than native chrome.
+/// defaults to enabled for the body/action pocket. The bottom bar stays at the
+/// local bottom when covered by the keyboard. Bars are generic widgets.
 class Scaffold extends StatelessWidget {
   const Scaffold({
     super.key,
@@ -52,9 +53,6 @@ class Scaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
     final resize = resizeToAvoidBottomInset ?? true;
-    final columnMedia = resize
-        ? media?.removeViewInsets(removeBottom: true)
-        : media;
     final color =
         backgroundColor ??
         (context.getInheritedWidgetOfExactType<Theme>() == null
@@ -62,27 +60,23 @@ class Scaffold extends StatelessWidget {
             : Theme.backgroundColorOf(context));
 
     Widget column = _ScaffoldSlots(
-      media: columnMedia,
+      media: media,
+      resize: resize,
       body: body,
       appBar: appBar,
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,
       extendBodyBehindAppBar: extendBodyBehindAppBar,
     );
-    if (columnMedia != null) {
-      column = MediaQuery(data: columnMedia, child: column);
+    if (media != null) {
+      column = MediaQuery(data: media, child: column);
     }
 
-    // Decoration is retained even when its colour becomes null. Padding uses
-    // incoming constraints; MediaQuery.size is never a sizing substitute.
+    // Retain both ancestors across keyboard/resize updates. The measured slots
+    // use full incoming constraints; only the body/action pocket excludes IME.
     return DecoratedBox(
       decoration: BoxDecoration(color: color),
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: resize ? media?.viewInsets.bottom ?? 0 : 0,
-        ),
-        child: column,
-      ),
+      child: Padding(padding: EdgeInsets.zero, child: column),
     );
   }
 }
@@ -92,6 +86,7 @@ class Scaffold extends StatelessWidget {
 class _ScaffoldSlots extends MultiChildLayoutWidget {
   const _ScaffoldSlots({
     required this.media,
+    required this.resize,
     required this.body,
     required this.appBar,
     required this.bottomNavigationBar,
@@ -100,6 +95,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
   });
 
   final MediaQueryData? media;
+  final bool resize;
   final Widget? body;
   final Widget? appBar;
   final Widget? bottomNavigationBar;
@@ -134,18 +130,29 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
         content: configuration.bottomNavigationBar,
         top: false,
         hasMedia: configuration.media != null,
+        preserveBottomViewPadding: !configuration.resize,
       ),
     ];
   }
 
   @override
-  MultiChildLayoutNode createLayoutNode() =>
-      MultiChildLayoutNode.measuredSlots(configureBody: _configureBody);
+  MultiChildLayoutNode createLayoutNode() => MultiChildLayoutNode.measuredSlots(
+    configureBody: _configureBody,
+    bottomObstruction: _bottomObstruction,
+  );
+
+  double _bottomObstruction() {
+    final configuration = widget as _ScaffoldSlots;
+    return configuration.resize
+        ? configuration.media?.viewInsets.bottom ?? 0
+        : 0;
+  }
 
   @override
   void update(covariant _ScaffoldSlots newWidget) {
     final previous = widget as _ScaffoldSlots;
     if (previous.media != newWidget.media ||
+        previous.resize != newWidget.resize ||
         !identical(previous.body, newWidget.body) ||
         !identical(
           previous.floatingActionButton,
@@ -168,6 +175,9 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
       removeTop: configuration.appBar != null,
       removeBottom: configuration.bottomNavigationBar != null,
     );
+    if (configuration.resize) {
+      residual = residual?.removeViewInsets(removeBottom: true);
+    }
     if (extended && residual != null) {
       residual = residual.copyWith(
         padding: residual.padding.copyWith(
@@ -287,11 +297,13 @@ class _ScaffoldBar extends StatelessWidget {
     required this.content,
     required this.top,
     required this.hasMedia,
+    this.preserveBottomViewPadding = false,
   });
 
   final Widget? content;
   final bool top;
   final bool hasMedia;
+  final bool preserveBottomViewPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -299,10 +311,13 @@ class _ScaffoldBar extends StatelessWidget {
     if (!hasMedia) return child;
 
     if (!top) {
-      return MediaQuery(
-        data: MediaQuery.of(context).removePadding(removeTop: true),
-        child: child,
-      );
+      var media = MediaQuery.of(context).removePadding(removeTop: true);
+      if (preserveBottomViewPadding && media.viewInsets.bottom != 0) {
+        media = media.copyWith(
+          padding: media.padding.copyWith(bottom: media.viewPadding.bottom),
+        );
+      }
+      return MediaQuery(data: media, child: child);
     }
 
     final present = content != null;

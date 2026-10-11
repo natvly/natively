@@ -29,7 +29,7 @@ import kotlin.math.ceil
 class CounterAcceptanceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
-    /** Focused spacing correction through the shared public Dart demo. */
+    /** Eight bottom-bar/keyboard/resize states through the shared public demo. */
     @Test
     fun scaffoldBottomSpacingPublicDemo() {
         instrumentation.startActivitySync(
@@ -127,7 +127,7 @@ class CounterAcceptanceTest {
             it === button("Action: 0") || it === scroll.parent } }
         val samples = org.json.JSONArray()
 
-        fun sample(name: String, safe: Boolean, keyboard: Boolean) {
+        fun sample(name: String, safe: Boolean, keyboard: Boolean, resize: Boolean = true) {
             await("Keyboard state: $name") { main { (host.sampleEnvironment().viewInsetsBottom > 0) == keyboard } }
             SystemClock.sleep(700)
             main {
@@ -147,16 +147,24 @@ class CounterAcceptanceTest {
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
                 )
                 assertEquals("Independent Android text measurement", independent.measuredHeight, bar.height)
-                val d = bar.height + if (safe) env.paddingBottom * density else 0.0
-                val end = root.bottom - env.viewInsetsBottom * density
-                assertEquals("Only explicit safe padding contributes D", end - d, rect(bar).top.toDouble(), 2.0)
-                assertEquals("Body ends at measured slot", rect(bar).top.toDouble(), rect(scroll).bottom.toDouble(), 2.0)
-                assertEquals("Action follows body", rect(bar).top - 16.0 * density, rect(action).bottom.toDouble(), 2.0)
+                val padding = if (!resize && keyboard) env.viewPaddingBottom else env.paddingBottom
+                val d = bar.height + if (safe) padding * density else 0.0
+                val obstruction = if (resize) env.viewInsetsBottom * density else 0.0
+                val end = root.bottom - maxOf(obstruction, d)
+                assertEquals("Only explicit safe padding contributes D", root.bottom - d, rect(bar).top.toDouble(), 2.0)
+                assertEquals("Body avoids max(K,D) once", end, rect(scroll).bottom.toDouble(), 2.0)
+                assertEquals("Action follows body", end - 16.0 * density, rect(action).bottom.toDouble(), 2.0)
+                if (keyboard) {
+                    assertTrue("Full software keyboard", env.viewInsetsBottom > root.height() / density / 4)
+                    assertTrue("Keyboard covers anchored bar", rect(bar).top >= root.bottom - env.viewInsetsBottom * density)
+                }
                 assertTrue("Retained editor/scroll/action/parent", retained.all { host.registry[it.key] === it.value })
                 fun r(v: View) = org.json.JSONArray(listOf(rect(v).left / density, rect(v).top / density,
                     v.width / density, v.height / density))
                 val json = org.json.JSONObject().apply {
                     put("phase", name)
+                    put("safeBar", safe)
+                    put("resize", resize)
                     put("textHeight", bar.height / density)
                     put("independentTextHeight", independent.measuredHeight / density)
                     put("D", d / density)
@@ -167,6 +175,9 @@ class CounterAcceptanceTest {
                     put("Pbottom", env.paddingBottom)
                     put("Vbottom", env.viewPaddingBottom)
                     put("Ibottom", env.viewInsetsBottom)
+                    put("P", org.json.JSONArray(listOf(env.paddingLeft, env.paddingTop, env.paddingRight, env.paddingBottom)))
+                    put("V", org.json.JSONArray(listOf(env.viewPaddingLeft, env.viewPaddingTop, env.viewPaddingRight, env.viewPaddingBottom)))
+                    put("I", org.json.JSONArray(listOf(env.viewInsetsLeft, env.viewInsetsTop, env.viewInsetsRight, env.viewInsetsBottom)))
                     put("retained", true)
                 }
                 samples.put(json)
@@ -179,15 +190,21 @@ class CounterAcceptanceTest {
             }
         }
 
-        sample("bare-hidden", false, false)
+        sample("bare-resize-hidden", false, false)
         tap("Bar safe: off")
-        sample("safe-hidden", true, false)
+        sample("safe-resize-hidden", true, false)
         tap("Focus visible")
-        sample("safe-keyboard", true, true)
+        sample("safe-resize-keyboard", true, true)
         tap("Bar safe: on")
-        sample("bare-keyboard", false, true)
+        sample("bare-resize-keyboard", false, true)
+        tap("Resize: on")
+        sample("bare-noresize-keyboard", false, true, false)
+        tap("Bar safe: off")
+        sample("safe-noresize-keyboard", true, true, false)
         tap("Hide keyboard")
-        sample("bare-restored", false, false)
+        sample("safe-noresize-hidden", true, false, false)
+        tap("Bar safe: on")
+        sample("bare-noresize-hidden", false, false, false)
         java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "bottom-spacing.json").writeText(samples.toString(2))
     }
 
@@ -256,7 +273,7 @@ class CounterAcceptanceTest {
             host.registry.values.filterIsInstance<android.widget.EditText>()
                 .first { it.hint?.toString() == "Visible editor" && within(it, route) }
         }
-        fun inspect(editor: android.widget.EditText, name: String, extended: Boolean, safeBody: Boolean, tall: Boolean = false) = main {
+        fun inspect(editor: android.widget.EditText, name: String, extended: Boolean, safeBody: Boolean, tall: Boolean = false, resize: Boolean = true, safeBar: Boolean = false) = main {
             val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(editor).requireView()
             val scroll = host.registry.values.filterIsInstance<NativelyScrollView>().first { within(editor, it) }
             val top = host.registry.values.filterIsInstance<TextView>().first { it.text.toString() == "Generic top slot" && within(it, route) }
@@ -273,20 +290,44 @@ class CounterAcceptanceTest {
             val density = editor.resources.displayMetrics.density
             val expectedTop = visible.top + if (extended && !safeBody) 0 else safeTop + ((if (tall) 80 else 56) * density).toInt()
             assertEquals("$name body top", expectedTop.toDouble(), rect(scroll).top.toDouble(), 2.0)
-            assertEquals("$name body bottom", rect(bottom).top.toDouble(), rect(scroll).bottom.toDouble(), 2.0)
-            assertTrue("$name actual IME exclusion", rect(bottom).bottom <= visible.bottom - obstruction + 2)
+            val persistentBottom = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout()).bottom
+            val localSafeBottom = maxOf(0, visible.bottom - maxOf(visible.top, window.bottom - persistentBottom))
+            val padding = if (!resize && obstruction > 0) localSafeBottom else maxOf(0, localSafeBottom - obstruction)
+            val d = bottom.height + if (safeBar) padding else 0
+            val contentBottom = visible.bottom - maxOf(if (resize) obstruction else 0, d)
+            assertEquals("$name bottom bar anchors to local bottom", (visible.bottom - d).toDouble(), rect(bottom).top.toDouble(), 2.0)
+            assertEquals("$name body avoids max(K,D) once", contentBottom.toDouble(), rect(scroll).bottom.toDouble(), 2.0)
+            val action = host.registry.values.filterIsInstance<Button>().first { it.text.toString().startsWith("Action:") && within(it, route) }
+            assertEquals("$name action endpoint", contentBottom - 16.0 * density, rect(action).bottom.toDouble(), 2.0)
+            if (obstruction > d) assertTrue("$name actual full IME covers anchored bar", rect(bottom).top >= window.bottom - ime)
+            val independent = TextView(bottom.context).apply {
+                text = bottom.text; typeface = bottom.typeface
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, bottom.textSize); includeFontPadding = false
+            }
+            independent.measure(View.MeasureSpec.makeMeasureSpec(bottom.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            assertEquals("$name independent native Text height", independent.measuredHeight, bottom.height)
             assertEquals("$name current top height", ((if (tall) 80 else 56) * density).toDouble(), top.height.toDouble(), 2.0)
             android.util.Log.i("EXTEND_NATIVE", org.json.JSONObject().apply {
                 put("checkpoint", name); put("route", visible.toShortString()); put("body", rect(scroll).toShortString())
                 put("top", rect(top).toShortString()); put("bottom", rect(bottom).toShortString()); put("ime", ime)
-                put("obstruction", obstruction); put("focus", editor.hasFocus()); put("text", editor.text)
+                put("obstruction", obstruction); put("D", d); put("resize", resize); put("safeBar", safeBar)
+                put("action", rect(action).toShortString()); put("retained", true)
+                put("focus", editor.hasFocus()); put("text", editor.text)
                 put("selection", "${editor.selectionStart}/${editor.selectionEnd}")
             }.toString())
         }
         val editor = editorIn("Natively Scaffold demo")
         val scroll = main { host.registry.values.filterIsInstance<NativelyScrollView>().first { within(editor, it) } }
-        val originals = main { host.registry.entries.filter { it.value === editor || it.value === scroll || (it.value as? Button)?.text.toString() == "Action: 0" }.map { it.key to it.value } }
+        val originals = main { host.registry.entries.filter { it.value === editor || it.value === scroll || it.value === scroll.parent || (it.value as? Button)?.text.toString() == "Action: 0" }.map { it.key to it.value } }
         fun retained() = main { for ((id, view) in originals) assertSame(view, host.registry[id]) }
+        fun screenshot(name: String) {
+            val file = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "keyboard-policy-$name.png")
+            automation.takeScreenshot()!!.let { shot ->
+                file.outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                shot.recycle()
+            }
+        }
 
         // Accessibility visibility does not establish that an overlay leaves a hit point.
         fun controlGeometry(title: String) = main {
@@ -368,9 +409,34 @@ class CounterAcceptanceTest {
         await("Full real IME") { main { editor.hasFocus() && editor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom > 400 } }
         shell("input text extended")
         await("Text and selection") { main { editor.text.toString() == "extended" && editor.selectionStart == 8 && editor.selectionEnd == 8 } }
-        inspect(editor, "root-keyboard", true, true); retained()
+        inspect(editor, "root-keyboard", true, true); retained(); screenshot("root-keyboard")
+        val safePoint = uncoveredControlPoint("Bar safe: off")
+        touch(safePoint.x.toFloat(), safePoint.y.toFloat())
+        inspect(editor, "root-safe-bar-keyboard", true, true, safeBar = true); retained()
+        val resizePoint = uncoveredControlPoint("Resize: on")
+        touch(resizePoint.x.toFloat(), resizePoint.y.toFloat())
+        inspect(editor, "root-resize-false-keyboard", true, true, resize = false, safeBar = true); retained()
+        val resizeOnPoint = uncoveredControlPoint("Resize: off")
+        touch(resizeOnPoint.x.toFloat(), resizeOnPoint.y.toFloat())
+        val barePoint = uncoveredControlPoint("Bar safe: on")
+        touch(barePoint.x.toFloat(), barePoint.y.toFloat())
         tap("Height: 56"); inspect(editor, "root-tall-keyboard", true, true, true); retained()
         main { assertTrue(editor.hasFocus()); assertEquals("extended", editor.text.toString()); assertEquals(8, editor.selectionStart) }
+        val finalPoint = uncoveredControlPoint("Focus final")
+        touch(finalPoint.x.toFloat(), finalPoint.y.toFloat())
+        val finalEditor = main { host.registry.values.filterIsInstance<android.widget.EditText>().first {
+            it.hint?.toString() == "Final editor" && within(it, scroll) } }
+        await("Final field revealed above full software IME") { main {
+            val keyboardTop = activity.windowManager.currentWindowMetrics.bounds.bottom -
+                finalEditor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom
+            finalEditor.hasFocus() && rect(finalEditor).bottom <= keyboardTop && rect(finalEditor).top >= rect(scroll).top
+        } }
+        shell("input text final")
+        await("Final editor genuine input") { main { finalEditor.text.toString() == "final" } }
+        val visiblePoint = uncoveredControlPoint("Focus visible")
+        touch(visiblePoint.x.toFloat(), visiblePoint.y.toFloat())
+        await("Original editor focus restored") { main { editor.hasFocus() } }
+        retained()
         // A genuine drag is native-owned; no direct scrollTo or Dart callback.
         val bounds = main { rect(scroll) }; val x = bounds.left + bounds.width() * 0.1f
         val down = SystemClock.uptimeMillis(); val from = bounds.top + bounds.height() * 0.8f; val to = bounds.top + bounds.height() * 0.2f
@@ -392,16 +458,36 @@ class CounterAcceptanceTest {
         await("Smaller sheet public content") { node("Scaffold sheet demo") != null }
         main { assertEquals("Opening sheet must not tap the appBar", barCount, barButton.text.toString()) }
         val sheetEditor = editorIn("Scaffold sheet demo")
+        val sheetOriginals = main {
+            val sheetScroll = host.registry.values.filterIsInstance<NativelyScrollView>().first { within(sheetEditor, it) }
+            val route = androidx.fragment.app.FragmentManager.findFragment<androidx.fragment.app.Fragment>(sheetEditor).requireView()
+            // ADR-0023 permits a collapsed sheet's raw off-window tail.
+            val sheetViewport = android.graphics.Rect()
+            assertTrue("Sheet has a visible measured viewport", route.getGlobalVisibleRect(sheetViewport))
+            val windowOrigin = IntArray(2)
+            route.rootView.getLocationOnScreen(windowOrigin)
+            sheetViewport.offset(windowOrigin[0], windowOrigin[1])
+            assertTrue("Sheet viewport intersects its window", sheetViewport.intersect(rect(route.rootView)))
+            assertTrue("Sheet measured viewport smaller than root", sheetViewport.height() < rect(host.rootView!!).height())
+            android.util.Log.i("EXTEND_VIEWPORT", org.json.JSONObject().apply {
+                put("rawRoute", rect(route).toShortString()); put("visibleRoute", sheetViewport.toShortString())
+                put("root", rect(host.rootView!!).toShortString())
+            }.toString())
+
+            host.registry.entries.filter { it.value === sheetEditor || it.value === sheetScroll || it.value === sheetScroll.parent ||
+                (it.value is Button && (it.value as Button).text.toString().startsWith("Action:") && within(it.value, route)) }.map { it.key to it.value }
+        }
         tap("Top: off"); tap("Bottom: off"); tap("Extend: off"); tap("SafeArea: off")
         inspect(sheetEditor, "sheet-extended", true, true)
         tap("Focus visible")
         await("Sheet full IME") { main { sheetEditor.hasFocus() && sheetEditor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom > 400 } }
         shell("input text sheet")
         await("Sheet native edit") { main { sheetEditor.text.toString() == "sheet" } }
-        inspect(sheetEditor, "sheet-keyboard", true, true)
+        inspect(sheetEditor, "sheet-keyboard", true, true); screenshot("sheet-keyboard")
         shell("input keyevent BACK")
         await("Sheet hide propagation") { main { sheetEditor.rootWindowInsets!!.getInsets(android.view.WindowInsets.Type.ime()).bottom == 0 } }
         inspect(sheetEditor, "sheet-hidden", true, true)
+        main { for ((id, view) in sheetOriginals) assertSame("Sheet retained native identity", view, host.registry[id]) }
         tap("Extend: on"); inspect(sheetEditor, "sheet-restored", false, true)
         tap("Dismiss sheet")
         await("Parent restored") { node("Natively Scaffold demo") != null }
@@ -489,8 +575,10 @@ class CounterAcceptanceTest {
             val bottomSafe = maxOf(0, minOf(visible.bottom, window.bottom) - maxOf(visible.top, window.bottom - safe.bottom))
             val residual = maxOf(0, bottomSafe - obstruction)
             val density = action.resources.displayMetrics.density
-            val expectedBottom = visible.bottom - (if (resize) obstruction else 0) - residual -
-                (if (bars) 48 * density else 0f) - 16 * density
+            val bottomHeight = if (bars) host.registry.values.filterIsInstance<TextView>()
+                .first { it.text.toString() == "Generic bottom slot" && within(it, route) }.height else 0
+            val expectedBottom = visible.bottom - maxOf(if (resize) obstruction else 0, bottomHeight) -
+                (if (bars) 0 else residual) - 16 * density
             val actual = rect(action)
             assertEquals("$name bottom", expectedBottom.toDouble(), actual.bottom.toDouble(), 2.0)
             assertEquals("$name trailing", (visible.right - 16 * density).toDouble(), actual.right.toDouble(), 2.0)
@@ -760,10 +848,7 @@ class CounterAcceptanceTest {
                 minOf(area.bottom, window.bottom) - maxOf(area.top, keyboardTop)) else 0
             val safeTop = maxOf(0,
                 minOf(area.bottom, window.top + bars.top) - maxOf(area.top, window.top))
-            val safeBottom = maxOf(0,
-                minOf(area.bottom, window.bottom) - maxOf(area.top, window.bottom - bars.bottom))
-            val residualBottom = maxOf(0, safeBottom - overlap)
-            val expectedBottom = area.bottom - (if (resize) overlap else 0) - residualBottom
+            val expectedBottom = area.bottom
             val viewport = rect(scroll)
             val top = rect(label("Generic top slot"))
             val bottom = rect(label("Generic bottom slot"))
@@ -792,8 +877,16 @@ class CounterAcceptanceTest {
             if (failures != null && expectedBottom != bottom.bottom) {
                 failures.add("$name bottom content expected:$expectedBottom actual:${bottom.bottom}")
             } else assertEquals("$name bottom content", expectedBottom, bottom.bottom)
-            assertEquals("$name bottom height", (48 * scroll.density).toInt(), bottom.height())
-            assertEquals("$name body bottom", bottom.top, viewport.bottom)
+            val bottomView = label("Generic bottom slot")
+            val intrinsic = TextView(bottomView.context).apply {
+                text = bottomView.text; typeface = bottomView.typeface
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, bottomView.textSize)
+                includeFontPadding = false
+            }
+            intrinsic.measure(View.MeasureSpec.makeMeasureSpec(bottom.width(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            assertEquals("$name bottom text height", intrinsic.measuredHeight, bottom.height())
+            assertEquals("$name body bottom", area.bottom - maxOf(if (resize) overlap else 0, bottom.height()), viewport.bottom)
             area
         }
 

@@ -28,7 +28,7 @@ class _Probe extends StatelessWidget {
 
 void main() {
   // Expected rectangles and fields come from the approved, manually calculated
-  // Section 5 examples, independently of Scaffold's implementation/transforms.
+  // keyboard-policy examples, independently of the implementation.
   final cases =
       <
         (
@@ -47,9 +47,10 @@ void main() {
         )
       >[
         ('no keyboard', 24, 20, 20, 0, true, 800, 80, 48, 672, 0, 0),
-        ('small', 24, 10, 20, 10, true, 790, 80, 48, 662, 0, 0),
-        ('equal', 24, 0, 20, 20, true, 780, 80, 48, 652, 0, 0),
-        ('large', 24, 0, 20, 300, true, 500, 80, 48, 372, 0, 0),
+        ('small', 24, 10, 20, 10, true, 790, 80, 48, 672, 0, 0),
+        ('equal safe inset', 24, 0, 20, 20, true, 780, 80, 48, 672, 0, 0),
+        ('equal bar height', 24, 0, 20, 48, true, 752, 80, 48, 672, 0, 0),
+        ('large', 24, 0, 20, 300, true, 500, 80, 48, 420, 0, 0),
         ('no resize', 24, 0, 20, 300, false, 800, 80, 48, 672, 20, 300),
       ];
 
@@ -122,18 +123,17 @@ void main() {
         );
         if (bars) {
           expect(boxes.first.frame, Rect.fromLTWH(0, top, 400, 56));
-          expect(
-            boxes[1].frame,
-            Rect.fromLTWH(0, columnHeight - bottomHeight, 400, 48),
-          );
+          expect(boxes[1].frame, Rect.fromLTWH(0, 800 - bottomHeight, 400, 48));
           expect(observed['top']!.padding, EdgeInsets.only(bottom: bottom));
-          expect(observed['bottom']!.padding, EdgeInsets.only(bottom: bottom));
           expect(
-            observed['top']!.viewPadding.bottom,
-            resize
-                ? (persistent - inset).clamp(0, double.infinity)
-                : persistent,
+            observed['bottom']!.padding,
+            EdgeInsets.only(
+              bottom: !resize && inset != 0 ? persistent : bottom,
+            ),
           );
+          expect(observed['top']!.viewPadding.bottom, persistent);
+          expect(observed['top']!.viewInsets.bottom, inset);
+          expect(observed['bottom']!.viewInsets.bottom, inset);
         }
         final media = observed['body']!;
         expect(
@@ -212,9 +212,9 @@ void main() {
           ),
           top: 40,
           bottom: 30,
-          body: const Rect.fromLTWH(0, 40, 400, 310),
+          body: const Rect.fromLTWH(0, 40, 400, 340),
           topContent: const Rect.fromLTWH(0, 0, 400, 40),
-          bottomContent: const Rect.fromLTWH(0, 350, 400, 30),
+          bottomContent: const Rect.fromLTWH(0, 470, 400, 30),
           residualPadding: EdgeInsets.zero,
           residualViewPadding: EdgeInsets.zero,
         ),
@@ -228,9 +228,9 @@ void main() {
           ),
           top: 56,
           bottom: 48,
-          body: const Rect.fromLTWH(0, 64, 400, 678),
+          body: const Rect.fromLTWH(0, 64, 400, 688),
           topContent: const Rect.fromLTWH(0, 8, 400, 56),
-          bottomContent: const Rect.fromLTWH(0, 742, 400, 48),
+          bottomContent: const Rect.fromLTWH(0, 752, 400, 48),
           residualPadding: EdgeInsets.zero,
           residualViewPadding: const EdgeInsets.only(top: 22, bottom: 23),
         ),
@@ -292,11 +292,11 @@ void main() {
         if (c.name == 'independent overrides') {
           expect(
             observed['top']!.viewPadding,
-            const EdgeInsets.only(top: 22, bottom: 30),
+            const EdgeInsets.only(top: 22, bottom: 40),
           );
           expect(
             observed['bottom']!.viewPadding,
-            const EdgeInsets.only(top: 22, bottom: 30),
+            const EdgeInsets.only(top: 22, bottom: 40),
           );
         }
         root.deactivate();
@@ -580,6 +580,8 @@ void main() {
       final p = name == 'hidden' ? 20.0 : (name == 'partial' ? 10.0 : 0.0);
       final i = name == 'hidden' ? 0.0 : (name == 'partial' ? 10.0 : 300.0);
       final h = ((c['text']! as List<Object?>)[3]! as num).toDouble();
+      final contentBottom = ((c['body']! as List<Object?>)[3]! as num)
+          .toDouble();
       // An independently generated Ahem oracle injects intrinsic information;
       // UIKit/Android independently verify their own font metrics, not Ahem.
       final measurement = FakeIntrinsicMeasurementService()
@@ -625,14 +627,14 @@ void main() {
         expect(d, (c['bottom']! as List<Object?>)[3]);
         expect(
           text.frame,
-          Rect.fromLTWH(safe ? 3 : 0, 800 - i - d, safe ? 393 : 400, h),
+          Rect.fromLTWH(safe ? 3 : 0, 800 - d, safe ? 393 : 400, h),
         );
         expect(observed['bottom']!.padding, EdgeInsets.fromLTRB(3, 0, 4, p));
         expect(
           observed['bottom']!.viewPadding,
-          EdgeInsets.fromLTRB(3, 0, 4, 20 - i.clamp(0, 20)),
+          const EdgeInsets.fromLTRB(3, 0, 4, 20),
         );
-        expect(observed['bottom']!.viewInsets, EdgeInsets.zero);
+        expect(observed['bottom']!.viewInsets.bottom, i);
         expect(
           observed['body']!.padding,
           EdgeInsets.fromLTRB(3, extended ? 80 : 0, 4, 0),
@@ -646,15 +648,132 @@ void main() {
             0,
             extended ? 0 : 80,
             400,
-            800 - i - d - (extended ? 0 : 80),
+            contentBottom - (extended ? 0 : 80),
           ),
         );
-        expect(boxes[1].frame, Rect.fromLTWH(340, 800 - i - d - 56, 40, 40));
+        expect(boxes[1].frame, Rect.fromLTWH(340, contentBottom - 56, 40, 40));
         root.deactivate();
         root.unmount();
       }
     }
   });
+
+  const policyPath =
+      'docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/bottom-keyboard-policy.json';
+  final policyFile = File(policyPath).existsSync()
+      ? File(policyPath)
+      : File('../../$policyPath');
+  final policyCases =
+      jsonDecode(policyFile.readAsStringSync()) as List<Object?>;
+  // Literal inputs from the retained independent 16-case Flutter run. Bottom
+  // extension cases remain evidence for Phase 15E, without admitting that API.
+  const inputs = <String, (double, double, double, bool, bool)>{
+    'hidden': (20, 20, 0, true, false),
+    'short': (10, 20, 10, true, false),
+    'equal': (0, 20, 48, true, false),
+    'tall': (0, 20, 300, true, false),
+    'resizeFalse': (0, 20, 300, false, false),
+    'safeShort': (10, 20, 10, true, true),
+    'safeResizeFalse': (0, 20, 300, false, true),
+    'overrideSafe': (7, 40, 10, true, true),
+    'nullShort': (10, 20, 10, true, false),
+    'zeroHidden': (20, 20, 0, true, false),
+    'bothTall': (0, 20, 300, true, false),
+    'smaller': (0, 20, 180, true, false),
+  };
+  for (final value in policyCases) {
+    final c = value! as Map<String, Object?>;
+    final name = c['name']! as String;
+    final input = inputs[name];
+    if (input == null) continue;
+
+    test('corrected keyboard policy / pinned oracle: $name', () {
+      final observed = <String, MediaQueryData>{};
+      final (p, v, i, resize, safe) = input;
+      final smaller = name == 'smaller';
+      final bar = name == 'nullShort'
+          ? null
+          : _Probe('bottom', observed, height: name == 'zeroHidden' ? 0 : 48);
+      final root =
+          NativeControlRoot(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: MediaQuery(
+                  data: MediaQueryData(
+                    size: const Size(400, 800),
+                    padding: EdgeInsets.only(bottom: p),
+                    viewPadding: EdgeInsets.only(bottom: v),
+                    viewInsets: EdgeInsets.only(bottom: i),
+                  ),
+                  child: Scaffold(
+                    resizeToAvoidBottomInset: resize,
+                    extendBodyBehindAppBar: name == 'bothTall',
+                    appBar: SizedBox(height: smaller ? 56 : 80),
+                    bottomNavigationBar: safe
+                        ? SafeArea(top: false, child: bar!)
+                        : bar,
+                    body: _Probe('body', observed),
+                    floatingActionButton: const SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: DecoratedBox(decoration: BoxDecoration()),
+                    ),
+                  ),
+                ),
+              ),
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..mount(null, null);
+      addTearDown(() {
+        root.deactivate();
+        root.unmount();
+      });
+      root.layoutNode.layout(
+        BoxConstraints.tight(Size(400, smaller ? 420 : 800)),
+      );
+      final snapshot = root.materialise(root);
+      final leaves = snapshot[const NativeNodeId(1)]!.children
+          .map((id) => snapshot[id]!)
+          .toList();
+      final body = leaves[0].frame;
+      expect([body.left, body.top, body.width, body.height], c['body']);
+      final action = leaves[1].frame;
+      final expectedAction = switch (name) {
+        // Preserve Natively's admitted residual-SafeArea generic action pocket.
+        // Material endFloat handles absent/zero bars differently.
+        'nullShort' => [344.0, 724.0, 40.0, 40.0],
+        'zeroHidden' => [344.0, 744.0, 40.0, 40.0],
+        _ => c['action'],
+      };
+      expect([
+        action.left,
+        action.top,
+        action.width,
+        action.height,
+      ], expectedAction);
+      final bodyMedia = observed['body']!;
+      expect([
+        bodyMedia.padding.top,
+        bodyMedia.padding.bottom,
+        bodyMedia.viewPadding.bottom,
+        bodyMedia.viewInsets.bottom,
+      ], c['bodyMedia']);
+      if (bar != null) {
+        final expectedBar = c['bar']! as List<Object?>;
+        final bottom = leaves.last.frame;
+        expect(bottom.top, expectedBar[1]);
+        expect(bottom.height, name == 'zeroHidden' ? 0 : 48);
+        final bottomMedia = observed['bottom']!;
+        // Explicit SafeArea removes its padding before the child reads media.
+        expect(
+          bottomMedia.padding.bottom,
+          safe ? 0 : (c['barMedia']! as List)[0],
+        );
+        expect(bottomMedia.viewPadding.bottom, safe ? v - (resize ? p : v) : v);
+        expect(bottomMedia.viewInsets.bottom, i);
+      }
+    });
+  }
 
   for (final bottom in [null, const SizedBox.shrink()]) {
     test(

@@ -7,6 +7,60 @@ import 'package:natively_widgets/src/navigation/presentation_root.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'resize-false reveal excludes only actual viewport keyboard overlap',
+    () async {
+      final focus = FocusNode();
+      final root =
+          NativeControlRoot(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: MediaQuery(
+                  data: const MediaQueryData(
+                    size: Size(400, 800),
+                    viewInsets: EdgeInsets.only(bottom: 300),
+                  ),
+                  child: Scaffold(
+                    resizeToAvoidBottomInset: false,
+                    appBar: const SizedBox(height: 80),
+                    bottomNavigationBar: const SizedBox(height: 48),
+                    body: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 500),
+                          SizedBox(
+                            height: 40,
+                            child: TextField(focusNode: focus),
+                          ),
+                          const SizedBox(height: 400),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ).createElement()
+            ..assignScheduler(DeterministicScheduler())
+            ..mount(null, null);
+      addTearDown(() {
+        root.deactivate();
+        root.unmount();
+        focus.dispose();
+      });
+      root.layoutNode.layout(BoxConstraints.tight(const Size(400, 800)));
+      focus.requestFocus();
+      await Future<void>.delayed(Duration.zero);
+      final reveal = root
+          .stagePendingMutations()
+          .whereType<EnsureVisibleMutation>()
+          .single;
+      // Viewport is root 80..752; keyboard occupies 500..800. Intersection=252.
+      expect(reveal.viewportInsets, const EdgeInsets.only(bottom: 252));
+      expect(reveal.descendantRect, const Rect.fromLTWH(0, 500, 400, 40));
+    },
+  );
+
   for (final lazy in [false, true]) {
     test(
       'resize, zero residual insets, unchanged rebuild / lazy=$lazy',

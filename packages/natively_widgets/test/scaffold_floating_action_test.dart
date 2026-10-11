@@ -144,8 +144,8 @@ void main() {
           inset: 300,
           bars: true,
           resize: true,
-          body: const Rect.fromLTWH(0, 80, 400, 372),
-          actionY: 388,
+          body: const Rect.fromLTWH(0, 80, 400, 420),
+          actionY: 436,
           bodyP: 0,
           bodyV: 0,
           bodyI: 0,
@@ -343,7 +343,7 @@ void main() {
     root.layoutNode.layout(BoxConstraints.tight(const Size(360, 500)));
     expect(
       root.materialise(root).nodes.values.last.frame,
-      const Rect.fromLTWH(288, 286, 56, 48),
+      const Rect.fromLTWH(288, 316, 56, 48),
     );
     root.deactivate();
     root.unmount();

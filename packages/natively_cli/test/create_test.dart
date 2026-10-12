@@ -173,7 +173,7 @@ void main() {
           ))!,
         ).parent.parent.parent.parent;
         final sourceBootstrap = File(
-          '${cliSource.path}/example/counter/ios/Runner/AppDelegate.swift',
+          '${cliSource.path}/examples/counter/ios/Runner/AppDelegate.swift',
         ).readAsStringSync();
         expect(
           File(

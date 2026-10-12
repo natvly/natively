@@ -23,7 +23,7 @@ accounts for this existing hierarchy without changing navigation coordination.
 
 | Trace boundary | Source inspected / observed evidence |
 |---|---|
-| A. Native transition owner | [NativelyViewController](../../example/counter/ios/Runner/AppDelegate.swift), `viewWillTransition`. Test observation confirmed this same instance is the host's presentation controller and root owner. It receives UIKit's coordinator before its bounds change. |
+| A. Native transition owner | [NativelyViewController](../../examples/counter/ios/Runner/AppDelegate.swift), `viewWillTransition`. Test observation confirmed this same instance is the host's presentation controller and root owner. It receives UIKit's coordinator before its bounds change. |
 | B. Measured bounds/safe area | The alongside closure observes actual target `view.bounds` and safe-area values. Portrait: `402 × 874`, top 62/bottom 34; landscape: `874 × 402`, top 20/left 62/right 62/bottom 20. No screen dimensions, swaps or guessed insets are used in production. |
 | C. Native → Dart environment | [host sampleEnvironment / updateEnvironment](../../native/ios/Sources/NativelyIos/NativelyIosHost.swift), lines 2482/2605, publish deduplicated root NATE v3 (192 bytes). [route controller](../../native/ios/Sources/NativelyIos/NativelyPageNavigation.swift), lines 1117–1142, measures its own view and publishes route NATE v2 (176 bytes). [bootstrap](../../packages/natively/lib/src/bootstrap.dart), lines 375/855/864, updates root constraints/dependencies and consumes existing internal platform-frame events. Route media retains its existing presentation-root owner. |
 | D. Layout and commit | [RuntimeSession](../../packages/natively_runtime/lib/src/runtime_adapter.dart), `requestFlush` / `flushPendingNow`, preserves pending-work coalescing, idle-engine guard and scheduled-generation invalidation. Existing isolate-local FFI delivery runs on the platform thread. Canonical engine/layout/materialization remains unchanged. |
@@ -53,7 +53,7 @@ The earlier `before-native/` attachment used Xcode's parallel simulator clone;
 
 ## Exact correction and ownership
 
-Only production change: [Runner's existing NativelyViewController](../../example/counter/ios/Runner/AppDelegate.swift),
+Only production change: [Runner's existing NativelyViewController](../../examples/counter/ios/Runner/AppDelegate.swift),
 lines 18–44. It forwards `viewWillTransition` to `super`, then registers a weak
 alongside animation closure. It verifies the current host controller/root and
 actual measured target bounds before doing the following:
@@ -201,7 +201,7 @@ Files changed relative to task start:
 - Tests: `example/counter/ios/RunnerTests/RunnerTests.swift` and `tool/ios_navigation_control/ControlTests.swift` (rotation additions only; preceding Scaffold work preserved).
 - Created: this task record and `docs/tasks/phase_15_rotation_evidence/`.
 
-The unchanged [public demo](../../example/counter/lib/theme_demo.dart) SHA-256 is
+The unchanged [public demo](../../examples/counter/lib/theme_demo.dart) SHA-256 is
 `976dea435acaf357ec6ced2f2f960083a986deb976ec2a3cca69a26b02a293cf`.
 All other task-start file hashes remain unchanged, including temporary diagnostic
 targets after restoration. This does not describe every pre-existing branch change.

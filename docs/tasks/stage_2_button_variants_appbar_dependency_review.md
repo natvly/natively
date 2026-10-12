@@ -78,7 +78,7 @@ Accepted decisions inspected: [0001](../adr/0001-layout-in-dart-no-yoga.md),
 
 **Source:** compatible callback replacement already preserves the native ID and
 emits no native change in [native_controls_test.dart](../../packages/natively_widgets/test/native_controls_test.dart).
-[Existing examples](../../example/counter/lib/environment_surface.dart) explicitly
+[Existing examples](../../examples/counter/lib/environment_surface.dart) explicitly
 provide finite height/width constraints rather than intrinsic button sizing.
 Changing Button's native factory, padding, naming, default style or measurement
 would affect those applications; none is proposed for the state-only slice.
@@ -330,12 +330,12 @@ existing measurement does not resolve the button's internal layout.
 
 ## 5. Verified Android capabilities
 
-**Source:** [Counter dependencies](../../example/counter/android/app/build.gradle.kts)
+**Source:** [Counter dependencies](../../examples/counter/android/app/build.gradle.kts)
 already contain Material Components **1.13.0**; its cached POM brings AppCompat
 **1.7.0**. Actual pinned FlutterExtension supplies compile/target 36 and min 24.
-[MainActivity](../../example/counter/android/app/src/main/kotlin/com/natively/counter/MainActivity.kt)
-is FragmentActivity. [Day theme](../../example/counter/android/app/src/main/res/values/styles.xml)
-and [night theme](../../example/counter/android/app/src/main/res/values-night/styles.xml)
+[MainActivity](../../examples/counter/android/app/src/main/kotlin/com/natively/counter/MainActivity.kt)
+is FragmentActivity. [Day theme](../../examples/counter/android/app/src/main/res/values/styles.xml)
+and [night theme](../../examples/counter/android/app/src/main/res/values-night/styles.xml)
 use framework NoTitleBar themes, not Material/AppCompat themes.
 
 **Platform / Source:** [MaterialButton](https://developer.android.com/reference/com/google/android/material/button/MaterialButton)

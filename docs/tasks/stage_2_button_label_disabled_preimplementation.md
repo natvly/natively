@@ -50,7 +50,7 @@ Existing abstractions inspected:
 | [NativelyEngine](../../packages/natively_engine/lib/src/engine.dart) | Existing rebuild/layout/materialise/commit transaction. No changes. |
 | [iOS host](../../native/ios/Sources/NativelyIos/NativelyIosHost.swift) | Admit Button bool/null `enabled`; set/reset `UIButton.isEnabled`; existing system-button factory, targets, validation and registry. Non-UIKit test shim gains the same bool storage. |
 | [Android host](../../native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt) | Admit Button bool/null `enabled`; existing `View.isEnabled` setter, framework Button factory, listeners and registry. |
-| Existing Counter and test infrastructure | One shared [Dart entrypoint](../../example/counter/lib/button_demo.dart), dedicated private widget classes, mounted UIKit inspection/external XCUITest and Android public-runtime instrumentation. |
+| Existing Counter and test infrastructure | One shared [Dart entrypoint](../../examples/counter/lib/button_demo.dart), dedicated private widget classes, mounted UIKit inspection/external XCUITest and Android public-runtime instrumentation. |
 
 Reason a new abstraction is necessary: **none in production**. Private demo
 widgets and focused test fixtures use the existing owners. No scheduler, event

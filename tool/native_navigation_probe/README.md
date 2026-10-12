@@ -8,7 +8,7 @@ capability passed. See [the report](../../docs/tasks/phase_14_platform_capabilit
 From the repository root, with the Android SDK and Java configured:
 
 ```sh
-example/counter/android/gradlew -p tool/native_navigation_probe/android assembleDebug assembleDebugAndroidTest
+examples/counter/android/gradlew -p tool/native_navigation_probe/android assembleDebug assembleDebugAndroidTest
 adb install -r tool/native_navigation_probe/android/build/outputs/apk/debug/native-navigation-capability-probe-debug.apk
 adb install -r tool/native_navigation_probe/android/build/outputs/apk/androidTest/debug/native-navigation-capability-probe-debug-androidTest.apk
 adb shell am instrument -w -r -e class com.natively.probe.ModalCapabilityTest com.natively.probe.test/androidx.test.runner.AndroidJUnitRunner
@@ -24,7 +24,7 @@ MATCH_PARENT window are necessary to reproduce the full-screen case. The held
 progress screenshot needs visual review: the test does not assert the absence of
 all possible compositor-level animations from view transforms alone.
 
-The iOS fixture is in the existing counter XCTest target. From `example/counter/ios`:
+The iOS fixture is in the existing counter XCTest target. From `examples/counter/ios`:
 
 ```sh
 xcodebuild test -workspace Runner.xcworkspace -scheme Runner \

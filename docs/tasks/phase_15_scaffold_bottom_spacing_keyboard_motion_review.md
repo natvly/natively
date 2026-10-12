@@ -36,7 +36,7 @@ Existing abstractions inspected:
 | [Bootstrap](../../packages/natively/lib/src/bootstrap.dart), [runtime adapter](../../packages/natively_runtime/lib/src/runtime_adapter.dart) | Environment delivery, staged constraints, coalesced pending flush and `__natively_runtime_frame__` handoff. |
 | [Engine](../../packages/natively_engine/lib/src/engine.dart), [dirty queue](../../packages/natively_engine/lib/src/dirty_queue.dart) | Rebuild → Layout, including ADR-0035 scoped configuration → Materialise → one canonical Commit. |
 | iOS host: `sampleEnvironment`, keyboard observers, `applyMutations` | Screen-to-local keyboard intersection, existing environment channel, retained UIKit frame/property updates. |
-| [iOS pages](../../native/ios/Sources/NativelyIos/NativelyPageNavigation.swift), [application rotation handoff](../../example/counter/ios/Runner/AppDelegate.swift) | Native measured route bounds; precedent for applying canonical frames inside a UIKit transition. |
+| [iOS pages](../../native/ios/Sources/NativelyIos/NativelyPageNavigation.swift), [application rotation handoff](../../examples/counter/ios/Runner/AppDelegate.swift) | Native measured route bounds; precedent for applying canonical frames inside a UIKit transition. |
 | iOS `NativelyScrollView` | Native gestures, focused reveal, temporary keyboard range and hide cleanup. |
 
 Reason a new abstraction is necessary: **none established**. Spacing can change

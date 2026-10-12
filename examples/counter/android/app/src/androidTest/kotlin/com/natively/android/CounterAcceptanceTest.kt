@@ -29,6 +29,664 @@ import kotlin.math.ceil
 class CounterAcceptanceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
+    @Test
+    fun ordinaryTextScalePublicDemo() {
+        val intent = Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        instrumentation.startActivitySync(intent)
+        val host = NativelyAndroidHost.shared
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+
+        fun await(message: String, condition: () -> Boolean) {
+            val deadline = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < deadline) {
+                SystemClock.sleep(50)
+            }
+            assertTrue(message, condition())
+        }
+
+        fun label(prefix: String) = host.registry.values.filterIsInstance<TextView>().firstOrNull {
+            it !is Button && it.text.toString().startsWith(prefix)
+        }
+
+        fun bounds(view: View): android.graphics.Rect {
+            val position = IntArray(2)
+            view.getLocationOnScreen(position)
+            return android.graphics.Rect(
+                position[0], position[1], position[0] + view.width, position[1] + view.height
+            )
+        }
+
+        fun input(down: Long, action: Int, x: Float, y: Float) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try {
+                assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true))
+            } finally {
+                event.recycle()
+            }
+        }
+
+        fun reveal(view: View): android.graphics.Rect {
+            for (attempt in 0..7) {
+                val (viewport, target) = main {
+                    var ancestor = view.parent
+                    while (ancestor !is NativelyScrollView && ancestor != null) {
+                        ancestor = ancestor.parent
+                    }
+                    val scroll = ancestor as? NativelyScrollView
+                        ?: throw AssertionError("Missing native scroll viewport")
+                    val visible = android.graphics.Rect()
+                    assertTrue("Scroll viewport is displayed", scroll.getGlobalVisibleRect(visible))
+                    visible to bounds(view)
+                }
+                if (viewport.contains(target)) {
+                    main {
+                        val visible = android.graphics.Rect()
+                        assertTrue(view.getGlobalVisibleRect(visible))
+                        assertTrue("Whole measured target uncovered", visible.contains(target))
+                        assertTrue("Current input window", view.hasWindowFocus())
+                    }
+                    return target
+                }
+                if (attempt == 7) break
+
+                val x = viewport.left + viewport.width() * 0.08f
+                val earlier = target.centerY() < viewport.centerY()
+                val from = viewport.top + viewport.height() * if (earlier) 0.2f else 0.8f
+                val to = viewport.top + viewport.height() * if (earlier) 0.8f else 0.2f
+                val down = SystemClock.uptimeMillis()
+                input(down, MotionEvent.ACTION_DOWN, x, from)
+                for (step in 1..12) {
+                    SystemClock.sleep(35)
+                    input(down, MotionEvent.ACTION_MOVE, x, from + (to - from) * step / 12)
+                }
+                input(down, MotionEvent.ACTION_UP, x, to)
+                SystemClock.sleep(350)
+            }
+            throw AssertionError("Text scale target is not uncovered after seven native touch scrolls")
+        }
+
+        await("Public Dart ordinary Text mounted") {
+            main { label("Styled native TextButton") != null }
+        }
+        val rows = main {
+            listOf(label("Styled native TextButton")!!, label("Styled phase:")!!, label("Input hover:")!!)
+        }
+        val identities = main {
+            rows.map { row -> host.registry.entries.single { it.value === row }.key }
+        }
+        val parents = main { rows.map { it.parent } }
+        val action = main {
+            host.registry.values.filterIsInstance<Button>().single {
+                it.contentDescription?.toString() == "Styled action"
+            }
+        }
+        val actionId = main { host.registry.entries.single { it.value === action }.key }
+
+        for ((step, scale) in listOf(1.0, 1.5, 1.0).withIndex()) {
+            await("Scale $scale reaches all public Text rows") {
+                main { rows.all { kotlin.math.abs(it.textSize - 14 * scale * host.density) < 0.1 } }
+            }
+            reveal(rows.first())
+            main {
+                for ((index, row) in rows.withIndex()) {
+                    assertSame(row, host.registry[identities[index]])
+                    assertSame(parents[index], row.parent)
+
+                    // Stock TextView at the measured width, independent of the host measurement factory.
+                    val reference = TextView(row.context).apply {
+                        text = row.text
+                        typeface = Typeface.DEFAULT
+                        setTextSize(
+                            android.util.TypedValue.COMPLEX_UNIT_PX,
+                            (14 * scale * host.density).toFloat()
+                        )
+                        includeFontPadding = false
+                        setPadding(0, 0, 0, 0)
+                    }
+                    reference.measure(
+                        View.MeasureSpec.makeMeasureSpec(row.width, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                    )
+                    assertTrue("Native content fits allocated Text", row.height >= reference.measuredHeight)
+                    assertEquals(
+                        reference.measuredHeight.toDouble(), row.height.toDouble(), ceil(host.density.toDouble())
+                    )
+                    if (index > 0) {
+                        assertEquals(rows[index - 1].bottom.toDouble(), row.top.toDouble(), 1.0)
+                    }
+                    println(
+                        "ORDINARY_TEXT_SCALE step=$step text=${row.text} font=${row.textSize / host.density} " +
+                            "allocated=${row.height / host.density} nativeFit=${reference.measuredHeight / host.density} " +
+                            "y=${row.top / host.density}"
+                    )
+                }
+                assertSame(action, host.registry[actionId])
+            }
+
+            if (step < 2) {
+                val change = main {
+                    host.registry.values.filterIsInstance<Button>().single { it.text.toString() == "Change scale" }
+                }
+                val target = reveal(change)
+                val down = SystemClock.uptimeMillis()
+                input(down, MotionEvent.ACTION_DOWN, target.exactCenterX(), target.exactCenterY())
+                SystemClock.sleep(80)
+                input(down, MotionEvent.ACTION_UP, target.exactCenterX(), target.exactCenterY())
+            }
+        }
+    }
+
+    /** ADR-0037: one real Dart tree, JNI, configured control and native input. */
+    @Test
+    fun textButtonPublicDemo() {
+        instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        val samples = org.json.JSONArray()
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+        fun await(message: String, condition: () -> Boolean) {
+            val end = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+            assertTrue(message, condition())
+        }
+        fun button(label: String) = host.registry.values.filterIsInstance<Button>().singleOrNull {
+            it.text.toString() == label || it.contentDescription?.toString() == label }
+        fun text(value: String) = host.registry.values.filterIsInstance<TextView>()
+            .firstOrNull { it !is Button && it.text.toString() == value }
+        fun bounds(view: View): android.graphics.Rect {
+            val at = IntArray(2)
+            view.getLocationOnScreen(at)
+            return android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+        fun touch(x: Float, y: Float) {
+            val down = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                try { assertTrue(automation.injectInputEvent(event, true)) } finally { event.recycle() }
+                SystemClock.sleep(80)
+            }
+            SystemClock.sleep(250)
+        }
+        fun tap(label: String) {
+            await("Actual public control: $label") { main { button(label) != null } }
+            val point = main {
+                val view = button(label)!!
+                val r = bounds(view)
+                val visible = android.graphics.Rect()
+                assertTrue("Native target visible", view.getGlobalVisibleRect(visible))
+                assertTrue("Whole measured target uncovered", visible.contains(r))
+                val root = bounds(host.rootView!!)
+                assertTrue(root.contains(r))
+                assertEquals("No keyboard covers this fixture", 0.0, host.sampleEnvironment().viewInsetsBottom, 0.01)
+                assertTrue("Current foreground input window", view.hasWindowFocus())
+                // There are no overlapping bars or overlays in this demo.
+                Pair(r.exactCenterX(), r.exactCenterY())
+            }
+            touch(point.first, point.second)
+        }
+        fun phase(value: String) = await("Dart phase: $value") {
+            main { text("TextButton phase: $value") != null }
+        }
+        phase("ready")
+        val target = main { button("Projected action") as com.google.android.material.button.MaterialButton }
+        val id = main { host.registry.entries.single { it.value === target }.key }
+        val sibling = main { text("Old: 0 / New: 0")!! }
+        val siblingId = main { host.registry.entries.single { it.value === sibling }.key }
+        val parent = main { target.parent }
+        val background = main { target.background }
+
+        fun sample(name: String, enabled: Boolean, title: String, font: Double, dark: Boolean = false,
+                   red: Boolean = false) = main {
+            assertSame(target, host.registry[id])
+            assertSame(parent, target.parent)
+            assertSame(background, target.background)
+            assertSame(sibling, host.registry[siblingId])
+            assertEquals(enabled, target.isEnabled)
+            assertEquals(enabled, target.hasOnClickListeners())
+            assertEquals(title, target.text.toString())
+            assertEquals(font * host.density, target.textSize.toDouble(), 0.05)
+            assertEquals("Projected action", target.contentDescription.toString())
+            val info = target.createAccessibilityNodeInfo()
+            assertEquals(enabled, info.isEnabled)
+            assertEquals("android.widget.Button", info.className.toString())
+            assertEquals(0, info.childCount)
+            assertEquals(1, host.registry.values.filterIsInstance<Button>().count {
+                it.contentDescription?.toString() == "Projected action" })
+            assertFalse(host.registry.values.filterIsInstance<TextView>().any {
+                it !is Button && it.text.toString() == title })
+
+            // Independently configured public native resource, no host factory.
+            val config = android.content.res.Configuration(target.resources.configuration)
+            config.uiMode = (config.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                if (dark) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO
+            val local = android.view.ContextThemeWrapper(target.context.createConfigurationContext(config),
+                com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
+            val reference = com.google.android.material.button.MaterialButton(local, null,
+                androidx.appcompat.R.attr.borderlessButtonStyle)
+            reference.text = title
+            reference.isAllCaps = false
+            reference.setSingleLine(true)
+            reference.ellipsize = android.text.TextUtils.TruncateAt.END
+            reference.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (font * host.density).toFloat())
+            reference.typeface = Typeface.create(Typeface.DEFAULT, 400, false)
+            reference.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            assertEquals(reference.measuredWidth.toDouble(), target.width.toDouble(), 1.0)
+            assertEquals(minOf((90 * host.density).toInt(), reference.measuredHeight).toDouble(), target.height.toDouble(), 1.0)
+            assertEquals(if (red && enabled) Color.RED else reference.textColors.getColorForState(
+                if (enabled) intArrayOf(android.R.attr.state_enabled) else intArrayOf(-android.R.attr.state_enabled),
+                reference.textColors.defaultColor), target.currentTextColor)
+            assertEquals(reference.paddingLeft, target.paddingLeft)
+            assertEquals(reference.paddingRight, target.paddingRight)
+            assertEquals(reference.minimumHeight, target.minimumHeight)
+            samples.put(org.json.JSONObject().put("phase", name).put("id", id).put("retained", true)
+                .put("title", title).put("enabled", enabled).put("fontPx", target.textSize)
+                .put("foreground", target.currentTextColor).put("bounds", bounds(target).toShortString())
+                .put("calls", sibling.text.toString()).put("accessibleChildren", info.childCount))
+            android.util.Log.i("TEXT_BUTTON_ACCEPTANCE", samples.getJSONObject(samples.length() - 1).toString())
+        }
+        sample("ready", true, "Save", 14.0)
+        tap("Projected action"); phase("old-tap")
+        assertNotNull(main { text("Old: 1 / New: 0") })
+        tap("Disable"); phase("disabled")
+        sample("disabled", false, "Save", 14.0)
+        tap("Projected action"); phase("disabled")
+        assertNotNull(main { text("Old: 1 / New: 0") })
+        tap("Enable latest"); phase("reenabled")
+        sample("reenabled", true, "Save", 14.0)
+        tap("Projected action"); phase("new-tap-1")
+        assertNotNull(main { text("Old: 1 / New: 1") })
+        tap("Change title"); phase("renamed"); sample("renamed", true, "Saved", 14.0)
+        tap("Change font"); phase("font"); sample("font", true, "Saved", 26.0)
+        tap("Red foreground"); phase("red"); sample("red", true, "Saved", 26.0, red = true)
+        tap("Clear foreground"); phase("clear"); sample("clear", true, "Saved", 26.0)
+        tap("Scale text"); phase("scaled"); sample("scaled", true, "Saved", 39.0)
+        tap("Dark appearance"); phase("dark"); sample("dark", true, "Saved", 39.0, dark = true)
+        val coveredPoint = main { bounds(target) }
+        tap("Open page")
+        await("Native page covering root") { main { text("TextButton covered page")?.isShown == true } }
+        touch(coveredPoint.exactCenterX(), coveredPoint.exactCenterY())
+        assertNotNull(main { text("Old: 1 / New: 1") })
+        samples.put(org.json.JSONObject().put("phase", "covered").put("calls", "1/1"))
+        tap("Return")
+        await("Native page returned") { main { text("TextButton covered page") == null } }
+        tap("Restore check"); phase("restored"); sample("restored", true, "Saved", 39.0, dark = true)
+        tap("Projected action"); phase("new-tap-2")
+        assertNotNull(main { text("Old: 1 / New: 2") })
+        tap("Remove"); phase("removed")
+        main {
+            assertNull(host.registry[id])
+            assertNull(target.parent)
+            assertFalse(target.hasOnClickListeners())
+            assertEquals(-1, host.triggerEvent(id, "onPressed"))
+            assertSame(sibling, host.registry[siblingId])
+        }
+        samples.put(org.json.JSONObject().put("phase", "removed").put("registryAbsent", true)
+            .put("listenerAbsent", true).put("parentAbsent", true))
+        val directory = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "text-button")
+        assertTrue(directory.exists() || directory.mkdirs())
+        java.io.File(directory, "observations.json").writeText(samples.toString(2))
+        java.io.File(directory, "removed.png").outputStream().use {
+            automation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        tap("Finish"); phase("complete")
+    }
+
+    /** Approved H1-H3: shared unsized styled demo and genuine platform input. */
+    @Test
+    fun styledTextButtonPublicDemo() {
+        runStyledTextButtonPublicDemo(appearanceOnly = false)
+    }
+
+    @Test
+    fun styledTextButtonAppearancePublicDemo() {
+        runStyledTextButtonPublicDemo(appearanceOnly = true)
+    }
+
+    private fun runStyledTextButtonPublicDemo(appearanceOnly: Boolean) {
+        instrumentation.startActivitySync(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+
+        fun await(message: String, condition: () -> Boolean) {
+            val end = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+            assertTrue(message, condition())
+        }
+
+        fun button(label: String) = host.registry.values.filterIsInstance<Button>().singleOrNull {
+            it.text.toString() == label || it.contentDescription?.toString() == label
+        }
+
+        fun status() = host.registry.values.filterIsInstance<TextView>().firstOrNull {
+            it !is Button && it.text.toString().startsWith("Styled phase:")
+        }?.text.toString()
+
+        fun phase(value: String, taps: Int, longs: Int) = await("$value $taps/$longs") {
+            main { status() == "Styled phase: $value / tap: $taps / long: $longs" }
+        }
+
+        fun rect(view: View): android.graphics.Rect {
+            val at = IntArray(2)
+            view.getLocationOnScreen(at)
+            return android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+
+        fun visible(view: View): android.graphics.Rect {
+            val result = android.graphics.Rect()
+            if (!view.getGlobalVisibleRect(result)) return result
+            val origin = IntArray(2)
+            view.rootView.getLocationOnScreen(origin)
+            result.offset(origin[0], origin[1])
+            return result
+        }
+
+        fun event(down: Long, action: Int, x: Float, y: Float) {
+            val input = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            input.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try {
+                assertTrue(automation.injectInputEvent(input, true))
+            } finally {
+                input.recycle()
+            }
+        }
+
+        fun point(label: String): Pair<Float, Float> {
+            await("Mounted control $label") { main { button(label) != null } }
+            for (attempt in 0..6) {
+                val geometry = main {
+                    val target = button(label)!!
+                    var ancestor = target.parent
+                    while (ancestor != null && ancestor !is android.widget.ScrollView) {
+                        ancestor = ancestor.parent
+                    }
+                    val viewport = if (ancestor is View) visible(ancestor) else visible(host.rootView!!)
+                    assertFalse("Current visible native viewport", viewport.isEmpty)
+                    val targetRect = rect(target)
+                    Triple(viewport, targetRect, visible(target))
+                }
+                val (viewport, target, shown) = geometry
+                if (shown.contains(target) && viewport.contains(target)) {
+                    assertEquals(0.0, main { host.sampleEnvironment().viewInsetsBottom }, 0.01)
+                    return target.exactCenterX() to target.exactCenterY()
+                }
+                if (attempt == 6) break
+                val x = viewport.left + viewport.width() * 0.08f
+                val earlier = target.centerY() < viewport.centerY()
+                val from = viewport.top + viewport.height() * if (earlier) 0.2f else 0.8f
+                val to = viewport.top + viewport.height() * if (earlier) 0.8f else 0.2f
+                val down = SystemClock.uptimeMillis()
+                event(down, MotionEvent.ACTION_DOWN, x, from)
+                for (step in 1..12) {
+                    SystemClock.sleep(35)
+                    event(down, MotionEvent.ACTION_MOVE, x, from + (to - from) * step / 12)
+                }
+                event(down, MotionEvent.ACTION_UP, x, to)
+                SystemClock.sleep(350)
+            }
+            throw AssertionError("No fully uncovered $label after six measured touch scrolls")
+        }
+
+        fun activate(
+            label: String,
+            hold: Long = 80,
+            cancel: Boolean = false,
+            held: (() -> Unit)? = null
+        ) {
+            val (x, y) = point(label)
+            val down = SystemClock.uptimeMillis()
+            event(down, MotionEvent.ACTION_DOWN, x, y)
+            SystemClock.sleep(hold)
+            held?.invoke()
+            event(down, if (cancel) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP, x, y)
+            SystemClock.sleep(350)
+        }
+
+        phase("ready", 0, 0)
+        val target = main { button("Styled action") as com.google.android.material.button.MaterialButton }
+        val id = main { host.registry.entries.single { it.value === target }.key }
+        val parent = main { target.parent }
+        val background = main { target.background }
+
+        fun sample(name: String, font: Double, foreground: Int, enabled: Boolean = true) = main {
+            assertSame(target, host.registry[id])
+            assertSame(parent, target.parent)
+            assertSame(background, target.background)
+            assertEquals(enabled, target.isEnabled)
+            assertEquals(foreground, target.currentTextColor)
+            assertEquals(font * host.density, target.textSize.toDouble(), 0.05)
+            assertEquals(ceil(20 * host.density).toInt(), target.paddingLeft)
+            assertEquals(ceil(12 * host.density).toInt(), target.paddingBottom)
+            assertEquals(0, target.insetTop)
+            assertEquals(0, target.insetBottom)
+
+            val info = target.createAccessibilityNodeInfo()
+            assertEquals("android.widget.Button", info.className.toString())
+            assertEquals(enabled, info.isEnabled)
+            assertEquals(0, info.childCount)
+            assertEquals("Styled action", info.contentDescription.toString())
+            val local = android.view.ContextThemeWrapper(
+                target.context,
+                com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+            )
+            val reference = com.google.android.material.button.MaterialButton(
+                local, null, androidx.appcompat.R.attr.borderlessButtonStyle
+            )
+            reference.text = "Save"
+            reference.isAllCaps = false
+            reference.setSingleLine(true)
+            reference.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (font * host.density).toFloat())
+            reference.typeface = Typeface.create(Typeface.DEFAULT, 400, false)
+            reference.insetTop = 0
+            reference.insetBottom = 0
+            reference.setPadding(
+                ceil(20 * host.density).toInt(), ceil(12 * host.density).toInt(),
+                ceil(20 * host.density).toInt(), ceil(12 * host.density).toInt()
+            )
+            reference.measure(
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            assertEquals(reference.measuredWidth, target.width)
+            assertEquals(reference.measuredHeight, target.height)
+            assertFalse(host.registry.values.filterIsInstance<TextView>().any { it !is Button && it.text.toString() == "Save" })
+            android.util.Log.i("STYLED_BUTTON_NATIVE", "$name id=$id font=$font size=${target.width}x${target.height} " +
+                "pressed=${target.isPressed} foreground=${target.currentTextColor} status=${status()}")
+        }
+        val blue = 0xff007aff.toInt()
+        val gray = 0xff8e8e93.toInt()
+        sample("ready", 18.0, blue)
+        if (appearanceOnly) {
+            java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "appearance-ready.png")
+                .outputStream().use {
+                    automation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                }
+        }
+        main {
+            for (name in listOf("Row", "Column", "Center", "Finite", "Scroll")) {
+                val natural = button("Natural $name")!!
+                assertTrue(natural.width > 0 && natural.height > 0)
+                assertEquals(target.height, natural.height)
+                // Row/Column/Center/scroll natural width; finite parent's cross-axis can constrain width.
+                if (name != "Finite") assertEquals(target.width, natural.width)
+                assertEquals("Save", natural.text.toString())
+            }
+            assertEquals((54 * host.density).toInt(), button("Sized action")!!.height)
+        }
+        activate("Styled action")
+        phase("tap", 1, 0)
+        activate("Styled action", 900)
+        phase("long", 1, 1)
+        activate("Styled action", 100, cancel = true)
+        phase("long", 1, 1)
+
+        activate("Press only")
+        phase("press-only", 1, 1)
+        activate("Styled action", 900)
+        phase("tap", 2, 1)
+        activate("Long only")
+        phase("long-only", 2, 1)
+        activate("Styled action")
+        phase("long-only", 2, 1)
+        activate("Styled action", 900)
+        phase("long", 2, 2)
+
+        activate("Disable styled")
+        phase("disabled", 2, 2)
+        sample("disabled", 18.0, gray, false)
+        activate("Styled action")
+        phase("disabled", 2, 2)
+        activate("Both callbacks")
+        phase("both", 2, 2)
+
+        activate("Change style")
+        phase("style", 2, 2)
+        sample("style", 22.0, blue)
+        activate("Child colour")
+        phase("child", 2, 2)
+        sample("child", 22.0, Color.RED)
+        activate("Child colour")
+        phase("child-cleared", 2, 2)
+        sample("cleared", 22.0, blue)
+        activate("Change scale")
+        phase("scale", 2, 2)
+        sample("scale", 33.0, blue)
+
+        activate("Update while held")
+        phase("armed", 2, 2)
+        activate("Styled action", 250, held = {
+            phase("held-update", 2, 2)
+            main { assertTrue("Native contact survives style commit", target.isPressed) }
+            sample("held-update", 27.0, blue)
+        })
+        phase("tap", 3, 2)
+        activate("Disable during hold")
+        phase("disable-armed", 3, 2)
+        activate("Styled action", 250, held = {
+            phase("contact-disabled", 3, 2)
+            main {
+                assertFalse(target.isPressed)
+                assertFalse(target.isEnabled)
+            }
+        })
+        phase("contact-disabled", 3, 2)
+        activate("Both callbacks")
+        phase("both", 3, 2)
+
+        activate("Request button focus")
+        await("Real button native focus") { main { target.hasFocus() } }
+        await("Dart receives the actual native focus event") {
+            main { host.registry.values.filterIsInstance<TextView>().any {
+                it !is Button && it.text.toString().endsWith("focus: true")
+            } }
+        }
+        assertEquals(0.0, main { host.sampleEnvironment().viewInsetsBottom }, 0.01)
+
+        // InputDispatcher owns pointer and key delivery. Controller writes and
+        // direct View callbacks cannot establish these interaction contracts.
+        val (hoverX, hoverY) = point("Styled action")
+
+        fun mouse(action: Int, x: Float, y: Float) {
+            val input = MotionEvent.obtain(
+                SystemClock.uptimeMillis(), SystemClock.uptimeMillis(), action, x, y, 0
+            )
+            input.source = android.view.InputDevice.SOURCE_MOUSE
+            try {
+                assertTrue(automation.injectInputEvent(input, true))
+            } finally {
+                input.recycle()
+            }
+        }
+
+        mouse(MotionEvent.ACTION_HOVER_MOVE, hoverX, hoverY)
+        await("Genuine mouse hover reaches the native control and Dart callback") {
+            main { target.isHovered && host.registry.values.filterIsInstance<TextView>().any {
+                it !is Button && it.text.toString().startsWith("Input hover: true")
+            } }
+        }
+        val outside = main { rect(target.rootView) }
+        mouse(MotionEvent.ACTION_HOVER_MOVE, outside.left + 1f, hoverY)
+        await("Genuine pointer exit clears native and Dart hover") {
+            main { !target.isHovered && host.registry.values.filterIsInstance<TextView>().any {
+                it !is Button && it.text.toString().startsWith("Input hover: false")
+            } }
+        }
+        val keyTime = SystemClock.uptimeMillis()
+        for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) {
+            val key = android.view.KeyEvent(
+                keyTime, SystemClock.uptimeMillis(), action,
+                android.view.KeyEvent.KEYCODE_ENTER, 0, 0, -1, 0, 0,
+                android.view.InputDevice.SOURCE_KEYBOARD
+            )
+            assertTrue(automation.injectInputEvent(key, true))
+        }
+        phase("tap", 4, 2)
+
+        activate("Cover styled")
+        await("Actual native page") { main { button("Return")?.isShown == true } }
+        activate("Return")
+        await("Native page dismissed") { main { button("Return") == null } }
+        sample("restored", 27.0, blue)
+        if (appearanceOnly) {
+            java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "appearance-restored.png")
+                .outputStream().use {
+                    automation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                }
+            android.util.Log.i("STYLED_BUTTON_NATIVE", "appearance input complete; removal not run")
+            return
+        }
+        val scroll = main { (parent as View).parent as NativelyScrollView }
+        val finish = main { button("Finish styled")!! }
+        val finishId = main { host.registry.entries.single { it.value === finish }.key }
+        val oldHeight = main { target.height }
+        val oldFinishY = main { finish.y }
+        val oldContentHeight = main { scroll.contentHeight }
+        activate("Remove styled")
+        phase("removed", 4, 2)
+        await("Removed control has left the native registry and hierarchy") {
+            main { host.registry[id] == null && target.parent == null }
+        }
+        main {
+            assertNull(host.registry[id])
+            assertNull(target.parent)
+            assertFalse(target.hasOnClickListeners())
+            assertFalse(target.isLongClickable)
+            assertSame(parent, scroll.contentContainer)
+            assertSame(finish, host.registry[finishId])
+            assertSame(parent, finish.parent)
+            assertEquals(oldFinishY - oldHeight, finish.y, 1f)
+            assertEquals(oldContentHeight - oldHeight / host.density, scroll.contentHeight, 1.0)
+        }
+        activate("Finish styled")
+        phase("complete", 4, 2)
+    }
+
     /** Shared Dart Button demo, actual Android input, registry and accessibility. */
     @Test
     fun buttonLabelDisabledPublicDemo() {

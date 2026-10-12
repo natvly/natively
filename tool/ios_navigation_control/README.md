@@ -18,7 +18,7 @@ xcodebuild test -project tool/ios_navigation_control/Control.xcodeproj \
 Run the public example before its corresponding touch test:
 
 ```sh
-cd example/counter
+cd examples/counter
 natively run -d "$IOS_SIMULATOR_ID" -t lib/navigation_public_main.dart
 ```
 

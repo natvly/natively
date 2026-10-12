@@ -63,7 +63,7 @@ Existing abstractions inspected:
 | [RuntimeSession](../../packages/natively_runtime/lib/src/runtime_adapter.dart) | `flushPendingNow`: idle-only, clears pending flag and invalidates older scheduled callback; `_flushEngine` retains `afterFlush`. |
 | [NativelyEngine](../../packages/natively_engine/lib/src/engine.dart) | `flush`: Rebuild → Layout (ADR-0035 scoped completion) → Materialise → canonical Commit. Validation/failure semantics remain authoritative. |
 | [Scaffold](../../packages/natively_widgets/lib/src/scaffold.dart) | Compute one body/bar/action endpoint using current local constraints and effective media. No Dart interpolation or keyboard scheduler. |
-| [AppDelegate rotation handoff](../../example/counter/ios/Runner/AppDelegate.swift) | Precedent for environment callback return followed by idle runtime handoff inside native timing. Its two root/route flushes are not a keyboard recipe. |
+| [AppDelegate rotation handoff](../../examples/counter/ios/Runner/AppDelegate.swift) | Precedent for environment callback return followed by idle runtime handoff inside native timing. Its two root/route flushes are not a keyboard recipe. |
 
 Reason a new abstraction is necessary: **no separate abstraction is justified**.
 The probe shows that the existing sheet layout handoff already joins UIKit's

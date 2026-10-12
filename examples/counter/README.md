@@ -11,7 +11,7 @@ The application runner owns only the platform window/container. Native host sour
 With the pinned Flutter Zero runtime:
 
 ```sh
-cd example/counter
+cd examples/counter
 flutter pub get
 flutter build ios --simulator --debug
 cd ios
@@ -40,7 +40,7 @@ not manage transaction identities or commit acknowledgements.
 With the configured Flutter Zero runtime and an Android device/emulator:
 
 ```sh
-cd example/counter
+cd examples/counter
 natively run -t lib/navigation_public_main.dart
 ```
 
@@ -129,3 +129,19 @@ placement and final-editor visibility failed. The test-only mounted inspection
 confirmed a full-width 345-point keyboard obstruction with stale route geometry.
 Android has not run. Do not treat a visible screen as accepted geometry; see the
 [bounded evidence and screenshots](../../docs/tasks/phase_15b_evidence/README.md).
+
+## TextButton examples
+
+[`lib/text_button_demo.dart`](lib/text_button_demo.dart) demonstrates basic,
+disabled, styled, tap/long-press and naturally sized TextButtons. Its private
+widget classes separate the four example sections from the page's mutable state.
+
+```sh
+../../bin/natively run -t lib/text_button_demo.dart
+```
+
+[`lib/text_button_acceptance.dart`](lib/text_button_acceptance.dart) preserves
+the native acceptance flow's labels, keys, counters, contact updates, focus,
+coverage and removal checks. Build that entrypoint for the styled native flow;
+add `--dart-define=NATIVELY_STYLED_BUTTON_DEMO=false` for the earlier projection
+flow. The introductory demo contains no acceptance orchestration.

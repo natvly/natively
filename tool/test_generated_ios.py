@@ -121,7 +121,7 @@ def main():
     results.mkdir(parents=True, exist_ok=True)
     # URI tests deliver NSUserActivity directly; no live domain association is
     # claimed. Supply the existing fixture's app-owned allowlist through the CLI.
-    shutil.copyfile(repo / "example/counter/natively_links.json", app / "natively_links.json")
+    shutil.copyfile(repo / "examples/counter/natively_links.json", app / "natively_links.json")
     common = [
         "-workspace", str(app / "ios/Runner.xcworkspace"),
         "-scheme", "Runner",

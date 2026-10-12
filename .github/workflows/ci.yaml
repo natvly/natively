@@ -51,7 +51,7 @@ jobs:
       - name: Verify static analysis & linting
         run: |
           # Standalone Dart CI validates only the platform-neutral Natively source.
-          # example/counter requires the Flutter Zero runtime (including dart:ui)
+          # examples/counter requires the Flutter Zero runtime (including dart:ui)
           # and is validated separately through the runtime/platform acceptance path.
           dart analyze --fatal-infos packages
           dart analyze --fatal-infos tool
@@ -102,7 +102,7 @@ jobs:
       - name: Verify static analysis & linting
         run: |
           # Standalone Dart CI validates only the platform-neutral Natively source.
-          # example/counter requires the Flutter Zero runtime (including dart:ui)
+          # examples/counter requires the Flutter Zero runtime (including dart:ui)
           # and is validated separately through the runtime/platform acceptance path.
           dart analyze --fatal-infos packages
           dart analyze --fatal-infos tool

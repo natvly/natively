@@ -230,6 +230,522 @@ private final class ThemeRotationProbeController: NativelyViewController {
 
 final class RunnerTests: XCTestCase {
   @MainActor
+  func testOrdinaryTextScaleMountedInspection() throws {
+    let host = NativelyIosHost.shared
+    let deadline = Date().addingTimeInterval(100)
+    var retained: [UInt64: UILabel] = [:]
+    var seen = 0
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      let labels = host.registry.values.compactMap { $0 as? UILabel }
+      guard let heading = labels.first(where: { $0.text == "Styled native TextButton" }),
+        let status = labels.first(where: { $0.text?.hasPrefix("Styled phase:") == true }),
+        let input = labels.first(where: { $0.text?.hasPrefix("Input hover:") == true }),
+        let window = heading.window else { return }
+      let rows = [heading, status, input]
+      let font = heading.font.pointSize
+      let step = seen == 0 && font == 14 ? 0
+        : seen == 1 && font == 21 ? 1
+        : seen == 2 && font == 14 ? 2 : -1
+      if step >= 0 {
+        let expectedFont: CGFloat = step == 1 ? 21 : 14
+        guard rows.allSatisfy({ $0.font.pointSize == expectedFont }),
+          window.bounds.contains(heading.convert(heading.bounds, to: window)) else { return }
+        var geometry: [[String: Any]] = []
+        for label in rows {
+          guard let id = host.registry.first(where: { $0.value === label })?.key else {
+            XCTFail("Missing ordinary Text native identity"); return
+          }
+          if seen == 0 { retained[id] = label }
+          XCTAssertTrue(retained[id] === label, "Compatible Text retains its native label")
+          // Independent stock UILabel; do not call Natively measurement here.
+          let reference = UILabel()
+          reference.text = label.text
+          reference.font = UIFont.systemFont(ofSize: step == 1 ? 21 : 14)
+          reference.numberOfLines = 0
+          let fit = reference.sizeThatFits(CGSize(width: label.bounds.width,
+            height: .greatestFiniteMagnitude))
+          XCTAssertEqual(label.font.pointSize, reference.font.pointSize)
+          XCTAssertGreaterThanOrEqual(label.bounds.height + 0.01, fit.height)
+          XCTAssertEqual(label.bounds.height, ceil(fit.height), accuracy: 1)
+          geometry.append(["text": label.text ?? "", "font": font,
+            "allocatedHeight": label.bounds.height, "nativeFitHeight": fit.height,
+            "width": label.bounds.width, "y": label.frame.minY, "id": id])
+        }
+        XCTAssertEqual(status.frame.minY, heading.frame.maxY, accuracy: 0.01)
+        XCTAssertEqual(input.frame.minY, status.frame.maxY, accuracy: 0.01)
+        print("ORDINARY_TEXT_SCALE step=\(step) rows=\(geometry)")
+        let directory = URL(fileURLWithPath: "/tmp/natively-text-scale-20261012")
+        do {
+          let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+          }
+          try image.pngData()?.write(to: directory.appendingPathComponent("ios-scale-\(step).png"))
+        } catch { XCTFail("Text scale capture: \(error)") }
+        seen += 1
+      }
+      heading.accessibilityIdentifier = "text-scale-inspection"
+      heading.accessibilityValue = "step=\(seen - 1)"
+    }
+    observer.start()
+    defer { observer.stop() }
+    while Date() < deadline && seen < 3 {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    }
+    XCTAssertEqual(seen, 3, "Actual public runtime scale 1.0 -> 1.5 -> 1.0")
+    RunLoop.main.run(until: Date().addingTimeInterval(15))
+  }
+
+  @MainActor
+  func testStyledTextButtonPublicMountedInspection() throws {
+    try inspectStyledTextButtonPublicFlow(appearanceOnly: false)
+  }
+
+  @MainActor
+  func testStyledTextButtonAppearanceMountedInspection() throws {
+    try inspectStyledTextButtonPublicFlow(appearanceOnly: true)
+  }
+
+  @MainActor
+  private func inspectStyledTextButtonPublicFlow(appearanceOnly: Bool) throws {
+    let host = NativelyIosHost.shared
+    let deadline = Date().addingTimeInterval(210)
+    var target: UIButton?
+    var id: UInt64?
+    weak var parent: UIView?
+    var seen = Set<String>()
+    var heldUpdate = false
+    var contactDisabled = false
+    var appearanceComplete = false
+    var font: CGFloat = 18
+    var color = UIColor(red: 0, green: 122 / 255, blue: 1, alpha: 1)
+    var removalGeometry: (scroll: NativelyScrollView, height: CGFloat,
+      extent: CGFloat, finish: UIButton, id: UInt64, y: CGFloat)?
+    // This independent default system button exists only in the mounted test.
+    // The paired driver touches it and the actual Dart-created TextButton.
+    let systemReference = UIButton(type: .system)
+    systemReference.accessibilityLabel = "System fade reference"
+    systemReference.setTitle("Save", for: .normal)
+    systemReference.contentEdgeInsets = .init(top: 12, left: 20, bottom: 12, right: 20)
+    let captureDirectory = URL(fileURLWithPath: "/tmp/natively-system-fade-20261012/public")
+    try FileManager.default.createDirectory(at: captureDirectory, withIntermediateDirectories: true)
+    var captures = 0
+    var contacts: [String: (pressed: Bool, changed: Date, captured: Bool)] = [:]
+    var minimumStrength: [String: CGFloat] = [:]
+    var restingStrength: [String: CGFloat] = [:]
+
+    func visibleTitleStrength(_ control: UIButton) -> CGFloat {
+      guard let label = control.titleLabel else { return 1 }
+      var result = label.textColor.resolvedColor(with: label.traitCollection).cgColor.alpha
+      var view: UIView? = label
+      while let current = view {
+        result *= CGFloat(current.layer.presentation()?.opacity ?? current.layer.opacity)
+        if current === control { break }
+        view = current.superview
+      }
+      return result
+    }
+
+    func captureContact(_ control: UIButton, role: String, phase: String) {
+      guard let window = control.window else { return }
+      let strength = visibleTitleStrength(control)
+      if control.isHighlighted {
+        minimumStrength[role] = min(minimumStrength[role] ?? 1, strength)
+      } else if contacts[role] == nil {
+        restingStrength[role] = strength
+      }
+      if contacts[role]?.pressed != control.isHighlighted {
+        contacts[role] = (control.isHighlighted, Date(), false)
+      }
+      guard let contact = contacts[role], !contact.captured,
+        Date().timeIntervalSince(contact.changed) >= 0.15
+      else { return }
+      contacts[role]?.captured = true
+      captures += 1
+      let state = control.isHighlighted ? "held" : "released"
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+        window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+      }
+      do {
+        try image.pngData()?.write(
+          to: captureDirectory.appendingPathComponent(
+            "\(captures)-\(role)-\(phase)-\(state).png"))
+      } catch { XCTFail("Native interaction capture failed: \(error)") }
+      print(
+        "SYSTEM_FADE_CAPTURE role=\(role) phase=\(phase) state=\(state) strength=\(strength) title=\(String(describing: control.titleLabel?.textColor))"
+      )
+    }
+
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      guard
+        let marker = host.registry.values.compactMap({ $0 as? UILabel }).first(where: {
+          ($0.text ?? "").hasPrefix("Styled phase:")
+        }), let status = marker.text
+      else { return }
+      let phase = String(status.dropFirst("Styled phase: ".count)).components(separatedBy: " / ")[0]
+      if target == nil {
+        target = host.registry.values.compactMap { $0 as? UIButton }.first {
+          $0.accessibilityLabel == "Styled action"
+        }
+        guard let button = target else { return }
+        id = host.registry.first { $0.value === button }?.key
+        parent = button.superview
+      }
+      guard let button = target, let node = id else { return }
+      let removed = phase == "removed" || phase == "complete"
+      guard removed || button.titleLabel != nil else { return }
+      // The status label can advance after publication has removed the control.
+      // Freeze the old geometry once its actual native registration is gone.
+      if !removed, host.registry[node] === button, button.superview === parent,
+        let scroll = parent?.superview as? NativelyScrollView,
+        let finish = host.registry.values.compactMap({ $0 as? UIButton }).first(where: {
+          ($0.accessibilityLabel ?? $0.title(for: .normal)) == "Finish styled"
+        }), let finishId = host.registry.first(where: { $0.value === finish })?.key
+      {
+        removalGeometry = (scroll, button.frame.height, scroll.contentSize.height,
+          finish, finishId, finish.frame.minY)
+      }
+      if phase == "style" { font = 22 }
+      if phase == "scale" { font = 33 }
+      if phase == "held-update" { font = 27 }
+      if phase == "child" { color = .red }
+      if phase == "child-cleared" {
+        color = UIColor(red: 0, green: 122 / 255, blue: 1, alpha: 1)
+      }
+      let disabled = phase == "disabled" || phase == "contact-disabled"
+      let retained = removed ? host.registry[node] == nil : host.registry[node] === button
+      if appearanceOnly, let window = button.window {
+        if systemReference.superview == nil { window.addSubview(systemReference) }
+        let frame = button.convert(button.bounds, to: window)
+        systemReference.frame = CGRect(
+          x: frame.minX - frame.width - 12,
+          y: frame.minY, width: frame.width, height: frame.height)
+        systemReference.isHidden = !window.bounds.contains(systemReference.frame)
+        if !seen.contains(phase) {
+          systemReference.titleLabel?.font = UIFont.systemFont(ofSize: font)
+          systemReference.setTitleColor(phase == "ready" ? nil : color, for: .normal)
+          systemReference.setTitleColor(
+            disabled ? UIColor(red: 142 / 255, green: 142 / 255, blue: 147 / 255, alpha: 1) : color,
+            for: .disabled)
+        }
+        // A phase can recur after disable-during-contact. Restore the reference
+        // on the actual enabled transition, including previously seen phases.
+        if systemReference.isEnabled == disabled { systemReference.isEnabled = !disabled }
+        captureContact(button, role: "natively", phase: phase)
+        captureContact(systemReference, role: "system", phase: phase)
+        if let natural = host.registry.values.compactMap({ $0 as? UIButton }).first(where: {
+          $0.accessibilityLabel == "Natural Row"
+        }) {
+          captureContact(natural, role: "default-natively", phase: phase)
+        }
+      }
+      // Compare driver geometry with live UIKit geometry, rather than assuming
+      // an accessibility target remains current after native scrolling.
+      var targets: [String: Any] = [:]
+      for control in host.registry.values.compactMap({ $0 as? UIButton }) {
+        guard let label = control.accessibilityLabel ?? control.title(for: .normal),
+          let window = control.window
+        else { continue }
+        let frame = control.convert(control.bounds, to: window)
+        let center = CGPoint(x: frame.midX, y: frame.midY)
+        let hit = window.hitTest(center, with: nil)
+
+        // Bound JSON observation precision to a millionth of a point. UIKit's
+        // coordinate conversion can put an exact viewport edge a few floating
+        // point ulps outside it; the driver still checks the complete rectangle
+        // and the hit test above uses the unrounded, live native point.
+        let observed = [frame.minX, frame.minY, frame.width, frame.height].map {
+          ($0 * 1_000_000).rounded() / 1_000_000
+        }
+        targets[label] = [
+          "x": observed[0], "y": observed[1],
+          "width": observed[2], "height": observed[3],
+          "uncovered": hit === control || hit?.isDescendant(of: control) == true,
+        ]
+      }
+      let sample: [String: Any] = [
+        "phase": phase, "status": status, "retained": retained,
+        "pressed": button.isHighlighted, "enabled": button.isEnabled,
+        "font": button.titleLabel?.font.pointSize ?? 0, "heldUpdate": heldUpdate,
+        "focus": button.isFocused, "firstResponder": button.isFirstResponder,
+        "targets": targets,
+      ]
+      marker.accessibilityIdentifier = "styled-inspection"
+      if let data = try? JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys]) {
+        marker.accessibilityValue = String(decoding: data, as: UTF8.self)
+      }
+      if appearanceOnly && contactDisabled && phase == "both" {
+        appearanceComplete = true
+      }
+      guard seen.insert(phase).inserted else { return }
+      XCTAssertTrue(retained)
+      if !removed {
+        XCTAssertTrue(button.superview === parent)
+        XCTAssertEqual(button.titleLabel!.font.pointSize, font, accuracy: 0.02)
+        XCTAssertEqual(button.isEnabled, !disabled)
+        XCTAssertFalse(button.isFirstResponder, "Button focus does not request editor/IME ownership")
+        // UIKit initializes these getters when its accessibility service first
+        // queries the app. The driver verifies the initial Button AX snapshot;
+        // subsequent phases independently inspect the retained native role.
+        if phase != "ready" {
+          XCTAssertTrue(button.isAccessibilityElement)
+          XCTAssertTrue(button.accessibilityTraits.contains(.button))
+          XCTAssertEqual(button.accessibilityTraits.contains(.notEnabled), disabled)
+        }
+        XCTAssertEqual(
+          host.registry.values.compactMap { $0 as? UIButton }.filter {
+            $0.accessibilityLabel == "Styled action"
+          }.count, 1)
+        XCTAssertFalse(
+          host.registry.values.compactMap { $0 as? UILabel }.contains { $0.text == "Save" })
+        let reference = UIButton(type: .system)
+        reference.setTitle("Save", for: .normal)
+        reference.titleLabel?.font = UIFont.systemFont(ofSize: font)
+        reference.contentEdgeInsets = .init(top: 12, left: 20, bottom: 12, right: 20)
+        // Dart resolves the declared disabled foreground before native mapping.
+        // The independent UIKit reference receives that same fixture value.
+        let foreground =
+          disabled
+          ? UIColor(red: 142 / 255, green: 142 / 255, blue: 147 / 255, alpha: 1) : color
+        reference.setTitleColor(foreground, for: .normal)
+        reference.setTitleColor(foreground, for: .disabled)
+        reference.isEnabled = !disabled
+        reference.isHighlighted = button.isHighlighted
+        let fit = reference.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+        reference.frame = button.bounds
+        reference.layoutIfNeeded()
+        XCTAssertNil(
+          button.configuration, "Traditional system feedback requires the default profile")
+        XCTAssertEqual(button.titleColor(for: .normal), foreground)
+        if appearanceOnly {
+          // This demo explicitly derives a pressed overlay through styleFrom.
+          // Ordinary resting TextButtons still have no background fill.
+          let background: UIColor? =
+            phase == "held-update"
+            ? UIColor(red: 0, green: 122 / 255, blue: 1, alpha: 26 / 255) : nil
+          XCTAssertEqual(
+            button.backgroundColor, background,
+            "Only the demo's declared pressed overlay supplies a fill")
+        }
+        if phase != "ready" {
+          XCTAssertEqual(
+            button.titleLabel?.textColor, reference.titleLabel?.textColor,
+            "Live foreground agrees with the independent default system button")
+        }
+        XCTAssertEqual(button.bounds.width, fit.width, accuracy: 1)
+        XCTAssertEqual(button.bounds.height, fit.height, accuracy: 1)
+        if phase == "ready" {
+          for name in ["Row", "Column", "Center", "Finite", "Scroll"] {
+            let natural = host.registry.values.compactMap { $0 as? UIButton }.first {
+              $0.accessibilityLabel == "Natural " + name
+            }
+            XCTAssertNotNil(natural, name)
+            guard let control = natural else { continue }
+            XCTAssertGreaterThan(control.bounds.width, 0)
+            if appearanceOnly {
+              XCTAssertNil(control.configuration, name)
+              XCTAssertNil(control.backgroundColor, name)
+              XCTAssertEqual(control.titleLabel?.text, "Save")
+            }
+            XCTAssertEqual(control.bounds.height, fit.height, accuracy: 1)
+            if name != "Finite" { XCTAssertEqual(control.bounds.width, fit.width, accuracy: 1) }
+          }
+          let sized = host.registry.values.compactMap { $0 as? UIButton }.first {
+            $0.accessibilityLabel == "Sized action"
+          }
+          XCTAssertEqual(sized?.bounds.height, 54)
+        }
+        if phase == "held-update" {
+          XCTAssertTrue(
+            button.isHighlighted, "UIKit contact remains live during the style transaction")
+          heldUpdate = button.isHighlighted
+        }
+        if phase == "contact-disabled" {
+          XCTAssertFalse(button.isHighlighted)
+          contactDisabled = !button.isEnabled && !button.isHighlighted
+        }
+      } else {
+        XCTAssertNil(button.superview)
+        XCTAssertNil(button.configurationUpdateHandler)
+        XCTAssertTrue(button.allTargets.isEmpty)
+        if let baseline = removalGeometry {
+          XCTAssertTrue(baseline.scroll.contentContainer === parent)
+          XCTAssertTrue(host.registry[baseline.id] === baseline.finish)
+          XCTAssertTrue(baseline.finish.superview === parent)
+          XCTAssertEqual(baseline.finish.frame.minY, baseline.y - baseline.height, accuracy: 1)
+          XCTAssertEqual(baseline.scroll.contentSize.height,
+            baseline.extent - baseline.height, accuracy: 1)
+        } else {
+          XCTFail("Missing independently measured pre-removal scroll geometry")
+        }
+      }
+      print("STYLED_BUTTON_NATIVE \(sample)")
+    }
+    observer.start()
+    defer { observer.stop(); systemReference.removeFromSuperview() }
+    print("STYLED_BUTTON_INSPECTION_READY")
+    while Date() < deadline && !seen.contains("complete")
+      && !(appearanceComplete && minimumStrength["system"] != nil
+        && minimumStrength["default-natively"] != nil)
+    {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    var required: Set<String> = [
+      "ready", "tap", "long", "press-only", "long-only", "disabled",
+      "both", "style", "child", "child-cleared", "scale", "armed", "held-update", "disable-armed",
+      "contact-disabled",
+    ]
+    if !appearanceOnly { required.formUnion(["removed", "complete"]) }
+    XCTAssertTrue(seen.isSuperset(of: required), "Observed \(seen)")
+    XCTAssertTrue(heldUpdate)
+    XCTAssertTrue(contactDisabled)
+    if appearanceOnly {
+      XCTAssertTrue(appearanceComplete)
+      // Keep the mounted inspection available for the paired driver's final
+      // real focus request and screen capture, without attempting removal.
+      RunLoop.main.run(until: Date().addingTimeInterval(10))
+      for role in ["system", "natively", "default-natively"] {
+        let baseline = try XCTUnwrap(
+          restingStrength[role], "Missing resting appearance for " + role)
+        let held = try XCTUnwrap(
+          minimumStrength[role], "Missing genuine held appearance for " + role)
+        XCTAssertLessThan(
+          held, baseline, "Visible title strength must decrease under genuine touch")
+        print("SYSTEM_FADE_RESULT role=\(role) resting=\(baseline) heldMinimum=\(held)")
+      }
+      XCTAssertEqual(
+        try XCTUnwrap(minimumStrength["natively"]),
+        try XCTUnwrap(minimumStrength["system"]), accuracy: 0.02,
+        "Observed native feedback agrees with independent system control; no fixed alpha expected")
+    } else if seen.contains("complete") {
+      // The paired driver still reveals and reads the completion label after
+      // its real final tap. Keep this test's app alive for that observation;
+      // this harness grace period does not establish publication readiness.
+      RunLoop.main.run(until: Date().addingTimeInterval(10))
+    }
+  }
+
+  @MainActor
+  func testTextButtonPublicMountedInspection() throws {
+    let host = NativelyIosHost.shared
+    let deadline = Date().addingTimeInterval(180)
+    var target: UIButton?
+    var targetId: UInt64?
+    var sibling: UILabel?
+    var siblingId: UInt64?
+    weak var originalParent: UIView?
+    var samples: [[String: Any]] = []
+    var phases = Set<String>()
+    var fontSize: CGFloat = 14
+    var dark = false
+
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      guard let marker = host.registry.values.compactMap({ $0 as? UILabel }).first(where: {
+        ($0.text ?? "").hasPrefix("TextButton phase:") }), let phaseText = marker.text else { return }
+      let phase = String(phaseText.dropFirst("TextButton phase: ".count))
+      if target == nil {
+        target = host.registry.values.compactMap { $0 as? UIButton }.first { $0.accessibilityLabel == "Projected action" }
+        guard let button = target else { return }
+        targetId = host.registry.first { $0.value === button }?.key
+        sibling = host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == "Old: 0 / New: 0" }
+        siblingId = host.registry.first { $0.value === sibling }?.key
+        originalParent = button.superview
+      }
+      guard let button = target, let id = targetId, let status = sibling,
+        let statusId = siblingId else { return }
+      if phase == "font" { fontSize = 26 }
+      if phase == "scaled" { fontSize = 39 }
+      if phase == "dark" { dark = true }
+      let removed = phase == "removed" || phase == "complete"
+      let enabled = phase != "disabled"
+      let registered = !(button.actions(forTarget: host, forControlEvent: .primaryActionTriggered)?.isEmpty ?? true)
+      let retained = removed ? host.registry[id] == nil : host.registry[id] === button
+      guard retained && host.registry[statusId] === status else { return }
+      if !removed {
+        guard button.titleLabel != nil,
+          abs(button.titleLabel!.font.pointSize - fontSize) < 0.01,
+          button.isEnabled == enabled, registered == enabled else { return }
+        // UIKit exposes its native accessibility traits when the accessibility
+        // session starts. Publish readiness after that same bounded observation,
+        // then retain the full accessibility assertions for every checkpoint.
+        guard button.isAccessibilityElement,
+          button.accessibilityTraits.contains(.button) else { return }
+      }
+      let frame = button.convert(button.bounds, to: button.window)
+      let sample: [String: Any] = ["phase": phase, "id": id,
+        "retained": retained, "calls": status.text ?? "", "enabled": button.isEnabled,
+        "title": button.title(for: .normal) ?? "",
+        "fontPoints": button.titleLabel?.font.pointSize ?? 0,
+        "registered": registered, "dark": dark,
+        "frame": [frame.minX, frame.minY, frame.width, frame.height],
+        "accessibleButton": button.isAccessibilityElement && button.accessibilityTraits.contains(.button)]
+      marker.accessibilityIdentifier = "text-button-inspection"
+      if let data = try? JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys]) {
+        marker.accessibilityValue = String(decoding: data, as: UTF8.self)
+      }
+      if phases.insert(phase).inserted {
+        XCTAssertTrue(retained)
+        XCTAssertTrue(host.registry[statusId] === status)
+        if !removed {
+          XCTAssertTrue(button.superview === originalParent)
+          XCTAssertEqual(button.isEnabled, enabled)
+          XCTAssertEqual(button.accessibilityTraits.contains(.notEnabled), !enabled)
+          XCTAssertEqual(button.accessibilityLabel, "Projected action")
+          XCTAssertTrue(button.isAccessibilityElement)
+          XCTAssertTrue(button.accessibilityTraits.contains(.button))
+          XCTAssertEqual(host.registry.values.compactMap { $0 as? UIButton }.filter {
+            $0.accessibilityLabel == "Projected action" }.count, 1)
+          XCTAssertFalse(host.registry.values.compactMap { $0 as? UILabel }.contains {
+            $0.text == "Save" || $0.text == "Saved" })
+          XCTAssertEqual(button.overrideUserInterfaceStyle, dark ? .dark : .light)
+          XCTAssertEqual(button.titleLabel!.font.pointSize, fontSize, accuracy: 0.01)
+          XCTAssertEqual(button.titleLabel!.numberOfLines, 1)
+          XCTAssertEqual(button.titleLabel!.lineBreakMode, .byTruncatingTail)
+          // Independent public-native preferred fit for the currently allocated
+          // title/font. Dart's loose parent caps it at 90 points high.
+          let reference = UIButton(type: .system)
+          reference.overrideUserInterfaceStyle = dark ? .dark : .light
+          reference.setTitle(button.title(for: .normal), for: .normal)
+          reference.titleLabel?.font = UIFont.systemFont(ofSize: fontSize)
+          let preferred = reference.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+          XCTAssertEqual(button.bounds.width, preferred.width, accuracy: 1)
+          XCTAssertEqual(button.bounds.height, min(90, preferred.height), accuracy: 1)
+          if phase == "red" {
+            XCTAssertTrue(button.titleLabel!.textColor.isEqual(UIColor.red))
+          }
+          if phase == "clear" {
+            XCTAssertNil(button.configuration)
+            XCTAssertFalse(button.titleLabel!.textColor.isEqual(UIColor.red))
+          }
+        } else {
+          XCTAssertNil(button.superview)
+          XCTAssertFalse(registered)
+          XCTAssertNil(button.configurationUpdateHandler)
+          XCTAssertEqual(host.triggerEvent(nodeId: id, eventType: "onPressed"), -1)
+        }
+        samples.append(sample)
+        print("TEXT_BUTTON_NATIVE \(sample)")
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    print("TEXT_BUTTON_INSPECTION_READY")
+    while Date() < deadline && !phases.contains("complete") {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertTrue(phases.isSuperset(of: ["ready", "old-tap", "disabled", "reenabled",
+      "new-tap-1", "renamed", "font", "red", "clear", "scaled", "dark", "covered",
+      "restored", "new-tap-2", "removed", "complete"]), "Observed phases: \(phases)")
+    let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys]),
+      uniformTypeIdentifier: "public.json")
+    attachment.name = "text-button-public-native"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
+  @MainActor
   func testButtonLabelDisabledMountedInspection() throws {
     let host = NativelyIosHost.shared
     let deadline = Date().addingTimeInterval(150)
@@ -1752,11 +2268,13 @@ final class RunnerTests: XCTestCase {
       .createNode(id: 100, viewType: "UIView"),
       .createNode(id: 101, viewType: "UIView"),
       .createNode(id: 102, viewType: "UIButton"),
-      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 500),
+      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 300),
       .setFrame(id: 101, x: 0, y: 0, width: 320, height: 220),
       .setFrame(id: 102, x: 0, y: 250, width: 100, height: 50),
       .insertChild(parentId: 100, childId: 101, index: 0),
       .insertChild(parentId: 100, childId: 102, index: 1),
+      .registerEvent(id: 101, eventType: "onTap"),
+      .registerEvent(id: 102, eventType: "onPressed"),
     ])
     XCTAssertEqual(host.mountContentRoot(100), .ok)
     let boundary = try XCTUnwrap(host.registry[100])
@@ -1773,7 +2291,23 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.isPublicationDrawable(removal, revision: 1))
     XCTAssertEqual(publicationEvents.last,
       NativelyPublicationEvents.drawable(removal, revision: 1))
+    XCTAssertEqual(boundary.frame.height, 300)
+    XCTAssertEqual(sibling.frame.origin.y, 250)
     XCTAssertEqual(applyPublication(.publicationPublish(publish(removal, [
+      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 50),
+      .setFrame(id: 999, x: 0, y: 0, width: 100, height: 50),
+      .unregisterEvent(id: 101, eventType: "onTap"),
+      .removeChild(parentId: 100, childId: 101),
+      .deleteNode(id: 101),
+    ]))), .publicationScopeMismatch)
+    XCTAssertEqual(boundary.frame.height, 300)
+    XCTAssertEqual(sibling.frame.origin.y, 250)
+    XCTAssertTrue(old.superview === boundary)
+
+    XCTAssertEqual(applyPublication(.publicationPublish(publish(removal, [
+      .unregisterEvent(id: 101, eventType: "onTap"),
+      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 50),
+      .setFrame(id: 102, x: 0, y: 0, width: 100, height: 50),
       .removeChild(parentId: 100, childId: 101),
       .deleteNode(id: 101),
     ]))), .ok)
@@ -1782,6 +2316,13 @@ final class RunnerTests: XCTestCase {
     XCTAssertNil(host.registry[101])
     XCTAssertNil(old.superview)
     XCTAssertTrue(sibling.superview === boundary)
+    XCTAssertTrue(host.registry[100] === boundary)
+    XCTAssertTrue(host.registry[102] === sibling)
+    XCTAssertEqual(boundary.frame.height, 50)
+    XCTAssertEqual(sibling.frame.origin.y, 0)
+    XCTAssertEqual(old.gestureRecognizers?.count ?? 0, 0)
+    XCTAssertEqual(host.triggerEvent(nodeId: 101, eventType: "onTap"), -1)
+    XCTAssertEqual(host.triggerEvent(nodeId: 102, eventType: "onPressed"), 0)
 
     let insertion = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
       boundaryNodeId: 100, publicationId: 2, expectedPublishedGeneration: 1,
@@ -1790,7 +2331,7 @@ final class RunnerTests: XCTestCase {
       oldRootId: 0, scopeKind: 0))), .ok)
     let staged: [NativelyCommand] = [
       .createNode(id: 103, viewType: "UIView"),
-      .setFrame(id: 103, x: 0, y: 0, width: 320, height: 220),
+      .setFrame(id: 103, x: 0, y: 0, width: 320, height: 50),
     ]
     XCTAssertEqual(applyPublication(.publicationStage(NativelyPublicationStage(identity: insertion,
       revision: 1, requirements: [], mutations: staged))), .ok)
@@ -1805,6 +2346,90 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.registry[103]?.superview === boundary)
     XCTAssertTrue(sibling.superview === boundary)
     XCTAssertTrue(boundary.subviews.first === sibling)
+  }
+
+  @MainActor
+  func testPublicationNoSlotScrollRemovalUsesRetainedContentOwnerInScene() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+    let containing = UIViewController()
+    root.addChild(containing)
+    containing.view.frame = root.view.bounds
+    root.view.addSubview(containing.view)
+    containing.didMove(toParent: root)
+
+    let host = NativelyIosHost()
+    host.rootView = containing.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      host.reset()
+      containing.willMove(toParent: nil)
+      containing.view.removeFromSuperview()
+      containing.removeFromParent()
+    }
+    func apply(_ commands: [NativelyCommand]) {
+      buildBatchBuffer(commands: commands).withUnsafeBytes {
+        XCTAssertEqual(host.applyMutations(buffer: $0), .ok)
+      }
+    }
+    func publication(_ command: NativelyCommand) -> NativelyWireError {
+      publicationPacket(command).withUnsafeBytes { host.applyMutations(buffer: $0) }
+    }
+    apply([
+      .createNode(id: 100, viewType: "UIScrollView"),
+      .createNode(id: 101, viewType: "UIView"),
+      .createNode(id: 102, viewType: "UIButton"),
+      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 100),
+      .setProperty(id: 100, name: "contentHeight", value: .doubleValue(200)),
+      .setFrame(id: 101, x: 0, y: 0, width: 320, height: 100),
+      .setFrame(id: 102, x: 0, y: 100, width: 100, height: 100),
+      .insertChild(parentId: 100, childId: 101, index: 0),
+      .insertChild(parentId: 100, childId: 102, index: 1),
+      .registerEvent(id: 101, eventType: "onTap"),
+      .registerEvent(id: 102, eventType: "onPressed"),
+    ])
+    XCTAssertEqual(host.mountContentRoot(100), .ok)
+    let scroll = try XCTUnwrap(host.registry[100] as? NativelyScrollView)
+    let content = scroll.contentContainer
+    let old = try XCTUnwrap(host.registry[101])
+    let sibling = try XCTUnwrap(host.registry[102])
+    let removal = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 0)
+    host.eventDispatcher = retirementEventDispatcher
+    XCTAssertEqual(publication(.publicationOpen(NativelyPublicationOpen(identity: removal,
+      oldRootId: 101, scopeKind: 0))), .ok)
+    XCTAssertEqual(publication(.publicationStage(NativelyPublicationStage(identity: removal,
+      revision: 1, requirements: [], mutations: []))), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(removal, revision: 1))
+    XCTAssertTrue(old.superview === content)
+    XCTAssertEqual(sibling.frame.origin.y, 100)
+    let mutations: [NativelyCommand] = [
+      .unregisterEvent(id: 101, eventType: "onTap"),
+      .setProperty(id: 100, name: "contentHeight", value: .doubleValue(100)),
+      .setFrame(id: 102, x: 0, y: 0, width: 100, height: 100),
+      .removeChild(parentId: 100, childId: 101),
+      .deleteNode(id: 101),
+    ]
+    let packet = buildBatchBuffer(commands: mutations)
+    XCTAssertEqual(publication(.publicationPublish(NativelyPublicationPublish(identity: removal,
+      stageRevision: 1, mutationBytes: Data(packet.dropFirst(16)), mutations: mutations))), .ok)
+    XCTAssertTrue(host.registry[100] === scroll)
+    XCTAssertTrue(scroll.contentContainer === content)
+    XCTAssertTrue(host.registry[102] === sibling)
+    XCTAssertTrue(sibling.superview === content)
+    XCTAssertTrue(content.subviews.first === sibling)
+    XCTAssertEqual(sibling.frame.origin.y, 0)
+    XCTAssertEqual(scroll.contentSize.height, 100)
+    XCTAssertNil(old.superview)
+    XCTAssertNil(host.registry[101])
+    XCTAssertEqual(old.gestureRecognizers?.count ?? 0, 0)
+    XCTAssertEqual(host.triggerEvent(nodeId: 101, eventType: "onTap"), -1)
+    XCTAssertEqual(host.triggerEvent(nodeId: 102, eventType: "onPressed"), 0)
   }
 
   @MainActor

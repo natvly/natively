@@ -230,6 +230,20 @@ class NativelyAndroidHostTest {
             1L, emptyList(), candidateRootId = 0L, epoch = epoch)))
         assertTrue(events.contains(1 to 2))
         assertEquals(2, boundary.childCount)
+        assertEquals(200, boundary.layoutParams.height)
+        assertEquals(100f * activity.resources.displayMetrics.density, sibling.y, 0.01f)
+
+        val outsideGeometry = publicationPublishBatch(listOf(
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(999L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.UnregisterEvent(2L, "onPressed"),
+            NativelyCommand.RemoveChild(1L, 2L),
+            NativelyCommand.DeleteNode(2L),
+        ), 0L, epoch)
+        assertEquals(NativelyWireError.PUBLICATION_SCOPE_MISMATCH,
+            stageHost.applyMutations(outsideGeometry))
+        assertEquals(200, boundary.layoutParams.height)
+        assertSame(old, boundary.getChildAt(0))
 
         val outside = publicationPublishBatch(listOf(
             NativelyCommand.UnregisterEvent(3L, "onPressed"),
@@ -243,6 +257,8 @@ class NativelyAndroidHostTest {
 
         val final = listOf(
             NativelyCommand.UnregisterEvent(2L, "onPressed"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(3L, 0.0, 0.0, 200.0, 100.0),
             NativelyCommand.RemoveChild(1L, 2L),
             NativelyCommand.DeleteNode(2L),
         )
@@ -252,6 +268,13 @@ class NativelyAndroidHostTest {
         assertEquals(1, stageHost.registeredEvents.size)
         assertSame(sibling, boundary.getChildAt(0))
         assertEquals(1, boundary.childCount)
+        assertSame(boundary, stageHost.registry[1L])
+        assertSame(sibling, stageHost.registry[3L])
+        assertEquals(100, boundary.layoutParams.height)
+        assertEquals(0f, sibling.y, 0.01f)
+        assertNull(old.parent)
+        assertFalse(old.hasOnClickListeners())
+        assertTrue(sibling.hasOnClickListeners())
         assertTrue(events.contains(2 to 4))
         publish.rewind()
         assertEquals(NativelyWireError.OK, stageHost.applyMutations(publish))
@@ -261,6 +284,100 @@ class NativelyAndroidHostTest {
         assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationOpenBatch(
             epoch = epoch, publicationId = 2L, generation = 1L,
             oldRootId = 3L, candidateRootId = 30L)))
+    }
+
+    @Test
+    fun noSlotScrollPublicationUsesRetainedContentOwner() {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+            .setup().visible().get()
+        val stageHost = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+        val root = NativelyViewGroup(activity)
+        stageHost.rootView = root
+        activity.setContentView(root)
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(1L, "ScrollView"),
+            NativelyCommand.CreateNode(2L, "UIButton"),
+            NativelyCommand.CreateNode(3L, "UIButton"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetProperty(1L, "contentHeight", NativelyValue.DoubleValue(200.0)),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.SetFrame(3L, 0.0, 100.0, 200.0, 100.0),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+            NativelyCommand.InsertChild(1L, 3L, 1),
+            NativelyCommand.RegisterEvent(2L, "onPressed"),
+            NativelyCommand.RegisterEvent(3L, "onPressed"),
+        ))))
+        assertEquals(NativelyWireError.OK, stageHost.mountContentRoot(1L))
+        val scroll = stageHost.registry[1L] as NativelyScrollView
+        val content = scroll.contentContainer
+        val old = stageHost.registry[2L]!!
+        val sibling = stageHost.registry[3L]!!
+        val exact = View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        scroll.measure(exact, exact)
+        scroll.layout(0, 0, 200, 200)
+        old.isFocusableInTouchMode = true
+        assertTrue(old.requestFocus())
+        assertTrue(old.hasFocus())
+        assertFalse(old.isPressed)
+        val epoch = stageHost.navigationEpoch
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationOpenBatch(
+            epoch = epoch, candidateRootId = 0L)))
+        assertFalse(old.hasFocus())
+        assertFalse(old.isFocusable)
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationStageBatch(
+            1L, emptyList(), candidateRootId = 0L, epoch = epoch)))
+        assertSame(old, content.getChildAt(0))
+        assertEquals(100f * activity.resources.displayMetrics.density, sibling.y, 0.01f)
+
+        assertEquals(NativelyWireError.OK, stageHost.applyMutations(publicationPublishBatch(listOf(
+            NativelyCommand.UnregisterEvent(2L, "onPressed"),
+            NativelyCommand.SetProperty(1L, "contentHeight", NativelyValue.DoubleValue(100.0)),
+            NativelyCommand.SetFrame(3L, 0.0, 0.0, 200.0, 100.0),
+            NativelyCommand.RemoveChild(1L, 2L),
+            NativelyCommand.DeleteNode(2L),
+        ), 0L, epoch)))
+        assertSame(scroll, stageHost.registry[1L])
+        assertSame(content, scroll.contentContainer)
+        assertSame(sibling, stageHost.registry[3L])
+        assertSame(sibling, content.getChildAt(0))
+        assertEquals(0f, sibling.y, 0.01f)
+        assertNull(old.parent)
+        assertFalse(old.hasOnClickListeners())
+        assertTrue(sibling.hasOnClickListeners())
+        assertEquals(1, stageHost.registeredEvents.size)
+    }
+
+    @Test
+    fun noSlotPublicationPreservesPressedButtonAndEditorFocus() {
+        for (type in listOf("UIButton", "UITextField")) {
+            val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+                .setup().visible().get()
+            val stageHost = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+            val root = NativelyViewGroup(activity)
+            stageHost.rootView = root
+            activity.setContentView(root)
+            assertEquals(NativelyWireError.OK, stageHost.applyMutations(buildBatch(listOf(
+                NativelyCommand.CreateNode(1L, "UIView"),
+                NativelyCommand.CreateNode(2L, type),
+                NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 100.0),
+                NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 100.0),
+                NativelyCommand.InsertChild(1L, 2L, 0),
+            ))))
+            assertEquals(NativelyWireError.OK, stageHost.mountContentRoot(1L))
+            val old = stageHost.registry.getValue(2L)
+            old.isFocusableInTouchMode = true
+            assertTrue(old.requestFocus())
+            if (type == "UIButton") old.isPressed = true
+
+            assertEquals(NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE,
+                stageHost.applyMutations(publicationOpenBatch(
+                    epoch = stageHost.navigationEpoch, candidateRootId = 0L)))
+            assertTrue(old.hasFocus())
+            assertTrue(old.isFocusable)
+            assertEquals(type == "UIButton", old.isPressed)
+            assertSame(old, (stageHost.registry.getValue(1L) as NativelyViewGroup).getChildAt(0))
+            stageHost.reset()
+        }
     }
 
     @Test
@@ -941,6 +1058,111 @@ class NativelyAndroidHostTest {
         )
         host.rootView = rootContainer
         host.density = 2.0f // Explicit 2.0x density (xhdpi) for tests
+    }
+
+    private fun configuredButtonProperties(): Map<String, NativelyValue> {
+        val current = NativelyMeasurementHost.currentButtonContext(context)
+        return mapOf("title" to NativelyValue.StringValue("Continue"), "enabled" to NativelyValue.BoolValue(true),
+            "buttonFamily" to NativelyValue.IntValue(1), "buttonStyle" to NativelyValue.IntValue(1),
+            "buttonMappingVersion" to NativelyValue.IntValue(1), "buttonMetricContext" to NativelyValue.IntValue(current.serial),
+            "buttonDensity" to NativelyValue.DoubleValue(current.density),
+            "buttonResourceIdentity" to NativelyValue.StringValue(current.resource), "buttonLocale" to NativelyValue.StringValue(current.locale),
+            "buttonFontSize" to NativelyValue.DoubleValue(14.0), "buttonTextScale" to NativelyValue.DoubleValue(1.0),
+            "buttonFontWeight" to NativelyValue.IntValue(400), "buttonFontStyle" to NativelyValue.IntValue(0),
+            "textDirection" to NativelyValue.IntValue(1), "buttonAlignment" to NativelyValue.IntValue(0),
+            "buttonLinePolicy" to NativelyValue.IntValue(0), "buttonBrightness" to NativelyValue.IntValue(1))
+    }
+
+    @Test
+    fun testConfiguredButtonAdmissionPreparationAndRetainedUpdates() {
+        fun apply(commands: List<NativelyCommand>) = host.applyMutations(buildBatch(commands))
+        val settings = configuredButtonProperties().map { NativelyCommand.SetProperty(901, it.key, it.value) }
+        assertEquals(NativelyWireError.OK, apply(listOf(NativelyCommand.CreateNode(901, "TextButton")) + settings +
+            listOf(NativelyCommand.SetFrame(901, 10.0, 20.0, 180.0, 60.0), NativelyCommand.RegisterEvent(901, "onPressed"))))
+        val button = host.registry.getValue(901) as com.google.android.material.button.MaterialButton
+        val background = button.background
+        assertEquals("Continue", button.text.toString())
+        val before = listOf(button.left, button.top, button.width, button.height)
+        var calls = 0
+        host.eventDispatcher = { _, event, _ -> if (event == "onPressed") calls++ }
+        button.performClick()
+        assertEquals(1, calls)
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(listOf(
+            NativelyCommand.SetFrame(901, 90.0, 90.0, 20.0, 12.0),
+            NativelyCommand.SetProperty(901, "buttonFontSize", NativelyValue.DoubleValue(Double.NaN)))))
+        assertEquals(before, listOf(button.left, button.top, button.width, button.height))
+        assertEquals("Continue", button.text.toString())
+        for ((name, value) in listOf("unknown" to NativelyValue.NullValue,
+            "buttonFontSize" to NativelyValue.NullValue, "buttonMetricContext" to NativelyValue.IntValue(0))) {
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(listOf(NativelyCommand.SetProperty(901, name, value))))
+        }
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(listOf(NativelyCommand.CreateNode(902, "TextButton"))))
+        assertNull(host.registry[902])
+        assertEquals(NativelyWireError.INVALID_PARENT, apply(listOf(NativelyCommand.CreateNode(903, "UILabel"),
+            NativelyCommand.InsertChild(901, 903, 0))))
+        assertNull(host.registry[903])
+        button.isPressed = true
+        assertEquals(NativelyWireError.OK, apply(listOf(
+            NativelyCommand.SetProperty(901, "title", NativelyValue.StringValue("Updated")),
+            NativelyCommand.SetProperty(901, "buttonFontSize", NativelyValue.NullValue),
+            NativelyCommand.SetProperty(901, "buttonFontSize", NativelyValue.DoubleValue(28.0)),
+            NativelyCommand.SetProperty(901, "textColor", NativelyValue.ColorValue(0xffff0000)),
+            NativelyCommand.SetProperty(901, "textColor", NativelyValue.NullValue),
+            NativelyCommand.SetProperty(901, "semanticsLabel", NativelyValue.StringValue("Next step")),
+            NativelyCommand.SetProperty(901, "enabled", NativelyValue.BoolValue(false)),
+            NativelyCommand.UnregisterEvent(901, "onPressed"))))
+        assertSame(button, host.registry[901])
+        assertSame(background, button.background)
+        assertFalse(button.isEnabled)
+        assertEquals("Updated", button.text.toString())
+        assertEquals("Next step", button.contentDescription)
+        val reference = NativelyMeasurementHost.makeConfiguredButton(context,
+            NativelyMeasurementHost.ButtonConfiguration("Updated", fontSize = 28.0)).apply { isEnabled = false }
+        assertEquals(reference.currentTextColor, button.currentTextColor)
+        assertEquals(reference.textSize, button.textSize, 0.001f)
+        assertEquals(NativelyWireError.OK, apply(listOf(NativelyCommand.SetProperty(901, "enabled", NativelyValue.BoolValue(true)),
+            NativelyCommand.RegisterEvent(901, "onPressed"))))
+        button.performClick()
+        assertEquals(2, calls)
+        assertEquals(NativelyWireError.OK, apply(listOf(NativelyCommand.UnregisterEvent(901, "onPressed"),
+            NativelyCommand.DeleteNode(901), NativelyCommand.CreateNode(904, "UIButton"))))
+        assertFalse(host.registry[904] === button)
+        assertNull(host.registry[901])
+        val transient = configuredButtonProperties().map { NativelyCommand.SetProperty(905, it.key, it.value) }
+        assertEquals(NativelyWireError.OK, apply(listOf(NativelyCommand.CreateNode(905, "TextButton")) + transient +
+            listOf(NativelyCommand.DeleteNode(905), NativelyCommand.CreateNode(905, "TextButton")) + transient +
+            listOf(NativelyCommand.DeleteNode(905), NativelyCommand.CreateNode(905, "UIButton"))))
+        assertFalse(host.registry[905] is com.google.android.material.button.MaterialButton)
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(listOf(
+            NativelyCommand.CreateNode(906, "TextButton"), NativelyCommand.DeleteNode(906))))
+        assertNull(host.registry[906])
+    }
+
+    @Test
+    fun testMeasurementConfigurationIngressUsesEqualGeometryEnvironment() {
+        val previous = NativelyAndroidHost.shared
+        NativelyAndroidHost.shared = host
+        try {
+            rootContainer.layout(0, 0, 400, 800)
+            val events = mutableListOf<ByteArray>()
+            host.eventDispatcher = { _, event, payload -> if (event == "__natively_environment__") events.add(requireNotNull(payload)) }
+            host.updateEnvironment()
+            val initialCount = events.size
+            val current = NativelyMeasurementHost.currentButtonContext(context)
+            assertEquals(initialCount, events.size)
+            rootContainer.dispatchConfigurationChanged(android.content.res.Configuration(context.resources.configuration))
+            assertEquals(initialCount + 1, events.size)
+            val last = events.last()
+            rootContainer.onWindowFocusChanged(true)
+            assertEquals(initialCount + 2, events.size)
+            assertTrue(last.contentEquals(events.last()))
+            assertEquals(current, NativelyMeasurementHost.currentButtonContext(context))
+            host.reset()
+            val afterReset = NativelyMeasurementHost.currentButtonContext(context)
+            assertTrue(afterReset.serial > current.serial)
+        } finally {
+            NativelyAndroidHost.shared = previous
+        }
     }
 
     private fun buildCounterBatch(count: Int): ByteBuffer {

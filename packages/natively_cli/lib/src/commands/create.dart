@@ -75,8 +75,8 @@ class CreateCommand extends NativelyCommand {
       '--cached',
       '--others',
       '--exclude-standard',
-      'example/counter/ios',
-      'example/counter/android',
+      'examples/counter/ios',
+      'examples/counter/android',
       'native',
       'tool/native_navigation_probe/shared',
     ], workingDirectory: source.path);
@@ -102,8 +102,8 @@ class CreateCommand extends NativelyCommand {
         // tree, so ignore stale index entries and include untracked replacements.
         if (!sourceFile.existsSync()) continue;
 
-        final destination = path.startsWith('example/counter/')
-            ? path.substring('example/counter/'.length)
+        final destination = path.startsWith('examples/counter/')
+            ? path.substring('examples/counter/'.length)
             : 'natively_sdk/$path';
         _copy(sourceFile, File('${staging.path}/$destination'));
       }
@@ -160,7 +160,7 @@ natively:
       )..createSync(recursive: true);
       File('${iosAssetBundle.path}/.gitkeep').writeAsStringSync('');
       for (final file in Directory(
-        '${source.path}/example/counter/lib',
+        '${source.path}/examples/counter/lib',
       ).listSync().whereType<File>()) {
         _copy(file, File('${staging.path}/lib/${file.uri.pathSegments.last}'));
       }

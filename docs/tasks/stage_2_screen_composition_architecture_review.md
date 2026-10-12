@@ -136,7 +136,7 @@ Current bar documentation discourages overriding system glass backgrounds.
 
 **Repository / Platform:** [Package.swift](../../native/ios/Package.swift) declares
 iOS 16 for the native package; the example
-[project.pbxproj](../../example/counter/ios/Runner.xcodeproj/project.pbxproj)
+[project.pbxproj](../../examples/counter/ios/Runner.xcodeproj/project.pbxproj)
 still contains deployment target 15.0. This existing metadata discrepancy is not
 resolved here. Base navigation/bar/item APIs predate either floor; safe-area APIs
 are iOS 11+, appearance objects iOS 13+, UIButton menus/primary menu action iOS
@@ -167,8 +167,8 @@ bar installed with `setSupportActionBar`. Toolbar owns title/menu/internal conte
 layout; its content insets are not system WindowInsets. Embedding it need not
 make it an Activity navigation owner.
 
-**Repository:** [MainActivity.kt](../../example/counter/android/app/src/main/kotlin/com/natively/counter/MainActivity.kt)
-uses FragmentActivity, not AppCompatActivity. [build.gradle.kts](../../example/counter/android/app/build.gradle.kts)
+**Repository:** [MainActivity.kt](../../examples/counter/android/app/src/main/kotlin/com/natively/counter/MainActivity.kt)
+uses FragmentActivity, not AppCompatActivity. [build.gradle.kts](../../examples/counter/android/app/build.gradle.kts)
 already pins Activity 1.10.1, Fragment 1.9.1, Transition 1.5.1 and Material 1.13.0.
 The cached Material 1.13.0 POM includes AppCompat 1.7.0 transitively. No additional
 library is demonstrated necessary. The configured Flutter Zero `FlutterExtension.kt`
@@ -177,8 +177,8 @@ example Gradle file. They are the inspected runtime configuration, not new floor
 
 **Platform / Repository:** [MaterialToolbar](https://developer.android.com/reference/com/google/android/material/appbar/MaterialToolbar)
 adds Material appearance features. Material availability does not establish
-theme compatibility: the example [day styles](../../example/counter/android/app/src/main/res/values/styles.xml)
-and [night styles](../../example/counter/android/app/src/main/res/values-night/styles.xml)
+theme compatibility: the example [day styles](../../examples/counter/android/app/src/main/res/values/styles.xml)
+and [night styles](../../examples/counter/android/app/src/main/res/values-night/styles.xml)
 use framework NoTitleBar themes, not Theme.AppCompat/Theme.MaterialComponents.
 **Recommendation:** First use AppCompat Toolbar with a locally scoped compatible
 theme via [ContextThemeWrapper](https://developer.android.com/reference/androidx/appcompat/view/ContextThemeWrapper),
@@ -538,12 +538,12 @@ preserve accepted 15A–15E evidence where ownership/behaviour is unchanged.
 | API/conformance and final gate | Complete pinned AppBar inventory above, [API_FIDELITY.md](../API_FIDELITY.md), [DEFINITION_OF_DONE.md](../DEFINITION_OF_DONE.md), architecture/hygiene/analysis/format/link checks | Use pinned Flutter oracle only for common admitted outer composition/height/media semantics; do not claim Material-title/action equivalence. Complete experimental supported-surface entries only after both native flows pass. |
 
 **Recommendation:** The shared demo belongs in
-[example/counter/lib/scaffold_demo.dart](../../example/counter/lib/scaffold_demo.dart)
+[example/counter/lib/scaffold_demo.dart](../../examples/counter/lib/scaffold_demo.dart)
 using dedicated widget classes. Extend the existing iOS mounted inspection in
-[RunnerTests.swift](../../example/counter/ios/RunnerTests/RunnerTests.swift) and
+[RunnerTests.swift](../../examples/counter/ios/RunnerTests/RunnerTests.swift) and
 external-input [ControlTests.swift](../../tool/ios_navigation_control/ControlTests.swift);
 Android evidence belongs in
-[CounterAcceptanceTest.kt](../../example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt).
+[CounterAcceptanceTest.kt](../../examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt).
 One bounded public flow per affected platform/slice is sufficient; recorded native
 object inspection supplements genuine measured-uncovered taps/drags. Successful
 builds or a native-only fixture do not prove the public capability.

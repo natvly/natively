@@ -274,7 +274,7 @@ tests, not results computed using the implementation under test.
 ## 5. Finite acceptance and stopping conditions
 
 One shared public Dart demo extends
-[scaffold_demo.dart](../../example/counter/lib/scaffold_demo.dart), running through
+[scaffold_demo.dart](../../examples/counter/lib/scaffold_demo.dart), running through
 the actual NativeApp/runtime on one existing iOS simulator and the API 36 second
 Android emulator. No native-only fixture substitutes for this demo. Keep tests
 bounded; do not form platform × configuration × version combinations.

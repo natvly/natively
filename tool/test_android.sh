@@ -30,7 +30,7 @@ if ! awk -v serial="${ANDROID_SERIAL:-}" '
   exit 1
 fi
 
-cd "$REPO_ROOT/example/counter/android"
+cd "$REPO_ROOT/examples/counter/android"
 echo "Running Android unit tests and the real Counter acceptance test."
-echo "Reports: $REPO_ROOT/example/counter/build/app/reports/"
+echo "Reports: $REPO_ROOT/examples/counter/build/app/reports/"
 exec ./gradlew testDebugUnitTest connectedDebugAndroidTest --no-daemon "$@"

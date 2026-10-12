@@ -181,17 +181,24 @@ class _StatefulLabelState extends State<_StatefulLabel> {
 }
 
 class _StyledFixtureWidget extends StatelessWidget {
-  const _StyledFixtureWidget({this.style, this.childStyle, this.component});
+  const _StyledFixtureWidget({
+    this.style,
+    this.childStyle,
+    this.component,
+    this.statesController,
+  });
 
   final ButtonStyle? style;
   final TextStyle? childStyle;
   final ButtonStyle? component;
+  final WidgetStatesController? statesController;
 
   @override
   Widget build(BuildContext context) => TextButtonTheme(
     data: TextButtonThemeData(style: component),
     child: TextButton(
       onPressed: () {},
+      statesController: statesController,
       style: style,
       child: Text('Save', style: childStyle),
     ),
@@ -232,6 +239,205 @@ class _NaturalFixture extends StatelessWidget {
 }
 
 void main() {
+  test('iOS omits foreground-derived overlays without losing style values', () {
+    final states = WidgetStatesController({WidgetState.pressed});
+    final fixture = _Fixture(
+      TextButton(
+        onPressed: () {},
+        statesController: states,
+        style: TextButton.styleFrom(
+          foregroundColor: const Color(0xff6750a4),
+          textStyle: const TextStyle(fontSize: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        ),
+        child: const Text('Save changes'),
+      ),
+      context: _styledContext,
+    );
+    addTearDown(fixture.dispose);
+    addTearDown(states.dispose);
+
+    expect(fixture.button.properties, isNot(contains('buttonOverlay')));
+    expect(fixture.button.properties, isNot(contains('buttonBackground')));
+    expect(
+      fixture.button.properties['textColor'],
+      const NativeValue.color(0xff6750a4),
+    );
+    expect(fixture.service.requests.single.fontSize, 18);
+    expect(
+      fixture.service.requests.single.padding,
+      const EdgeInsets.fromLTRB(16, 10, 16, 10),
+    );
+
+    final identity = fixture.button.id;
+    fixture.update(
+      TextButton(
+        onPressed: () {},
+        statesController: states,
+        style: TextButton.styleFrom(foregroundColor: Colors.red)
+            .copyWith(
+              textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 22)),
+            )
+            .merge(
+              const ButtonStyle(
+                padding: WidgetStatePropertyAll(EdgeInsets.all(10)),
+              ),
+            ),
+        child: const Text('Save changes'),
+      ),
+    );
+    expect(fixture.button.id, identity);
+    expect(fixture.button.properties, isNot(contains('buttonOverlay')));
+    expect(
+      fixture.button.properties['textColor'],
+      NativeValue.color(Colors.red.value),
+    );
+  });
+
+  test(
+    'explicit widget and component overlays retain iOS precedence and clearing',
+    () {
+      final states = WidgetStatesController({WidgetState.pressed});
+      final theme = const ButtonStyle(
+        overlayColor: WidgetStatePropertyAll(Color(0x33112233)),
+      );
+      final fixture = _Fixture(
+        _StyledFixtureWidget(
+          statesController: states,
+          component: theme,
+          style: TextButton.styleFrom(foregroundColor: Colors.red),
+        ),
+        context: _styledContext,
+      );
+      addTearDown(fixture.dispose);
+      addTearDown(states.dispose);
+
+      expect(
+        fixture.button.properties['buttonOverlay'],
+        const NativeValue.color(0x33112233),
+      );
+      fixture.update(
+        _StyledFixtureWidget(
+          statesController: states,
+          component: theme,
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.red,
+            overlayColor: const Color(0xff445566),
+          ),
+        ),
+      );
+      expect(
+        fixture.button.properties['buttonOverlay'],
+        const NativeValue.color(0x1a445566),
+      );
+      fixture.update(
+        _StyledFixtureWidget(
+          statesController: states,
+          component: theme,
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.red,
+            overlayColor: const Color(0),
+            backgroundColor: const Color(0xffabcdef),
+          ),
+        ),
+      );
+      expect(
+        fixture.button.properties['buttonOverlay'],
+        const NativeValue.color(0),
+      );
+      expect(
+        fixture.button.properties['buttonBackground'],
+        const NativeValue.color(0xffabcdef),
+      );
+      fixture.update(
+        _StyledFixtureWidget(
+          statesController: states,
+          component:
+              TextButton.styleFrom(
+                foregroundColor: const Color(0xff6750a4),
+              ).copyWith(
+                textStyle: const WidgetStatePropertyAll(
+                  TextStyle(fontSize: 18),
+                ),
+              ),
+          style: TextButton.styleFrom(foregroundColor: Colors.red),
+        ),
+      );
+      expect(fixture.button.properties, isNot(contains('buttonOverlay')));
+      expect(fixture.button.properties, isNot(contains('buttonBackground')));
+    },
+  );
+
+  test(
+    'Android retains derived Material overlays and explicit override resolution',
+    () {
+      final states = WidgetStatesController({WidgetState.pressed});
+      final style = TextButton.styleFrom(
+        foregroundColor: const Color(0xff6750a4),
+      );
+      expect(
+        style.overlayColor!.resolve(states.value),
+        const Color(0x1a6750a4),
+      );
+      final fixture = _Fixture(
+        TextButton(
+          onPressed: () {},
+          statesController: states,
+          style: style,
+          child: const Text('Save changes'),
+        ),
+        context: const ConfiguredButtonMeasurementContext(
+          platform: 2,
+          mappingVersion: 2,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'fixture',
+        ),
+      );
+      addTearDown(fixture.dispose);
+      addTearDown(states.dispose);
+      expect(
+        fixture.button.properties['buttonOverlay'],
+        const NativeValue.color(0x1a6750a4),
+      );
+      states.update(WidgetState.pressed, false);
+      states.update(WidgetState.hovered, true);
+      fixture.engine.flush();
+      expect(
+        fixture.button.properties['buttonOverlay'],
+        const NativeValue.color(0x146750a4),
+      );
+      states.update(WidgetState.hovered, false);
+      states.update(WidgetState.focused, true);
+      fixture.engine.flush();
+      expect(
+        fixture.button.properties['buttonOverlay'],
+        const NativeValue.color(0x1a6750a4),
+      );
+      states.update(WidgetState.focused, false);
+      fixture.engine.flush();
+      expect(fixture.button.properties, isNot(contains('buttonOverlay')));
+
+      states.update(WidgetState.pressed, true);
+      fixture.update(
+        TextButton(
+          onPressed: () {},
+          statesController: states,
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.red,
+            overlayColor: const Color(0xff445566),
+          ),
+          child: const Text('Save changes'),
+        ),
+      );
+      expect(
+        fixture.button.properties['buttonOverlay'],
+        const NativeValue.color(0x1a445566),
+      );
+    },
+  );
+
   test('lazy-list removal retires the retained configured control', () {
     final fixture = _Fixture(
       Directionality(

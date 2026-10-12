@@ -466,6 +466,20 @@ or animation. Background/overlay inputs retain their existing colour composition
 absence clears the fill. Detached preparation and live retained updates use this
 same native profile and preserve active highlighting except on actual disabling.
 
+**Owner-authorised implicit-overlay correction, 2026-10-12:**
+`TextButton.styleFrom` retains whether its overlay was derived automatically from
+foreground styling. Public state resolution remains Flutter-compatible. Before
+widget-to-component-theme fallback, the existing native resolver excludes that
+derived overlay on iOS only. Foreground, font and padding therefore do not request
+a pressed background; UIKit retains its ordinary system-button fade. Copy/merge
+and component themes retain the provenance. Explicit widget or component-theme
+overlays still use the admitted native colour composition above, including
+explicit transparency and clearing; this is a native state-resolved background
+fill, not Flutter Material ink. Explicit backgrounds remain independent. Android
+continues receiving the derived Material overlay. No native host, ABI, animation
+or H4 admission changes are required. See the
+[focused public-demo verification](../tasks/stage_2_text_button_implementation.md#implicit-foreground-overlay-correction--verified-2026-10-12).
+
 **Owner-authorised scroll touch-delivery correction, 2026-10-12:** the existing
 `NativelyScrollView` delivers touch-down immediately (`delaysContentTouches = false`).
 The default delay suppressed visible feedback on quick taps even though held

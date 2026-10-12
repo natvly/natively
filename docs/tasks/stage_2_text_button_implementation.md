@@ -233,8 +233,11 @@ Intermediate full-window captures were inspected, including contact and release.
 All three controls have a measured held title-presentation strength of approximately
 0.20 against resting 1.0; release captures show intermediate restoration. These are
 observations of UIKit, not production opacity/timing constants. Ordinary buttons
-remain unfilled; the styled action's faint held background is its existing explicit
-demo overlay. The corrected public pair is recorded in `public-driver-reference.log`,
+remain unfilled. The original report incorrectly described the styled action's
+faint held background as an explicit demo overlay: current source confirms that
+`styleFrom` derived it from foreground colour without an explicit overlay request.
+The focused correction below removes that implicit iOS fill. This earlier pair
+established fade, not absence of an unwanted styled background. It is recorded in `public-driver-reference.log`,
 `public-observer-reference.log` and `public-press-reference.mov`.
 
 Routine build/test logs, genuine-input recording and intermediate window captures
@@ -249,6 +252,80 @@ links and whitespace checks pass. The public Dart demo and excluded `.gitignore`
 remain byte-identical to the start of this correction; no navigation files changed.
 H4 remains unapproved, AppBar BLOCKED and ADR-0036 Proposed/BLOCKED. There is no
 new public API, production-ready claim, staging, commit or push.
+
+### Implicit foreground overlay correction — verified 2026-10-12
+
+The readable public `text_button_demo.dart` supplies foreground, typography and
+padding for **Save changes**, with no background or overlay. `styleFrom` derived
+a Material overlay from that foreground; the existing resolver transported it
+as `buttonOverlay`, and the unchanged UIKit setter composited it into the native
+background during contact. The fault was in native style resolution, not the
+example or UIKit's default fade.
+
+Existing abstractions inspected: `TextButton.styleFrom`, `ButtonStyle.copyWith`
+and `merge`, `WidgetStateProperty`, `TextButtonTheme`, `_ButtonConfiguration`,
+the shared detached/live UIKit configuration and the existing frame observer and
+genuine-input driver. The owning module is `natively_widgets`. One private
+`WidgetStateProperty` subtype retains overlay provenance because resolved colour
+alone cannot distinguish an implicit foreground overlay from an explicit one.
+It preserves the same public pressed/focused/hover/resting values through
+copy/merge and theme reuse. The existing resolver filters only implicit overlays
+on iOS, **before** widget-to-theme fallback; explicit component overlays therefore
+remain eligible even under locally supplied foreground styling. No new renderer,
+view, scheduler, state machine or public API is introduced.
+
+Explicit backgrounds and overlays retain their accepted native mapping, including
+replacement, transparent values and clearing. An explicit iOS overlay is a
+state-resolved native background fill, not Material ink; it is not silently lost.
+Android continues receiving the derived Material overlay. UIKit owns highlighting,
+fade and scroll cancellation; Dart owns immutable style inputs; Natively resolves
+and transports admitted properties. Detached/live configuration, fitting and
+quick-touch delivery remain unchanged. H4 is not started.
+
+Focused deterministic verification passes **31 projection/state cases**, including
+three new iOS implicit/explicit/theme and Android regressions, plus **nine public
+style/API cases**. The implicit-overlay case failed against the original mapping
+before the correction. A broader unchanged public API compile-fixture test still
+fails because `named-icon` expects omitted `icon` to be rejected, although the
+existing `TextButton.icon` factory admits its default null icon. This pre-existing
+test inconsistency is preserved separately; the broader file is **not** reported
+green. Affected analysis reports no issues.
+
+The actual readable public demo passes its paired genuine-input comparison on
+**iPhone 17 Pro / iOS 26.0**, simulator
+`A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B`: **one driver test, zero failures,
+36.603 seconds**, and **one mounted observer test, zero failures, 64.635 seconds**.
+The independent reference is a traditional `UIButton(type: .system)` with equivalent
+explicit foreground, font and content insets. The running Dart-created default
+and purple/red styled buttons visibly fade during quick taps and holds with a
+clear background. Held and intermediate release captures were inspected; styled
+and reference held title strength is approximately 0.20 against resting 1.0.
+These are UIKit observations, not hard-coded production opacity or timing.
+Every observed frame asserts nil configuration and background for the actual
+default/styled buttons. Fitting matches the independent reference, native IDs
+**9** and **14** retain their objects, disable/re-enable succeeds, and a genuine
+drag beginning on the styled button scrolls without activation or stuck highlight.
+Long press also runs through genuine input. An initial observer failure used
+Flutter Material red in the independent fixture; correcting it to Natively's
+actual pure `Colors.red` preserves the failed evidence and the original assertions.
+
+Android's focused existing Material native test
+`styledV4PaddingReplacesManagedInsetsAndRetainsFeedback` passes **one test, zero
+failures, 4.132 seconds**. It checks independent native fitting, padding, retained
+feedback/background identity and disabled cleanup. Unchanged explicit UIKit
+background/overlay replacement and clearing evidence, held style-update behaviour
+and prior quick-tap/scroll acceptance are reused; completed platform programmes
+are not repeated.
+
+Flutter API verified: the existing complete TextButton/default-icon/29-argument
+`styleFrom` inventory and eleven-input style oracle remain unchanged. The
+foreground/overlay derivation was rechecked in pinned Flutter **3.47.2 / Dart
+3.13.2**, revision `d3b14c876900e553bc736ca19295fc09e3853e8e`. Intentional deviation:
+implicit Material overlays do not request an iOS fill; explicit overlays retain
+the admitted native composition. Diagnostics, video and contact captures remain
+outside the repository under `/tmp/natively-text-button-overlay-20261012/`, with
+corrected captures in `public-corrected/` and paired results in
+`public-driver-corrected.log` / `public-observer-corrected.log`.
 
 ### Ordinary Text scale correction — verified 2026-10-12
 

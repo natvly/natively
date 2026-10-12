@@ -92,19 +92,10 @@ class TextButton extends NativeControl {
       backgroundColor: color(backgroundColor, disabledBackgroundColor),
       overlayColor: overlay == null
           ? null
-          : WidgetStateProperty.resolveWith((states) {
-              if (overlay.value == 0) return overlay;
-              final alpha =
-                  states.contains(WidgetState.pressed) ||
-                      states.contains(WidgetState.focused)
-                  ? 0x1a
-                  : states.contains(WidgetState.hovered)
-                  ? 0x14
-                  : null;
-              return alpha == null
-                  ? null
-                  : Color((overlay.value & 0x00ffffff) | (alpha << 24));
-            }),
+          : _TextButtonOverlay(
+              overlay,
+              derivedFromForeground: overlayColor == null,
+            ),
       textStyle: textStyle == null ? null : WidgetStatePropertyAll(textStyle),
       padding: padding == null ? null : WidgetStatePropertyAll(padding),
       minimumSize: minimumSize == null
@@ -158,6 +149,32 @@ class TextButton extends NativeControl {
 
   @override
   NativeControlElement createElement() => _TextButtonElement(this);
+}
+
+/// Retains styleFrom provenance through ButtonStyle.copyWith/merge and themes.
+/// Keeps public state resolution while separating native feedback mapping.
+class _TextButtonOverlay extends WidgetStateProperty<Color?> {
+  const _TextButtonOverlay(this.color, {required this.derivedFromForeground});
+
+  final Color color;
+  final bool derivedFromForeground;
+
+  @override
+  Color? resolve(Set<WidgetState> states) {
+    if (color.value == 0) return color;
+
+    final alpha =
+        states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.focused)
+        ? 0x1a
+        : states.contains(WidgetState.hovered)
+        ? 0x14
+        : null;
+
+    return alpha == null
+        ? null
+        : Color((color.value & 0x00ffffff) | (alpha << 24));
+  }
 }
 
 class _TextButtonElement extends NativeControlElement implements FocusClient {
@@ -545,10 +562,22 @@ class _ButtonConfiguration {
       button.style?.backgroundColor,
       themeStyle?.backgroundColor,
     );
-    final overlay = resolve(
-      button.style?.overlayColor,
-      themeStyle?.overlayColor,
-    );
+
+    Color? nativeOverlay(WidgetStateProperty<Color?>? property) {
+      // UIKit owns ordinary system-button feedback. A Material overlay derived
+      // from foreground styling is not an explicit native background request.
+      // Ignore it before fallthrough so explicit component overlays still apply.
+      if (context.platform == 1 &&
+          property is _TextButtonOverlay &&
+          property.derivedFromForeground) {
+        return null;
+      }
+      return property?.resolve(stateSet);
+    }
+
+    final overlay =
+        nativeOverlay(button.style?.overlayColor) ??
+        nativeOverlay(themeStyle?.overlayColor);
     final direction = (resolved['textDirection']! as NativeIntValue).value;
     final labelAlignment = resolved['textAlign'] as NativeIntValue?;
     final contentAlignment = (button.style?.alignment ?? themeStyle?.alignment)

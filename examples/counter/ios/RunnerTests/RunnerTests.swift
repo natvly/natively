@@ -230,6 +230,133 @@ private final class ThemeRotationProbeController: NativelyViewController {
 
 final class RunnerTests: XCTestCase {
   @MainActor
+  func testTextButtonImplicitOverlayPublicInspection() throws {
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-text-button-overlay-20261012/public-corrected")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+    // Independent traditional UIKit control, beside the actual public Dart demo.
+    let reference = UIButton(type: .system)
+    reference.setTitle("Save changes", for: .normal)
+    reference.accessibilityLabel = "Overlay system reference"
+    reference.contentEdgeInsets = .init(top: 10, left: 16, bottom: 10, right: 16)
+
+    var retained: [String: (UInt64, UIButton)] = [:]
+    var held = Set<String>()
+    var minimumStrength: [String: CGFloat] = [:]
+    var contacts: [String: (pressed: Bool, changed: Date, captured: Bool)] = [:]
+    var disabledSeen = false
+    var reenabledSeen = false
+    var scrollCancelled = false
+    var complete = false
+    var referenceFont: CGFloat = 0
+
+    func sample(_ control: UIButton, role: String) {
+      guard let label = control.titleLabel, let window = control.window else { return }
+      var strength = label.textColor.resolvedColor(with: label.traitCollection).cgColor.alpha
+      var view: UIView? = label
+      while let current = view {
+        strength *= CGFloat(current.layer.presentation()?.opacity ?? current.layer.opacity)
+        if current === control { break }
+        view = current.superview
+      }
+      minimumStrength[role] = min(minimumStrength[role] ?? 1, strength)
+      if contacts[role]?.pressed != control.isHighlighted {
+        contacts[role] = (control.isHighlighted, Date(), false)
+      }
+      guard let contact = contacts[role], !contact.captured,
+        Date().timeIntervalSince(contact.changed) >= 0.16 else { return }
+      contacts[role]?.captured = true
+      let state = control.isHighlighted ? "held" : "released"
+      if control.isHighlighted { held.insert(role) }
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+        window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+      }
+      do {
+        try image.pngData()?.write(to: directory.appendingPathComponent("\(role)-\(state).png"))
+      } catch { XCTFail("Contact appearance capture: \(error)") }
+      print("IMPLICIT_OVERLAY_CONTACT role=\(role) state=\(state) strength=\(strength) background=\(String(describing: control.backgroundColor))")
+    }
+
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      let labels = host.registry.values.compactMap { $0 as? UILabel }
+      let buttons = host.registry.values.compactMap { $0 as? UIButton }
+      guard let heading = labels.first(where: { $0.text == "TextButton examples" }),
+        let styled = buttons.first(where: { $0.title(for: .normal) == "Save changes" }),
+        let basic = buttons.first(where: { $0.title(for: .normal) == "Save" }),
+        let window = styled.window else { return }
+
+      for (name, control) in [("styled", styled), ("basic", basic)] {
+        guard let id = host.registry.first(where: { $0.value === control })?.key else {
+          XCTFail("Missing native identity for \(name)"); return
+        }
+        if let original = retained[name] {
+          XCTAssertEqual(id, original.0)
+          XCTAssertTrue(control === original.1, "Style and callback updates retain the native button")
+        } else { retained[name] = (id, control) }
+        XCTAssertNil(control.configuration)
+        XCTAssertNil(control.backgroundColor, "Foreground-derived overlays must never fill UIKit buttons, including during contact")
+      }
+      if !basic.isEnabled { disabledSeen = true }
+      if disabledSeen && basic.isEnabled { reenabledSeen = true }
+
+      let font = styled.titleLabel?.font.pointSize ?? 0
+      let red = font == 22
+      if referenceFont != font {
+        reference.titleLabel?.font = UIFont.systemFont(ofSize: red ? 22 : 18)
+        reference.setTitleColor(red ? .red
+          : UIColor(red: 103 / 255, green: 80 / 255, blue: 164 / 255, alpha: 1), for: .normal)
+        referenceFont = font
+      }
+      let fit = reference.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+      XCTAssertEqual(styled.bounds.width, fit.width, accuracy: 1)
+      XCTAssertEqual(styled.bounds.height, fit.height, accuracy: 1)
+      XCTAssertEqual(styled.titleColor(for: .normal), reference.titleColor(for: .normal))
+      XCTAssertEqual(styled.contentEdgeInsets, reference.contentEdgeInsets)
+
+      if reference.superview == nil { window.addSubview(reference) }
+      let frame = styled.convert(styled.bounds, to: window)
+      reference.frame = CGRect(x: window.bounds.maxX - fit.width - 24,
+        y: frame.minY, width: fit.width, height: fit.height)
+      reference.isHidden = !window.bounds.contains(reference.frame)
+      sample(styled, role: red ? "styled-red" : "styled-purple")
+      sample(reference, role: red ? "system-red" : "system-purple")
+      sample(basic, role: "default")
+
+      if let scroll = host.registry.values.compactMap({ $0 as? NativelyScrollView }).first,
+        scroll.isDragging && !styled.isHighlighted && scroll.contentOffset.y > 10 {
+        scrollCancelled = true
+      }
+      let status = labels.first(where: { $0.text?.hasPrefix("Taps:") == true })?.text ?? ""
+      complete = status == "Taps: 0 / Long presses: 1"
+      heading.accessibilityIdentifier = "text-button-overlay-inspection"
+      heading.accessibilityValue = "ready font=\(font)"
+    }
+    observer.start()
+    defer { observer.stop(); reference.removeFromSuperview() }
+    let deadline = Date().addingTimeInterval(120)
+    while Date() < deadline && !complete {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertTrue(complete, "The paired genuine-input driver must finish the public demo flow")
+    XCTAssertTrue(disabledSeen && reenabledSeen)
+    XCTAssertTrue(scrollCancelled, "Native scrolling must cancel the button contact")
+    let roles: Set<String> = ["default", "styled-purple", "system-purple", "styled-red", "system-red"]
+    XCTAssertTrue(held.isSuperset(of: roles), "Genuine held captures missing: \(roles.subtracting(held))")
+    for role in roles {
+      XCTAssertLessThan(try XCTUnwrap(minimumStrength[role]), 1,
+        "The real rendered title must fade, not just set isHighlighted")
+    }
+    for color in ["purple", "red"] {
+      XCTAssertEqual(try XCTUnwrap(minimumStrength["styled-" + color]),
+        try XCTUnwrap(minimumStrength["system-" + color]), accuracy: 0.02)
+    }
+    print("IMPLICIT_OVERLAY_RESULT held=\(held) minimumStrength=\(minimumStrength) retained=\(retained.mapValues { $0.0 }) cancelled=\(scrollCancelled)")
+    RunLoop.main.run(until: Date().addingTimeInterval(8))
+  }
+
+  @MainActor
   func testOrdinaryTextScaleMountedInspection() throws {
     let host = NativelyIosHost.shared
     let deadline = Date().addingTimeInterval(100)
@@ -519,14 +646,8 @@ final class RunnerTests: XCTestCase {
           button.configuration, "Traditional system feedback requires the default profile")
         XCTAssertEqual(button.titleColor(for: .normal), foreground)
         if appearanceOnly {
-          // This demo explicitly derives a pressed overlay through styleFrom.
-          // Ordinary resting TextButtons still have no background fill.
-          let background: UIColor? =
-            phase == "held-update"
-            ? UIColor(red: 0, green: 122 / 255, blue: 1, alpha: 26 / 255) : nil
-          XCTAssertEqual(
-            button.backgroundColor, background,
-            "Only the demo's declared pressed overlay supplies a fill")
+          XCTAssertNil(button.backgroundColor,
+            "styleFrom foreground styling does not request a UIKit pressed fill")
         }
         if phase != "ready" {
           XCTAssertEqual(

@@ -2,6 +2,67 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    func testNativelyTextButtonImplicitOverlayPublicFlow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        XCTAssertTrue(app.staticTexts["text-button-overlay-inspection"].waitForExistence(timeout: 30))
+
+        func reach(_ label: String) -> XCUIElement {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            for _ in 0..<6 {
+                let viewport = app.scrollViews.firstMatch
+                if button.isHittable && viewport.frame.contains(button.frame) { return button }
+                let earlier = button.frame.midY < viewport.frame.midY
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: earlier ? 0.2 : 0.8))
+                    .press(forDuration: 0.05, thenDragTo: viewport.coordinate(
+                        withNormalizedOffset: CGVector(dx: 0.9, dy: earlier ? 0.8 : 0.2)))
+            }
+            XCTFail("No uncovered native target: \(label)")
+            return button
+        }
+
+        var saves = 0
+        func activate(_ label: String, held: Bool = false) {
+            let button = reach(label)
+            if held { button.press(forDuration: 0.8) } else { button.tap() }
+            saves += 1
+            XCTAssertTrue(app.staticTexts["Saved \(saves) times"].waitForExistence(timeout: 5))
+        }
+
+        activate("Save")
+        activate("Save", held: true)
+        reach("Disable Save").tap()
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        reach("Enable Save").tap()
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+
+        activate("Save changes")
+        activate("Save changes", held: true)
+        let reference = app.buttons["Overlay system reference"]
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        reference.press(forDuration: 0.8)
+        reach("Change style").tap()
+        XCTAssertTrue(app.buttons["Restore style"].waitForExistence(timeout: 5))
+        activate("Save changes")
+        activate("Save changes", held: true)
+        reference.press(forDuration: 0.8)
+        reach("Restore style").tap()
+
+        // A real touch beginning on the button must yield to UIKit scrolling.
+        let styled = reach("Save changes")
+        let viewport = app.scrollViews.firstMatch
+        styled.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: viewport.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18)))
+        XCTAssertTrue(app.staticTexts["Saved \(saves) times"].exists,
+            "Scrolling cancels activation rather than invoking Save changes")
+        reach("Tap or hold").press(forDuration: 1)
+        XCTAssertTrue(app.staticTexts["Taps: 0 / Long presses: 1"].waitForExistence(timeout: 5))
+        print("IMPLICIT_OVERLAY_INPUT_COMPLETE saves=\(saves) native quick taps/holds/scroll cancellation/long press")
+    }
+
     func testNativelyOrdinaryTextScaleFlow() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")

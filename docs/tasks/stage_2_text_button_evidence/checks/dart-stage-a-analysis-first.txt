@@ -1,0 +1,19 @@
+Analyzing natively_layout, natively_ffi, lib, test, test...
+
+   info - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:137:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:140:13 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:187:15 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - packages/natively_ffi/lib/src/wire/measurement_decoder.dart:6:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_ffi/lib/src/wire/measurement_decoder.dart:100:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_decoder.dart:123:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_decoder.dart:125:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_decoder.dart:133:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_decoder.dart:154:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_decoder.dart:157:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_decoder.dart:161:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:9:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:205:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:210:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:272:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+
+15 issues found.

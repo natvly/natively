@@ -1,0 +1,10 @@
+Analyzing natively, natively_ffi, natively_layout, natively_widgets, text_button_demo.dart...
+
+   info - packages/natively/lib/src/bootstrap.dart:326:8 - Use an initializing formal to assign a parameter to a field. Try using an initialing formal ('this._errorZone') to initialize the field. - prefer_initializing_formals
+   info - packages/natively/lib/src/bootstrap.dart:327:8 - Use an initializing formal to assign a parameter to a field. Try using an initialing formal ('this._queryButtonContext') to initialize the field. - prefer_initializing_formals
+   info - packages/natively/test/bootstrap_test.dart:24:8 - The import of 'package:natively_widgets/src/text_button.dart' is unnecessary because all of the used elements are also provided by the import of 'package:natively/natively.dart'. Try removing the import directive. - unnecessary_import
+   info - packages/natively/test/bootstrap_test.dart:25:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_widgets/test/text_button_projection_test.dart:7:8 - The import of 'package:natively_widgets/src/text_button.dart' is unnecessary because all of the used elements are also provided by the import of 'package:natively_widgets/natively_widgets.dart'. Try removing the import directive. - unnecessary_import
+   info - packages/natively_widgets/test/text_button_projection_test.dart:8:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+
+6 issues found.

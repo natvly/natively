@@ -1,0 +1,4 @@
+Changed packages/natively/test/bootstrap_test.dart
+Changed packages/natively_widgets/lib/src/native_control.dart
+Changed packages/natively_widgets/test/text_button_projection_test.dart
+Formatted 201 files (3 changed) in 0.78 seconds.

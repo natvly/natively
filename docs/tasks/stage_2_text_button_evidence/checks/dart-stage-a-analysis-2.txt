@@ -1,0 +1,9 @@
+Analyzing natively_layout, natively_ffi, lib, test, test...
+
+  error - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:86:11 - Invalid constant value. - invalid_constant
+  error - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:150:9 - The property 'code' can't be accessed on the type 'NativeHostErrorCode' in a constant expression. - const_eval_property_access
+  error - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:160:9 - The property 'code' can't be accessed on the type 'NativeHostErrorCode' in a constant expression. - const_eval_property_access
+  error - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:181:11 - Arguments of a constant creation must be constant expressions. Try making the argument a valid constant, or use 'new' to call the constructor. - const_with_non_constant_argument
+   info - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:188:15 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+
+5 issues found.

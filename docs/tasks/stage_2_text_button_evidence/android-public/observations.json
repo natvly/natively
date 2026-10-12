@@ -1,0 +1,132 @@
+[
+  {
+    "phase": "ready",
+    "id": 7,
+    "retained": true,
+    "title": "Save",
+    "enabled": true,
+    "fontPx": 42,
+    "foreground": -10006364,
+    "bounds": "[508,489][772,633]",
+    "calls": "Old: 0 \/ New: 0",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "disabled",
+    "id": 7,
+    "retained": true,
+    "title": "Save",
+    "enabled": false,
+    "fontPx": 42,
+    "foreground": 1629297440,
+    "bounds": "[508,489][772,633]",
+    "calls": "Old: 1 \/ New: 0",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "reenabled",
+    "id": 7,
+    "retained": true,
+    "title": "Save",
+    "enabled": true,
+    "fontPx": 42,
+    "foreground": -10006364,
+    "bounds": "[508,489][772,633]",
+    "calls": "Old: 1 \/ New: 0",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "renamed",
+    "id": 7,
+    "retained": true,
+    "title": "Saved",
+    "enabled": true,
+    "fontPx": 42,
+    "foreground": -10006364,
+    "bounds": "[508,489][772,633]",
+    "calls": "Old: 1 \/ New: 1",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "font",
+    "id": 7,
+    "retained": true,
+    "title": "Saved",
+    "enabled": true,
+    "fontPx": 78,
+    "foreground": -10006364,
+    "bounds": "[498,479][783,644]",
+    "calls": "Old: 1 \/ New: 1",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "red",
+    "id": 7,
+    "retained": true,
+    "title": "Saved",
+    "enabled": true,
+    "fontPx": 78,
+    "foreground": -65536,
+    "bounds": "[498,479][783,644]",
+    "calls": "Old: 1 \/ New: 1",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "clear",
+    "id": 7,
+    "retained": true,
+    "title": "Saved",
+    "enabled": true,
+    "fontPx": 78,
+    "foreground": -10006364,
+    "bounds": "[498,479][783,644]",
+    "calls": "Old: 1 \/ New: 1",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "scaled",
+    "id": 7,
+    "retained": true,
+    "title": "Saved",
+    "enabled": true,
+    "fontPx": 117,
+    "foreground": -10006364,
+    "bounds": "[444,453][836,669]",
+    "calls": "Old: 1 \/ New: 1",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "dark",
+    "id": 7,
+    "retained": true,
+    "title": "Saved",
+    "enabled": true,
+    "fontPx": 117,
+    "foreground": -3097345,
+    "bounds": "[444,453][836,669]",
+    "calls": "Old: 1 \/ New: 1",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "covered",
+    "calls": "1\/1"
+  },
+  {
+    "phase": "restored",
+    "id": 7,
+    "retained": true,
+    "title": "Saved",
+    "enabled": true,
+    "fontPx": 117,
+    "foreground": -3097345,
+    "bounds": "[444,453][836,669]",
+    "calls": "Old: 1 \/ New: 1",
+    "accessibleChildren": 0
+  },
+  {
+    "phase": "removed",
+    "registryAbsent": true,
+    "listenerAbsent": true,
+    "parentAbsent": true
+  }
+]

@@ -157,6 +157,16 @@ Text Element
       UILabel/TextView
 ```
 
+[ADR-0037](adr/0037-button-content-projection-and-native-fitting.md) approves a
+narrow exception for an immediate TextButton plain-Text child: the parent selects
+a configuration-only Element role before inflation. That actual Text retains
+logical identity and inherited dependencies, with no LayoutNode, native ID or
+frame. Compatible identity is preserved within the role; crossing to an ordinary
+standalone Text uses replacement. This verified experimental exception is recorded
+in the [implementation evidence](tasks/stage_2_text_button_evidence/README.md);
+ordinary Text remains the native leaf shown above. No arbitrary subtree projection
+is authorised.
+
 ### Parent-data widget
 
 ```text

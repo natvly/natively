@@ -1,0 +1,10 @@
+00:00 +0: loading packages/natively_widgets/test/text_button_projection_test.dart
+00:00 +0 -1: loading packages/natively_widgets/test/text_button_projection_test.dart [E]
+  Failed to load "packages/natively_widgets/test/text_button_projection_test.dart":
+  packages/natively_widgets/test/text_button_projection_test.dart:6:1: Error: 'VoidCallback' is imported from both 'package:natively_foundation/src/listenable.dart' and 'package:natively_widgets/src/scroll_controller.dart'.
+  import 'package:natively_widgets/natively_widgets.dart';
+  ^^^^^^^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/text_button_projection_test.dart: loading packages/natively_widgets/test/text_button_projection_test.dart

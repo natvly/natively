@@ -1,0 +1,82 @@
+{
+  "status": "BLOCKED at G4; no public admission",
+  "approval": {
+    "ADR": "0037",
+    "date": "2026-10-11",
+    "decisions": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "status": "Accepted",
+    "boundedImplementationSeparatelyApproved": true
+  },
+  "nativeSelections": [
+    {
+      "selectedMethods": 3,
+      "passedMethods": 1,
+      "failedMethods": 2,
+      "failedAssertions": 7,
+      "exitCode": 65,
+      "log": "checks/ios-fitting-first.txt",
+      "summary": "checks/ios-fitting-first-summary.json"
+    },
+    {
+      "selectedMethods": 9,
+      "passedMethods": 8,
+      "failedMethods": 1,
+      "failedAssertions": 1,
+      "exitCode": 65,
+      "log": "checks/ios-constraint-control-and-text-regressions.txt",
+      "summary": "checks/ios-constraint-control-summary.json"
+    }
+  ],
+  "distinctMethods": 12,
+  "distinctNewMethods": 4,
+  "legacyTextMethods": 8,
+  "passedMethods": 9,
+  "failedMethods": 3,
+  "failedAssertions": 8,
+  "overlappingSelections": false,
+  "gates": {
+    "G1": "Not run",
+    "G2": "Not run",
+    "G3": "Not run",
+    "G4": "Failed; partial iOS fitting only, Android/preparation not run",
+    "G5": "Failed; partial iOS retained-foreground assertion, one metric case passed, full gate incomplete",
+    "G6": "Not run",
+    "G7": "Not run"
+  },
+  "smallestDiscrepancy": {
+    "title": "Continue",
+    "fontPoints": 14,
+    "requiredBounds": [
+      20,
+      12
+    ],
+    "independentUIViewResult": [
+      20,
+      12
+    ],
+    "independentConfiguredUIButtonResult": [
+      82.33333333333333,
+      31
+    ],
+    "constraintsActive": [
+      true,
+      true
+    ],
+    "constraintPriorities": [
+      1000,
+      1000
+    ]
+  },
+  "contextRefreshFailureRecovery": "Not implemented/not run",
+  "genericButtonRegressions": "Unchanged implementation; retained accepted evidence, not rerun",
+  "AndroidAndPublicRuntimeAcceptance": "Not implemented/not run; Stage A stop",
+  "legacyTextRegressionResult": "All eight selected iOS v1/v2 native text methods passed",
+  "completedPhase15Evidence": "Preserved unchanged, not rerun"
+}

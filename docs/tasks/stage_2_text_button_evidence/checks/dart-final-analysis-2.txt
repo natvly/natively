@@ -1,0 +1,8 @@
+Analyzing natively, natively_ffi, natively_layout, natively_widgets, text_button_demo.dart...
+
+  error - packages/natively/lib/src/bootstrap.dart:1089:34 - The named parameter 'errorZone' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+  error - packages/natively/lib/src/bootstrap.dart:1098:7 - The named parameter '_errorZone' should use the corresponding public name 'errorZone' at the callsite. Try changing the name to 'errorZone'. - undefined_named_parameter
+  error - packages/natively/lib/src/bootstrap.dart:1099:7 - The named parameter '_queryButtonContext' should use the corresponding public name 'queryButtonContext' at the callsite. Try changing the name to 'queryButtonContext'. - undefined_named_parameter
+warning - packages/natively/lib/src/bootstrap.dart:319:10 - A value for optional parameter 'queryButtonContext' isn't ever given. Try removing the unused parameter. - unused_element_parameter
+
+4 issues found.

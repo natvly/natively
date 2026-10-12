@@ -1,0 +1,12 @@
+Analyzing native_control.dart, text_button.dart...
+
+  error - packages/natively_widgets/lib/src/text_button.dart:238:19 - The argument type 'int' can't be assigned to the parameter type 'FontWeight'.  - argument_type_not_assignable
+  error - packages/natively_widgets/lib/src/text_button.dart:239:18 - The argument type 'int' can't be assigned to the parameter type 'FontStyle'.  - argument_type_not_assignable
+  error - packages/natively_widgets/lib/src/text_button.dart:242:7 - The named parameter 'textDirection' isn't defined. Try correcting the name to an existing named parameter's name, or defining a named parameter with the name 'textDirection'. - undefined_named_parameter
+  error - packages/natively_widgets/lib/src/text_button.dart:259:43 - The argument type 'FontWeight' can't be assigned to the parameter type 'int'.  - argument_type_not_assignable
+  error - packages/natively_widgets/lib/src/text_button.dart:260:42 - The argument type 'FontStyle' can't be assigned to the parameter type 'int'.  - argument_type_not_assignable
+  error - packages/natively_widgets/lib/src/text_button.dart:305:7 - The named parameter 'textDirection' isn't defined. Try correcting the name to an existing named parameter's name, or defining a named parameter with the name 'textDirection'. - undefined_named_parameter
+  error - packages/natively_widgets/lib/src/text_button.dart:305:27 - The getter 'textDirection' isn't defined for the type 'ConfiguredButtonMeasurementRequest'. Try importing the library that defines 'textDirection', correcting the name to the name of an existing getter, or defining a getter or field named 'textDirection'. - undefined_getter
+warning - packages/natively_widgets/lib/src/text_button.dart:10:8 - Unused import: 'text_style.dart'. Try removing the import directive. - unused_import
+
+8 issues found.

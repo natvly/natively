@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.NativelyMeasurementHostTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-11T19:23:55.133Z" hostname="Bins-MBP" time="4.523">
+  <properties/>
+  <testcase name="testMultilineMeasurementMatchesEditTextLineViewport" classname="com.natively.android.NativelyMeasurementHostTest" time="3.984"/>
+  <testcase name="testTextViewTextColorAndFontPropertyMutations" classname="com.natively.android.NativelyMeasurementHostTest" time="0.029"/>
+  <testcase name="testAttachedConfiguredButtonFocusPreservesMetrics" classname="com.natively.android.NativelyMeasurementHostTest" time="0.509"/>
+  <system-out><![CDATA[MULTILINE_GEOMETRY lines=1 measured=19.0 native=19.0 defaultOutlineSurplus=5.0
+MULTILINE_GEOMETRY lines=2 measured=38.0 native=38.0 defaultOutlineSurplus=0.0
+MULTILINE_GEOMETRY lines=5 measured=95.0 native=95.0 defaultOutlineSurplus=0.0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

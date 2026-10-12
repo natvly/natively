@@ -44,6 +44,47 @@ These sources identify transferable boundaries, not proof that the accepted Nati
 
 ## Decision
 
+### Owner-approved coupled-removal clarification (2026-10-12)
+
+The project owner's **Repair Coupled-Removal Publication and Finish Native
+Acceptance** instruction approves correcting the existing no-slot handoff, not
+replacing its protocol. The ordinary-view reproduction recorded in the
+[TextButton implementation record](../tasks/stage_2_text_button_implementation.md)
+removes a 50-unit child: its retained native parent shrinks from 100 to 50 and
+the retained sibling moves from y=50 to y=0. Sessionless diffing succeeds;
+session-bound publication currently rejects the measured parent change.
+
+`NativeControlRootElement` must distinguish completed Dart layout from an
+external modification of a prospective snapshot. For a no-slot removal whose
+coupled changes fit its existing physical parent boundary, retain the committed
+frames and layout-derived scroll extent properties of that boundary and its
+compatible descendants until PUBLISH. Virtual Column ancestry is traced through
+the existing materializer; no new native wrapper is admitted. Retained nodes
+remain current Elements/State and keep their native IDs and objects.
+
+The root's scoped projection and bootstrap's pending PUBLISHED proof must carry
+these retained-node field changes along with the removed slot. The canonical
+differ emits their existing SET_FRAME/SET_PROPERTY records only inside the
+matching PUBLISH. Both host validators apply those records synchronously at the
+existing handoff after validating their actual physical scope. STAGE remains
+candidate-only; it cannot mutate retained geometry. Exact PUBLISHED alone
+promotes the scoped committed snapshot. Failure leaves its prior baseline intact.
+
+This correction does not admit changed retained structure, fabricated/stale
+layout, another presentation owner, or coupled changes above the admitted
+physical boundary. Such changes must fail explicitly rather than widening to an
+unrelated route or recreating retained views. ABI v5, direct-child old/candidate
+roots, publication phases and ADR-0025/0028 ownership remain unchanged.
+
+For the demonstrated no-slot removal inside a ScrollView, the physical child
+owner is the scroll host's existing `contentContainer`, exactly as in canonical
+INSERT_CHILD/REMOVE_CHILD. The logical boundary ID still names the retained
+scroll host. OPEN, DRAWABLE and PUBLISH must validate both that host identity and
+the old child's parent/index in that same content container; the local input
+hold belongs there. Retained scroll extent updates still target the host ID.
+This admits no new container, scroll staging/replacement capability or wire
+meaning. Nonzero-candidate publication retains its existing boundary admission.
+
 ### Authority and invariant
 
 An ordinary committed logical replacement must not publish a native projection where the old coherent child and its geometry have disappeared while the new child cannot draw. Hold the last coherent projection at the smallest safe publication boundary until a complete replacement can become visible in one handoff. This constrains **publication**, not Dart reconciliation.

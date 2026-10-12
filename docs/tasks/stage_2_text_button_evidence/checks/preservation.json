@@ -1,0 +1,104 @@
+{
+  "result": "PASS for authored boundary; one preserved concurrent append explicitly excluded",
+  "baselineHead": "f4b632bbb8a37bf8331cd4c0690ff579116c078f",
+  "actualHead": "f4b632bbb8a37bf8331cd4c0690ff579116c078f",
+  "baselineIndexTree": "9ba7a3f3f4f84b94173a82997ac649dbcaf18657",
+  "actualIndexTree": "9ba7a3f3f4f84b94173a82997ac649dbcaf18657",
+  "baselineBranch": "phase/15-theme-adaptive-design",
+  "actualBranch": "phase/15-theme-adaptive-design",
+  "protectedBaselineComparisons": [
+    {
+      "baseline": "implementation",
+      "baselineHashedPaths": 1885,
+      "protectedFilesCompared": 1841,
+      "navigationPathsNotTraversed": 0,
+      "changedProtectedFiles": [
+        {
+          "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/emulator-clean-auto.log",
+          "expectedSha256": "50b2ca021ddbf56905c209310837b58ba221a5a8e00eb9fb5404b54a2afcd68d",
+          "actualSha256": "3f57b0426cd95b7c69f76600368f8b5d474fe016f7a9fea6c043ba875dbe2b9d"
+        }
+      ],
+      "unexpectedDifferences": [],
+      "headMatches": true,
+      "indexMatches": true,
+      "branchMatches": true
+    },
+    {
+      "baseline": "uikit-correction",
+      "baselineHashedPaths": 1903,
+      "protectedFilesCompared": 1841,
+      "navigationPathsNotTraversed": 0,
+      "changedProtectedFiles": [
+        {
+          "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/emulator-clean-auto.log",
+          "expectedSha256": "50b2ca021ddbf56905c209310837b58ba221a5a8e00eb9fb5404b54a2afcd68d",
+          "actualSha256": "3f57b0426cd95b7c69f76600368f8b5d474fe016f7a9fea6c043ba875dbe2b9d"
+        }
+      ],
+      "unexpectedDifferences": [],
+      "headMatches": true,
+      "indexMatches": true,
+      "branchMatches": true
+    }
+  ],
+  "concurrentExcludedChange": {
+    "path": "docs/tasks/phase_15e_evidence/android/completion-attempt/emulator-clean-auto.log",
+    "originalBytes": 9387,
+    "currentBytes": 11181,
+    "originalSha256": "50b2ca021ddbf56905c209310837b58ba221a5a8e00eb9fb5404b54a2afcd68d",
+    "currentSha256": "3f57b0426cd95b7c69f76600368f8b5d474fe016f7a9fea6c043ba875dbe2b9d",
+    "originalAcceptedBytesRemainExactPrefix": true,
+    "appendedLines": 13,
+    "provenance": "Concurrent emulator warning/shutdown output; not authored, rewritten or restored by this task."
+  },
+  "historicalOriginals": [
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/historical/NativelyMeasurementHost-first-candidate.swift.txt",
+      "originalBaselinePath": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "sha256": "5c89f5b7299e3bcb6a593ec611cedc33152c2f04d383cff1c64928f7dbd26901",
+      "matchesOriginal": true
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/historical/ConfiguredButtonFittingTests-original-assertions.swift.txt",
+      "originalBaselinePath": "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+      "sha256": "d44926ae0fb6430a8f451b23bb353a95481b3cb72c24934bd804aa1160c65b13",
+      "matchesOriginal": true
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/historical/first-gate-ledger.json",
+      "originalBaselinePath": "docs/tasks/stage_2_text_button_evidence/checks/test-and-gate-ledger.json",
+      "sha256": "2cd62f0c48eb312eb8456e256c38e1a0371bb42b76727b96281220af8e51f73f",
+      "matchesOriginal": true
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-fitting-first.txt",
+      "originalBaselinePath": "docs/tasks/stage_2_text_button_evidence/checks/ios-fitting-first.txt",
+      "sha256": "0ee7cb0e26009f0214b4d5b4113dbfee86a563d2fc0019aafd5cbb8220340d7f",
+      "matchesOriginal": true
+    }
+  ],
+  "stagedPaths": [],
+  "unexpectedChangedPaths": [],
+  "gitignoreSha256": "8a4b300c10a109abdb885f7bbaa4aa8bb2c98bff1cd58c14e78c30d71a4e3732",
+  "gitignoreMatchesBaseline": true,
+  "navigationPathsInTrackedDiffOrIndex": [],
+  "navigationPolicy": "No navigation file was opened for mutation, staged, restored or deleted. Ignored navigation files were not traversed.",
+  "ADR0036Header": [
+    "# ADR-0036: iOS keyboard-following retained geometry",
+    "",
+    "- **Status:** Proposed — production implementation **BLOCKED**. The bounded",
+    "  probe demonstrates sheet-show timing, but ordinary root/sheet dismissal nests",
+    "  inside an active native commit; the existing idle handoff cannot consume it.",
+    "- **Date:** 2026-10-10",
+    "- **Investigation update:** 2026-10-11; [trace and decision record](../tasks/phase_15_ios_keyboard_motion_investigation.md).",
+    "- **Scope:** Ordinary docked iOS keyboard show/hide; retained structural frames.",
+    "  No public animation API, Android motion admission or Phase 15E implementation.",
+    "- **Preserves:** [ADR-0001](0001-layout-in-dart-no-yoga.md),",
+    "  [ADR-0003](0003-single-mutation-pipeline.md),",
+    "  [ADR-0007](0007-native-animation-execution.md),"
+  ],
+  "ADR0036MatchesBaseline": true,
+  "supportedSurfaceChange": "Experimental TextButton admitted only after G1-G7; prior classifications preserved.",
+  "completedEvidencePolicy": "Prior accepted files outside this authored scope are compared against both preserved baselines. The excluded older log retains its original accepted bytes. No completed Phase 15 programme was rerun."
+}

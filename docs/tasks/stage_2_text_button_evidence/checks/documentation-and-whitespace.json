@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "markdownFilesChecked": [
+    "docs/API_FIDELITY.md",
+    "docs/FFI_ABI.md",
+    "docs/NATIVE_HOSTS.md",
+    "docs/NODE_MODEL.md",
+    "docs/SUPPORTED_SURFACE.md",
+    "docs/adr/README.md",
+    "docs/adr/0037-button-content-projection-and-native-fitting.md",
+    "docs/tasks/stage_2_button_content_projection_and_fitting_design.md",
+    "docs/tasks/stage_2_text_button_implementation.md",
+    "docs/tasks/stage_2_text_button_evidence/README.md"
+  ],
+  "localLinksChecked": 240,
+  "headingAnchorsChecked": 30,
+  "linkFailures": [],
+  "authoredTextFilesWhitespaceChecked": 54,
+  "authoredWhitespaceFailures": [],
+  "gitDiffCheckExitCode": 0,
+  "gitDiffCheckOutput": "",
+  "linkScope": "All local Markdown paths/anchors in authored documents and evidence index. Historical raw test output is preserved without whitespace edits."
+}

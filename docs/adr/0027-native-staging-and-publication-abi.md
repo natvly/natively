@@ -34,6 +34,23 @@ Platform requirement being satisfied: native page content needs its actual owner
 
 ## Decision: one scope-local publication lease
 
+**Owner-approved implementation clarification (2026-10-12):** the bounded
+coupled-removal correction in [ADR-0026](0026-coherent-native-replacement-publication.md)
+uses existing no-slot PUBLISH records to apply completed-layout SET_FRAME and
+layout-derived scroll extent SET_PROPERTY changes to the retained boundary and
+compatible retained descendants. These records are validated against the actual
+physical boundary and cannot target another presentation, staged owner or held
+request. OPEN/STAGE keep the published geometry unchanged. The host rechecks
+drawability before the canonical synchronous handoff; only exact PUBLISHED
+advances Dart's scoped baseline. This adds no fields, opcodes, phases, wire
+interpretation or authority to mutate retained nodes during STAGE. Direct-child
+slot identity and unrelated/stale-change rejection remain required.
+
+No-slot scroll removal resolves the boundary's existing native content container
+through the same child-owner mapping as canonical insertion/removal. The wire
+boundary remains the scroll host ID; host identity and physical child ownership
+are both revalidated. This does not admit nonzero-candidate scroll publication.
+
 Use a **separate internal `PUBLICATION` mutation record**, not another `NAVIGATION` action. The invariant is framework-level, while the first admitted implementation is one Navigator replacement. The record names a stable publication boundary; it does not define a public widget or routing API. A route transaction may run *within* a staged candidate, but publication identity is never a route-operation `transactionId`, never advances `baseCommittedRevision`, never pushes/pops, and never settles a route result. ADR-0023 remains the only route transaction authority.
 
 One request identity is `(sessionEpoch, boundaryNodeId, publicationId, expectedPublishedGeneration, candidateRootId)`. `publicationId` is a strictly increasing positive signed-63-bit sequence **per boundary per epoch** and is also the candidate's logical publication generation; no global publication namespace is needed. `expectedPublishedGeneration` is the host's current generation for that boundary (zero before first publication). `boundaryNodeId` is a retained native ancestor; zero is reserved only for the externally owned application root when no smaller native ancestor can preserve the coupled geometry. `candidateRootId` is the new boundary-child root, or zero for a coherent no-slot/removal candidate. `oldRootId` is separately supplied at open and may be zero for insertion/first publication. Navigator node and presentation IDs remain inside the existing nested navigation records and readiness manifest. Distinct old/new lifetimes use distinct node, presentation, owner and event-registration IDs; compatible retained nodes keep their IDs.
@@ -69,6 +86,19 @@ The held old branch remains rendered at its last published geometry. Its touch/c
 An interaction already accepted by UIKit, AndroidX/FragmentManager, Material or native text input remains owned by that component through valid commit/cancel/terminal release. The barrier rejects *new* application interaction sequences without synthesizing cancellation, stealing ownership, interrupting an accepted interaction, replaying Dart state or overriding accepted transition visuals. If disabling a subtree through `isUserInteractionEnabled`, dispatch interception, focus blocking, accessibility exclusion, Back removal or another platform property would cancel or corrupt an already-active gesture, transition, editing or IME sequence, defer **that specific ownership transition** until its documented terminal boundary. During the deferral the old projection is still application-inert: no new application interaction may begin, and terminal native callbacks cannot restore its logical authority. If a platform interaction still owns an old route, ADR-0025's terminal release proof wins: publication abort/reset cannot destroy its object. Focused old editors lose Dart editing authority immediately; the host coordinates native first-responder/focus/IME termination at the platform boundary and retains only inert appearance. A failed/delayed native focus release is explicit non-readiness, not permission to reactivate old editing. The candidate cannot request focus before publication. Focus transfer, accessibility exposure and Back activation occur with the visibility handoff, not at stage allocation.
 
 Android maps the local barrier to host `ViewGroup` dispatch interception/consumption plus [`FOCUS_BLOCK_DESCENDANTS`](https://developer.android.com/reference/android/view/ViewGroup), `clearFocus` when safe, [`IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS`](https://developer.android.com/reference/android/view/View), and removal/disablement of old Back admission; a staged container has the same focus/accessibility exclusion. These are separate from the existing modal sheet scrim and from Material/FragmentManager gesture ownership. iOS maps it to local `UIView` hit-test exclusion ([`isUserInteractionEnabled`](https://developer.apple.com/documentation/uikit/uiview/isuserinteractionenabled) false on the inactive subtree, with a boundary shield so a touch cannot reach underneath), `accessibilityElementsHidden = true`, and safe [`resignFirstResponder`](https://developer.apple.com/documentation/uikit/uiresponder/resignfirstresponder%28%29)/navigation gesture-admission changes. The old view is neither `isHidden` nor alpha-zero. An active gesture's recognizer/controller must finish before its owner is disabled or released. Public properties enable parts of this mapping, but the exact dispatch and in-flight stream ordering must be demonstrated in the first platform proofs; these mappings are proposals, not evidence that the composition already works.
+
+The owner-approved coupled-removal repair clarifies this existing Android mapping
+for a direct, no-slot ordinary `Button` removal only. A focused button whose native
+`isPressed` state is false may enter `OPEN`: install the existing publication
+event/input barrier, make that old button nonfocusable, and use public
+[`clearFocus`](https://developer.android.google.cn/reference/android/view/View#clearFocus())
+on the UI thread. Making it nonfocusable first prevents Android's normal focus
+search from immediately selecting the held button again. Keyboard/D-pad focus
+alone does not establish an active editing or IME lifetime. The existing rejection
+remains for a pressed focused button, focused editor, focused subtree, replacement
+candidate or independently owned lifecycle. This introduces no focus tracker,
+synthetic input or force-release of an active interaction; later structural
+removal and exact publication acknowledgement remain unchanged.
 
 ### Drawability and platform boundary
 

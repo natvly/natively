@@ -1,0 +1,13 @@
+00:00 +0: loading test/ffi_measurement_service_test.dart
+00:00 +0 -1: loading test/ffi_measurement_service_test.dart [E]
+  Failed to load "test/ffi_measurement_service_test.dart":
+  test/ffi_measurement_service_test.dart:120:38: Error: No named parameter with the name 'delegate'.
+        final cache = MeasurementCache(delegate: service);
+                                       ^^^^^^^^
+  ../natively_layout/lib/src/measurement_cache.dart:17:3: Context: Found this candidate, but the arguments don't match.
+    MeasurementCache({this.maxEntries = 1000}) {
+    ^^^^^^^^^^^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  test/ffi_measurement_service_test.dart: loading test/ffi_measurement_service_test.dart

@@ -1,0 +1,24 @@
+00:00 +0: loading test/measurement_cache_test.dart
+00:00 +0: test/measurement_cache_test.dart: MeasurementCache rejects non-positive capacity
+00:00 +1: test/intrinsic_measurement_test.dart: intrinsic minimum surplus respects constraints and reserved content
+00:00 +2: test/measurement_cache_test.dart: MeasurementCache replacing an entry promotes it without evicting another entry
+00:00 +3: test/intrinsic_measurement_test.dart: FakeIntrinsicMeasurementService static seed lookup uses the complete request key
+00:00 +4: test/intrinsic_measurement_test.dart: FakeIntrinsicMeasurementService static seed lookup uses the complete request key
+00:00 +5: test/measurement_cache_test.dart: MeasurementCache tracks hits, misses, and count accurately
+00:00 +6: test/measurement_cache_test.dart: MeasurementCache tracks hits, misses, and count accurately
+00:00 +7: test/intrinsic_measurement_test.dart: FakeIntrinsicMeasurementService unseeded requests fail loudly instead of using a heuristic
+00:00 +8: test/intrinsic_measurement_test.dart: FakeIntrinsicMeasurementService unseeded requests fail loudly instead of using a heuristic
+00:00 +9: test/intrinsic_measurement_test.dart: FakeIntrinsicMeasurementService unseeded requests fail loudly instead of using a heuristic
+00:00 +10: test/measurement_cache_test.dart: CachedIntrinsicMeasurementService serves cache hits without invoking delegate
+00:00 +11: test/measurement_cache_test.dart: CachedIntrinsicMeasurementService serves cache hits without invoking delegate
+00:00 +12: test/intrinsic_measurement_test.dart: FakeIntrinsicMeasurementService request equality includes all measurement-affecting inputs
+00:00 +13: test/intrinsic_measurement_test.dart: FakeIntrinsicMeasurementService request equality includes all measurement-affecting inputs
+00:00 +14: test/measurement_cache_test.dart: CachedIntrinsicMeasurementService batches only uncached misses in measureBatch
+00:00 +15: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode measures content and constrains produced size
+00:00 +16: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode text scale participates in measurement identity and invalidates layout
+00:00 +17: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode content change invalidates layout
+00:00 +18: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode no-wrap measurement uses unconstrained width and includes content insets
+00:00 +19: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode wrapped measurement receives the content box width
+00:00 +20: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode secondary text metrics contribute to intrinsic height
+00:00 +21: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode runs change invalidates layout and passes runs to measurement
+00:00 +22: All tests passed!

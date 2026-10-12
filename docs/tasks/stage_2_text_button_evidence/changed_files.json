@@ -1,0 +1,1159 @@
+{
+  "branch": "phase/15-theme-adaptive-design",
+  "unchangedHead": "f4b632bbb8a37bf8331cd4c0690ff579116c078f",
+  "status": "COMPLETE — owner-approved experimental direct-plain-Text TextButton; G1-G7 PASS",
+  "scope": "Accepted ADR-0037 A-F, separately approved bounded Stages A-D, narrow UIKit E/G4 preferred-fit versus constrained-frame amendment and G5 foreground correction.",
+  "authoredFiles": [
+    "docs/API_FIDELITY.md",
+    "docs/FFI_ABI.md",
+    "docs/NATIVE_HOSTS.md",
+    "docs/NODE_MODEL.md",
+    "docs/SUPPORTED_SURFACE.md",
+    "docs/adr/0037-button-content-projection-and-native-fitting.md",
+    "docs/adr/README.md",
+    "docs/tasks/stage_2_button_content_projection_and_fitting_design.md",
+    "docs/tasks/stage_2_text_button_evidence/README.md",
+    "docs/tasks/stage_2_text_button_implementation.md",
+    "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+    "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+    "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyMeasurementHostTest.kt",
+    "example/counter/ios/RunnerTests/RunnerTests.swift",
+    "example/counter/lib/text_button_demo.dart",
+    "native/android/include/natively_android.h",
+    "native/android/src/main/cpp/natively_android_jni.cpp",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+    "native/android/src/main/kotlin/com/natively/android/NativelyViewGroup.kt",
+    "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+    "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+    "native/ios/include/natively_ios.h",
+    "packages/natively/lib/natively.dart",
+    "packages/natively/lib/src/bootstrap.dart",
+    "packages/natively/lib/src/ffi_measurement_service.dart",
+    "packages/natively/test/bootstrap_test.dart",
+    "packages/natively/test/ffi_measurement_service_test.dart",
+    "packages/natively/test/text_button_public_api_test.dart",
+    "packages/natively_ffi/lib/natively_ffi.dart",
+    "packages/natively_ffi/lib/src/transport/bindings.dart",
+    "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+    "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+    "packages/natively_ffi/lib/src/wire/measurement_encoder.dart",
+    "packages/natively_ffi/lib/src/wire/measurement_protocol.dart",
+    "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+    "packages/natively_layout/lib/natively_layout.dart",
+    "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+    "packages/natively_layout/lib/src/measurement_cache.dart",
+    "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+    "packages/natively_layout/test/measurement_cache_test.dart",
+    "packages/natively_widgets/lib/natively_widgets.dart",
+    "packages/natively_widgets/lib/src/native_control.dart",
+    "packages/natively_widgets/lib/src/text_button.dart",
+    "packages/natively_widgets/test/form_autofill_test.dart",
+    "packages/natively_widgets/test/rich_text_widget_test.dart",
+    "packages/natively_widgets/test/scaffold_test.dart",
+    "packages/natively_widgets/test/scroll_view_test.dart",
+    "packages/natively_widgets/test/text_button_projection_test.dart",
+    "packages/natively_widgets/test/text_field_test.dart",
+    "tool/flutter_button_oracle/text_button_test.dart.template",
+    "tool/ios_navigation_control/ControlTests.swift"
+  ],
+  "authoredFileCount": 54,
+  "nonHashedCheckpointFiles": [
+    "docs/tasks/stage_2_text_button_evidence/changed_files.json",
+    "docs/tasks/stage_2_text_button_evidence/SHA256SUMS",
+    "docs/tasks/stage_2_text_button_evidence/checks/checksum-verification.txt"
+  ],
+  "nonHashedReason": "Exclude the manifest, checksum list and verification output to avoid circular/self hashes. All implementation, test, contract and retained evidence entries are independently hashed.",
+  "excluded": [
+    ".gitignore",
+    "example/navigation/ including ignored sources",
+    "ADR-0036/motion and prior accepted evidence (unchanged protected hashes)",
+    "docs/tasks/phase_15e_evidence/android/completion-attempt/emulator-clean-auto.log (concurrent append preserved and reported)",
+    "temporary build caches/derived data/xcresult bundles",
+    "docs/tasks/stage_2_text_button_evidence/checks/ios-fitting-first.log (original bytes retained in ios-fitting-first.txt)"
+  ],
+  "entries": [
+    {
+      "path": "docs/API_FIDELITY.md",
+      "bytes": 89581,
+      "sha256": "a45cee2a058c1fb472e1d229e6404fa7801f835c7ea744f7229d8e37b6da85ac",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "docs/FFI_ABI.md",
+      "bytes": 42328,
+      "sha256": "975d94b9bc91f989a673602837017edb87f55ec6a7da93a8be0887a50ee9efc7",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "docs/NATIVE_HOSTS.md",
+      "bytes": 10795,
+      "sha256": "ba56bab9f3b7d054b972f0d384a045c111919ced39f86c686900d7d462a579ae",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "docs/NODE_MODEL.md",
+      "bytes": 8046,
+      "sha256": "d47c6c426796eb47c3fe51ecd13d592caab129e1c378a9b861e29dcafc4cecbe",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "bytes": 84283,
+      "sha256": "ed82cf8d1e26bb6569a60d53c1a96205c0aed00e3f3fc9b836faeb7dddff7c3d",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "docs/adr/0037-button-content-projection-and-native-fitting.md",
+      "bytes": 57830,
+      "sha256": "6f3f030dbdcb10c3ce2895bf928c3a5462676ef0b9aba18fbf9d9ccfbfddc473",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "bytes": 5070,
+      "sha256": "fbd4751396a42d0b113bc217fba5a60f22ef22ae70643416917ca9cab74b3ad0",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_content_projection_and_fitting_design.md",
+      "bytes": 66241,
+      "sha256": "2b88005b60e1e49513c036510e743806777b7bf562c384baea2c6fb6ff68ebbd",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/README.md",
+      "bytes": 13097,
+      "sha256": "4693e95b2c20409476f3122139d4456c8b535f5d594ca6e45b4a8f7a31010407",
+      "role": "evidence_index"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/android-public/observations.json",
+      "bytes": 2705,
+      "sha256": "1e52d2cb1c00e96a1f367c644979453dfd0f7078390b090dbc51da7b6d13712d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/android-public/removed.png",
+      "bytes": 160190,
+      "sha256": "b0380aa1599f3e0c4d20d5562b90c722561afaeb8921e206a60d073a8bd08d34",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-admission-2.txt",
+      "bytes": 3846,
+      "sha256": "efcd3a563c86735c497aca17fc21ba7a98cc91206dc03e7ab56c88d9d1302202",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-admission-3.txt",
+      "bytes": 3809,
+      "sha256": "791c11c7181e09043cc3acd0c298d42ee443c473a40d3abc9710bb63683afa71",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-admission-5.txt",
+      "bytes": 3307,
+      "sha256": "a76936fa71be08dcfab9cc49fd39a47100c5558cf0f5ac1f698e101d4ecba0f7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-admission-build.txt",
+      "bytes": 3879,
+      "sha256": "4b51ed5ce51a94ce1fac1ed0f5966df309b54b5e618a4ad0fdc5e9cc36b1199b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-button-wire-first.txt",
+      "bytes": 3753,
+      "sha256": "339790e8e59615a12a8bd9020b58231318dbc73591b3b45657cbd5f55392e9ff",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-button-wire-tests.xml",
+      "bytes": 2011,
+      "sha256": "76d9ed08cc9d55ec08bdcfe10b4881f0b2ad64377bbba8b4cc77eafb762fa3a3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-context-ingress-4.txt",
+      "bytes": 3339,
+      "sha256": "935b8df5432f184b3d150de4dcfd8328ea80d582c062d78f9a0be1b9c97d23e8",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-fitting-first.txt",
+      "bytes": 3510,
+      "sha256": "6d3ef38d5b8520d0f05ff186a2d1ddb4a3f19d955cfa0a75654ddf4b8db6b056",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-focus-and-text-regressions-tests.xml",
+      "bytes": 1002,
+      "sha256": "62fb21c0ef6341aadfe6634b9d4b59f9b05095df2bee95e866a07ca551b6f8e5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-focus-and-text-regressions.txt",
+      "bytes": 3339,
+      "sha256": "935b8df5432f184b3d150de4dcfd8328ea80d582c062d78f9a0be1b9c97d23e8",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-instrumentation-build.txt",
+      "bytes": 5918,
+      "sha256": "18c857bf058c0c3792a986d108f73256c84f8d3326b4d4ece2c969cc05a765d9",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-public-build-2.txt",
+      "bytes": 1194,
+      "sha256": "ea30ffef42ce833414489f0d0736e752a97aba0eafb9f6b5105ec1690d02f571",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-public-build.txt",
+      "bytes": 89,
+      "sha256": "6cf664525f83629d0ca874045ad808b35451d1dcce14df591ab1342b77ef541f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-public-logcat.txt",
+      "bytes": 2474,
+      "sha256": "7ade2c56b2a57623cd5804b1fcc906126cf0b652fe3300f3db56f06aae38e8a1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-public-test.txt",
+      "bytes": 733,
+      "sha256": "a68214ad6892b3dbd9a98a7d3140e552425b9397e4b3239362c455a9b806ddc3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-retained-parity-2-tests.xml",
+      "bytes": 3519,
+      "sha256": "7b50d09ca9f98a3bababb36093a65d654e9cb8babc7d932a90028b663d15b85c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-retained-parity-2.txt",
+      "bytes": 4122,
+      "sha256": "0cc5c2ca98d731ed9a7c6d61e3587632779015755c15e9297ec94c3f63aa8a9c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-retained-parity-3-tests.xml",
+      "bytes": 3216,
+      "sha256": "43b877b6233583f33e507711eb8f78e834e8ebe2b7f7c907813525867fa55efa",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-retained-parity-3.txt",
+      "bytes": 3772,
+      "sha256": "606fe0fe187b911a6536152aff79b0f30c5450daba8767301da320b681f733a1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-retained-parity-4.txt",
+      "bytes": 3793,
+      "sha256": "019464e8c1645abb4be02f89478cc0089efee022770bafdbbc8ce5b0472a2367",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-retained-parity-5-tests.xml",
+      "bytes": 473,
+      "sha256": "876aeda3b2b3177140426b45f6a235fe9dbfa64b29aef50c39ae5b92b0bd3554",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-retained-parity-5.txt",
+      "bytes": 3339,
+      "sha256": "f56f22982ba91e2cba8943bddbd6028d9ca33b8178f6c744396278ebc3edb9cb",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-retained-parity-first.txt",
+      "bytes": 3874,
+      "sha256": "68916c062856ce2d4c0ac92f062cd28d903ccdd7f4369aaf020e543b96c664b4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-settings-control.xml",
+      "bytes": 29364,
+      "sha256": "0f83db4854139bd866eaa7f9e0fc0b52063c15ce02a692e90398e3355cd62628",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/android-test-environment.json",
+      "bytes": 4320,
+      "sha256": "a6d4af9a05b1bba77cf38d335eec80128c346cfcf670a1edce3505d0eaac50fb",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/architecture-final.txt",
+      "bytes": 298,
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/architecture-initial-dart-3.13.5.txt",
+      "bytes": 298,
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/architecture.txt",
+      "bytes": 298,
+      "sha256": "d815a6042fdff67cf830695e571d5f5f0d4ef0c42fcb095e4ae13dbe8f006fe6",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-button-service-mapping-2.txt",
+      "bytes": 715,
+      "sha256": "c8cd30f308ef0fd9268851a8e6ce498ece7ce828b8300b9bc74cbbe870f5e105",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-button-service-mapping-3.txt",
+      "bytes": 511,
+      "sha256": "d9fcc19c7722c548672d6cd4ef67e07d3b88b7bec244c3553c7d36b27647c714",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-button-service-mapping.txt",
+      "bytes": 829,
+      "sha256": "595237053ff9d81a8673983318fcc210f6191c73cab02c5c4df6c370d0f676bf",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-button-wire-cache-corrected.txt",
+      "bytes": 2337,
+      "sha256": "8b10c14a1b32d3b44792fb099bdfe00c28fd6b863837398ed04ac7974228e5f4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-context-2.txt",
+      "bytes": 2880,
+      "sha256": "bb53eb820a968c41d69ea8d68ad32e21109b9557344fb65a9f709902da1a2103",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-context-3.txt",
+      "bytes": 548,
+      "sha256": "92ce1334bc0ce64c4c089dee8b134b3a16f7cb35ef7698085fb190b46cf8cd9a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-context-first.txt",
+      "bytes": 1652,
+      "sha256": "a4350093d3925d06b89d8d37c24095288daf71140f12ff6b88720d6fb2bf1b30",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-final-analysis-2.txt",
+      "bytes": 996,
+      "sha256": "22101676e51fe9cef9a15eb1fc38fed43f62ecd27355d61a26e0bf8f4028ff71",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-final-analysis-3.txt",
+      "bytes": 111,
+      "sha256": "c0fc78d472372bb2750030723f4625e13ce9fff5403d661d679d372b474da3f4",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-final-analysis.txt",
+      "bytes": 1519,
+      "sha256": "923430f3ebe51997f6f5941aad0e6859830676e63f03a4663e45b6faab6457b2",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-final-format-2.txt",
+      "bytes": 48,
+      "sha256": "ecf2952f2ebde547d5cb3f4f070052706a3ba4ed4708c883bf9a025712dc65e6",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-final-format.txt",
+      "bytes": 234,
+      "sha256": "888ed03989daafaf25bbd3eb699c35b609ce2a2329930d46e4d45dad48c82826",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-legacy-cache-intrinsic.txt",
+      "bytes": 2843,
+      "sha256": "db73e718fafa6a58b98a19c2d572fa2fd03bb16b764ec7f5feb4a789bcc8263c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-legacy-measurement-wire.txt",
+      "bytes": 680,
+      "sha256": "2e199c7943eb55c38e121a4fc56dc5f1eb66d18e2dde874a607eb77c50b80f28",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-legacy-native-controls.txt",
+      "bytes": 816,
+      "sha256": "384c78590eddc560484d8783a8b4cea0ea7286954a95089a09862519d74c11b7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-projection-2.txt",
+      "bytes": 740,
+      "sha256": "e84fc97449e48a79fe722649704cc0a53af0a4500522316ab31f64dbc6a4e5f7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-projection-3.txt",
+      "bytes": 1455,
+      "sha256": "1206727cac697836428104fc0e14e63b510c7fc1b33e275d33c455ac6286632e",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-projection-4.txt",
+      "bytes": 719,
+      "sha256": "103d9e2f0eda858d86934d212f2e3ef4a1af1e4df8ab0173b12a6d40f3064f75",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-projection-5.txt",
+      "bytes": 767,
+      "sha256": "4e9a304cab3d71028f309a2de2c65bb21c1420f2cc65db43c5622f5e1e3dc1b5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-projection-6.txt",
+      "bytes": 1024,
+      "sha256": "e5d2d4b8685d27e2d5ad11fa07f0d3b9d1a889b00a35bc3baff63f7f30f83590",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-projection-analysis-first.txt",
+      "bytes": 1829,
+      "sha256": "57aacc2607a39d307cbd47d484e18249fcd6df50d1f1f54e0c2750c6f258ccbd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-projection-first.txt",
+      "bytes": 3182,
+      "sha256": "779633c2fd0fe59eb5d912c2d18f7c41a8ae91b14eb5ea43f43e10e67231974f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-public-analysis.txt",
+      "bytes": 104,
+      "sha256": "01362ea7ab639fc837976524d596eb62eb3a48793f319ef2a6b69ec0d675ff2e",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-public-api.txt",
+      "bytes": 244,
+      "sha256": "2cf0d852745d96c68aea85e10613f06a9e292908fbb9d7ffd4e0ad14986b640e",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-stage-a-analysis-2.txt",
+      "bytes": 1147,
+      "sha256": "cae702cff72cedbb5a4d00596acbc440ad5daba1f0c01c881b3d918ddc2c83e5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-stage-a-analysis-3.txt",
+      "bytes": 314,
+      "sha256": "2dca9b26751c3378cf36dd61ac375cf7bf529d8151f334cc09805ee4648a64cb",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-stage-a-analysis-4.txt",
+      "bytes": 162,
+      "sha256": "7cd438d4f8fd603ff6810452b3429017fd4dba9a7b4f19fa5064199427d10889",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-stage-a-analysis-first.txt",
+      "bytes": 3207,
+      "sha256": "e1d143d7f9175802318a45f3e16b065a0716da4d30b7505c0ff2e74e9dcbfa2f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/dart-wire-cache-first.txt",
+      "bytes": 6387,
+      "sha256": "a23766261c59858044c09e471dfc4b36839a57eabf253841c2527ffb7a6428f7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/documentation-and-whitespace.json",
+      "bytes": 852,
+      "sha256": "3ea8fcaa13b9249a324a9bf5630cdeb03680d5d98055ac4ed0b29cb888f9de3a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/flutter-api-audit.json",
+      "bytes": 5594,
+      "sha256": "804b859e225e64aac04f38bb748b708245b3f12939d08a5ca340691b7bf0138f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/flutter-oracle-pub.txt",
+      "bytes": 787,
+      "sha256": "3103a3ddbfc0305adb4c6a4cf9facf51ed44baee7fcfddd80cd79d68908b848c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/flutter-public-oracle.txt",
+      "bytes": 394,
+      "sha256": "ac19edae4dfee1376d8c2638a06dbd9345fcf86c03efc9eaf86fd59c5e16ac83",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/hygiene-final.txt",
+      "bytes": 341,
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/hygiene-initial-dart-3.13.5.txt",
+      "bytes": 341,
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/hygiene.txt",
+      "bytes": 341,
+      "sha256": "61fc4a1fc7d4ba7d4e82b689e854d8f9f97070c2fea5533b807cf669440caf9b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-admission-2.txt",
+      "bytes": 64574,
+      "sha256": "134c7d68a6453a14e2b5e67fdb3c77c8b39dda2c1fd7416bdc5b66a8f9bb5098",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-admission-3.txt",
+      "bytes": 32169,
+      "sha256": "b757b55725cb8a2950a968c96104b57e8035a836f3e030b1078b66a48727460a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-admission-4-summary.json",
+      "bytes": 1501,
+      "sha256": "7e2035725c61cfec1f13c1750ed0c6e2876775860869c81b3048db3dba302485",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-admission-4.txt",
+      "bytes": 30159,
+      "sha256": "2bc257475d344ce812ba074c2f721cb742da928e9f3ecad7719fcfd5677815c7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-admission-5.txt",
+      "bytes": 65869,
+      "sha256": "68e9cc0f581e49d05e4637557a7288b2a32a7ebecd1ece5cf41f5f960d544609",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-admission-6-summary.json",
+      "bytes": 1005,
+      "sha256": "1d1f1e57914d295139379b6f317c9d4ecc2c55c2e18bdb2ab4f705a6cecc0e19",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-admission-6.txt",
+      "bytes": 55870,
+      "sha256": "56244d37defb72373ccb3808fc5143a07eb49789cb89d65a803cc4e5d1fde1eb",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-admission-build.txt",
+      "bytes": 23376,
+      "sha256": "2f24039bf88624ab78de1521fa947e82dc21b0343dcd1b0e8c326fc12e7e0d24",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-allocation-comparison-2.txt",
+      "bytes": 43686,
+      "sha256": "5d7fa2186a4f98765f3973f53bd2eda8f11ecc6775fa65b1850e50addb423e59",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-allocation-comparison-3.txt",
+      "bytes": 36970,
+      "sha256": "c21311e1fbafa312e509436d0f094aea80e4195b3513dc3a820ec44af462763d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-allocation-comparison.txt",
+      "bytes": 43609,
+      "sha256": "439fe35c8cefdda8df4e6c1fd0e635a8a42bfaaac7851b25f15fd474bfee0c34",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-button-wire-2-summary.json",
+      "bytes": 1005,
+      "sha256": "fcf33f5d9d1ade895eb7916dd074d742c3cc0f5916adbaa1f8b0da87bc398612",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-button-wire-2.txt",
+      "bytes": 55533,
+      "sha256": "33e752cfe915762cd109716fe2b6dbd3c07470412f73df1e129a9743e35fe277",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-button-wire-first.txt",
+      "bytes": 60134,
+      "sha256": "eca6f749ff7202b197812d39f4c00f9f17f5c5541cff8ce43be1ee0b51faca5c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-constraint-control-and-text-regressions.txt",
+      "bytes": 59067,
+      "sha256": "8a6b12bf113c4abb2e07af4e0bebd3e0bf3f4a85a4a25e59f18422383f3eb26e",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-constraint-control-summary.json",
+      "bytes": 1565,
+      "sha256": "f18954f2c3caa0fa3dc97505a19f714e3b1a476b183575299f7af4a93c5ae1e2",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-contrast-focus-first-summary.json",
+      "bytes": 1004,
+      "sha256": "f9be697e5e01a077514a535fd6e8d880cbe3f32afc9c85d1a805e63c2575ccdd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-contrast-focus-first.txt",
+      "bytes": 32512,
+      "sha256": "69b29858619280c4ecf49777f918dcaad7f162af9dd67ecf909166e358dc2cc2",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-external-build.txt",
+      "bytes": 33512,
+      "sha256": "772028be9254548b9e8c47ac43c9ea49b8ece055eaa785789fe82d3ee3aed3fa",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-fitting-corrected-summary.json",
+      "bytes": 1008,
+      "sha256": "a2a231db17ec280bfad3cdcf5e1bf30b4eecabcabf9b94cebeac302c6914b463",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-fitting-first-summary.json",
+      "bytes": 2120,
+      "sha256": "34b284409c72d88ec603abbb16e627c7e7314b468361d3662e4281c2d0a21b30",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-fitting-first.txt",
+      "bytes": 103470,
+      "sha256": "0ee7cb0e26009f0214b4d5b4113dbfee86a563d2fc0019aafd5cbb8220340d7f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-fitting-foreground-corrected.txt",
+      "bytes": 69258,
+      "sha256": "eedb3e9a8930fd4d15d0bd7221020ad1db0984b1fb50aaef261fe4a1f540d78d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-foreground-diagnosis.txt",
+      "bytes": 31892,
+      "sha256": "b2d2776436d2df7350e9143ab1b5ee7deb34a3899c5ecaa7196bfba517451bf9",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-legacy-final-summary.json",
+      "bytes": 1005,
+      "sha256": "15a715541c9657d126adc2559868db2c69462fa097faaeb226ddc0e51a6dcead",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-legacy-text-final.txt",
+      "bytes": 6308,
+      "sha256": "d96b0cac14340324e505fac7a4f5dcfaa7c3c99c362fbadb56f7ce5cd5ec0691",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-mounted-build-2.txt",
+      "bytes": 273358,
+      "sha256": "f96543b678d623902929a0e2e353f6347ea1f369c25e019944b27a4d47e6a55b",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-mounted-build.txt",
+      "bytes": 399671,
+      "sha256": "3e59a728ef4c62e694f64480f5c69e2d942fe3c0da824b7e0e7e33dacb4dfc2c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-mounted-final-summary.json",
+      "bytes": 995,
+      "sha256": "4f5485bb726ab87e8081133ff5ddc71b55e08f052612cad67c58556ef65c457a",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-mounted-first-summary.json",
+      "bytes": 1386,
+      "sha256": "0f18313dfaad3558fd0643d3c2d58b5b5e1adadfebde56a7ead00e50bd098abd",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-mounted-test-2.txt",
+      "bytes": 45476,
+      "sha256": "23ad3ea97a9a66e51c1ffa7c773c2e63ae813965003434dee0ca4ef463ab2bc5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-mounted-test.txt",
+      "bytes": 45995,
+      "sha256": "b8d357416251cefdde56fb94abdebf68a64cb7725828605938c444980e54d1a7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-public-build.txt",
+      "bytes": 1306,
+      "sha256": "124149d76870ac242592f3d8e56bd21582245f7cd28a051567a781cc738465fb",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-ui-final-summary.json",
+      "bytes": 997,
+      "sha256": "872f9947c56db9ae05052845f2cd6fb3f5909f73370c01497358f479801ad8d7",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-ui-test-2.txt",
+      "bytes": 30605,
+      "sha256": "f9473cfedf1c78c3a407c12b29986776b5a19acd433a67c328d2fbd1713b9fab",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/ios-ui-test.txt",
+      "bytes": 30599,
+      "sha256": "0f2022ec69a113649eb7cc3c9c05ba12e2c229aafe010f86cc1b2d4a97ada4b3",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/native-test-environment.json",
+      "bytes": 1326,
+      "sha256": "82ed6044e107a63e3b2609d250e13f4dd38b4d4aaf353b50e6b086f6b3fcc45d",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/preservation.json",
+      "bytes": 5304,
+      "sha256": "95d45151ebe695a3d6b4476448570ac3189b0a7342cc8d6e4938c499444656df",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/checks/test-and-gate-ledger.json",
+      "bytes": 9043,
+      "sha256": "e8ec338cb7519aa4ceb2175c705cdde5816272346d1399c5853d948685fc3fcc",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/historical/ConfiguredButtonFittingTests-original-assertions.swift.txt",
+      "bytes": 6467,
+      "sha256": "d44926ae0fb6430a8f451b23bb353a95481b3cb72c24934bd804aa1160c65b13",
+      "role": "preserved_original_failed_candidate_or_assertions"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/historical/NativelyMeasurementHost-first-candidate.swift.txt",
+      "bytes": 26612,
+      "sha256": "5c89f5b7299e3bcb6a593ec611cedc33152c2f04d383cff1c64928f7dbd26901",
+      "role": "preserved_original_failed_candidate_or_assertions"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/historical/first-gate-ledger.json",
+      "bytes": 2110,
+      "sha256": "2cd62f0c48eb312eb8456e256c38e1a0371bb42b76727b96281220af8e51f73f",
+      "role": "preserved_original_failed_candidate_or_assertions"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/0C4A601F-3F3D-487F-B717-EB9F6BA05C1D.png",
+      "bytes": 136095,
+      "sha256": "ad7d65f53d5d77adbd3e4302c0a4b8b503bb03b86eccc3110efe755bc317a1d5",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/115555BA-E319-4D49-8BBD-8A9939D9C599.png",
+      "bytes": 135282,
+      "sha256": "261b4182ab8aac4b0b20effc300996244858108baba91bf59e9bac74714d094c",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/1C1AEECD-2B96-4FAA-8E11-5A6D711B04F4.png",
+      "bytes": 141583,
+      "sha256": "5f1a4b6983dabc5619436cbb4d93a6127c5f04e90da713168be3fe9fb6f17cd0",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/24E48366-1BFE-48A0-813B-FD95160675BF.png",
+      "bytes": 142552,
+      "sha256": "47a84b673b66eac02ca290ac8bfab5ea400353e52bf6b011b3667d4ac7246f84",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/3B942EEA-9BD8-4B44-AE8D-3F9917158DE3.png",
+      "bytes": 135701,
+      "sha256": "58eacc923b108a940c33f920ca00974fff68f7f17e2b91515f661bf360868dba",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/4065FCC7-C462-4C5B-99E1-03A13F1ADC5D.png",
+      "bytes": 131880,
+      "sha256": "07dfd43f2b8836b0e0fa9d96b153ea11e4499f6fbf4e28251fa6a6e6539cafe2",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/4919E9C4-A307-4990-91D6-3D56D07A88DD.png",
+      "bytes": 134877,
+      "sha256": "c66fe2858e230d9b95214b3a1dcd866afb00357d83ad901393d31a524f28eafc",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/4B079CE0-10FC-4B20-96AB-55B77EF04C37.png",
+      "bytes": 136006,
+      "sha256": "8eeec736f8459dbefc79e8923cd7f20e1cd0840caef638e1c011e5ef5ef837f8",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/624ED639-2898-4E05-AF99-0024C392FB46.png",
+      "bytes": 134608,
+      "sha256": "237844f6d01ebed2cf717281fb6fecff64540f4e79ac0f1fe934b4e434afae84",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/6CD3B693-53D4-46E1-8E72-49ACD7FBC220.png",
+      "bytes": 134972,
+      "sha256": "870fdd1a550071efa82f564129cb683e481981c1ef45697caccd7669d9927b42",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/B107964E-3D8A-431C-8343-A541DE4FE3D2.png",
+      "bytes": 141327,
+      "sha256": "ceb0bd511d545cf762ced30602db63bdbf6a991284d8903c09770b84742f2db1",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/B16AA9DC-3F1A-4BBF-9AA4-DFBCD838A20D.png",
+      "bytes": 134729,
+      "sha256": "b8ee9e848ac81f58eedbf0f8f45624653820dafa47bd8b24504354bda8d2a26f",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/BB58BE21-BC17-4159-99DA-5D37237187E5.png",
+      "bytes": 136154,
+      "sha256": "931bded4b6ada69575fcf5ad9e5c8ad1c2b814ed2d1c140d41ab6934196b842e",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/CA3CD86E-AF6D-4741-919B-E59EDC5954EA.png",
+      "bytes": 134608,
+      "sha256": "237844f6d01ebed2cf717281fb6fecff64540f4e79ac0f1fe934b4e434afae84",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/FBEB4A6B-8D75-487F-905C-9708710030FD.png",
+      "bytes": 141352,
+      "sha256": "785fecdc659e226bd2851b60f731f5adb7b2294aa547d1ee22e4d9c661870f48",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/input/manifest.json",
+      "bytes": 6644,
+      "sha256": "6d9e8eb73561b9c5a4a6e4cb6dbd7521c138b26721dc34fa36050a7008af6829",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/native/6A69CCA9-CFB8-473D-938A-8E1652FE7CE1.json",
+      "bytes": 3781,
+      "sha256": "7e5b8cf46c7881a1fc3da20fe0753dd301779a5e8ced686886ab60dd1a21dc28",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_evidence/ios-public/native/manifest.json",
+      "bytes": 673,
+      "sha256": "c08952218850d32f4d65e4cc06cdfbd7a2dbe8efd7fb19b535c45e3d0ec85a12",
+      "role": "diagnostic_or_verification_evidence"
+    },
+    {
+      "path": "docs/tasks/stage_2_text_button_implementation.md",
+      "bytes": 14586,
+      "sha256": "e2f5dc773c0570f993f857264a33b5707f210e25f1e4a47345dec05b91414737",
+      "role": "accepted_contract_or_implementation_record"
+    },
+    {
+      "path": "example/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt",
+      "bytes": 186003,
+      "sha256": "124101e006db84b337543bccecaa69b0397f8a8caf6b723ebd397118cad34e18",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+      "bytes": 202208,
+      "sha256": "a121385e0646ac034f4996b1994867265a95604c9f3a3e81228c8a32104e29ef",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "example/counter/android/app/src/test/kotlin/com/natively/android/NativelyMeasurementHostTest.kt",
+      "bytes": 41551,
+      "sha256": "6e1a418523d360bd6d3b2de060fd3c77d74f5313aa510548337bf37ee9ae1c48",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "example/counter/ios/RunnerTests/RunnerTests.swift",
+      "bytes": 388921,
+      "sha256": "948904b49c3678eb86be99f8cbb437cd3306224bc933552c916c56ece78a820f",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "example/counter/lib/text_button_demo.dart",
+      "bytes": 6915,
+      "sha256": "4ec452eeabbab34d8877bd150215a390257f9e452d0266612f9983ac1da69d74",
+      "role": "shared_public_runtime_demo"
+    },
+    {
+      "path": "native/android/include/natively_android.h",
+      "bytes": 7604,
+      "sha256": "58bd60d9ab1d556687bb99a277b89adcb53dde59a9b7fcd40cce6a81d06c71b1",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "bytes": 22378,
+      "sha256": "f9bbe634372d11308e17d897f472704ce2e576d3494ff1c5f4547d15cca034bf",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "bytes": 218388,
+      "sha256": "e322fa1c7ccf7ee378ac7e4405da9b478834344e9db7b83cae6173c9732f703a",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+      "bytes": 35512,
+      "sha256": "f8339768df6d38929c4bb3a164ac1bbb05b67f10b5b852cfc7b403fa2e5081e9",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyViewGroup.kt",
+      "bytes": 11277,
+      "sha256": "a7d2f032943e69002453f247918fe9a2d271b55f15279ff5dc5c6456ec8f1304",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "bytes": 336177,
+      "sha256": "f7d6d17cb2df4e93ee791020a10f7fdbb94a9054c6fe846c62fda9b4289526f2",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "bytes": 44409,
+      "sha256": "7f654bec64038990dddf37bda055c86b2c07acfeb4f39a66ea7b0daf10dad4ab",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+      "bytes": 25092,
+      "sha256": "5d1c287c7158a12055f1192153e19bbd26f7eb5fe0560345c0084230e66da978",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "bytes": 157087,
+      "sha256": "4746ced36a573457c757311f08f22da4dae5fb26febaf4e2d4af73cfecd6c3a7",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "native/ios/include/natively_ios.h",
+      "bytes": 8017,
+      "sha256": "d68c0bea5743bac5a41cd5f6f8141fd3faf879f38a170198660d13713579c6fa",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively/lib/natively.dart",
+      "bytes": 4311,
+      "sha256": "dd432b902e0d6bbc0080068f13094ccb8d6d52311108e9302bc7ecacf2b99bb1",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively/lib/src/bootstrap.dart",
+      "bytes": 40104,
+      "sha256": "295e5038d16d261fb853210a8fafc9ab3a339ea9614469cbff9c18d733c1d64e",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively/lib/src/ffi_measurement_service.dart",
+      "bytes": 6273,
+      "sha256": "bb30e1a1a9774d76fbe04022ef0f03320b15e44320e4af32a8782e1cfc395344",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively/test/bootstrap_test.dart",
+      "bytes": 148587,
+      "sha256": "fa63e25f438a649d53d53c7a484bdfaf055a3882e9f5899964caae361206483f",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively/test/ffi_measurement_service_test.dart",
+      "bytes": 8370,
+      "sha256": "191afe6b27ff742237c6231291f5883a2446d39e8165484d32e53f7b45118c35",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively/test/text_button_public_api_test.dart",
+      "bytes": 3432,
+      "sha256": "a4503a5a22bb202c5046f8f79b49053c3da28280576e3fb99221ce2dc3085952",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_ffi/lib/natively_ffi.dart",
+      "bytes": 1963,
+      "sha256": "ba70095e6b5e15ceac041e0ed6bfb8f8f4ee28cebf75fd263ff7261b2c0060eb",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/bindings.dart",
+      "bytes": 14442,
+      "sha256": "20ef3845ab9182bf514d025923edb952ac6299a5256033ac3418bc154a6016c7",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+      "bytes": 5742,
+      "sha256": "f15042d05210d5cea888a953f30a18df301905f46478ab2a3ada2fa2c20587fd",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+      "bytes": 9775,
+      "sha256": "73b2d1e8d658def8a6c25b62d74af37d4a2f489896a322de524a5d52d74e10cd",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_encoder.dart",
+      "bytes": 12975,
+      "sha256": "ff42c5b6b48b3c31ba0d65f83d81c6a0f40384234c6a8fa7cd2ede6227e6ab22",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_protocol.dart",
+      "bytes": 1372,
+      "sha256": "f79dfce537fa9c732b3683c080afe82efccccdb8af20401e3c184c09f7926b26",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+      "bytes": 7398,
+      "sha256": "a69f1830a93ed43cf46cc540ad635747fb649df92f392f2476b8cb187c23fb9c",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_layout/lib/natively_layout.dart",
+      "bytes": 2455,
+      "sha256": "0ab32cdf2526c92022ab7d156049235a168e965e51552d152984179365ea494e",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+      "bytes": 23731,
+      "sha256": "e87482c1a97247ec149786df0b6881d1868ed63147d267edd3a41c4dbb1acc20",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/measurement_cache.dart",
+      "bytes": 5785,
+      "sha256": "83afc2a8bb17e211ccefe245e8fe20274d75d701885dfce8c282708b748be286",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+      "bytes": 7334,
+      "sha256": "1f354ba4cff3d8d8a1f21933622a2f34febc920ce7c040f8ac702dc7aa462ad9",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_layout/test/measurement_cache_test.dart",
+      "bytes": 8200,
+      "sha256": "3f715eba073d80ac0a554b07f71161b2b2dcc76dc36cba85cae681fac9b17b73",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_widgets/lib/natively_widgets.dart",
+      "bytes": 2580,
+      "sha256": "54a710fb66fb8d84c044b2a46701eb4273487daf0e11ed421a2b0a12c5503849",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_control.dart",
+      "bytes": 84965,
+      "sha256": "f5281c86bb1b5b036e8538a4f5a8351fdc18884a390720948caafda07e944855",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_button.dart",
+      "bytes": 10745,
+      "sha256": "d7d115bfca72359dbe8b994667240a6779698d429dee998eff57c9c45ca88186",
+      "role": "approved_production_extension"
+    },
+    {
+      "path": "packages/natively_widgets/test/form_autofill_test.dart",
+      "bytes": 30784,
+      "sha256": "4b33448ee3a3f87653d8bbb2c8d299cc6af2bdf7febfac9d672accc1e092e8eb",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_widgets/test/rich_text_widget_test.dart",
+      "bytes": 16207,
+      "sha256": "18cfbafb164089a14b664b8e447b69d11a2a54afea492d34017fa8df7ff883e7",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_widgets/test/scaffold_test.dart",
+      "bytes": 32555,
+      "sha256": "4d01843323ba9d483827907da9e55ab9f479a7f7c6efe616e48509a72b143f65",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_widgets/test/scroll_view_test.dart",
+      "bytes": 35499,
+      "sha256": "cef28e1db304fc0dfc14d0f6a479382a7e3eb1b4219edb465f3bf0b4db945aa5",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_widgets/test/text_button_projection_test.dart",
+      "bytes": 17988,
+      "sha256": "3a29983bd43f47c800edc9a367cab755fb5640a11f65c63d4a0bd11a653f8b52",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "packages/natively_widgets/test/text_field_test.dart",
+      "bytes": 103734,
+      "sha256": "4e965a856ca02f50b070f95e36a002dd1b9fd1555cbae55bb700e624f1e2f16c",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "tool/flutter_button_oracle/text_button_test.dart.template",
+      "bytes": 1686,
+      "sha256": "13ac0bdb31c50c4671735d5630f1046a8f090d992f370c078919a2e0adec5411",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    },
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "bytes": 101096,
+      "sha256": "3d889cc1585fe561b2c2af30a04e8a4c64ee865694a678c9e48bf75014a1b86a",
+      "role": "affected_test_or_pinned_flutter_oracle"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.NativelyMeasurementHostTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-11T18:46:36.389Z" hostname="Bins-MBP" time="3.848">
+  <properties/>
+  <testcase name="testRetainedButtonResourceAndForegroundParity" classname="com.natively.android.NativelyMeasurementHostTest" time="3.847"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

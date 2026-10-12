@@ -1,0 +1,16 @@
+00:00 +0: loading packages/natively_ffi/test/configured_button_measurement_wire_test.dart
+00:00 +0: packages/natively_ffi/test/configured_button_measurement_wire_test.dart: context, empty title, Unicode and two-fit independent golden bytes
+00:00 +1: packages/natively_layout/test/configured_button_measurement_cache_test.dart: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +2: packages/natively_layout/test/configured_button_measurement_cache_test.dart: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +3: packages/natively_ffi/test/configured_button_measurement_wire_test.dart: framing, reserved fields, stale context, UTF-8 and finite result failures
+00:00 +4: packages/natively_layout/test/configured_button_measurement_cache_test.dart: one LRU deduplicates misses, shares eviction and never queries context on hits
+00:00 +5: packages/natively_ffi/test/configured_button_measurement_wire_test.dart: unbounded encoding, invalid numeric input and oversized strings fail
+00:00 +6: packages/natively_ffi/test/configured_button_measurement_wire_test.dart: unbounded encoding, invalid numeric input and oversized strings fail
+00:00 +7: packages/natively_layout/test/configured_button_measurement_cache_test.dart: Dart constrains native preferred information in both axes without another query
+00:00 +8: packages/natively_ffi/test/configured_button_measurement_wire_test.dart: missing/wrong capability and empty batches never invoke fitting
+00:00 +9: packages/natively_layout/test/configured_button_measurement_cache_test.dart: text-only services explicitly reject nonempty button operations
+00:00 +10: packages/natively_ffi/test/configured_button_measurement_wire_test.dart: capacity is validated before reading native response memory
+00:00 +11: packages/natively/test/ffi_measurement_service_test.dart: FfiMeasurementService admitted measurement contract fails loudly for unadmitted production measurement inputs
+00:00 +12: packages/natively/test/ffi_measurement_service_test.dart: FfiMeasurementService admitted measurement contract rejects non-positive finite maxLines
+00:00 +13: packages/natively/test/ffi_measurement_service_test.dart: FfiMeasurementService admitted measurement contract admits native wrap and finite-line requests
+00:00 +14: All tests passed!

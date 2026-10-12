@@ -1,0 +1,42 @@
+00:00 +0: loading packages/natively_widgets/test/text_button_projection_test.dart
+00:00 +0 -1: loading packages/natively_widgets/test/text_button_projection_test.dart [E]
+  Failed to load "packages/natively_widgets/test/text_button_projection_test.dart":
+  packages/natively_widgets/lib/src/stack.dart:71:7: Error: The non-abstract class 'StackElement' is missing implementations for these members:
+   - NativeHostElement.ensureNativeConfigurationReady
+   - NativeHostElement.updateMeasurementContext
+  Try to either
+   - provide an implementation,
+   - inherit an implementation from a superclass or mixin,
+   - mark the class as abstract, or
+   - provide a 'noSuchMethod' implementation.
+  class StackElement extends MultiChildLayoutElement
+        ^^^^^^^^^^^^
+  packages/natively_widgets/lib/src/native_control.dart:101:8: Context: 'NativeHostElement.ensureNativeConfigurationReady' is defined here.
+    void ensureNativeConfigurationReady() {}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  packages/natively_widgets/lib/src/native_control.dart:104:8: Context: 'NativeHostElement.updateMeasurementContext' is defined here.
+    void updateMeasurementContext(ConfiguredButtonMeasurementContext? context) {}
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  packages/natively_widgets/test/text_button_projection_test.dart:134:33: Error: 'NativeHostElement' isn't a type.
+      expect(projected, isNot(isA<NativeHostElement>()));
+                                  ^^^^^^^^^^^^^^^^^
+  packages/natively_widgets/test/text_button_projection_test.dart:153:43: Error: Undefined name 'TextAlign'.
+      const title = Text('Save', textAlign: TextAlign.start);
+                                            ^^^^^^^^^
+  packages/natively_widgets/test/text_button_projection_test.dart:182:57: Error: Method not found: 'Color'.
+        title: const Text('Save', style: TextStyle(color: Color(0xffff0000)), semanticsLabel: 'Save changes'),
+                                                          ^^^^^
+  packages/natively_widgets/test/text_button_projection_test.dart:172:38: Error: The getter 'isEmpty' isn't defined for the type 'ProductionDirtyQueue'.
+   - 'ProductionDirtyQueue' is from 'package:natively_engine/src/dirty_queue.dart' ('packages/natively_engine/lib/src/dirty_queue.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'isEmpty'.
+      expect(fixture.engine.dirtyQueue.isEmpty, isTrue);
+                                       ^^^^^^^
+  packages/natively_widgets/test/text_button_projection_test.dart:263:19: Error: The getter 'nativeControlCount' isn't defined for the type 'NativeControlRootElement'.
+   - 'NativeControlRootElement' is from 'package:natively_widgets/src/native_control.dart' ('packages/natively_widgets/lib/src/native_control.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'nativeControlCount'.
+        expect(root.nativeControlCount, 0);
+                    ^^^^^^^^^^^^^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/text_button_projection_test.dart: loading packages/natively_widgets/test/text_button_projection_test.dart

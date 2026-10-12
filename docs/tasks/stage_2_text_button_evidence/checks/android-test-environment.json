@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-11",
+  "acceptance": {
+    "test": "com.natively.android.CounterAcceptanceTest#textButtonPublicDemo",
+    "log": "checks/android-public-test.txt",
+    "tests": 1,
+    "failures": 0,
+    "seconds": 12.694,
+    "instrumentationEnteredMethod": true,
+    "serial": "emulator-5562",
+    "api": 36
+  },
+  "preAcceptanceObservedInSession": {
+    "provenance": "Read-only ADB/emulator/process/resource inspection before the retained acceptance log; session observations, not the later unavailable-device snapshot.",
+    "avd": "Natively_Phase15E_Pixel9Pro_API36_Control_20261011",
+    "device": "sdk_gphone16k_arm64",
+    "bootCompleted": "1",
+    "systemImage": "system-images/android-36/google_apis_playstore_ps16k/arm64-v8a",
+    "build": "16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
+    "launchOptions": [
+      "-port",
+      "5562",
+      "-gpu",
+      "auto",
+      "-memory",
+      "4096",
+      "-cores",
+      "4",
+      "-no-snapshot-load",
+      "-no-snapshot-save"
+    ],
+    "renderer": "Google Android Emulator ANGLE, Vulkan 1.3 SwiftShader 5",
+    "hostDiskAvailableGiB": 63,
+    "physicalMemoryBytes": 34359738368,
+    "vmPagesFree": 3873,
+    "vmPagesInactive": 387254,
+    "vmPageSizeBytes": 16384,
+    "control": "Unrelated Settings launch succeeded, Status ok/7ms, responsive hierarchy captured before Counter.",
+    "controlHierarchy": "checks/android-settings-control.xml",
+    "settingsChanged": false
+  },
+  "postAcceptanceSnapshot": {
+    "deviceAvailable": false,
+    "interpretation": "Emulator was no longer running when collecting final metadata. These failed queries are not pre-run health evidence and do not undo the completed acceptance.",
+    "avdQuery": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "error: could not connect to TCP port 5562: Connection refused"
+    },
+    "propertiesQuery": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "adb: device 'emulator-5562' not found"
+    },
+    "rendererQuery": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "adb: device 'emulator-5562' not found"
+    },
+    "hostResources": {
+      "disk": {
+        "exitCode": 0,
+        "stdout": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   926Gi   831Gi    63Gi    93%    9.8M  661M    1%   /System/Volumes/Data",
+        "stderr": ""
+      },
+      "memory": {
+        "exitCode": 0,
+        "stdout": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                     8429.\nPages active:                                 433817.\nPages inactive:                               424221.\nPages speculative:                              8992.\nPages throttled:                                   0.\nPages wired down:                             398969.\nPages purgeable:                                7203.\n\"Translation faults\":                     7493897356.\nPages copy-on-write:                       494801015.\nPages zero filled:                        4105940482.\nPages reactivated:                        1013495236.\nPages purged:                              233526342.\nFile-backed pages:                            234763.\nAnonymous pages:                              632267.\nPages stored in compressor:                  1592675.\nPages occupied by compressor:                 766287.\nDecompressions:                           1755230015.\nCompressions:                             1984438587.\nPageins:                                   203545566.\nPageouts:                                    1273360.\nSwapins:                                    17866384.\nSwapouts:                                   23382759.",
+        "stderr": ""
+      },
+      "physicalMemory": {
+        "exitCode": 0,
+        "stdout": "hw.memsize: 34359738368",
+        "stderr": ""
+      }
+    },
+    "emulatorProcess": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "unchangedConstraints": {
+    "unitLayer": "Robolectric SDK 34",
+    "publicFlow": "actual Natively runtime on API 36",
+    "compileTargetSdk": 36,
+    "minSdk": 24,
+    "materialComponents": "1.13.0",
+    "appCompat": "1.7.0"
+  },
+  "noEnvironmentMutation": "No AVD data, snapshots, graphics configuration or OS settings were modified for this task."
+}

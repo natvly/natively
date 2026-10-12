@@ -1,0 +1,133 @@
+import XCTest
+#if canImport(UIKit)
+import UIKit
+@testable import NativelyIos
+
+final class ConfiguredButtonFittingTests: XCTestCase {
+    func testRequiredSelfConstraintsAreActiveDuringUIKitFitting() {
+        // Diagnose the first failed candidate without changing its algorithm:
+        // the same public constraint setup must work on an ordinary UIView.
+        let reference = referenceButton(size: 14)
+        let view = UIView()
+        for candidate in [view, reference] {
+            candidate.translatesAutoresizingMaskIntoConstraints = false
+            let constraints = [
+                candidate.widthAnchor.constraint(equalToConstant: 20),
+                candidate.heightAnchor.constraint(equalToConstant: 12)
+            ]
+            NSLayoutConstraint.activate(constraints)
+            defer { NSLayoutConstraint.deactivate(constraints) }
+            XCTAssertTrue(constraints.allSatisfy { $0.isActive && $0.priority == .required })
+            XCTAssertEqual(candidate.constraints.count, 2)
+            let actual = candidate.systemLayoutSizeFitting(
+                UIView.layoutFittingCompressedSize,
+                withHorizontalFittingPriority: .fittingSizeLevel,
+                verticalFittingPriority: .fittingSizeLevel
+            )
+            print("BUTTON_FIT_CONSTRAINT_CONTROL class=\(type(of: candidate)) active=\(constraints.map(\.isActive)) priorities=\(constraints.map { $0.priority.rawValue }) expected=(20,12) actual=\(actual)")
+            XCTAssertEqual(actual, CGSize(width: 20, height: 12))
+            XCTAssertNil(candidate.superview)
+        }
+    }
+
+    // Independent native control: do not use the implementation's factory or
+    // font resolver to compute the expected natural size.
+    private func referenceButton(size: CGFloat, dark: Bool = false) -> UIButton {
+        let reference = UIButton(type: .system)
+        reference.overrideUserInterfaceStyle = dark ? .dark : .light
+        var configuration = UIButton.Configuration.plain()
+        configuration.title = "Continue"
+        configuration.titleLineBreakMode = .byTruncatingTail
+        configuration.titleTextAttributesTransformer =
+            UIConfigurationTextAttributesTransformer { attributes in
+                var result = attributes
+                result.font = UIFont.systemFont(ofSize: size, weight: .regular)
+                return result
+            }
+        reference.configuration = configuration
+        reference.updateConfiguration()
+        return reference
+    }
+
+    func testConfiguredButtonFittingConstraintsAndNativeInsets() throws {
+        for size in [14.0, 28.0] {
+            let input = NativelyMeasurementHost.ButtonConfiguration(
+                title: "Continue", fontSize: size
+            )
+            let reference = referenceButton(size: size)
+            let expected = reference.intrinsicContentSize
+            let measured = try NativelyMeasurementHost.fitButton(input)
+            print("BUTTON_FIT unbounded font=\(size) reference=\(expected) measured=\(measured)")
+            XCTAssertEqual(measured.width, expected.width, accuracy: 0.001)
+            XCTAssertEqual(measured.height, expected.height, accuracy: 0.001)
+            XCTAssertGreaterThan(expected.width, reference.titleLabel!.intrinsicContentSize.width)
+            XCTAssertGreaterThan(expected.height, reference.titleLabel!.intrinsicContentSize.height)
+
+            let tight = try NativelyMeasurementHost.fitButton(
+                input, minWidth: 20, maxWidth: 20, minHeight: 12, maxHeight: 12
+            )
+            XCTAssertEqual(tight, CGSize(width: 20, height: 12))
+            let loose = try NativelyMeasurementHost.fitButton(
+                input, maxWidth: 24, maxHeight: 16
+            )
+            XCTAssertGreaterThanOrEqual(loose.width, 0)
+            XCTAssertLessThanOrEqual(loose.width, 24)
+            XCTAssertGreaterThanOrEqual(loose.height, 0)
+            XCTAssertLessThanOrEqual(loose.height, 16)
+            XCTAssertNil(reference.superview)
+        }
+    }
+
+    func testConfiguredButtonScaleOnceAndMetricStateInvariance() throws {
+        let input = NativelyMeasurementHost.ButtonConfiguration(
+            title: "Continue", fontSize: 14, textScale: 2
+        )
+        let expected = referenceButton(size: 28).intrinsicContentSize
+        XCTAssertEqual(try NativelyMeasurementHost.fitButton(input), expected)
+
+        for dark in [false, true] {
+            let control = NativelyMeasurementHost.makeConfiguredButton(
+                .init(title: "Continue", fontSize: 14, textScale: 2, brightness: dark ? 0 : 1)
+            )
+            let natural = control.intrinsicContentSize
+            XCTAssertEqual(natural, expected)
+            for enabled in [true, false] {
+                for highlighted in [false, true] {
+                    control.isEnabled = enabled
+                    control.isHighlighted = highlighted
+                    control.updateConfiguration()
+                    XCTAssertEqual(control.intrinsicContentSize, natural)
+                    XCTAssertNil(control.superview)
+                    XCTAssertTrue(control.allTargets.isEmpty)
+                }
+            }
+            control.configurationUpdateHandler = nil
+        }
+    }
+
+    func testConfiguredButtonRetainedFontAndForegroundClear() throws {
+        let button = NativelyMeasurementHost.makeConfiguredButton(
+            .init(title: "Continue", fontSize: 28, foreground: .red, semanticsLabel: "Proceed")
+        )
+        let identity = ObjectIdentifier(button)
+        button.isHighlighted = true
+        button.updateConfiguration()
+        XCTAssertEqual(button.configuration?.baseForegroundColor, .red)
+        button.isEnabled = false
+        button.updateConfiguration()
+        XCTAssertNil(button.configuration?.baseForegroundColor)
+        button.isEnabled = true
+        NativelyMeasurementHost.configureButton(
+            button, input: .init(title: "Continue", fontSize: 14, brightness: 0)
+        )
+        XCTAssertEqual(ObjectIdentifier(button), identity)
+        XCTAssertTrue(button.isHighlighted)
+        XCTAssertEqual(button.accessibilityLabel, "Continue")
+        XCTAssertNil(button.configuration?.baseForegroundColor)
+        XCTAssertEqual(button.intrinsicContentSize, referenceButton(size: 14, dark: true).intrinsicContentSize)
+        XCTAssertNil(button.superview)
+        XCTAssertTrue(button.allTargets.isEmpty)
+        button.configurationUpdateHandler = nil
+    }
+}
+#endif

@@ -107,6 +107,7 @@ Public API documentation and marketing must not claim more support than this fil
 | InlineSpan / TextSpan | experimental | Platform-neutral span hierarchy with recursive flattening, style inheritance, run coalescing, and UTF-16 range indexing | Platform-neutral span hierarchy with recursive flattening, style inheritance, run coalescing, and UTF-16 range indexing |
 | WidgetSpan | unsupported | Not admitted; no approved UIKit-native mapping has been established for arbitrary inline Natively widgets without cross-layer layout/subview lifecycle ownership | Not admitted; no approved Android-native mapping has been established for arbitrary inline Natively widgets without cross-layer layout/subview lifecycle ownership |
 | Button | experimental | UIButton; Natively-specific required String `label` / required nullable `onPressed`; null disables, retained native identity and accessibility; finite tight constraints ([acceptance](tasks/stage_2_button_label_disabled_preimplementation.md)) | Framework Button; same label/callback contract, native enabled state/listener removal and retained identity; finite tight constraints |
+| TextButton | experimental | Default system UIButton with shared native value setters; plain single-line Text terminal through admitted component wrappers, H1–H3 styling/interactions and native focus; native preferred fit plus Dart outer constraints, one accessible retained control ([current completion](tasks/stage_2_text_button_implementation.md#current-continuation-coordinated-production-ready-textbutton), [complete API inventory](API_FIDELITY.md#approved-expansion-verification-boundary)) | Locally themed installed MDC MaterialButton text style; same approved public subset and identity; native MeasureSpec fit plus Dart constraints; native appearance/feedback |
 | SelectableText / SelectableText.rich | experimental | UITextView (`isEditable = false`, `isSelectable = true`, `isScrollEnabled = false`, zero insets); native selection handles, loupe, contextual action menu, and accessibility; preserved across compatible rebuilds; mixed styles via `NSAttributedString` (ADR-0020, Phase 12) | TextView (`setTextIsSelectable(true)`, zero padding, disabled font padding); native selection handles, floating action mode, copy/select all, and accessibility; preserved across compatible rebuilds; mixed styles via `Spannable` (ADR-0020, Phase 12) |
 | SelectionArea / SelectableRegion | unsupported | Not admitted; UIKit does not provide Flutter-style cross-view selection across independent native controls without framework-owned selection coordination/overlays (ADR-0020, Phase 12) | Not admitted; Android does not provide Flutter-style cross-view selection across independent native controls without framework-owned selection coordination/overlays (ADR-0020, Phase 12) |
 | Clipboard | experimental | UIPasteboard via C ABI `natively_ios_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) | ClipboardManager via C ABI `natively_android_clipboard_*`; programmatic setData/getData/hasStrings (ADR-0020, Phase 12) |
@@ -749,3 +750,50 @@ ScaffoldState API or implicit animation is admitted.
 ADR-0036 remains Proposed/BLOCKED. Recorded nonfatal shrinking-sheet diagnostics,
 physical-device/all-version coverage and historical API 37 ANR remain separate
 limitations. Stage 2 and Phase 15 remain incomplete.
+
+## First configured TextButton: approved experimental subset
+
+The owner-approved H1–H3 experimental expansion passes both complete native
+public-runtime flows after the approved coupled-removal correction. The
+[current implementation record](tasks/stage_2_text_button_implementation.md#current-continuation-coordinated-production-ready-textbutton)
+separately records the later appearance, quick-tap and text-scale verification.
+H4's icon/v5, composed-host and remaining public-semantic proposal is unapproved.
+Its 23 executed Flutter reference cases establish reference semantics; the
+recorded genuine native flows establish platform behaviour independently.
+The [current admitted API inventory](API_FIDELITY.md#approved-expansion-verification-boundary)
+defines the verified H1–H3 surface. Full TextButton production readiness, AppBar
+and ADR-0036 remain outside this completion.
+
+### Historical first-slice admission
+
+The subset and evidence counts below describe the original direct-Text slice;
+its omissions do not restrict the separately approved and verified H1–H3 scope.
+
+Owner approval accepts ADR-0037 A–F and its narrow UIKit fitting amendment.
+[G1–G7 evidence](tasks/stage_2_text_button_evidence/README.md) now admits only
+`const TextButton({Key? key, required VoidCallback? onPressed, required Widget child})`
+and `bool get enabled => onPressed != null`. The inherited child property stays
+`Widget?`; its runtime content must be direct concrete single-line plain Text.
+Unsupported content fails before publication. There is no enabled parameter,
+string convenience, style facade or icon constructor.
+
+The actual Text child retains Element/key/dependency lifecycle without a physical
+label ID, LayoutNode or frame. Existing TextStyle size/weight/style/family, explicit
+enabled foreground, direction/alignment and semantics configure one native button.
+Native title arrangement, truncation, resources, disabled/press feedback and
+accessibility remain authoritative. Native metrics feed Dart-owned final outer
+constraints; UIKit's raw preferred fit need not enforce the outer bounds itself.
+Synthetic contrast does not create a palette. No implicit Material typography.
+
+[Full pinned audit](API_FIDELITY.md#experimental-textbutton-completion--2026-10-11)
+classifies every default/icon constructor entry, inherited public member and all
+29 styleFrom arguments. Rich text, native icon/label, stateful terminal projection,
+arbitrary child hosting and the remaining button-family APIs require later scoped
+admission. Existing generic Button is retained. AppBar stays separately BLOCKED;
+ADR-0036 remains Proposed/BLOCKED. This completes neither Stage 2 nor Phase 15.
+
+The evidence distinguishes 70 affected Dart cases, 18 iOS native unit methods,
+20 Android native unit methods, one pinned oracle and one shared runtime flow per
+platform. iOS uses a paired hosted observer/XCUI driver; Android passes one test
+with zero failures in 12.694 seconds on API 36. No physical-device/all-version
+coverage or full Flutter Material rendering equivalence is claimed.

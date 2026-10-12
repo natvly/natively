@@ -701,6 +701,16 @@ Phase 12 introduced `Text.rich`, so the plain and rich constructors were audited
 
 No constructor parameter in the pinned `Text` / `Text.rich` surface is left unaudited by Phase 12.
 
+ADR-0037's owner-approved plain-Text projection narrows the ordinary physical
+mapping only for an explicitly admitted TextButton branch. The actual
+Text retains its Element/key/dependencies, but has no independent native label
+or LayoutNode in that role. Standalone Text remains unchanged. This first subset
+and its native fitting have completed the bounded ADR-0037 gates, as recorded in
+the TextButton closure below. H2 now approves ordinary component wrappers through
+normal mounted Elements; layout-producing and native terminals remain excluded.
+No general Widget-child/physical-identity promise
+follows from that experimental admission.
+
 ## Phase 13 API-fidelity closure: native text input
 
 Flutter API verified: yes
@@ -1191,3 +1201,138 @@ appearance and finite-tight sizing remain. No Material family/styles, native
 child hosting, Flutter focus integration or full Dynamic Type Button typography
 is promised. AppBar and Widget-child variants remain blocked separately;
 ADR-0036 remains Proposed/BLOCKED. No ABI, navigation or layout owner changes.
+
+## Experimental TextButton completion — 2026-10-11
+
+The later coordinated production-ready request supersedes the minimal-slice
+omissions **as an implementation target**, without silently admitting them.
+[Current implementation status](tasks/stage_2_text_button_implementation.md#current-continuation-coordinated-production-ready-textbutton)
+records 23 executed expanded pinned Flutter cases and the completed affected
+Natively/native comparisons. [ADR-0037 H](adr/0037-button-content-projection-and-native-fitting.md#h-expanded-button-contract--partially-accepted)
+records H1's accepted v4 fitting, H2's accepted component wrappers and H3's
+approved ordinary styling/interactions. Their implementations and deterministic
+checks pass, and the owner-approved coupled-removal correction is verified by
+both complete expanded public-runtime flows. The subsequent native appearance,
+quick-tap feedback and local text-scale corrections also pass their affected
+checks, recorded separately in the task. H4's exact icon/v5, composed-host and public-semantic package remains
+Proposed and unapproved. The historical completion classifications below describe
+the verified first subset;
+ordinary missing interactions are not intentional appearance deviations.
+
+### Approved expansion: verification boundary
+
+This inventory supersedes the historical omissions for the verified experimental
+H1–H3 scope. It does not claim full TextButton production readiness or admit H4.
+
+| Complete pinned entry group | Current approved mapping / remaining classification |
+|---|---|
+| Default constructor `key`, `onPressed`, `child` | Implemented normal keys and mounted plain-Text terminal through ordinary Stateless/Stateful/Inherited wrappers. Layout/native terminals, rich Text and multiple terminals fail before publication. |
+| `onLongPress`, `onHover`, `onFocusChange`, `focusNode`, `autofocus`, `statesController` | H3 approved and implemented native recognition/events, button focus eligibility and caller-owned lifecycle. `enabled` now uses both callbacks. Genuine pointer/keyboard evidence is separate from touch input. |
+| `style` | H3 approved and implemented nine ButtonStyle fields: textStyle, foregroundColor, backgroundColor, overlayColor, padding, minimumSize, fixedSize, maximumSize, alignment. Resolve each property through widget → component theme → native default; merge explicit child typography last. |
+| `clipBehavior`, `isSemanticButton` | Unimplemented; H4's exact clipping/accessible-role proposal requires approval. The existing real button remains accessible. |
+| Icon constructor shared entries, `label`, `icon` | Implemented null-icon text path with the approved shared entries; non-null icon rejects explicitly. `iconAlignment` awaits H4. This does not admit glyph resources or an arbitrary Widget icon. |
+| Inherited `enabled`, `tooltip`, deprecated `iconAlignment` | Enabled OR semantics implemented; tooltip remains deferred to an actual tooltip subsystem. The ignored deprecated base field is not exposed. |
+| Flutter implementation members `createState`, `defaultStyleOf`, `themeStyleOf`, `allOrNull`, `defaultColor`, `scaledPadding`; `ButtonStyleButton` base | Not admitted as a Flutter rendering/state facade; existing Natively Element/native-control adapter owns this implementation. |
+| styleFrom: foregroundColor, backgroundColor, disabledForegroundColor, disabledBackgroundColor, overlayColor, textStyle, padding, minimumSize, fixedSize, maximumSize, alignment | Eleven approved inputs implemented, including explicit disabled colour, null fallthrough and once-only directional padding/scale. |
+| styleFrom: iconColor, disabledIconColor, iconSize, iconAlignment, side, shape, enabledMouseCursor, disabledMouseCursor, visualDensity, tapTargetSize, enableFeedback | Eleven inputs remain unimplemented pending H4's exact value/resource/native mapping. No accepted-and-ignored parameters. |
+| styleFrom: shadowColor, surfaceTintColor, elevation, animationDuration, splashFactory, backgroundBuilder, foregroundBuilder | Seven inputs not admitted for cross-platform Flutter rendering semantics. No custom ink/layer engine or synthetic feedback. |
+
+The eleven implemented styleFrom inputs plus eleven pending inputs plus seven
+unadmitted inputs classify all **29**. The nine implemented ButtonStyle fields
+leave iconColor, iconSize, mouseCursor, side, shape, visualDensity, tapTargetSize,
+enableFeedback, iconAlignment under the exact H4 decision, and shadowColor,
+surfaceTintColor, elevation, animationDuration, splashFactory, backgroundBuilder,
+foregroundBuilder unadmitted: all **25** fields are accounted for. Shared public
+WidgetState/property/controller and TextButtonTheme/Data contracts are audited in
+H3 and protected by the public/projection tests. Their appearance defaults remain
+native; Flutter Material natural dimensions are not UIKit expectations.
+
+### Historical first-slice admission
+
+[ADR-0037](adr/0037-button-content-projection-and-native-fitting.md) A–F and the
+narrow UIKit preferred-fit amendment are owner-approved. The
+[implementation](tasks/stage_2_text_button_implementation.md) passes G1–G7 for the
+first direct-concrete-single-line-plain-Text subset only. This supersedes the
+historical Widget-child blocker for that subset, not arbitrary content or AppBar.
+
+Flutter API verified: actual pinned `text_button.dart`, `button_style_button.dart`,
+`button_style.dart`, `widgets/text.dart` and the earlier complete family inventory
+were rechecked before closure. Flutter baseline: **3.47.2 / Dart 3.13.2**, revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. Source hashes and exact inventories are
+in the [audit](tasks/stage_2_text_button_evidence/checks/flutter-api-audit.json).
+[Earlier complete family/style audit](tasks/stage_2_button_variants_appbar_dependency_review.md#3-complete-pinned-flutter-button-family-api-audit)
+continues to classify the untouched constructors/transitive types. Missing members
+are not silently implemented or declared permanently impossible.
+
+| Default constructor entry / corresponding property (all 12 entries) | Pinned contract | Completion classification |
+|---|---|---|
+| `key` | `Key?`, null; const constructor | admitted now: normal Element/key compatibility. |
+| `onPressed` | required `VoidCallback?` | admitted now: native disabled state when null, no event registration, latest callback after compatible update. |
+| `child` | required non-null `Widget`; inherited property remains `Widget?` | admitted now with owner-approved direct plain Text restriction; actual mounted projected Element, no separate native label. |
+| `onLongPress` | `VoidCallback?`, null | deferred: separate native-button interaction slice using native recogniser/long-click and existing events. |
+| `onHover`, `onFocusChange` | `ValueChanged<bool>?`, null | deferred: same native interaction slice, real platform event ingress. |
+| `focusNode`, `autofocus` | `FocusNode?` null; bool false | deferred: separate native-button focus integration/eligibility/lifecycle slice. |
+| `style` | `ButtonStyle?`, null | not admitted: complete Flutter state-resolved style facade has no approved native mapping. Child's admitted TextStyle is a narrower existing contract. |
+| `clipBehavior` | `Clip?`, null | not admitted: native button internals are not Flutter layer builders/clipping. |
+| `statesController` | `MaterialStatesController?`, null | not admitted: external state-controller lifetime/resolution is not a native state setter. |
+| `isSemanticButton` | inherited `bool?`, defaults true | not admitted as a parameter/property: this subset always has one real native accessible button. |
+
+`TextButton.icon` has **13 entries**: the ten shared entries above excluding
+`child` and `isSemanticButton`, plus `Widget? icon` (null), required `Widget label`
+and `IconAlignment? iconAlignment` (null). It is non-const and defaults clip to
+`Clip.none`. The whole constructor is **deferred** to the native icon/label content
+slice; key/callback keep their existing mapping, interaction/focus entries keep
+the deferrals above, and style/clip/states remain not admitted. Icon/label requires
+actual resource/Element lifecycle and whole-control fitting; absence of an icon
+upstream does not admit this constructor early. No `label` string convenience.
+
+Inherited computed `enabled` is admitted as `onPressed != null`. Upstream uses
+`onPressed != null || onLongPress != null`; this subset has no long-press callback.
+There is no enabled constructor parameter. Inherited `tooltip` and deprecated
+base `iconAlignment` are not admitted: the full tooltip contract is unapproved,
+and upstream ignores the deprecated field. No `ButtonStyleButton` public base,
+`createState`, `defaultStyleOf`, `themeStyleOf`, `allOrNull`, `defaultColor` or
+`scaledPadding` facade is admitted; these belong to Flutter state/style/render
+implementation rather than this native control's Widget/Element adapter.
+
+`TextButton.styleFrom` is **not admitted as a whole**. Every one of its **29**
+nullable optional arguments (default null) remains explicitly classified:
+
+| Exact arguments | Classification / later native intent |
+|---|---|
+| `foregroundColor`, `backgroundColor`, `disabledForegroundColor`, `disabledBackgroundColor`, `iconColor`, `disabledIconColor` | deferred native appearance/resource intent; no styleFrom API or custom disabled policy is admitted now. |
+| `textStyle`, `padding`, `iconSize`, `iconAlignment`, `alignment` | deferred native font/content-geometry intent in later appearance/icon slices; not full Flutter TextStyle/placement equivalence. |
+| `side`, `shape` | deferred native stroke/corner intent; arbitrary Flutter paths/borders not admitted. |
+| `minimumSize`, `fixedSize`, `maximumSize` | not admitted as style entries: approved intrinsic fit/outer constraints do not establish a ButtonStyle sizing/hit-target facade. |
+| `shadowColor`, `surfaceTintColor`, `overlayColor`, `elevation` | not admitted for cross-platform Material shadow/elevation/overlay semantics; Android elevation alone is not that contract. |
+| `enabledMouseCursor`, `disabledMouseCursor`, `visualDensity`, `tapTargetSize` | not admitted: no approved cursor/density/Material hit-target facade. |
+| `animationDuration`, `enableFeedback`, `splashFactory`, `backgroundBuilder`, `foregroundBuilder` | not admitted: platform feedback/animation and title ownership remain authoritative; no Flutter ink/layer renderer. |
+
+Direct Text admits only its current constructor's data/key/style/alignment/
+direction/semantics, with current TextStyle colour/size/weight/style/family.
+The [complete Text/TextStyle inventory](#phase-12-api-fidelity-closure-text-textrich-selectabletext-and-selectabletextrich)
+retains its existing classifications; no new Text parameter or implicit
+DefaultTextStyle is introduced. Text.rich, line separators, Text subclasses,
+wrappers, icons and arbitrary subtree flattening are explicitly rejected.
+Projected Text retains logical lifecycle, key and inherited dependencies but no
+physical label ID/frame; the button's native title owns layout and accessibility.
+
+Intentional deviations: native default system UIKit / locally themed installed Material
+TextButton appearance, insets/minima and preferred metrics rather than identical
+Flutter Material pixels; native single-line truncation/centred default; current
+14/system typography and local linear scale rather than Material defaults/nonlinear
+TextScaler; explicit foreground applies only to enabled content and clearing
+restores native defaults. UIKit raw preferred fit may exceed outer bounds; Dart
+constrains the final frame, independently verified at restrictive allocations.
+Native contrast is honoured; synthetic contrast does not create a palette.
+
+Two public Dart cases include 11 compilation fixtures; the pinned oracle's one
+test independently verifies const/key, inherited Widget? child, disabled/null and
+current callback/retained Element semantics. It does not compare native geometry
+or Material painting. One shared actual-runtime flow per platform independently
+verifies geometry, native input, title/font/colour/scale/appearance, coverage,
+return/removal/cleanup and one accessible retained button. See the
+[evidence](tasks/stage_2_text_button_evidence/README.md) for separate counts/layers.
+Generic Button remains experimental and unchanged in public semantics. Rich text,
+icon variants, wrappers, arbitrary child hosting and the remaining button family
+are deferred/unadmitted as above; AppBar and Proposed/BLOCKED ADR-0036 remain separate.

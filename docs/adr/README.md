@@ -70,6 +70,7 @@ If a decision needs to change:
 - ADR-0032: [Native URI ingress and deep-link delivery](0032-native-uri-ingress-and-deep-link-delivery.md) (accepted by explicit project-owner approval 2026-10-07; Phase 14E COMPLETE by project-owner approval 2026-10-08, subject to ADR-0033's N02 deferral)
 - ADR-0033: [Defer physical iOS Universal Link association proof](0033-deferred-physical-ios-universal-link-association.md) (accepted by explicit project-owner approval 2026-10-08; amends only ADR-0032's Phase 14E acceptance timing)
 - ADR-0034: [Configuration-only navigation transactions](0034-configuration-only-navigation-transactions.md) (accepted by explicit project-owner ADR/ABI approval 2026-10-08)
+- ADR-0037: [Lifecycle-preserving button-content projection and synchronous native fitting](0037-button-content-projection-and-native-fitting.md) (A–F and narrow UIKit fitting amendment accepted; first direct-plain-Text slice passes G1–G7. H1 styled-text v4 and H2 ordinary component wrappers accepted, H3 styling/interactions approved 2026-10-11; both expanded native flows pass after the approved coupled-removal correction, with later native appearance, quick-tap and text-scale checks recorded separately. H4 resource/v5, composed-content and remaining public semantics Proposed/unapproved; full TextButton production readiness is not claimed.)
 
 ## Proposed decisions awaiting review
 

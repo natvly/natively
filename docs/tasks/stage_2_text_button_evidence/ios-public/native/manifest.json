@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "6A69CCA9-CFB8-473D-938A-8E1652FE7CE1.json",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "text-button-public-native_0_34CAC7FD-100C-4536-A1CD-91E27E1869B0.json",
+        "timestamp" : 1791747335.933
+      }
+    ],
+    "testIdentifier" : "RunnerTests/testTextButtonPublicMountedInspection()",
+    "testIdentifierURL" : "test://com.apple.xcode/Runner/RunnerTests/RunnerTests/testTextButtonPublicMountedInspection"
+  }
+]

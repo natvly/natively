@@ -1,0 +1,22 @@
+00:00 +0: loading packages/natively_widgets/test/text_button_projection_test.dart
+00:00 +0: actual projected Text has logical identity and one physical button
+00:00 +1: const child local scale/direction resolves before parent commit
+00:00 +2: foreground/semantics/callback changes do not remeasure retained control
+00:00 +3: unrelated media aspect leaves projected/button work untouched
+00:00 +4: loose tight unbounded geometry uses four received bounds
+00:00 +4 -1: loose tight unbounded geometry uses four received bounds [E]
+  Invalid argument (constraints): Finite root constraints required: Instance of 'BoxConstraints'
+  package:natively_layout/src/layout_owner.dart 63:7                      LayoutOwner.stageRootConstraints
+  packages/natively_widgets/test/text_button_projection_test.dart 69:11   new _Fixture
+  packages/natively_widgets/test/text_button_projection_test.dart 216:23  main.<fn>
+  
+00:00 +4 -1: failed native fit commits nothing; corrected retry commits once
+00:00 +5 -1: context failure blocks full and incremental publication and repairs normally
+00:00 +6 -1: unsupported content rejected before a native button is registered
+00:00 +7 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/text_button_projection_test.dart: loose tight unbounded geometry uses four received bounds
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

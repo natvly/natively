@@ -1,0 +1,8 @@
+00:00 +0: loading packages/natively_ffi/test/measurement_wire_test.dart
+00:00 +0: transport rejects a nonzero per-result status before returning metrics
+00:00 +1: NativelyMeasurementEncoder & Decoder round-trips empty request batch
+00:00 +2: NativelyMeasurementEncoder & Decoder encodes multiple requests with string lengths and numeric constraints
+00:00 +3: NativelyMeasurementEncoder & Decoder encodes rich text measurement request with spans (ABI v2)
+00:00 +4: NativelyMeasurementEncoder & Decoder decodes valid response buffer with results and baselines
+00:00 +5: NativelyMeasurementEncoder & Decoder rejects truncated or malformed response buffer
+00:00 +6: All tests passed!

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.NativelyMeasurementHostTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-11T18:38:26.581Z" hostname="Bins-MBP" time="3.971">
+  <properties/>
+  <testcase name="testMeasurementDensityScalingInvariance" classname="com.natively.android.NativelyMeasurementHostTest" time="3.648"/>
+  <testcase name="testMeasurementFixedMaxLinesCapsNativeLayoutHeight" classname="com.natively.android.NativelyMeasurementHostTest" time="0.018"/>
+  <testcase name="testMeasurementUnicodeAndEmoji" classname="com.natively.android.NativelyMeasurementHostTest" time="0.027"/>
+  <testcase name="testNativeTextMeasurementVersion2RejectsInvalidSpanStyleFields" classname="com.natively.android.NativelyMeasurementHostTest" time="0.012"/>
+  <testcase name="testMeasurementConstrainedWidth" classname="com.natively.android.NativelyMeasurementHostTest" time="0.011"/>
+  <testcase name="testTaggedButtonWireContextAndClosedFailures" classname="com.natively.android.NativelyMeasurementHostTest" time="0.19"/>
+  <testcase name="testMeasurementFontSizeScaling" classname="com.natively.android.NativelyMeasurementHostTest" time="0.013"/>
+  <testcase name="testNativeTextMeasurementWithMixedStylesVersion2" classname="com.natively.android.NativelyMeasurementHostTest" time="0.025"/>
+  <testcase name="testMeasurementBasicAsciiAndProportional" classname="com.natively.android.NativelyMeasurementHostTest" time="0.012"/>
+  <testcase name="testMalformedBuffers" classname="com.natively.android.NativelyMeasurementHostTest" time="0.007"/>
+  <testcase name="testNativeTextMeasurementVersion2RejectsOutOfBoundsSpan" classname="com.natively.android.NativelyMeasurementHostTest" time="0.007"/>
+  <system-out><![CDATA[DEBUG: results[0]=TestMeasurementResult(width=16.0, height=19.0, baseline=15.0, status=0), results[1]=TestMeasurementResult(width=56.0, height=19.0, baseline=15.0, status=0)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,4 @@
+00:00 +0: loading packages/natively/test/text_button_public_api_test.dart
+00:00 +0: canonical TextButton fields accept a required nullable callback
+00:00 +1: canonical TextButton admits only the approved constructor
+00:04 +2: All tests passed!

@@ -1,0 +1,23 @@
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0 -1: loading test/bootstrap_test.dart [E]
+  Failed to load "test/bootstrap_test.dart":
+  test/bootstrap_test.dart:1133:26: Error: Required named parameter 'onPressed' must be provided.
+        runApp(const Button(label: 'Generic'));
+                           ^
+  ../natively_widgets/lib/src/button.dart:10:9: Context: Found this candidate, but the arguments don't match.
+    const Button({super.key, required this.label, required this.onPressed});
+          ^^^^^^
+  test/bootstrap_test.dart:1047:56: Error: The method 'encodeRoot' isn't defined for the type 'NativeEnvironmentSnapshot'.
+   - 'NativeEnvironmentSnapshot' is from 'package:natively_native_model/src/environment.dart' ('../natively_native_model/lib/src/environment.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'encodeRoot'.
+        final environment = bindings.queryEnvironment()!.encodeRoot();
+                                                         ^^^^^^^^^^
+  test/bootstrap_test.dart:1082:56: Error: The method 'encodeRoot' isn't defined for the type 'NativeEnvironmentSnapshot'.
+   - 'NativeEnvironmentSnapshot' is from 'package:natively_native_model/src/environment.dart' ('../natively_native_model/lib/src/environment.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'encodeRoot'.
+        final environment = bindings.queryEnvironment()!.encodeRoot();
+                                                         ^^^^^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  test/bootstrap_test.dart: loading test/bootstrap_test.dart

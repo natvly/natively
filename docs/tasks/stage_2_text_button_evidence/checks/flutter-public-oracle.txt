@@ -1,0 +1,4 @@
+00:00 +0: loading /private/tmp/natively-text-button-public-oracle/test/text_button_test.dart
+00:00 +0: admitted TextButton public semantics
+NATIVELY_TEXT_BUTTON_ORACLE={"constConstructor":true,"inheritedChildType":"Widget?","keyRetained":true,"nullCallbackDisabled":true,"oldCalls":1,"newCalls":1,"latestTitle":"Saved","outerGeometryAndMaterialStyleCompared":false}
+00:00 +1: All tests passed!

@@ -1,0 +1,5 @@
+Analyzing natively_layout, natively_ffi, lib, test, test...
+
+   info - packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart:188:15 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+
+1 issue found.

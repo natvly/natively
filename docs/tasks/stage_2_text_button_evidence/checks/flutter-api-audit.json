@@ -1,0 +1,188 @@
+{
+  "status": "Complete classification for the approved TextButton subset; no full-family implementation claim",
+  "flutter": "3.47.2",
+  "dart": "3.13.2",
+  "frameworkRevision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "sourceFiles": [
+    {
+      "path": "packages/flutter/lib/src/material/text_button.dart",
+      "sha256": "79381f6cecafeee83a84767209e5715713e68f1759d80f04f5a6fad02be65543",
+      "sourceURL": "https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/material/text_button.dart"
+    },
+    {
+      "path": "packages/flutter/lib/src/material/button_style_button.dart",
+      "sha256": "528dc03be305b9ea12bcc1bcfde9d02b83a6c12c06b024a966a5e023ecdbf5dc",
+      "sourceURL": "https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/material/button_style_button.dart"
+    },
+    {
+      "path": "packages/flutter/lib/src/material/button_style.dart",
+      "sha256": "eac9125974d51521b7435ffca12feca7ded911fddfa774d50f1f9fb58cc8bf47",
+      "sourceURL": "https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/material/button_style.dart"
+    },
+    {
+      "path": "packages/flutter/lib/src/widgets/text.dart",
+      "sha256": "c092b908f5a6b076b51911a7fe40b78a660395c36497e6423ecb71f25d745935",
+      "sourceURL": "https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/widgets/text.dart"
+    }
+  ],
+  "defaultConstructor": {
+    "entries": [
+      "key",
+      "onPressed",
+      "onLongPress",
+      "onHover",
+      "onFocusChange",
+      "style",
+      "focusNode",
+      "autofocus",
+      "clipBehavior",
+      "statesController",
+      "isSemanticButton",
+      "child"
+    ],
+    "count": 12,
+    "const": true,
+    "childParameter": "required Widget",
+    "inheritedChild": "Widget?",
+    "onPressed": "required VoidCallback?",
+    "autofocusDefault": false,
+    "clipDefault": null,
+    "isSemanticButtonDefault": true
+  },
+  "iconConstructor": {
+    "entries": [
+      "key",
+      "onPressed",
+      "onLongPress",
+      "onHover",
+      "onFocusChange",
+      "style",
+      "focusNode",
+      "autofocus",
+      "clipBehavior",
+      "statesController",
+      "icon",
+      "label",
+      "iconAlignment"
+    ],
+    "count": 13,
+    "const": false,
+    "clipDefault": "Clip.none",
+    "admission": "Deferred as a whole; individual shared entries retain the classifications in API_FIDELITY"
+  },
+  "styleFrom": {
+    "entries": [
+      "foregroundColor",
+      "backgroundColor",
+      "disabledForegroundColor",
+      "disabledBackgroundColor",
+      "shadowColor",
+      "surfaceTintColor",
+      "iconColor",
+      "disabledIconColor",
+      "overlayColor",
+      "elevation",
+      "textStyle",
+      "padding",
+      "minimumSize",
+      "fixedSize",
+      "maximumSize",
+      "iconSize",
+      "iconAlignment",
+      "side",
+      "shape",
+      "enabledMouseCursor",
+      "disabledMouseCursor",
+      "visualDensity",
+      "tapTargetSize",
+      "animationDuration",
+      "enableFeedback",
+      "alignment",
+      "splashFactory",
+      "backgroundBuilder",
+      "foregroundBuilder"
+    ],
+    "count": 29,
+    "allDefaultNull": true,
+    "admission": "Not admitted as a method; every argument classified in API_FIDELITY"
+  },
+  "inheritedMembers": [
+    "key",
+    "onPressed",
+    "onLongPress",
+    "onHover",
+    "onFocusChange",
+    "style",
+    "focusNode",
+    "autofocus",
+    "clipBehavior",
+    "statesController",
+    "isSemanticButton",
+    "child",
+    "enabled",
+    "tooltip",
+    "iconAlignment"
+  ],
+  "additionalHelpers": [
+    "createState",
+    "defaultStyleOf",
+    "themeStyleOf",
+    "allOrNull",
+    "defaultColor",
+    "scaledPadding"
+  ],
+  "upstreamEnabled": "onPressed != null || onLongPress != null",
+  "admittedEnabled": "onPressed != null",
+  "admittedConstructor": [
+    "key",
+    "onPressed",
+    "child"
+  ],
+  "deferredDefaultMembers": [
+    "onLongPress",
+    "onHover",
+    "onFocusChange",
+    "focusNode",
+    "autofocus"
+  ],
+  "notAdmittedDefaultMembers": [
+    "style",
+    "clipBehavior",
+    "statesController",
+    "isSemanticButton"
+  ],
+  "notAdmittedInheritedExtras": [
+    "tooltip",
+    "iconAlignment"
+  ],
+  "content": "Direct concrete plain single-line Text only. Existing Text/TextStyle inventory reused; no extra Text API.",
+  "classificationDocument": "docs/API_FIDELITY.md#experimental-textbutton-completion--2026-10-11",
+  "historicalFullFamilyInventory": "docs/tasks/stage_2_button_variants_appbar_dependency_review.md#3-complete-pinned-flutter-button-family-api-audit",
+  "oracle": {
+    "tests": 1,
+    "failures": 0,
+    "log": "checks/flutter-public-oracle.txt",
+    "template": "tool/flutter_button_oracle/text_button_test.dart.template",
+    "templateSha256": "13ac0bdb31c50c4671735d5630f1046a8f090d992f370c078919a2e0adec5411",
+    "verified": [
+      "const constructor",
+      "key/Element retention",
+      "inherited Widget? child",
+      "nullable callback disables",
+      "current callback/title"
+    ],
+    "notCompared": [
+      "native outer geometry",
+      "Material pixels/painting",
+      "whole ButtonStyle surface"
+    ]
+  },
+  "intentionalDeviations": [
+    "Restricted content",
+    "Native title/truncation/insets/minima",
+    "14/system typography and admitted linear scaling",
+    "Enabled-only explicit foreground/native disabled default",
+    "Native preferred information plus Dart constrained outer allocation",
+    "No separate native Text identity"
+  ]
+}

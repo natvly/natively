@@ -1,0 +1,37 @@
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0: configured button context bootstrap seed before fit, native equal-packet context refresh and no polling
+00:00 +1: configured button context bootstrap refresh failure reports, blocks commit and recovers with equal media
+00:00 +1 -1: configured button context bootstrap refresh failure reports, blocks commit and recovers with equal media [E]
+  Expected: throws <Instance of 'StateError'>
+    Actual: <Closure: ({int maxRebuilds, EngineMetrics? metrics}) => MutationBatch from Function 'flush':.>
+     Which: threw UnsupportedError:<Unsupported operation: TextButton needs negotiated button measurement.>
+            stack package:natively_widgets/src/text_button.dart 131:7     _TextButtonElement.completeChildConfiguration
+                  package:natively_widgets/src/native_control.dart 159:7  NativeControlElement.performRebuild
+                  package:natively_framework/src/element.dart 126:7       Element.rebuild
+                  package:natively_engine/src/dirty_queue.dart 205:17     ProductionDirtyQueue._drain
+                  package:natively_engine/src/dirty_queue.dart 163:7      ProductionDirtyQueue.flush
+                  package:natively_engine/src/engine.dart 212:18          NativelyEngine.flush
+                  package:matcher                                         expect
+                  test/bootstrap_test.dart 1087:7                         main.<fn>.<fn>
+                  
+            which is not an instance of 'StateError'
+  
+  package:matcher                  expect
+  test/bootstrap_test.dart 1087:7  main.<fn>.<fn>
+  
+00:00 +1 -1: configured button context bootstrap reload refresh retains identity; restart clears context and seeds anew
+00:00 +2 -1: configured button context bootstrap legacy capability supports ordinary Text and generic Button, rejects configured type
+00:00 +2 -2: configured button context bootstrap legacy capability supports ordinary Text and generic Button, rejects configured type [E]
+  Bad state: Runtime teardown failed: 'package:natively_framework/src/element.dart': Failed assertion: line 222 pos 12: '_lifecycleState == _ElementLifecycle.active': is not true.
+  package:natively_runtime/src/runtime_adapter.dart 153:7  RuntimeSession.close
+  package:natively/src/bootstrap.dart 463:20               NativelySession.close
+  test/bootstrap_test.dart 1355:30                         main.<fn>
+  
+00:00 +2 -2: Some tests failed.
+
+Failing tests:
+  test/bootstrap_test.dart: configured button context bootstrap legacy capability supports ordinary Text and generic Button, rejects configured type
+  test/bootstrap_test.dart: configured button context bootstrap refresh failure reports, blocks commit and recovers with equal media
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

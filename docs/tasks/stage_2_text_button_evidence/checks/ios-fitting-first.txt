@@ -1,0 +1,619 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme NativelyIos -destination "platform=iOS Simulator,id=A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B" -derivedDataPath /tmp/natively-text-button-native-fitting-derived "-only-testing:NativelyIosTests/ConfiguredButtonFittingTests" -resultBundlePath /tmp/natively-text-button-native-fitting.xcresult
+
+Resolve Package Graph
+2026-10-11 18:31:08.177 xcodebuild[95385:18016731] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  NativelyIos: /Users/binemmanuel/Projects/natively (antigravity)/native/ios
+
+Writing result bundle at path:
+	/tmp/natively-text-button-native-fitting.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'NativelyIos-product' in project 'NativelyIos'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyIos'
+    Target 'NativelyIosTests-product' in project 'NativelyIos'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyIos'
+    Target 'NativelyIos' in project 'NativelyIos' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: ccf9cb784a38df4f1b0cb198277125cc
+Build description path: /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/XCBuildData/ccf9cb784a38df4f1b0cb198277125cc.xcbuilddata
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/CompilationCache.noindex
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/CompilationCache.noindex
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk /tmp/natively-text-button-native-fitting-derived/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -o /tmp/natively-text-button-native-fitting-derived/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/Build/Products
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/Build/Products
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/NativelyIosTests.DependencyStaticMetadataFileList (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/NativelyIosTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests_const_extract_protocols.json (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftFileList (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-OutputFileMap.json (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.LinkFileList (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.LinkFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftConstValuesFileList (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/Objects-normal/arm64/NativelyIos.LinkFileList (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/Objects-normal/arm64/NativelyIos.LinkFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/NativelyIos.DependencyStaticMetadataFileList (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/NativelyIos.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/NativelyIosTests.DependencyMetadataFileList (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/NativelyIosTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/NativelyIos.DependencyMetadataFileList (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/NativelyIos.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.LinkFileList (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.LinkFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftConstValuesFileList (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.modulemap (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.modulemap
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyStaticMetadataFileList (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyMetadataFileList (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    write-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyMetadataFileList
+
+MkDir /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /bin/mkdir -p /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest
+
+MkDir /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /bin/mkdir -p /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/NativelyIos.modulemap /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.modulemap (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.modulemap /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator
+
+SwiftDriver NativelyIos normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIos -Onone @/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-text-button-native-fitting-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-text-button-native-fitting-derived/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name ios -emit-const-values -const-gather-protocols-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_float-6MD6QUSNTB0654BU6KD2K6THT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_stdarg-2OSA36FP7VYFS64EO5H6VNDF8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/DeveloperToolsSupport-CAHZKPP6FF18JRBUYMS0Y1PE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_stdbool-1PMOYZFXUBXOTZEZZ5XUE7S4A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-DKH7HKJ93AK0AZOJFIS34TJIY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/ptrauth-74MFJX3J808TH5FZ3GKLEC7H5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/ptrcheck-9KVDNGFQC4IFJ46CAG77MUX88.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_AvailabilityInternal-3PMUJ8BAEDW087TU4VUD6ZROL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/SwiftShims-28R0QF5DJFFEFISOTS2Y6ZKOA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_stddef-2M0GXR15NWYLDZ1DA4U1RZNYV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_DarwinFoundation1-7NR5ZWHPCBU7PKISRNP88R3KC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_limits-A5ZHSQMPPRF73X7A96G4EY0AG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_DarwinFoundation2-EG5DIDMLIYPKDIQ24WLL47L2N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/string_h-B2ZGX2KWXYW8GTO9LGRA8J1ZB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_tgmath-7ZKG6SHPKEH0XWHRIPR6M9F0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_stdint-4POVJNKY8LPIARQWSTURHNC9L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/sys_types-6EHSDS1E8YFS89W77UXDU1JK9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_stdatomic-A2HARSYVX6K26D7OG9UEU943C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_intrinsics-8WEB1KN58M2Y89QFRBU47T6L0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_DarwinFoundation3-C283MDCF5MSAQ45DG1XAEKTKO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_Builtin_inttypes-3G2P8D82ZWH0VLC0YDW6R68K0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/Darwin-4UZ05PDOLDXGQ7BGB59DB34RZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/simd-BOIZZ9SOMA89A87CB42C4PV46.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/ObjectiveC-BZ12EK9D3HWW30VU9Y9HGRRQR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/MachO-ANYQ6451X717L0HFROXNC2H5N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/os_object-22ANI452LH7IV7P7N3NUFLSQM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/os_workgroup-68HCCAF2LS3R94057831YW6QP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/Spatial-42N6O3DETI52C55LZK4LC0SN3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/Dispatch-5Q0VXIEXWEWR0AGENQUUACFFK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CoreFoundation-6DOGSJGWHX7VERNPKQU9OYP8R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/XPC-7Z7IFP59PGGJP6EDO3W5S5EV9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/os-3UHFQARDY15USRNQPNHX9BELY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/Security-BPDS5H7LNTS2H7Q4YPBMW343T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CFNetwork-CMTWUMB9U2Q57AGLB91PNXDUJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CoreGraphics-8JGY9R5FT9FRFF7EJ3S18QCP7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/Foundation-BVV3A8R7LS2UYHJ5UMI90EO04.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/ImageIO-3GVCSSTCMMBNMSKIYDWAXY7L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CoreText-31QDJGRD8ROQ8EL98NLBUQ4T4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/UserNotifications-APQE8RRA1TE4EGX20RYKFHV66.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/FileProvider-8GG1KD9BTMDJOY8CZIXNDKZ74.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/OSLog-7ZYYGY3LUYK5BK32BY3Y7PF5L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/IOSurface-BYBL03QJ55RENXO6JP4CS46WS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/_LocationEssentials-EV0QH679NWHTPXRGRM7Z4O5H8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/UIUtilities-4BMX2O0SYW7ROTOD98NC92X5S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/Symbols-CXMR1V37EVQ49FQ3D8062DRGL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/Accessibility-BMFEGSPSFVAWI29XQJNP9K4DV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/DataDetection-C699R7KO7RE8I5EZWLFUVTAPO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/OpenGLES-73GU8NR1R9HKC9JTFYIMO008C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-6XPTN0IIF1MK4RQXEM8A342Z3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CoreTransferable-30UKOVORLBZ3AOCLOOQL0NSRA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CoreLocation-509HWP0HLTV09NQN0W7HLPJ4M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/Metal-1Y7LNCKA5D40WOUHZNXJZWG5K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CoreMotion-B1OOV1IQM11CWBJHGIGZ1ZGE4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CoreVideo-DE5B29052ZUADB9KMY0AI2UUF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/QuartzCore-B8YKU8DPR4GGQLHIL8HBC6WRV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/CoreImage-4SB3RCQ4LFDAW3D6GE9R3W4PU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/SwiftUICore-CV6SANBL5Y3GBOOB4Q35RRWX1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules/UIKit-46C07KTWRKZZMKY1N0V6IYOK.pcm
+
+SwiftCompile normal arm64 Compiling\ NativelyMeasurementHost.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyMeasurementHost.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ NativelyIos (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ NativelyIosHost.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost.swift (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyIosHost.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyIngressStore.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIngressStore.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIngressStore.swift (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyIngressStore.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyPageNavigation.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyPageNavigation.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyTextStyleResolver.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyTextStyleResolver.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyNavigationTransaction.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyNavigationTransaction.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyWire.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyWire.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyWire.swift (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyWire.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for NativelyIos (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftDriver\ Compilation\ Requirements NativelyIos normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIos -Onone @/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-text-button-native-fitting-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-text-button-native-fitting-derived/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name ios -emit-const-values -const-gather-protocols-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/NativelyIos-Swift.h /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-swiftHeaderTool -arch arm64 /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h -o /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/NativelyIos-Swift.h
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftdoc (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftdoc /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.abi.json (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.abi.json /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftsourceinfo (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftsourceinfo /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver NativelyIosTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIosTests -Onone @/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-text-button-native-fitting-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-text-button-native-fitting-derived/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name ios -emit-const-values -const-gather-protocols-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests_const_extract_protocols.json -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-554X56BW66WWCB9Z13JGUF26I.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-FO1660OIN2XM.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-BAEO6UJMKWDP408VX9S6B8N9Y.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-25DTNOH15U2GS.swiftmodule
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyNavigationTransaction.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ NativelyIosTests (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ ConfiguredButtonFittingTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile ConfiguredButtonFittingTests.swift
+
+SwiftCompile normal arm64 Compiling\ NativeRecyclingTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NativeRecyclingTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NativeRecyclingTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativeRecyclingTests.swift
+
+SwiftCompile normal arm64 Compiling\ NavigationPageTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NavigationPageTests.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyIosTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyIosTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyIngressStore.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 Compiling\ NavigationWireTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NavigationWireTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NavigationWireTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NavigationWireTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyWire.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftCompile normal arm64 Compiling\ NavigationTransactionTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NavigationTransactionTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/NavigationTransactionTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NavigationTransactionTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for NativelyIosTests (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftDriver\ Compilation\ Requirements NativelyIosTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIosTests -Onone @/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-text-button-native-fitting-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-text-button-native-fitting-derived/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name ios -emit-const-values -const-gather-protocols-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests_const_extract_protocols.json -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling NavigationTransactionTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 Compiling\ IngressStoreTests.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/IngressStoreTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Tests/NativelyIosTests/IngressStoreTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-SwiftPerFileCompile IngressStoreTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling ConfiguredButtonFittingTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftmodule (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftmodule /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftdoc (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftdoc /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.abi.json (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.abi.json /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftsourceinfo (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftsourceinfo /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling NavigationWireTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyTextStyleResolver.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativeRecyclingTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyMeasurementHost.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftDriverJobDiscovery normal arm64 Compiling IngressStoreTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyPageNavigation.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NavigationPageTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyIosTests.swift (in target 'NativelyIosTests-product' from project 'NativelyIos')
+
+SwiftDriver\ Compilation NativelyIosTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIosTests -Onone @/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-text-button-native-fitting-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-text-button-native-fitting-derived/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name ios -emit-const-values -const-gather-protocols-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests_const_extract_protocols.json -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyIosHost.swift (in target 'NativelyIos' from project 'NativelyIos')
+
+SwiftDriver\ Compilation NativelyIos normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIos -Onone @/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-text-button-native-fitting-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-text-button-native-fitting-derived/SDKStatCaches.noindex/iphonesimulator27.0-24A430-8dc58220667be655e1bcc261a7455254.sdkstatcache -output-file-map /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-text-button-native-fitting-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name ios -emit-const-values -const-gather-protocols-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources/arm64 -Xcc -I/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h -working-directory /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.o normal (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -r -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -O0 -Xlinker -no_warn_duplicate_libraries -F/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks -filelist /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_lto.o -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule -o /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.o
+
+ExtractAppIntentsMetadata (in target 'NativelyIos' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name NativelyIos --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk --xcode-version 27A266a --platform-family iOS --deployment-target 16.0 --bundle-identifier ios.NativelyIos --output /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.appintents --target-triple arm64-apple-ios16.0-simulator --binary-file /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIos.o --dependency-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_dependency_info.dat --stringsdata-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList --metadata-file-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyMetadataFileList --static-metadata-file-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-10-11 18:31:16.813 appintentsmetadataprocessor[95606:18017483] Starting appintentsmetadataprocessor export
+2026-10-11 18:31:16.889 appintentsmetadataprocessor[95606:18017483] Extracted no relevant App Intents symbols, skipping writing output
+
+ProcessInfoPlistFile /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/Info.plist /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-infoPlistUtility /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist -producttype com.apple.product-type.framework -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/Info.plist
+
+Ld /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/NativelyIosTests normal (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -Xlinker -bundle -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -Xlinker -no_warn_duplicate_libraries -L/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -Fsystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -Fsystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks @/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @loader_path/../.. -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @loader_path/../Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests_lto.o -Xclang-linker -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests_dependency_info.dat -link-objc-runtime -profile-generate -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -no_adhoc_codesign -o /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/NativelyIosTests -no-stdlib-rpath
+
+ProcessInfoPlistFile /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-infoPlistUtility /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist
+
+Ld /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/NativelyIos normal (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -emit-library -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -Xlinker -no_warn_duplicate_libraries -L/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator -Fsystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -Fsystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/Developer/Library/Frameworks @/tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/Objects-normal/arm64/NativelyIos.LinkFileList -Xclang-linker -install_name -Xclang-linker @rpath/NativelyIos.framework/NativelyIos -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/Objects-normal/arm64/NativelyIos_lto.o -Xclang-linker -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/Objects-normal/arm64/NativelyIos_dependency_info.dat -link-objc-runtime -profile-generate -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -no_adhoc_codesign -o /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/NativelyIos -no-stdlib-rpath
+
+CodeSign /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework
+
+CopySwiftLibs /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/NativelyIosTests --scan-folder /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Frameworks --scan-folder /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/PlugIns --scan-folder /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/SystemExtensions --scan-folder /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name NativelyIosTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk --xcode-version 27A266a --platform-family iOS --deployment-target 17.0 --bundle-identifier ios.NativelyIosTests --output /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/NativelyIosTests --dependency-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests_dependency_info.dat --stringsdata-file /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftFileList --metadata-file-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/NativelyIosTests.DependencyMetadataFileList --static-metadata-file-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/NativelyIosTests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/Objects-normal/arm64/NativelyIosTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-10-11 18:31:17.247 appintentsmetadataprocessor[95666:18017592] Starting appintentsmetadataprocessor export
+2026-10-11 18:31:17.248 appintentsmetadataprocessor[95666:18017592] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist --temp-dir-path /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/ssu --bundle-id ios.NativelyIosTests --product-path /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest --extracted-metadata-path /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Metadata.appintents --metadata-file-list /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/NativelyIosTests.DependencyMetadataFileList --source-file /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist --archive-ssu-assets
+2026-10-11 18:31:17.279 appintentsnltrainingprocessor[95667:18017598] Parsing options for appintentsnltrainingprocessor
+2026-10-11 18:31:17.280 appintentsnltrainingprocessor[95667:18017598] Starting AppIntents SSU YAML Generation
+2026-10-11 18:31:17.282 appintentsnltrainingprocessor[95667:18017598] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-RegisterExecutionPolicyException /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework
+
+Touch /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /usr/bin/touch -c /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework
+
+CodeSign /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest
+
+RegisterExecutionPolicyException /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-RegisterExecutionPolicyException /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest
+
+Touch /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    /usr/bin/touch -c /tmp/natively-text-button-native-fitting-derived/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest
+
+PruneExplicitPrecompiledModules /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-text-button-native-fitting-derived/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-text-button-native-fitting-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+Test Suite 'Selected tests' started at 2026-10-11 18:31:19.240.
+Test Suite 'NativelyIosTests.xctest' started at 2026-10-11 18:31:19.241.
+Test Suite 'ConfiguredButtonFittingTests' started at 2026-10-11 18:31:19.241.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' started.
+BUTTON_FIT unbounded font=14.0 reference=(82.33333333333333, 31.0) measured=(82.33333333333333, 31.0)
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:43: error: -[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets] : XCTAssertEqual failed: ("(82.33333333333333, 31.0)") is not equal to ("(20.0, 12.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:48: error: -[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets] : XCTAssertLessThanOrEqual failed: ("82.33333333333333") is greater than ("24.0")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:50: error: -[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets] : XCTAssertLessThanOrEqual failed: ("31.0") is greater than ("16.0")
+BUTTON_FIT unbounded font=28.0 reference=(134.0, 47.666666666666664) measured=(134.0, 47.666666666666664)
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:43: error: -[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets] : XCTAssertEqual failed: ("(134.0, 47.666666666666664)") is not equal to ("(20.0, 12.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:48: error: -[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets] : XCTAssertLessThanOrEqual failed: ("134.0") is greater than ("24.0")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:50: error: -[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets] : XCTAssertLessThanOrEqual failed: ("47.666666666666664") is greater than ("16.0")
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' failed (0.146 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:89: error: -[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(UIExtendedSRGBColorSpace 1 0 0 1)")
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' failed (0.021 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.002 seconds).
+Test Suite 'ConfiguredButtonFittingTests' failed at 2026-10-11 18:31:19.411.
+	 Executed 3 tests, with 7 failures (0 unexpected) in 0.169 (0.171) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-10-11 18:31:19.412.
+	 Executed 3 tests, with 7 failures (0 unexpected) in 0.169 (0.171) seconds
+Test Suite 'Selected tests' failed at 2026-10-11 18:31:19.412.
+	 Executed 3 tests, with 7 failures (0 unexpected) in 0.169 (0.172) seconds
+2026-10-11 18:41:19.694 xcodebuild[95385:18016761]  IDETestOperationsObserverDebug: Failure collecting diagnostics from simulator: Timed out after 600.0 seconds while waiting for a response from the invoked process
+2026-10-11 18:41:19.713 xcodebuild[95385:18016731] [MT] IDETestOperationsObserverDebug: 602.370 elapsed -- Testing started completed.
+2026-10-11 18:41:19.713 xcodebuild[95385:18016731] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-11 18:41:19.713 xcodebuild[95385:18016731] [MT] IDETestOperationsObserverDebug: 602.370 sec, +602.370 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-text-button-native-fitting.xcresult
+
+Failing tests:
+	ConfiguredButtonFittingTests.testConfiguredButtonFittingConstraintsAndNativeInsets()
+	ConfiguredButtonFittingTests.testConfiguredButtonFittingConstraintsAndNativeInsets()
+	ConfiguredButtonFittingTests.testConfiguredButtonFittingConstraintsAndNativeInsets()
+	ConfiguredButtonFittingTests.testConfiguredButtonFittingConstraintsAndNativeInsets()
+	ConfiguredButtonFittingTests.testConfiguredButtonFittingConstraintsAndNativeInsets()
+	ConfiguredButtonFittingTests.testConfiguredButtonFittingConstraintsAndNativeInsets()
+	ConfiguredButtonFittingTests.testConfiguredButtonRetainedFontAndForegroundClear()
+
+** TEST FAILED **
+
+Testing started

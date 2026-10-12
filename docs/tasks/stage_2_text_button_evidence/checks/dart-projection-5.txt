@@ -1,0 +1,13 @@
+00:00 +0: loading test/text_button_projection_test.dart
+00:00 +0 -1: loading test/text_button_projection_test.dart [E]
+  Failed to load "test/text_button_projection_test.dart":
+  test/text_button_projection_test.dart:130:72: Error: No named parameter with the name 'enabled'.
+        SizedBox(width: 100, height: 30, child: Button(label: 'Generic', enabled: false)),
+                                                                         ^^^^^^^
+  lib/src/button.dart:10:9: Context: Found this candidate, but the arguments don't match.
+    const Button({super.key, required this.label, required this.onPressed});
+          ^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  test/text_button_projection_test.dart: loading test/text_button_projection_test.dart

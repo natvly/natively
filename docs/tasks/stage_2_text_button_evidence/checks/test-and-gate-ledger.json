@@ -1,0 +1,290 @@
+{
+  "status": "COMPLETE — owner-approved experimental direct-plain-Text subset",
+  "approval": {
+    "ADR": "0037",
+    "date": "2026-10-11",
+    "decisions": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "status": "Accepted",
+    "boundedImplementationSeparatelyApproved": true,
+    "narrowUIKitAmendmentSeparatelyApproved": true,
+    "approvalIsNotPassingEvidence": true
+  },
+  "gates": {
+    "G1": {
+      "status": "PASS",
+      "evidence": [
+        "checks/dart-projection-6.txt",
+        "checks/dart-legacy-native-controls.txt"
+      ]
+    },
+    "G2": {
+      "status": "PASS",
+      "evidence": [
+        "checks/dart-projection-6.txt"
+      ],
+      "owners": "Actual engine/dirty queue unchanged; independent service values/full and incremental physical snapshots, failed transaction no commit and one corrected retry"
+    },
+    "G3": {
+      "status": "PASS",
+      "evidence": [
+        "checks/dart-button-wire-cache-corrected.txt",
+        "checks/dart-button-service-mapping-3.txt",
+        "checks/dart-legacy-cache-intrinsic.txt",
+        "checks/dart-legacy-measurement-wire.txt",
+        "checks/ios-button-wire-2.txt",
+        "checks/android-button-wire-first.txt"
+      ]
+    },
+    "G4": {
+      "status": "PASS",
+      "evidence": [
+        "checks/ios-fitting-foreground-corrected.txt",
+        "checks/ios-allocation-comparison-3.txt",
+        "checks/ios-admission-6.txt",
+        "checks/android-fitting-first.txt",
+        "checks/android-admission-5.txt",
+        "checks/dart-projection-6.txt"
+      ],
+      "amendment": "Raw UIKit preferred information is separate from independently verified constrained outer allocation; wire/key unchanged"
+    },
+    "G5": {
+      "status": "PASS",
+      "evidence": [
+        "checks/ios-fitting-foreground-corrected.txt",
+        "checks/ios-contrast-focus-first.txt",
+        "checks/android-focus-and-text-regressions.txt",
+        "checks/android-retained-parity-5.txt",
+        "checks/ios-mounted-test-2.txt",
+        "checks/android-public-test.txt"
+      ],
+      "limitations": [
+        "UIKit plain control focus eligibility matches independent reference (not eligible)",
+        "Native contrast retained; synthetic contrast alone does not manufacture a palette",
+        "Only the approved profile/subset"
+      ]
+    },
+    "G6": {
+      "status": "PASS",
+      "evidence": [
+        "checks/dart-context-3.txt",
+        "checks/ios-admission-4.txt",
+        "checks/android-context-ingress-4.txt",
+        "checks/dart-projection-6.txt"
+      ],
+      "qualification": "ios-admission-4 has a passing context method and a failed admission method; admission subsequently passes in ios-admission-6. Do not relabel the mixed run green."
+    },
+    "G7": {
+      "status": "PASS",
+      "evidence": [
+        "checks/dart-public-api.txt",
+        "checks/flutter-public-oracle.txt",
+        "checks/ios-mounted-test-2.txt",
+        "checks/ios-ui-test-2.txt",
+        "checks/android-public-test.txt"
+      ],
+      "demo": "example/counter/lib/text_button_demo.dart",
+      "layer": "One actual-runtime public flow per platform with genuine measured native input; iOS has paired observer/driver"
+    }
+  },
+  "passingDartSelections": [
+    {
+      "count": 14,
+      "new": 11,
+      "legacy": 3,
+      "log": "checks/dart-button-wire-cache-corrected.txt",
+      "selection": "Six v3 wire, five configured cache, three legacy service"
+    },
+    {
+      "count": 4,
+      "new": 1,
+      "legacy": 3,
+      "overlapWithPrevious": 3,
+      "log": "checks/dart-button-service-mapping-3.txt",
+      "selection": "One typed service mapping plus the same three legacy service cases"
+    },
+    {
+      "count": 12,
+      "new": 12,
+      "legacy": 0,
+      "log": "checks/dart-projection-6.txt",
+      "selection": "Projected lifecycle/order/failure"
+    },
+    {
+      "count": 4,
+      "new": 4,
+      "legacy": 0,
+      "log": "checks/dart-context-3.txt",
+      "selection": "Configured-button bootstrap context group"
+    },
+    {
+      "count": 2,
+      "new": 2,
+      "legacy": 0,
+      "log": "checks/dart-public-api.txt",
+      "selection": "Public API (11 compile fixtures inside one case)"
+    },
+    {
+      "count": 22,
+      "new": 0,
+      "legacy": 22,
+      "log": "checks/dart-legacy-cache-intrinsic.txt",
+      "selection": "Classic measurement cache/intrinsic"
+    },
+    {
+      "count": 9,
+      "new": 0,
+      "legacy": 9,
+      "log": "checks/dart-legacy-native-controls.txt",
+      "selection": "Standalone Text/generic control regressions"
+    },
+    {
+      "count": 6,
+      "new": 0,
+      "legacy": 6,
+      "log": "checks/dart-legacy-measurement-wire.txt",
+      "selection": "Legacy text v1/v2 wire"
+    }
+  ],
+  "distinctDartCases": 70,
+  "newDartCases": 30,
+  "affectedLegacyDartCases": 40,
+  "duplicateServiceCasesCountedOnce": 3,
+  "iosNativeUnit": {
+    "distinctMethods": 18,
+    "newMethods": 10,
+    "legacyMethods": 8,
+    "failuresInFinalSelections": 0,
+    "coreSelection": {
+      "log": "checks/ios-fitting-foreground-corrected.txt",
+      "passed": 14,
+      "new": 6,
+      "legacy": 8
+    },
+    "additionalDisjointNewSelections": [
+      "checks/ios-button-wire-2.txt",
+      "checks/ios-contrast-focus-first.txt",
+      "checks/ios-admission-6.txt",
+      "checks/ios-admission-4.txt (context method only)"
+    ],
+    "finalSharedSourceLegacyRegression": "checks/ios-legacy-text-final.txt (eight counted once)"
+  },
+  "androidNativeUnit": {
+    "distinctMethods": 20,
+    "newMethods": 8,
+    "legacyMethods": 12,
+    "failuresInFinalSelections": 0,
+    "layer": "Robolectric SDK 34",
+    "selections": [
+      {
+        "log": "checks/android-fitting-first.txt",
+        "count": 3,
+        "new": 3
+      },
+      {
+        "log": "checks/android-button-wire-first.txt",
+        "count": 11,
+        "new": 1,
+        "legacy": 10,
+        "xml": "checks/android-button-wire-tests.xml"
+      },
+      {
+        "log": "checks/android-focus-and-text-regressions.txt",
+        "count": 3,
+        "new": 1,
+        "legacy": 2,
+        "xml": "checks/android-focus-and-text-regressions-tests.xml"
+      },
+      {
+        "log": "checks/android-retained-parity-5.txt",
+        "count": 1,
+        "new": 1,
+        "xml": "checks/android-retained-parity-5-tests.xml"
+      },
+      {
+        "log": "checks/android-admission-5.txt",
+        "count": 1,
+        "new": 1
+      },
+      {
+        "log": "checks/android-context-ingress-4.txt",
+        "count": 1,
+        "new": 1
+      }
+    ]
+  },
+  "pinnedFlutterOracle": {
+    "tests": 1,
+    "failures": 0,
+    "log": "checks/flutter-public-oracle.txt"
+  },
+  "publicRuntime": {
+    "ios": {
+      "flows": 1,
+      "cooperatingMethods": 2,
+      "failuresInFinalSelections": 0,
+      "observer": "checks/ios-mounted-test-2.txt",
+      "driver": "checks/ios-ui-test-2.txt",
+      "nativeObservations": 16,
+      "inputScreenshots": 15
+    },
+    "android": {
+      "flows": 1,
+      "tests": 1,
+      "failures": 0,
+      "seconds": 12.694,
+      "api": 36,
+      "methodEntered": true,
+      "log": "checks/android-public-test.txt",
+      "nativeObservations": 12
+    },
+    "phases": 16,
+    "oldCallbackCalls": 1,
+    "newCallbackCalls": 2,
+    "compatibleNativeButtonID": 7
+  },
+  "historicalFailures": {
+    "initialLedger": "historical/first-gate-ledger.json",
+    "initialDistinctIosMethods": 12,
+    "initialPassed": 9,
+    "initialFailed": 3,
+    "initialFailedAssertions": 8,
+    "originalAssertions": "historical/ConfiguredButtonFittingTests-original-assertions.swift.txt",
+    "originalCandidate": "historical/NativelyMeasurementHost-first-candidate.swift.txt",
+    "firstPublicIosObserver": {
+      "log": "checks/ios-mounted-test.txt",
+      "methods": 1,
+      "failures": 1,
+      "failedAssertions": 2,
+      "cause": "Observed lazy UIKit accessibility before actual XCUI session readiness; final test waits within existing bounded fixture for native readiness and retains assertions"
+    },
+    "otherAttempts": "All intermediate compile, fixture, candidate and assertion failures remain in checks; only specified final selections count as passes"
+  },
+  "finalProjectChecks": {
+    "format": "checks/dart-final-format-2.txt",
+    "analysis": "checks/dart-final-analysis-3.txt",
+    "architecture": "checks/architecture-final.txt",
+    "hygiene": "checks/hygiene-final.txt"
+  },
+  "preservedBoundaries": [
+    "Mutation v5",
+    "Root NATE v3/192",
+    "Route NATE v2/176",
+    "SDK floors/dependencies",
+    "ADR-0036 Proposed/BLOCKED",
+    "AppBar separately BLOCKED",
+    "No checkpoint/no next variant"
+  ],
+  "completedEarlierEvidence": "No completed Phase 15 acceptance rerun; original accepted bytes preserved. One concurrently appended older emulator shutdown log is explicitly excluded/reported.",
+  "remainingUnverified": [
+    "Physical devices/all supported versions",
+    "Later content/variants/interaction/focus/style surfaces",
+    "AppBar/ADR-0036, unrelated API 37 ANR and overflow"
+  ]
+}

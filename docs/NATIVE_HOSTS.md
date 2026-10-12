@@ -137,6 +137,14 @@ the measurement request must represent those same values.
 
 Do not measure one style and render another.
 
+[ADR-0037](adr/0037-button-content-projection-and-native-fitting.md) additionally
+approves synchronous detached fitting of one configured TextButton, sharing font
+and resource inputs with its live native control. Predictable configuration and
+stale-context failures must be prepared/rejected in existing Phase A, before live
+mutation; this adds no general rollback guarantee for Phase B. The verified
+experimental profile is admitted through those existing owners; see the
+[implementation record](tasks/stage_2_text_button_implementation.md).
+
 ## Environment snapshot
 
 At frame/layout boundaries, the host supplies environment state including:
@@ -151,6 +159,14 @@ At frame/layout boundaries, the host supplies environment state including:
 - platform capability/version flags
 
 Changes to environment state invalidate only the affected framework domains.
+
+ADR-0037's approved delivery extension refreshes configured-button measurement
+context before Dart's media-equality return. Locale/resource changes may deliver
+equal NATE through the existing callback; refresh failure blocks stale configured
+content and recovery uses named existing ingress/reassembly points. It requires
+no second channel, per-layout query or recursive flush. The bounded implementation
+and failure/recovery checks are complete;
+root NATE v3/192 and route NATE v2/176 bytes are unchanged.
 
 ## Accessibility
 

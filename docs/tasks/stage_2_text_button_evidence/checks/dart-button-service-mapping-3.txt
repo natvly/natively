@@ -1,0 +1,6 @@
+00:00 +0: loading packages/natively/test/ffi_measurement_service_test.dart
+00:00 +0: typed button mapping and shared cache hits have no native query crossing
+00:00 +1: FfiMeasurementService admitted measurement contract fails loudly for unadmitted production measurement inputs
+00:00 +2: FfiMeasurementService admitted measurement contract rejects non-positive finite maxLines
+00:00 +3: FfiMeasurementService admitted measurement contract admits native wrap and finite-line requests
+00:00 +4: All tests passed!

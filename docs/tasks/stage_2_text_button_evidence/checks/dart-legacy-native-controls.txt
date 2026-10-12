@@ -1,0 +1,11 @@
+00:00 +0: loading test/native_controls_test.dart
+00:00 +0: measured text under unchanged tight geometry materializes only itself
+00:00 +1: compatible Button replacement invokes latest closure without native change
+00:00 +2: virtual padding geometry changes materialize only affected native frames
+00:00 +3: failed commit base can be retried after dirty flags were consumed
+00:00 +4: native materialisation rejects unresolved layout geometry explicitly
+00:00 +5: native measurement is never guessed under loose or unbounded constraints
+00:00 +6: fixed fixture rejects incompatible constraints
+00:00 +7: Text effective metric style default Text emits the same effective metric defaults it measures
+00:00 +8: Text effective metric style color is excluded from canonical measurement identity
+00:00 +9: All tests passed!

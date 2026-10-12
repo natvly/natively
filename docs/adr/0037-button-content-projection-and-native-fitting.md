@@ -1,0 +1,1141 @@
+# ADR-0037: Lifecycle-preserving button-content projection and synchronous native fitting
+
+- **Status:** Accepted — decisions A–F explicitly approved by the project owner
+  on 2026-10-11, with separate approval for the bounded implementation and
+  acceptance. The owner authorised a narrow UIKit fitting amendment on
+  2026-10-11; the bounded implementation now passes G1–G7 and is admitted as
+  experimental. See the [implementation record](../tasks/stage_2_text_button_implementation.md)
+  and [gate ledger](../tasks/stage_2_text_button_evidence/checks/test-and-gate-ledger.json).
+- **Date:** 2026-10-11
+- **Scope:** Direct plain Text content in a first experimental TextButton;
+  synchronous whole-button intrinsic fitting and its resource-context delivery.
+- **Baseline:** `phase/15-theme-adaptive-design`, inspected HEAD
+  `f4b632bbb8a37bf8331cd4c0690ff579116c078f`. Index empty; the pre-existing
+  `.gitignore` modification is excluded and preserved.
+- **Approval boundary:** A–F below are accepted for the first direct-plain-Text
+  slice only. Approval does not constitute passing evidence or change the
+  supported surface. Candidate fitting and retained parity must be verified.
+  [Amendment H](#h-expanded-button-contract--partially-accepted) records the
+  separate 2026-10-11 approval of H1 styled-text v4, H2 non-layout component
+  projection and H3 ordinary styling/interactions. H4 remains Proposed; no icon,
+  arbitrary-content host, new hit routing or rendering-field admission is approved.
+
+## Context and authority
+
+The completed [projection/fitting design](../tasks/stage_2_button_content_projection_and_fitting_design.md)
+identifies a concrete gap: an actual mounted Text child must retain normal
+Element lifecycle without creating a registered label inside a native button,
+and sizing must include the configured native control's own title arrangement,
+insets and minima. The existing generic Button is a finite-tight native leaf;
+text shaping plus guessed padding cannot supply whole-button fitting.
+
+This ADR formalises that candidate, reusing the earlier
+[ownership preflight](../tasks/stage_2_text_button_widget_child_ownership_preimplementation.md),
+[complete button-family audit](../tasks/stage_2_button_variants_appbar_dependency_review.md#3-complete-pinned-flutter-button-family-api-audit)
+and [accepted generic Button slice](../tasks/stage_2_button_label_disabled_preimplementation.md).
+Their historical recommendations and statuses remain intact. The approved
+parent-role decision authorises only the narrow normative clarifications recorded
+in the implementation record; it does not complete a blocked investigation or
+admit a public surface. [AppBar](../tasks/stage_2_native_app_bar_api_preimplementation.md)
+remains separately BLOCKED on native item hosting and frame authority;
+[ADR-0036](0036-ios-keyboard-following-geometry.md) remains Proposed/BLOCKED.
+
+The required AGENTS reading order and applicable specifications were reviewed.
+The proposal preserves [ADR-0001](0001-layout-in-dart-no-yoga.md),
+[ADR-0003](0003-single-mutation-pipeline.md),
+[ADR-0007](0007-native-animation-execution.md),
+[ADR-0012](0012-native-text-measurement-and-styling.md),
+[ADR-0016](0016-environment-viewport-insets-and-directionality.md),
+[ADR-0025](0025-scoped-navigator-retirement.md) and
+[ADR-0035](0035-layout-local-descendant-configuration.md).
+The owner-approved decision explicitly extends the text-only measurement contract and
+environment-delivery semantics, and clarifies Text's parent-selected physical
+role. Its source-level mapping is verified by the gates below. The owner inventory
+records the pre-implementation baseline; A–F describe the accepted extensions,
+now implemented for this subset. Later-content proposals remain deferred.
+
+## Existing owners and concrete extension points
+
+Existing abstractions inspected:
+
+| Existing source / owner | Pre-implementation contract; accepted extension |
+|---|---|
+| [Element](../../packages/natively_framework/lib/src/element.dart): `inflateWidget`, `updateChild`, `deactivateChild`, `scheduleDirtyDescendantsForRetry` | Virtual inflation before mounting; normal keyed compatibility, replacement and failed-mount cleanup. The immediate button parent selects a private projected role. No global factory change. |
+| [NativeControlElement](../../packages/natively_widgets/lib/src/native_control.dart): `mount`, `update`, `performRebuild`, `properties`, `_child`, `_lastProperties` | Mount already reconciles child before `performRebuild`; update currently resolves layout/properties before child. Proposed opt-in ordering/completion hooks and validated comparison snapshots are needed. Neither hook exists today. |
+| [Text](../../packages/natively_widgets/lib/src/text.dart): `computeProperties`, metrics, ordinary native leaf | Mounted resolution already reads local scale/direction and explicit style/semantics. Reuse it from the projected actual Text; standalone factory, layout and physical mapping remain unchanged. |
+| [LayoutElement](../../packages/natively_widgets/lib/src/layout_element.dart), [intrinsic service](../../packages/natively_layout/lib/src/intrinsic_measurement.dart), [cache](../../packages/natively_layout/lib/src/measurement_cache.dart) | Adapter attachment, synchronous intrinsic information and one bounded LRU. Add a typed button request/context and private intrinsic leaf; preserve text equality and operations. |
+| [InheritedElement](../../packages/natively_framework/lib/src/inherited_element.dart), [MediaQuery](../../packages/natively_widgets/lib/src/media_query.dart), [Theme](../../packages/natively_widgets/lib/src/native_theme.dart) | Existing aspect dependencies deliver local scale/direction/brightness. No new dependency graph or implicit Material typography. |
+| `NativeControlRootElement` in [native_control.dart](../../packages/natively_widgets/lib/src/native_control.dart) | `_controls`, `_properties`, `_frames`, `_events`, `_node`, `materialise` and incremental projection own registered physical nodes. Extend context propagation over active configured controls; guard unresolved publication. |
+| [ProductionDirtyQueue](../../packages/natively_engine/lib/src/dirty_queue.dart), [NativelyEngine.flush](../../packages/natively_engine/lib/src/engine.dart) | Existing depth/FIFO drain, shared bound, failure retention, layout completion and one commit. Reuse unchanged transaction ownership and ADR-0035 final-work checks. |
+| [FfiMeasurementService](../../packages/natively/lib/src/ffi_measurement_service.dart), [transport](../../packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart), [protocol](../../packages/natively_ffi/lib/src/wire/measurement_protocol.dart), [bindings](../../packages/natively_ffi/lib/src/transport/bindings.dart) | Text NATM/NATR v2 with v1 host compatibility; optional-symbol lookup exists. Add separately dispatched v3 button/context records and capability, not text sentinels. |
+| [bootstrap / NativelySession](../../packages/natively/lib/src/bootstrap.dart) | Creates the FFI service/cache, wires `__natively_environment__`, updates media before staged root layout. Context refresh must precede `updateEnvironment`'s equality return; refresh errors cannot enter the malformed-packet catch. |
+| [iOS measurement](../../native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift), [host](../../native/ios/Sources/NativelyIos/NativelyIosHost.swift), [font resolver](../../native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift) | Synchronous leaf service, `updateEnvironment`/`ensureEnvironmentObservers`, whole-batch Phase A, factories, property application and cleanup. Share one configured-button resolver between detached query and live preparation. |
+| [Android measurement](../../native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt), [host](../../native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt), [font resolver](../../native/android/src/main/kotlin/com/natively/android/NativelyTextStyleResolver.kt), [root view](../../native/android/src/main/kotlin/com/natively/android/NativelyViewGroup.kt) | Same host/service boundaries. Root currently has layout/size/inset callbacks, **no `onConfigurationChanged` override**: that callback is a proposed addition, not an existing capability. |
+
+Reason a new abstraction is necessary: a private projected Element needs logical
+identity without label layout/native ownership; a separately typed button request
+and leaf need actual two-axis native fitting. These are scoped extensions inside
+existing modules. A second service, cache, scheduler, environment channel, native
+registry, renderer or navigation owner is unnecessary.
+
+Ownership analysis:
+
+- Dart owns immutable Widgets, retained Element/State, dependencies, structural
+  constraints, final outer size/position and desired native configuration.
+- Natively owns role selection, validated publication, cache/transport and the
+  existing canonical transaction and native registry boundaries.
+- UIKit/Android own title arrangement, resource minima/insets, native object
+  lifecycle, press/focus/accessibility feedback and intrinsic control fitting.
+- Platform requirement being satisfied: one genuine native button owns its
+  internal title and interaction; detached fitting must describe that same control.
+- Why existing ownership is insufficient: ordinary Text creates a physical
+  label, generic Button has no intrinsic fit, and equal NATE delivery omits locale/
+  resource changes. None requires transferring structural layout to the host.
+
+## A. Projected Text identity and lifecycle — accepted
+
+```text
+Logical:                          Physical:
+TextButton Element                one registered UIButton / MaterialButton
+└── Projected Text Element        └── platform-owned internal title
+    holding the actual Text Widget
+```
+
+`_TextButtonElement extends NativeControlElement` overrides the existing
+virtual `inflateWidget` only for its immediate child slot. Validate an actual
+concrete plain Text (`runtimeType == Text`, no rich spans, no line separators)
+before parent native registration on mount and before candidate replacement on
+update. It constructs `_ProjectedTextElement extends Element` holding that actual
+Text Widget, with final parent/role inputs. Failed mount uses `deactivateChild`
+cleanup equivalent to ordinary inflation. No label is created and then discarded.
+
+The projection role is fixed for that Element's lifetime. Ordinary `updateChild`
+retains a compatible same-key Text Element, replaces a different key and updates
+`element.widget` before resolution. The projected Element has normal active/
+mounted state, inherited subscriptions, slot, update and post-order teardown;
+it has no NativeNodeId, LayoutNode, registry entry or SET_FRAME. It never attaches
+through `LayoutElement`. The button owns the only physical ID/outer leaf.
+
+Standalone `Text.createElement`, UILabel/TextView mapping, intrinsic measurement
+and compatible standalone native identity are unchanged. Crossing between a
+standalone label and a button-title role uses ordinary replacement; no UILabel/
+TextView continuity across different parents/roles is promised.
+
+If accepted, clarify [NODE_MODEL](../NODE_MODEL.md)'s Text/native-leaf examples
+and [API_FIDELITY](../API_FIDELITY.md)'s physical Text identity description:
+Text normally has native presence, but an explicitly admitted immediate parent
+may select a configuration-only role before inflation. Compatible identity is
+preserved **within** that role; logical identity does not imply one native view
+per Widget. Record the same scope in the Text supported contract only after
+proof. No framework-wide Text split or arbitrary subtree projection is approved.
+
+## B. Scoped child-first ordering, publication and failure — accepted
+
+Add these proposed hooks to `NativeControlElement`:
+
+```dart
+bool get reconcileChildBeforeProperties => false;
+void completeChildConfiguration() {}
+```
+
+Factor its existing child-update block into a private adapter helper. Default
+controls retain today's ordering and behaviour. The button opts in; it owns
+candidate validation and a private `resolveAndPublish` operation on its projected
+child. These names describe future extensions, not callable current APIs.
+
+Within **Rebuild → Layout → Materialise → Commit**:
+
+1. Before mutation of candidate configuration, reject unsupported child kinds.
+   Save the last successfully validated property map and event-name set; do not
+   obtain the old comparison by recomputing from a possibly dirty child. The
+   existing `properties` getter currently overwrites `_lastProperties`; the opt-in
+   branch must retain a validated snapshot instead.
+2. `super.update` replaces the button Widget. Reconcile its child first through
+   `updateChild`. Mount publication may occur before `_child` assignment, so treat
+   it as pending until the returned handle is installed and revalidated. If a
+   failed replacement leaves the old handle inactive, clear that handle and retain
+   readiness=false; do not mistake it for a successful retained source.
+3. `completeChildConfiguration` resolves the active direct child's current Text.
+   Identical/const Widget reuse still completes an already dirty inherited child.
+   Resolve locally, without recursively calling the queue, engine or layout flush.
+   The child calls base `Element.performRebuild` to clear dirty state only after
+   successful resolution/publication. Its later clean queue record is pruned by
+   the existing queue. This is scoped adapter completion, not another global phase.
+4. Publication validates active source, owning active parent, exact current child
+   handle and the child's actual Widget against `control.child`. A retired source
+   may clear only its own pending/current contribution; it cannot clear a new
+   child's publication. Initial layout is explicitly unresolved until validated
+   publication, including under tight constraints.
+5. Derive one immutable configuration from the projected record plus Theme
+   brightness and current native context. Update the intrinsic leaf and compare
+   properties/events against validated snapshots. Only then acknowledge those
+   snapshots/clear parent build work. In inherited `performRebuild`, completion
+   precedes the current base dirty clear and property comparison.
+6. The normal queue finishes affected dependencies, then the existing LayoutOwner
+   measures/layouts. The root's full and incremental materialisers read only a
+   ready current configuration. Final pending-work checks precede the ordinary
+   differ and single native batch; no post-frame correction or second commit.
+
+Reuse actual `Text.computeProperties` for mounted local resolution; do not inspect
+an unmounted Widget tree. Preserve base font metrics and local scale separately:
+its computed fontSize is already scaled and must never be scaled again. Resolve
+start/end with effective Directionality. Existing label alignment values (left=0,
+right=1, centre=2) require explicit conversion to the button enum in C; absent
+Text alignment selects the proposed native centred default.
+
+| Change | Existing invalidation responsibility |
+|---|---|
+| Foreground / semantics only | Mark button properties; preserve metric identity, layout and native object. |
+| Title / font / scale / direction / metric context / constraints | Update typed metric identity, mark existing leaf relayout and affected native property/frame domains. |
+| Enabled / callback | Properties and changed event-name set; current root dispatch reads latest callback. Metric reuse is conditional on gate G5. |
+| Unrelated inherited aspect | No projected resolution or button invalidation. Local Text scale/direction and button brightness use existing aspect subscriptions. |
+| Child key replacement | Ordinary logical teardown/replacement; compatible button ID remains. Equal final payload may require no native property mutation. |
+
+Failure retains last **validated comparison snapshots**, readiness=false and
+active dirty descendants. Use existing `scheduleDirtyDescendantsForRetry` for
+synchronous update failures; `markNeedsBuild` alone loses already-dirty work.
+Unsupported candidates fail before publication; dependency/resolution/layout
+failures rethrow and abort before materialisation. Repaired configuration retries
+through the existing ordinary drain and commits current content once. No stale
+record, partial geometry or fallback size is permitted.
+
+The queue's existing bound/reentrancy checks remain authoritative. Do not add
+recursive completion, a new budget, scheduler or general rebuild phase. Last
+committed native state surviving precommit failure is **not** rollback of arbitrary
+State, Element.widget or all native Phase B exceptions.
+
+## C. Typed measurement ABI, capability and cache — accepted
+
+Extend the existing `IntrinsicMeasurementService` with typed `measureButton` and
+`measureButtonBatch`, an immutable `ConfiguredButtonMeasurementRequest` and
+`ConfiguredButtonMeasurementContext`. Proposed names are platform-neutral layout
+contracts; the layout package imports no FFI/platform types. A private configured
+button leaf invokes this service synchronously and applies
+`constraints.constrain(result.size)`; parents still set its position. Even tight
+constraints require valid content/context; no guessed dimensions hide failure.
+
+### Capability and version admission
+
+Propose optional `uint32_t natively_<platform>_measurement_abi_version(void)` via
+existing bindings/headers/JNI bridge. Missing symbol means legacy text-only
+capability. Exactly 3 enables this candidate schema; any other value rejects
+new buttons explicitly until separately supported. Do not infer it from mutation
+ABI v5. Missing capability leaves generic Button and text usable, creates no
+button/query and does not require an older host to emit new semantics. Non-UIKit
+iOS test hosts do not advertise configured-button support.
+
+Reuse existing `natively_<platform>_measure_text` C signature for tagged v3
+operations. Existing text operations keep their v1/v2 framing, record layouts,
+error semantics and cache equality; new text is not automatically encoded as v3.
+There is no mixed legacy/button message or text-field sentinel. All v3 numbers
+are little endian; f64 is IEEE-754; offsets are byte offsets with **no implicit
+alignment**. Strings are u16 UTF-8 byte length plus exactly those valid bytes,
+no terminator; maximum 65535 bytes each. Locale/resource identity are nonempty;
+title may be empty and empty family selects the existing platform fallback.
+
+### Exact v3 wire tables
+
+Shared 16-byte header:
+
+| Offset | Type | Value |
+|---|---|---|
+| 0 | u32 | NATM request `0x4D54414E`, NATR response `0x5254414E` |
+| 4 | u32 | version 3 |
+| 8 | u32 | record count |
+| 12 | u32 | payload byte length, excluding header |
+
+Request envelope at each record offset 0: `recordByteLength:u32` (includes itself),
+`kind:u16` at 4, `flags:u16=0` at 6, body at 8. Response adds `status:i32` at 8,
+body at 12. Status 0 has exactly its kind's successful body; nonzero status has
+record length 12 and no body. Order/kind/count must match the request.
+
+Kind 0 context request: family u16=1 at 8, style u16=1 at 10; record length 12,
+whole single-record request 28. Kind 0 successful response:
+
+| Record offset | Type | Value |
+|---|---|---|
+| 12 | u32 | platform: UIKit=1, Android=2 |
+| 16 | u32 | mappingVersion=1 |
+| 20 | u64 | metricContextSerial: 1..signed-int64 max |
+| 28 | f64 | actual native density >0, finite |
+| 36 | string | host locale, UTF-8 length L |
+| 38+L | string | resource identity, UTF-8 length R |
+
+Context body length `28+L+R`, record `40+L+R`, whole response `56+L+R`.
+Maximum context response capacity **131126** bytes (`56+2*65535`).
+
+Kind 1 fitting request, with R/L/T/F the resource/locale/title/family byte lengths
+and S=R+L+T+F:
+
+| Record offset | Type | Value / units |
+|---|---|---|
+| 8 / 10 | u16 / u16 | family=1 TextButton / style=1 native text style |
+| 12 | u32 | mappingVersion=1 |
+| 16 | u64 | current metricContextSerial |
+| 24 | string | resourceIdentity (R) |
+| 26+R | string | locale (L) |
+| 28+R+L | f64 | native density |
+| 36+R+L | string | title (T) |
+| 38+R+L+T | string | fontFamily (F) |
+| 40+S | f64 | baseFontSize >0, finite, logical units before scaling |
+| 48+S | u16 | fontWeight 100..900, multiples of 100 |
+| 50+S / 51+S | u8 / u8 | fontStyle normal=0/italic=1; direction RTL=0/LTR=1 |
+| 52+S / 53+S | u8 / u8 | alignment native-centre-default=0/left=1/right=2/centre=3; linePolicy=0 single-line trailing truncation |
+| 54+S | u16 | reserved=0 |
+| 56+S | f64 | explicit textScale >0, finite |
+| 64+S / 72+S | f64 / f64 | minWidth / maxWidth in logical units |
+| 80+S / 88+S | f64 / f64 | minHeight / maxHeight in logical units |
+| 96+S | u8 | brightness dark=0/light=1 |
+| 97+S | 3 bytes | reserved all zero |
+
+Kind 1 body `92+S`, record **100+S**; maximum record 262240 bytes. Minima are
+finite/nonnegative. Maxima are finite >= minima, or exactly -1.0 for unbounded;
+tight means equal finite bounds. Wire NaN, infinity and other negatives fail.
+There is no device-size/magic substitute for an unbounded dimension.
+
+Kind 1 successful response:
+
+| Record offset | Type | Value |
+|---|---|---|
+| 12 / 20 | f64 / f64 | width / height, finite nonnegative logical units |
+| 28 | u8 | baselinePresent=0; no button baseline admitted |
+| 29 | 7 bytes | reserved zero |
+| 36 | f64 | baseline=0 |
+| 44 | u64 | matching metricContextSerial |
+
+Fit body 40 bytes, record **52**; capacity for N fits is `16+52*N`, sufficient
+also for 12-byte error records. Kind 0 count is exactly one; kind 1 nonempty batches
+are homogeneous. Zero count has zero payload and header-only response; the Dart
+empty service batch returns without crossing. Mixed kinds, unknown values/flags,
+truncated/noncanonical lengths, invalid UTF-8 and trailing bytes fail closed.
+
+Header payload equals the sum of complete record lengths exactly. Validate count,
+each length, all sums/products and platform allocation/MeasureSpec limits before
+allocation or decoding. Check finite positive baseSize*scale and Android pixel
+conversion before configuring a control; do not rely on resolver fallbacks to
+repair invalid numeric input.
+
+### Errors, capacity and complete-batch publication
+
+Keep existing transport categories: -1 null pointer, -2 invalid length, -3 magic,
+-4 version, -5 truncation, -14 UI thread, -15 trailing bytes, -16 UTF-8, -19 host
+unavailable. Candidate measurement-local statuses: -101 unknown kind, -102
+unsupported family/style/mapping, -103 invalid input/constraint/flag, -104 stale
+context, -105 configuration/fitting failure, -106 invalid native result, -107
+insufficient response capacity. These are not mutation-enum/opcode additions.
+
+Whole-message framing/thread/capacity errors return at the C entry point; -107 is
+an entry-point error, never a size-dependent partial record. Well-framed records
+with invalid kind/profile/input or native fit failure return their record status.
+Any nonzero entry/record status fails the entire Dart batch. Initialise out-length
+to zero and write it only for a complete response; verify it fits allocated
+capacity before `asTypedList`/decode. Validate all results, versions, counts,
+kinds, reserved bytes, context and finite sizes before returning or caching any.
+No partial result/cache, clamped invalid size or asynchronous fallback is allowed.
+
+### Cache identity and detached-query purity
+
+Generalise the existing `MeasurementCache` to closed disjoint text/button keys;
+share the current 1000-entry LRU, counters, miss deduplication and reset. Preserve
+legacy text equality, including its deliberate exclusion of maxHeight.
+Button keys contain kind/family/style, platform, mappingVersion, resource identity,
+context serial, actual density/locale, title, all base font fields, local scale,
+effective direction/alignment/linePolicy and **all four constraint bounds**.
+Resource/context identity covers native insets/minima; no public override of
+those is proposed. Context queries bypass this cache; leaves never query context.
+
+Exclude colour, semantics, callback and enabled/pressed/focused state only after
+G5 proves metric invariance of this exact profile. Brightness is a fitting/live
+input but may be excluded from the metric key only after the same light/dark
+invariance proof. Native contrast follows E's fallbacks; no synthetic contrast
+field is transported. A contradictory result requires revising this mapping/key
+for approval, not weakening the invariant or generalising it to future styles.
+
+Validate every new miss result before inserting any from that batch. Failure
+caches none of its new misses; already valid earlier entries remain intact.
+Ordinary button/text cache hits have **zero native crossings**, including context
+queries. Native misses configure detached controls with the same resolved inputs
+as live controls: no registry ID, hierarchy attachment, listeners, event dispatch,
+live-view mutation, Dart reentry or scheduling. Dart constrains the valid outer
+result; native fit does not lay out a Natively subtree.
+
+## D. Native measurement-context delivery — accepted
+
+Both existing measurement hosts own an immutable exact configuration record and
+UI-thread serial for the admitted profile. Advance the nonzero serial for native
+locale, actual density, relevant font/resource configuration or host generation
+changes; never silently wrap/reuse it. Resource identity names platform/OS resource
+revision and mapping, including MDC 1.13.0 on Android. Serial comparison uses the
+stored inputs, not a probabilistic hash. Render-only appearance does not advance
+it only when G5 establishes the invariance used by C.
+
+1. After host readiness/reset and before mounting the first app tree, bootstrap
+   negotiates the optional capability and queries kind 0 once. Retain the existing
+   local FFI service's `queryButtonContext(family, style)` as a proposed private
+   NativelySession callback plus initial context. No second context service.
+   Seed the newly created root Element through the proposed
+   `updateMeasurementContext` before `root.mount`; it stores the context for later
+   registered button adapters as well as propagating subsequent changes. Session
+   construction currently follows root mount, so seeding cannot wait for it.
+   An initial query failure aborts bootstrap through its existing cleanup path.
+   Test measurement overrides seed/query context only for new button fixtures.
+   Legacy hosts have no callback/context and explicitly reject TextButton.
+2. On existing `__natively_environment__` ingress, decode the valid root packet,
+   refresh kind 0 and process context **before** media/direction equality returns.
+   Extend both hosts' `updateEnvironment` deduplication to `(NATE, metric context)`.
+   A changed context with equal NATE sends the same valid root packet through
+   that event; do not manufacture a different media field to force notification.
+3. Extend iOS `ensureEnvironmentObservers` with locale notification, keeping its
+   existing `UIApplication.didBecomeActiveNotification` source and root setter.
+   Propose Android `NativelyViewGroup.onConfigurationChanged`,
+   `onAttachedToWindow` and `onWindowFocusChanged(true)` overrides, calling super
+   and then the existing host `updateEnvironment` only for its current root.
+   These hooks do not exist on that root today; window-focus gain is the proposed
+   foreground resampling point, without an Activity/navigation lifecycle owner.
+   The current root size/inset path remains. Add a private context-delivery option
+   to each host's existing environment path: configuration/locale, foreground and
+   root-attachment sources send a valid packet even when the context/packet pair
+   equals the last delivery, for capability-enabled sessions. This permits retry
+   after a failed Dart refresh; native deduplication is not a refresh-success
+   acknowledgement. Normal geometry notifications retain pair deduplication.
+   No button-owned observer, new event, polling or subscription loop is introduced.
+4. Proposed `NativeControlRootElement.updateMeasurementContext` iterates existing
+   `_controls`, invoking a proposed default-no-op hook on `NativeHostElement`.
+   Only active configured-button adapters accept the change, rederive the record,
+   invalidate the leaf and stamp properties through existing domains. Equal media
+   leaves unrelated inherited consumers untouched. Request the existing coalesced
+   runtime flush for changed context even when media is equal.
+5. Native fitting and mutation Phase A validate request/new-or-updated control
+   stamps against the current host context. A stale stamp fails, including after
+   a cache hit; it cannot publish old geometry. Retiring ADR-0025 leases remain
+   frozen committed snapshots: skip their inactive adapters and do not reject an
+   unrelated batch for merely retaining an old untouched leased stamp. Reactivated
+   eligible content must refresh before new measurement/publication.
+6. Split malformed transport rejection from valid refresh failure at bootstrap's
+   currently broad catch. Report the latter with stack through existing runtime/
+   Zone error reporting; mark configured context unavailable and block button
+   measurement/publication. Do not cache a failed refresh or treat the last context
+   as current. The proposed session refresh helper runs at `updateEnvironment`
+   ingress, before `updateRoot`'s explicit application replacement and before
+   bootstrap's existing `reassembleTree` closure marks the tree dirty. These
+   named points retry the same callback, including with equal media; a failed
+   refresh aborts that attempted update before publication. Capture the existing
+   application Zone at bootstrap for error/stack reporting. A stale fitting or
+   Phase A context rejection fails the transaction and requires refresh at one
+   of these points before retry; it does not schedule a self-retrying flush or
+   query from a leaf. Forced foreground/attachment delivery in step 3 supplies
+   recovery even when native deduplication would otherwise suppress the packet.
+   Tests must prove recovery with equal media and retained dirty work.
+7. Session close/reset clears cache/context and native context/observer resources.
+   Compatible hot reload retains Elements/State/native objects, refreshes context
+   and resolves child configuration through existing reassembly. Hot restart resets
+   the application and host; a new native binary/resource mapping requires restart.
+   Old-session delivery is ignored through existing closed/session ownership.
+
+Root NATE **v3/192 bytes**, route NATE **v2/176 bytes** remain unchanged. This is
+nevertheless an explicit **environment-delivery semantic extension**, requiring
+owner approval alongside the new measurement capability. Local media overrides
+still supply scale/direction/brightness; actual native density and host locale
+come from the context, not a synthetic devicePixelRatio or new Text locale API.
+No route geometry, navigation reconciliation or focus/keyboard policy changes.
+
+## E. Configured native admission, appearance and preparation — accepted
+
+Reuse verified platform declarations/resources in the
+[design's iOS mapping](../tasks/stage_2_button_content_projection_and_fitting_design.md#7-uikit-configuration-pure-fitting-and-live-parity)
+and [Android mapping](../tasks/stage_2_button_content_projection_and_fitting_design.md#8-android-material-configuration-pure-fitting-and-live-parity).
+Those sources establish available APIs, **not** tested fitting/live parity.
+
+### UIKit mapping
+
+**Owner-authorised native appearance correction, 2026-10-12:** one existing
+`NativelyConfiguredButton(type: .system)` with its default configuration unset.
+The previous `.plain()` mapping selected a different feedback profile and did
+not establish parity with the owner's traditional system-button reference.
+Keep the existing floors and generic `UIButton` factory untouched.
+Use the shared font resolver with baseSize*localScale once, effective direction,
+resolved alignment and a single trailing-truncated title. Do not apply independent
+Dynamic Type rescaling to the already scaled font. Native configuration owns
+title arrangement/insets/minima; no universal 44-point or Flutter padding constant.
+Use `setTitle(_:for: .normal)`, `titleLabel.font`, physical `contentEdgeInsets`
+(UIKit's zero default when absent), optional `backgroundColor` and `isEnabled`.
+Set an explicit normal foreground through `setTitleColor`; clearing it restores
+inherited native tint. H3's resolved disabled foreground maps to `.disabled`;
+otherwise leave that state native. Do not override `.highlighted` colours, alpha
+or animation. Background/overlay inputs retain their existing colour composition;
+absence clears the fill. Detached preparation and live retained updates use this
+same native profile and preserve active highlighting except on actual disabling.
+
+**Owner-authorised scroll touch-delivery correction, 2026-10-12:** the existing
+`NativelyScrollView` delivers touch-down immediately (`delaysContentTouches = false`).
+The default delay suppressed visible feedback on quick taps even though held
+presses faded. UIKit still owns tracking, highlighting, cancellation and scrolling.
+Its `touchesShouldCancel(in:)` hook permits cancellation for `UIButton`, including
+the existing `NativelyConfiguredButton`; text fields and sliders retain the
+superclass policy. With immediate delivery, ordinary button contacts must also
+yield when UIKit begins scrolling. UIKit's default cancellation policy excludes
+UIControl objects, so limiting the hook to TextButton blocks drags beginning on
+ordinary buttons in mixed content.
+No custom fade, gesture recognizer, state machine or Dart animation is added.
+Verify short-tap intermediate appearance in the public demo, as well as dragging
+from the button into a scroll without activation or a stuck highlight. Held-press
+evidence alone does not establish quick-tap feedback. See Apple's
+[touch delay](https://developer.apple.com/documentation/uikit/uiscrollview/delayscontenttouches)
+and [cancellation hook](https://developer.apple.com/documentation/uikit/uiscrollview/touchesshouldcancel(in:))
+contracts. Fitting, detached/live configuration and non-scroll button mapping are
+unchanged.
+
+**Owner-authorised UIKit amendment, 2026-10-11:** fit a detached configured
+control using public `systemLayoutSizeFitting` with compressed target and fitting
+priorities to obtain native **preferred-size information**. Do not install self
+constraints to pretend this query allocates the outer frame. Validate all requested
+bounds and the finite/nonnegative result; keep all four bounds in the agreed request
+and cache identity. Dart's existing `BoxConstraints.constrain` supplies the final
+outer size before materialisation; the canonical frame mutation allocates it.
+No native clamp, guessed padding/minimum, extra layout pass or post-commit repair.
+Release the detached update handler/references on every exit. This distinction
+changes neither the wire shape nor the native ownership of title layout/input.
+
+The historical independent [allocation comparison](../tasks/stage_2_text_button_evidence/checks/ios-allocation-comparison-3.txt)
+uses the previous plain profile and shows both the original required-self-constraint
+recipe and an actual-target / required-priority query returning natural sizes at
+fonts 14 and 28. The default system profile honours required self constraints in
+that diagnostic query; it still does not allocate the detached control's frame.
+The production query installs no self constraints and continues to request
+compressed native preferred information. The focused regression compares both
+queries with independently configured default system buttons. Allocated
+natural, 180 × 60, 20 × 12 and 24 × 16 frames retain their assigned bounds and
+match independently configured UIKit title layout, label and hit bounds. Tiny
+frames produce a zero-width title viewport; they promise neither readability nor
+an adequate touch target. The original failing assertions remain historical.
+G4 additionally requires deterministic Dart constraint application, preparation,
+error/purity and Android evidence. Those layers now pass in the linked ledger;
+this allocation comparison alone is not the whole gate.
+
+Retained updates copy validated value inputs through the shared resolver;
+local `overrideUserInterfaceStyle` follows effective Theme brightness without
+changing global appearance. Apply title/font/colour/insets synchronously to the
+detached control and retained live control; no configuration update handler is
+needed for this profile. An explicit Text colour applies when enabled; disabled
+foreground stays native unless the accepted H3 resolved style supplies it.
+Clearing colour/family/semantics restores declared native defaults/title. Preserve
+native highlighted/focus state and feedback. Existing state-event observation
+does not replay native contact. Do not call `updateConfiguration()` directly.
+The historical
+[scheduled-update comparison](../tasks/stage_2_text_button_evidence/checks/ios-foreground-diagnosis.txt)
+compared the earlier configured profile, not the traditional system-button fade.
+The 48 earlier `.plain()` rendered comparisons also remain historical evidence
+for that profile only. Acceptance of this correction requires intermediate visible
+fade under genuine touch in the running public Dart demo, against an independent
+default system UIButton, plus affected fitting, styling and identity checks.
+Actual UIKit contrast is native; a
+synthetic highContrast override does not invent a palette. No glass admission.
+
+### Android mapping
+
+Installed MDC **1.13.0**, AppCompat **1.7.0**, compile/target **36**, min **24**
+remain unchanged. The current Activity is not Material-themed. Use a button-local
+Configuration context with selected brightness/current host locale/density, a
+complete `Theme.Material3.DayNight.NoActionBar`, and
+`MaterialButton(themedContext, null, androidx.appcompat.R.attr.borderlessButtonStyle)`.
+Validate resolution to installed `Widget.Material3.Button.TextButton`; the default
+`materialButtonStyle` selects filled appearance. No Activity retheme, dependency
+upgrade, Expressive resources, dynamic-colour system or managed-background replacement.
+
+Shared `NativelyTextStyleResolver` resolves font/family and applies baseSize*scale*
+actualDensity once with COMPLEX_UNIT_PX; never SP/scaledDensity. Preserve native
+resource insets/padding/minima, disable all-caps, use single line/trailing ellipsis
+and effective text/layout direction/alignment. API 28+ uses numeric weights;
+API 24–27 uses the accepted normal/bold (700+) plus italic/family fallback on both
+paths. No claim of nine distinct older-platform weights.
+
+Fit detached MaterialButton with checked-ceiling pixel bounds: EXACTLY for tight
+finite axes, AT_MOST for finite loose maxima, UNSPECIFIED for unbounded maxima.
+Raise public minima to max(resource minimum, requested minimum). Check MeasureSpec
+capacity before conversion; never truncate bits. Divide measured pixel dimensions
+by actual density, release references, then Dart applies final outer constraints
+(at most one pixel rounding excess). The independent G4 comparisons and the
+API 36 public-runtime flow now verify this profile; no broader style is admitted.
+
+A retained button cannot acquire resource defaults simply by retheming its old
+ContextThemeWrapper. Phase A prepares a fresh local template/descriptor; Phase B
+applies public state text colours, background/ripple tint, stroke/shape, insets/
+padding/minima and native animator resources appropriate to this profile. Clone
+mutable drawable/animator instances; preserve MaterialButton's managed background.
+Enabled explicit foreground preserves resource-derived disabled entries; clearing
+restores state lists. Native press/ripple/focus remain platform-owned. G5 must prove
+retained appearance/resource parity and metric invariance before admission.
+Native resource/setting fallbacks remain explicit: no universal API-24 contrast
+mapping or synthetic MediaQuery.highContrast palette is claimed.
+
+### Single physical button and canonical mutation preparation
+
+Both platforms expose one accessible native button with title or semanticsLabel,
+enabled state and normal activation; no separately accessible projected label.
+Native listeners/targets use existing callback/event/coverage ownership and cleanup.
+Initially exclude the new configured type from generic recycling on **creation
+and deletion classification**; a UIButton/MaterialButton subclass must not fall
+into the current broad `is UIButton` / `is Button` pool tests. Compatible live
+updates still retain the same object. Pooling needs separate reset proof later.
+
+Propose `NativeViewType('TextButton')`; existing generic `UIButton` is unchanged.
+Existing CREATE_NODE string type and typed SET_PROPERTY/CLEAR values can carry:
+
+| Property | Exact proposed type / meaning |
+|---|---|
+| `title`, `semanticsLabel` | string; optional semantics clear restores title |
+| `buttonFamily`, `buttonStyle`, `buttonMappingVersion` | int, exactly 1 |
+| `buttonMetricContext` | int, matching nonzero serial <= signed-int64 max |
+| `buttonResourceIdentity`, `buttonLocale` | nonempty string, negotiated context |
+| `buttonDensity` | double, actual finite positive native density |
+| `buttonFontSize`, `buttonTextScale` | double, finite positive unscaled base / explicit scale |
+| `buttonFontWeight`, `buttonFontStyle` | int, exact C weight/style values |
+| `buttonFontFamily` | optional string; clear restores platform family |
+| `textDirection`, `buttonAlignment`, `buttonLinePolicy` | int, exact C enums |
+| `buttonBrightness` | int, dark=0/light=1 |
+| `textColor` | optional colour; clear removes enabled foreground override |
+| `enabled` | bool, onPressed != null |
+
+Derive both fit request and property map from the same immutable resolved record.
+SET_FRAME targets only the outer button; normal insertion attaches it to an
+external container. Reject physical children of TextButton. onPressed registration
+and deletion use ordinary mutations; no title-node/frame/content opcode.
+
+Extend both existing host validators/factories/applicators and cleanup. Whole-batch
+Phase A merges all final sets/clears, validates type/enums/context/resources and
+prepares actual detached candidates for new controls before live application.
+For retained controls prepare immutable font/resource/configuration inputs without
+mutating the live view. A temporary batch-local preparation map is not a registry.
+Phase B adopts prepared new controls or applies a complete prepared retained
+configuration, never partial property-by-property configuration.
+
+Predictable validation/resource/fit failures precede live mutation. Unexpected
+Phase B platform exceptions/OOM remain host faults: stop and report; no general
+native rollback guarantee or state machine is introduced. Mutation ABI **v5 stays
+unchanged**, but these new type/property/event-validator semantics require explicit
+owner admission and tests. They are not approved by unchanged framing.
+
+## F. First experimental TextButton public subset — accepted
+
+Flutter API verified: reuse the complete pinned inventory linked above, at revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`, **Flutter 3.47.2 / Dart 3.13.2**.
+The [completion audit](../API_FIDELITY.md#experimental-textbutton-completion--2026-10-11)
+rechecks every TextButton entry and preserves the earlier family inventory.
+
+```dart
+// Implemented experimental constructor; direct plain Text content only.
+const TextButton({
+  Key? key,
+  required VoidCallback? onPressed,
+  required Widget child,
+});
+```
+
+| Public member / content | Exact accepted admission decision |
+|---|---|
+| key | Existing nullable Widget key; normal compatible identity. |
+| onPressed | `final VoidCallback?`; required nullable constructor argument. Existing VoidCallback alias is available. Null disables native input and omits callback registration. |
+| child | Required non-null `Widget` constructor argument, retain inherited `final Widget? child` field type from NativeControl, matching upstream's inherited surface. Direct admitted Text required at runtime. No duplicate/narrowed field. |
+| enabled | `bool get enabled => onPressed != null`, approved in F. Upstream enables also for onLongPress; that callback is not in this subset. No enabled parameter. |
+| Text inputs | Plain data (including empty), key, semanticsLabel, textDirection, left/right/centre/start/end textAlign and TextStyle colour/size/weight/style/family. Defaults remain current Text (14/system, normal weight/style); no implicit DefaultTextStyle/Material TextTheme. |
+| Unsupported content | Reject rich Text, justify, CR/LF/other line separators, Text subclasses, icons, wrappers and arbitrary subtrees before publication; no string convenience or silent flattening. |
+| Remaining baseline surface | Earlier full audit remains controlling: long-press/hover/focus and named variants deferred to their named slices; style/state-controller/layer/render members without approved mappings remain not admitted. No omitted member becomes accepted by this ADR. The complete inventory was rechecked at experimental completion in API_FIDELITY. |
+
+Illustrative experimental usage:
+
+```dart
+TextButton(
+  key: const ValueKey('save-button'),
+  onPressed: canSave ? save : null,
+  child: const Text(
+    'Save',
+    key: ValueKey('save-title'),
+    semanticsLabel: 'Save changes',
+  ),
+)
+```
+
+Owner-approved intentional deviations: limited Widget content, single-line
+native truncation/centred default, native appearance/insets/minima/intrinsic sizes
+instead of Flutter Material painting, current Text defaults, explicit enabled
+foreground/native disabled foreground, and no separate title-view native identity.
+Theme brightness is local; synthetic contrast fallback is explicit. Permanent
+direction remains **one Flutter-shaped family**: TextButton/FilledButton/
+OutlinedButton/ElevatedButton/IconButton and relevant named variants, admitted
+individually. No CupertinoButton/competing native public family. Generic Button
+remains usable under its existing experimental contract; no deprecation/removal now.
+
+### Forward compatibility; no arbitrary Widget guarantee
+
+| Content | Status / later native boundary |
+|---|---|
+| Direct plain Text | Verified experimental first slice; mounted projected identity, platform-owned title and whole-control fit. |
+| Rich Text | Later attributed UIKit title / Android Spannable mapping using existing flattened-run ownership, with typed whole-button fitting, state/a11y parity and unsupported-span rejection. No label needed for admitted runs. |
+| Icon / native icon+label | Later real Icon Element/resource lifecycle and UIButton.Configuration.image / MaterialButton icon mapping. Private widget classes may compose logical title/icon roles; whole-button measurement includes placement/padding. A Row is not implicitly admitted. |
+| Stateful wrapper returning native-configurable content | Later normal retained State/child reconciliation plus terminal projection, role-change/cleanup and layout-descendant rejection rules. First slice rejects wrappers without invoking build to inspect them. |
+| Row/Column / arbitrary custom content | BLOCKED on separate native containment, interaction, frame and accessibility contract. Candidate UIControl/container and clickable Android container differ from configured title APIs; MaterialButton is not ViewGroup. No custom renderer/universal flattening or physical continuity across strategies is promised. |
+
+Every later path requires separate API/native admission; this is not a permanently
+text-only architecture. Extracted subtrees use dedicated private StatelessWidget
+classes (StatefulWidget only for genuine owned state), constructor dependencies/
+const where possible and preserved keys; no Widget-returning composition helpers.
+
+## Finite implementation gates
+
+Reuse the [design proof plan](../tasks/stage_2_button_content_projection_and_fitting_design.md#14-finite-proof-plan-and-stopping-conditions).
+These are the required proof obligations. All seven now pass for the approved
+subset; the [implementation evidence](../tasks/stage_2_text_button_evidence/README.md)
+identifies the actual selections, independent references and historical failures.
+No completed Phase 15A–15E programme was rerun for this task.
+
+| Gate | Exact existing layer / required independent evidence |
+|---|---|
+| G1 projected lifecycle / standalone regression | Framework `inherited_test.dart`; widget adapter tests alongside existing Text/native controls. Real actual Text mount/update/key replacement/teardown, const scale/direction change during parent update, unrelated aspects, unsupported candidate and repaired retry. Parent State and standalone label ID remain; projected Text has no physical node. |
+| G2 ordering / one commit | Widgets adapter integration, `engine_flush_test.dart`, `dirty_queue_test.dart`. Recording service supplies independent loose/tight/unbounded two-axis sizes; full/incremental snapshots have one physical button. Current child before layout/materialisation, colour vs metric domains, failed old comparisons/readiness, no stale publication or commit; corrected retry exactly one commit. No engine extension required. |
+| G3 ABI / cache / capability | `measurement_wire_test.dart`, `ffi_measurement_service_test.dart`, layout `measurement_cache_test.dart` and `intrinsic_measurement_test.dart`. Handwritten v3 golden bytes, separately checked decoder results, missing/wrong capability, status/length/UTF-8/context/overflow/out-length errors; every key field/bound, zero crossings on hits and failed-batch no insertion. Preserve the exact legacy files below. |
+| G4 native fit / preparation | Existing iOS `NativelyIosTests.swift` and Android `NativelyMeasurementHostTest.kt` / `NativelyAndroidHostTest.kt`. Independently configure live controls and fit them through public APIs under small loose/tight/unbounded fixtures; compare detached font/insets/minima/point-pixel results. No registry/hierarchy/event side effects; cleanup/stale/resource rejection, final set/clear order and Phase A failure leave live state untouched. For UIKit, distinguish raw native preferred information from Dart-constrained final size and independently allocated native geometry/title/input bounds. Preserve the original failed raw-size assertions as historical; Android resource/MeasureSpec and native preparation remain unproven until here. |
+| G5 retained appearance / invariance | Same two native host layers with genuine configured controls: enabled/disabled/pressed/focused, light/dark/native contrast, explicit foreground/clear and accessibility. Retained object/public setters match new resource configuration; excluded metric inputs preserve dimensions/font/insets/minima. Contradiction blocks key/mapping approval rather than weakening assertions. |
+| G6 context / failure / lifecycle | Existing `bootstrap_test.dart`, `runtime_session_test.dart`, host environment tests and widgets root tests. Same NATE/new context affects configured controls only, equality coalesces, native locale/configuration/foreground sources deliver, refresh failure aborts/report/retries with equal media, retired leases remain frozen. Cache hits never query; reset clears; compatible reload retains and restart resets. |
+| G7 public/native admission | `button_public_api_test.dart` and pinned Flutter oracle: exact constructor/field/getter/key/nullable callback semantics plus explicit deviations. One shared small Dart demo through actual runtime, one healthy iOS simulator flow via `RunnerTests.swift`/external `ControlTests.swift` and one API 36 Android `CounterAcceptanceTest.kt` flow: genuine measured uncovered taps, current callbacks, disable/re-enable, title/font/colour/scale/appearance, cover/return/remove, one native accessible button/object and cleanup. Not direct callback injection or native-only replacement. |
+
+Precise legacy protection (reuse accepted evidence when unchanged; these layers
+must also verify compatibility if their implementation is extended):
+
+- [Dart wire tests](../../packages/natively_ffi/test/measurement_wire_test.dart):
+  `round-trips empty request batch`,
+  `encodes multiple requests with string lengths and numeric constraints`,
+  `encodes rich text measurement request with spans (ABI v2)`,
+  `decodes valid response buffer with results and baselines`,
+  `rejects truncated or malformed response buffer`, and
+  `transport rejects a nonzero per-result status before returning metrics`.
+- [FFI service tests](../../packages/natively/test/ffi_measurement_service_test.dart):
+  `fails loudly for unadmitted production measurement inputs`,
+  `rejects non-positive finite maxLines` and
+  `admits native wrap and finite-line requests`.
+- [Cache tests](../../packages/natively_layout/test/measurement_cache_test.dart):
+  retain default canonicalisation, accounting and existing LRU cases, especially
+  `serves cache hits without invoking delegate`,
+  `deduplicates identical uncached requests within one batch` and
+  `batches only uncached misses in measureBatch`.
+  [Intrinsic tests](../../packages/natively_layout/test/intrinsic_measurement_test.dart)
+  protect `maxHeight is a post-measure constraint, not intrinsic identity` and
+  `request equality includes all measurement-affecting inputs`.
+- [iOS NativelyIosTests](../../native/ios/Tests/NativelyIosTests/NativelyIosTests.swift):
+  `testNativeTextMeasurementBasicAsciiAndProportional`,
+  `testNativeTextMeasurementUnicodeAndEmoji`,
+  `testNativeTextMeasurementFontSizeScaling`,
+  `testNativeTextMeasurementConstrainedWidth`,
+  `testNativeTextMeasurementFixedMaxLinesCapsNativeLayoutHeight`,
+  `testNativeTextMeasurementMalformedBuffer`,
+  `testNativeTextMeasurementWithMixedStylesVersion2` and
+  `testNativeTextMeasurementVersion2RejectsInvalidSpanStyleFields`.
+- [Android NativelyMeasurementHostTest](../../examples/counter/android/app/src/test/kotlin/com/natively/android/NativelyMeasurementHostTest.kt):
+  `testMeasurementBasicAsciiAndProportional`, `testMeasurementUnicodeAndEmoji`,
+  `testMeasurementFontSizeScaling`, `testMeasurementConstrainedWidth`,
+  `testMeasurementFixedMaxLinesCapsNativeLayoutHeight`,
+  `testMeasurementDensityScalingInvariance`,
+  `testMultilineMeasurementMatchesEditTextLineViewport`,
+  `testTextViewTextColorAndFontPropertyMutations`,
+  `testMalformedBuffers`, `testNativeTextMeasurementWithMixedStylesVersion2`,
+  `testNativeTextMeasurementVersion2RejectsOutOfBoundsSpan` and
+  `testNativeTextMeasurementVersion2RejectsInvalidSpanStyleFields`.
+
+Required **new golden fixtures**, specified before implementation: one kind-0
+request/response (known R/L); one empty-title/default-family fit; one UTF-8 title/
+family with non-unit scale/density and asymmetric finite bounds; two ordered fits
+including an unbounded axis; header-only zero count; status-only failure; malformed
+reserved/length/context/capacity variants. Assert independent fixed byte arrays,
+offsets and computed lengths, never expectations generated by the same codec.
+
+No device/version/configuration cross-product, completed Phase 15A–15E rerun,
+API 37 ANR investigation, motion/overflow or AppBar acceptance. G4/G5 use the current
+SDK availability/fallbacks; G7 is one flow per platform. Stop at the first genuine
+contract failure. If a gate requires new ownership, scheduler, child host, ABI
+opcode or wider rollback, return for review instead of bypassing the assertion.
+
+## Consequences, alternatives and reversal
+
+The scoped role retains real Dart child lifecycle and native control ownership,
+but requires private projection, ordering and readiness checks. The measurement
+schema is a real ABI amendment; new type/property and context-delivery semantics
+also require admission despite unchanged mutation/NATE framing. Full arbitrary
+Widget content and Flutter Material styling remain unresolved outside this slice.
+
+Rejected alternatives, using the completed design findings:
+
+- Split every Text Element/native adapter: broader change than parent inflation,
+  and still does not solve arbitrary native content hosting.
+- Read unmounted Text fields or mount/discard a label: loses dependencies/keys
+  or creates ghost native/layout ownership.
+- Publish old child then repair next frame: stale content/geometry and extra commit.
+- Text-only fit plus guessed padding/universal size: misses native control resources.
+- Poll context on layout or button-owned notifications: defeats cache hits or
+  introduces another delivery owner.
+- Flutter rendering/press scheduler or immediate arbitrary container: changes
+  native interaction ownership and combines a separately blocked contract.
+
+Revisit the affected decision if actual source integration needs broader lifecycle
+ordering/rollback, if detached/live parity fails, if state/appearance changes
+metrics, or if installed native resources/public setters cannot preserve retained
+identity. Defer the TextButton admission if the smallest scoped mapping fails;
+do not invent architecture merely to preserve the proposed spelling.
+
+## Bounded implementation sequence — completed under separate approval
+
+1. Record owner decisions A–F and narrow amendments to NODE_MODEL/Text, measurement
+   and environment contracts; retain explicit limitations and baseline inventory.
+2. Implement independent codec/capability/cache/context fixtures and pure native
+   queries in existing service/host owners; establish G3/G4 before public admission.
+3. Add private projected Element/configured leaf and opt-in adapter hooks with
+   G1/G2 failure/identity evidence. Extend root/bootstrap context handoff with G6.
+4. Admit native type/property validators, final Phase A preparation, retained
+   configuration and cleanup; establish G4/G5 before enabling the public surface.
+5. Add the minimal public API/shared private-widget-class demo, G7 plus bounded
+   affected lifecycle/conformance checks; no new native input/animation owner.
+6. Repeat complete pinned public audit and required affected project gates; update
+   experimental supported surface only after all gates pass. Stop at this slice.
+
+Implemented file groups: `native_control.dart`; `text_button.dart` and the
+private configured-button leaf in existing widgets/layout packages; existing
+intrinsic service/cache; FFI protocol/encoder/decoder/transport/bindings; FFI service/
+bootstrap; both existing measurement/host/font-resolution modules plus public
+headers and Android bridge/JNI/root callbacks. Model/differ/queue/engine and
+standalone Text owners are reused, not redesigned. Exact authored paths and hashes
+are recorded in the implementation evidence manifest.
+
+## Exact owner approval checklist
+
+Decisions A–F were explicitly **approved on 2026-10-11**, with separate bounded
+implementation approval. The checklist records that approval's scope:
+
+- **A:** Select parent-owned fixed Text projection role, real logical lifecycle
+  and narrow NODE_MODEL/Text physical identity clarification.
+- **B:** Accept the opt-in child-first/completion hooks, validated comparison/
+  readiness failure contract and ordinary dirty retry, without engine phases.
+- **C:** Approve exact NATM/NATR v3/capability/error schema and typed two-axis
+  service/shared-cache contract, subject to explicit fitting/invariance gates.
+- **D:** Approve same-NATE/new-context delivery semantics, bootstrap/root/host
+  refresh and failure handling; packet shape/channel remain unchanged.
+- **E:** Originally approve native plain UIButton / locally themed installed MaterialButton
+  profile, state/contrast fallbacks, retained appearance/preparation and new
+  mutation type/property semantics; no generic Button replacement. The 2026-10-12
+  owner correction above replaces the iOS profile with a default system UIButton.
+- **F:** Approve experimental required Widget constructor/inherited Widget? field,
+  nullable VoidCallback, enabled getter and direct plain Text subset with
+  recorded deviations; no public family/style/containment blanket approval.
+
+Approval does not prove the G4/G5 platform assumptions or G6 integration behaviour.
+The first implementation attempt stopped at a concrete G4 UIKit fitting discrepancy
+and unresolved foreground parity. The owner subsequently authorised the narrow
+UIKit recipe amendment and foreground correction above; the initial failing evidence
+remains historical. Stages A–D have since completed their G1–G7 evidence and final
+checks. The measured evidence and exact experimental boundary are in the
+implementation record. The approved wire schema and metric-key policy were not
+changed to compensate; only F's direct-plain-Text TextButton is admitted.
+ADR-0036 remains Proposed/BLOCKED; no staging, commit or push is authorised.
+
+## H. Expanded button contract — partially Accepted
+
+**Status: H1 Accepted; H2 component-wrapper projection Accepted; H3 ordinary
+styling/interactions approved by explicit project-owner instruction on 2026-10-11.**
+The remaining resource, composed-content and public-semantic decisions are Proposed.
+Approval authorises implementation, not a verification pass or full production
+readiness. A–F and their historical evidence remain unchanged.
+
+### Concrete dependency and reusable owners
+
+At the pre-amendment baseline, `ConfiguredButtonMeasurementRequest`,
+`NativeConfiguredButtonRequest` and `encodeButtons` encoded exactly the v3 profile: text/font/scale, horizontal title
+alignment, context and four constraints. They contain **no content-padding inputs**.
+The native descriptors consume that same profile for fit and live preparation.
+Consequently applying ButtonStyle padding only to live views, subtracting it from
+bounds, or using reserved bytes would violate C and the expanded task's measurement
+contract. Colour/font/constraint fields alone cannot implement padding consistently.
+
+The smallest styled-text extension uses the existing intrinsic service/cache,
+FFI measurement transport and both measurement hosts. Keep `_ButtonConfiguration`
+as the single resolved configuration feeding detached fit and live properties.
+Resolve nullable state properties independently: widget → component theme → native
+defaults. Resolve the entire TextStyle property before merging explicit child
+fields; do not merge individual widget-style fields with component-style fields.
+`foregroundColor` replaces colour in the resolved button TextStyle; explicit child
+colour takes precedence. Preserve standalone Text defaults and once-only local scale.
+
+Put shared `WidgetStateProperty`/`WidgetStatesController` primitives beside existing
+foundation ChangeNotifier; ButtonStyle and TextButtonTheme/Data belong beside
+existing widgets TextStyle/ThemeData. Add a component-style Theme aspect, rather
+than a second theme graph. `FocusNode`/`FocusClient`, root focus ownership,
+`NativeControlElement`, native event registration/cleanup, route-activity filtering,
+Phase A preparation and the existing transaction remain the implementation owners.
+New event names require explicit validation and action gating; the current
+onPressed/onTap gate does not protect onLongPress automatically.
+
+### H1. Accepted styled-text measurement amendment
+
+**Accepted on 2026-10-11:** implement this exact styled-text schema; icon bytes and
+future fields remain outside approval:
+
+- Add optional `uint32_t natively_ios_styled_button_measurement_abi_version(void)`
+  and the corresponding Android symbol, returning exactly **4**. Leave the existing
+  `*_measurement_abi_version` result **3** so existing v3 clients keep working.
+- Use the same `*_measure_text` entry point and 16-byte NATM/NATR header, explicitly
+  dispatching version **4**. Text v1/v2 and button v3 remain separately supported.
+  Missing/incorrect new capability rejects styled fitting before mount/publication;
+  it must not silently run a styled control through the v3 profile.
+- v4 context kind 0 retains v3's field order/result shape, with mappingVersion **2**.
+  Legacy v3 context/fit retain mappingVersion **1** and unchanged responses. v4
+  fit kind 1 requires mappingVersion **2**, retains the v3 field order, then appends
+  **36 bytes**: u8 paddingMode
+  (0 = native default, 1 = explicit), three zero reserved bytes, then four
+  little-endian f64 values in **left, top, right, bottom** order. Fit record length
+  is **136 + the four existing UTF-8 string byte lengths** (maximum **262276**).
+  For their summed length S, mode starts at record offset 100+S; the f64 fields
+  start at 104+S, 112+S, 120+S and 128+S. In mode 0 all four
+  values must be zero; mode 1 requires finite nonnegative logical-unit values.
+  Directional padding is resolved in Dart before encoding. No old reserved field
+  changes meaning. v4 results retain v3's 52-byte record structure/status meanings,
+  versioned in the header; fit response capacity is 16+52*N. Context response
+  capacity remains 131126; exact capacity/overflow checks remain mandatory.
+- The typed request/cache identity adds paddingMode and all four values, alongside
+  mapping/context identity, resolved typography and effective constraints. Default
+  native padding is retained when absent; explicit padding **replaces** native
+  content padding, including managed Android content insets. Detached/live helpers
+  must demonstrate once-only padding and actual density conversion independently.
+- Style min/fixed/max and parent precedence stay in Dart's existing layout adapter:
+  constrain fixedSize through style limits, enforce incoming parent constraints,
+  query the same resolved native control, validate preferred information and apply
+  the final outer constraint. Preserve the accepted UIKit preferred-fit amendment.
+  Colour-only updates reuse fit; new metric-dependent state values cannot inherit
+  the old plain-profile invariance assumption without new proof.
+
+This schema deliberately describes styled **text**. It does not invent icon bytes
+before selecting their resource representation. The accepted v4 bytes are frozen. H4 proposes a separate optional v5 glyph
+profile; it must be approved before implementation. H1 can complete independently
+for styled text and is not blanket permission for resource or hosting fields.
+
+### H2. Accepted component wrappers; remaining content proposals
+
+Before H2, `_TextButtonElement.inflateWidget` selected `_ProjectedTextElement`
+only for its **immediate** plain Text child. Normal `ComponentElement.performRebuild`
+calls `Element.updateChild`/`inflateWidget`, which invokes the terminal Text's
+ordinary `createElement` and creates a physical label. Thus accepting a wrapper
+without extending that selection path would manufacture an inadmissible child.
+
+Recommended small extension for **non-layout component wrappers**: add an opt-in
+child-inflation hook to existing Element inflation, selected by the nearest button
+within its logical child branch. Ordinary Stateless/Stateful/Inherited elements
+keep their normal classes, State, keys and dependencies. Before terminal inflation,
+the scoped hook selects the existing projected Text role. It rejects native/layout
+terminals and multiple terminals before publication. `_TextButtonElement` validates
+the current reachable terminal rather than requiring immediate-child identity;
+its completion/readiness checks still run after affected descendants finish and
+before materialisation. Teardown/replacement clears the terminal association;
+failures retain dirty work and validated comparison state, with no stale commit.
+No global widget factory, terminal flattening, disposable mounted label or new
+scheduler is proposed. This approved extension revises A's immediate-parent boundary;
+keyed-State/const-dependency/failure tests remain required before admission.
+
+**This does not solve Padding/Align/Row/Column or arbitrary Widget content.** Those
+widgets own structural layout; dropping their LayoutNodes would discard semantics.
+Android's installed MaterialButton is an AppCompatButton, not a ViewGroup, and
+the current host rejects button child insertion. UIKit permitting subviews does
+not establish a common hosted-content, hit-routing or accessibility contract.
+There is no safe existing arbitrary-content mapping to turn on. Do not add an
+unapproved outer container, replace the managed button background, flatten a Row,
+or call that support implemented.
+
+`.icon` additionally requires actual resource identity and native image metrics:
+UIKit configuration image/imagePlacement/imagePadding and Android icon/iconSize/
+iconGravity/iconPadding are reusable platform capabilities. Natively currently
+has ImageProvider/managed bundled **decoration** assets, but no public Icon/IconData/
+IconTheme or synchronous glyph-to-button-image contract. Existing asynchronous
+`loadImage` mutates a live decoration and cannot serve a pure detached fit. Decide
+whether to admit a bundled-image/registered-font projection and its public source
+types/resource lifecycle, or require a separate common content host. A symbol-name
+substitution for a caller's glyph is not compatible. Exact resource and measurement
+representation remains unresolved; no new resource API or icon constructor is exposed.
+
+### H3. Native styling, interaction and compatibility boundary
+
+The existing 25-field ButtonStyle / 29-argument styleFrom audit remains the complete
+inventory. The expanded request supersedes its old minimal-slice exclusions, but
+does not supply a native mapping for every Flutter rendering primitive:
+
+| Group from the existing inventory | Implementation direction / unresolved decision |
+|---|---|
+| textStyle; foreground/background/overlay; padding; min/fixed/max; alignment | Authorised ordinary work through existing resolver, native descriptors and Dart layout; padding needs H1. Default native feedback stays native; explicit state resolution uses existing events/transactions. |
+| side, shape | Native stroke/corner configuration is reusable. Initial public shape admission must explicitly specify supported rounded-border forms; arbitrary Flutter paths cannot be ignored or replaced by a guessed radius. |
+| iconColor/iconSize/iconAlignment | Needs H2's real icon resource/metric contract, not an empty style field. |
+| mouseCursor, visualDensity, tapTargetSize | Genuine pointer cursor where supported; density and visual-versus-hit constraints require an explicit common native mapping. A larger Flutter input wrapper is not proof that the current native view has that hit region. |
+| shadowColor, surfaceTintColor, elevation, animationDuration | Android native resources/setters exist; UIKit's default system UIButton has no equivalent Material elevation/tint-transition contract. Owner must select explicit platform-specific unsupported values or a native-intent deviation; never accept and ignore them. |
+| enableFeedback | Native activation/feedback ownership; a documented disable mapping needs genuine platform verification. It does not authorise synthesising Flutter haptic/audio/ink. |
+| splashFactory; backgroundBuilder/foregroundBuilder | Flutter ink/layer rendering or arbitrary hosted Widget composition. No approved common native mapping; remain unavailable unless an explicit architectural decision supplies one. |
+| clipBehavior; isSemanticButton | Native clipping of admitted content and accessible role must be verified on both platforms. Suppressing a genuine button's semantic role is a public-semantic decision; it cannot be implemented by ignoring the flag. `.icon` does not have an isSemanticButton argument in the pin. |
+
+Use native long-press recognition (UIKit UILongPressGestureRecognizer; Android
+native long-click) without a Dart timer. Recognition must cancel tap delivery;
+cancel/disable/removal/coverage clears the current target without stale actions.
+Native hover/focus/press changes update controller state through existing event
+ingress, not a reentrant commit or a native focus setter disguised as a controller.
+Reuse FocusClient with **button-specific** native request/resign mappings; do not
+reuse editor selection/IME properties. UIKit eligibility is an explicit test gate,
+not a promise established by becomeFirstResponder or a simulated event.
+
+Internally owned controllers are disposed; caller-owned controllers/nodes are
+detached, listeners replaced, pressed cleared on disable, and not disposed by the
+button. Native default highlighting/ripple must respond immediately without waiting
+for Dart. Retained style updates must preserve native highlighted/contact state.
+
+### Ordering and finite gates
+
+One transaction remains **Rebuild → Layout → Materialise → Commit**. Resolve the
+current child/style/state through existing inherited dependencies and dirty drain;
+install one complete immutable descriptor; fit misses synchronously through the
+existing cache/service; constrain the final frame in Dart; reject unresolved or
+failed configuration before materialisation. Native Phase A validates final
+set/clear inputs and prepares detached configuration before applying the same
+descriptor to retained views. Do not add another pass, queue or per-frame exchange.
+
+Before expanded admission, require these finite groups:
+
+1. Corresponding Natively checks for the executed expanded Flutter fixture groups:
+   field/default types, OR-enabled/exclusive actions, style precedence/null/clear,
+   unsized five-layout cases, exact explicit constraints/padding and real lifecycle.
+2. v4 independent golden bytes/capacity/capability/invalid-input cases; legacy v1–v3
+   controls; metric versus colour keys, cache hits without native queries and failed
+   batch atomicity. Scoped wrapper identity/dependencies/one-commit failure/retry.
+3. One paired independent native configuration/fit/state selection per platform,
+   followed by one expanded public-runtime demo flow on each. Unsized main controls,
+   real tap/hold/cancel, AX, state/style updates, covered/removal, identity and reload/
+   restart; real pointer/hardware-focus checks only through available genuine input.
+4. Affected shared-owner regressions, architecture/API audit and release builds.
+   Reuse unchanged first-slice evidence. Do not infer native success from Flutter.
+
+Stop if detached/live parity, genuine focus, native feedback, content hosting or
+failure-before-publication cannot be demonstrated. No unsupported fields are
+silently admitted; full production readiness remains blocked while a required
+content/resource or public-semantic choice remains unresolved.
+
+### H4. One concrete remaining proposal — not Accepted
+
+**Recommended decision:** retain the approved projected-text strategy; add an
+explicit glyph-icon projection strategy and a distinct native composed-content
+strategy only after the gates below. Do not silently flatten layout widgets or
+pretend MaterialButton is a ViewGroup. Approval of this package, including its
+intentional limitations, is the one remaining owner architectural/public decision.
+It does not request H1–H3 approval again.
+
+#### Glyph resource and public mapping (proposal only)
+
+Admit the pinned `IconData(codePoint, {fontFamily, fontPackage,
+matchTextDirection = false, fontFamilyFallback})` identity and
+`Icon(IconData? icon, {key, size, color, semanticLabel, textDirection,
+applyTextScaling})`. Non-null data initially requires one explicitly registered
+bundled font family; a non-null fallback list is not admitted. Null Icon occupies
+its resolved square without a glyph. `size` resolves Icon → button iconSize →
+24; colour resolves explicit Icon → button iconColor → button
+foreground → native tint. `applyTextScaling` defaults false; true applies local
+linear scale once. The full pinned Icon constructor also contains `fill`, `weight`,
+`grade`, `opticalSize`, `shadows`, `blendMode`, `fontWeight`: defer variation/weight
+to the existing font resolver's separately verified variable-font contract; do not
+admit shadow/blend rendering without a mapped native contract. No SF Symbol or
+Android named drawable substitutes for the caller's code point.
+
+Reuse CLI asset packaging, bootstrap readiness, existing native font resolvers
+and measurement-context identity. Extend packaging to an immutable manifest of
+package/family, bundled resource URI and SHA-256; register it synchronously before
+the runtime admits icon fitting. UIKit CoreText font registration and Android
+Typeface asset loading resolve the same resource; native glyph rasterisation
+produces a template UIImage/Drawable at the requested logical square. Native
+leaf rasterisation is not Dart structural layout. Missing family/glyph/hash fails
+before fitting/publication; asynchronous decoration `loadImage` is unsuitable.
+The manifest/rasterisation generation participates in the existing opaque
+measurement context identity. Restart retires the generation; reload retains
+unchanged resources. No second environment channel or icon service/cache.
+
+Proposed `.icon` adds `IconAlignment? iconAlignment` with start default, true
+leading/trailing resolved using local direction, and real mounted Icon/label
+Elements. Label follows H2; native configuration owns icon-title arrangement.
+UIKit maps image/imagePlacement/imagePadding; installed Android MaterialButton
+maps icon/iconGravity/iconSize/iconPadding. Use a native gap of 8 logical units
+as an explicit common proposal, rather than claiming all scaled Flutter gap
+behaviour. Icon semantic text contributes to the one button label; no second
+accessible image inside the control. This first resource proposal does not introduce
+IconTheme/Data; their complete pinned inventory and inherited aspect mapping remain
+a later finite admission gate. It therefore has no unapproved IconTheme dependency.
+
+**Separate proposed v5 measurement profile:** new optional
+`*_icon_button_measurement_abi_version()` returns 5; old capabilities keep 3/4.
+Same entry point/header, mappingVersion 3 and context/response record shape;
+opaque context identity includes the immutable manifest and rasteriser mapping.
+A fit carries the entire v4 descriptor followed by this extension at B = 136+S
+(where S is the existing four UTF-8 lengths):
+
+| Offset from B | Field |
+|---|---|
+| 0..3 | u8 tag (1 glyph, 2 empty square), u8 placement (0 leading, 1 trailing), u8 mirror (0/1), zero reserved u8 |
+| 4 | LE u32 Unicode scalar; tag 2 requires zero |
+| 8, 16 | LE f64 resolved square size and native image-title gap; finite nonnegative |
+| 24 | LE u32 resolved ARGB tint (appearance only) |
+| 28, 30 | LE u16 font weight (400 initially), zero reserved u16 |
+| 32 | LE u32 canonical resource-ID UTF-8 byte length R, at most 65535 |
+| 36..67 | 32-byte source SHA-256; tag 2 requires zeros |
+| 68 | R UTF-8 resource-ID bytes; tag 2 requires R=0 |
+
+Record length 204+S+R; maximum 327879. Fit response remains 52 bytes per result,
+capacity 16+52*N; context capacity remains 131126. Check exact lengths, version,
+scalar excluding surrogates, tag/reserved values, resource/hash/context match,
+finite metrics and capacity before native preparation. No changes to v4 records.
+Typed key includes resource/hash/scalar/size/gap/placement/mirror/context; tint
+and semantics remain appearance inputs. Detached/live/Phase A use one resolver;
+failed resource/configuration leaves the previous batch and resource references
+unchanged. These exact bytes are a proposal, not deployed ABI.
+
+#### Composed content and public-semantic limits (proposal only)
+
+For Padding/Align/Row/Column and other admitted noninteractive content, recommend
+an explicit second physical strategy: UIKit UIControl containing one UIView
+content compartment; Android native FrameLayout control with one content
+compartment, managed MaterialShapeDrawable/RippleDrawable and platform input.
+The latter deliberately replaces the MaterialButton strategy for composed
+content; it is not a hidden change to projected text. Existing LayoutNodes and
+Dart constraints compute child frames and outer padding/style limits. Existing
+registry/materialisation/Phase A owns parent insertion and atomic replacement.
+Native tracking, pressed/focus/hover/long-click, cancellation and accessibility
+remain platform-owned. Reject nested interactive/focusable descendants before
+publication. Merge admitted child labels into one button accessibility node.
+Strategy changes retain compatible logical Element/State/keys but replace the
+incompatible native view once; updates within a strategy retain native identity.
+Removal/covering clears targets through existing route/lifecycle ownership.
+
+Gate this strategy on independently verified native fitting/content-parent,
+press-cancel/scroll arbitration, disabled long-only interaction, focus/AX and
+atomic failure on **both** platforms. UIControl and FrameLayout do not themselves
+prove an equivalent native button interaction contract. If either gate fails,
+keep composed content deferred; do not add another gesture scheduler or emulate
+UIKit with Dart. No production class for this strategy is approved now.
+
+| Exact proposed admission | Native mapping / explicit limitation |
+|---|---|
+| `shape: WidgetStateProperty<OutlinedBorder?>?`, `side: WidgetStateProperty<BorderSide?>?` and corresponding styleFrom values | Only `RoundedRectangleBorder({side = BorderSide.none, borderRadius = BorderRadius.zero})`, uniform existing BorderSide, circular equal corner radii initially. UIKit configuration background cornerRadius/stroke; Android shapeAppearanceModel/stroke. Arbitrary ShapeBorder paths, unequal/elliptical corners and border interpolation remain deferred. No guessed radius. |
+| `tapTargetSize: MaterialTapTargetSize.shrinkWrap`, `visualDensity: VisualDensity.standard` | Visual and native hit rectangle equals allocated frame. Flutter padded targets/nonstandard density remain deferred: expanding a parent-owned hit area needs approved overlap/AX routing. Android TouchDelegate is evidence of an owner, not permission to add routing. |
+| `bool? isSemanticButton = true` (default constructor only) | false removes UIKit button trait; Android AX class becomes View while preserving clickable action, label and enabled state. Never hide the accessible control. Actual initial/disabled/activation AX snapshots on both platforms gate admission. |
+| `bool? enableFeedback` | null/true leaves platform defaults; false disables Android sound/haptic flags, with release/native-input evidence. UIKit plain UIButton produces no Natively-synthesised sound/haptic; visual native feedback remains. No false promise to suppress OS accessibility feedback. |
+| `Clip? clipBehavior` | none/hardEdge for the composed compartment through native clipping; antiAlias variants remain deferred until an exact native mapping is verified. Projected title arrangement stays platform-owned. |
+| `WidgetStateProperty<MouseCursor?>? mouseCursor` | Native default only initially. Android PointerIcon requires API 24 fallback; explicit Flutter cursor classes need a complete value mapping, and UIKit hover does not establish it. Defer explicit cursors rather than ignore them. |
+| `shadowColor`, `surfaceTintColor`, `elevation`, `animationDuration`, `splashFactory`, `backgroundBuilder`, `foregroundBuilder` | Not admitted for exact cross-platform Flutter rendering semantics. Native managed feedback remains authoritative. Do not expose even zero/false convenience values as ignored parameters. Composed content does not implicitly admit Flutter layer builders. |
+
+Platform contracts used for this proposal are Apple's
+[UIButton.Configuration](https://developer.apple.com/documentation/uikit/uibutton/configuration-swift.struct)
+and [UIControl](https://developer.apple.com/documentation/uikit/uicontrol), Android's
+[MaterialButton](https://developer.android.com/reference/com/google/android/material/button/MaterialButton),
+[Typeface](https://developer.android.com/reference/android/graphics/Typeface),
+[TouchDelegate](https://developer.android.com/reference/android/view/TouchDelegate)
+and [PointerIcon](https://developer.android.com/reference/android/view/PointerIcon).
+These API capabilities support the proposed mapping; unresolved platform assumptions
+remain the gates above, rather than asserted compatibility.
+
+Owner decision required: accept or revise this exact resource/v5, composed-host
+and public-semantic package. Its implementation remains unapproved. Approved
+H1–H3 work and its independent tests continue. A–F stay Accepted; H4 stays
+Proposed, ADR-0036 remains Proposed/BLOCKED, and AppBar stays separately blocked.

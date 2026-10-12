@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-11",
+  "simulatorUDID": "A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B",
+  "device": "iPhone 17 Pro",
+  "runtime": {
+    "name": "iOS 26.0",
+    "version": "26.0",
+    "buildversion": "23A343",
+    "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-0",
+    "supportedArchitectures": [
+      "arm64"
+    ]
+  },
+  "xcode": "Xcode 27.0\nBuild version 27A266a",
+  "compileSDK": "iPhoneSimulator27.0",
+  "scheme": "NativelyIos",
+  "layer": "Native Swift package XCTest on genuine UIKit simulator; not public Dart runtime acceptance",
+  "firstResultBundle": "/tmp/natively-text-button-native-fitting.xcresult",
+  "firstExitCode": 65,
+  "firstVerboseDiagnostics": "Xcode collected failure diagnostics for 600 seconds after all three test methods completed; test results themselves are recorded separately.",
+  "secondResultBundle": "/tmp/natively-text-button-constraint-control.xcresult",
+  "secondSelection": "One new independent constraint control plus eight affected legacy native text tests; none of the initial three rerun.",
+  "secondDiagnostics": "-collect-test-diagnostics never (assertions unchanged)",
+  "settingsChanged": false,
+  "sdkForInitialSupplementalValidators": "Dart 3.13.5 from PATH",
+  "sdkForCanonicalValidators": "/tmp/natively-phase15-flutter-oracle/bin/cache/dart-sdk/bin/dart (3.13.2)"
+}

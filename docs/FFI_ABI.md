@@ -322,6 +322,16 @@ An empty string passed to `clipboard_set_text` clears Natively's plain-text clip
 
 ## Native Text Measurement Protocol (`NATM` / `NATR`)
 
+Owner-approved [ADR-0037](adr/0037-button-content-projection-and-native-fitting.md)
+specifies the exact separately tagged NATM/NATR v3 button/context extension and
+optional `natively_<platform>_measurement_abi_version` capability. Its tables,
+statuses, capacity checks and failed-batch no-cache rule are authoritative for
+that extension. Both hosts advertise capability 3 for the verified experimental
+direct-plain-Text profile; see the [implementation evidence](tasks/stage_2_text_button_evidence/README.md).
+Text continues to use the v1/v2 formats below,
+and absence/wrong capability must reject new button operations without disabling
+legacy text/generic Button. Mutation v5 and both NATE formats are unchanged.
+
 Native text measurement operates through a dedicated, synchronous binary ABI on both platforms:
 
 ```c

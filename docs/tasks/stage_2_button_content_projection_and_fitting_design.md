@@ -3,6 +3,21 @@
 **Status: READY FOR OWNER ARCHITECTURAL REVIEW.** Design proposal only; no
 architecture, measurement ABI, public API or implementation approval is implied.
 
+The historical candidate below was subsequently approved as decisions A–F in
+[Accepted ADR-0037](../adr/0037-button-content-projection-and-native-fitting.md)
+by the project owner on 2026-10-11, with separate bounded implementation approval.
+The original investigation status and findings below remain historical evidence;
+implementation initially stopped at the G4 UIKit fitting gate. The owner-approved
+narrow amendment and subsequent G1–G7 completion are recorded in the
+[implementation record](stage_2_text_button_implementation.md). That first
+experimental admission does not broaden this historical design's scope.
+
+The coordinated continuation separately accepts H1/H2 and approves H3 in
+[ADR-0037 H](../adr/0037-button-content-projection-and-native-fitting.md#h-expanded-button-contract--partially-accepted).
+That later implementation and its open expanded verification gates are recorded
+in the implementation record. H4 remains Proposed; this historical design and
+its original status are preserved.
+
 This advances the two blockers in the [TextButton ownership preflight](stage_2_text_button_widget_child_ownership_preimplementation.md).
 That record remains BLOCKED and unchanged. Its alternative of splitting every
 Text Element from its physical adapter is not selected here. Recommend a

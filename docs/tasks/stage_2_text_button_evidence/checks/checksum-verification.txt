@@ -1,0 +1,7 @@
+PASS: 180 distinct manifest/checksum entries independently verified.
+Authored source/contract/demo/evidence-index files: 54.
+Local Markdown links: 240; heading anchors: 30; authored whitespace: PASS; git diff --check: PASS.
+HEAD/branch/index unchanged; staging area empty; .gitignore and navigation exclusions preserved.
+Historical candidate/assertions/first failure/ledger match the original correction baseline.
+The older emulator log append is excluded; original accepted bytes remain an exact prefix.
+Self-referential manifest/checksum/verification files are intentionally excluded from SHA256SUMS.

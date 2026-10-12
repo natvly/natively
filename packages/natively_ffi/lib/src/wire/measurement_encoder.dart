@@ -5,7 +5,60 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'measurement_decoder.dart';
 import 'measurement_protocol.dart';
+
+/// Tagged whole-control fitting input. No text sentinel or appearance-only fields.
+class NativeConfiguredButtonRequest {
+  const NativeConfiguredButtonRequest({
+    required this.context,
+    required this.title,
+    this.family = 1,
+    this.style = 1,
+    this.fontFamily = '',
+    this.fontSize = 14,
+    this.fontWeight = 400,
+    this.fontStyle = 0,
+    this.direction = 1,
+    this.alignment = 0,
+    this.linePolicy = 0,
+    this.textScale = 1,
+    this.minWidth = 0,
+    this.maxWidth = -1,
+    this.minHeight = 0,
+    this.maxHeight = -1,
+    this.brightness = 1,
+    this.paddingMode = 0,
+    this.paddingLeft = 0,
+    this.paddingTop = 0,
+    this.paddingRight = 0,
+    this.paddingBottom = 0,
+  });
+
+  final NativeConfiguredButtonContext context;
+  final String title;
+  final int family;
+  final int style;
+  final String fontFamily;
+  final double fontSize;
+  final int fontWeight;
+  final int fontStyle;
+  final int direction;
+  final int alignment;
+  final int linePolicy;
+  final double textScale;
+  final double minWidth;
+  final double maxWidth;
+  final double minHeight;
+  final double maxHeight;
+  final int brightness;
+
+  final int paddingMode;
+  final double paddingLeft;
+  final double paddingTop;
+  final double paddingRight;
+  final double paddingBottom;
+}
 
 /// Measurement-affecting style metrics for a single span within a [NativeMeasurementRequest].
 class NativeMeasurementSpan {
@@ -109,6 +162,168 @@ class NativeMeasurementRequest {
 /// Little-Endian binary format defined in ADR-0012.
 class NativelyMeasurementEncoder {
   const NativelyMeasurementEncoder();
+
+  Uint8List encodeButtonContext({int version = 3}) {
+    final data = _buttonHeader(1, 12, version);
+    data.setUint32(16, 12, Endian.little);
+    data.setUint16(24, 1, Endian.little);
+    data.setUint16(26, 1, Endian.little);
+    return data.buffer.asUint8List();
+  }
+
+  Uint8List encodeButtons(
+    List<NativeConfiguredButtonRequest> requests, {
+    int? version,
+  }) {
+    final wireVersion =
+        version ??
+        (requests.isNotEmpty && requests.first.context.mappingVersion == 2
+            ? 4
+            : 3);
+    final fixedLength = wireVersion == 4 ? 136 : 100;
+    final strings = <List<List<int>>>[];
+    var payload = 0;
+    for (final request in requests) {
+      request.context.validate();
+      bool bounds(double min, double max) =>
+          min.isFinite &&
+          min >= 0 &&
+          (max == -1 || (max.isFinite && max >= min));
+      if (request.context.mappingVersion != (wireVersion == 4 ? 2 : 1) ||
+          (request.paddingMode != 0 && request.paddingMode != 1) ||
+          (wireVersion == 3 && request.paddingMode != 0) ||
+          ![
+            request.paddingLeft,
+            request.paddingTop,
+            request.paddingRight,
+            request.paddingBottom,
+          ].every(
+            (v) => v.isFinite && v >= 0 && (request.paddingMode == 1 || v == 0),
+          ) ||
+          request.family != 1 ||
+          request.style != 1 ||
+          request.linePolicy != 0 ||
+          request.fontWeight < 100 ||
+          request.fontWeight > 900 ||
+          request.fontWeight % 100 != 0 ||
+          request.fontStyle < 0 ||
+          request.fontStyle > 1 ||
+          request.direction < 0 ||
+          request.direction > 1 ||
+          request.alignment < 0 ||
+          request.alignment > 3 ||
+          request.brightness < 0 ||
+          request.brightness > 1 ||
+          request.title.contains('\n') ||
+          request.title.contains('\r') ||
+          !request.fontSize.isFinite ||
+          request.fontSize <= 0 ||
+          !request.textScale.isFinite ||
+          request.textScale <= 0 ||
+          !(request.fontSize * request.textScale).isFinite ||
+          !bounds(request.minWidth, request.maxWidth) ||
+          !bounds(request.minHeight, request.maxHeight)) {
+        throw ArgumentError('Invalid configured-button fitting input.');
+      }
+      final encoded = [
+        request.context.resourceIdentity,
+        request.context.locale,
+        request.title,
+        request.fontFamily,
+      ].map(utf8.encode).toList(growable: false);
+      for (final value in encoded) {
+        if (value.length > 65535) {
+          throw ArgumentError('Button string exceeds u16 UTF-8 length.');
+        }
+      }
+      strings.add(encoded);
+      payload +=
+          fixedLength +
+          encoded.fold<int>(0, (sum, bytes) => sum + bytes.length);
+      if (payload > 0xffffffff) {
+        throw ArgumentError('Button batch payload exceeds u32.');
+      }
+    }
+    final data = _buttonHeader(requests.length, payload, wireVersion);
+    final bytes = data.buffer.asUint8List();
+    var offset = 16;
+    for (var i = 0; i < requests.length; i++) {
+      final request = requests[i];
+      final values = strings[i];
+      final length =
+          fixedLength + values.fold<int>(0, (sum, bytes) => sum + bytes.length);
+      data.setUint32(offset, length, Endian.little);
+      data.setUint16(offset + 4, 1, Endian.little);
+      data.setUint16(offset + 8, request.family, Endian.little);
+      data.setUint16(offset + 10, request.style, Endian.little);
+      data.setUint32(
+        offset + 12,
+        request.context.mappingVersion,
+        Endian.little,
+      );
+      data.setUint64(
+        offset + 16,
+        request.context.metricContextSerial,
+        Endian.little,
+      );
+      var cursor = offset + 24;
+      void string(List<int> value) {
+        data.setUint16(cursor, value.length, Endian.little);
+        cursor += 2;
+        bytes.setRange(cursor, cursor + value.length, value);
+        cursor += value.length;
+      }
+
+      void number(double value) {
+        data.setFloat64(cursor, value, Endian.little);
+        cursor += 8;
+      }
+
+      string(values[0]);
+      string(values[1]);
+      number(request.context.density);
+      string(values[2]);
+      string(values[3]);
+      number(request.fontSize);
+      data.setUint16(cursor, request.fontWeight, Endian.little);
+      data.setUint8(cursor + 2, request.fontStyle);
+      data.setUint8(cursor + 3, request.direction);
+      data.setUint8(cursor + 4, request.alignment);
+      data.setUint8(cursor + 5, request.linePolicy);
+      cursor += 8;
+      number(request.textScale);
+      number(request.minWidth);
+      number(request.maxWidth);
+      number(request.minHeight);
+      number(request.maxHeight);
+      data.setUint8(cursor, request.brightness);
+      cursor += 4;
+      if (wireVersion == 4) {
+        data.setUint8(cursor, request.paddingMode);
+        cursor += 4;
+        number(request.paddingLeft);
+        number(request.paddingTop);
+        number(request.paddingRight);
+        number(request.paddingBottom);
+      }
+      offset += length;
+    }
+    return bytes;
+  }
+
+  ByteData _buttonHeader(int count, int payload, int version) {
+    if (version != 3 && version != 4) {
+      throw ArgumentError("Unsupported button measurement version.");
+    }
+    if (count < 0 || count > 0xffffffff) {
+      throw ArgumentError('Button count exceeds u32.');
+    }
+    return ByteData(16 + payload)
+      ..setUint32(0, NativelyMeasurementProtocol.requestMagic, Endian.little)
+      ..setUint32(4, version, Endian.little)
+      ..setUint32(8, count, Endian.little)
+      ..setUint32(12, payload, Endian.little);
+  }
 
   /// Encodes [requests] into a contiguous [Uint8List] wire buffer.
   Uint8List encode(List<NativeMeasurementRequest> requests) {

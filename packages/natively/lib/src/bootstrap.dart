@@ -315,6 +315,8 @@ class NativelySession {
     required this.runtimeSession,
     required this.eventBridge,
     required this.measurementService,
+    required this._errorZone,
+    this._queryButtonContext,
     this._ingress,
     required Widget initialApp,
     required MediaQueryData initialMediaQuery,
@@ -336,6 +338,8 @@ class NativelySession {
   final _AppLinkIngress? _ingress;
   final MeasurementCache? measurementCache;
   final MetricsReportFn? reportMetrics;
+  final Zone _errorZone;
+  final ConfiguredButtonMeasurementContext Function()? _queryButtonContext;
   bool _isClosed = false;
 
   Widget _currentApp;
@@ -350,9 +354,26 @@ class NativelySession {
   /// The active default text direction configured for the root scope.
   TextDirection get currentTextDirection => _currentTextDirection;
 
+  bool _refreshConfiguredButtonContext() {
+    final query = _queryButtonContext;
+    if (query == null) return true;
+
+    try {
+      final context = query();
+      context.validate();
+      rootElement.updateMeasurementContext(context);
+      return true;
+    } catch (error, stack) {
+      rootElement.updateMeasurementContext(null);
+      _errorZone.handleUncaughtError(error, stack);
+      return false;
+    }
+  }
+
   /// Deterministically updates the root widget for repeated [runApp] calls.
   void updateRoot(Widget newApp) {
     if (_isClosed) return;
+    if (!_refreshConfiguredButtonContext()) return;
     _currentApp = newApp;
     rootElement.update(
       NativeControlRoot(
@@ -394,7 +415,12 @@ class NativelySession {
         'Invalid environment textScaleFactor: ${data.textScaleFactor}.',
       );
     }
+    final previousContext = rootElement.measurementContext;
+    if (!_refreshConfiguredButtonContext()) return;
     if (_currentMediaQueryData == data && _currentTextDirection == direction) {
+      if (previousContext != rootElement.measurementContext) {
+        runtimeSession.requestFlush();
+      }
       return;
     }
     _currentMediaQueryData = data;
@@ -433,6 +459,7 @@ class NativelySession {
     measurementCache?.clear();
     Clipboard.reset();
     runtimeSession.close();
+    rootElement.updateMeasurementContext(null);
     if (identical(_activeSession, this)) _activeSession = null;
   }
 }
@@ -670,12 +697,22 @@ void _runApp(Widget app) {
           int revision,
           NativeNode boundary,
           Map<NativeNodeId, NativeNode> candidateNodes,
+          Map<NativeNodeId, NativeNode> coupledNodes,
           Set<NativeNodeId> candidatePresentationRoots,
         })
       >{};
   var mounted = false;
   NativelySession? sessionRef;
+  final queryButtonContext = bindings.measurementAbiVersion?.call() == 3
+      ? measurementService.queryButtonContext
+      : null;
+  final errorZone = Zone.current;
   try {
+    if (queryButtonContext != null) {
+      final context = queryButtonContext();
+      context.validate();
+      root.updateMeasurementContext(context);
+    }
     mounted = true;
     root.mount(null, null);
     layoutOwner.rootNode = root.layoutNode;
@@ -808,6 +845,7 @@ void _runApp(Widget app) {
                   candidateNodes: {
                     for (final id in request.candidateIds) id: target[id]!,
                   },
+                  coupledNodes: root.publicationCoupledNodes(identity),
                   candidatePresentationRoots: target.presentationRootIds
                       .intersection(request.candidateIds),
                 );
@@ -857,18 +895,18 @@ void _runApp(Widget app) {
 
         if (descriptor.eventType == '__natively_environment__' &&
             payload is List<int>) {
+          late final NativeEnvironmentSnapshot snapshot;
           try {
             final byteData = Uint8List.fromList(payload);
-            final snapshot = NativeEnvironmentCodec.decodeRoot(byteData);
-            final newMediaQuery = snapshotToMediaQueryData(snapshot);
-            final newTextDirection = snapshot.textDirection == 0
-                ? TextDirection.rtl
-                : TextDirection.ltr;
-
-            sessionRef?.updateEnvironment(newMediaQuery, newTextDirection);
+            snapshot = NativeEnvironmentCodec.decodeRoot(byteData);
           } catch (_) {
             // Malformed environment transport input is rejected safely.
+            return;
           }
+          sessionRef?.updateEnvironment(
+            snapshotToMediaQueryData(snapshot),
+            snapshot.textDirection == 0 ? TextDirection.rtl : TextDirection.ltr,
+          );
           return;
         }
 
@@ -920,6 +958,7 @@ void _runApp(Widget app) {
                 baseline,
                 targetBoundary: pending.boundary,
                 candidateNodes: pending.candidateNodes,
+                coupledNodes: pending.coupledNodes,
                 candidatePresentationRoots: pending.candidatePresentationRoots,
               );
               if (!engine.promotePublishedSnapshot(baseline, promoted)) return;
@@ -996,7 +1035,11 @@ void _runApp(Widget app) {
     runtimeSession = pendingRuntime = RuntimeSession(
       adapter: adapter,
       engine: engine,
-      reassembleTree: () => reassemble(root),
+      reassembleTree: () {
+        if (sessionRef?._refreshConfiguredButtonContext() != false) {
+          reassemble(root);
+        }
+      },
       disposeTree: () {
         final active = _activeSession;
         if (active?.runtimeSession == runtimeSession) {
@@ -1055,6 +1098,8 @@ void _runApp(Widget app) {
       runtimeSession: runtimeSession,
       eventBridge: eventBridge,
       measurementService: measurementService,
+      errorZone: errorZone,
+      queryButtonContext: queryButtonContext,
       ingress: ingress,
       initialApp: app,
       initialMediaQuery: initialMediaQuery,
@@ -1107,7 +1152,7 @@ void _runApp(Widget app) {
   }
 }
 
-class _NoOpMeasurementService implements IntrinsicMeasurementService {
+class _NoOpMeasurementService extends IntrinsicMeasurementService {
   const _NoOpMeasurementService();
 
   @override

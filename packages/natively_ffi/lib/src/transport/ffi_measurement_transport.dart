@@ -41,6 +41,7 @@ class FfiMeasurementTransport {
 
   int _nativeCrossingCount = 0;
   int _measuredLeafCount = 0;
+  int _contextQueryCount = 0;
 
   /// Number of host FFI crossings made for measurement.
   int get nativeCrossingCount => _nativeCrossingCount;
@@ -48,10 +49,13 @@ class FfiMeasurementTransport {
   /// Total number of leaves measured across the host boundary.
   int get measuredLeafCount => _measuredLeafCount;
 
+  int get contextQueryCount => _contextQueryCount;
+
   /// Resets instrumentation counters.
   void resetMetrics() {
     _nativeCrossingCount = 0;
     _measuredLeafCount = 0;
+    _contextQueryCount = 0;
   }
 
   /// Measures a batch of text requests across the C ABI boundary.
@@ -67,20 +71,86 @@ class FfiMeasurementTransport {
       );
     }
 
-    final reqBytes = encoder.encode(requests);
-    final reqPtr = _malloc(reqBytes.length);
-    if (reqPtr == nullptr) {
-      throw NativelyHostException(
-        NativeHostErrorCode.errorNullPointer.code,
-        'Failed to allocate memory for native measurement request buffer',
-      );
-    }
-
-    // Response capacity: header + records + safety margin
     final respCap =
         NativelyMeasurementProtocol.headerLength +
-        (requests.length * NativelyMeasurementProtocol.resultRecordLength) +
+        requests.length * NativelyMeasurementProtocol.resultRecordLength +
         64;
+    final bytes = _exchange(encoder.encode(requests), respCap, requests.length);
+    final results = decoder.decode(bytes);
+    if (results.length != requests.length) {
+      throw StateError('Native text measurement result count mismatch.');
+    }
+    for (final result in results) {
+      if (result.status != 0) {
+        throw NativelyHostException(
+          result.status,
+          'Native text measurement failed.',
+        );
+      }
+    }
+    return results;
+  }
+
+  void _requireButtons({int version = 3}) {
+    if (bindings.measurementAbiVersion?.call() != 3 ||
+        (version == 4 &&
+            bindings.styledButtonMeasurementAbiVersion?.call() != 4) ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'Host does not support configured-button measurement ABI $version.',
+      );
+    }
+  }
+
+  NativeConfiguredButtonContext queryButtonContext() {
+    final version = bindings.styledButtonMeasurementAbiVersion?.call() == 4
+        ? 4
+        : 3;
+    _requireButtons(version: version);
+    _contextQueryCount++;
+    return decoder.decodeButtonContext(
+      _exchange(
+        encoder.encodeButtonContext(version: version),
+        NativelyMeasurementProtocol.buttonContextResponseCapacity,
+        0,
+      ),
+      version: version,
+    );
+  }
+
+  List<NativeMeasurementResult> measureButtonBatch(
+    List<NativeConfiguredButtonRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final version = requests.first.context.mappingVersion == 2 ? 4 : 3;
+    _requireButtons(version: version);
+    final bytes = encoder.encodeButtons(requests);
+    final response = _exchange(
+      bytes,
+      16 + 52 * requests.length,
+      requests.length,
+    );
+    return decoder.decodeButtons(
+      response,
+      requests
+          .map((request) => request.context.metricContextSerial)
+          .toList(growable: false),
+      version: version,
+    );
+  }
+
+  Uint8List _exchange(Uint8List reqBytes, int respCap, int leaves) {
+    final measureFn = bindings.measureText;
+    if (measureFn == null) {
+      throw UnsupportedError('Native measurement is unavailable.');
+    }
+    final reqPtr = _malloc(reqBytes.length);
+    if (reqPtr == nullptr) {
+      throw const NativelyHostException(
+        -1,
+        'Failed to allocate measurement request.',
+      );
+    }
     final respPtr = _malloc(respCap);
     if (respPtr == nullptr) {
       _free(reqPtr);
@@ -102,8 +172,9 @@ class FfiMeasurementTransport {
 
     try {
       reqPtr.asTypedList(reqBytes.length).setAll(0, reqBytes);
+      outLenPtr.value = 0;
       _nativeCrossingCount++;
-      _measuredLeafCount += requests.length;
+      _measuredLeafCount += leaves;
 
       final status = measureFn(
         reqPtr,
@@ -121,26 +192,13 @@ class FfiMeasurementTransport {
       }
 
       final bytesWritten = outLenPtr.value;
-      final respBytes = Uint8List.fromList(respPtr.asTypedList(bytesWritten));
-      final decodedResults = decoder.decode(respBytes);
-
-      if (decodedResults.length != requests.length) {
-        throw StateError(
-          'Host returned ${decodedResults.length} measurement results, expected ${requests.length}',
+      if (bytesWritten < 16 || bytesWritten > respCap) {
+        throw const NativelyWireFormatException(
+          'Native measurement out-length exceeds allocated capacity.',
+          0,
         );
       }
-
-      for (var i = 0; i < decodedResults.length; i++) {
-        final result = decodedResults[i];
-        if (result.status != 0) {
-          throw NativelyHostException(
-            result.status,
-            'Native host measurement result #$i failed with error code ${result.status}',
-          );
-        }
-      }
-
-      return decodedResults;
+      return Uint8List.fromList(respPtr.asTypedList(bytesWritten));
     } finally {
       _free(reqPtr);
       _free(respPtr);

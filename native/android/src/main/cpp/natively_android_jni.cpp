@@ -7,6 +7,7 @@
 #include <cmath>
 #include <random>
 #include <string>
+#include <limits>
 
 #include "natively_android.h"
 #include "natively_ingress_store.h"
@@ -297,6 +298,16 @@ int32_t natively_android_apply_mutations(const uint8_t* buffer, uint64_t length)
 }
 
 __attribute__((visibility("default")))
+uint32_t natively_android_measurement_abi_version(void) {
+    return 3;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_styled_button_measurement_abi_version(void) {
+    return 4;
+}
+
+__attribute__((visibility("default")))
 int32_t natively_android_measure_text(
     const uint8_t* request_bytes,
     uint64_t request_len,
@@ -304,10 +315,12 @@ int32_t natively_android_measure_text(
     uint64_t response_capacity,
     uint64_t* out_response_len
 ) {
+    if (out_response_len != nullptr) *out_response_len = 0;
     if (request_bytes == nullptr || response_bytes == nullptr || out_response_len == nullptr) {
         return -1; // NATIVELY_ERROR_NULL_POINTER
     }
-    if (request_len < 16) {
+    if (request_len < 16 || request_len > std::numeric_limits<int32_t>::max() ||
+        response_capacity > std::numeric_limits<int32_t>::max()) {
         return -2; // NATIVELY_ERROR_INVALID_LENGTH
     }
     if (gettid() != getpid()) {
@@ -336,13 +349,17 @@ int32_t natively_android_measure_text(
     }
 
     jlong result = env->CallStaticLongMethod(s_bridge_class, s_measure_text_mid, req_direct, resp_direct);
+    const bool failed = env->ExceptionCheck();
+    if (failed) env->ExceptionClear();
     env->DeleteLocalRef(req_direct);
     env->DeleteLocalRef(resp_direct);
     release_jni_env(attached);
 
+    if (failed) return -105;
     if (result < 0) {
         return (int32_t)result;
     }
+    if (static_cast<uint64_t>(result) > response_capacity) return -107;
     *out_response_len = (uint64_t)result;
     return 0; // NATIVELY_OK
 }

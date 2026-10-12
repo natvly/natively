@@ -719,6 +719,130 @@ final class NativelyIosTests: XCTestCase {
         negBuffer.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .invalidGeometry) }
     }
 
+    #if canImport(UIKit)
+    private func configuredButtonProperties() throws -> [String: NativelyValue] {
+        let context = try NativelyMeasurementHost.currentButtonContext()
+        return ["title": .stringValue("Continue"), "enabled": .boolValue(true),
+            "buttonFamily": .intValue(1), "buttonStyle": .intValue(1), "buttonMappingVersion": .intValue(1),
+            "buttonMetricContext": .intValue(Int64(context.serial)),
+            "buttonDensity": .doubleValue(context.density), "buttonResourceIdentity": .stringValue(context.resource),
+            "buttonLocale": .stringValue(context.locale), "buttonFontSize": .doubleValue(14),
+            "buttonTextScale": .doubleValue(1), "buttonFontWeight": .intValue(400), "buttonFontStyle": .intValue(0),
+            "textDirection": .intValue(1), "buttonAlignment": .intValue(0), "buttonLinePolicy": .intValue(0),
+            "buttonBrightness": .intValue(1)]
+    }
+
+    func testConfiguredButtonAdmissionPreparationAndRetainedUpdates() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        let root = controller.view!
+        host.rootView = root
+        defer { window.isHidden = true }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let properties = try configuredButtonProperties()
+        let settings = properties.map { NativelyCommand.setProperty(id: 901, name: $0.key, value: $0.value) }
+        XCTAssertEqual(apply([.createNode(id: 901, viewType: "TextButton")] + settings + [
+            .setFrame(id: 901, x: 10, y: 20, width: 180, height: 60),
+            .registerEvent(id: 901, eventType: "onPressed")]), .ok)
+        let button = try XCTUnwrap(host.registry[901] as? UIButton)
+        XCTAssertEqual(button.configuration?.title, "Continue")
+        XCTAssertEqual(button.frame, CGRect(x: 10, y: 20, width: 180, height: 60))
+        XCTAssertEqual(host.registry.count, 1)
+        XCTAssertEqual(host.mountContentRoot(901), .ok)
+        host.eventDispatcher = testEventDispatcher
+        sEventCount = 0
+        XCTAssertEqual(button.allTargets.count, 1)
+        XCTAssertEqual(button.actions(forTarget: host, forControlEvent: .touchUpInside), ["handleButtonTap:"])
+        // This package runner has no UIApplicationMain; hosted genuine input is G7.
+        host.triggerEvent(nodeId: 901, eventType: "onPressed")
+        XCTAssertEqual(sEventCount, 1)
+
+        XCTAssertEqual(apply([.setFrame(id: 901, x: 90, y: 90, width: 20, height: 12),
+            .setProperty(id: 901, name: "buttonFontSize", value: .doubleValue(0))]), .invalidPropertyType)
+        XCTAssertEqual(button.frame, CGRect(x: 10, y: 20, width: 180, height: 60))
+        XCTAssertEqual(button.configuration?.title, "Continue")
+        XCTAssertEqual(apply([.setProperty(id: 901, name: "unknown", value: .nullValue)]), .invalidPropertyType)
+        XCTAssertEqual(apply([.setProperty(id: 901, name: "buttonFontSize", value: .nullValue)]), .invalidPropertyType)
+        XCTAssertEqual(apply([.setProperty(id: 901, name: "buttonMetricContext", value: .intValue(0))]), .invalidPropertyType)
+        XCTAssertEqual(apply([.createNode(id: 902, viewType: "TextButton")]), .invalidPropertyType)
+        XCTAssertNil(host.registry[902])
+        XCTAssertEqual(apply([.createNode(id: 903, viewType: "UILabel"),
+            .insertChild(parentId: 901, childId: 903, index: 0)]), .invalidParent)
+        XCTAssertNil(host.registry[903])
+
+        button.isHighlighted = true
+        XCTAssertEqual(apply([.setProperty(id: 901, name: "title", value: .stringValue("Updated")),
+            .setProperty(id: 901, name: "buttonFontSize", value: .nullValue),
+            .setProperty(id: 901, name: "buttonFontSize", value: .doubleValue(28)),
+            .setProperty(id: 901, name: "textColor", value: .colorValue(0xffff0000)),
+            .setProperty(id: 901, name: "textColor", value: .nullValue),
+            .setProperty(id: 901, name: "semanticsLabel", value: .stringValue("Next step")),
+            .setProperty(id: 901, name: "enabled", value: .boolValue(false)),
+            .unregisterEvent(id: 901, eventType: "onPressed")]), .ok)
+        XCTAssertTrue(host.registry[901] === button)
+        XCTAssertTrue(button.isHighlighted)
+        XCTAssertFalse(button.isEnabled)
+        XCTAssertEqual(button.configuration?.title, "Updated")
+        XCTAssertNil(button.configuration?.baseForegroundColor)
+        XCTAssertEqual(button.accessibilityLabel, "Next step")
+        XCTAssertEqual(apply([.setProperty(id: 901, name: "enabled", value: .boolValue(true)),
+            .registerEvent(id: 901, eventType: "onPressed")]), .ok)
+        host.triggerEvent(nodeId: 901, eventType: "onPressed")
+        XCTAssertEqual(sEventCount, 2)
+        XCTAssertEqual(apply([.unregisterEvent(id: 901, eventType: "onPressed"), .deleteNode(id: 901)]), .ok)
+        XCTAssertNil(button.configurationUpdateHandler)
+        XCTAssertNil(host.registry[901])
+        // A configured object must never contaminate the generic control pool.
+        XCTAssertEqual(apply([.createNode(id: 904, viewType: "UIButton")]), .ok)
+        XCTAssertFalse(host.registry[904] === button)
+        XCTAssertNil((host.registry[904] as? UIButton)?.configuration)
+        // Each create/delete interval is prepared independently, even with ID reuse.
+        let transient = properties.map { NativelyCommand.setProperty(id: 905, name: $0.key, value: $0.value) }
+        XCTAssertEqual(apply([.createNode(id: 905, viewType: "TextButton")] + transient + [
+            .deleteNode(id: 905), .createNode(id: 905, viewType: "TextButton")] + transient + [
+            .deleteNode(id: 905), .createNode(id: 905, viewType: "UIButton")]), .ok)
+        XCTAssertNil((host.registry[905] as? UIButton)?.configuration)
+        XCTAssertEqual(apply([.createNode(id: 906, viewType: "TextButton"), .deleteNode(id: 906)]), .invalidPropertyType)
+        XCTAssertNil(host.registry[906])
+    }
+
+    func testMeasurementContextNotificationsUseExistingEqualGeometryEvent() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        let root = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        host.rootView = root
+        host.eventDispatcher = testEventDispatcher
+        sEventCount = 0
+        XCTAssertFalse(host.updateEnvironment())
+        let context = try NativelyMeasurementHost.currentButtonContext()
+        XCTAssertEqual(sEventCount, 0, "A query cannot emit an environment event")
+        NotificationCenter.default.post(name: NSLocale.currentLocaleDidChangeNotification, object: nil)
+        XCTAssertEqual(sEventCount, 1)
+        XCTAssertEqual(sReceivedEventType, "__natively_environment__")
+        let first = sReceivedPayload
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        XCTAssertEqual(sEventCount, 2)
+        XCTAssertEqual(sReceivedPayload, first)
+        NotificationCenter.default.post(name: UIContentSizeCategory.didChangeNotification, object: nil)
+        XCTAssertEqual(sEventCount, 3)
+        XCTAssertEqual(try NativelyMeasurementHost.currentButtonContext(), context)
+        host.reset()
+        let count = sEventCount
+        NotificationCenter.default.post(name: NSLocale.currentLocaleDidChangeNotification, object: nil)
+        XCTAssertEqual(sEventCount, count)
+        host.rootView = root
+        XCTAssertGreaterThan(try NativelyMeasurementHost.currentButtonContext().serial, context.serial)
+    }
+    #endif
+
     // Helper to serialize commands to binary wire format for tests
     private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
         var payload = Data()
@@ -2384,6 +2508,25 @@ final class NativelyIosTests: XCTestCase {
         // jumpTo cancels active animation
         scrollView.jumpTo(logicalOffset: 100.0, animated: false)
         XCTAssertEqual(scrollView.currentLogical, 100.0)
+    }
+
+    func testScrollTouchDeliveryPreservesNativeButtonFeedbackAndControlArbitration() {
+        let scrollView = NativelyScrollView()
+        let nativeDefault = UIScrollView()
+        let textButton = NativelyConfiguredButton(type: .system)
+
+        XCTAssertFalse(scrollView.delaysContentTouches)
+        XCTAssertTrue(scrollView.canCancelContentTouches)
+        XCTAssertTrue(scrollView.touchesShouldCancel(in: textButton))
+        XCTAssertTrue(scrollView.touchesShouldCancel(in: UIButton(type: .system)))
+
+        // Text editing and slider tracking keep UIKit's default policy.
+        for view in [UITextField(), UISlider(), UIView()] {
+            XCTAssertEqual(
+                scrollView.touchesShouldCancel(in: view),
+                nativeDefault.touchesShouldCancel(in: view)
+            )
+        }
     }
 
     func testScrollAnimationInterruptionReportsActualOffsetExactlyOnce() {

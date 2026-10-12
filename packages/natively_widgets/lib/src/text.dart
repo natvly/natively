@@ -198,7 +198,7 @@ class Text extends NativeControl {
           textSpan!,
           defaultStyle: style,
         );
-        final metricRuns = flattened.toMetricRuns(root.textScaleFactor);
+        final metricRuns = flattened.toMetricRuns(node.textScaleFactor);
         final rootMetrics =
             style?.metricsIdentity ?? const TextMetricsIdentity();
 
@@ -225,6 +225,23 @@ class Text extends NativeControl {
           node.runs = const [];
         }
       }
+    }
+  }
+
+  @override
+  void updateLayoutContext(
+    BuildContext context,
+    LayoutNode node,
+    NativeControlRootElement root,
+  ) {
+    if (node is! IntrinsicLeafLayoutNode) return;
+
+    // Rendering and measurement must read the same nearest media scope, even
+    // when a const Text is retained and only its inherited dependency changes.
+    node.textScaleFactor = MediaQuery.maybeTextScaleFactorOf(context) ?? 1.0;
+    if (textSpan != null) {
+      final flattened = FlattenedText.fromSpan(textSpan!, defaultStyle: style);
+      node.runs = flattened.toMetricRuns(node.textScaleFactor);
     }
   }
 

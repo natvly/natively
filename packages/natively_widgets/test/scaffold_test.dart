@@ -847,7 +847,7 @@ void main() {
   });
 }
 
-class _ScaffoldTextMeasurement implements IntrinsicMeasurementService {
+class _ScaffoldTextMeasurement extends IntrinsicMeasurementService {
   int calls = 0;
 
   @override

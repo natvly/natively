@@ -19,6 +19,12 @@ abstract final class NativelyMeasurementProtocol {
   /// Current protocol ABI version. Version 1 remains a host-supported legacy format.
   static const int version = 2;
 
+  /// Separately negotiated configured-button/context framing (ADR-0037).
+  static const int configuredButtonVersion = 3;
+  static const int styledButtonVersion = 4;
+  static const int buttonResultRecordLength = 52;
+  static const int buttonContextResponseCapacity = 131126;
+
   /// Fixed header length in bytes.
   static const int headerLength = 16;
 

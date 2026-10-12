@@ -27,10 +27,14 @@ export 'src/wire/encoder.dart' show BinaryMutationBatchEncoder;
 export 'src/wire/environment_wire.dart'
     show NativeEnvironmentCodec, NativeEnvironmentSnapshot;
 export 'src/wire/measurement_decoder.dart'
-    show NativeMeasurementResult, NativelyMeasurementDecoder;
+    show
+        NativeMeasurementResult,
+        NativeConfiguredButtonContext,
+        NativelyMeasurementDecoder;
 export 'src/wire/measurement_encoder.dart'
     show
         NativeMeasurementRequest,
+        NativeConfiguredButtonRequest,
         NativeMeasurementSpan,
         NativelyMeasurementEncoder;
 export 'src/wire/measurement_protocol.dart' show NativelyMeasurementProtocol;

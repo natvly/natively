@@ -352,7 +352,7 @@ abstract class Element implements BuildContext {
 
   /// Inflates the given widget into a new element and mounts it as a child.
   Element inflateWidget(Widget newWidget, Object? newSlot) {
-    final newChild = newWidget.createElement();
+    final newChild = scopedChildElement(newWidget) ?? newWidget.createElement();
     try {
       newChild.mount(this, newSlot);
       return newChild;
@@ -365,6 +365,15 @@ abstract class Element implements BuildContext {
       rethrow;
     }
   }
+
+  /// Opt-in logical content selection before a native/layout leaf is registered.
+  /// Ordinary branches return null; scoped owners validate each admitted wrapper.
+  Element? scopedChildElement(Widget child) =>
+      parent?.scopedChildElement(child);
+
+  /// Completes normal component reconciliation inside an opted-in content scope.
+  /// The scope may schedule its configuration through the existing dirty queue.
+  void scopedChildReconciled() => parent?.scopedChildReconciled();
 
   /// Deactivates and permanently unmounts the child element.
   void deactivateChild(Element child) {

@@ -13,7 +13,16 @@ import 'package:natively_foundation/natively_foundation.dart'
 import 'package:natively_framework/natively_framework.dart'
     show StatefulElement;
 import 'package:natively_layout/natively_layout.dart'
-    show LayoutNode, MultiChildLayoutNode, StackLayoutNode, StackFit;
+    show
+        LayoutNode,
+        MultiChildLayoutNode,
+        StackLayoutNode,
+        StackFit,
+        IntrinsicMeasurementService,
+        MeasurementRequest,
+        MeasurementResult,
+        ConfiguredButtonMeasurementContext,
+        ConfiguredButtonMeasurementRequest;
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart'
@@ -447,6 +456,15 @@ class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
 }
 
 class _MockBindings implements NativelyFfiBindings {
+  int? buttonAbi;
+
+  @override
+  int Function()? get styledButtonMeasurementAbiVersion => null;
+
+  @override
+  int Function()? get measurementAbiVersion =>
+      buttonAbi == null ? null : () => buttonAbi!;
+
   _MockBindings({
     this.abiVer = nativelyWireAbiVersion,
     this.hostReady = 1,
@@ -883,13 +901,67 @@ class _PublicationGroup extends NativeControl {
 }
 
 class _PublicationLeaf extends NativeControl {
-  const _PublicationLeaf();
+  const _PublicationLeaf({this.onPressed});
+
+  final void Function()? onPressed;
 
   @override
   NativeViewType get viewType => const NativeViewType('UIView');
 
   @override
   Map<String, NativeValue> get properties => const {};
+
+  @override
+  Map<String, Function> get callbacks => {'onPressed': ?onPressed};
+}
+
+class _CoupledPublicationRoot extends StatefulWidget {
+  const _CoupledPublicationRoot(this.onReady);
+
+  final void Function(_CoupledPublicationState) onReady;
+
+  @override
+  State<_CoupledPublicationRoot> createState() => _CoupledPublicationState();
+}
+
+class _CoupledPublicationState extends State<_CoupledPublicationRoot> {
+  bool removed = false;
+  int taps = 0;
+  int removedTaps = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onReady(this);
+  }
+
+  void remove() => setState(() => removed = true);
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topLeft,
+    child: _PublicationGroup(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!removed)
+            SizedBox(
+              key: const ValueKey('removed'),
+              width: 100,
+              height: 50,
+              child: _PublicationLeaf(onPressed: () => removedTaps++),
+            ),
+
+          SizedBox(
+            key: const ValueKey('retained'),
+            width: 100,
+            height: 50,
+            child: _PublicationLeaf(onPressed: () => taps++),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 Uint8List _publicationEvent(
@@ -987,7 +1059,325 @@ class _FailingState extends State<_FailingWidget> {
   }
 }
 
+class _ButtonContextMeasurement extends IntrinsicMeasurementService {
+  int serial = 1;
+  int contextQueries = 0;
+  int fits = 0;
+  bool failContext = false;
+  String locale = 'en';
+
+  @override
+  ConfiguredButtonMeasurementContext queryButtonContext() {
+    contextQueries++;
+    if (failContext) throw StateError('context unavailable');
+    return ConfiguredButtonMeasurementContext(
+      platform: 1,
+      mappingVersion: 1,
+      metricContextSerial: serial,
+      density: 2,
+      locale: locale,
+      resourceIdentity: 'native fixture',
+    );
+  }
+
+  @override
+  MeasurementResult measureButton(ConfiguredButtonMeasurementRequest request) {
+    expect(request.context.metricContextSerial, serial);
+    expect(request.context.locale, locale);
+    fits++;
+    return const MeasurementResult(size: Size(82, 31));
+  }
+
+  @override
+  MeasurementResult measure(MeasurementRequest request) =>
+      const MeasurementResult(size: Size(50, 20));
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList();
+}
+
 void main() {
+  group('configured button context bootstrap', () {
+    test(
+      'seed before fit, native equal-packet context refresh and no polling',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final measurement = _ButtonContextMeasurement();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: measurement,
+        );
+        runApp(const TextButton(onPressed: null, child: Text('Save')));
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final id = session.engine.committedSnapshot.nodes.values
+            .singleWhere((node) => node.viewType.value == 'TextButton')
+            .id;
+        expect(measurement.contextQueries, 1);
+        expect(measurement.fits, 1);
+        final before = bindings.applyCount;
+        final environment = NativeEnvironmentCodec.encodeRoot(
+          bindings.queryEnvironment()!,
+        );
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          environment,
+        );
+        adapter.drain();
+        expect(measurement.contextQueries, 2);
+        expect(measurement.fits, 1);
+        expect(bindings.applyCount, before);
+
+        measurement.serial = 2;
+        measurement.locale = 'fr';
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          environment,
+        );
+        adapter.drain();
+        expect(measurement.contextQueries, 3);
+        expect(measurement.fits, 2);
+        expect(bindings.applyCount, before + 1);
+        final node = session.engine.committedSnapshot.nodes[id]!;
+        expect(
+          node.properties['buttonMetricContext'],
+          const NativeValue.int(2),
+        );
+        expect(node.properties['buttonLocale'], const NativeValue.string('fr'));
+        session.engine.flush();
+        expect(measurement.contextQueries, 3);
+        expect(measurement.fits, 2);
+      },
+    );
+
+    test(
+      'refresh failure reports, blocks commit and recovers with equal media',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final measurement = _ButtonContextMeasurement();
+        final errors = <Object>[];
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: measurement,
+        );
+        runZonedGuarded(() {
+          runApp(const TextButton(onPressed: null, child: Text('Save')));
+          adapter.drain();
+        }, (error, _) => errors.add(error));
+        final session = activeSessionForTesting!;
+        final before = session.engine.committedSnapshot;
+        final commits = bindings.applyCount;
+        final environment = NativeEnvironmentCodec.encodeRoot(
+          bindings.queryEnvironment()!,
+        );
+        measurement.failContext = true;
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          environment,
+        );
+        expect(errors, hasLength(1));
+        expect(session.rootElement.measurementContext, isNull);
+        expect(session.engine.flush, throwsUnsupportedError);
+        expect(session.engine.committedSnapshot, same(before));
+        expect(bindings.applyCount, commits);
+        measurement.failContext = false;
+        measurement.serial = 2;
+        bindings.dispatchNativeEvent(
+          0,
+          '__natively_environment__',
+          environment,
+        );
+        adapter.drain();
+        expect(errors, hasLength(1));
+        expect(session.rootElement.measurementContext!.metricContextSerial, 2);
+        expect(
+          session.engine.committedSnapshot.nodes.keys.toSet(),
+          before.nodes.keys.toSet(),
+        );
+        expect(bindings.applyCount, commits + 1);
+        expect(session.engine.dirtyQueue.hasLiveScheduledWork, isFalse);
+      },
+    );
+
+    test(
+      'reload refresh retains identity; restart clears context and seeds anew',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final measurement = _ButtonContextMeasurement();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: measurement,
+        );
+        const button = TextButton(
+          onPressed: null,
+          child: Text('Save', key: ValueKey('title')),
+        );
+        runApp(button);
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final before = session.engine.committedSnapshot.nodes.keys.toSet();
+        measurement.serial = 2;
+        adapter.reassembleHook!();
+        adapter.drain();
+        expect(measurement.contextQueries, 2);
+        expect(session.engine.committedSnapshot.nodes.keys.toSet(), before);
+        adapter.restartHook!();
+        expect(session.isClosed, isTrue);
+        expect(activeSessionForTesting, isNull);
+        measurement.serial = 3;
+        runApp(button);
+        adapter.drain();
+        expect(
+          activeSessionForTesting!
+              .rootElement
+              .measurementContext!
+              .metricContextSerial,
+          3,
+        );
+        expect(measurement.contextQueries, 3);
+      },
+    );
+
+    test(
+      'legacy capability supports ordinary Text and generic Button, rejects configured type',
+      () {
+        final bindings = _MockBindings();
+        final adapter = _FakeAdapter();
+        final measurement = _ButtonContextMeasurement();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: measurement,
+        );
+        runApp(const Text('Ordinary'));
+        adapter.drain();
+        runApp(const Button(label: 'Generic', onPressed: null));
+        adapter.drain();
+        expect(measurement.contextQueries, 0);
+        expect(measurement.fits, 0);
+        activeSessionForTesting!.close();
+        expect(
+          () => runApp(const TextButton(onPressed: null, child: Text('Save'))),
+          throwsUnsupportedError,
+        );
+        expect(measurement.contextQueries, 0);
+      },
+    );
+  });
+  test('bootstrap publishes coupled removal only after exact native proof', () {
+    final bindings = _MockBindings();
+    final adapter = _FakeAdapter();
+    setBootstrapTestOverrides(bindings: bindings, adapter: adapter);
+    late _CoupledPublicationState state;
+    runApp(_CoupledPublicationRoot((ready) => state = ready));
+    final session = activeSessionForTesting!;
+    adapter.drain();
+    final original = session.engine.committedSnapshot;
+    final parent = original.nodes.values.singleWhere(
+      (node) => node.children.length == 2,
+    );
+    final retainedId = parent.children.last;
+    final removedId = parent.children.first;
+    NativeHostElement? retainedElement;
+    void inspect(Element element) {
+      if (element is NativeHostElement && element.nativeId == retainedId) {
+        retainedElement = element;
+      }
+      element.visitChildren(inspect);
+    }
+
+    inspect(session.rootElement);
+    final originalElement = retainedElement;
+    expect(originalElement, isNotNull);
+    expect(parent.frame, const Rect.fromLTWH(0, 0, 100, 100));
+    expect(original[retainedId]!.frame, const Rect.fromLTWH(0, 50, 100, 50));
+    final baselineBatchCount = bindings.batches.length;
+
+    state.remove();
+    adapter.drain();
+    expect(session.engine.committedSnapshot, same(original));
+    final handoff = bindings.batches.skip(baselineBatchCount).toList();
+    final open = handoff
+        .expand((batch) => batch.mutations)
+        .whereType<PublicationOpenMutation>()
+        .single;
+    final stage = handoff
+        .expand((batch) => batch.mutations)
+        .whereType<PublicationStageMutation>()
+        .single;
+    expect(open.oldRootId, removedId);
+    expect(stage.mutations, isEmpty);
+    expect(
+      handoff.expand((batch) => batch.mutations).whereType<SetFrameMutation>(),
+      isEmpty,
+    );
+
+    bindings.dispatchNativeEvent(
+      open.identity.boundaryNodeId.value,
+      'publication',
+      _publicationEvent(open.identity, stage.stageRevision, 1, 2),
+    );
+    bindings.failCommit = true;
+    expect(adapter.drain, throwsStateError);
+    expect(session.engine.committedSnapshot, same(original));
+    bindings.failCommit = false;
+    session.engine.flush();
+    adapter.drain();
+    final publish = bindings.batches
+        .expand((batch) => batch.mutations)
+        .whereType<PublicationPublishMutation>()
+        .single;
+    expect(session.engine.committedSnapshot, same(original));
+    expect(publish.mutations.whereType<CreateNodeMutation>(), isEmpty);
+    expect(
+      publish.mutations
+          .whereType<SetFrameMutation>()
+          .map((mutation) => mutation.id)
+          .toSet(),
+      {parent.id, retainedId},
+    );
+
+    bindings.dispatchNativeEvent(
+      open.identity.boundaryNodeId.value,
+      'publication',
+      _publicationEvent(open.identity, stage.stageRevision + 1, 2, 4),
+    );
+    expect(session.engine.committedSnapshot, same(original));
+    bindings.dispatchNativeEvent(
+      open.identity.boundaryNodeId.value,
+      'publication',
+      _publicationEvent(open.identity, stage.stageRevision, 2, 4),
+    );
+    final published = session.engine.committedSnapshot;
+    expect(published[removedId], isNull);
+    expect(published[parent.id]!.frame, const Rect.fromLTWH(0, 0, 100, 50));
+    expect(published[retainedId]!.frame, const Rect.fromLTWH(0, 0, 100, 50));
+    expect(state.mounted, isTrue);
+    inspect(session.rootElement);
+    expect(retainedElement, same(originalElement));
+    expect(retainedElement!.mounted, isTrue);
+    bindings.dispatchNativeEvent(removedId.value, 'onPressed', Uint8List(0));
+    expect(state.removedTaps, 0);
+    bindings.dispatchNativeEvent(retainedId.value, 'onPressed', Uint8List(0));
+    expect(state.taps, 1);
+    bindings.dispatchNativeEvent(
+      open.identity.boundaryNodeId.value,
+      'publication',
+      _publicationEvent(open.identity, stage.stageRevision, 2, 4),
+    );
+    expect(session.engine.committedSnapshot, same(published));
+  });
+
   for (final reverse in [false, true]) {
     test(
       'bootstrap promotes two pending no-slot publications: reverse=$reverse',

@@ -2,10 +2,43 @@
 //
 // Conforms to docs/FFI_ABI.md and ADR-0012.
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'measurement_protocol.dart';
 import 'protocol.dart';
+
+/// Native UI-owned profile/resource identity returned by a kind-0 query.
+class NativeConfiguredButtonContext {
+  const NativeConfiguredButtonContext({
+    required this.platform,
+    required this.mappingVersion,
+    required this.metricContextSerial,
+    required this.density,
+    required this.locale,
+    required this.resourceIdentity,
+  });
+
+  final int platform;
+  final int mappingVersion;
+  final int metricContextSerial;
+  final double density;
+  final String locale;
+  final String resourceIdentity;
+
+  void validate() {
+    if ((platform != 1 && platform != 2) ||
+        (mappingVersion != 1 && mappingVersion != 2) ||
+        metricContextSerial <= 0 ||
+        metricContextSerial > 0x7fffffffffffffff ||
+        !density.isFinite ||
+        density <= 0 ||
+        locale.isEmpty ||
+        resourceIdentity.isEmpty) {
+      throw ArgumentError('Invalid native configured-button context.');
+    }
+  }
+}
 
 /// Decoded native text measurement result from the platform host.
 class NativeMeasurementResult {
@@ -49,6 +82,105 @@ class NativeMeasurementResult {
 /// Decodes binary measurement response buffers into [NativeMeasurementResult]s.
 class NativelyMeasurementDecoder {
   const NativelyMeasurementDecoder();
+
+  NativeConfiguredButtonContext decodeButtonContext(
+    Uint8List bytes, {
+    int version = 3,
+  }) {
+    _buttonEnvelope(bytes, 1, version);
+    final record = _ButtonResponseReader(bytes, 16, bytes.length);
+    final end = _buttonRecord(record, 0);
+    if (end != bytes.length) record.fail('Trailing button context bytes.');
+    final result = NativeConfiguredButtonContext(
+      platform: record.u32(),
+      mappingVersion: record.u32(),
+      metricContextSerial: record.u64(),
+      density: record.f64(),
+      locale: record.string(),
+      resourceIdentity: record.string(),
+    );
+    if (record.offset != end) {
+      record.fail('Noncanonical button context record.');
+    }
+    try {
+      result.validate();
+      if (result.mappingVersion != (version == 4 ? 2 : 1)) {
+        throw ArgumentError('Wrong mapping version.');
+      }
+    } on ArgumentError {
+      record.fail('Invalid button context.');
+    }
+    return result;
+  }
+
+  List<NativeMeasurementResult> decodeButtons(
+    Uint8List bytes,
+    List<int> serials, {
+    int version = 3,
+  }) {
+    _buttonEnvelope(bytes, serials.length, version);
+    final results = <NativeMeasurementResult>[];
+    var offset = 16;
+    for (final serial in serials) {
+      final record = _ButtonResponseReader(bytes, offset, bytes.length);
+      final end = _buttonRecord(record, 1);
+      if (end - offset != 52) record.fail('Noncanonical button fit record.');
+      final width = record.f64();
+      final height = record.f64();
+      if (record.u64() != 0 || record.f64() != 0) {
+        record.fail('Button baseline/reserved fields must be zero.');
+      }
+      if (record.u64() != serial || serial <= 0) {
+        record.fail('Stale button context serial.');
+      }
+      if (!width.isFinite || width < 0 || !height.isFinite || height < 0) {
+        record.fail('Invalid native button dimensions.');
+      }
+      results.add(NativeMeasurementResult(width: width, height: height));
+      offset = end;
+    }
+    if (offset != bytes.length) {
+      throw NativelyWireFormatException('Trailing button fit bytes.', offset);
+    }
+    return results;
+  }
+
+  void _buttonEnvelope(Uint8List bytes, int count, int version) {
+    final record = _ButtonResponseReader(bytes, 0, bytes.length);
+    if (record.u32() != NativelyMeasurementProtocol.responseMagic ||
+        record.u32() != version ||
+        (version != 3 && version != 4)) {
+      record.fail('Invalid button response magic/version.');
+    }
+    if (record.u32() != count ||
+        record.u32() != bytes.length - 16 ||
+        count > (bytes.length - 16) ~/ 12) {
+      record.fail('Invalid button response count/payload.');
+    }
+  }
+
+  int _buttonRecord(_ButtonResponseReader reader, int kind) {
+    final start = reader.offset;
+    final length = reader.u32();
+    if (length < 12 || length > reader.limit - start) {
+      reader.fail('Truncated button response record.');
+    }
+    reader.limit = start + length;
+    if (reader.u16() != kind || reader.u16() != 0) {
+      reader.fail('Unexpected button kind/flags.');
+    }
+    final status = reader.i32();
+    if (status != 0) {
+      if (length != 12 || status < -106 || status > -101) {
+        reader.fail('Invalid button error record.');
+      }
+      throw NativelyHostException(
+        status,
+        'Native configured-button measurement failed.',
+      );
+    }
+    return start + length;
+  }
 
   /// Decodes [bytes] into a list of [NativeMeasurementResult]s.
   List<NativeMeasurementResult> decode(Uint8List bytes) {
@@ -129,5 +261,73 @@ class NativelyMeasurementDecoder {
     }
 
     return results;
+  }
+}
+
+// Bounds are checked before every unaligned read and strict UTF-8 conversion.
+class _ButtonResponseReader {
+  _ButtonResponseReader(this.bytes, this.offset, this.limit)
+    : data = ByteData.sublistView(bytes);
+
+  final Uint8List bytes;
+  final ByteData data;
+  int offset;
+  int limit;
+
+  Never fail(String message) =>
+      throw NativelyWireFormatException(message, offset);
+
+  void require(int length) {
+    if (length > limit - offset) fail('Truncated button response.');
+  }
+
+  int u16() {
+    require(2);
+    final value = data.getUint16(offset, Endian.little);
+    offset += 2;
+    return value;
+  }
+
+  int u32() {
+    require(4);
+    final value = data.getUint32(offset, Endian.little);
+    offset += 4;
+    return value;
+  }
+
+  int i32() {
+    require(4);
+    final value = data.getInt32(offset, Endian.little);
+    offset += 4;
+    return value;
+  }
+
+  int u64() {
+    require(8);
+    final value = data.getUint64(offset, Endian.little);
+    offset += 8;
+    return value;
+  }
+
+  double f64() {
+    require(8);
+    final value = data.getFloat64(offset, Endian.little);
+    offset += 8;
+    return value;
+  }
+
+  String string() {
+    final length = u16();
+    require(length);
+    try {
+      final value = utf8.decode(
+        bytes.sublist(offset, offset + length),
+        allowMalformed: false,
+      );
+      offset += length;
+      return value;
+    } on FormatException {
+      fail('Invalid button UTF-8.');
+    }
   }
 }

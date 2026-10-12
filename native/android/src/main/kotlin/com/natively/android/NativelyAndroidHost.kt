@@ -1,5 +1,6 @@
 package com.natively.android
 
+import com.google.android.material.button.MaterialButton
 import android.animation.ValueAnimator
 import android.app.UiModeManager
 import android.content.BroadcastReceiver
@@ -637,6 +638,16 @@ class NativelyAndroidHost(
     private fun isPublicationBlocked(nodeId: Long): Boolean =
         publicationHolds.values.any { isInOldPublication(nodeId, it.open.oldRootId) }
 
+    private fun publicationChildOwner(open: NativelyCommand.PublicationOpen): NativelyViewGroup? {
+        val boundary = if (open.scopeKind == 1) rootView else registry[open.boundaryNodeId]
+
+        // Canonical scroll insertion owns children in this existing container.
+        // Only the approved no-slot removal uses that mapping for publication.
+        return if (boundary is NativelyScrollView && open.candidateRootId == 0L) {
+            boundary.contentContainer
+        } else boundary as? NativelyViewGroup
+    }
+
     private fun validatePublicationOpen(open: NativelyCommand.PublicationOpen): NativelyWireError {
         if (open.sessionEpoch != navigationEpoch || navigationEpoch == 0L) {
             return NativelyWireError.PUBLICATION_STALE_EPOCH
@@ -667,8 +678,8 @@ class NativelyAndroidHost(
             return NativelyWireError.PUBLICATION_BASELINE_MISMATCH
         }
 
-        val boundary = if (open.scopeKind == 1) rootView else registry[open.boundaryNodeId]
-        if (boundary !is NativelyViewGroup ||
+        val boundary = publicationChildOwner(open)
+        if (boundary == null ||
             (open.scopeKind == 0 && open.boundaryNodeId == 0L) ||
             (open.scopeKind == 1 && open.boundaryNodeId != 0L)) {
             return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
@@ -690,7 +701,12 @@ class NativelyAndroidHost(
             return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
         }
         if (oldView?.hasFocus() == true && existing == null) {
-            return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+            // Idle ordinary button focus can end through Android's existing
+            // local barrier. Editors, subtrees and active presses retain their
+            // independent native terminal requirements.
+            val idleButtonRemoval = open.scopeKind == 0 && open.candidateRootId == 0L &&
+                oldView is Button && !oldView.isPressed
+            if (!idleButtonRemoval) return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
         }
         return NativelyWireError.OK
     }
@@ -710,8 +726,7 @@ class NativelyAndroidHost(
             }
             return
         }
-        val boundary = (if (open.scopeKind == 1) rootView else registry.getValue(open.boundaryNodeId))
-            as NativelyViewGroup
+        val boundary = requireNotNull(publicationChildOwner(open))
         val oldView = if (open.oldRootId == 0L) null else registry.getValue(open.oldRootId)
         val previousDescendantFocusability = (oldView as? ViewGroup)?.descendantFocusability
 
@@ -732,6 +747,7 @@ class NativelyAndroidHost(
             boundary.blockPublishedChildInput(oldView)
             oldView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             oldView.isFocusable = false
+            if (oldView is Button && oldView.hasFocus()) oldView.clearFocus()
         }
         if (oldView is ViewGroup) oldView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         refreshPrimaryNavigationOwner()
@@ -777,7 +793,7 @@ class NativelyAndroidHost(
         val activity = context as? androidx.fragment.app.FragmentActivity
             ?: return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
         if (activity.isDestroyed || activity.supportFragmentManager.isStateSaved ||
-            !hold.boundary.isAttachedToWindow) {
+            !hold.boundary.isAttachedToWindow || publicationChildOwner(open) !== hold.boundary) {
             return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
         }
 
@@ -955,6 +971,7 @@ class NativelyAndroidHost(
     private fun isPublicationDrawable(boundaryId: Long, state: PublicationStageState): Boolean {
         val hold = publicationHolds[boundaryId] ?: return false
         val activity = context as? androidx.fragment.app.FragmentActivity ?: return false
+        if (publicationChildOwner(hold.open) !== hold.boundary) return false
         if (state.command.candidateRootId == 0L) {
             val old = hold.oldView ?: return false
             return !activity.isDestroyed && !activity.supportFragmentManager.isStateSaved &&
@@ -1039,6 +1056,9 @@ class NativelyAndroidHost(
         }
 
         val boundary = hold.boundary
+        if (publicationChildOwner(hold.open) !== boundary) {
+            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
         val oldId = hold.open.oldRootId
         val oldIndex = hold.oldView?.let(boundary::indexOfChild) ?: -1
         val publishedOrder = childrenMap[publish.boundaryNodeId]
@@ -1072,6 +1092,22 @@ class NativelyAndroidHost(
         var oldRemoveCount = 0
         val normalized = ArrayList<NativelyCommand>()
 
+        fun retainedRemovalGeometry(id: Long): Boolean {
+            if (publish.candidateRootId != 0L || id !in registry ||
+                id in stagedNodeOwners || isInOldPublication(id, oldId)) return false
+            var current: Long? = id
+            while (current != null) {
+                val node = current
+                if (node in pageNavigators || publicationHolds.values.any { other ->
+                        other.open.boundaryNodeId != publish.boundaryNodeId &&
+                            (node == other.open.boundaryNodeId || node == other.open.oldRootId)
+                    }) return false
+                if (node == publish.boundaryNodeId) return true
+                current = nodeParents[node]
+            }
+            return false
+        }
+
         for (mutation in publish.mutations) {
             when (mutation) {
                 is NativelyCommand.CreateNode -> {
@@ -1081,14 +1117,27 @@ class NativelyAndroidHost(
                 is NativelyCommand.SetFrame -> {
                     if (mutation.id in stagedIds) {
                         if (stageFrames[mutation.id] != mutation) return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
-                    } else normalized.add(mutation)
+                    } else {
+                        if (!retainedRemovalGeometry(mutation.id)) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                        normalized.add(mutation)
+                    }
                 }
                 is NativelyCommand.SetProperty -> {
                     if (mutation.id in stagedIds) {
                         if (stageProperties[mutation.id to mutation.name] != mutation) {
                             return NativelyWireError.INVALID_PUBLICATION
                         }
-                    } else normalized.add(mutation)
+                    } else {
+                        if (!retainedRemovalGeometry(mutation.id) ||
+                            mutation.id != publish.boundaryNodeId ||
+                            mutation.name !in setOf("contentWidth", "contentHeight",
+                                "preparedScrollMin", "preparedScrollMax")) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                        normalized.add(mutation)
+                    }
                 }
                 is NativelyCommand.RegisterEvent -> {
                     if (mutation.id in stagedIds) {
@@ -1438,6 +1487,8 @@ class NativelyAndroidHost(
     /**
      * Parent-child relationship tracking in the native host.
      */
+    private val configuredButtonProperties = HashMap<Long, Map<String, NativelyValue>>()
+
     val childrenMap = HashMap<Long, MutableList<Long>>()
     val nodeParents = HashMap<Long, Long>()
 
@@ -1515,7 +1566,7 @@ class NativelyAndroidHost(
                     value.addView(view)
                 }
             }
-            updateEnvironment()
+            refreshMeasurementEnvironment()
         }
 
     var currentWindowInsets: WindowInsets? = null
@@ -1810,6 +1861,14 @@ class NativelyAndroidHost(
     }
 
     fun updateEnvironment(): Boolean {
+        return updateEnvironment(forceMeasurementContext = false)
+    }
+
+    internal fun refreshMeasurementEnvironment(): Boolean {
+        return updateEnvironment(forceMeasurementContext = true)
+    }
+
+    private fun updateEnvironment(forceMeasurementContext: Boolean): Boolean {
         val snapshot = sampleEnvironment()
         if (snapshot.logicalWidth <= 0.0 || snapshot.logicalHeight <= 0.0) {
             // Transient detach/unmeasured states are not valid Dart viewport
@@ -1822,7 +1881,7 @@ class NativelyAndroidHost(
                 (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden()
             }
         }
-        if (lastEnvironmentSnapshot == snapshot) {
+        if (!forceMeasurementContext && lastEnvironmentSnapshot == snapshot) {
             return false
         }
         if (lastEnvironmentSnapshot?.platformBrightness != snapshot.platformBrightness ||
@@ -2003,7 +2062,8 @@ class NativelyAndroidHost(
                     opening.any { it.candidateRootId == command.id })) {
                 return NativelyWireError.INVALID_PUBLICATION
             }
-            if (command is NativelyCommand.SetFrame && command.id in heldBoundaries) {
+            if (command is NativelyCommand.SetFrame && command.id in heldBoundaries &&
+                command.id != publishingBoundary) {
                 return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
             }
         }
@@ -2024,6 +2084,11 @@ class NativelyAndroidHost(
                 else -> "UIView"
             }
         }
+        configuredButtonProperties.keys.forEach { shadowTypes[it] = "TextButton" }
+        val shadowButtonProperties = configuredButtonProperties.mapValues { HashMap(it.value) }.toMutableMap()
+        val changedButtons = LinkedHashSet<Long>()
+        val buttonCreations = HashMap<Long, Int>()
+        val deletedButtonCreations = HashMap<Int, Map<String, NativelyValue>>()
         val shadowParents = HashMap(nodeParents)
         val shadowChildren = HashMap<Long, MutableList<Long>>()
         for ((id, list) in childrenMap) {
@@ -2044,7 +2109,7 @@ class NativelyAndroidHost(
         // ---------------------------------------------------------------------
         // Phase A: Validate complete batch against shadow state
         // ---------------------------------------------------------------------
-        for (cmd in commands) {
+        for ((commandIndex, cmd) in commands.withIndex()) {
             when (cmd) {
                 is NativelyCommand.PublicationOpen -> Unit
                 is NativelyCommand.PublicationStage -> return NativelyWireError.INVALID_PUBLICATION
@@ -2122,6 +2187,11 @@ class NativelyAndroidHost(
                     shadowNodes.add(cmd.id)
                     shadowTypes[cmd.id] = type
                     shadowChildren[cmd.id] = ArrayList()
+                    if (type == "TextButton") {
+                        shadowButtonProperties[cmd.id] = HashMap()
+                        changedButtons.add(cmd.id)
+                        buttonCreations[cmd.id] = commandIndex
+                    }
                 }
 
                 is NativelyCommand.DeleteNode -> {
@@ -2141,6 +2211,11 @@ class NativelyAndroidHost(
                     shadowNodes.remove(cmd.id)
                     shadowTypes.remove(cmd.id)
                     shadowChildren.remove(cmd.id)
+                    buttonCreations.remove(cmd.id)?.let { creation ->
+                        shadowButtonProperties[cmd.id]?.let { deletedButtonCreations[creation] = it }
+                    }
+                    shadowButtonProperties.remove(cmd.id)
+                    changedButtons.remove(cmd.id)
                 }
 
                 is NativelyCommand.InsertChild -> {
@@ -2238,6 +2313,11 @@ class NativelyAndroidHost(
                     if (!validatePropertyType(type, cmd.name, cmd.value)) {
                         return NativelyWireError.INVALID_PROPERTY_TYPE
                     }
+                    shadowButtonProperties[cmd.id]?.let { properties ->
+                        if (cmd.value is NativelyValue.NullValue) properties.remove(cmd.name)
+                        else properties[cmd.name] = cmd.value
+                        changedButtons.add(cmd.id)
+                    }
                 }
 
                 is NativelyCommand.RegisterEvent -> {
@@ -2311,20 +2391,43 @@ class NativelyAndroidHost(
             }
         }
 
+        // Prepare complete, detached descriptors before touching the live registry.
+        val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
+        val preparedButtons = HashMap<Long, MaterialButton>()
+        val preparedDeletedCreations = HashMap<Int, MaterialButton>()
+        try {
+            for (id in changedButtons) {
+                val properties = shadowButtonProperties[id] ?: continue
+                val input = NativelyMeasurementHost.buttonConfiguration(context, properties)
+                preparedButtons[id] = NativelyMeasurementHost.makeConfiguredButton(context, input).apply {
+                    isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
+                }
+            }
+            for ((creation, properties) in deletedButtonCreations) {
+                val input = NativelyMeasurementHost.buttonConfiguration(context, properties)
+                preparedDeletedCreations[creation] = NativelyMeasurementHost.makeConfiguredButton(context, input).apply {
+                    isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
+                }
+            }
+        } catch (error: IllegalArgumentException) {
+            return NativelyWireError.INVALID_PROPERTY_TYPE
+        } catch (error: IllegalStateException) {
+            return NativelyWireError.INVALID_PROPERTY_TYPE
+        }
         if (validateOnly) return NativelyWireError.OK
 
         // ---------------------------------------------------------------------
         // Phase B: Apply mutations to live Android Views (committed)
         // ---------------------------------------------------------------------
-        val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
         val currentDensity = density
         val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
         val editingStateNodes = LinkedHashSet<Long>()
         val recyclePool = HashMap<String, ArrayDeque<View>>()
+        val liveConfiguredButtons = configuredButtonProperties.keys.toMutableSet()
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
 
-        for (cmd in commands) {
+        for ((commandIndex, cmd) in commands.withIndex()) {
             when (cmd) {
                 is NativelyCommand.PublicationOpen -> applyPublicationOpen(cmd)
                 is NativelyCommand.PublicationStage -> return NativelyWireError.INVALID_PUBLICATION
@@ -2364,7 +2467,11 @@ class NativelyAndroidHost(
                 is NativelyCommand.CreateNode -> {
                     val recycleKey = recyclingKeyForType(cmd.type)
                     val recycled = recycleKey?.let { recyclePool[it]?.pollLast() }
-                    val view = if (recycled != null) {
+                    val view = if (cmd.type == "TextButton") {
+                        lastMutationBatchCreatedViewCount++
+                        liveConfiguredButtons.add(cmd.id)
+                        preparedDeletedCreations[commandIndex] ?: preparedButtons.getValue(cmd.id)
+                    } else if (recycled != null) {
                         resetRecyclableView(recycled)
                         lastMutationBatchReusedViewCount++
                         recycled
@@ -2386,11 +2493,12 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.DeleteNode -> {
+                    val configured = liveConfiguredButtons.remove(cmd.id)
                     cleanupNodeResources(cmd.id)
                     val view = registry.remove(cmd.id)
                     (view?.parent as? ViewGroup)?.removeView(view)
                     if (view != null) {
-                        val recycleKey = recyclingKeyForView(view)
+                        val recycleKey = if (configured) null else recyclingKeyForView(view)
                         if (recycleKey != null) {
                             resetRecyclableView(view)
                             recyclePool.getOrPut(recycleKey) { ArrayDeque() }.addLast(view)
@@ -2472,6 +2580,7 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.SetProperty -> {
+                    if (cmd.id in liveConfiguredButtons) continue
                     val view = registry[cmd.id] ?: continue
                     applyProperty(view, cmd.id, cmd.name, cmd.value)
                     if (view is NativelyEditText &&
@@ -2535,6 +2644,25 @@ class NativelyAndroidHost(
             }
         }
 
+        for ((id, template) in preparedButtons) {
+            val button = registry[id] as? MaterialButton ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            if (button !== template) NativelyMeasurementHost.applyConfiguredButton(button, template)
+            val properties = shadowButtonProperties[id].orEmpty()
+            val allowed = (properties["buttonCanRequestFocus"] as? NativelyValue.BoolValue)?.value ?: true
+            button.isFocusable = allowed && button.isEnabled
+            if (!allowed) button.clearFocus()
+            val serial = (properties["buttonFocusRequest"] as? NativelyValue.IntValue)?.value ?: 0L
+            if (serial > 0L && configuredButtonProperties[id]?.get("buttonFocusRequest") != properties["buttonFocusRequest"]) {
+                val acquire = (properties["buttonFocusTarget"] as NativelyValue.BoolValue).value
+                if (acquire && allowed && button.isEnabled) {
+                    button.isFocusableInTouchMode = true
+                    button.requestFocus()
+                } else button.clearFocus()
+            }
+        }
+        configuredButtonProperties.clear()
+        configuredButtonProperties.putAll(shadowButtonProperties)
+
         // Selection and composing form one editing state. Apply the complete
         // state once per canonical batch rather than exposing transient mixed
         // ranges to EditText while individual properties are arriving.
@@ -2592,7 +2720,7 @@ class NativelyAndroidHost(
         isTextType(type) || isSelectableTextType(type) || isEditableTextType(type)
 
     private fun isButtonType(type: String): Boolean =
-        type == "UIButton" || type == "Button"
+        type == "UIButton" || type == "Button" || type == "TextButton"
 
     private fun isContainerType(type: String): Boolean =
         type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || isScrollType(type)
@@ -2601,6 +2729,7 @@ class NativelyAndroidHost(
         if (eventType == "navigation" && type == "UIView") return true
         if (eventType == "onTap") return true
         if (eventType == "onPressed" && type != null && isButtonType(type)) return true
+        if (type == "TextButton" && eventType in setOf("onLongPress", "buttonPressed", "buttonHover", "buttonFocus")) return true
         if (eventType == "scroll" && type != null && isScrollType(type)) return true
         if (eventType == "scrollAnimationEnd" && type != null && isScrollType(type)) return true
         if (eventType in setOf("edit", "submit", "focusChange") && type != null && isEditableTextType(type)) return true
@@ -2608,6 +2737,7 @@ class NativelyAndroidHost(
     }
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
+        if (viewType == "TextButton") return NativelyMeasurementHost.validButtonProperty(name, value)
         return when (name) {
             "backgroundColor" -> value is NativelyValue.ColorValue || value is NativelyValue.NullValue
             "opacity" -> when (value) {
@@ -4046,6 +4176,7 @@ class NativelyAndroidHost(
     // -------------------------------------------------------------------------
 
     private fun recyclingKeyForType(type: String): String? = when {
+        type == "TextButton" -> null
         isScrollType(type) -> null
         isButtonType(type) -> "UIButton"
         isSelectableTextType(type) -> "UITextView"
@@ -4383,6 +4514,13 @@ class NativelyAndroidHost(
                     dispatchScrollAnimationEnd(nodeId, logicalOffset)
                 }
             }
+        } else if (view is NativelyConfiguredButton && eventType in setOf("buttonPressed", "buttonHover", "buttonFocus")) {
+            view.stateEvent = { name, value -> dispatch(nodeId, name, byteArrayOf(if (value) 1 else 0)) }
+        } else if (eventType == "onLongPress" && view is NativelyConfiguredButton) {
+            view.setOnLongClickListener {
+                if (view.isEnabled) dispatch(nodeId, "onLongPress")
+                true
+            }
         } else if (eventType == "onTap" || eventType == "onPressed") {
             view.setOnClickListener {
                 // Dispatches logical onPressed and legacy onTap
@@ -4400,6 +4538,13 @@ class NativelyAndroidHost(
             (registry[nodeId] as? NativelyScrollView)?.onScroll = null
         } else if (eventType == "scrollAnimationEnd") {
             (registry[nodeId] as? NativelyScrollView)?.onScrollAnimationEnd = null
+        } else if (eventType == "onLongPress") {
+            registry[nodeId]?.setOnLongClickListener(null)
+            registry[nodeId]?.isLongClickable = false
+        } else if (eventType in setOf("buttonPressed", "buttonHover", "buttonFocus")) {
+            if (!registeredEvents.any { it.nodeId == nodeId && it.eventType in setOf("buttonPressed", "buttonHover", "buttonFocus") }) {
+                (registry[nodeId] as? NativelyConfiguredButton)?.stateEvent = null
+            }
         } else if (eventType == "onTap" || eventType == "onPressed") {
             val hasRemainingClickEvents = registeredEvents.any {
                 it.nodeId == nodeId && (it.eventType == "onTap" || it.eventType == "onPressed")
@@ -4490,6 +4635,8 @@ class NativelyAndroidHost(
      */
     fun reset() {
         disposeEnvironmentObservers()
+        NativelyMeasurementHost.invalidateButtonContext()
+        configuredButtonProperties.clear()
         navigationEpoch = 0L
         publicationStages.values.forEach { stage ->
             stage.listener?.let { listener -> stage.observer?.takeIf { it.isAlive }

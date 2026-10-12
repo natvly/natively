@@ -972,8 +972,7 @@ void main() {
   });
 }
 
-final class _ScrollTextMeasurementService
-    implements IntrinsicMeasurementService {
+final class _ScrollTextMeasurementService extends IntrinsicMeasurementService {
   @override
   MeasurementResult measure(MeasurementRequest request) => MeasurementResult(
     size: Size(request.fontSize * 0.5, request.fontSize * 1.5),

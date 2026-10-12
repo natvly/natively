@@ -211,7 +211,7 @@ void main() {
   });
 }
 
-class _TrackingMeasurementService implements IntrinsicMeasurementService {
+class _TrackingMeasurementService extends IntrinsicMeasurementService {
   _TrackingMeasurementService(this.delegate, this.recordedBatches);
 
   final IntrinsicMeasurementService delegate;

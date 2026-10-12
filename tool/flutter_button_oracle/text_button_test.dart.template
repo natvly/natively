@@ -1,0 +1,45 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('admitted TextButton public semantics', (tester) async {
+    const key = ValueKey('action');
+    const child = Text('Save');
+    const disabled = TextButton(key: key, onPressed: null, child: child);
+    Widget? inheritedChild = disabled.child;
+    expect(inheritedChild, same(child));
+    expect(disabled.key, same(key));
+    expect(disabled.enabled, isFalse);
+
+    var oldCalls = 0;
+    var newCalls = 0;
+    await tester.pumpWidget(MaterialApp(home: Center(child: TextButton(
+      key: key, onPressed: () => oldCalls++, child: child,
+    ))));
+    final element = tester.element(find.byKey(key));
+    await tester.tap(find.byKey(key));
+    expect(oldCalls, 1);
+
+    await tester.pumpWidget(const MaterialApp(home: Center(child: disabled)));
+    expect(tester.element(find.byKey(key)), same(element));
+    await tester.tap(find.byKey(key));
+    expect(oldCalls, 1);
+
+    await tester.pumpWidget(MaterialApp(home: Center(child: TextButton(
+      key: key, onPressed: () => newCalls++, child: const Text('Saved'),
+    ))));
+    expect(tester.element(find.byKey(key)), same(element));
+    await tester.tap(find.byKey(key));
+    expect(oldCalls, 1);
+    expect(newCalls, 1);
+    expect(find.text('Saved'), findsOneWidget);
+    print('NATIVELY_TEXT_BUTTON_ORACLE=${jsonEncode({
+      'constConstructor': true, 'inheritedChildType': 'Widget?',
+      'keyRetained': true, 'nullCallbackDisabled': true,
+      'oldCalls': oldCalls, 'newCalls': newCalls, 'latestTitle': 'Saved',
+      'outerGeometryAndMaterialStyleCompared': false,
+    })}');
+  });
+}

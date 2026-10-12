@@ -9,7 +9,7 @@ import 'intrinsic_measurement.dart';
 
 /// In-memory cache for native leaf intrinsic measurement results.
 ///
-/// Keys are strictly [MeasurementRequest] instances that encapsulate all metric-affecting
+/// Keys are closed, disjoint text/button [MeasurementKey] instances that encapsulate all metric-affecting
 /// inputs (text, font size, font weight, font style, font family, max width, etc.).
 /// Render-only properties (such as color) are excluded by design.
 class MeasurementCache {
@@ -27,8 +27,8 @@ class MeasurementCache {
   /// Maximum number of cached measurement results before eviction.
   final int maxEntries;
 
-  final LinkedHashMap<MeasurementRequest, MeasurementResult> _entries =
-      LinkedHashMap<MeasurementRequest, MeasurementResult>();
+  final LinkedHashMap<MeasurementKey, MeasurementResult> _entries =
+      LinkedHashMap<MeasurementKey, MeasurementResult>();
   int _hits = 0;
   int _misses = 0;
 
@@ -44,7 +44,7 @@ class MeasurementCache {
   /// Looks up a cached measurement for [request].
   ///
   /// Increments [hits] on hit, or [misses] on miss.
-  MeasurementResult? get(MeasurementRequest request) {
+  MeasurementResult? get(MeasurementKey request) {
     final result = _entries.remove(request);
     if (result != null) {
       // Promote on every hit so eviction is true least-recently-used rather
@@ -60,7 +60,7 @@ class MeasurementCache {
   /// Stores a [result] for [request] in the cache.
   ///
   /// If the cache exceeds [maxEntries], the oldest entry is evicted.
-  void put(MeasurementRequest request, MeasurementResult result) {
+  void put(MeasurementKey request, MeasurementResult result) {
     // Updating an existing entry also promotes it to most-recently-used.
     _entries.remove(request);
     if (_entries.length >= maxEntries) {
@@ -70,7 +70,7 @@ class MeasurementCache {
   }
 
   /// Whether the cache contains a result for [request].
-  bool contains(MeasurementRequest request) => _entries.containsKey(request);
+  bool contains(MeasurementKey request) => _entries.containsKey(request);
 
   /// Clears all cached results and resets hit/miss counters.
   void clear() {
@@ -88,7 +88,7 @@ class MeasurementCache {
 
 /// An [IntrinsicMeasurementService] that evaluates queries against a [MeasurementCache]
 /// before delegating uncached requests to an underlying [delegate] service.
-class CachedIntrinsicMeasurementService implements IntrinsicMeasurementService {
+class CachedIntrinsicMeasurementService extends IntrinsicMeasurementService {
   /// Creates a cached intrinsic measurement service wrapping [delegate].
   CachedIntrinsicMeasurementService({
     required this.delegate,
@@ -102,50 +102,78 @@ class CachedIntrinsicMeasurementService implements IntrinsicMeasurementService {
   final MeasurementCache cache;
 
   @override
-  MeasurementResult measure(MeasurementRequest request) {
-    final cached = cache.get(request);
-    if (cached != null) {
-      return cached;
-    }
-    final result = delegate.measure(request);
-    cache.put(request, result);
-    return result;
-  }
+  ConfiguredButtonMeasurementContext queryButtonContext() =>
+      delegate.queryButtonContext();
 
   @override
-  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) {
+  MeasurementResult measure(MeasurementRequest request) =>
+      measureBatch([request]).single;
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      _measureBatch(requests, delegate.measureBatch);
+
+  @override
+  MeasurementResult measureButton(ConfiguredButtonMeasurementRequest request) =>
+      measureButtonBatch([request]).single;
+
+  @override
+  List<MeasurementResult> measureButtonBatch(
+    List<ConfiguredButtonMeasurementRequest> requests,
+  ) {
+    for (final request in requests) {
+      request.validate();
+    }
+    return _measureBatch(requests, delegate.measureButtonBatch);
+  }
+
+  List<MeasurementResult> _measureBatch<T extends MeasurementKey>(
+    List<T> requests,
+    List<MeasurementResult> Function(List<T>) fetch,
+  ) {
     if (requests.isEmpty) return const [];
 
     final results = List<MeasurementResult?>.filled(requests.length, null);
-
-    // Deduplicate equal misses inside one batch. Large text trees often contain
-    // repeated labels; identical requests must be measured once and fanned out.
-    final missIndices = <MeasurementRequest, List<int>>{};
+    final missIndices = <T, List<int>>{};
 
     for (var i = 0; i < requests.length; i++) {
-      final req = requests[i];
-      final cached = cache.get(req);
+      final request = requests[i];
+      final cached = cache.get(request);
       if (cached != null) {
         results[i] = cached;
       } else {
-        missIndices.putIfAbsent(req, () => <int>[]).add(i);
+        missIndices.putIfAbsent(request, () => <int>[]).add(i);
       }
     }
 
     if (missIndices.isNotEmpty) {
       final uniqueMisses = missIndices.keys.toList(growable: false);
-      final fetched = delegate.measureBatch(uniqueMisses);
+      final fetched = fetch(uniqueMisses);
       if (fetched.length != uniqueMisses.length) {
         throw StateError(
-          'Measurement service returned ${fetched.length} results for ${uniqueMisses.length} unique requests.',
+          'Measurement service returned ${fetched.length} results for '
+          '${uniqueMisses.length} unique requests.',
         );
       }
+
+      // Validate the whole miss batch before publishing any new cache entry.
+      for (final result in fetched) {
+        if (!result.size.width.isFinite ||
+            result.size.width < 0 ||
+            !result.size.height.isFinite ||
+            result.size.height < 0 ||
+            (result.baseline != null &&
+                (!result.baseline!.isFinite || result.baseline! < 0))) {
+          throw StateError('Invalid native intrinsic measurement result.');
+        }
+      }
+
       for (var j = 0; j < uniqueMisses.length; j++) {
-        final req = uniqueMisses[j];
-        final res = fetched[j];
-        cache.put(req, res);
-        for (final index in missIndices[req]!) {
-          results[index] = res;
+        final request = uniqueMisses[j];
+        final result = fetched[j];
+        cache.put(request, result);
+        for (final index in missIndices[request]!) {
+          results[index] = result;
         }
       }
     }

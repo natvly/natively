@@ -890,6 +890,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     private func setup() {
         contentInsetAdjustmentBehavior = .never
+        delaysContentTouches = false
         clipsToBounds = true
         showsVerticalScrollIndicator = false
         showsHorizontalScrollIndicator = false
@@ -897,6 +898,15 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         delegate = self
         addSubview(contentContainer)
         animator = NativelyScrollAnimator(scrollView: self)
+    }
+
+    public override func touchesShouldCancel(in view: UIView) -> Bool {
+        // Immediate button tracking must yield to UIKit when a scroll begins.
+        if view is UIButton {
+            return true
+        }
+
+        return super.touchesShouldCancel(in: view)
     }
 
     private func updateBounceAxes() {
@@ -2395,7 +2405,7 @@ public struct EventKey: Hashable {
 ///   If any check fails, zero changes are made to the live registry.
 /// - Clean event teardown: Events must be unregistered before their owning node is deleted.
 /// - Retained identity: Retained controls preserve their underlying UIKit object instance across updates.
-public final class NativelyIosHost {
+public final class NativelyIosHost: NSObject {
     #if canImport(UIKit)
     var pageNavigators: [UInt64: NativelyPageNavigation] = [:]
     private var retiredNavigators: [UInt64: (command: NativelyNavigationCommand, released: [UInt64])] = [:]
@@ -2474,7 +2484,7 @@ public final class NativelyIosHost {
             if let id = mountedContentRoot, let view = registry[id], let rootView {
                 rootView.addSubview(view)
             }
-            _ = updateEnvironment()
+            _ = updateEnvironment(forceMeasurementContext: true)
         }
     }
 
@@ -2630,13 +2640,18 @@ public final class NativelyIosHost {
     /// Dispatches an environment update event to Dart if metrics have changed.
     @discardableResult
     public func updateEnvironment() -> Bool {
+        updateEnvironment(forceMeasurementContext: false)
+    }
+
+    @discardableResult
+    private func updateEnvironment(forceMeasurementContext: Bool) -> Bool {
         let snapshot = sampleEnvironment()
         guard snapshot.logicalWidth > 0, snapshot.logicalHeight > 0 else {
             // Ignore transient unmeasured/detached states and do not cache
             // them, so the next measured environment is still dispatched.
             return false
         }
-        if let last = lastEnvironmentSnapshot, last == snapshot {
+        if !forceMeasurementContext, let last = lastEnvironmentSnapshot, last == snapshot {
             return false
         }
         lastEnvironmentSnapshot = snapshot
@@ -2655,8 +2670,9 @@ public final class NativelyIosHost {
 
     private let decoder = NativelyWireDecoder()
     private var childrenMap: [UInt64: [UInt64]] = [:]
+    private var configuredButtonProperties: [UInt64: [String: NativelyValue]] = [:]
     private var nodeParents: [UInt64: UInt64] = [:]
-    private var recognizers: [EventKey: NativelyTapGestureRecognizer] = [:]
+    private var recognizers: [EventKey: UIGestureRecognizer] = [:]
     private var registeredEvents = Set<EventKey>()
     private var mountedContentRoot: UInt64?
 
@@ -2677,6 +2693,7 @@ public final class NativelyIosHost {
         let command: NativelyPublicationOpen
         let oldView: UIView?
         let boundaryView: UIView
+        let childOwner: UIView
         let publishedIndex: Int
         let shield: UIView?
     }
@@ -2803,13 +2820,23 @@ public final class NativelyIosHost {
               identity.candidateRootId == 0 || registry[identity.candidateRootId] == nil else {
             return .publicationScopeMismatch
         }
+
+        // Use the same existing content owner as canonical scroll insertion.
+        // Nonzero-candidate publication retains its existing admission.
+        let childOwner: UIView
+        if let scroll = boundary as? NativelyScrollView {
+            guard identity.candidateRootId == 0 else { return .publicationScopeMismatch }
+            childOwner = scroll.contentContainer
+        } else {
+            childOwner = boundary
+        }
         let old = command.oldRootId == 0 ? nil : registry[command.oldRootId]
         let logicalIndex: Int
         if let old {
             guard nodeParents[command.oldRootId] == identity.boundaryNodeId,
-                  old.superview === boundary,
+                  old.superview === childOwner,
                   let index = childrenMap[identity.boundaryNodeId]?.firstIndex(of: command.oldRootId),
-                  boundary.subviews.firstIndex(of: old) == index else {
+                  childOwner.subviews.firstIndex(of: old) == index else {
                 return .publicationScopeMismatch
             }
             logicalIndex = index
@@ -2835,7 +2862,7 @@ public final class NativelyIosHost {
         if let existing = publicationHolds[identity.boundaryNodeId] {
             publicationHolds[identity.boundaryNodeId] = PublicationHold(
                 command: command, oldView: existing.oldView,
-                boundaryView: existing.boundaryView, publishedIndex: existing.publishedIndex,
+                boundaryView: existing.boundaryView, childOwner: existing.childOwner, publishedIndex: existing.publishedIndex,
                 shield: existing.shield
             )
             lastPublicationIds[identity.boundaryNodeId] = identity.publicationId
@@ -2848,14 +2875,14 @@ public final class NativelyIosHost {
 
         var shield: PublicationHitShield?
         if let old {
-            let hitShield = PublicationHitShield(frame: boundary.bounds)
+            let hitShield = PublicationHitShield(frame: childOwner.bounds)
             hitShield.heldView = old
             hitShield.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             hitShield.backgroundColor = .clear
             hitShield.isUserInteractionEnabled = true
             hitShield.isAccessibilityElement = false
             hitShield.accessibilityElementsHidden = true
-            boundary.insertSubview(hitShield, aboveSubview: old)
+            childOwner.insertSubview(hitShield, aboveSubview: old)
             old.accessibilityElementsHidden = true
             shield = hitShield
         }
@@ -2864,6 +2891,7 @@ public final class NativelyIosHost {
             command: command,
             oldView: old,
             boundaryView: boundary,
+            childOwner: childOwner,
             publishedIndex: logicalIndex,
             shield: shield
         )
@@ -2926,7 +2954,10 @@ public final class NativelyIosHost {
             }
             previousRequirement = key
         }
-        guard let window = hold.boundaryView.window,
+        guard registry[identity.boundaryNodeId] === hold.boundaryView,
+              ((hold.boundaryView as? NativelyScrollView)?.contentContainer
+                ?? hold.boundaryView) === hold.childOwner,
+              let window = hold.boundaryView.window,
               let scene = window.windowScene,
               scene.activationState == .foregroundActive,
               hold.boundaryView.bounds.width > 0,
@@ -2936,8 +2967,8 @@ public final class NativelyIosHost {
             return .publicationPlatformUnavailable
         }
         if let old = hold.oldView,
-           old.superview !== hold.boundaryView ||
-           hold.shield?.superview !== hold.boundaryView {
+           old.superview !== hold.childOwner ||
+           hold.shield?.superview !== hold.childOwner {
             return .publicationPlatformUnavailable
         }
         if identity.candidateRootId == 0 {
@@ -3112,6 +3143,9 @@ public final class NativelyIosHost {
         guard identity.sessionEpoch == navigationEpoch,
               let hold = publicationHolds[identity.boundaryNodeId],
               hold.command.identity == identity,
+              registry[identity.boundaryNodeId] === hold.boundaryView,
+              ((hold.boundaryView as? NativelyScrollView)?.contentContainer
+                ?? hold.boundaryView) === hold.childOwner,
               identity.expectedPublishedGeneration ==
                 (publishedGenerations[identity.boundaryNodeId] ?? 0),
               let window = hold.boundaryView.window,
@@ -3122,9 +3156,9 @@ public final class NativelyIosHost {
               hold.boundaryView.bounds.height > 0 else { return nil }
 
         if let old = hold.oldView {
-            guard old.superview === hold.boundaryView,
+            guard old.superview === hold.childOwner,
                   !old.isHidden, old.alpha >= 0.01,
-                  hold.shield?.superview === hold.boundaryView,
+                  hold.shield?.superview === hold.childOwner,
                   old.accessibilityElementsHidden else { return nil }
         }
         if identity.candidateRootId == 0 {
@@ -3317,7 +3351,10 @@ public final class NativelyIosHost {
 
         let oldId = hold.command.oldRootId
         let stagedIds = Set(stagedNodeOwners.compactMap { $0.value == boundaryId ? $0.key : nil })
+        let currentChildOwner = (hold.boundaryView as? NativelyScrollView)?.contentContainer
+            ?? hold.boundaryView
         guard registry[boundaryId] === hold.boundaryView,
+              currentChildOwner === hold.childOwner,
               (identity.candidateRootId == 0 && stagedIds.isEmpty && stage.candidate == nil) ||
                 (identity.candidateRootId != 0 && stagedIds.contains(identity.candidateRootId) &&
                  registry[identity.candidateRootId] === stage.candidate &&
@@ -3327,9 +3364,9 @@ public final class NativelyIosHost {
         if let old = hold.oldView {
             guard registry[oldId] === old,
                   nodeParents[oldId] == boundaryId,
-                  old.superview === hold.boundaryView,
-                  hold.shield?.superview === hold.boundaryView,
-                  hold.boundaryView.subviews.firstIndex(of: old) == hold.publishedIndex,
+                  old.superview === hold.childOwner,
+                  hold.shield?.superview === hold.childOwner,
+                  hold.childOwner.subviews.firstIndex(of: old) == hold.publishedIndex,
                   childrenMap[boundaryId]?.firstIndex(of: oldId) == hold.publishedIndex else {
                 return .publicationScopeMismatch
             }
@@ -3385,6 +3422,22 @@ public final class NativelyIosHost {
         var oldRemoves = 0
         var normalized: [NativelyCommand] = []
 
+        func retainedRemovalGeometry(_ id: UInt64) -> Bool {
+            guard identity.candidateRootId == 0,
+                  registry[id] != nil, stagedNodeOwners[id] == nil,
+                  !oldIds.contains(id), pageNavigators[id] == nil else { return false }
+            var current: UInt64? = id
+            while let node = current {
+                if pageNavigators[node] != nil || publicationHolds.values.contains(where: {
+                    $0.command.identity.boundaryNodeId != boundaryId &&
+                        ($0.command.identity.boundaryNodeId == node || $0.command.oldRootId == node)
+                }) { return false }
+                if node == boundaryId { return true }
+                current = nodeParents[node]
+            }
+            return false
+        }
+
         for mutation in command.mutations {
             switch mutation {
             case .createNode(let id, _):
@@ -3403,7 +3456,8 @@ public final class NativelyIosHost {
                         return .publicationGeometryMismatch
                     }
                 } else {
-                    return .publicationScopeMismatch
+                    guard retainedRemovalGeometry(id) else { return .publicationScopeMismatch }
+                    normalized.append(mutation)
                 }
 
             case .setProperty(let id, let name, _):
@@ -3419,7 +3473,10 @@ public final class NativelyIosHost {
                         return .invalidPublication
                     }
                 } else {
-                    return .publicationScopeMismatch
+                    guard id == boundaryId, retainedRemovalGeometry(id),
+                          ["contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name)
+                    else { return .publicationScopeMismatch }
+                    normalized.append(mutation)
                 }
 
             case .registerEvent(let id, let eventType):
@@ -3799,6 +3856,11 @@ public final class NativelyIosHost {
     }
 
     public func cleanupNodeResources(_ id: UInt64) {
+        #if canImport(UIKit)
+        if configuredButtonProperties[id] != nil {
+            (registry[id] as? UIButton)?.configurationUpdateHandler = nil
+        }
+        #endif
         if let tf = registry[id] as? NativelyTextField {
             tf.cancelSystemTextInteractionRestoration()
             tf.nodeId = nil
@@ -5036,17 +5098,21 @@ public final class NativelyIosHost {
         }
     }
 
-    public init() {}
+    public override init() { super.init() }
 
     #if canImport(UIKit)
     private func ensureEnvironmentObservers() {
         guard rootView != nil, environmentObservers.isEmpty else { return }
         let center = NotificationCenter.default
         for name in [UIAccessibility.reduceMotionStatusDidChangeNotification,
-                     UIAccessibility.darkerSystemColorsStatusDidChangeNotification,
-                     UIApplication.didBecomeActiveNotification] {
+                     UIAccessibility.darkerSystemColorsStatusDidChangeNotification] {
             environmentObservers.append(center.addObserver(forName: name, object: nil, queue: .main) {
                 [weak self] _ in _ = self?.updateEnvironment()
+            })
+        }
+        for name in [UIApplication.didBecomeActiveNotification, NSLocale.currentLocaleDidChangeNotification] {
+            environmentObservers.append(center.addObserver(forName: name, object: nil, queue: .main) {
+                [weak self] _ in _ = self?.updateEnvironment(forceMeasurementContext: true)
             })
         }
         environmentObservers.append(
@@ -5125,7 +5191,7 @@ public final class NativelyIosHost {
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                _ = self?.updateEnvironment()
+                _ = self?.updateEnvironment(forceMeasurementContext: true)
             }
         )
     }
@@ -5252,6 +5318,12 @@ public final class NativelyIosHost {
             return "UIView"
         }
 
+        for id in configuredButtonProperties.keys { types[id] = "TextButton" }
+        var shadowButtonProperties = configuredButtonProperties
+        var changedButtons = Set<UInt64>()
+        var buttonCreations: [UInt64: Int] = [:]
+        var deletedButtonCreations: [Int: [String: NativelyValue]] = [:]
+
         var parents = nodeParents
         var children = childrenMap
         var shadowEvents = registeredEvents
@@ -5339,7 +5411,7 @@ public final class NativelyIosHost {
         // ---------------------------------------------------------------------
         // Phase A: Validate complete semantic batch against shadow state.
         // ---------------------------------------------------------------------
-        for command in commands {
+        for (commandIndex, command) in commands.enumerated() {
             if stagingBoundary == nil {
                 let ids: [UInt64]
                 switch command {
@@ -5427,7 +5499,7 @@ public final class NativelyIosHost {
                 guard !heldCandidates.contains(id) || stagingBoundary != nil || publishingBoundary != nil else {
                     return .invalidPublication
                 }
-                guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "UIScrollView", "ScrollView"].contains(type) else {
+                guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -5436,6 +5508,11 @@ public final class NativelyIosHost {
                 nodes.insert(id)
                 types[id] = type
                 children[id] = []
+                if type == "TextButton" {
+                    shadowButtonProperties[id] = [:]
+                    changedButtons.insert(id)
+                    buttonCreations[id] = commandIndex
+                }
 
             case .deleteNode(let id):
                 guard !containsHeldBranch(id) else { return .invalidPublication }
@@ -5459,6 +5536,12 @@ public final class NativelyIosHost {
                 nodes.remove(id)
                 types.removeValue(forKey: id)
                 children.removeValue(forKey: id)
+                if let creation = buttonCreations.removeValue(forKey: id),
+                   let properties = shadowButtonProperties[id] {
+                    deletedButtonCreations[creation] = properties
+                }
+                shadowButtonProperties.removeValue(forKey: id)
+                changedButtons.remove(id)
 
             case .insertChild(let parentId, let childId, let index):
                 guard !isInsideHeldBranch(parentId), !isInsideHeldBranch(childId) else {
@@ -5473,6 +5556,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(parentId), nodes.contains(childId) else {
                     return .unknownNodeId
                 }
+                guard types[parentId] != "TextButton" else { return .invalidParent }
                 // Canonical reparenting requires RemoveChild then InsertChild.
                 guard parents[childId] == nil else {
                     return .invalidParent
@@ -5549,13 +5633,18 @@ public final class NativelyIosHost {
                 guard validatePropertyType(viewType: types[id], name: name, value: value) else {
                     return .invalidPropertyType
                 }
+                if types[id] == "TextButton" {
+                    if case .nullValue = value { shadowButtonProperties[id]?.removeValue(forKey: name) }
+                    else { shadowButtonProperties[id]?[name] = value }
+                    changedButtons.insert(id)
+                }
 
             case .registerEvent(let id, let eventType):
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && types[id] == "TextButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -5569,7 +5658,7 @@ public final class NativelyIosHost {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && types[id] == "UIButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && types[id] == "TextButton") || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -5615,6 +5704,38 @@ public final class NativelyIosHost {
             }
         }
 
+        #if canImport(UIKit)
+        var preparedButtons: [UInt64: (UIButton, NativelyMeasurementHost.ButtonConfiguration)] = [:]
+        var preparedDeletedCreations: [Int: UIButton] = [:]
+        defer {
+            for (id, prepared) in preparedButtons where registry[id] !== prepared.0 {
+                prepared.0.configurationUpdateHandler = nil
+            }
+            for button in preparedDeletedCreations.values {
+                button.configurationUpdateHandler = nil
+            }
+        }
+        do {
+            for id in changedButtons {
+                guard let properties = shadowButtonProperties[id] else { return .invalidPropertyType }
+                let input = try NativelyMeasurementHost.buttonConfiguration(properties)
+                let button = NativelyMeasurementHost.makeConfiguredButton(input)
+                if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
+                NativelyMeasurementHost.configureButton(button, input: input)
+                preparedButtons[id] = (button, input)
+            }
+            for (creation, properties) in deletedButtonCreations {
+                let input = try NativelyMeasurementHost.buttonConfiguration(properties)
+                let button = NativelyMeasurementHost.makeConfiguredButton(input)
+                if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
+                NativelyMeasurementHost.configureButton(button, input: input)
+                preparedDeletedCreations[creation] = button
+            }
+        } catch { return .invalidPropertyType }
+        #else
+        if !changedButtons.isEmpty { return .unsupportedViewType }
+        #endif
+
         if validateOnly { return .ok }
 
         // ---------------------------------------------------------------------
@@ -5628,10 +5749,11 @@ public final class NativelyIosHost {
         var editingStateNodes = Set<UInt64>()
         var recyclePool: [String: [UIView]] = [:]
         var recycledNodeIds = Set<UInt64>()
+        var liveConfiguredButtons = Set(configuredButtonProperties.keys)
         lastMutationBatchCreatedViewCount = 0
         lastMutationBatchReusedViewCount = 0
 
-        for command in commands {
+        for (commandIndex, command) in commands.enumerated() {
             switch command {
             case .publicationOpen(let open):
                 let result = openPublication(open)
@@ -5662,6 +5784,27 @@ public final class NativelyIosHost {
                 #endif
             case .createNode(let id, let type):
                 let view: UIView
+                #if canImport(UIKit)
+                if type == "TextButton", let prepared = preparedDeletedCreations[commandIndex] ?? preparedButtons[id]?.0 {
+                    view = prepared
+                    liveConfiguredButtons.insert(id)
+                    lastMutationBatchCreatedViewCount += 1
+                } else if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type),
+                   let recycled = takeRecycledPlatformView(type: type, from: &recyclePool) {
+                    resetRecyclableView(recycled)
+                    configurePlatformView(recycled, type: type)
+                    view = recycled
+                    recycledNodeIds.insert(id)
+                    lastMutationBatchReusedViewCount += 1
+                } else {
+                    view = createPlatformView(type: type)
+                    configurePlatformView(view, type: type)
+                    if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type) {
+                        captureRecyclableDefaults(view)
+                    }
+                    lastMutationBatchCreatedViewCount += 1
+                }
+                #else
                 if ["UIView", "UILabel", "UITextView", "UIButton"].contains(type),
                    let recycled = takeRecycledPlatformView(type: type, from: &recyclePool) {
                     resetRecyclableView(recycled)
@@ -5677,6 +5820,7 @@ public final class NativelyIosHost {
                     }
                     lastMutationBatchCreatedViewCount += 1
                 }
+                #endif
 
                 registry[id] = view
                 childrenMap[id] = []
@@ -5697,12 +5841,13 @@ public final class NativelyIosHost {
                 cleanupNodeResources(id)
                 if let view = registry[id] {
                     view.removeFromSuperview()
-                    if let key = recyclingKey(for: view) {
+                    if !liveConfiguredButtons.contains(id), let key = recyclingKey(for: view) {
                         resetRecyclableView(view)
                         recyclePool[key, default: []].append(view)
                     }
                 }
                 registry.removeValue(forKey: id)
+                liveConfiguredButtons.remove(id)
                 recycledNodeIds.remove(id)
                 childrenMap.removeValue(forKey: id)
                 labelStyles.removeValue(forKey: id)
@@ -5774,6 +5919,7 @@ public final class NativelyIosHost {
 
             case .setProperty(let id, let name, let value):
                 let view = registry[id]!
+                if liveConfiguredButtons.contains(id) { continue }
                 let applyValue = {
                     self.applyProperty(view, nodeId: id, name: name, value: value)
                 }
@@ -5840,6 +5986,27 @@ public final class NativelyIosHost {
                 )
             }
         }
+
+        #if canImport(UIKit)
+        for (id, prepared) in preparedButtons {
+            guard let button = registry[id] as? UIButton else { return .invalidPropertyType }
+            if button !== prepared.0 {
+                NativelyMeasurementHost.applyConfiguredButton(button, template: prepared.0, input: prepared.1)
+            }
+            let properties = shadowButtonProperties[id] ?? [:]
+            if case .boolValue(let allowed)? = properties["buttonCanRequestFocus"],
+               let configured = button as? NativelyConfiguredButton {
+                configured.permitsFocus = allowed
+                if !allowed && configured.isFocused { configured.requestNativeFocus(false) }
+            }
+            if case .intValue(let serial)? = properties["buttonFocusRequest"], serial > 0,
+               configuredButtonProperties[id]?["buttonFocusRequest"] != properties["buttonFocusRequest"],
+               case .boolValue(let acquire)? = properties["buttonFocusTarget"] {
+                (button as? NativelyConfiguredButton)?.requestNativeFocus(acquire)
+            }
+        }
+        #endif
+        configuredButtonProperties = shadowButtonProperties
 
         // Selection and composing are one logical editing state. Apply them
         // once after every property in the canonical batch has landed so UIKit
@@ -5915,6 +6082,11 @@ public final class NativelyIosHost {
     }
 
     private func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
+        #if canImport(UIKit)
+        if viewType == "TextButton" {
+            return NativelyMeasurementHost.validButtonProperty(name, value)
+        }
+        #endif
         switch name {
         case "backgroundColor":
             if case .colorValue = value { return true }
@@ -7394,6 +7566,27 @@ public final class NativelyIosHost {
         }
 
         #if canImport(UIKit)
+        if let button = view as? NativelyConfiguredButton {
+            if ["buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) {
+                button.stateEvent = { [weak self] name, value in
+                    self?.dispatch(nodeId: id, eventType: name, payload: [value ? 1 : 0])
+                }
+                if eventType == "buttonHover" {
+                    let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleButtonHover(_:)))
+                    hover.cancelsTouchesInView = false
+                    button.addGestureRecognizer(hover)
+                    recognizers[key] = hover
+                }
+            } else if eventType == "onLongPress" {
+                let hold = UILongPressGestureRecognizer(target: self, action: #selector(handleButtonLongPress(_:)))
+                // Only a requested long press cancels the UIButton release action.
+                button.addGestureRecognizer(hold)
+                recognizers[key] = hold
+            } else {
+                button.addTarget(self, action: #selector(handleButtonTap(_:)), for: .primaryActionTriggered)
+            }
+            return
+        }
         if let button = view as? UIButton {
             button.addTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
             return
@@ -7439,7 +7632,14 @@ public final class NativelyIosHost {
         }
 
         #if canImport(UIKit)
-        if let button = registry[id] as? UIButton,
+        if let button = registry[id] as? NativelyConfiguredButton {
+            if !registeredEvents.contains(where: { $0.nodeId == id && ["onPressed", "onTap"].contains($0.eventType) }) {
+                button.removeTarget(self, action: #selector(handleButtonTap(_:)), for: .primaryActionTriggered)
+            }
+            if !registeredEvents.contains(where: { $0.nodeId == id && ["buttonPressed", "buttonHover", "buttonFocus"].contains($0.eventType) }) {
+                button.stateEvent = nil
+            }
+        } else if let button = registry[id] as? UIButton,
            !registeredEvents.contains(where: { $0.nodeId == id }) {
             button.removeTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
         }
@@ -7451,6 +7651,18 @@ public final class NativelyIosHost {
     }
 
     #if canImport(UIKit)
+    @objc private func handleButtonLongPress(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began, let button = recognizer.view as? UIButton,
+              button.isEnabled, let pair = registry.first(where: { $0.value === button }) else { return }
+        dispatch(nodeId: pair.key, eventType: "onLongPress")
+    }
+
+    @objc private func handleButtonHover(_ recognizer: UIHoverGestureRecognizer) {
+        guard let button = recognizer.view as? NativelyConfiguredButton else { return }
+        if recognizer.state == .began { button.stateEvent?("buttonHover", true) }
+        else if recognizer.state == .ended || recognizer.state == .cancelled { button.stateEvent?("buttonHover", false) }
+    }
+
     @objc private func handleButtonTap(_ sender: UIButton) {
         guard let pair = registry.first(where: { $0.value === sender }) else {
             return
@@ -7613,6 +7825,7 @@ public final class NativelyIosHost {
     public func reset() {
         #if canImport(UIKit)
         disposeEnvironmentObservers()
+        NativelyMeasurementHost.invalidateButtonContext()
         #endif
         navigationEpoch = 0
         for stage in publicationStages.values {
@@ -7643,6 +7856,7 @@ public final class NativelyIosHost {
         for id in Array(registry.keys) {
             cleanupNodeResources(id)
         }
+        configuredButtonProperties.removeAll()
         for view in registry.values {
             view.removeFromSuperview()
         }

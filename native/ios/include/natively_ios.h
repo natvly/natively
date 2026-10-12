@@ -142,6 +142,10 @@ int32_t natively_ios_is_host_ready(void);
  * @return 0 (NATIVELY_OK) on success, or a negative int32_t host error code on failure.
  * Threading: Must be invoked on the iOS main UI thread.
  */
+/** Optional configured-button/context capability; exactly 3 admits ADR-0037 framing. */
+uint32_t natively_ios_measurement_abi_version(void);
+uint32_t natively_ios_styled_button_measurement_abi_version(void);
+
 int32_t natively_ios_measure_text(
     const uint8_t* request_bytes,
     uint64_t request_len,

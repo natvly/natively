@@ -6,7 +6,7 @@ import 'package:natively_layout/natively_layout.dart';
 ///
 /// Implements [IntrinsicMeasurementService]. Conforms to ADR-0012, docs/LAYOUT.md, and docs/MODULE_BOUNDARIES.md.
 /// Delegates binary framing and ABI calls to [FfiMeasurementTransport] without directly importing `dart:ffi`.
-class FfiMeasurementService implements IntrinsicMeasurementService {
+class FfiMeasurementService extends IntrinsicMeasurementService {
   FfiMeasurementService({
     required NativelyFfiBindings bindings,
     FfiMeasurementTransport? transport,
@@ -23,6 +23,70 @@ class FfiMeasurementService implements IntrinsicMeasurementService {
 
   /// Resets instrumentation counters.
   void resetMetrics() => transport.resetMetrics();
+
+  @override
+  ConfiguredButtonMeasurementContext queryButtonContext() {
+    final context = transport.queryButtonContext();
+    return ConfiguredButtonMeasurementContext(
+      platform: context.platform,
+      mappingVersion: context.mappingVersion,
+      metricContextSerial: context.metricContextSerial,
+      density: context.density,
+      locale: context.locale,
+      resourceIdentity: context.resourceIdentity,
+    );
+  }
+
+  @override
+  List<MeasurementResult> measureButtonBatch(
+    List<ConfiguredButtonMeasurementRequest> requests,
+  ) {
+    for (final request in requests) {
+      request.validate();
+    }
+    final native = requests
+        .map(
+          (request) => NativeConfiguredButtonRequest(
+            context: NativeConfiguredButtonContext(
+              platform: request.context.platform,
+              mappingVersion: request.context.mappingVersion,
+              metricContextSerial: request.context.metricContextSerial,
+              density: request.context.density,
+              locale: request.context.locale,
+              resourceIdentity: request.context.resourceIdentity,
+            ),
+            title: request.title,
+            family: request.family,
+            style: request.style,
+            fontFamily: request.fontFamily ?? '',
+            fontSize: request.fontSize,
+            fontWeight: request.fontWeight.value,
+            fontStyle: request.fontStyle == FontStyle.italic ? 1 : 0,
+            textScale: request.textScaleFactor,
+            direction: request.direction,
+            alignment: request.alignment,
+            linePolicy: request.linePolicy,
+            minWidth: request.minWidth,
+            maxWidth: request.maxWidth.isFinite ? request.maxWidth : -1,
+            minHeight: request.minHeight,
+            maxHeight: request.maxHeight.isFinite ? request.maxHeight : -1,
+            brightness: request.brightness,
+            paddingMode: request.paddingMode,
+            paddingLeft: request.padding.left,
+            paddingTop: request.padding.top,
+            paddingRight: request.padding.right,
+            paddingBottom: request.padding.bottom,
+          ),
+        )
+        .toList(growable: false);
+    return transport
+        .measureButtonBatch(native)
+        .map(
+          (result) =>
+              MeasurementResult(size: Size(result.width, result.height)),
+        )
+        .toList(growable: false);
+  }
 
   @override
   MeasurementResult measure(MeasurementRequest request) {

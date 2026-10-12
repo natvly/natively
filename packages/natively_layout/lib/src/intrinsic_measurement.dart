@@ -12,6 +12,192 @@ import 'package:natively_geometry/natively_geometry.dart';
 
 import 'layout_node.dart';
 
+/// The disjoint metric keys accepted by the existing intrinsic-measurement LRU.
+sealed class MeasurementKey {
+  const MeasurementKey();
+}
+
+/// UI-owned resource identity negotiated once at framework ingress, not by leaves.
+class ConfiguredButtonMeasurementContext {
+  const ConfiguredButtonMeasurementContext({
+    required this.platform,
+    required this.mappingVersion,
+    required this.metricContextSerial,
+    required this.density,
+    required this.locale,
+    required this.resourceIdentity,
+  });
+
+  final int platform;
+  final int mappingVersion;
+  final int metricContextSerial;
+  final double density;
+  final String locale;
+  final String resourceIdentity;
+
+  void validate() {
+    if ((platform != 1 && platform != 2) ||
+        (mappingVersion != 1 && mappingVersion != 2) ||
+        metricContextSerial <= 0 ||
+        metricContextSerial > 0x7fffffffffffffff ||
+        !density.isFinite ||
+        density <= 0 ||
+        locale.isEmpty ||
+        resourceIdentity.isEmpty) {
+      throw ArgumentError('Invalid configured-button measurement context.');
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ConfiguredButtonMeasurementContext &&
+      platform == other.platform &&
+      mappingVersion == other.mappingVersion &&
+      metricContextSerial == other.metricContextSerial &&
+      density == other.density &&
+      locale == other.locale &&
+      resourceIdentity == other.resourceIdentity;
+
+  @override
+  int get hashCode => Object.hash(
+    platform,
+    mappingVersion,
+    metricContextSerial,
+    density,
+    locale,
+    resourceIdentity,
+  );
+}
+
+/// Whole native control fitting; all four outer bounds participate in identity.
+class ConfiguredButtonMeasurementRequest extends MeasurementKey {
+  const ConfiguredButtonMeasurementRequest({
+    required this.context,
+    required this.title,
+    this.family = 1,
+    this.style = 1,
+    this.fontFamily,
+    this.fontSize = 14,
+    this.fontWeight = FontWeight.normal,
+    this.fontStyle = FontStyle.normal,
+    this.textScaleFactor = 1,
+    this.direction = 1,
+    this.alignment = 0,
+    this.linePolicy = 0,
+    this.minWidth = 0,
+    this.maxWidth = double.infinity,
+    this.minHeight = 0,
+    this.maxHeight = double.infinity,
+    this.brightness = 1,
+    this.paddingMode = 0,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final ConfiguredButtonMeasurementContext context;
+  final String title;
+  final int family;
+  final int style;
+  final String? fontFamily;
+  final double fontSize;
+  final FontWeight fontWeight;
+  final FontStyle fontStyle;
+  final double textScaleFactor;
+  final int direction;
+  final int alignment;
+  final int linePolicy;
+  final double minWidth;
+  final double maxWidth;
+  final double minHeight;
+  final double maxHeight;
+
+  /// Configuration input, excluded from metric identity under ADR-0037's G5 gate.
+  final int brightness;
+
+  final int paddingMode;
+  final EdgeInsets padding;
+
+  void validate() {
+    context.validate();
+    if ((paddingMode != 0 && paddingMode != 1) ||
+        (paddingMode == 1 && context.mappingVersion != 2) ||
+        (paddingMode == 0 && padding != EdgeInsets.zero) ||
+        !padding.isNonNegative ||
+        ![
+          padding.left,
+          padding.top,
+          padding.right,
+          padding.bottom,
+        ].every((v) => v.isFinite) ||
+        family != 1 ||
+        style != 1 ||
+        linePolicy != 0 ||
+        (direction != 0 && direction != 1) ||
+        alignment < 0 ||
+        alignment > 3 ||
+        (brightness != 0 && brightness != 1) ||
+        title.contains('\n') ||
+        title.contains('\r') ||
+        !fontSize.isFinite ||
+        fontSize <= 0 ||
+        !textScaleFactor.isFinite ||
+        textScaleFactor <= 0 ||
+        !(fontSize * textScaleFactor).isFinite ||
+        !_validBounds(minWidth, maxWidth) ||
+        !_validBounds(minHeight, maxHeight)) {
+      throw ArgumentError('Invalid configured-button fitting input.');
+    }
+  }
+
+  static bool _validBounds(double min, double max) =>
+      min.isFinite &&
+      min >= 0 &&
+      ((max.isFinite && max >= min) || max == double.infinity);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ConfiguredButtonMeasurementRequest &&
+      context == other.context &&
+      title == other.title &&
+      family == other.family &&
+      style == other.style &&
+      fontFamily == other.fontFamily &&
+      fontSize == other.fontSize &&
+      fontWeight == other.fontWeight &&
+      fontStyle == other.fontStyle &&
+      textScaleFactor == other.textScaleFactor &&
+      direction == other.direction &&
+      alignment == other.alignment &&
+      linePolicy == other.linePolicy &&
+      minWidth == other.minWidth &&
+      maxWidth == other.maxWidth &&
+      minHeight == other.minHeight &&
+      maxHeight == other.maxHeight &&
+      paddingMode == other.paddingMode &&
+      padding == other.padding;
+
+  @override
+  int get hashCode => Object.hash(
+    context,
+    title,
+    family,
+    style,
+    fontFamily,
+    fontSize,
+    fontWeight,
+    fontStyle,
+    textScaleFactor,
+    direction,
+    alignment,
+    linePolicy,
+    minWidth,
+    maxWidth,
+    minHeight,
+    maxHeight,
+    paddingMode,
+    padding,
+  );
+}
+
 /// Canonical identity for every text-style input that can affect intrinsic geometry.
 ///
 /// This is the single source of truth used by widget/layout invalidation and
@@ -108,7 +294,7 @@ class TextRunMetrics {
 }
 
 /// Encapsulates parameters for an intrinsic measurement query.
-class MeasurementRequest {
+class MeasurementRequest extends MeasurementKey {
   /// Creates a measurement request.
   const MeasurementRequest({
     required this.content,
@@ -290,16 +476,32 @@ class MeasurementResult {
 ///
 /// Implemented by fake test services in tests, and connected to native host
 /// measurement in production.
-abstract interface class IntrinsicMeasurementService {
+abstract class IntrinsicMeasurementService {
+  const IntrinsicMeasurementService();
+
   /// Measures the intrinsic dimensions for the given [request].
   MeasurementResult measure(MeasurementRequest request);
 
   /// Measures a batch of intrinsic dimensions for the given [requests].
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests);
+
+  /// Legacy text-only services fail explicitly instead of fabricating button sizes.
+  ConfiguredButtonMeasurementContext queryButtonContext() =>
+      throw UnsupportedError('Configured-button measurement is unavailable.');
+
+  MeasurementResult measureButton(ConfiguredButtonMeasurementRequest request) =>
+      measureButtonBatch([request]).single;
+
+  List<MeasurementResult> measureButtonBatch(
+    List<ConfiguredButtonMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError('Configured-button measurement is unavailable.');
+  }
 }
 
 /// A deterministic in-memory fake measurement service for unit and layout tests.
-class FakeIntrinsicMeasurementService implements IntrinsicMeasurementService {
+class FakeIntrinsicMeasurementService extends IntrinsicMeasurementService {
   final Map<MeasurementRequest, MeasurementResult> _seededResults = {};
 
   MeasurementResult Function(MeasurementRequest request)? _handler;

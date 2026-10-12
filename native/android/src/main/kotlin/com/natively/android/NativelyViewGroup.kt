@@ -173,6 +173,27 @@ open class NativelyViewGroup @JvmOverloads constructor(
         }
     }
 
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.refreshMeasurementEnvironment()
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.refreshMeasurementEnvironment()
+        }
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus && this === NativelyAndroidHost.shared.rootView) {
+            NativelyAndroidHost.shared.refreshMeasurementEnvironment()
+        }
+    }
+
     override fun onApplyWindowInsets(insets: android.view.WindowInsets): android.view.WindowInsets {
         if (this === NativelyAndroidHost.shared.rootView) {
             // The sampler intersects window-coordinate regions with this viewport;

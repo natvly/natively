@@ -4,7 +4,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
-class _FakeMeasurementService implements IntrinsicMeasurementService {
+class _FakeMeasurementService extends IntrinsicMeasurementService {
   int measureCount = 0;
 
   @override

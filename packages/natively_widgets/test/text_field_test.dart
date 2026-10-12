@@ -2864,7 +2864,7 @@ Uint8List _encodeSubmitPayload(String text) {
   return bytes;
 }
 
-final class _RecordingTextMeasure implements IntrinsicMeasurementService {
+final class _RecordingTextMeasure extends IntrinsicMeasurementService {
   final List<MeasurementRequest> requests = <MeasurementRequest>[];
 
   @override
@@ -2896,7 +2896,7 @@ final class _RecordingTextMeasure implements IntrinsicMeasurementService {
       requests.map(measure).toList(growable: false);
 }
 
-final class _FlutterOracleTextMeasure implements IntrinsicMeasurementService {
+final class _FlutterOracleTextMeasure extends IntrinsicMeasurementService {
   final List<MeasurementRequest> requests = <MeasurementRequest>[];
 
   @override

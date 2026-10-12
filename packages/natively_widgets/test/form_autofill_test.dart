@@ -32,7 +32,7 @@ class _CaptureAutofillGroup extends StatelessWidget {
   }
 }
 
-class _Measure implements IntrinsicMeasurementService {
+class _Measure extends IntrinsicMeasurementService {
   @override
   MeasurementResult measure(MeasurementRequest request) =>
       const MeasurementResult(size: Size(160, 32), baseline: 24);

@@ -26,7 +26,150 @@ class _Leaf extends NativeControl {
   Map<String, NativeValue> get properties => const {};
 }
 
+class _CoupledRemovalContent extends StatelessWidget {
+  const _CoupledRemovalContent({required this.remove});
+
+  final bool remove;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topLeft,
+    child: _Group(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!remove)
+            const SizedBox(
+              key: ValueKey('removed'),
+              width: 100,
+              height: 50,
+              child: _Leaf(),
+            ),
+
+          const SizedBox(
+            key: ValueKey('retained'),
+            width: 100,
+            height: 50,
+            child: _Leaf(),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 void main() {
+  for (final epoch in <int?>[null, 33]) {
+    test(
+      'ordinary coupled removal retains native identities: epoch=$epoch',
+      () {
+        final root = NativeControlRoot(
+          navigationSessionEpoch: epoch,
+          child: const _CoupledRemovalContent(remove: false),
+        ).createElement();
+        root.mount(null, null);
+        addTearDown(() {
+          root.deactivate();
+          root.unmount();
+        });
+        final layout = LayoutOwner();
+        root.layoutNode.attach(layout);
+        const constraints = BoxConstraints.tightFor(width: 100, height: 200);
+        root.layoutNode.layout(constraints);
+        final before = root.materialiseIncremental(
+          const NativeTreeSnapshot.empty(),
+        );
+        root.acknowledgePendingMutations(snapshot: before);
+        final parent = before[before[before.rootId!]!.children.single]!;
+        final removedId = parent.children.first;
+        final retainedId = parent.children.last;
+        expect(parent.frame, const Rect.fromLTWH(0, 0, 100, 100));
+        expect(before[retainedId]!.frame, const Rect.fromLTWH(0, 50, 100, 50));
+
+        root.update(
+          NativeControlRoot(
+            navigationSessionEpoch: epoch,
+            child: const _CoupledRemovalContent(remove: true),
+          ),
+        );
+        root.layoutNode.markNeedsLayout();
+        root.layoutNode.layout(constraints);
+        layout.flushLayout();
+        final desired = root.materialiseIncremental(before);
+        expect(desired[parent.id]!.frame, const Rect.fromLTWH(0, 0, 100, 50));
+        expect(desired[retainedId]!.frame, const Rect.fromLTWH(0, 0, 100, 50));
+
+        NativeTreeSnapshot after = desired;
+        if (epoch != null) {
+          final changedAncestor = desired.update(
+            upsertNodes: [
+              desired[desired.rootId!]!.copyWith(
+                frame: const Rect.fromLTWH(0, 0, 100, 190),
+              ),
+            ],
+          );
+          expect(
+            () => root.resolvePublicationBoundaries(before, changedAncestor),
+            throwsStateError,
+          );
+          final fabricatedSibling = desired.update(
+            upsertNodes: [
+              desired[retainedId]!.copyWith(
+                frame: const Rect.fromLTWH(0, 1, 100, 50),
+              ),
+            ],
+          );
+          expect(
+            () => root.resolvePublicationBoundaries(before, fabricatedSibling),
+            throwsStateError,
+          );
+          final open = root
+              .resolvePublicationBoundaries(before, desired)!
+              .opens
+              .single;
+          expect(open.identity.boundaryNodeId, parent.id);
+          expect(open.oldRootId, removedId);
+          root.confirmPublicationOpen(open);
+          final held = root
+              .resolvePublicationBoundaries(before, desired)!
+              .published;
+          expect(held[parent.id]!.frame, parent.frame);
+          expect(held[retainedId]!.frame, before[retainedId]!.frame);
+          expect(held[removedId], same(before[removedId]));
+          root.confirmPublicationStage(
+            PublicationStageMutation(
+              identity: open.identity,
+              stageRevision: 1,
+              requiredPresentations: const [],
+              mutations: const [],
+            ),
+            const NativeTreeSnapshot.empty(),
+          );
+          root.observePublicationDrawable(open.identity, 1);
+          after = root.publicationScopedSnapshot(
+            open.identity,
+            before,
+            desired,
+          );
+        } else {
+          expect(root.resolvePublicationBoundaries(before, desired), isNull);
+        }
+
+        final diff = const NativeDiffer().diff(previous: before, next: after);
+        expect(after[removedId], isNull);
+        expect(after[parent.id]!.children, [retainedId]);
+        expect(after[parent.id]!.frame, const Rect.fromLTWH(0, 0, 100, 50));
+        expect(after[retainedId]!.frame, const Rect.fromLTWH(0, 0, 100, 50));
+        expect(diff.mutations.whereType<CreateNodeMutation>(), isEmpty);
+        expect(diff.mutations.whereType<MoveChildMutation>(), isEmpty);
+        expect(
+          diff.mutations.whereType<DeleteNodeMutation>().map((m) => m.id),
+          [removedId],
+        );
+      },
+    );
+  }
+
   test('no-slot removes one child without changing same-parent sibling', () {
     NativeControlRoot app(Widget? first) => NativeControlRoot(
       navigationSessionEpoch: 33,

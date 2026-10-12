@@ -6,10 +6,571 @@ import UIKit
 import CoreText
 #endif
 
+#if canImport(UIKit)
+/// Observes the existing UIButton interaction; does not recognise or replay contact.
+final class NativelyConfiguredButton: UIButton {
+    var stateEvent: ((String, Bool) -> Void)?
+    var permitsFocus = true
+
+    override var canBecomeFocused: Bool { permitsFocus && isEnabled && super.canBecomeFocused }
+
+    override var isHighlighted: Bool {
+        didSet {
+            if oldValue != isHighlighted { stateEvent?("buttonPressed", isHighlighted) }
+        }
+    }
+
+    override var isEnabled: Bool {
+        didSet {
+            if oldValue && !isEnabled {
+                cancelTracking(with: nil)
+                isHighlighted = false
+            }
+        }
+    }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        if context.previouslyFocusedView === self || context.nextFocusedView === self {
+            stateEvent?("buttonFocus", isFocused)
+        }
+    }
+
+    func requestNativeFocus(_ acquire: Bool) {
+        guard let system = UIFocusSystem(for: self) else { return }
+        if acquire { system.requestFocusUpdate(to: self) }
+        else if let window = window { system.requestFocusUpdate(to: window) }
+        system.updateFocusIfNeeded()
+    }
+}
+#endif
+
 /// Handles native text measurement requests across the C ABI.
 ///
 /// Conforms to docs/FFI_ABI.md and ADR-0012.
 public enum NativelyMeasurementHost {
+    #if canImport(UIKit)
+    /// Value inputs shared by detached fitting and configured live controls.
+    /// Bounds describe the outer native leaf, never a Natively child layout.
+    struct ButtonConfiguration {
+        let title: String
+        var fontSize: Double = 14
+        var textScale: Double = 1
+        var fontWeight: UInt16 = 400
+        var fontStyle: UInt8 = 0
+        var fontFamily: String? = nil
+        var direction: UInt8 = 1
+        var alignment: UInt8 = 0
+        var brightness: UInt8 = 1
+        var foreground: UIColor? = nil
+        var semanticsLabel: String? = nil
+        var padding: UIEdgeInsets? = nil
+        var resolvedForeground: Bool = false
+        var background: UIColor? = nil
+        var overlay: UIColor? = nil
+        var verticalAlignment: Int = 0
+    }
+
+    static func configureButton(_ button: UIButton, input: ButtonConfiguration) {
+        let font = NativelyTextStyleResolver.resolveFont(
+            fontFamily: input.fontFamily,
+            fontSize: input.fontSize * input.textScale,
+            fontWeight: input.fontWeight,
+            fontStyle: input.fontStyle
+        )
+
+        button.overrideUserInterfaceStyle = input.brightness == 0 ? .dark : .light
+        button.semanticContentAttribute = input.direction == 0
+            ? .forceRightToLeft : .forceLeftToRight
+        switch input.alignment {
+        case 1: button.contentHorizontalAlignment = .left
+        case 2: button.contentHorizontalAlignment = .right
+        default: button.contentHorizontalAlignment = .center
+        }
+        button.contentVerticalAlignment =
+            input.verticalAlignment < 0 ? .top : input.verticalAlignment > 0 ? .bottom : .center
+
+        button.accessibilityLabel = input.semanticsLabel ?? input.title
+        button.titleLabel?.numberOfLines = 1
+        button.titleLabel?.lineBreakMode = .byTruncatingTail
+
+        // A system button without a configuration owns the traditional native
+        // press fade. Installing .plain() selects a different feedback profile.
+        // These value setters do not replay or clear the active contact state.
+        button.setTitle(input.title, for: .normal)
+        button.titleLabel?.font = font
+        button.setTitleColor(input.foreground, for: .normal)
+        button.setTitleColor(input.resolvedForeground ? input.foreground : nil, for: .disabled)
+        button.contentEdgeInsets = input.padding ?? .zero
+        button.backgroundColor = buttonBackground(input.background, overlay: input.overlay)
+    }
+
+    // Resolve the caller's colour overlay over its background, leaving UIKit's
+    // managed highlight feedback intact. Neither colour affects fit.
+    private static func buttonBackground(_ background: UIColor?, overlay: UIColor?) -> UIColor? {
+        guard let overlay = overlay else { return background }
+        guard let background = background else { return overlay }
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        var br: CGFloat = 0, bg: CGFloat = 0, bb: CGFloat = 0, ba: CGFloat = 0
+        overlay.getRed(&r, green: &g, blue: &b, alpha: &a)
+        background.getRed(&br, green: &bg, blue: &bb, alpha: &ba)
+        let alpha = a + ba * (1 - a)
+        guard alpha > 0 else { return .clear }
+        return UIColor(red: (r*a + br*ba*(1-a))/alpha,
+            green: (g*a + bg*ba*(1-a))/alpha,
+            blue: (b*a + bb*ba*(1-a))/alpha, alpha: alpha)
+    }
+
+    static func makeConfiguredButton(_ input: ButtonConfiguration) -> UIButton {
+        let button = NativelyConfiguredButton(type: .system)
+        configureButton(button, input: input)
+        return button
+    }
+
+    static func applyConfiguredButton(
+        _ button: UIButton, template: UIButton, input: ButtonConfiguration
+    ) {
+        button.isEnabled = template.isEnabled
+        button.overrideUserInterfaceStyle = template.overrideUserInterfaceStyle
+        button.semanticContentAttribute = template.semanticContentAttribute
+        button.contentHorizontalAlignment = template.contentHorizontalAlignment
+        button.contentVerticalAlignment = template.contentVerticalAlignment
+
+        button.accessibilityLabel = template.accessibilityLabel
+        button.titleLabel?.numberOfLines = 1
+        button.titleLabel?.lineBreakMode = .byTruncatingTail
+        button.setTitle(template.title(for: .normal), for: .normal)
+        button.titleLabel?.font = template.titleLabel?.font
+
+        // Copy declared inputs, not titleColor(for:), whose fallback can turn
+        // an absent colour into a frozen system value and lose inherited tint.
+        button.setTitleColor(input.foreground, for: .normal)
+        button.setTitleColor(input.resolvedForeground ? input.foreground : nil, for: .disabled)
+        button.contentEdgeInsets = template.contentEdgeInsets
+        button.backgroundColor = template.backgroundColor
+    }
+
+    static func buttonConfiguration(_ properties: [String: NativelyValue]) throws -> ButtonConfiguration {
+        func integer(_ name: String) throws -> Int64 {
+            guard case .intValue(let value)? = properties[name] else { throw ButtonFittingError.configuration }
+            return value
+        }
+        func number(_ name: String) throws -> Double {
+            guard case .doubleValue(let value)? = properties[name], value.isFinite, value > 0 else {
+                throw ButtonFittingError.configuration
+            }
+            return value
+        }
+        func string(_ name: String) throws -> String {
+            guard case .stringValue(let value)? = properties[name], value.utf8.count <= 65535 else {
+                throw ButtonFittingError.configuration
+            }
+            return value
+        }
+        let context = try currentButtonContext()
+        guard try integer("buttonFamily") == 1, try integer("buttonStyle") == 1,
+              [1, 2].contains(try integer("buttonMappingVersion")), try integer("buttonMetricContext") == Int64(context.serial),
+              try number("buttonDensity") == context.density,
+              try string("buttonResourceIdentity") == context.resource,
+              try string("buttonLocale") == context.locale,
+              try integer("buttonLinePolicy") == 0,
+              case .boolValue? = properties["enabled"] else { throw ButtonFittingError.configuration }
+        let title = try string("title")
+        guard !title.unicodeScalars.contains(where: { [10,13,133,8232,8233].contains(Int($0.value)) }) else {
+            throw ButtonFittingError.configuration
+        }
+        let weight = try integer("buttonFontWeight")
+        let style = try integer("buttonFontStyle")
+        let direction = try integer("textDirection")
+        let alignment = try integer("buttonAlignment")
+        let brightness = try integer("buttonBrightness")
+        guard (100...900).contains(weight), weight % 100 == 0, (0...1).contains(style),
+              (0...1).contains(direction), (0...3).contains(alignment), (0...1).contains(brightness) else {
+            throw ButtonFittingError.configuration
+        }
+        let size = try number("buttonFontSize")
+        let scale = try number("buttonTextScale")
+        guard (size * scale).isFinite else { throw ButtonFittingError.configuration }
+        var input = ButtonConfiguration(title: title, fontSize: size, textScale: scale,
+            fontWeight: UInt16(weight), fontStyle: UInt8(style), direction: UInt8(direction),
+            alignment: UInt8(alignment), brightness: UInt8(brightness))
+        if properties["buttonFontFamily"] != nil { input.fontFamily = try string("buttonFontFamily") }
+        if properties["semanticsLabel"] != nil { input.semanticsLabel = try string("semanticsLabel") }
+        if case .colorValue(let argb)? = properties["textColor"] {
+            input.foreground = NativelyTextStyleResolver.resolveColor(argb)
+        }
+        if properties["buttonPaddingMode"] != nil {
+            let mode = try integer("buttonPaddingMode")
+            guard try integer("buttonMappingVersion") == 2, mode == 0 || mode == 1 else {
+                throw ButtonFittingError.configuration
+            }
+            var values: [Double] = []
+            for name in ["buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom"] {
+                guard case .doubleValue(let value)? = properties[name], value.isFinite, value >= 0,
+                      mode == 1 || value == 0 else { throw ButtonFittingError.configuration }
+                values.append(value)
+            }
+            if mode == 1 {
+                input.padding = UIEdgeInsets(top: values[1], left: values[0], bottom: values[3], right: values[2])
+            }
+        } else if try integer("buttonMappingVersion") == 2 {
+            throw ButtonFittingError.configuration
+        }
+        if case .boolValue(let resolved)? = properties["buttonResolvedForeground"] { input.resolvedForeground = resolved }
+        if case .colorValue(let argb)? = properties["buttonBackground"] { input.background = NativelyTextStyleResolver.resolveColor(argb) }
+        if case .colorValue(let argb)? = properties["buttonOverlay"] { input.overlay = NativelyTextStyleResolver.resolveColor(argb) }
+        if let value = properties["buttonVerticalAlignment"] {
+            guard case .doubleValue(let vertical) = value, [-1.0, 0.0, 1.0].contains(vertical) else { throw ButtonFittingError.configuration }
+            input.verticalAlignment = Int(vertical)
+        }
+        if let value = properties["buttonFocusRequest"] {
+            guard case .intValue(let serial) = value, serial >= 0, case .boolValue? = properties["buttonFocusTarget"] else { throw ButtonFittingError.configuration }
+        }
+        return input
+    }
+
+    static func validButtonProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        let known = ["title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale",
+            "buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext", "buttonFontWeight",
+            "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness",
+            "buttonDensity", "buttonFontSize", "buttonTextScale", "textColor", "enabled",
+            "buttonPaddingMode", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom",
+            "buttonResolvedForeground", "buttonBackground", "buttonOverlay", "buttonVerticalAlignment", "buttonFocusRequest", "buttonFocusTarget", "buttonCanRequestFocus"]
+        guard known.contains(name) else { return false }
+        if case .nullValue = value { return true }
+        switch name {
+        case "title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale":
+            if case .stringValue = value { return true }
+        case "buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext", "buttonFontWeight",
+             "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness", "buttonPaddingMode", "buttonFocusRequest":
+            if case .intValue = value { return true }
+        case "buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVerticalAlignment":
+            if case .doubleValue = value { return true }
+        case "textColor", "buttonBackground", "buttonOverlay": if case .colorValue = value { return true }
+        case "enabled", "buttonResolvedForeground", "buttonFocusTarget", "buttonCanRequestFocus": if case .boolValue = value { return true }
+        default: return false
+        }
+        return false
+    }
+
+    // A preferred-size query does not allocate the outer frame. ADR-0037 E's
+    // verified single-line mapping leaves final constraint application to Dart.
+    static func fitButton(
+        _ input: ButtonConfiguration,
+        minWidth: Double = 0,
+        maxWidth: Double = -1,
+        minHeight: Double = 0,
+        maxHeight: Double = -1
+    ) throws -> CGSize {
+        guard Thread.isMainThread else { throw ButtonFittingError.thread }
+        guard input.fontSize.isFinite, input.fontSize > 0,
+              input.textScale.isFinite, input.textScale > 0,
+              (input.fontSize * input.textScale).isFinite,
+              validButtonBounds(minWidth, maxWidth),
+              validButtonBounds(minHeight, maxHeight),
+              input.padding.map({ [$0.left, $0.top, $0.right, $0.bottom].allSatisfy { $0.isFinite && $0 >= 0 } }) ?? true else {
+            throw ButtonFittingError.configuration
+        }
+
+        let button = makeConfiguredButton(input)
+        defer {
+            button.configurationUpdateHandler = nil
+        }
+
+        let size = button.systemLayoutSizeFitting(
+            UIView.layoutFittingCompressedSize,
+            withHorizontalFittingPriority: .fittingSizeLevel,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        guard size.width.isFinite, size.width >= 0,
+              size.height.isFinite, size.height >= 0 else {
+            throw ButtonFittingError.result
+        }
+        return size
+    }
+
+    private static func validButtonBounds(_ minimum: Double, _ maximum: Double) -> Bool {
+        minimum.isFinite && minimum >= 0 &&
+            (maximum == -1 || (maximum.isFinite && maximum >= minimum))
+    }
+
+    enum ButtonFittingError: Error {
+        case thread, configuration, result
+    }
+    #endif
+
+    #if canImport(UIKit)
+    struct ButtonMeasurementContext: Equatable {
+        let serial: UInt64
+        let density: Double
+        let locale: String
+        let resource: String
+    }
+
+    private struct ButtonResourceInputs: Equatable {
+        let density: Double
+        let locale: String
+        let category: String
+        let resource: String
+    }
+
+    private static var buttonResourceInputs: ButtonResourceInputs?
+    private static var buttonContextSerial: UInt64 = 0
+
+    static func invalidateButtonContext() {
+        buttonResourceInputs = nil
+    }
+
+    static func currentButtonContext() throws -> ButtonMeasurementContext {
+        guard Thread.isMainThread else { throw ButtonWireError(code: -14) }
+        guard let root = NativelyIosHost.shared.rootView else { throw ButtonWireError(code: -19) }
+        let density = Double(root.window?.screen.scale ?? UIScreen.main.scale)
+        let locale = Locale.current.identifier
+        let resource =
+            "UIKit/\(ProcessInfo.processInfo.operatingSystemVersionString)/TextButton/system-default/map2"
+        guard density.isFinite, density > 0, !locale.isEmpty,
+              locale.utf8.count <= 65535, resource.utf8.count <= 65535 else {
+            throw ButtonWireError(code: -19)
+        }
+        let inputs = ButtonResourceInputs(density: density, locale: locale,
+            category: root.traitCollection.preferredContentSizeCategory.rawValue, resource: resource)
+        if inputs != buttonResourceInputs {
+            guard buttonContextSerial < UInt64(Int64.max) else { throw ButtonWireError(code: -19) }
+            buttonContextSerial += 1
+            buttonResourceInputs = inputs
+        }
+        return ButtonMeasurementContext(serial: buttonContextSerial, density: density,
+            locale: locale, resource: resource)
+    }
+
+    private struct ButtonWireError: Error {
+        let code: Int32
+    }
+
+    private struct ButtonWireReader {
+        let bytes: UnsafeRawBufferPointer
+        var offset: Int
+
+        mutating func u8() throws -> UInt8 {
+            guard offset < bytes.count else { throw ButtonWireError(code: -5) }
+            defer { offset += 1 }
+            return bytes[offset]
+        }
+        mutating func u16() throws -> UInt16 {
+            guard let value = readUInt16LE(bytes, at: &offset) else { throw ButtonWireError(code: -5) }
+            return value
+        }
+        mutating func u32() throws -> UInt32 {
+            guard let value = readUInt32LE(bytes, at: &offset) else { throw ButtonWireError(code: -5) }
+            return value
+        }
+        mutating func u64() throws -> UInt64 {
+            guard let value = readUInt64LE(bytes, at: &offset) else { throw ButtonWireError(code: -5) }
+            return value
+        }
+        mutating func double() throws -> Double {
+            guard let value = readDoubleLE(bytes, at: &offset) else { throw ButtonWireError(code: -5) }
+            return value
+        }
+        mutating func string() throws -> String {
+            let length = Int(try u16())
+            guard length <= bytes.count - offset else { throw ButtonWireError(code: -5) }
+            guard let value = String(data: Data(bytes[offset..<(offset + length)]), encoding: .utf8) else {
+                throw ButtonWireError(code: -16)
+            }
+            offset += length
+            return value
+        }
+    }
+
+    private struct ButtonFitRecord {
+        let serial: UInt64
+        let resource: String
+        let locale: String
+        let density: Double
+        let configuration: ButtonConfiguration
+        let minWidth: Double
+        let maxWidth: Double
+        let minHeight: Double
+        let maxHeight: Double
+        let status: Int32
+    }
+
+    private static func appendLE<T: FixedWidthInteger>(_ value: T, to data: inout Data) {
+        var little = value.littleEndian
+        withUnsafeBytes(of: &little) { data.append(contentsOf: $0) }
+    }
+
+    private static func appendString(_ value: String, to data: inout Data) {
+        appendLE(UInt16(value.utf8.count), to: &data)
+        data.append(contentsOf: value.utf8)
+    }
+
+    private static func buttonResponseRecord(kind: UInt16, status: Int32, body: Data = Data()) -> Data {
+        var result = Data()
+        appendLE(UInt32(12 + body.count), to: &result)
+        appendLE(kind, to: &result)
+        appendLE(UInt16(0), to: &result)
+        appendLE(status, to: &result)
+        result.append(body)
+        return result
+    }
+
+    private static func measureButtons(
+        request: UnsafeRawBufferPointer, count: UInt32, version: UInt32,
+        responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
+        outResponseLen: UnsafeMutablePointer<UInt64>
+    ) -> Int32 {
+        // Complete framing is established before fitting or touching the output.
+        var ranges: [Range<Int>] = []
+        var cursor = 16
+        guard UInt64(count) <= UInt64((request.count - 16) / 8) else { return -5 }
+        for _ in 0..<count {
+            let start = cursor
+            guard let length = readUInt32LE(request, at: &cursor), length >= 8,
+                  Int(length) <= request.count - start else { return -5 }
+            cursor = start + Int(length)
+            ranges.append(start..<cursor)
+        }
+        guard cursor == request.count else { return -15 }
+        if count == 0 {
+            guard responseCapacity >= 16 else { return -107 }
+        }
+        var kind: UInt16?
+        var fits: [ButtonFitRecord] = []
+        var contextStatus: Int32 = 0
+        do {
+            for range in ranges {
+                let bytes = UnsafeRawBufferPointer(rebasing: request[range])
+                var reader = ButtonWireReader(bytes: bytes, offset: 4)
+                let currentKind = try reader.u16()
+                let flags = try reader.u16()
+                if let kind, currentKind != kind { return -103 }
+                kind = currentKind
+                if currentKind == 0 {
+                    guard count == 1 else { return -103 }
+                    let family = try reader.u16()
+                    let style = try reader.u16()
+                    contextStatus = flags != 0 ? -103 : (family == 1 && style == 1 ? 0 : -102)
+                } else if currentKind == 1 {
+                    let family = try reader.u16()
+                    let style = try reader.u16()
+                    let mapping = try reader.u32()
+                    let serial = try reader.u64()
+                    let resource = try reader.string()
+                    let locale = try reader.string()
+                    let density = try reader.double()
+                    let title = try reader.string()
+                    let fontFamily = try reader.string()
+                    let fontSize = try reader.double()
+                    let weight = try reader.u16()
+                    let fontStyle = try reader.u8()
+                    let direction = try reader.u8()
+                    let alignment = try reader.u8()
+                    let linePolicy = try reader.u8()
+                    let reserved = try reader.u16()
+                    let scale = try reader.double()
+                    let minWidth = try reader.double()
+                    let maxWidth = try reader.double()
+                    let minHeight = try reader.double()
+                    let maxHeight = try reader.double()
+                    let brightness = try reader.u8()
+                    let trailing = [try reader.u8(), try reader.u8(), try reader.u8()]
+                    var padding: UIEdgeInsets? = nil
+        var resolvedForeground: Bool = false
+        var background: UIColor? = nil
+        var overlay: UIColor? = nil
+        var verticalAlignment: Int = 0
+                    var validPadding = true
+                    if version == 4 {
+                        let mode = try reader.u8()
+                        let paddingReserved = [try reader.u8(), try reader.u8(), try reader.u8()]
+                        let values = [try reader.double(), try reader.double(), try reader.double(), try reader.double()]
+                        validPadding = mode <= 1 && paddingReserved.allSatisfy { $0 == 0 } &&
+                            values.allSatisfy { $0.isFinite && $0 >= 0 && (mode == 1 || $0 == 0) }
+                        if mode == 1 && validPadding {
+                            padding = UIEdgeInsets(top: values[1], left: values[0], bottom: values[3], right: values[2])
+                        }
+                    }
+                    let valid = validPadding && flags == 0 && reserved == 0 && trailing.allSatisfy { $0 == 0 } &&
+                        fontSize.isFinite && fontSize > 0 && scale.isFinite && scale > 0 &&
+                        (fontSize * scale).isFinite && weight >= 100 && weight <= 900 && weight % 100 == 0 &&
+                        fontStyle <= 1 && direction <= 1 && alignment <= 3 && linePolicy == 0 && brightness <= 1 &&
+                        !title.contains("\n") && !title.contains("\r") &&
+                        !resource.isEmpty && !locale.isEmpty && density.isFinite && density > 0 &&
+                        serial > 0 && serial <= UInt64(Int64.max) &&
+                        validButtonBounds(minWidth, maxWidth) && validButtonBounds(minHeight, maxHeight)
+                    let profile = family == 1 && style == 1 && mapping == (version == 4 ? 2 : 1)
+                    let status: Int32 = !profile ? -102 : (valid ? 0 : -103)
+                    fits.append(ButtonFitRecord(serial: serial, resource: resource, locale: locale, density: density,
+                        configuration: ButtonConfiguration(title: title, fontSize: fontSize, textScale: scale,
+                            fontWeight: weight, fontStyle: fontStyle, fontFamily: fontFamily.isEmpty ? nil : fontFamily,
+                            direction: direction, alignment: alignment, brightness: brightness, padding: padding),
+                        minWidth: minWidth, maxWidth: maxWidth, minHeight: minHeight, maxHeight: maxHeight, status: status))
+                } else {
+                    // Unknown kinds remain record errors; their bodies have no admitted schema.
+                    reader.offset = bytes.count
+                    contextStatus = -101
+                }
+                guard reader.offset == bytes.count else { return -15 }
+            }
+            // Reserve complete fit records before any fit, including error cases.
+            // Context capacity is checked against its complete reply below.
+            if kind != 0 && responseCapacity < 16 + UInt64(count) * 52 { return -107 }
+            var payload = Data()
+            if let kind, kind != 1 {
+                if contextStatus != 0 {
+                    for _ in 0..<count {
+                        payload.append(buttonResponseRecord(kind: kind, status: contextStatus))
+                    }
+                } else {
+                    let context = try currentButtonContext()
+                    var body = Data()
+                    appendLE(UInt32(1), to: &body)
+                    appendLE(UInt32(version == 4 ? 2 : 1), to: &body)
+                    appendLE(context.serial, to: &body)
+                    appendLE(context.density.bitPattern, to: &body)
+                    appendString(context.locale, to: &body)
+                    appendString(context.resource, to: &body)
+                    payload.append(buttonResponseRecord(kind: 0, status: 0, body: body))
+                }
+            } else if kind == 1 {
+                let context = try currentButtonContext()
+                for fit in fits {
+                    var status = fit.status
+                    var body = Data()
+                    if status == 0 && (fit.serial != context.serial || fit.resource != context.resource ||
+                        fit.locale != context.locale || fit.density != context.density) { status = -104 }
+                    if status == 0 {
+                        do {
+                            let size = try fitButton(fit.configuration, minWidth: fit.minWidth, maxWidth: fit.maxWidth,
+                                minHeight: fit.minHeight, maxHeight: fit.maxHeight)
+                            appendLE(Double(size.width).bitPattern, to: &body)
+                            appendLE(Double(size.height).bitPattern, to: &body)
+                            appendLE(UInt64(0), to: &body) // No baseline; seven reserved bytes.
+                            appendLE(UInt64(0), to: &body) // Baseline value.
+                            appendLE(context.serial, to: &body)
+                        } catch ButtonFittingError.result { status = -106 }
+                        catch { status = -105 }
+                    }
+                    payload.append(buttonResponseRecord(kind: 1, status: status, body: body))
+                }
+            }
+            var response = Data()
+            appendLE(UInt32(0x5254414E), to: &response)
+            appendLE(version, to: &response)
+            appendLE(count, to: &response)
+            appendLE(UInt32(payload.count), to: &response)
+            response.append(payload)
+            guard UInt64(response.count) <= responseCapacity else { return -107 }
+            response.copyBytes(to: responseBytes, count: response.count)
+            outResponseLen.pointee = UInt64(response.count)
+            return 0
+        } catch let error as ButtonWireError { return error.code }
+        catch { return -105 }
+    }
+    #endif
+
     private struct MeasurementSpan {
         let start: Int
         let end: Int
@@ -85,6 +646,8 @@ public enum NativelyMeasurementHost {
         responseCapacity: UInt64,
         outResponseLen: UnsafeMutablePointer<UInt64>
     ) -> Int32 {
+        outResponseLen.pointee = 0
+        guard requestLen <= UInt64(Int.max), responseCapacity <= UInt64(Int.max) else { return -2 }
         #if canImport(UIKit)
         guard Thread.isMainThread else {
             return -14 // NATIVELY_ERROR_THREAD_VIOLATION
@@ -109,6 +672,13 @@ public enum NativelyMeasurementHost {
         if magic != 0x4D54414E { // 'NATM'
             return -3 // NATIVELY_ERROR_INVALID_MAGIC
         }
+        #if canImport(UIKit)
+        if version == 3 || version == 4 {
+            guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
+            return measureButtons(request: reqBuffer, count: count, version: version, responseBytes: responseBytes,
+                responseCapacity: responseCapacity, outResponseLen: outResponseLen)
+        }
+        #endif
         if version != 1 && version != 2 {
             return -4 // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
@@ -477,6 +1047,7 @@ public func natively_ios_measure_text(
     _ responseCapacity: UInt64,
     _ outResponseLen: UnsafeMutablePointer<UInt64>?
 ) -> Int32 {
+    outResponseLen?.pointee = 0
     guard let requestBytes, let responseBytes, let outResponseLen else {
         return -1 // NATIVELY_ERROR_NULL_POINTER
     }
@@ -487,4 +1058,24 @@ public func natively_ios_measure_text(
         responseCapacity: responseCapacity,
         outResponseLen: outResponseLen
     )
+}
+
+// Configured-button capability is independent of mutation ABI v5.
+@_cdecl("natively_ios_measurement_abi_version")
+public func natively_ios_measurement_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 3
+    #else
+    return 2
+    #endif
+}
+
+// Styled text fitting is negotiated separately; legacy clients still see 3.
+@_cdecl("natively_ios_styled_button_measurement_abi_version")
+public func natively_ios_styled_button_measurement_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 4
+    #else
+    return 0
+    #endif
 }

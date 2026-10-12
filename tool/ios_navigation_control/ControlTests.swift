@@ -2,6 +2,285 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    func testNativelyOrdinaryTextScaleFlow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        func reveal(_ element: XCUIElement) {
+            XCTAssertTrue(element.waitForExistence(timeout: 15))
+            for _ in 0..<8 {
+                let viewport = app.scrollViews.firstMatch
+                if viewport.frame.contains(element.frame) && element.isHittable { return }
+                let earlier = element.frame.midY < viewport.frame.midY
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: earlier ? 0.2 : 0.8))
+                    .press(forDuration: 0.05, thenDragTo: viewport.coordinate(
+                        withNormalizedOffset: CGVector(dx: 0.08, dy: earlier ? 0.8 : 0.2)))
+            }
+            XCTFail("No uncovered measured target: \(element)")
+        }
+        let marker = app.staticTexts["text-scale-inspection"]
+        for step in 0...2 {
+            reveal(marker)
+            let wait = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                marker.value as? String == "step=\(step)"
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [wait], timeout: 15), .completed)
+            if step < 2 {
+                let button = app.buttons["Change scale"]
+                reveal(button)
+                button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+        }
+    }
+
+    func testNativelyStyledTextButtonPublicFlow() throws {
+        try runStyledTextButtonPublicFlow(appearanceOnly: false)
+    }
+
+    func testNativelyStyledTextButtonAppearanceFlow() throws {
+        continueAfterFailure = false
+        try runStyledTextButtonPublicFlow(appearanceOnly: true)
+    }
+
+    private func runStyledTextButtonPublicFlow(appearanceOnly: Bool) throws {
+        print("STYLED_BUTTON_INPUT_PROFILE appearanceOnly=\(appearanceOnly)")
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let inspection = app.staticTexts["styled-inspection"]
+        XCTAssertTrue(inspection.waitForExistence(timeout: 30), app.debugDescription)
+        func reach(_ label: String) -> XCUIElement {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), label)
+            for _ in 0..<7 {
+                let viewport = app.scrollViews.firstMatch
+                // The covering page uses an ordinary Column. Both pages must
+                // expose a measured, uncovered target before native input.
+                let visibleFrame = viewport.exists ? viewport.frame : app.frame
+                if visibleFrame.contains(button.frame) && button.isHittable { return button }
+                guard viewport.exists else {
+                    XCTFail("No uncovered measured native target \(label)")
+                    return button
+                }
+                let earlier = button.frame.midY < viewport.frame.midY
+                let start = viewport.coordinate(
+                    withNormalizedOffset: CGVector(dx: 0.08, dy: earlier ? 0.2 : 0.8))
+                let end = viewport.coordinate(
+                    withNormalizedOffset: CGVector(dx: 0.08, dy: earlier ? 0.8 : 0.2))
+                start.press(forDuration: 0.05, thenDragTo: end)
+            }
+            XCTFail("No uncovered measured native target \(label)")
+            return button
+        }
+        func phase(_ value: String, _ taps: Int, _ longs: Int) {
+            // The status is a real Dart label inside the lazy native scroll
+            // viewport. Reveal it before querying AX; offscreen labels are not
+            // necessarily exposed by UIKit's accessibility snapshot.
+            for _ in 0..<7 {
+                let viewport = app.scrollViews.firstMatch
+                XCTAssertTrue(viewport.exists)
+                if inspection.exists && viewport.frame.contains(inspection.frame) { break }
+                viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.2))
+                    .press(
+                        forDuration: 0.05,
+                        thenDragTo: viewport.coordinate(
+                            withNormalizedOffset: CGVector(dx: 0.08, dy: 0.8)))
+            }
+            XCTAssertTrue(
+                inspection.exists && app.scrollViews.firstMatch.frame.contains(inspection.frame),
+                "Measured status label revealed")
+            let expected = "Styled phase: \(value) / tap: \(taps) / long: \(longs)"
+            let wait = XCTNSPredicateExpectation(
+                predicate: NSPredicate { _, _ in
+                    guard inspection.exists, let text = inspection.value as? String,
+                        let sample = try? JSONSerialization.jsonObject(with: Data(text.utf8))
+                            as? [String: Any]
+                    else { return false }
+                    return sample["status"] as? String == expected
+                        && sample["retained"] as? Bool == true
+                }, object: nil)
+            XCTAssertEqual(
+                XCTWaiter.wait(for: [wait], timeout: 15), .completed,
+                "\(expected); observed \(String(describing: inspection.value))")
+        }
+        func tap(_ label: String) throws {
+            let target = reach(label)
+            let viewport = app.scrollViews.firstMatch
+            if !viewport.exists {
+                target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                return
+            }
+            var measuredFrame: CGRect?
+            let wait = XCTNSPredicateExpectation(
+                predicate: NSPredicate { _, _ in
+                    guard let text = inspection.value as? String,
+                        let sample = try? JSONSerialization.jsonObject(with: Data(text.utf8))
+                            as? [String: Any],
+                        let targets = sample["targets"] as? [String: Any],
+                        let live = targets[label] as? [String: Any],
+                        let x = live["x"] as? Double, let y = live["y"] as? Double,
+                        let width = live["width"] as? Double, let height = live["height"] as? Double
+                    else { return false }
+                    let frame = CGRect(x: x, y: y, width: width, height: height)
+                    let accessible = target.frame
+                    guard abs(frame.midX - accessible.midX) < 1,
+                        abs(frame.midY - accessible.midY) < 1,
+                        viewport.frame.contains(frame), live["uncovered"] as? Bool == true
+                    else { return false }
+                    measuredFrame = frame
+                    return true
+                }, object: nil)
+            let outcome = XCTWaiter.wait(for: [wait], timeout: 5)
+            XCTAssertEqual(
+                outcome, .completed, "Live UIKit/AX geometry and uncovered hit for \(label)")
+            let frame = try XCTUnwrap(measuredFrame, "No verified live point for \(label)")
+            print("STYLED_BUTTON_INPUT \(label) frame=\(frame)")
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(
+                    CGVector(dx: frame.midX - app.frame.minX, dy: frame.midY - app.frame.minY)
+                ).tap()
+        }
+        phase("ready", 0, 0)
+        // Query the actual UIKit accessibility snapshot before native activation.
+        XCTAssertEqual(app.buttons.matching(identifier: "Styled action").count, 1)
+        try tap("Styled action")
+        phase("tap", 1, 0)
+        reach("Styled action").press(forDuration: 0.9)
+        phase("long", 1, 1)
+        // Native movement into the scroll view cancels the button; no synthetic callback.
+        let action = reach("Styled action")
+        let viewport = app.scrollViews.firstMatch
+        action.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+            forDuration: 0.1,
+            thenDragTo: viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.65)))
+        phase("long", 1, 1)
+        try tap("Press only")
+        phase("press-only", 1, 1)
+        reach("Styled action").press(forDuration: 0.9)
+        phase("tap", 2, 1)
+        try tap("Long only")
+        phase("long-only", 2, 1)
+        try tap("Styled action")
+        phase("long-only", 2, 1)
+        reach("Styled action").press(forDuration: 0.9)
+        phase("long", 2, 2)
+        try tap("Disable styled")
+        phase("disabled", 2, 2)
+        XCTAssertFalse(app.buttons["Styled action"].isEnabled)
+        try tap("Both callbacks")
+        phase("both", 2, 2)
+        try tap("Change style")
+        phase("style", 2, 2)
+        try tap("Child colour")
+        phase("child", 2, 2)
+        try tap("Child colour")
+        phase("child-cleared", 2, 2)
+        try tap("Change scale")
+        phase("scale", 2, 2)
+        try tap("Update while held")
+        phase("armed", 2, 2)
+        reach("Styled action").press(forDuration: 0.25)
+        phase("tap", 3, 2)
+        try tap("Disable during hold")
+        phase("disable-armed", 3, 2)
+        reach("Styled action").press(forDuration: 0.25)
+        phase("contact-disabled", 3, 2)
+        try tap("Both callbacks")
+        phase("both", 3, 2)
+        try tap("Request button focus")
+        XCTAssertEqual(app.keyboards.count, 0)
+        if appearanceOnly {
+            // Natural Row shares the demo's tap callback. Compare it after the
+            // original callback assertions, then prove its one activation.
+            _ = reach("Styled action")
+            print("SYSTEM_FADE_COMPARISON_INPUT_BEGIN")
+            let reference = app.buttons["System fade reference"]
+            XCTAssertTrue(reference.waitForExistence(timeout: 10))
+            XCTAssertTrue(reference.isHittable)
+            reference.press(forDuration: 0.9)
+            phase("both", 3, 2)
+            reach("Natural Row").press(forDuration: 0.9)
+            phase("tap", 4, 2)
+            print("SYSTEM_FADE_COMPARISON_INPUT_COMPLETE")
+            try app.screenshot().pngRepresentation.write(
+                to: URL(fileURLWithPath: "/tmp/natively-text-button-ios-public-restored.png"))
+            print("STYLED_BUTTON_APPEARANCE_INPUT_COMPLETE removal-not-run")
+            return
+        }
+        try tap("Cover styled")
+        XCTAssertTrue(app.staticTexts["TextButton covered page"].waitForExistence(timeout: 15))
+        try tap("Return")
+        XCTAssertTrue(app.staticTexts["TextButton covered page"].waitForNonExistence(timeout: 15))
+        try tap("Remove styled")
+        phase("removed", 3, 2)
+        XCTAssertTrue(app.buttons["Styled action"].waitForNonExistence(timeout: 10))
+        try tap("Finish styled")
+        phase("complete", 3, 2)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "styled-text-button-complete"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testNativelyTextButtonPublicFlow() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.activate()
+        let inspection = app.staticTexts["text-button-inspection"]
+        XCTAssertTrue(inspection.waitForExistence(timeout: 30), app.debugDescription)
+        func phase(_ name: String, _ calls: String) {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let value = inspection.value as? String,
+                    let s = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any]
+                    else { return false }
+                return s["phase"] as? String == name && s["retained"] as? Bool == true &&
+                    s["calls"] as? String == calls
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed, name)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "text-button-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("TEXT_BUTTON_UI \(name) \(String(describing: inspection.value))")
+        }
+        func tap(_ label: String) {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), app.debugDescription)
+            let frame = button.frame
+            XCTAssertTrue(app.frame.contains(frame), "Full measured button inside foreground window")
+            XCTAssertGreaterThan(frame.width, 0)
+            XCTAssertGreaterThan(frame.height, 0)
+            XCTAssertEqual(app.keyboards.count, 0)
+            if button.isEnabled { XCTAssertTrue(button.isHittable, app.debugDescription) }
+            // The dedicated fixture has no slots/overlays; the hosted observer
+            // independently verifies the retained current native frame.
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        phase("ready", "Old: 0 / New: 0")
+        XCTAssertEqual(app.buttons.matching(identifier: "Projected action").count, 1)
+        tap("Projected action"); phase("old-tap", "Old: 1 / New: 0")
+        tap("Disable"); phase("disabled", "Old: 1 / New: 0")
+        XCTAssertFalse(app.buttons["Projected action"].isEnabled)
+        tap("Projected action"); phase("disabled", "Old: 1 / New: 0")
+        tap("Enable latest"); phase("reenabled", "Old: 1 / New: 0")
+        tap("Projected action"); phase("new-tap-1", "Old: 1 / New: 1")
+        for (control, checkpoint) in [("Change title", "renamed"), ("Change font", "font"),
+            ("Red foreground", "red"), ("Clear foreground", "clear"), ("Scale text", "scaled"),
+            ("Dark appearance", "dark")] {
+            tap(control); phase(checkpoint, "Old: 1 / New: 1")
+        }
+        let target = app.buttons["Projected action"].frame
+        tap("Open page")
+        XCTAssertTrue(app.staticTexts["TextButton covered page"].waitForExistence(timeout: 15))
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: target.midX - app.frame.minX, dy: target.midY - app.frame.minY)).tap()
+        tap("Return")
+        XCTAssertTrue(app.staticTexts["TextButton covered page"].waitForNonExistence(timeout: 15))
+        tap("Restore check"); phase("restored", "Old: 1 / New: 1")
+        tap("Projected action"); phase("new-tap-2", "Old: 1 / New: 2")
+        tap("Remove"); phase("removed", "Old: 1 / New: 2")
+        XCTAssertTrue(app.buttons["Projected action"].waitForNonExistence(timeout: 10))
+        tap("Finish")
+    }
+
     func testNativelyButtonLabelDisabled() throws {
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
         app.activate()

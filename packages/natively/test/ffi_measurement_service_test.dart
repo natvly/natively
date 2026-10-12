@@ -3,9 +3,16 @@ import 'dart:typed_data';
 
 import 'package:natively/natively.dart';
 import 'package:natively_ffi/natively_ffi.dart';
+import 'package:natively_layout/natively_layout.dart';
 import 'package:test/test.dart';
 
 class _NoopBindings implements NativelyFfiBindings {
+  @override
+  int Function()? get styledButtonMeasurementAbiVersion => null;
+
+  @override
+  int Function()? get measurementAbiVersion => null;
+
   @override
   int Function()? get supportsScopedRetirement =>
       () => 1;
@@ -108,6 +115,55 @@ class _NoopBindings implements NativelyFfiBindings {
 }
 
 void main() {
+  test(
+    'typed button mapping and shared cache hits have no native query crossing',
+    () {
+      final bindings = _ButtonBindings();
+      final service = FfiMeasurementService(bindings: bindings);
+      final cache = CachedIntrinsicMeasurementService(delegate: service);
+      const context = ConfiguredButtonMeasurementContext(
+        platform: 1,
+        mappingVersion: 1,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'r',
+      );
+      const request = ConfiguredButtonMeasurementRequest(
+        context: context,
+        title: '',
+        minWidth: 2,
+        maxWidth: 80,
+        minHeight: 3,
+        maxHeight: 90,
+      );
+      expect(cache.measureButton(request).size, const Size(82.5, 31));
+      expect(cache.measureButton(request).size, const Size(82.5, 31));
+      expect(bindings.requests, hasLength(1));
+      expect(service.transport.contextQueryCount, 0);
+      expect(service.nativeCrossingCount, 1);
+      expect(service.measuredLeafCount, 1);
+      // Independently recorded complete ADR-0037 record, including all four bounds.
+      const golden =
+          '4e41544d030000000100000067000000'
+          '670000000100000001000100010000000700000000000000'
+          '0100720200656e0000000000000040000000000000000000002c40'
+          '9001000100000000000000000000f03f0000000000000040'
+          '00000000000054400000000000000840000000000080564001000000';
+      expect(bindings.requests.single, _fixtureBytes(golden));
+      const unbounded = ConfiguredButtonMeasurementRequest(
+        context: context,
+        title: '',
+      );
+      cache.measureButton(unbounded);
+      final bytes = ByteData.sublistView(bindings.requests.last);
+      expect(bytes.getFloat64(16 + 72 + 3, Endian.little), -1);
+      expect(bytes.getFloat64(16 + 88 + 3, Endian.little), -1);
+      expect(service.transport.contextQueryCount, 0);
+      expect(service.nativeCrossingCount, 2);
+    },
+  );
+
   group('FfiMeasurementService admitted measurement contract', () {
     late FfiMeasurementService service;
 
@@ -194,4 +250,31 @@ void main() {
       );
     });
   });
+}
+
+Uint8List _fixtureBytes(String hex) => Uint8List.fromList([
+  for (var index = 0; index < hex.length; index += 2)
+    int.parse(hex.substring(index, index + 2), radix: 16),
+]);
+
+class _ButtonBindings extends _NoopBindings {
+  final List<Uint8List> requests = [];
+
+  @override
+  int Function() get measurementAbiVersion =>
+      () => 3;
+
+  @override
+  NativeMeasureTextFn get measureText =>
+      (request, length, response, capacity, outLength) {
+        requests.add(Uint8List.fromList(request.asTypedList(length)));
+        final fixture = _fixtureBytes(
+          '4e415452030000000100000034000000'
+          '3400000001000000000000000000000000a054400000000000003f40'
+          '000000000000000000000000000000000700000000000000',
+        );
+        response.asTypedList(fixture.length).setAll(0, fixture);
+        outLength.value = fixture.length;
+        return 0;
+      };
 }

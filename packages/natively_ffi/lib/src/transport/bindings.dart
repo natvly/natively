@@ -235,6 +235,20 @@ class NativelyFfiBindings {
               '${prefix}_measure_text',
             )
           : null,
+      measurementAbiVersion =
+          library.providesSymbol('${prefix}_measurement_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_measurement_abi_version',
+            )
+          : null,
+      styledButtonMeasurementAbiVersion =
+          library.providesSymbol(
+            '${prefix}_styled_button_measurement_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_styled_button_measurement_abi_version',
+            )
+          : null,
       getEnvironment = library.providesSymbol('${prefix}_get_environment')
           ? library.lookupFunction<_GetEnvironmentC, NativeGetEnvironmentFn>(
               '${prefix}_get_environment',
@@ -322,6 +336,11 @@ class NativelyFfiBindings {
 
   /// Native text measurement API: measures a batch of text requests on the host platform.
   final NativeMeasureTextFn? measureText;
+
+  /// Independently negotiated capability; absent hosts remain text-only.
+  final NativeAbiVersionFn? measurementAbiVersion;
+
+  final NativeAbiVersionFn? styledButtonMeasurementAbiVersion;
 
   /// Queries the current native environment snapshot synchronously.
   final NativeGetEnvironmentFn? getEnvironment;

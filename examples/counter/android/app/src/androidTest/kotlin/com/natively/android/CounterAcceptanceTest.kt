@@ -29,6 +29,507 @@ import kotlin.math.ceil
 class CounterAcceptanceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
+
+    @Test
+    fun iconButtonAppBarPublicDemo() {
+        instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        val directory = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "stage3-icon-appbar")
+        assertTrue(directory.mkdirs() || directory.isDirectory)
+        val samples = org.json.JSONArray()
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+
+        fun await(message: String, condition: () -> Boolean) {
+            val deadline = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+            assertTrue(message, condition())
+        }
+
+        fun toolbar() = host.registry.values.filterIsInstance<androidx.appcompat.widget.Toolbar>()
+            .last { it.isShown }
+        fun item(name: String) = toolbar().menu.let { menu ->
+            (0 until menu.size()).map { menu.getItem(it) }.single { it.title.toString() == name }
+        }
+        fun button(name: String) = host.registry.values.filterIsInstance<Button>()
+            .lastOrNull { it.isShown && (it.contentDescription?.toString() == name || it.text.toString() == name) }
+        fun find(view: View, name: String): View? {
+            if (view.contentDescription?.toString() == name) return view
+            if (view is android.view.ViewGroup) for (i in 0 until view.childCount) {
+                find(view.getChildAt(i), name)?.let { return it }
+            }
+            return null
+        }
+        fun target(name: String) = button(name) ?: find(toolbar(), name)
+        fun bounds(view: View): android.graphics.Rect {
+            val at = IntArray(2)
+            view.getLocationOnScreen(at)
+            return android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+        fun input(down: Long, action: Int, x: Float, y: Float, sync: Boolean = true) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try { assertTrue(automation.injectInputEvent(event, sync)) } finally { event.recycle() }
+        }
+        fun reach(name: String): Pair<Float, Float> {
+            await("Visible native target exists: $name") { main { target(name) != null } }
+            repeat(8) {
+                val measured = main {
+                    val view = target(name)!!
+                    val rect = bounds(view)
+                    val visible = android.graphics.Rect()
+                    val root = bounds(host.rootView!!)
+                    val bar = bounds(toolbar())
+                    val uncovered = view.getGlobalVisibleRect(visible) && visible.contains(rect) && root.contains(rect) &&
+                        (name.endsWith("action") || !android.graphics.Rect.intersects(rect, bar))
+                    Triple(rect, uncovered, root)
+                }
+                if (measured.second) return Pair(measured.first.exactCenterX(), measured.first.exactCenterY())
+                val root = measured.third
+                val earlier = measured.first.centerY() < root.centerY()
+                val x = root.left + root.width() * 0.94f
+                val start = root.top + root.height() * if (earlier) 0.25f else 0.8f
+                val end = root.top + root.height() * if (earlier) 0.8f else 0.25f
+                val down = SystemClock.uptimeMillis()
+                input(down, MotionEvent.ACTION_DOWN, x, start)
+                repeat(12) { step ->
+                    SystemClock.sleep(16)
+                    input(down, MotionEvent.ACTION_MOVE, x, start + (end - start) * (step + 1) / 12)
+                }
+                input(down, MotionEvent.ACTION_UP, x, end)
+                SystemClock.sleep(350)
+            }
+            throw AssertionError("No uncovered measured target: $name")
+        }
+        fun saveCapture(name: String, bitmap: android.graphics.Bitmap) {
+            java.io.File(directory, "$name.png").outputStream().use {
+                assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+
+        fun capture(name: String): android.graphics.Bitmap {
+            val bitmap = requireNotNull(automation.takeScreenshot())
+            saveCapture(name, bitmap)
+            return bitmap
+        }
+        fun tap(name: String) {
+            val point = reach(name)
+            val down = SystemClock.uptimeMillis()
+            input(down, MotionEvent.ACTION_DOWN, point.first, point.second, false)
+            SystemClock.sleep(65)
+            input(down, MotionEvent.ACTION_UP, point.first, point.second, false)
+            SystemClock.sleep(300)
+        }
+        fun counter(taps: Int, long: Int = 0, version: Int = 1) = await("Current Dart callback $taps/$long/$version") {
+            main { host.registry.values.filterIsInstance<TextView>().any {
+                it.isShown && it !is Button && it.text.toString() == "Taps: $taps / long: $long / callback: $version"
+            } }
+        }
+
+        await("Actual public initial content") { main { button("Standard icon") != null } }
+        val bar = main { toolbar() }
+        val initialItems = main { listOf(item("Save action"), item("Check action"), item("Back action")) }
+        val originalIDs = initialItems.map { it.itemId }
+        val profiles = main { listOf("Standard icon", "Filled icon", "Tonal icon", "Outlined icon").map {
+            button(it) as com.google.android.material.button.MaterialButton
+        } }
+        val backgrounds = profiles.map { it.background }
+        capture("initial").recycle()
+
+        tap("Save action"); counter(1)
+        tap("Rebuild parent")
+        tap("Replace callback")
+        main { initialItems.forEach { assertSame(it, bar.menu.findItem(it.itemId)) } }
+        tap("Save action"); counter(2, version = 2)
+        tap("Reorder actions")
+        await("Native ordered menu committed") { main {
+            (0 until bar.menu.size()).map { bar.menu.getItem(it).title.toString() } ==
+                listOf("Check action", "Back action", "Save action")
+        } }
+        main {
+            assertSame(initialItems[1], item("Check action"))
+            assertSame(initialItems[2], item("Back action"))
+            assertNotSame(initialItems[0], item("Save action"))
+            assertEquals(originalIDs[0], item("Save action").itemId)
+        }
+        val moved = main { item("Save action") }
+        capture("reordered").recycle()
+        tap("Save action"); counter(3, version = 2)
+        tap("Toggle selection")
+        await("Selected native item") { main { moved.isChecked && profiles[0].isChecked } }
+        tap("Toggle enabled")
+        await("Disabled native item/control") { main { !moved.isEnabled && !profiles[0].isEnabled } }
+        main {
+            assertSame(moved, item("Save action"))
+            assertEquals("Save action", moved.contentDescription.toString())
+            assertEquals("Standard icon", profiles[0].contentDescription.toString())
+            assertFalse(profiles[0].createAccessibilityNodeInfo().isEnabled)
+        }
+        tap("Toggle enabled")
+        tap("Change tint")
+        await("Foreground applied to retained icon") { main { profiles[0].iconTint?.defaultColor == Color.RED } }
+        main { assertSame(moved, item("Save action")) }
+        tap("Change tint")
+        tap("Toggle selection")
+
+        for ((index, name) in listOf("Standard icon", "Filled icon", "Tonal icon", "Outlined icon").withIndex()) {
+            val point = reach(name)
+            SystemClock.sleep(350)
+            val rest = capture("profile-$index-rest")
+            val rect = main { bounds(profiles[index]) }
+            assertTrue("Measured profile bounds fit screenshot", android.graphics.Rect(
+                0, 0, rest.width, rest.height
+            ).contains(rect))
+
+            val frames = mutableListOf<android.graphics.Bitmap>()
+            val timings = org.json.JSONArray()
+            val down = SystemClock.uptimeMillis()
+            var downReturned = down
+            try {
+                // Observe contact and release without synchronous input waits or PNG encoding.
+                // Material feedback can remain visible during its release transition.
+                try {
+                    input(down, MotionEvent.ACTION_DOWN, point.first, point.second, false)
+                    downReturned = SystemClock.uptimeMillis()
+                    for (offset in listOf(16L, 64L, 128L, if (index == 0) 800L else 200L)) {
+                        SystemClock.sleep(maxOf(0L, down + offset - SystemClock.uptimeMillis()))
+                        val requested = SystemClock.uptimeMillis()
+                        frames.add(requireNotNull(automation.takeScreenshot()))
+                        timings.put(org.json.JSONObject()
+                            .put("requestedAfterDownMs", requested - down)
+                            .put("returnedAfterDownMs", SystemClock.uptimeMillis() - down))
+                    }
+                    main { assertTrue("Native pressed profile $index", profiles[index].isPressed) }
+                } finally {
+                    input(down, MotionEvent.ACTION_UP, point.first, point.second, false)
+                }
+                val released = SystemClock.uptimeMillis()
+                for (offset in listOf(16L, 64L, 128L, 240L)) {
+                    SystemClock.sleep(maxOf(0L, released + offset - SystemClock.uptimeMillis()))
+                    val requested = SystemClock.uptimeMillis()
+                    frames.add(requireNotNull(automation.takeScreenshot()))
+                    timings.put(org.json.JSONObject()
+                        .put("requestedAfterReleaseMs", requested - released)
+                        .put("returnedAfterReleaseMs", SystemClock.uptimeMillis() - released))
+                }
+
+                var maximumDifferences = 0
+                frames.forEachIndexed { frameIndex, frame ->
+                    assertEquals(rest.width, frame.width)
+                    assertEquals(rest.height, frame.height)
+                    var differences = 0
+                    for (y in rect.top until rect.bottom) for (x in rect.left until rect.right) {
+                        if (rest.getPixel(x, y) != frame.getPixel(x, y)) differences++
+                    }
+                    maximumDifferences = maxOf(maximumDifferences, differences)
+                    timings.getJSONObject(frameIndex).put("changedPixels", differences)
+                    saveCapture("profile-$index-press-$frameIndex", frame)
+                }
+                val sample = org.json.JSONObject().put("profile", index)
+                    .put("downInjectionMs", downReturned - down)
+                    .put("changedPixels", maximumDifferences)
+                    .put("bounds", rect.toShortString()).put("frames", timings)
+                samples.put(sample)
+                // Keep timing and captures even when the visual gate fails.
+                java.io.File(directory, "trace.json").writeText(samples.toString(2))
+                println("STAGE3_FEEDBACK_SAMPLE $sample")
+                assertTrue("Visible native feedback for profile $index; captures=$timings", maximumDifferences > 0)
+            } finally {
+                rest.recycle()
+                frames.forEach { it.recycle() }
+            }
+
+            SystemClock.sleep(350)
+            main {
+                assertSame(profiles[index], button(name))
+                assertSame(backgrounds[index], profiles[index].background)
+            }
+        }
+        // The standard profile has a long callback; the other three activate on release.
+        counter(6, long = 1, version = 2)
+        tap("Focus standard")
+        await("Native focus") { main { profiles[0].hasFocus() } }
+        tap("Change direction")
+        await("RTL propagated") { main { profiles.all { it.layoutDirection == View.LAYOUT_DIRECTION_RTL } } }
+        tap("Change direction")
+        tap("Update during hold")
+        val contact = reach("Standard icon")
+        val down = SystemClock.uptimeMillis()
+        input(down, MotionEvent.ACTION_DOWN, contact.first, contact.second)
+        try {
+            await("Style update preserves native press") { main {
+                profiles[0].isPressed && profiles[0].iconTint?.defaultColor == Color.RED
+            } }
+            capture("contact-update").recycle()
+        } finally { input(down, MotionEvent.ACTION_UP, contact.first, contact.second) }
+        counter(6, long = 2, version = 2)
+
+        val cancelled = reach("Standard icon")
+        val cancelDown = SystemClock.uptimeMillis()
+        input(cancelDown, MotionEvent.ACTION_DOWN, cancelled.first, cancelled.second)
+        repeat(12) { step ->
+            input(cancelDown, MotionEvent.ACTION_MOVE, cancelled.first, cancelled.second - 150 * (step + 1) / 12)
+            SystemClock.sleep(16)
+        }
+        input(cancelDown, MotionEvent.ACTION_UP, cancelled.first, cancelled.second - 150)
+        counter(6, long = 2, version = 2)
+        tap("Remove action")
+        await("Removed action cleaned up") { main { bar.menu.size() == 2 } }
+        main { assertNull(bar.menu.findItem(originalIDs[2])) }
+        tap("Open sheet")
+        await("Actual native sheet AppBar") { main { toolbar() !== bar && toolbar().title.toString() == "Icon sheet" } }
+        capture("sheet").recycle()
+        main { assertTrue(bounds(toolbar()).height() > 0) }
+        tap("Dismiss sheet")
+        await("Root AppBar restored") { main { toolbar() === bar } }
+        main {
+            assertSame(moved, item("Save action"))
+            profiles.forEachIndexed { index, profile -> assertSame(profile, host.registry.values.first { it === profiles[index] }) }
+        }
+        java.io.File(directory, "trace.json").writeText(samples.toString(2))
+        capture("complete").recycle()
+        println("STAGE3_ICON_APPBAR_PUBLIC_COMPLETE retainedProfiles=4 reorderedReplacement=1")
+    }
+
+    @Test
+    fun nativeTitleIconPublicDemo() {
+        instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        val directory = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "h4-native-title")
+        assertTrue(directory.mkdirs() || directory.isDirectory)
+        val samples = org.json.JSONArray()
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+
+        fun await(message: String, condition: () -> Boolean) {
+            val deadline = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+            val completed = condition()
+            if (!completed) {
+                println("H4_FAILED_CONFIGURATION $message " + main {
+                    host.registry.values.filterIsInstance<TextView>().joinToString(" | ") {
+                        "${it.text}: direction=${it.layoutDirection}, shown=${it.isShown}, pressed=${it.isPressed}"
+                    }
+                })
+                val frame = requireNotNull(automation.takeScreenshot())
+                try {
+                    java.io.File(directory, "failure.png").outputStream().use {
+                        assertTrue(frame.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+                    }
+                } finally { frame.recycle() }
+            }
+            assertTrue(message, completed)
+        }
+
+        fun button(name: String) = host.registry.values.filterIsInstance<Button>().singleOrNull {
+            it.contentDescription?.toString() == name || it.text.toString() == name
+        }
+
+        fun counter(saves: Int, long: Int = 0) = await("Current Dart callbacks: $saves/$long") {
+            main { host.registry.values.filterIsInstance<TextView>().any {
+                it !is Button && it.text.toString() == "Native content saves: $saves / long: $long"
+            } }
+        }
+
+        fun bounds(view: View): android.graphics.Rect {
+            val at = IntArray(2)
+            view.getLocationOnScreen(at)
+            return android.graphics.Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+
+        fun input(down: Long, action: Int, x: Float, y: Float, sync: Boolean = true) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try { assertTrue(automation.injectInputEvent(event, sync)) } finally { event.recycle() }
+        }
+
+        fun reach(name: String): Pair<Float, Float> {
+            await("Public control exists: $name") { main { button(name) != null } }
+            repeat(8) {
+                val measured = main {
+                    val view = button(name)!!
+                    val rect = bounds(view)
+                    val visible = android.graphics.Rect()
+                    val root = bounds(host.rootView!!)
+                    Triple(rect, view.getGlobalVisibleRect(visible) && visible.contains(rect) && root.contains(rect), root)
+                }
+                if (measured.second) return Pair(measured.first.exactCenterX(), measured.first.exactCenterY())
+                val root = measured.third
+                val earlier = measured.first.centerY() < root.centerY()
+                val x = root.left + root.width() * 0.92f
+                val start = root.top + root.height() * if (earlier) 0.2f else 0.8f
+                val end = root.top + root.height() * if (earlier) 0.8f else 0.2f
+                val down = SystemClock.uptimeMillis()
+                input(down, MotionEvent.ACTION_DOWN, x, start)
+                repeat(12) { step ->
+                    SystemClock.sleep(16)
+                    input(down, MotionEvent.ACTION_MOVE, x, start + (end - start) * (step + 1) / 12)
+                }
+                input(down, MotionEvent.ACTION_UP, x, end)
+                SystemClock.sleep(400)
+            }
+            throw AssertionError("No uncovered measured native target: $name")
+        }
+
+        fun capture(name: String) {
+            val bitmap = requireNotNull(automation.takeScreenshot())
+            java.io.File(directory, "$name.png").outputStream().use {
+                assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+            }
+            bitmap.recycle()
+        }
+
+        fun tap(name: String, hold: Long = 80, captureName: String? = null) {
+            val point = reach(name)
+            val down = SystemClock.uptimeMillis()
+            val quick = hold < android.view.ViewConfiguration.getLongPressTimeout()
+            var elapsed = 0L
+            input(down, MotionEvent.ACTION_DOWN, point.first, point.second, sync = !quick)
+            try {
+                SystemClock.sleep(hold)
+                // Screenshot and synchronous input round trips can exceed the long-press timeout.
+                // Quick events use the same Android input path without waiting for dispatch.
+                if (captureName != null && !quick) capture("$captureName-held")
+                elapsed = SystemClock.uptimeMillis() - down
+            } finally {
+                input(down, MotionEvent.ACTION_UP, point.first, point.second, sync = !quick)
+            }
+            if (quick) {
+                assertTrue("Quick input must remain shorter than the native long-press timeout",
+                    elapsed < android.view.ViewConfiguration.getLongPressTimeout())
+            }
+            SystemClock.sleep(350)
+            if (captureName != null) capture("$captureName-released")
+        }
+
+        counter(0)
+        val target = main { button("Native content action") as com.google.android.material.button.MaterialButton }
+        val id = main { host.registry.entries.single { it.value === target }.key }
+        val parent = main { target.parent }
+        val background = main { target.background }
+
+        fun sample(name: String, icon: Boolean = true, rich: Boolean = true, rtl: Boolean = false,
+                   enabled: Boolean = true, red: Boolean = false) {
+            val direction = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            await("Committed public configuration: $name") {
+                main {
+                    target.layoutDirection == direction && target.isEnabled == enabled &&
+                        (target.icon != null) == icon &&
+                        (!rich || target.text is Spanned) &&
+                        (!red || !enabled || target.currentTextColor == Color.RED)
+                }
+            }
+
+            main {
+                assertSame("Retained control", target, host.registry[id])
+                assertSame("Retained parent", parent, target.parent)
+                assertSame("Managed native background", background, target.background)
+                assertEquals(enabled, target.isEnabled)
+                assertEquals("Native content action", target.contentDescription.toString())
+                assertEquals(direction, target.layoutDirection)
+                assertEquals(icon, target.icon != null)
+                if (icon) {
+                    assertEquals((24 * host.density).toInt(), target.iconSize)
+                    // Pinned Flutter: 18-point style gives an independently derived 48/7 gap.
+                    assertEquals(ceil((48.0 / 7.0) * host.density).toInt(), target.iconPadding)
+                    assertEquals(com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START, target.iconGravity)
+                }
+                if (rich) assertTrue(target.text is Spanned)
+                if (red && enabled) assertEquals(Color.RED, target.currentTextColor)
+                val info = target.createAccessibilityNodeInfo()
+                assertEquals("android.widget.Button", info.className.toString())
+                assertEquals(0, info.childCount)
+                assertEquals(enabled, info.isEnabled)
+                assertEquals(1, host.registry.values.filterIsInstance<Button>().count {
+                    it.contentDescription?.toString() == "Native content action"
+                })
+                samples.put(org.json.JSONObject().put("phase", name).put("id", id).put("retained", true)
+                    .put("title", target.text.toString()).put("icon", icon).put("rich", rich).put("rtl", rtl)
+                    .put("enabled", enabled).put("bounds", bounds(target).toShortString()))
+            }
+        }
+
+        sample("initial")
+        capture("initial")
+        tap("Native content action", captureName = "quick")
+        counter(1)
+        tap("Native content action")
+        counter(2)
+        tap("Native content action", 800, "rich-icon")
+        counter(2, 1)
+        sample("rich-icon-held")
+        tap("Content direction")
+        sample("rtl", rtl = true)
+        tap("Native content action", captureName = "rtl")
+        counter(3, 1)
+        tap("Content direction")
+        tap("Content foreground")
+        sample("red", red = true)
+        tap("Native content action", captureName = "red")
+        counter(4, 1)
+        tap("Content foreground")
+        tap("Content enabled")
+        sample("disabled", enabled = false)
+        tap("Native content action")
+        counter(4, 1)
+        tap("Content enabled")
+        sample("reenabled")
+        tap("Content icon")
+        sample("icon-cleared", icon = false)
+        tap("Content rich title")
+        sample("plain-title", icon = false, rich = false)
+        tap("Content rich title")
+        tap("Content icon")
+        sample("content-restored")
+        tap("Content outline")
+        await("Committed native outline") { main { target.strokeWidth == (2 * host.density).toInt() } }
+        main { assertEquals((2 * host.density).toInt(), target.strokeWidth) }
+        tap("Content outline")
+        await("Cleared native outline") { main { target.strokeWidth == 0 } }
+        main { assertEquals(0, target.strokeWidth) }
+        tap("Content focus")
+        await("Real native focus") { main { target.hasFocus() } }
+        tap("Content update during contact")
+        tap("Native content action", 800, "update-contact")
+        counter(4, 2)
+        sample("update-contact", red = true)
+
+        val point = reach("Native content action")
+        val endY = main { bounds(host.rootView!!).let { it.top + it.height() * 0.15f } }
+        val down = SystemClock.uptimeMillis()
+        input(down, MotionEvent.ACTION_DOWN, point.first, point.second)
+        repeat(16) { step ->
+            SystemClock.sleep(16)
+            input(down, MotionEvent.ACTION_MOVE, point.first, point.second + (endY - point.second) * (step + 1) / 16)
+        }
+        input(down, MotionEvent.ACTION_UP, point.first, endY)
+        SystemClock.sleep(400)
+        counter(4, 2)
+        main { assertFalse(target.isPressed) }
+        sample("scroll-cancelled", red = true)
+        tap("Remove content action")
+        await("Removed native resources") { main { host.registry[id] == null } }
+        tap("Restore content action")
+        tap("Native content action")
+        counter(5, 2)
+        java.io.File(directory, "trace.json").writeText(samples.toString(2))
+        android.util.Log.i("H4_NATIVE_TITLE", "PUBLIC_COMPLETE checkpoints=${samples.length()} id=$id")
+    }
+
     @Test
     fun ordinaryTextScalePublicDemo() {
         val intent = Intent(instrumentation.targetContext, MainActivity::class.java)
@@ -685,6 +1186,489 @@ class CounterAcceptanceTest {
         }
         activate("Finish styled")
         phase("complete", 4, 2)
+    }
+
+    /** Original Save/counter reproduction through real Dart, input and retained Views. */
+    @Test
+    fun textButtonCallbackUpdatesPublicDemo() {
+        instrumentation.startActivitySync(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        val directory = java.io.File(
+            instrumentation.targetContext.getExternalFilesDir(null), "text-button-callback-updates"
+        )
+        assertTrue(directory.exists() || directory.mkdirs())
+        val samples = org.json.JSONArray()
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+
+        fun await(message: String, condition: () -> Boolean) {
+            val end = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < end) SystemClock.sleep(30)
+            assertTrue(message, condition())
+        }
+
+        fun button(label: String) = host.registry.values.filterIsInstance<Button>()
+            .singleOrNull { it.text.toString() == label }
+
+        fun text(value: String) = host.registry.values.filterIsInstance<TextView>()
+            .firstOrNull { it !is Button && it.text.toString() == value }
+
+        fun bounds(view: View): android.graphics.Rect {
+            val position = IntArray(2)
+            view.getLocationOnScreen(position)
+            return android.graphics.Rect(
+                position[0], position[1], position[0] + view.width, position[1] + view.height
+            )
+        }
+
+        fun input(down: Long, action: Int, x: Float, y: Float) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try {
+                assertTrue(automation.injectInputEvent(event, true))
+            } finally {
+                event.recycle()
+            }
+        }
+
+        fun reveal(view: View): android.graphics.Rect {
+            for (attempt in 0..7) {
+                val (viewport, target) = main {
+                    var ancestor = view.parent
+                    while (ancestor !is NativelyScrollView && ancestor != null) {
+                        ancestor = ancestor.parent
+                    }
+                    val scroll = ancestor as? NativelyScrollView
+                        ?: throw AssertionError("Missing native scroll viewport")
+                    val visible = android.graphics.Rect()
+                    assertTrue("Scroll viewport is displayed", scroll.getGlobalVisibleRect(visible))
+                    visible to bounds(view)
+                }
+                if (viewport.contains(target)) {
+                    main {
+                        val visible = android.graphics.Rect()
+                        assertTrue(view.getGlobalVisibleRect(visible))
+                        assertTrue("Whole measured target uncovered", visible.contains(target))
+                        assertTrue("Current input window", view.hasWindowFocus())
+                    }
+                    return target
+                }
+                if (attempt == 7) break
+
+                val x = viewport.left + viewport.width() * 0.08f
+                val earlier = target.centerY() < viewport.centerY()
+                val from = viewport.top + viewport.height() * if (earlier) 0.2f else 0.8f
+                val to = viewport.top + viewport.height() * if (earlier) 0.8f else 0.2f
+                val down = SystemClock.uptimeMillis()
+                input(down, MotionEvent.ACTION_DOWN, x, from)
+                for (step in 1..12) {
+                    SystemClock.sleep(35)
+                    input(down, MotionEvent.ACTION_MOVE, x, from + (to - from) * step / 12)
+                }
+                input(down, MotionEvent.ACTION_UP, x, to)
+                SystemClock.sleep(350)
+            }
+            throw AssertionError("Button target is not uncovered after seven native touch scrolls")
+        }
+
+        fun tap(label: String) {
+            val rectangle = reveal(main { button(label) ?: throw AssertionError("Missing $label") })
+            val down = SystemClock.uptimeMillis()
+            input(down, MotionEvent.ACTION_DOWN, rectangle.exactCenterX(), rectangle.exactCenterY())
+            SystemClock.sleep(80)
+            input(down, MotionEvent.ACTION_UP, rectangle.exactCenterX(), rectangle.exactCenterY())
+            SystemClock.sleep(180)
+        }
+
+        fun saves(count: Int) = await("Actual Dart sibling counter $count") {
+            main { text("Saved $count times") != null }
+        }
+
+        fun screenshot(name: String) {
+            java.io.File(directory, "$name.png").outputStream().use {
+                automation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+
+        await("Public TextButton demo ready") { main { text("TextButton examples") != null } }
+        val target = main { button("Save") as com.google.android.material.button.MaterialButton }
+        val id = main { host.registry.entries.single { it.value === target }.key }
+        val parent = main { target.parent }
+        val background = main { target.background }
+        val animator = main { target.stateListAnimator }
+        var titleWrites = 0
+        var frames = 0
+        var invalidFrames = 0
+        var pressedFrames = 0
+        var heldUpdate = false
+        val watcher = object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { titleWrites++ }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        }
+        val observer = object : android.view.Choreographer.FrameCallback {
+            override fun doFrame(time: Long) {
+                frames++
+                if (host.registry[id] !== target || target.parent !== parent ||
+                    !target.isAttachedToWindow || target.visibility != View.VISIBLE || target.alpha != 1f
+                ) invalidFrames++
+                if (target.isPressed) pressedFrames++
+                if (target.isPressed && text("Parent rebuilds: 2") != null) heldUpdate = true
+                android.view.Choreographer.getInstance().postFrameCallback(this)
+            }
+        }
+        main {
+            target.addTextChangedListener(watcher)
+            android.view.Choreographer.getInstance().postFrameCallback(observer)
+        }
+
+        fun sample(name: String, label: String = "Save", enabled: Boolean = true) = main {
+            assertSame(target, host.registry[id])
+            assertSame(parent, target.parent)
+            assertSame(background, target.background)
+            assertSame(animator, target.stateListAnimator)
+            assertEquals(label, target.text.toString())
+            assertEquals("Actual rendered title", label, target.layout.text.toString())
+            assertEquals(enabled, target.isEnabled)
+            samples.put(org.json.JSONObject()
+                .put("phase", name).put("label", label).put("id", id)
+                .put("object", System.identityHashCode(target)).put("titleWrites", titleWrites)
+                .put("pressed", target.isPressed).put("enabled", target.isEnabled)
+                .put("foreground", target.currentTextColor)
+                .put("ripple", target.rippleColor?.getColorForState(target.drawableState, 0))
+                .put("bounds", bounds(target).toShortString()))
+        }
+
+        try {
+            sample("ready")
+            screenshot("ready")
+            for (count in 1..4) {
+                tap("Save")
+                saves(count)
+                sample("sibling-$count")
+            }
+            var rectangle = reveal(target)
+            var down = SystemClock.uptimeMillis()
+            input(down, MotionEvent.ACTION_DOWN, rectangle.exactCenterX(), rectangle.exactCenterY())
+            SystemClock.sleep(500)
+            assertTrue(main { target.isPressed })
+            sample("held-sibling")
+            screenshot("held-sibling")
+            input(down, MotionEvent.ACTION_UP, rectangle.exactCenterX(), rectangle.exactCenterY())
+            saves(5)
+            assertEquals("Sibling callbacks assign no unchanged native title", 0, main { titleWrites })
+
+            tap("Rebuild unchanged")
+            await("Identical parent rebuild") { main { text("Parent rebuilds: 1") != null } }
+            assertEquals(0, main { titleWrites })
+            for (iteration in 0 until 4) {
+                val label = if (iteration % 2 == 0) "Saved" else "Save"
+                tap("Change Save label")
+                await("Rendered label $label") { main { target.text.toString() == label } }
+                sample("label-$iteration", label)
+            }
+            assertEquals(4, main { titleWrites })
+
+            tap("Change Save foreground")
+            tap("Save")
+            saves(6)
+            sample("foreground")
+            tap("Change Save foreground")
+            tap("Update while held")
+            rectangle = reveal(target)
+            down = SystemClock.uptimeMillis()
+            input(down, MotionEvent.ACTION_DOWN, rectangle.exactCenterX(), rectangle.exactCenterY())
+            await("Real contact survives Dart style update") { main { heldUpdate } }
+            assertTrue(main { target.isPressed })
+            sample("held-style")
+            // UiAutomation can capture the last composed frame. Keep real contact
+            // active while the already-verified style reaches the next display frame.
+            SystemClock.sleep(250)
+            screenshot("held-style")
+            input(down, MotionEvent.ACTION_UP, rectangle.exactCenterX(), rectangle.exactCenterY())
+            saves(7)
+
+            tap("Disable Save")
+            sample("disabled", enabled = false)
+            tap("Save")
+            saves(7)
+            tap("Enable Save")
+            tap("Save")
+            saves(8)
+            sample("reenabled")
+
+            rectangle = reveal(target)
+            down = SystemClock.uptimeMillis()
+            input(down, MotionEvent.ACTION_DOWN, rectangle.exactCenterX(), rectangle.exactCenterY())
+            SystemClock.sleep(200)
+            input(down, MotionEvent.ACTION_CANCEL, rectangle.exactCenterX(), rectangle.exactCenterY())
+            SystemClock.sleep(250)
+            saves(8)
+            assertFalse(main { target.isPressed })
+            sample("cancelled")
+            screenshot("released")
+            assertEquals("Only four legitimate title updates", 4, main { titleWrites })
+
+            // Independent Material control: the same explicit native colour
+            // setters during genuine contact, without Natively configuration.
+            val reference = main {
+                com.google.android.material.button.MaterialButton(
+                    target.context, null, androidx.appcompat.R.attr.borderlessButtonStyle
+                ).apply {
+                    text = "Native reference"
+                    isAllCaps = false
+                    setSingleLine(true)
+                    setOnClickListener { }
+                    (parent as android.view.ViewGroup).addView(this,
+                        NativelyViewGroup.LayoutParams(
+                            target.right + target.paddingStart, target.top,
+                            target.width * 2, target.height
+                        ))
+                }
+            }
+            try {
+                val referenceBounds = reveal(reference)
+                down = SystemClock.uptimeMillis()
+                input(down, MotionEvent.ACTION_DOWN,
+                    referenceBounds.exactCenterX(), referenceBounds.exactCenterY())
+                SystemClock.sleep(2000)
+                screenshot("held-reference-before-style")
+                main {
+                    assertTrue(reference.isPressed)
+                    reference.setTextColor(android.content.res.ColorStateList.valueOf(Color.RED))
+                    reference.rippleColor = android.content.res.ColorStateList.valueOf(0x1aff0000)
+                }
+                SystemClock.sleep(250)
+                screenshot("held-reference-style")
+                main {
+                    assertTrue(reference.isPressed)
+                    samples.put(org.json.JSONObject().put("phase", "native-reference-style")
+                        .put("foreground", reference.currentTextColor)
+                        .put("ripple", reference.rippleColor?.getColorForState(reference.drawableState, 0)))
+                }
+                input(down, MotionEvent.ACTION_UP,
+                    referenceBounds.exactCenterX(), referenceBounds.exactCenterY())
+            } finally {
+                main { (parent as android.view.ViewGroup).removeView(reference) }
+            }
+        } finally {
+            main {
+                target.removeTextChangedListener(watcher)
+                android.view.Choreographer.getInstance().removeFrameCallback(observer)
+            }
+        }
+        assertEquals("No recreation, detach or visibility reset", 0, invalidFrames)
+        assertTrue("Native contact observed", pressedFrames > 10)
+        assertTrue("Style update observed during native contact", heldUpdate)
+        java.io.File(directory, "observations.json").writeText(org.json.JSONObject()
+            .put("samples", samples).put("frames", frames).put("invalidFrames", invalidFrames)
+            .put("pressedFrames", pressedFrames).put("heldUpdate", heldUpdate).toString(2))
+        android.util.Log.i("TEXT_BUTTON_CALLBACK_RESULT", "frames=$frames writes=$titleWrites heldUpdate=$heldUpdate")
+    }
+
+    /** Compatible updates through setState, genuine input and retained Android objects. */
+    @Test
+    fun buttonCompatibleUpdatesPublicDemo() {
+        instrumentation.startActivitySync(
+            Intent(instrumentation.targetContext, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        val samples = org.json.JSONArray()
+        val directory = java.io.File(
+            instrumentation.targetContext.getExternalFilesDir(null), "button-compatible-updates"
+        )
+        assertTrue(directory.exists() || directory.mkdirs())
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+
+        fun await(message: String, condition: () -> Boolean) {
+            val end = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < end) SystemClock.sleep(30)
+            assertTrue(message, condition())
+        }
+
+        fun button(label: String) = host.registry.values.filterIsInstance<Button>()
+            .singleOrNull { it.text.toString() == label }
+
+        fun text(value: String) = host.registry.values.filterIsInstance<TextView>()
+            .firstOrNull { it !is Button && it.text.toString() == value }
+
+        fun bounds(view: View): android.graphics.Rect {
+            val position = IntArray(2)
+            view.getLocationOnScreen(position)
+            return android.graphics.Rect(
+                position[0], position[1], position[0] + view.width, position[1] + view.height
+            )
+        }
+
+        fun point(label: String): android.graphics.Rect = main {
+            val target = button(label) ?: throw AssertionError("Missing public Button: $label")
+            val rectangle = bounds(target)
+            val visible = android.graphics.Rect()
+            assertTrue(target.getGlobalVisibleRect(visible))
+            assertTrue("Full measured control uncovered", visible.contains(rectangle))
+            assertTrue("Public Button window is foreground and uncovered", target.hasWindowFocus())
+            assertEquals(0.0, host.sampleEnvironment().viewInsetsBottom, 0.0)
+            rectangle
+        }
+
+        fun input(down: Long, action: Int, rectangle: android.graphics.Rect) {
+            val event = MotionEvent.obtain(
+                down, SystemClock.uptimeMillis(), action,
+                rectangle.exactCenterX(), rectangle.exactCenterY(), 0
+            )
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try {
+                assertTrue(automation.injectInputEvent(event, true))
+            } finally {
+                event.recycle()
+            }
+        }
+
+        fun tap(label: String) {
+            val rectangle = point(label)
+            val down = SystemClock.uptimeMillis()
+            input(down, MotionEvent.ACTION_DOWN, rectangle)
+            SystemClock.sleep(80)
+            input(down, MotionEvent.ACTION_UP, rectangle)
+            SystemClock.sleep(150)
+        }
+
+        fun phase(name: String) = await("Dart phase: $name") {
+            main { text("Button phase: $name") != null }
+        }
+
+        phase("ready")
+        await("Public demo owns the foreground window") {
+            main { button("Save")?.hasWindowFocus() == true }
+        }
+        val target = main { button("Save")!! }
+        val id = main { host.registry.entries.single { it.value === target }.key }
+        val originalParent = main { target.parent }
+        val originalBounds = main { bounds(target) }
+        var frames = 0
+        var invalidFrames = 0
+        var heldUpdateObserved = false
+        var pressedFrames = 0
+        val observer = object : android.view.Choreographer.FrameCallback {
+            override fun doFrame(time: Long) {
+                frames++
+                if (host.registry[id] !== target || target.parent !== originalParent ||
+                    bounds(target) != originalBounds || !target.isAttachedToWindow ||
+                    !target.isShown || target.alpha != 1f
+                ) invalidFrames++
+                if (target.isPressed) pressedFrames++
+                if (text("Button phase: held-update") != null && target.isPressed &&
+                    target.text.toString() == "Saved"
+                ) heldUpdateObserved = true
+                android.view.Choreographer.getInstance().postFrameCallback(this)
+            }
+        }
+        main { android.view.Choreographer.getInstance().postFrameCallback(observer) }
+
+        fun sample(name: String, label: String, enabled: Boolean = true) = main {
+            assertSame(target, host.registry[id])
+            assertSame(originalParent, target.parent)
+            assertEquals(originalBounds, bounds(target))
+            assertEquals(label, target.text.toString())
+            assertEquals("Actual rendered Android label", label, target.layout.text.toString())
+            assertEquals(enabled, target.isEnabled)
+            assertEquals(enabled, target.hasOnClickListeners())
+            samples.put(org.json.JSONObject()
+                .put("phase", name).put("label", label).put("id", id)
+                .put("object", System.identityHashCode(target)).put("retained", true)
+                .put("bounds", bounds(target).toShortString()).put("pressed", target.isPressed)
+                .put("focused", target.isFocused).put("enabled", enabled))
+            android.util.Log.i("BUTTON_UPDATE_ACCEPTANCE", samples.getJSONObject(samples.length() - 1).toString())
+        }
+
+        fun screenshot(name: String) {
+            java.io.File(directory, "$name.png").outputStream().use {
+                automation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+
+        try {
+            sample("ready", "Save")
+            screenshot("ready")
+            tap("Save")
+            phase("old-tap")
+            assertNotNull(main { text("Old: 1 / New: 0") })
+            for (iteration in 0 until 8) {
+                val label = if (iteration % 2 == 0) "Saved" else "Save"
+                tap("Change label")
+                await("Repeated label: $label") { main { target.text.toString() == label } }
+                sample("label-$iteration", label)
+            }
+            tap("Replace callback")
+            phase("callback-updated")
+            sample("callback-updated", "Save")
+            tap("Save")
+            phase("new-tap-1")
+            assertNotNull(main { text("Old: 1 / New: 1") })
+            tap("Disable")
+            phase("disabled")
+            sample("disabled", "Save", false)
+            tap("Save")
+            assertNotNull(main { text("Old: 1 / New: 1") })
+            tap("Enable latest")
+            phase("reenabled")
+            sample("reenabled", "Save")
+            tap("Restore check")
+            phase("restored")
+            sample("unchanged-parent", "Save")
+            tap("Save")
+            phase("new-tap-2")
+            assertNotNull(main { text("Old: 1 / New: 2") })
+
+            tap("Update during hold")
+            val rectangle = point("Save")
+            val down = SystemClock.uptimeMillis()
+            input(down, MotionEvent.ACTION_DOWN, rectangle)
+            phase("held-update")
+            sample("held-update", "Saved")
+            assertTrue(main { heldUpdateObserved })
+            screenshot("held-update")
+            input(down, MotionEvent.ACTION_UP, rectangle)
+            phase("new-tap-3")
+            assertNotNull(main { text("Old: 1 / New: 3") })
+
+            val cancelDown = SystemClock.uptimeMillis()
+            input(cancelDown, MotionEvent.ACTION_DOWN, point("Saved"))
+            SystemClock.sleep(250)
+            input(cancelDown, MotionEvent.ACTION_CANCEL, point("Saved"))
+            SystemClock.sleep(300)
+            assertNotNull(main { text("Old: 1 / New: 3") })
+            sample("cancelled", "Saved")
+            assertFalse(main { target.isPressed })
+            screenshot("released")
+            tap("Finish")
+            phase("complete")
+        } finally {
+            main { android.view.Choreographer.getInstance().removeFrameCallback(observer) }
+        }
+        assertTrue("Display frames observed", frames > 100)
+        assertEquals("No native recreation, detachment or visibility reset", 0, invalidFrames)
+        assertTrue("Native pressed feedback observed", pressedFrames > 10)
+        java.io.File(directory, "observations.json").writeText(org.json.JSONObject()
+            .put("samples", samples).put("frames", frames).put("invalidFrames", invalidFrames)
+            .put("pressedFrames", pressedFrames).put("heldUpdateObserved", heldUpdateObserved).toString(2))
     }
 
     /** Shared Dart Button demo, actual Android input, registry and accessibility. */

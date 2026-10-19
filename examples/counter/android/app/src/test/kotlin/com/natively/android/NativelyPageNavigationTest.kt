@@ -398,7 +398,11 @@ class NativelyPageNavigationTest {
                 val bytes = ByteBuffer.wrap(requireNotNull(payload)).order(ByteOrder.LITTLE_ENDIAN)
                 val tag = bytes.get(2).toInt()
                 tags.add(tag)
-                if (tag == 2) pending[bytes.getLong(39)] = bytes.getLong(47)
+                // Native transitions can publish clipped viewport metrics after
+                // BEGIN. Those updates must not restart preparation readiness.
+                if (tag == 2 && !began && bytes.getLong(23) == identity.transaction) {
+                    pending[bytes.getLong(39)] = bytes.getLong(47)
+                }
             } else if (type == "__natively_runtime_frame__") {
                 val metrics = pending.toMap()
                 pending.clear()
@@ -492,7 +496,11 @@ class NativelyPageNavigationTest {
                 val bytes = ByteBuffer.wrap(requireNotNull(payload)).order(ByteOrder.LITTLE_ENDIAN)
                 val tag = bytes.get(2).toInt()
                 tags.add(tag)
-                if (tag == 2) pending[bytes.getLong(39)] = bytes.getLong(47)
+                // Native transitions can publish clipped viewport metrics after
+                // BEGIN. Those updates must not restart preparation readiness.
+                if (tag == 2 && !began && bytes.getLong(23) == identity.transaction) {
+                    pending[bytes.getLong(39)] = bytes.getLong(47)
+                }
             } else if (type == "__natively_runtime_frame__") {
                 val next = pending.toMap()
                 pending.clear()
@@ -779,12 +787,21 @@ class NativelyPageNavigationTest {
         var pendingGeneration: Long? = null
         var incomingPresentation = 1L
         var beginAccepted = false
+        val begunTransactions = mutableSetOf<Long>()
+
         host.eventDispatcher = { _, type, payload ->
             if (type == "navigation") {
                 val bytes = ByteBuffer.wrap(requireNotNull(payload)).order(ByteOrder.LITTLE_ENDIAN)
                 val tag = bytes.get(2).toInt()
                 events.add(tag)
-                if (tag == 2) pendingGeneration = bytes.getLong(47)
+                val transaction = bytes.getLong(23)
+                if (tag == 3) begunTransactions.add(transaction)
+                // Native transitions can publish clipped viewport metrics after
+                // BEGIN. Those updates must not restart preparation readiness.
+                if (tag == 2 && transaction == identity.transaction &&
+                    transaction !in begunTransactions) {
+                    pendingGeneration = bytes.getLong(47)
+                }
             } else if (type == "__natively_runtime_frame__") {
                 pendingGeneration?.let { generation ->
                     val eventsBeforeValidation = events.size

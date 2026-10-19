@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:natively/natively.dart';
 
 void main() => runApp(const _ButtonDemo());
@@ -46,6 +48,8 @@ class _ButtonScreenState extends State<_ButtonScreen> {
   int _oldCalls = 0;
   int _newCalls = 0;
 
+  Timer? _heldUpdate;
+
   void _oldPressed() => setState(() {
     _oldCalls++;
     _phase = 'old-tap';
@@ -55,6 +59,29 @@ class _ButtonScreenState extends State<_ButtonScreen> {
     _newCalls++;
     _phase = 'new-tap-$_newCalls';
   });
+
+  void _toggleLabel() => setState(() {
+    _label = _label == 'Save' ? 'Saved' : 'Save';
+    _phase = 'renamed';
+  });
+
+  void _updateDuringHold() {
+    _heldUpdate?.cancel();
+    setState(() => _phase = 'hold-armed');
+    _heldUpdate = Timer(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      setState(() {
+        _label = _label == 'Save' ? 'Saved' : 'Save';
+        _phase = 'held-update';
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _heldUpdate?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -97,13 +124,15 @@ class _ButtonScreenState extends State<_ButtonScreen> {
                 _phase = 'reenabled';
               }),
             ),
+            _Control(label: 'Change label', onPressed: _toggleLabel),
             _Control(
-              label: 'Change label',
+              label: 'Replace callback',
               onPressed: () => setState(() {
-                _label = 'Saved';
-                _phase = 'renamed';
+                _updatedCallback = true;
+                _phase = 'callback-updated';
               }),
             ),
+            _Control(label: 'Update during hold', onPressed: _updateDuringHold),
             _Control(
               label: 'Open page',
               onPressed: () {

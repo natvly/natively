@@ -5,8 +5,13 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'attributed_text.dart';
+import 'borders.dart';
 import 'button_style.dart';
+import 'decoration.dart' show Clip;
 import 'focus_node.dart';
+import 'icon.dart';
+import 'icon_button_theme.dart';
 import 'media_query.dart';
 import 'native_control.dart';
 import 'native_theme.dart';
@@ -16,7 +21,10 @@ import 'text_button_theme.dart';
 import 'text_style.dart';
 import 'widget_state.dart';
 
-/// A configured native text button whose component child resolves to plain [Text].
+part 'icon_button.dart';
+part 'app_bar.dart';
+
+/// A retained native button with a Text title or a native Icon/title pair.
 ///
 /// Native controls own title arrangement, appearance and press feedback. The
 /// child supplies its admitted text properties without creating a native label.
@@ -31,6 +39,8 @@ class TextButton extends NativeControl {
     this.focusNode,
     this.autofocus = false,
     this.statesController,
+    this.clipBehavior = Clip.none,
+    this.isSemanticButton = true,
     required Widget super.child,
   });
 
@@ -45,13 +55,10 @@ class TextButton extends NativeControl {
     bool autofocus = false,
     WidgetStatesController? statesController,
     Widget? icon,
+    IconAlignment? iconAlignment,
+    Clip? clipBehavior = Clip.none,
     required Widget label,
   }) {
-    if (icon != null) {
-      throw UnsupportedError(
-        'Non-null TextButton icons await the resource contract.',
-      );
-    }
     return TextButton(
       key: key,
       onPressed: onPressed,
@@ -62,7 +69,14 @@ class TextButton extends NativeControl {
       focusNode: focusNode,
       autofocus: autofocus,
       statesController: statesController,
-      child: label,
+      clipBehavior: clipBehavior,
+      child: icon == null
+          ? label
+          : _NativeIconTitle(
+              icon: icon,
+              label: label,
+              alignment: iconAlignment,
+            ),
     );
   }
 
@@ -78,6 +92,15 @@ class TextButton extends NativeControl {
     Size? fixedSize,
     Size? maximumSize,
     AlignmentGeometry? alignment,
+    Color? iconColor,
+    Color? disabledIconColor,
+    double? iconSize,
+    IconAlignment? iconAlignment,
+    BorderSide? side,
+    OutlinedBorder? shape,
+    VisualDensity? visualDensity,
+    MaterialTapTargetSize? tapTargetSize,
+    bool? enableFeedback,
   }) {
     WidgetStateProperty<Color?>? color(Color? normal, Color? disabled) =>
         normal == null && disabled == null
@@ -106,6 +129,14 @@ class TextButton extends NativeControl {
           ? null
           : WidgetStatePropertyAll(maximumSize),
       alignment: alignment,
+      iconColor: color(iconColor, disabledIconColor),
+      iconSize: iconSize == null ? null : WidgetStatePropertyAll(iconSize),
+      iconAlignment: iconAlignment,
+      side: side == null ? null : WidgetStatePropertyAll(side),
+      shape: shape == null ? null : WidgetStatePropertyAll(shape),
+      visualDensity: visualDensity,
+      tapTargetSize: tapTargetSize,
+      enableFeedback: enableFeedback,
     );
   }
 
@@ -118,6 +149,8 @@ class TextButton extends NativeControl {
   final FocusNode? focusNode;
   final bool autofocus;
   final WidgetStatesController? statesController;
+  final Clip? clipBehavior;
+  final bool? isSemanticButton;
 
   bool get enabled => onPressed != null || onLongPress != null;
 
@@ -154,14 +187,53 @@ class TextButton extends NativeControl {
 /// Retains styleFrom provenance through ButtonStyle.copyWith/merge and themes.
 /// Keeps public state resolution while separating native feedback mapping.
 class _TextButtonOverlay extends WidgetStateProperty<Color?> {
-  const _TextButtonOverlay(this.color, {required this.derivedFromForeground});
+  const _TextButtonOverlay(this.color, {required this.derivedFromForeground})
+    : fallback = null,
+      focusColor = null,
+      hoverColor = null,
+      highlightColor = null;
 
-  final Color color;
+  const _TextButtonOverlay.withStateColors({
+    required this.fallback,
+    this.focusColor,
+    this.hoverColor,
+    this.highlightColor,
+  }) : color = null,
+       derivedFromForeground = false;
+
+  final Color? color;
   final bool derivedFromForeground;
+  final WidgetStateProperty<Color?>? fallback;
+  final Color? focusColor;
+  final Color? hoverColor;
+  final Color? highlightColor;
+
+  Color? _explicitColor(Set<WidgetState> states) =>
+      states.contains(WidgetState.pressed) && highlightColor != null
+      ? highlightColor
+      : states.contains(WidgetState.hovered) && hoverColor != null
+      ? hoverColor
+      : states.contains(WidgetState.focused) && focusColor != null
+      ? focusColor
+      : null;
+
+  Color? resolveNative(int platform, Set<WidgetState> states) {
+    final explicit = _explicitColor(states);
+    if (explicit != null) return explicit;
+    if (fallback case final _TextButtonOverlay overlay) {
+      return overlay.resolveNative(platform, states);
+    }
+    if (fallback != null) return fallback!.resolve(states);
+    return platform == 1 && derivedFromForeground ? null : resolve(states);
+  }
 
   @override
   Color? resolve(Set<WidgetState> states) {
-    if (color.value == 0) return color;
+    final explicit = _explicitColor(states);
+    if (explicit != null) return explicit;
+    if (fallback != null) return fallback!.resolve(states);
+    final value = color!;
+    if (value.value == 0) return value;
 
     final alpha =
         states.contains(WidgetState.pressed) ||
@@ -173,12 +245,21 @@ class _TextButtonOverlay extends WidgetStateProperty<Color?> {
 
     return alpha == null
         ? null
-        : Color((color.value & 0x00ffffff) | (alpha << 24));
+        : Color((value.value & 0x00ffffff) | (alpha << 24));
   }
 }
 
 class _TextButtonElement extends NativeControlElement implements FocusClient {
-  _TextButtonElement(TextButton super.widget);
+  _TextButtonElement(TextButton super.widget, {this.hosted = false});
+
+  final bool hosted;
+
+  @override
+  bool get hasNativeOwnedGeometry => hosted;
+
+  @override
+  NativeViewType get viewType =>
+      hosted ? const NativeViewType('AppBarIconButton') : control.viewType;
 
   _ButtonConfiguration? _configuration;
   bool _ready = false;
@@ -253,10 +334,13 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
   @override
   Map<String, Function> get callbacks => {
     ...button.callbacks,
-    'buttonPressed': (Object? payload) =>
-        _nativeState('buttonPressed', payload),
-    'buttonHover': (Object? payload) => _nativeState('buttonHover', payload),
-    'buttonFocus': (Object? payload) => _nativeState('buttonFocus', payload),
+    if (!hosted)
+      'buttonPressed': (Object? payload) =>
+          _nativeState('buttonPressed', payload),
+    if (!hosted)
+      'buttonHover': (Object? payload) => _nativeState('buttonHover', payload),
+    if (!hosted)
+      'buttonFocus': (Object? payload) => _nativeState('buttonFocus', payload),
   };
 
   @override
@@ -298,11 +382,15 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
   bool get reconcileChildBeforeProperties => true;
 
   static void _validateText(Text text) {
-    if (text.textSpan != null ||
-        text.data == null ||
-        text.data!.contains(RegExp(r'[\r\n\u0085\u2028\u2029]'))) {
+    final title =
+        text.data ??
+        FlattenedText.fromSpan(
+          text.textSpan!,
+          defaultStyle: text.style,
+        ).plainText;
+    if (title.contains(RegExp(r'[\r\n\u0085\u2028\u2029]'))) {
       throw UnsupportedError(
-        'TextButton admits single-line plain Text content.',
+        'TextButton admits single-line native title content.',
       );
     }
   }
@@ -316,8 +404,10 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
     // controller/focus configuration synchronously, like the normal mount
     // rebuild, before that same layout visits the configured native leaf.
     performRebuild();
-    (layoutNode as _ConfiguredButtonLayoutNode).requireReady =
-        ensureNativeConfigurationReady;
+    if (!hosted) {
+      (layoutNode as _ConfiguredButtonLayoutNode).requireReady =
+          ensureNativeConfigurationReady;
+    }
   }
 
   @override
@@ -336,6 +426,12 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
   @override
   Element? scopedChildElement(Widget candidate) {
     _ready = false;
+    if (candidate is _NativeIconTitle) {
+      return _NativeIconTitleElement(candidate);
+    }
+    if (candidate.runtimeType == Icon) {
+      return _ProjectedIconElement(candidate as Icon, this);
+    }
     if (candidate.runtimeType == Text) {
       _validateText(candidate as Text);
       return _ProjectedTextElement(candidate, this);
@@ -346,7 +442,7 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
       return null;
     }
     throw UnsupportedError(
-      'TextButton content must resolve through non-layout components to plain Text.',
+      'TextButton content must resolve through non-layout components to Text or an eligible Icon/title pair.',
     );
   }
 
@@ -356,8 +452,19 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
     markNeedsBuild();
   }
 
-  _ProjectedTextElement? get _source {
+  Element? get _contentTerminal {
     Element? current = child;
+    while (current is ComponentElement) {
+      current = current.child;
+    }
+    return current;
+  }
+
+  _ProjectedTextElement? get _source {
+    final terminal = _contentTerminal;
+    Element? current = terminal is _NativeIconTitleElement
+        ? terminal.label
+        : terminal;
     while (current is ComponentElement) {
       if (!current.isActive) return null;
       current = current.child;
@@ -368,14 +475,31 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
         : null;
   }
 
-  @override
-  bool get childConfigurationPending {
-    Element? current = child;
+  _ProjectedIconElement? get _iconSource {
+    Element? current = _contentTerminal is _NativeIconTitleElement
+        ? (_contentTerminal as _NativeIconTitleElement).icon
+        : null;
     while (current is ComponentElement) {
-      if (current.dirty) return true;
       current = current.child;
     }
-    return false;
+    return current is _ProjectedIconElement &&
+            current.isActiveDescendantOf(this)
+        ? current
+        : null;
+  }
+
+  @override
+  bool get childConfigurationPending {
+    bool pending(Element current) {
+      if (current.dirty && current is ComponentElement) return true;
+      var result = false;
+      current.visitChildren((child) {
+        result |= pending(child);
+      });
+      return result;
+    }
+
+    return child != null && pending(child!);
   }
 
   bool _owns(_ProjectedTextElement source) =>
@@ -401,6 +525,12 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
       throw StateError('TextButton has no current projected Text.');
     }
     source.resolveAndPublish();
+    if (_contentTerminal is _NativeIconTitleElement && _iconSource == null) {
+      throw UnsupportedError(
+        'TextButton.icon requires an Icon terminal and a Text label.',
+      );
+    }
+    _iconSource?.resolveAndPublish();
     final context = root.measurementContext;
     if (context == null || root.measurementService == null) {
       throw UnsupportedError('TextButton needs negotiated button measurement.');
@@ -415,9 +545,36 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
       brightness,
       this,
     );
-    final node = layoutNode as _ConfiguredButtonLayoutNode;
-    node.configuration = next;
-    _configuration = next;
+    if (hosted) {
+      (button as IconButton)._validateHosted();
+    } else {
+      (layoutNode as _ConfiguredButtonLayoutNode).configuration = next;
+    }
+    _configuration = hosted
+        ? _ButtonConfiguration(
+            next.request,
+            Map.unmodifiable({
+              for (final entry in next.properties.entries)
+                if (const {
+                  'buttonIconTag',
+                  'buttonIconSelector',
+                  'buttonIconCodePoint',
+                  'buttonIconFontWeight',
+                  'buttonIconSize',
+                  'buttonIconMirror',
+                  'buttonIconColor',
+                  'textColor',
+                  'enabled',
+                  'buttonSelected',
+                  'semanticsLabel',
+                  'textDirection',
+                }.contains(entry.key))
+                  entry.key: entry.value,
+            }),
+            next.styleConstraints,
+            next.fixedSize,
+          )
+        : next;
     _ready = true;
   }
 
@@ -437,7 +594,9 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
   @override
   void updateMeasurementContext(ConfiguredButtonMeasurementContext? context) {
     _ready = false;
-    (layoutNode as _ConfiguredButtonLayoutNode).markNeedsLayout();
+    if (!hosted) {
+      (layoutNode as _ConfiguredButtonLayoutNode).markNeedsLayout();
+    }
     markNeedsBuild();
     scheduleDirtyDescendantsForRetry();
   }
@@ -517,39 +676,97 @@ class _ButtonConfiguration {
   ) {
     final text = source.widget as Text;
     final resolved = source.resolved!;
-    final themeStyle = TextButtonTheme.of(element).style;
+    final iconButton = button is IconButton ? button : null;
+    final localStyle = iconButton?._localStyle ?? button.style;
+    final themeStyle = iconButton == null
+        ? TextButtonTheme.of(element).style
+        : IconButtonTheme.of(element).style;
+    if (element.hosted && themeStyle != null) {
+      throw UnsupportedError(
+        'Hosted AppBar items do not admit IconButtonTheme styling. Use Icon.color or IconButton.color for native item tint.',
+      );
+    }
     final stateSet = Set<WidgetState>.unmodifiable(
-      {...element.states.value, if (!button.enabled) WidgetState.disabled}
-        ..removeWhere(
-          (state) => state == WidgetState.disabled && button.enabled,
-        ),
+      {
+        ...element.states.value,
+        if (!button.enabled) WidgetState.disabled,
+        if (iconButton?.isSelected == true) WidgetState.selected,
+      }..removeWhere(
+        (state) => state == WidgetState.disabled && button.enabled,
+      ),
     );
     T? resolve<T>(
       WidgetStateProperty<T?>? local,
       WidgetStateProperty<T?>? inherited,
     ) => local?.resolve(stateSet) ?? inherited?.resolve(stateSet);
     final baseStyle =
-        resolve(button.style?.textStyle, themeStyle?.textStyle) ??
+        resolve(localStyle?.textStyle, themeStyle?.textStyle) ??
         (source.getInheritedWidgetOfExactType<Theme>() == null
             ? null
             : Theme.textStyleOf(source)) ??
         const TextStyle();
     final foreground = resolve(
-      button.style?.foregroundColor,
+      localStyle?.foregroundColor,
       themeStyle?.foregroundColor,
     );
     final effectiveStyle =
         (foreground == null ? baseStyle : baseStyle.copyWith(color: foreground))
             .merge(text.style);
+    final flattened = text.textSpan == null
+        ? null
+        : FlattenedText.fromSpan(text.textSpan!, defaultStyle: effectiveStyle);
+    final title = flattened?.plainText ?? text.data!;
     final metrics = effectiveStyle.metricsIdentity;
-    final padding = resolve(button.style?.padding, themeStyle?.padding);
+    final iconSource = element._iconSource;
+    final icon = iconSource?.widget as Icon?;
+    final iconSize =
+        icon?.resolvedSize(
+          iconSource,
+          resolve(localStyle?.iconSize, themeStyle?.iconSize),
+        ) ??
+        0.0;
+    final iconOrder =
+        (element._contentTerminal is _NativeIconTitleElement
+            ? (element._contentTerminal!.widget as _NativeIconTitle).alignment
+            : null) ??
+        localStyle?.iconAlignment ??
+        themeStyle?.iconAlignment ??
+        IconAlignment.start;
+    final iconColor =
+        icon?.color ??
+        resolve(localStyle?.iconColor, themeStyle?.iconColor) ??
+        foreground;
+    final gapScale = (source.scale * metrics.fontSize / 14).clamp(1.0, 2.0) - 1;
+    final iconGap = icon == null || iconButton != null
+        ? 0.0
+        : 8.0 - 4.0 * gapScale;
+    final outline = resolve(localStyle?.shape, themeStyle?.shape);
+    final border = resolve(localStyle?.side, themeStyle?.side) ?? outline?.side;
+    double? corner;
+    if (outline is RoundedRectangleBorder) {
+      if (!outline.borderRadius.isCircular) {
+        throw UnsupportedError(
+          'Button shape requires uniform circular corners.',
+        );
+      }
+      corner = outline.borderRadius.topLeft.x;
+    } else if (outline != null && outline is! StadiumBorder) {
+      throw UnsupportedError(
+        'Only rounded rectangle and stadium native button shapes are admitted.',
+      );
+    }
+    if (corner != null && (!corner.isFinite || corner < 0) ||
+        border != null && (!border.width.isFinite || border.width < 0) ||
+        button.clipBehavior == Clip.antiAliasWithSaveLayer) {
+      throw UnsupportedError('Invalid border or unsupported button clipping.');
+    }
+    final padding = resolve(localStyle?.padding, themeStyle?.padding);
     final minimum =
-        resolve(button.style?.minimumSize, themeStyle?.minimumSize) ??
-        Size.zero;
+        resolve(localStyle?.minimumSize, themeStyle?.minimumSize) ?? Size.zero;
     final maximum =
-        resolve(button.style?.maximumSize, themeStyle?.maximumSize) ??
+        resolve(localStyle?.maximumSize, themeStyle?.maximumSize) ??
         Size.infinite;
-    final fixed = resolve(button.style?.fixedSize, themeStyle?.fixedSize);
+    final fixed = resolve(localStyle?.fixedSize, themeStyle?.fixedSize);
     if (![minimum.width, minimum.height].every((v) => v.isFinite && v >= 0) ||
         [maximum.width, maximum.height].any((v) => v.isNaN || v < 0) ||
         maximum.width < minimum.width ||
@@ -559,7 +776,7 @@ class _ButtonConfiguration {
       throw ArgumentError('Invalid button style size bounds.');
     }
     final background = resolve(
-      button.style?.backgroundColor,
+      localStyle?.backgroundColor,
       themeStyle?.backgroundColor,
     );
 
@@ -567,20 +784,18 @@ class _ButtonConfiguration {
       // UIKit owns ordinary system-button feedback. A Material overlay derived
       // from foreground styling is not an explicit native background request.
       // Ignore it before fallthrough so explicit component overlays still apply.
-      if (context.platform == 1 &&
-          property is _TextButtonOverlay &&
-          property.derivedFromForeground) {
-        return null;
+      if (property is _TextButtonOverlay) {
+        return property.resolveNative(context.platform, stateSet);
       }
       return property?.resolve(stateSet);
     }
 
     final overlay =
-        nativeOverlay(button.style?.overlayColor) ??
+        nativeOverlay(localStyle?.overlayColor) ??
         nativeOverlay(themeStyle?.overlayColor);
     final direction = (resolved['textDirection']! as NativeIntValue).value;
     final labelAlignment = resolved['textAlign'] as NativeIntValue?;
-    final contentAlignment = (button.style?.alignment ?? themeStyle?.alignment)
+    final contentAlignment = (localStyle?.alignment ?? themeStyle?.alignment)
         ?.resolve(direction == 0 ? TextDirection.rtl : TextDirection.ltr);
     if (contentAlignment != null &&
         (!contentAlignment.x.isFinite ||
@@ -602,7 +817,33 @@ class _ButtonConfiguration {
         : 0;
     final request = ConfiguredButtonMeasurementRequest(
       context: context,
-      title: text.data!,
+      family: iconButton == null ? 1 : 2,
+      style: iconButton?._profile ?? 1,
+      title: title,
+      titleMode: flattened == null ? 0 : 1,
+      spans: flattened?.toMetricRuns(source.scale) ?? const [],
+      iconTag: icon == null
+          ? 0
+          : icon.icon == null || iconSize == 0
+          ? 2
+          : 1,
+      iconSelector: icon == null || icon.icon == null || iconSize == 0
+          ? ''
+          : icon.icon!.selector(icon.fontWeight),
+      iconCodePoint: icon == null || iconSize == 0
+          ? 0
+          : icon.icon?.codePoint ?? 0,
+      iconFontWeight: icon == null || icon.icon == null || iconSize == 0
+          ? 0
+          : (icon.fontWeight ?? FontWeight.normal).value,
+      iconSize: iconSize,
+      iconGap: iconGap,
+      iconPlacement: icon == null ? 0 : iconOrder.index,
+      iconMirror:
+          icon != null &&
+          icon.icon != null &&
+          iconSize > 0 &&
+          icon.mirrored(iconSource),
       paddingMode: padding == null ? 0 : 1,
       padding:
           padding?.resolve(
@@ -618,11 +859,48 @@ class _ButtonConfiguration {
       alignment: alignment,
       brightness: brightness == Brightness.light ? 1 : 0,
     );
+    if (context.mappingVersion < 3 && (flattened != null || icon != null)) {
+      throw UnsupportedError(
+        'Native rich title and icon fitting requires measurement v5.',
+      );
+    }
     request.validate();
     return _ButtonConfiguration(
       request,
       Map.unmodifiable({
         'title': NativeValue.string(request.title),
+        if (flattened != null)
+          'buttonAttributedTitle': NativeValue.attributedText(
+            flattened.toNativeAttributedText(source.scale),
+          ),
+        if (icon != null) ...{
+          'buttonIconTag': NativeValue.int(request.iconTag),
+          'buttonIconSelector': NativeValue.string(request.iconSelector),
+          'buttonIconCodePoint': NativeValue.int(request.iconCodePoint),
+          'buttonIconFontWeight': NativeValue.int(request.iconFontWeight),
+          'buttonIconSize': NativeValue.double(request.iconSize),
+          'buttonIconGap': NativeValue.double(request.iconGap),
+          'buttonIconPlacement': NativeValue.int(request.iconPlacement),
+          'buttonIconMirror': NativeValue.bool(request.iconMirror),
+          if (iconColor != null)
+            'buttonIconColor': NativeValue.color(iconColor.value),
+        },
+        if (border != null) ...{
+          'buttonBorderWidth': NativeValue.double(
+            border.style == BorderStyle.none ? 0 : border.width,
+          ),
+          'buttonBorderColor': NativeValue.color(border.color.value),
+        },
+        if (outline != null)
+          'buttonShape': NativeValue.int(outline is StadiumBorder ? 2 : 1),
+        if (corner != null) 'buttonCornerRadius': NativeValue.double(corner),
+        'buttonClip': NativeValue.bool(
+          (button.clipBehavior ?? Clip.none) != Clip.none,
+        ),
+        'buttonSemanticRole': NativeValue.bool(button.isSemanticButton ?? true),
+        if (localStyle?.enableFeedback ?? themeStyle?.enableFeedback
+            case final feedback?)
+          'buttonEnableFeedback': NativeValue.bool(feedback),
         'enabled': NativeValue.bool(button.enabled),
         'buttonFocusRequest': NativeValue.int(element._focusRequest),
         'buttonFocusTarget': NativeValue.bool(element._focusTarget),
@@ -639,10 +917,16 @@ class _ButtonConfiguration {
         'buttonResolvedForeground': NativeValue.bool(
           foreground != null || text.style?.color != null,
         ),
-        'buttonFamily': const NativeValue.int(1),
-        'buttonStyle': const NativeValue.int(1),
+        'buttonFamily': NativeValue.int(request.family),
+        'buttonStyle': NativeValue.int(request.style),
+        if (iconButton != null) ...{
+          'buttonSelected': NativeValue.bool(iconButton.isSelected == true),
+          'buttonSelectable': NativeValue.bool(iconButton.isSelected != null),
+          if (iconButton.tooltip != null)
+            'semanticsLabel': NativeValue.string(iconButton.tooltip!),
+        },
         'buttonMappingVersion': NativeValue.int(context.mappingVersion),
-        if (context.mappingVersion == 2) ...{
+        if (context.mappingVersion >= 2) ...{
           'buttonPaddingMode': NativeValue.int(request.paddingMode),
           'buttonPaddingLeft': NativeValue.double(request.padding.left),
           'buttonPaddingTop': NativeValue.double(request.padding.top),
@@ -666,13 +950,45 @@ class _ButtonConfiguration {
         if (resolved.containsKey('semanticsLabel'))
           'semanticsLabel': resolved['semanticsLabel']!,
       }),
+      _styleConstraints(localStyle, themeStyle, minimum, maximum),
+      fixed,
+    );
+  }
+
+  static BoxConstraints _styleConstraints(
+    ButtonStyle? local,
+    ButtonStyle? theme,
+    Size minimum,
+    Size maximum,
+  ) {
+    final density =
+        local?.visualDensity ?? theme?.visualDensity ?? VisualDensity.standard;
+    if (!density.horizontal.isFinite ||
+        !density.vertical.isFinite ||
+        density.horizontal.abs() > 4 ||
+        density.vertical.abs() > 4) {
+      throw ArgumentError('Invalid button density.');
+    }
+    final padded =
+        (local?.tapTargetSize ?? theme?.tapTargetSize) ==
+        MaterialTapTargetSize.padded;
+    return density.effectiveConstraints(
       BoxConstraints(
-        minWidth: minimum.width,
+        minWidth: padded
+            ? minimum.width
+                  .clamp(48, double.infinity)
+                  .clamp(0, maximum.width)
+                  .toDouble()
+            : minimum.width,
         maxWidth: maximum.width,
-        minHeight: minimum.height,
+        minHeight: padded
+            ? minimum.height
+                  .clamp(48, double.infinity)
+                  .clamp(0, maximum.height)
+                  .toDouble()
+            : minimum.height,
         maxHeight: maximum.height,
       ),
-      fixed,
     );
   }
 }
@@ -714,7 +1030,19 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
     final base = configuration.request;
     final request = ConfiguredButtonMeasurementRequest(
       context: base.context,
+      family: base.family,
+      style: base.style,
       title: base.title,
+      titleMode: base.titleMode,
+      spans: base.spans,
+      iconTag: base.iconTag,
+      iconSelector: base.iconSelector,
+      iconCodePoint: base.iconCodePoint,
+      iconFontWeight: base.iconFontWeight,
+      iconSize: base.iconSize,
+      iconGap: base.iconGap,
+      iconPlacement: base.iconPlacement,
+      iconMirror: base.iconMirror,
       fontSize: base.fontSize,
       fontWeight: base.fontWeight,
       fontStyle: base.fontStyle,
@@ -745,4 +1073,84 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
 
   @override
   void visitChildren(void Function(LayoutNode) visitor) {}
+}
+
+/// Logical title/image roles. It performs no structural or native child layout.
+class _NativeIconTitle extends Widget {
+  const _NativeIconTitle({
+    required this.icon,
+    required this.label,
+    this.alignment,
+  });
+
+  final Widget icon;
+  final Widget label;
+  final IconAlignment? alignment;
+
+  @override
+  Element createElement() => _NativeIconTitleElement(this);
+}
+
+class _NativeIconTitleElement extends Element {
+  _NativeIconTitleElement(_NativeIconTitle super.widget);
+
+  Element? icon;
+  Element? label;
+
+  @override
+  void mount(Element? parent, Object? slot) {
+    super.mount(parent, slot);
+    performRebuild();
+  }
+
+  @override
+  void update(covariant _NativeIconTitle widget) {
+    super.update(widget);
+    performRebuild();
+  }
+
+  @override
+  void performRebuild() {
+    final content = widget as _NativeIconTitle;
+    icon = updateChild(icon, content.icon, 0);
+    label = updateChild(label, content.label, 1);
+    super.performRebuild();
+    scopedChildReconciled();
+  }
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    if (icon != null) visitor(icon!);
+    if (label != null) visitor(label!);
+  }
+}
+
+class _ProjectedIconElement extends Element {
+  _ProjectedIconElement(Icon super.widget, this.button);
+
+  final _TextButtonElement button;
+
+  void resolveAndPublish() {
+    (widget as Icon).computeProperties(this);
+    button._ready = false;
+    super.performRebuild();
+  }
+
+  @override
+  void mount(Element? parent, Object? slot) {
+    super.mount(parent, slot);
+    resolveAndPublish();
+  }
+
+  @override
+  void update(covariant Icon widget) {
+    super.update(widget);
+    resolveAndPublish();
+  }
+
+  @override
+  void performRebuild() {
+    resolveAndPublish();
+    button.markNeedsBuild();
+  }
 }

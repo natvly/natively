@@ -698,6 +698,8 @@ void _runApp(Widget app) {
           NativeNode boundary,
           Map<NativeNodeId, NativeNode> candidateNodes,
           Map<NativeNodeId, NativeNode> coupledNodes,
+          ({List<NativeNodeId> roots, Map<NativeNodeId, NativeNode> nodes})
+          entries,
           Set<NativeNodeId> candidatePresentationRoots,
         })
       >{};
@@ -846,6 +848,7 @@ void _runApp(Widget app) {
                     for (final id in request.candidateIds) id: target[id]!,
                   },
                   coupledNodes: root.publicationCoupledNodes(identity),
+                  entries: root.publicationEntryNodes(identity),
                   candidatePresentationRoots: target.presentationRootIds
                       .intersection(request.candidateIds),
                 );
@@ -959,6 +962,7 @@ void _runApp(Widget app) {
                 targetBoundary: pending.boundary,
                 candidateNodes: pending.candidateNodes,
                 coupledNodes: pending.coupledNodes,
+                entries: pending.entries,
                 candidatePresentationRoots: pending.candidatePresentationRoots,
               );
               if (!engine.promotePublishedSnapshot(baseline, promoted)) return;

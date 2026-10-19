@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import XCTest
+import ObjectiveC.runtime
 @testable import Runner
 
 private var sFlexEventNodeId: UInt64 = 0
@@ -228,7 +229,653 @@ private final class ThemeRotationProbeController: NativelyViewController {
   }
 }
 
+/// Records actual setters on one live button; restored when the scoped test ends.
+@MainActor
+private final class ButtonWriteObserver {
+  weak var target: UIButton?
+  var writes: [String] = []
+  private var originals: [(Method, IMP)] = []
+
+  func start() {
+    let titleSelector = #selector(UIButton.setTitle(_:for:))
+    let titleMethod = class_getInstanceMethod(UIButton.self, titleSelector)!
+    let titleIMP = method_getImplementation(titleMethod)
+    let titleOriginal = unsafeBitCast(titleIMP,
+      to: (@convention(c) (UIButton, Selector, NSString?, UInt) -> Void).self)
+    let titleBlock: @convention(block) (UIButton, NSString?, UInt) -> Void = { [weak self] button, value, state in
+      if self?.target === button { self?.writes.append("title:\(state):\(value ?? "nil")") }
+      titleOriginal(button, titleSelector, value, state)
+    }
+    originals.append((titleMethod, titleIMP))
+    method_setImplementation(titleMethod, imp_implementationWithBlock(titleBlock))
+
+    let colorSelector = #selector(UIButton.setTitleColor(_:for:))
+    let colorMethod = class_getInstanceMethod(UIButton.self, colorSelector)!
+    let colorIMP = method_getImplementation(colorMethod)
+    let colorOriginal = unsafeBitCast(colorIMP,
+      to: (@convention(c) (UIButton, Selector, UIColor?, UInt) -> Void).self)
+    let colorBlock: @convention(block) (UIButton, UIColor?, UInt) -> Void = { [weak self] button, value, state in
+      if self?.target === button { self?.writes.append("color:\(state):\(String(describing: value))") }
+      colorOriginal(button, colorSelector, value, state)
+    }
+    originals.append((colorMethod, colorIMP))
+    method_setImplementation(colorMethod, imp_implementationWithBlock(colorBlock))
+  }
+
+  func stop() {
+    for (method, original) in originals {
+      let replacement = method_setImplementation(method, original)
+      imp_removeBlock(replacement)
+    }
+    originals.removeAll()
+  }
+}
+
 final class RunnerTests: XCTestCase {
+  @MainActor
+  func testManagedAppBarPublicInspection() throws {
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-ios-managed-appbar-20261013")
+    let observer = NativeSequenceFrameObserver()
+    var root: UIViewController?
+    var originalBar: UINavigationBar?
+    var originalItems: [String: UIBarButtonItem] = [:]
+    var observed = Set<String>()
+    var captures = Set<String>()
+    var heldFrames = 0
+    var identityFailures = 0
+    var finalCounter = ""
+    var trace: [[String: Any]] = []
+    var interactiveTransition: UIViewControllerTransitionCoordinator?
+    var gestureTrace = Set<String>()
+
+    func capture(_ name: String, window: UIWindow) {
+      guard captures.insert(name).inserted else { return }
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+        window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+      }
+      try? image.pngData()?.write(to: directory.appendingPathComponent("public-\(name).png"))
+    }
+    func highlighted(_ view: UIView) -> Bool {
+      if let control = view as? UIControl, control.isHighlighted { return true }
+      return view.subviews.contains(where: highlighted)
+    }
+
+    observer.onFrame = {
+      let labels = host.registry.values.compactMap { $0 as? UILabel }
+      guard let heading = labels.first(where: { $0.text == "IconButton and AppBar" }) else { return }
+      heading.accessibilityIdentifier = "managed-appbar-inspection"
+      if root == nil {
+        var responder: UIResponder? = heading
+        while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+        root = responder as? UIViewController
+      }
+      guard let root, let navigation = root.navigationController,
+            let window = navigation.view.window else { return }
+      let bar = navigation.navigationBar
+      if originalBar == nil { originalBar = bar }
+      if bar !== originalBar { identityFailures += 1 }
+      for item in root.navigationItem.rightBarButtonItems ?? [] {
+        let name = item.accessibilityLabel ?? ""
+        if let original = originalItems[name], original !== item { identityFailures += 1 }
+        originalItems[name] = item
+        if item.customView != nil { identityFailures += 1 }
+      }
+      let order = root.navigationItem.rightBarButtonItems?.map { $0.accessibilityLabel ?? "" } ?? []
+      if order == ["Save action", "Back action", "Check action"] { observed.insert("reordered") }
+      if originalItems.count == 3 && !order.contains("Back action") { observed.insert("removed") }
+      if originalItems["Save action"]?.isEnabled == false { observed.insert("disabled") }
+      if originalItems["Save action"]?.isSelected == true { observed.insert("selected") }
+      if navigation.view.effectiveUserInterfaceLayoutDirection == .rightToLeft {
+        observed.insert("rtl")
+        capture("rtl", window: window)
+      }
+      if highlighted(bar), heldFrames < 18 {
+        heldFrames += 1
+        capture("item-contact-\(heldFrames)", window: window)
+      }
+
+      var ancestor = heading.superview
+      while ancestor != nil && !(ancestor is UIScrollView) { ancestor = ancestor?.superview }
+      if let scroll = ancestor as? UIScrollView, navigation.topViewController === root {
+        let viewport = scroll.convert(scroll.bounds, to: root.view)
+        let geometry = viewport.minY <= 0 ? "extended" : "normal"
+        observed.insert(geometry)
+        capture(geometry, window: window)
+        if scroll.contentOffset.y > 40 {
+          observed.insert("scrolled")
+          capture("scrolled", window: window)
+        }
+        if geometry == "normal", viewport.minY < root.view.safeAreaInsets.top - 0.5 {
+          identityFailures += 1
+        }
+        if let counter = labels.first(where: {
+          $0.text?.hasPrefix("Taps:") == true && $0.isDescendant(of: root.view)
+        }) { finalCounter = counter.text ?? "" }
+      }
+      let top = navigation.topViewController
+      if top?.navigationItem.title == "Detail actions", #available(iOS 26.0, *) {
+        let gestureState = "edge=\(String(describing: navigation.interactivePopGestureRecognizer?.isEnabled)) content=\(String(describing: navigation.interactiveContentPopGestureRecognizer?.isEnabled)) interactive=\(String(describing: navigation.transitionCoordinator?.isInteractive))"
+        if gestureTrace.insert(gestureState).inserted {
+          print("MANAGED_APPBAR_DETAIL \(gestureState)")
+        }
+      }
+      if let coordinator = navigation.transitionCoordinator, coordinator.isInteractive,
+         interactiveTransition == nil {
+        interactiveTransition = coordinator
+        observed.insert("interactive-back")
+        coordinator.notifyWhenInteractionChanges { context in
+          if context.isCancelled { observed.insert("cancelled-back") }
+        }
+      }
+      if top !== root && top?.navigationItem.title == "Detail actions" {
+        observed.insert("detail")
+        if navigation.isNavigationBarHidden { identityFailures += 1 }
+        capture("detail", window: window)
+      }
+      if top !== root && navigation.isNavigationBarHidden {
+        observed.insert("no-chrome")
+        capture("no-chrome", window: window)
+      }
+      if labels.contains(where: { $0.text == "Bare sheet" && $0.window != nil }) {
+        observed.insert("sheet")
+        capture("sheet", window: window)
+      } else if observed.contains("sheet"), top === root {
+        observed.insert("restored")
+        capture("restored", window: window)
+      }
+      let state = observed.sorted().joined(separator: ",") + finalCounter
+      if trace.last?["state"] as? String != state {
+        trace.append(["state": state, "stackCount": navigation.viewControllers.count,
+          "hidden": navigation.isNavigationBarHidden, "safeTop": root.view.safeAreaInsets.top,
+          "barFrame": NSCoder.string(for: bar.frame), "identityFailures": identityFailures])
+        try? JSONSerialization.data(withJSONObject: trace, options: [.sortedKeys])
+          .write(to: directory.appendingPathComponent("public-progress.json"), options: [.atomic])
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    let deadline = Date().addingTimeInterval(180)
+    while Date() < deadline && !(observed.contains("restored") && finalCounter == "Taps: 4 / long: 0 / callback: 2") {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertEqual(identityFailures, 0)
+    XCTAssertGreaterThan(heldFrames, 1, "Inspect intermediate real system-item contact frames")
+    XCTAssertTrue(observed.isSuperset(of: ["extended", "normal", "scrolled", "reordered",
+      "disabled", "selected", "rtl", "detail", "interactive-back", "cancelled-back",
+      "no-chrome", "sheet", "restored"]))
+    XCTAssertEqual(finalCounter, "Taps: 4 / long: 0 / callback: 2")
+    print("MANAGED_APPBAR_PUBLIC observed=\(observed.sorted()) heldFrames=\(heldFrames) failures=\(identityFailures)")
+
+    // Keep the hosted app alive while the independent input test verifies its
+    // final accessibility label and captures the completed public frame.
+    RunLoop.main.run(until: Date().addingTimeInterval(10))
+  }
+
+  @MainActor
+  func testManagedAppBarInitialFrame() throws {
+    let host = NativelyIosHost.shared
+    let deadline = Date().addingTimeInterval(15)
+    while Date() < deadline && !host.registry.values.contains(where: {
+      ($0 as? UILabel)?.text == "IconButton and AppBar"
+    }) {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    print("MANAGED_INITIAL registry=\(host.registry.count) owners=\(host.pageNavigators.count) root=\(String(describing: host.rootView))")
+    for owner in host.pageNavigators.values {
+      print("MANAGED_INITIAL controller=\(owner.controller) routes=\(owner.controller.viewControllers) hidden=\(owner.controller.isNavigationBarHidden) roots=\(owner.ownedRoots)")
+    }
+    let heading = try XCTUnwrap(host.registry.values.compactMap { $0 as? UILabel }
+      .first { $0.text == "IconButton and AppBar" })
+    var responder: UIResponder? = heading
+    while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+    let route = try XCTUnwrap(responder as? UIViewController)
+    let navigation = try XCTUnwrap(route.navigationController)
+    XCTAssertTrue(heading.window != nil)
+    XCTAssertFalse(navigation.isNavigationBarHidden)
+    XCTAssertTrue(navigation.navigationBar.topItem === route.navigationItem)
+    XCTAssertEqual(route.navigationItem.title, "Native actions")
+    XCTAssertEqual(route.navigationItem.rightBarButtonItems?.count, 3)
+    XCTAssertNil(route.navigationItem.standardAppearance)
+    XCTAssertNil(route.navigationItem.scrollEdgeAppearance)
+    XCTAssertTrue(navigation.navigationBar.titleTextAttributes?.isEmpty ?? true)
+    XCTAssertGreaterThan(route.view.safeAreaInsets.top, 0)
+    XCTAssertGreaterThanOrEqual(heading.convert(heading.bounds, to: route.view).minY,
+      route.view.safeAreaInsets.top)
+    if let window = heading.window {
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+        window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+      }
+      try image.pngData()?.write(to: URL(fileURLWithPath:
+        "/tmp/natively-ios-managed-appbar-20261013/first-app-frame.png"))
+    }
+    print("MANAGED_GEOMETRY route=\(route.view.bounds) safe=\(route.view.safeAreaInsets) bar=\(navigation.navigationBar.frame) heading=\(heading.convert(heading.bounds, to: route.view))")
+  }
+
+
+  @MainActor
+  func testIconButtonAppBarDirectionInspection() throws {
+    let observer = NativeSequenceFrameObserver()
+    var sawRTL = false
+    observer.onFrame = {
+      let host = NativelyIosHost.shared
+      guard let heading = host.registry.values.compactMap({ $0 as? UILabel })
+        .first(where: { $0.text == "IconButton and AppBar" }),
+        let bar = host.registry.values.compactMap({ $0 as? UINavigationBar })
+        .first(where: { $0.topItem?.title == "Native actions" }) else { return }
+      heading.accessibilityIdentifier = "stage3-inspection"
+      if !sawRTL && bar.semanticContentAttribute == .forceRightToLeft {
+        sawRTL = true
+        print("STAGE3_RTL_NATIVE semantic=\(bar.semanticContentAttribute.rawValue) trait=\(bar.traitCollection.layoutDirection.rawValue) effective=\(bar.effectiveUserInterfaceLayoutDirection.rawValue)")
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    let deadline = Date().addingTimeInterval(45)
+    while Date() < deadline && !sawRTL {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertTrue(sawRTL, "The public Directionality update reaches the retained native bar")
+    RunLoop.main.run(until: Date().addingTimeInterval(10))
+  }
+
+  @MainActor
+  func testIconButtonAppBarPublicInspection() throws {
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-stage3-icon-appbar-20261013/public-ios")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let observer = NativeSequenceFrameObserver()
+    var originalBar: UINavigationBar?
+    var originalItems: [String: UIBarButtonItem] = [:]
+    var originalButtons: [String: (UInt64, UIButton, UIView)] = [:]
+    var pressed = Set<String>()
+    var captures = Set<String>()
+    var contacts: [String: (pressed: Bool, began: Date)] = [:]
+    var itemHeld = false
+    var trace: [[String: Any]] = []
+    var reordered = false
+    var removed = false
+    var sheet = false
+    var restored = false
+    var disabled = false
+    var selected = false
+    var contactUpdate = false
+    var lastCounter = ""
+    var failures = 0
+    let names = ["Standard icon", "Filled icon", "Tonal icon", "Outlined icon"]
+
+    observer.onFrame = {
+      let labels = host.registry.values.compactMap { $0 as? UILabel }
+      guard let heading = labels.first(where: { $0.text == "IconButton and AppBar" }) else { return }
+      heading.accessibilityIdentifier = "stage3-inspection"
+      let bars = host.registry.values.compactMap { $0 as? UINavigationBar }
+      guard let rootBar = bars.first(where: { $0.topItem?.title == "Native actions" }) else { return }
+      if originalBar == nil { originalBar = rootBar }
+      if rootBar !== originalBar { failures += 1 }
+      let items = rootBar.topItem?.rightBarButtonItems ?? []
+      func highlighted(_ view: UIView) -> Bool {
+        if let control = view as? UIControl, control.isHighlighted { return true }
+        return view.subviews.contains(where: highlighted)
+      }
+      if highlighted(rootBar), !itemHeld, let window = rootBar.window {
+        itemHeld = true
+        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+          window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+        }
+        try? image.pngData()?.write(to: directory.appendingPathComponent("system-item-held.png"))
+      }
+      for item in items {
+        let name = item.accessibilityLabel ?? ""
+        if let original = originalItems[name] {
+          if original !== item { failures += 1 }
+        } else { originalItems[name] = item }
+        if item.customView != nil { failures += 1 }
+        XCTAssertNotNil(item.image)
+      }
+      // UIKit stores trailing items outside-in, independently of Dart reading order.
+      let itemNames = items.map { $0.accessibilityLabel ?? "" }
+      if itemNames == ["Save action", "Back action", "Check action"] { reordered = true }
+      if originalItems.count == 3 && !itemNames.contains("Back action") { removed = true }
+      if let save = originalItems["Save action"] {
+        if !save.isEnabled { disabled = true }
+        if save.isSelected { selected = true }
+      }
+      if bars.contains(where: { $0 !== rootBar && $0.topItem?.title == "Icon sheet" }) { sheet = true }
+      if sheet && !bars.contains(where: { $0 !== rootBar && $0.topItem?.title == "Icon sheet" }) { restored = true }
+      if let counter = labels.first(where: { $0.text?.hasPrefix("Taps:") == true && $0.window != nil }) {
+        lastCounter = counter.text ?? ""
+      }
+      for name in names {
+        guard let entry = host.registry.first(where: {
+          ($0.value as? UIButton)?.accessibilityLabel == name && $0.value.window != nil
+        }), let button = entry.value as? UIButton, let parent = button.superview else { continue }
+        if let original = originalButtons[name], !sheet {
+          if original.0 != entry.key || original.1 !== button || original.2 !== parent { failures += 1 }
+        } else if !sheet { originalButtons[name] = (entry.key, button, parent) }
+        XCTAssertEqual(button.buttonType, .system)
+        XCTAssertTrue(button.accessibilityTraits.contains(.button))
+        if #available(iOS 26, *) { XCTAssertNotNil(button.configuration) }
+        if button.isHighlighted {
+          pressed.insert(name)
+          if name == "Standard icon" && button.configuration?.baseForegroundColor == .red {
+            contactUpdate = true
+          }
+        }
+        if contacts[name]?.pressed != button.isHighlighted {
+          contacts[name] = (button.isHighlighted, Date())
+        }
+        // Sample sustained real contact after UIKit has had presentation frames,
+        // rather than treating the first highlighted flag as visible feedback.
+        if button.isHighlighted, let contact = contacts[name],
+            Date().timeIntervalSince(contact.began) < 0.2 { continue }
+        let captureKey = "\(name)-\(button.isHighlighted)-\(button.isEnabled)-\(lastCounter)"
+        if captures.insert(captureKey).inserted, let window = button.window {
+          let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+          }
+          try? image.pngData()?.write(to: directory.appendingPathComponent("frame-\(captures.count).png"))
+          trace.append(["capture": captures.count, "name": name, "pressed": button.isHighlighted,
+            "counter": lastCounter, "items": itemNames,
+            "object": String(describing: Unmanaged.passUnretained(button).toOpaque()),
+            "frame": [button.frame.minX, button.frame.minY, button.frame.width, button.frame.height]])
+          // Preserve observed frames even if the simulator interrupts the flow.
+          try? JSONSerialization.data(withJSONObject: trace, options: [.sortedKeys])
+            .write(to: directory.appendingPathComponent("progress.json"), options: [.atomic])
+        }
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    let deadline = Date().addingTimeInterval(240)
+    while Date() < deadline && !(restored && lastCounter == "Taps: 7 / long: 2 / callback: 2") {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    // Keep the hosted application alive while the independent input driver
+    // observes the final rendered counter and captures its completion frame.
+    RunLoop.main.run(until: Date().addingTimeInterval(10))
+    XCTAssertEqual(failures, 0, "UIKit items and compatible controls retain native identity")
+    XCTAssertEqual(originalButtons.count, 4)
+    XCTAssertEqual(pressed, Set(names), "Each real native profile receives genuine contact")
+    XCTAssertTrue(reordered && removed && sheet && restored)
+    XCTAssertTrue(disabled && selected && contactUpdate)
+    XCTAssertTrue(itemHeld, "System-managed bar items receive genuine held input")
+    XCTAssertEqual(lastCounter, "Taps: 7 / long: 2 / callback: 2")
+    try JSONSerialization.data(withJSONObject: ["frames": trace, "identityFailures": failures,
+      "reordered": reordered, "removed": removed, "sheet": sheet, "restored": restored,
+      "disabled": disabled, "selected": selected, "contactUpdate": contactUpdate,
+      "pressed": Array(pressed)], options: [.sortedKeys]).write(to: directory.appendingPathComponent("trace.json"))
+    print("STAGE3_ICON_APPBAR_PUBLIC_INSPECTION_COMPLETE frames=\(trace.count) identityFailures=\(failures)")
+  }
+
+  @MainActor
+  func testNativeTitleIconPublicInspection() throws {
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-h4-native-title-20261012/public-ios")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+    var retained: (UInt64, UIButton, UIView)?
+    var phases = Set<String>()
+    var frames: [[String: Any]] = []
+    var captured = Set<String>()
+    var minimumTitle: CGFloat = 1
+    var minimumImage: CGFloat = 1
+    var removed = false
+    var restored = false
+    var disabled = false
+    var reenabled = false
+    var contactUpdate = false
+    var failures = 0
+    var lastCounter = ""
+    let observer = NativeSequenceFrameObserver()
+
+    func strength(_ view: UIView, control: UIButton) -> CGFloat {
+      var result: CGFloat = (view as? UILabel)?.textColor.cgColor.alpha ?? 1
+      var current: UIView? = view
+      while let value = current {
+        result *= CGFloat(value.layer.presentation()?.opacity ?? value.layer.opacity)
+        if value === control { break }
+        current = value.superview
+      }
+      return result
+    }
+
+    observer.onFrame = {
+      let labels = host.registry.values.compactMap { $0 as? UILabel }
+      guard let heading = labels.first(where: { $0.text == "Native title and icon" }),
+        let status = labels.first(where: { $0.text?.hasPrefix("Content: ") == true }),
+        let counter = labels.first(where: { $0.text?.hasPrefix("Native content saves:") == true }) else { return }
+      heading.accessibilityIdentifier = "native-content-inspection"
+      lastCounter = counter.text ?? ""
+      let button = host.registry.values.compactMap { $0 as? UIButton }.first {
+        $0.accessibilityLabel == "Native content action"
+      }
+      guard let button else {
+        if retained != nil { removed = true }
+        return
+      }
+      if retained == nil, let entry = host.registry.first(where: { $0.value === button }),
+        let parent = button.superview {
+        retained = (entry.key, button, parent)
+      }
+      guard let initial = retained, let window = button.window else { return }
+      if removed { restored = true }
+      if !removed && (host.registry[initial.0] !== initial.1 || button !== initial.1 || button.superview !== initial.2) {
+        failures += 1
+      }
+      if button.configuration != nil || button.backgroundColor != nil { failures += 1 }
+      if !button.isEnabled { disabled = true }
+      if disabled && button.isEnabled { reenabled = true }
+      let phase = status.text ?? ""
+      if button.isHighlighted && phase.contains("red") { contactUpdate = true }
+      let titleStrength = button.titleLabel.map { strength($0, control: button) } ?? 1
+      let imageStrength = button.imageView.map { strength($0, control: button) } ?? 1
+      if button.isHighlighted {
+        minimumTitle = min(minimumTitle, titleStrength)
+        if button.image(for: .normal) != nil { minimumImage = min(minimumImage, imageStrength) }
+      }
+      if phases.insert(phase).inserted {
+        XCTAssertTrue(button.accessibilityTraits.contains(.button))
+        XCTAssertEqual(button.accessibilityLabel, "Native content action")
+        XCTAssertEqual(button.titleLabel?.numberOfLines, 1)
+        XCTAssertEqual(button.clipsToBounds, false)
+        if phase.contains(" / icon / ") {
+          XCTAssertEqual(button.image(for: .normal)?.size.width ?? 0, 24, accuracy: 0.01)
+          XCTAssertEqual(button.image(for: .normal)?.size.height ?? 0, 24, accuracy: 0.01)
+          button.layoutIfNeeded()
+          if let image = button.imageView, let title = button.titleLabel {
+            if phase.contains(" / rtl / ") {
+              XCTAssertGreaterThanOrEqual(image.frame.minX, title.frame.maxX + 3)
+            } else {
+              XCTAssertGreaterThanOrEqual(title.frame.minX, image.frame.maxX + 3)
+            }
+          }
+        } else {
+          XCTAssertNil(button.image(for: .normal))
+        }
+        if phase.hasSuffix(" / rich") {
+          let title = button.attributedTitle(for: .normal)
+          XCTAssertNotNil(title)
+          if let title, let range = title.string.range(of: "document") {
+            let font = title.attribute(.font, at: NSRange(range, in: title.string).location, effectiveRange: nil) as? UIFont
+            XCTAssertEqual(font?.pointSize ?? 0, 18, accuracy: 0.01)
+            XCTAssertTrue(font?.fontDescriptor.symbolicTraits.contains(.traitBold) == true)
+          }
+        } else { XCTAssertNil(button.attributedTitle(for: .normal)) }
+      }
+      let key = "\(phase)-\(button.isHighlighted)-\(lastCounter)"
+      if (titleStrength < 0.8 || !button.isHighlighted) && captured.insert(key).inserted {
+        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+          window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+        }
+        try? image.pngData()?.write(to: directory.appendingPathComponent("frame-\(captured.count).png"))
+      }
+      frames.append(["phase": phase, "counter": lastCounter, "pressed": button.isHighlighted,
+        "titleStrength": titleStrength, "imageStrength": imageStrength,
+        "title": button.titleLabel?.text ?? "", "object": String(describing: Unmanaged.passUnretained(button).toOpaque()),
+        "image": button.image(for: .normal) != nil,
+        "frame": [button.frame.minX, button.frame.minY, button.frame.width, button.frame.height]])
+    }
+    observer.start()
+    defer { observer.stop() }
+    let deadline = Date().addingTimeInterval(220)
+    while Date() < deadline && !(restored && lastCounter == "Native content saves: 5 / long: 2") {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertEqual(failures, 0, "Compatible updates retain the native control, parent and default appearance")
+    XCTAssertTrue(removed && restored)
+    XCTAssertTrue(disabled && reenabled)
+    XCTAssertTrue(contactUpdate)
+    XCTAssertLessThan(minimumTitle, 0.8, "Actual public rich title visibly fades during genuine contact")
+    XCTAssertLessThan(minimumImage, 0.8, "Actual bundled glyph participates in native image feedback")
+    XCTAssertEqual(lastCounter, "Native content saves: 5 / long: 2")
+    try JSONSerialization.data(withJSONObject: ["frames": frames, "phases": Array(phases),
+      "minimumTitle": minimumTitle, "minimumImage": minimumImage, "identityFailures": failures], options: [.sortedKeys])
+      .write(to: directory.appendingPathComponent("trace.json"))
+    print("NATIVE_TITLE_ICON_PUBLIC_RESULT phases=\(phases.count) frames=\(frames.count) title=\(minimumTitle) image=\(minimumImage) counter=\(lastCounter)")
+    RunLoop.main.run(until: Date().addingTimeInterval(3))
+  }
+
+  @MainActor
+  func testTextButtonCallbackUpdatesPublicInspection() throws {
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-textbutton-updates-20261012/ios-public")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let writes = ButtonWriteObserver()
+    writes.start()
+    defer { writes.stop() }
+
+    // Same content container and scroll recognizer as the real Dart button.
+    let reference = UIButton(type: .system)
+    reference.setTitle("Save", for: .normal)
+    reference.titleLabel?.font = UIFont.systemFont(ofSize: 14)
+    reference.accessibilityLabel = "Callback system reference"
+    let referenceCounter = UILabel()
+    referenceCounter.font = UIFont.systemFont(ofSize: 14)
+    referenceCounter.text = "UIKit saves 0"
+    var referenceSaves = 0
+    var referenceUpdate: Timer?
+    var referenceRed = false
+    reference.addAction(UIAction { _ in
+      referenceUpdate?.invalidate()
+      referenceUpdate = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { _ in
+        guard reference.isHighlighted else { return }
+        referenceRed = true
+        reference.setTitleColor(.red, for: .normal)
+        reference.setTitleColor(.red, for: .disabled)
+      }
+    }, for: .touchDown)
+    reference.addAction(UIAction { _ in
+      referenceSaves += 1
+      referenceCounter.text = "UIKit saves \(referenceSaves)"
+    }, for: .touchUpInside)
+
+    var target: UIButton?
+    var id: UInt64?
+    weak var parent: UIView?
+    var frames: [[String: Any]] = []
+    var phases = Set<String>()
+    var captured = Set<String>()
+    var heldUpdate = false
+    var disabled = false
+    var reenabled = false
+    var minimum: [String: CGFloat] = [:]
+    var invalidFrames = 0
+    var counterWrites = 0
+    var lastSaves = ""
+    let observer = NativeSequenceFrameObserver()
+    observer.onFrame = {
+      let labels = host.registry.values.compactMap { $0 as? UILabel }
+      guard let heading = labels.first(where: { $0.text == "TextButton examples" }),
+        let counter = labels.first(where: { $0.text?.hasPrefix("Saved ") == true }),
+        let rebuild = labels.first(where: { $0.text?.hasPrefix("Parent rebuilds:") == true }) else { return }
+      if target == nil {
+        target = host.registry.values.compactMap { $0 as? UIButton }.first { $0.title(for: .normal) == "Save" }
+        guard let button = target, let container = button.superview else { return }
+        id = host.registry.first { $0.value === button }?.key
+        parent = container
+        writes.target = button
+        container.addSubview(reference)
+        container.addSubview(referenceCounter)
+        reference.frame = CGRect(x: button.frame.minX + 140, y: button.frame.minY,
+          width: button.frame.width, height: button.frame.height)
+        referenceCounter.frame = CGRect(x: counter.frame.minX + 140, y: counter.frame.minY,
+          width: 160, height: counter.frame.height)
+      }
+      guard let button = target, let node = id, let window = button.window else { return }
+      if host.registry[node] !== button || button.superview !== parent || button.isHidden || button.alpha != 1 {
+        invalidFrames += 1
+      }
+      XCTAssertNil(button.configuration)
+      XCTAssertNil(button.backgroundColor)
+      let saves = counter.text ?? ""
+      if saves != lastSaves {
+        // Until label/style controls are exercised, callbacks must only update the sibling.
+        if phases.isEmpty || (button.title(for: .normal) == "Save" && !phases.contains("Saved")) {
+          counterWrites = writes.writes.count
+        }
+        lastSaves = saves
+      }
+      phases.insert(button.title(for: .normal) ?? "")
+      if !button.isEnabled { disabled = true }
+      if disabled && button.isEnabled { reenabled = true }
+      if rebuild.text == "Parent rebuilds: 2" && button.isHighlighted { heldUpdate = true }
+
+      var strengths: [String: CGFloat] = [:]
+      for (role, control) in [("natively", button), ("system", reference)] {
+        guard let label = control.titleLabel else { continue }
+        let opacity = CGFloat(label.layer.presentation()?.opacity ?? label.layer.opacity)
+        let strength = label.textColor.resolvedColor(with: label.traitCollection).cgColor.alpha * opacity
+        strengths[role] = strength
+        if control.isHighlighted { minimum[role] = min(minimum[role] ?? 1, strength) }
+        let key = "\(role)-\(control.isHighlighted)-\(saves)-\(rebuild.text ?? "")"
+        if (strength < 0.8 || (control.isHighlighted &&
+          (rebuild.text == "Parent rebuilds: 2" || referenceRed))) && captured.insert(key).inserted {
+          let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+          }
+          try? image.pngData()?.write(to: directory.appendingPathComponent("contact-\(captured.count).png"))
+        }
+      }
+      let sample: [String: Any] = ["saves": saves, "rebuild": rebuild.text ?? "",
+        "title": button.title(for: .normal) ?? "", "rendered": button.titleLabel?.text ?? "",
+        "pressed": button.isHighlighted, "systemPressed": reference.isHighlighted,
+        "systemForegroundChanged": referenceRed,
+        "strength": strengths, "writes": writes.writes.count,
+        "id": node, "object": String(describing: Unmanaged.passUnretained(button).toOpaque()),
+        "frame": [button.frame.minX, button.frame.minY, button.frame.width, button.frame.height]]
+      frames.append(sample)
+      heading.accessibilityIdentifier = "text-button-update-inspection"
+      heading.accessibilityValue = String(data: (try? JSONSerialization.data(withJSONObject: sample)) ?? Data(), encoding: .utf8)
+    }
+    observer.start()
+    defer {
+      observer.stop()
+      referenceUpdate?.invalidate()
+      reference.removeFromSuperview()
+      referenceCounter.removeFromSuperview()
+    }
+    let deadline = Date().addingTimeInterval(150)
+    while Date() < deadline && !(reenabled && heldUpdate && referenceSaves == 4 && lastSaves == "Saved 8 times") {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertEqual(invalidFrames, 0)
+    XCTAssertTrue(heldUpdate)
+    XCTAssertTrue(disabled && reenabled)
+    XCTAssertEqual(referenceSaves, 4)
+    XCTAssertEqual(lastSaves, "Saved 8 times")
+    XCTAssertEqual(counterWrites, 0, "Sibling callbacks must not assign any native button title/colour")
+    XCTAssertEqual(writes.writes.filter { $0.hasPrefix("title:") }.count, 4,
+      "Only four deliberate label changes may assign the retained native title")
+    for role in ["natively", "system"] {
+      XCTAssertLessThan(try XCTUnwrap(minimum[role]), 0.8, "Actual native title fades under genuine contact")
+    }
+    XCTAssertEqual(try XCTUnwrap(minimum["natively"]), try XCTUnwrap(minimum["system"]), accuracy: 0.03)
+    try JSONSerialization.data(withJSONObject: ["frames": frames, "writes": writes.writes], options: [.sortedKeys])
+      .write(to: directory.appendingPathComponent("trace.json"))
+    print("TEXT_BUTTON_CALLBACK_RESULT frames=\(frames.count) counterWrites=\(counterWrites) writes=\(writes.writes) minimum=\(minimum) heldUpdate=\(heldUpdate)")
+    RunLoop.main.run(until: Date().addingTimeInterval(8))
+  }
+
   @MainActor
   func testTextButtonImplicitOverlayPublicInspection() throws {
     let host = NativelyIosHost.shared
@@ -862,6 +1509,115 @@ final class RunnerTests: XCTestCase {
     let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys]),
       uniformTypeIdentifier: "public.json")
     attachment.name = "text-button-public-native"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
+  @MainActor
+  func testButtonCompatibleUpdatesMountedInspection() throws {
+    let host = NativelyIosHost.shared
+    let observer = NativeSequenceFrameObserver()
+    let deadline = Date().addingTimeInterval(150)
+    var target: UIButton?
+    var targetId: UInt64?
+    weak var originalParent: UIView?
+    var originalFrame = CGRect.zero
+    var frames = 0
+    var invalidFrames = 0
+    var labelTransitions = 0
+    var previousTitle = ""
+    var heldUpdateObserved = false
+    var highlightedFrames = 0
+    var minimumTitleOpacity: Float = 1
+    var phases = Set<String>()
+    var samples: [[String: Any]] = []
+    var captured = Set<String>()
+
+    observer.onFrame = {
+      guard let marker = host.registry.values.compactMap({ $0 as? UILabel }).first(where: {
+        ($0.text ?? "").hasPrefix("Button phase:")
+      }), let phaseText = marker.text else { return }
+      let phase = String(phaseText.dropFirst("Button phase: ".count))
+      if target == nil {
+        target = host.registry.values.compactMap { $0 as? UIButton }.first { $0.currentTitle == "Save" }
+        guard let button = target else { return }
+        targetId = host.registry.first { $0.value === button }?.key
+        originalParent = button.superview
+        originalFrame = button.frame
+        previousTitle = "Save"
+      }
+      guard let button = target, let id = targetId else { return }
+      frames += 1
+      let title = button.title(for: .normal) ?? ""
+      let retained = host.registry[id] === button && button.superview === originalParent
+      let displayed = button.window != nil && !button.isHidden && button.alpha == 1 &&
+        button.frame == originalFrame
+      if !retained || !displayed { invalidFrames += 1 }
+      if title != previousTitle {
+        labelTransitions += 1
+        previousTitle = title
+      }
+      let titleOpacity = button.titleLabel?.layer.presentation()?.opacity ??
+        button.titleLabel?.layer.opacity ?? 1
+      if button.isHighlighted {
+        highlightedFrames += 1
+        minimumTitleOpacity = min(minimumTitleOpacity, titleOpacity)
+      }
+      if phase == "held-update" && button.isHighlighted && title == "Saved" {
+        heldUpdateObserved = true
+      }
+      let calls = host.registry.values.compactMap { $0 as? UILabel }.first {
+        ($0.text ?? "").hasPrefix("Old:")
+      }?.text ?? ""
+      let sample: [String: Any] = [
+        "phase": phase, "id": id, "object": String(describing: Unmanaged.passUnretained(button).toOpaque()),
+        "label": title, "renderedLabel": button.titleLabel?.text ?? "",
+        "retained": retained, "displayed": displayed, "calls": calls,
+        "enabled": button.isEnabled, "highlighted": button.isHighlighted,
+        "titleOpacity": titleOpacity, "labelTransitions": labelTransitions,
+        "heldUpdateObserved": heldUpdateObserved,
+        "frame": [button.frame.minX, button.frame.minY, button.frame.width, button.frame.height]
+      ]
+      marker.accessibilityIdentifier = "button-update-inspection"
+      if let data = try? JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys]) {
+        marker.accessibilityValue = String(decoding: data, as: UTF8.self)
+      }
+      let captureKey = "\(phase)-\(title)-\(button.isHighlighted)"
+      if captured.insert(captureKey).inserted {
+        phases.insert(phase)
+        samples.append(sample)
+        print("BUTTON_UPDATE_NATIVE \(sample)")
+        if let window = button.window {
+          let image = UIGraphicsImageRenderer(bounds: window.bounds).image { context in
+            window.layer.render(in: context.cgContext)
+          }
+          let attachment = XCTAttachment(image: image)
+          attachment.name = "button-update-" + captureKey
+          attachment.lifetime = .keepAlways
+          self.add(attachment)
+        }
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    print("BUTTON_UPDATE_INSPECTION_READY")
+    while Date() < deadline && !phases.contains("complete") {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertTrue(phases.isSuperset(of: ["ready", "old-tap", "renamed", "callback-updated",
+      "new-tap-1", "disabled", "reenabled", "restored", "held-update", "complete"]))
+    XCTAssertGreaterThan(frames, 100)
+    XCTAssertEqual(invalidFrames, 0, "Retained, attached native control on every displayed frame")
+    XCTAssertEqual(labelTransitions, 9)
+    XCTAssertTrue(heldUpdateObserved, "Label update preserves the genuine active UIKit press")
+    XCTAssertGreaterThan(highlightedFrames, 10)
+    XCTAssertLessThan(minimumTitleOpacity, 0.9, "Actual native feedback continues during contact")
+    let attachment = XCTAttachment(
+      data: try JSONSerialization.data(withJSONObject: [
+        "samples": samples, "frames": frames, "invalidFrames": invalidFrames,
+        "highlightedFrames": highlightedFrames, "minimumTitleOpacity": minimumTitleOpacity
+      ], options: [.sortedKeys]), uniformTypeIdentifier: "public.json")
+    attachment.name = "button-compatible-updates-native"
     attachment.lifetime = .keepAlways
     add(attachment)
   }
@@ -1849,6 +2605,9 @@ final class RunnerTests: XCTestCase {
     host.eventDispatcher = retirementEventDispatcher
     sRetirementEvent = { name, bytes in
       if name == "__natively_runtime_frame__" {
+        // Generation 1 is the provisional pre-push sample; readiness waits
+        // for authoritative route geometry.
+        guard (measuredGeneration ?? 0) > 1 else { return }
         let work = runtimeFrameWork
         runtimeFrameWork = nil
         work?()
@@ -1856,10 +2615,13 @@ final class RunnerTests: XCTestCase {
       }
       guard name == "navigation", bytes.count > 2 else { return }
       if bytes[2] == 2, bytes.count >= 55 {
-        measuredGeneration = (0..<8).reduce(UInt64(0)) {
+        let generation = (0..<8).reduce(UInt64(0)) {
           $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
         }
-        metricsExpectation.fulfill()
+        guard generation > 1 else { return }
+        let first = measuredGeneration == nil
+        measuredGeneration = generation
+        if first { metricsExpectation.fulfill() }
       } else if bytes[2] == 4 {
         settledExpectation.fulfill()
       }
@@ -2553,6 +3315,151 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(host.triggerEvent(nodeId: 102, eventType: "onPressed"), 0)
   }
 
+  // ADR-0026 lazy-viewport entry amendment (accepted 2026-10-18).
+  @MainActor
+  func testPublicationNoSlotScrollRemovalAdmitsTrailingLazyEntries() throws {
+    try runNoSlotEntryScenario(scrollBoundary: true)
+  }
+
+  @MainActor
+  func testPublicationNoSlotNonScrollRemovalRejectsEntries() throws {
+    try runNoSlotEntryScenario(scrollBoundary: false)
+  }
+
+  @MainActor
+  private func runNoSlotEntryScenario(scrollBoundary: Bool) throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+    let containing = UIViewController()
+    root.addChild(containing)
+    containing.view.frame = root.view.bounds
+    root.view.addSubview(containing.view)
+    containing.didMove(toParent: root)
+
+    let host = NativelyIosHost()
+    host.rootView = containing.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      host.reset()
+      containing.willMove(toParent: nil)
+      containing.view.removeFromSuperview()
+      containing.removeFromParent()
+    }
+    func apply(_ commands: [NativelyCommand]) {
+      buildBatchBuffer(commands: commands).withUnsafeBytes {
+        XCTAssertEqual(host.applyMutations(buffer: $0), .ok)
+      }
+    }
+    func publication(_ command: NativelyCommand) -> NativelyWireError {
+      publicationPacket(command).withUnsafeBytes { host.applyMutations(buffer: $0) }
+    }
+
+    apply([
+      .createNode(id: 100, viewType: scrollBoundary ? "UIScrollView" : "UIView"),
+      .createNode(id: 101, viewType: "UIView"),
+      .createNode(id: 102, viewType: "UIButton"),
+      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 200),
+      .setFrame(id: 101, x: 0, y: 0, width: 320, height: 100),
+      .setFrame(id: 102, x: 0, y: 100, width: 320, height: 100),
+      .insertChild(parentId: 100, childId: 101, index: 0),
+      .insertChild(parentId: 100, childId: 102, index: 1),
+      .registerEvent(id: 101, eventType: "onTap"),
+      .registerEvent(id: 102, eventType: "onPressed"),
+    ] + (scrollBoundary
+      ? [.setProperty(id: 100, name: "contentHeight", value: .doubleValue(200))]
+      : []))
+    XCTAssertEqual(host.mountContentRoot(100), .ok)
+    let boundary = try XCTUnwrap(host.registry[100])
+    let childOwner = (boundary as? NativelyScrollView)?.contentContainer ?? boundary
+    let old = try XCTUnwrap(host.registry[101])
+    let sibling = try XCTUnwrap(host.registry[102])
+    let removal = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 0)
+    host.eventDispatcher = retirementEventDispatcher
+    XCTAssertEqual(publication(.publicationOpen(NativelyPublicationOpen(identity: removal,
+      oldRootId: 101, scopeKind: 0))), .ok)
+    XCTAssertEqual(publication(.publicationStage(NativelyPublicationStage(identity: removal,
+      revision: 1, requirements: [], mutations: []))), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(removal, revision: 1))
+
+    func publish(_ mutations: [NativelyCommand]) -> NativelyWireError {
+      let packet = buildBatchBuffer(commands: mutations)
+      return publication(.publicationPublish(NativelyPublicationPublish(identity: removal,
+        stageRevision: 1, mutationBytes: Data(packet.dropFirst(16)), mutations: mutations)))
+    }
+    let removeOld: [NativelyCommand] = [
+      .unregisterEvent(id: 101, eventType: "onTap"),
+      .setFrame(id: 102, x: 0, y: 0, width: 320, height: 100),
+      .removeChild(parentId: 100, childId: 101),
+      .deleteNode(id: 101),
+    ]
+    let createEntry: [NativelyCommand] = [
+      .createNode(id: 103, viewType: "UIView"),
+      .createNode(id: 104, viewType: "UIButton"),
+      .setFrame(id: 103, x: 0, y: 100, width: 320, height: 100),
+      .setFrame(id: 104, x: 0, y: 0, width: 320, height: 100),
+      .registerEvent(id: 104, eventType: "onPressed"),
+    ]
+    let nestEntry: [NativelyCommand] = [.insertChild(parentId: 103, childId: 104, index: 0)]
+
+    func assertUnchanged(_ file: StaticString = #filePath, _ line: UInt = #line) {
+      XCTAssertTrue(old.superview === childOwner, file: file, line: line)
+      XCTAssertTrue(sibling.superview === childOwner, file: file, line: line)
+      XCTAssertEqual(sibling.frame.origin.y, 100, file: file, line: line)
+      XCTAssertNil(host.registry[103], file: file, line: line)
+      XCTAssertNil(host.registry[104], file: file, line: line)
+    }
+
+    if !scrollBoundary {
+      XCTAssertEqual(publish(removeOld + createEntry + nestEntry +
+        [.insertChild(parentId: 100, childId: 103, index: 1)]), .publicationScopeMismatch)
+      assertUnchanged()
+      return
+    }
+
+    let entryAt1: [NativelyCommand] = [.insertChild(parentId: 100, childId: 103, index: 1)]
+    let entryAt0: [NativelyCommand] = [.insertChild(parentId: 100, childId: 103, index: 0)]
+    let entryAt2: [NativelyCommand] = [.insertChild(parentId: 100, childId: 103, index: 2)]
+    let navigationEvent: [NativelyCommand] = [.registerEvent(id: 103, eventType: "navigation")]
+    let retainedExit: [NativelyCommand] = [.removeChild(parentId: 100, childId: 102)]
+    let retainedMove: [NativelyCommand] = [.moveChild(parentId: 100, childId: 102, newIndex: 1)]
+    let entry: [NativelyCommand] = createEntry + nestEntry
+
+    var negatives: [(String, [NativelyCommand], NativelyWireError)] = []
+    negatives.append(("leading entry", removeOld + entry + entryAt0, .publicationScopeMismatch))
+    negatives.append(("entry beyond trailing slot", removeOld + entry + entryAt2, .publicationScopeMismatch))
+    negatives.append(("unattached entry", removeOld + createEntry + entryAt1, .invalidPublication))
+    negatives.append(("navigation event", removeOld + entry + navigationEvent + entryAt1,
+                      .publicationScopeMismatch))
+    negatives.append(("entry before removal", entry + entryAt2 + removeOld, .publicationScopeMismatch))
+    negatives.append(("retained exit", removeOld + retainedExit + entry + entryAt0,
+                      .publicationScopeMismatch))
+    negatives.append(("retained reorder", removeOld + entry + entryAt1 + retainedMove, .invalidPublication))
+    for (name, mutations, expected) in negatives {
+      XCTAssertEqual(publish(mutations), expected, name)
+      assertUnchanged()
+    }
+
+    XCTAssertEqual(publish(removeOld + entry + entryAt1), .ok)
+    let entryView = try XCTUnwrap(host.registry[103])
+    let entryButton = try XCTUnwrap(host.registry[104])
+    // The deleted view may be recycled; only its published slot must be gone.
+    XCTAssertNil(host.registry[101])
+    XCTAssertTrue(old.superview !== childOwner || old === entryView || old === entryButton)
+    XCTAssertEqual(childOwner.subviews.filter { $0 === sibling || $0 === entryView }, [sibling, entryView])
+    XCTAssertEqual(sibling.frame.origin.y, 0)
+    XCTAssertEqual(entryView.frame.origin.y, 100)
+    XCTAssertTrue(entryButton.superview === entryView)
+    XCTAssertEqual(host.triggerEvent(nodeId: 101, eventType: "onTap"), -1)
+    XCTAssertEqual(host.triggerEvent(nodeId: 102, eventType: "onPressed"), 0)
+    XCTAssertEqual(host.triggerEvent(nodeId: 104, eventType: "onPressed"), 0)
+  }
+
   @MainActor
   func testPublicationStageKeepsRealCandidateUnpublishedThroughContentReady() throws {
     let wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
@@ -2742,6 +3649,7 @@ final class RunnerTests: XCTestCase {
     var measuredGeneration: UInt64 = 0
     var measuredEnvironment: [UInt8] = []
     var awaitingUpdatedMetrics = false
+    var metricsFulfilled = false
     var unexpectedNavigationEvents: [UInt8] = []
     var drawableEvents: [Data] = []
     var applicationTapCount = 0
@@ -2749,6 +3657,9 @@ final class RunnerTests: XCTestCase {
     host.eventDispatcher = retirementEventDispatcher
     sRetirementEvent = { name, bytes in
       if name == "__natively_runtime_frame__" {
+        // Generation 1 is the provisional pre-push viewport sample; content
+        // readiness is admitted only for authoritative route geometry.
+        guard measuredGeneration > 1 else { return }
         let work = runtimeFrameWork
         runtimeFrameWork = nil
         work?()
@@ -2768,8 +3679,14 @@ final class RunnerTests: XCTestCase {
           $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
         }
         measuredEnvironment = Array(bytes[55..<231])
-        if awaitingUpdatedMetrics { updatedMetrics.fulfill() }
-        else { metrics.fulfill() }
+        guard measuredGeneration > 1 else { return }
+        if awaitingUpdatedMetrics {
+          awaitingUpdatedMetrics = false
+          updatedMetrics.fulfill()
+        } else if !metricsFulfilled {
+          metricsFulfilled = true
+          metrics.fulfill()
+        }
       } else {
         unexpectedNavigationEvents.append(bytes[2])
       }
@@ -2845,7 +3762,8 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.isPublicationDrawable(identity, revision: 4))
     oldEditor.resignFirstResponder()
     XCTAssertTrue(siblingEditor.becomeFirstResponder())
-    let firstDrawable = drawableEvents[0]
+    let firstDrawable = try XCTUnwrap(drawableEvents.first,
+      "Staged candidate never reported DRAWABLE")
     func eventUInt64(_ bytes: Data, at offset: Int) -> UInt64 {
       (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[offset + $1]) << ($1 * 8) }
     }
@@ -3013,11 +3931,26 @@ final class RunnerTests: XCTestCase {
       let navigator = (0..<8).reduce(UInt64(0)) {
         $0 | UInt64(bytes[15 + $1]) << ($1 * 8)
       }
-      guard navigator == 109 else { return }
-      if bytes[2] == 2 {
-        bGeneration = (0..<8).reduce(UInt64(0)) {
+      if navigator == 105, bytes[2] == 2, bytes.count >= 231 {
+        // The staged route keeps publishing authoritative metrics; Dart
+        // observes them regardless of which navigator is driving input.
+        let generation = (0..<8).reduce(UInt64(0)) {
           $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
         }
+        if generation > 1 {
+          measuredGeneration = generation
+          measuredEnvironment = Array(bytes[55..<231])
+        }
+        return
+      }
+      guard navigator == 109 else { return }
+      if bytes[2] == 2 {
+        let generation = (0..<8).reduce(UInt64(0)) {
+          $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+        }
+        // Generation 1 is the provisional pre-push sample; only
+        // authoritative route geometry admits readiness.
+        if generation > 1 { bGeneration = generation }
       } else if bytes[2] == 4 {
         bSettlements += 1
       }
@@ -3264,9 +4197,11 @@ final class RunnerTests: XCTestCase {
       }
       guard navigator == pendingIdentity.navigator else { return }
       if bytes[2] == 2 {
-        pendingGeneration = (0..<8).reduce(UInt64(0)) {
+        let generation = (0..<8).reduce(UInt64(0)) {
           $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
         }
+        // Generation 1 is the provisional pre-push sample.
+        if generation > 1 { pendingGeneration = generation }
       } else if bytes[2] == 4 {
         postPublicationSettlements += 1
       }
@@ -3402,9 +4337,11 @@ final class RunnerTests: XCTestCase {
         $0 | UInt64(bytes[15 + $1]) << ($1 * 8)
       }
       guard navigator == 121 else { return }
-      nextMetricsGeneration = (0..<8).reduce(UInt64(0)) {
+      let generation = (0..<8).reduce(UInt64(0)) {
         $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
       }
+      // Generation 1 is the provisional pre-push sample.
+      if generation > 1 { nextMetricsGeneration = generation }
     }
     let nextRoute = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
       root: 122, presenter: 0, kind: 0)
@@ -5105,9 +6042,11 @@ final class RunnerTests: XCTestCase {
       if name == "navigation", bytes.count > 2 {
         tags.append(bytes[2])
         if bytes[2] == 2, bytes.count >= 55 {
-          measuredGeneration = (0..<8).reduce(UInt64(0)) {
+          let generation = (0..<8).reduce(UInt64(0)) {
             $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
           }
+          // Generation 1 is the provisional pre-push sample.
+          if generation > 1 { measuredGeneration = generation }
         }
       } else if name == "__natively_runtime_frame__",
                 let id = activeID, let generation = measuredGeneration {
@@ -5364,9 +6303,11 @@ final class RunnerTests: XCTestCase {
       if name == "navigation", bytes.count > 2 {
         tags.append(bytes[2])
         if bytes[2] == 2, bytes.count >= 55 {
-          measuredGeneration = (0..<8).reduce(UInt64(0)) {
+          let generation = (0..<8).reduce(UInt64(0)) {
             $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
           }
+          // Generation 1 is the provisional pre-push sample.
+          if generation > 1 { measuredGeneration = generation }
         }
       } else if name == "__natively_runtime_frame__",
                 let id = activeID, let generation = measuredGeneration {

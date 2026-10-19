@@ -2,6 +2,7 @@
     <application
         android:label="Counter"
         android:name=".Application"
+        android:supportsRtl="true"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

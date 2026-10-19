@@ -9,11 +9,13 @@ import 'decorated_box.dart';
 import 'decoration.dart';
 import 'media_query.dart';
 import 'multi_child_layout_widget.dart';
+import 'native_control.dart';
 import 'native_theme.dart';
 import 'padding.dart';
 import 'safe_area.dart';
 import 'sized_box.dart';
 import 'stack.dart';
+import 'text_button.dart';
 
 /// Optional finite screen composition with generic application-widget bars.
 ///
@@ -185,14 +187,24 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     double contentBottom,
   ) {
     final configuration = widget as _ScaffoldSlots;
+    Element? root = this;
+    while (root != null && root is! NativeControlRootElement) {
+      root = root.parent;
+    }
+    final managedAppBar =
+        configuration.appBar is AppBar &&
+        root is NativeControlRootElement &&
+        root.measurementContext?.platform == 1;
     final extended =
-        configuration.extendBodyBehindAppBar && configuration.appBar != null;
+        !managedAppBar &&
+        configuration.extendBodyBehindAppBar &&
+        configuration.appBar != null;
     final bottomExtended =
         configuration.extendBody &&
         configuration.bottomNavigationBar != null &&
         obstruction <= bottomHeight;
     var residual = configuration.media?.removePadding(
-      removeTop: configuration.appBar != null,
+      removeTop: configuration.appBar != null && !managedAppBar,
       removeBottom: configuration.bottomNavigationBar != null,
     );
     if (configuration.resize) {
@@ -398,6 +410,18 @@ class _ScaffoldBar extends StatelessWidget {
         );
       }
       return MediaQuery(data: media, child: child);
+    }
+
+    Element? ancestor = context is Element ? context : null;
+    while (ancestor != null && ancestor is! NativeControlRootElement) {
+      ancestor = ancestor.parent;
+    }
+    if (content is AppBar &&
+        ancestor is NativeControlRootElement &&
+        ancestor.measurementContext?.platform == 1) {
+      // The controller owns the occupied region. Primary scroll bodies use
+      // UIKit adjustment; other consumers retain media for explicit SafeArea.
+      return SizedBox(height: 0, child: child);
     }
 
     final present = content != null;

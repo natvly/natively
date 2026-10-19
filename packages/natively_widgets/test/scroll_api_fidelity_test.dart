@@ -26,6 +26,48 @@ void main() {
       expect(list.keyboardDismissBehavior, isNull);
     });
 
+    test('primary is nullable and forwarded by every scroll constructor', () {
+      const delegate = SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+      );
+      const children = SliverChildListDelegate([]);
+      final views = <ScrollView>[
+        ListView(primary: false),
+        ListView.builder(
+          primary: false,
+          itemCount: 0,
+          itemBuilder: (_, _) => null,
+        ),
+        ListView.separated(
+          primary: false,
+          itemCount: 0,
+          itemBuilder: (_, _) => null,
+          separatorBuilder: (_, _) => const SizedBox(),
+        ),
+        ListView.custom(primary: false, childrenDelegate: children),
+        GridView(primary: false, gridDelegate: delegate),
+        GridView.builder(
+          primary: false,
+          gridDelegate: delegate,
+          itemCount: 0,
+          itemBuilder: (_, _) => null,
+        ),
+        GridView.custom(
+          primary: false,
+          gridDelegate: delegate,
+          childrenDelegate: children,
+        ),
+        GridView.count(primary: false, crossAxisCount: 2),
+        GridView.extent(primary: false, maxCrossAxisExtent: 100),
+      ];
+
+      expect(views.map((view) => view.primary), everyElement(isFalse));
+      expect(ListView().primary, isNull);
+      expect(GridView.count(crossAxisCount: 2).primary, isNull);
+      expect(const SingleChildScrollView().primary, isNull);
+      expect(const SingleChildScrollView(primary: true).primary, isTrue);
+    });
+
     test('supported ListView scrolling options remain public', () {
       final controller = ScrollController();
       final list = ListView.builder(

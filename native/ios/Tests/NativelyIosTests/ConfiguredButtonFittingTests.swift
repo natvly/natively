@@ -201,6 +201,105 @@ final class ConfiguredButtonFittingTests: XCTestCase {
         XCTAssertEqual(exchange(empty, capacity: 16).length, 16)
     }
 
+    func testNativeTitleV5IndependentExtensionAndClosedFailures() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        let oldRoot = NativelyIosHost.shared.rootView
+        NativelyIosHost.shared.rootView = controller.view
+        defer { NativelyIosHost.shared.rootView = oldRoot; window.isHidden = true }
+        let context = try NativelyMeasurementHost.currentButtonContext()
+        var request = buttonRequest(context: context, version: 4)
+        // Independent little-endian v5 extension: rich Continue, transparent
+        // 24-point image, 8-point gap, trailing placement, one bold 18-point run.
+        let extensionHex = "0102010001000000000000000000000000003840000000000000204000000000000000001500000000000000080000000000000000003240bc02000000"
+        let bytes = stride(from: 0, to: extensionHex.count, by: 2).map { offset -> UInt8 in
+            let start = extensionHex.index(extensionHex.startIndex, offsetBy: offset)
+            return UInt8(extensionHex[start..<extensionHex.index(start, offsetBy: 2)], radix: 16)!
+        }
+        request.append(contentsOf: bytes)
+        request[4] = 5
+        request[28] = 3
+        for (offset, value) in [(12, request.count - 16), (16, request.count - 16)] {
+            for index in 0..<4 { request[offset + index] = UInt8(truncatingIfNeeded: value >> (index * 8)) }
+        }
+        let response = exchange(request, capacity: 68)
+        XCTAssertEqual(response.status, 0)
+        XCTAssertEqual(read32(response.bytes, at: 24), 0)
+        let reference = UIButton(type: .system)
+        reference.setAttributedTitle(NSAttributedString(string: "Continue", attributes: [.font: UIFont.systemFont(ofSize: 18, weight: .bold)]), for: .normal)
+        reference.setImage(UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { _ in }, for: .normal)
+        reference.contentEdgeInsets = .init(top: 0, left: 4, bottom: 0, right: 4)
+        reference.semanticContentAttribute = .forceRightToLeft
+        let expected = reference.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+        XCTAssertEqual(Double(bitPattern: read64(response.bytes, at: 28)), Double(expected.width), accuracy: 0.001)
+        XCTAssertEqual(Double(bitPattern: read64(response.bytes, at: 36)), Double(expected.height), accuracy: 0.001)
+        XCTAssertEqual(read32(response.bytes, at: 4), 5)
+        XCTAssertEqual(exchange(request, capacity: 67).status, -107)
+        var invalid = request
+        invalid[invalid.count - bytes.count + 6] = 1
+        XCTAssertEqual(Int32(bitPattern: UInt32(read32(exchange(invalid, capacity: 68).bytes, at: 24))), -103)
+        var splitRun = request
+        splitRun[splitRun.count - 17] = 9
+        XCTAssertEqual(Int32(bitPattern: UInt32(read32(exchange(splitRun, capacity: 68).bytes, at: 24))), -103)
+        XCTAssertEqual(exchange(Array(request.dropLast()), capacity: 68).status, -2)
+    }
+
+    func testNativeTitleRetainedShapeClipAndAccessibilityState() {
+        var input = NativelyMeasurementHost.ButtonConfiguration(title: "Save", fontSize: 18,
+            foreground: .red, padding: .init(top: 10, left: 16, bottom: 10, right: 16))
+        input.borderWidth = 2
+        input.borderColor = .purple
+        input.shape = 1
+        input.cornerRadius = 8
+        input.clips = true
+        let button = NativelyMeasurementHost.makeConfiguredButton(input)
+        let identity = ObjectIdentifier(button)
+        button.frame = CGRect(x: 0, y: 0, width: 160, height: 48)
+        button.isHighlighted = true
+
+        XCTAssertNil(button.configuration)
+        XCTAssertNil(button.backgroundColor)
+        XCTAssertEqual(button.layer.borderWidth, 2)
+        XCTAssertEqual(button.layer.borderColor, UIColor.purple.cgColor)
+        XCTAssertEqual(button.layer.cornerRadius, 8)
+        XCTAssertTrue(button.clipsToBounds)
+        XCTAssertTrue(button.accessibilityTraits.contains(.button))
+        XCTAssertFalse(button.accessibilityTraits.contains(.notEnabled))
+
+        input.semanticRole = false
+        input.shape = 2
+        let stadium = NativelyMeasurementHost.makeConfiguredButton(input)
+        NativelyMeasurementHost.applyConfiguredButton(button, template: stadium, input: input)
+        button.layoutIfNeeded()
+        XCTAssertEqual(ObjectIdentifier(button), identity)
+        XCTAssertTrue(button.isHighlighted, "Style changes preserve UIKit contact")
+        XCTAssertEqual(button.layer.cornerRadius, 24)
+        XCTAssertFalse(button.accessibilityTraits.contains(.button))
+
+        stadium.isEnabled = false
+        NativelyMeasurementHost.applyConfiguredButton(button, template: stadium, input: input)
+        XCTAssertFalse(button.isHighlighted)
+        XCTAssertTrue(button.accessibilityTraits.contains(.notEnabled))
+        input.semanticRole = true
+        input.shape = 0
+        input.cornerRadius = 0
+        input.borderWidth = 0
+        input.borderColor = nil
+        input.clips = false
+        let cleared = NativelyMeasurementHost.makeConfiguredButton(input)
+        NativelyMeasurementHost.applyConfiguredButton(button, template: cleared, input: input)
+        XCTAssertEqual(ObjectIdentifier(button), identity)
+        XCTAssertTrue(button.isEnabled)
+        XCTAssertTrue(button.accessibilityTraits.contains(.button))
+        XCTAssertFalse(button.accessibilityTraits.contains(.notEnabled))
+        XCTAssertEqual(button.layer.borderWidth, 0)
+        XCTAssertNil(button.layer.borderColor)
+        XCTAssertEqual(button.layer.cornerRadius, 0)
+        XCTAssertFalse(button.clipsToBounds)
+    }
+
     func testStyledV4PaddingParityValidationAndLegacyDispatch() throws {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
         let controller = UIViewController()

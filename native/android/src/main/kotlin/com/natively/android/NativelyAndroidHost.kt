@@ -44,6 +44,9 @@ import android.view.Choreographer
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.MenuItem
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.MenuItemCompat
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.ViewTreeObserver
@@ -60,6 +63,7 @@ import java.nio.ByteOrder
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
 import org.json.JSONArray
+import kotlin.math.ceil
 
 /**
  * Event key identifying an event registration by node ID and event type name.
@@ -535,10 +539,64 @@ class NativelyAndroidHost(
         var shared: NativelyAndroidHost = NativelyAndroidHost({ null })
     }
 
-    /**
-     * Active platform view registry mapping logical NativeNodeId to live Android Views.
-     */
-    val registry = LinkedHashMap<Long, View>()
+    private sealed class PlatformNode {
+        class NativeView(val view: View) : PlatformNode()
+        class NativeItem(val itemId: Int) : PlatformNode() {
+            var item: MenuItem? = null
+            var parentId: Long? = null
+        }
+    }
+
+    // One authoritative registry. Existing view clients receive a projection.
+    private val platformNodes = LinkedHashMap<Long, PlatformNode>()
+    val registry: MutableMap<Long, View> = object : AbstractMutableMap<Long, View>() {
+        override fun get(key: Long): View? = (platformNodes[key] as? PlatformNode.NativeView)?.view
+
+        override fun put(key: Long, value: View): View? {
+            check(platformNodes[key] !is PlatformNode.NativeItem)
+            val previous = get(key)
+            platformNodes[key] = PlatformNode.NativeView(value)
+            return previous
+        }
+
+        override fun remove(key: Long): View? {
+            val previous = get(key) ?: return null
+            platformNodes.remove(key)
+            return previous
+        }
+
+        override val entries: MutableSet<MutableMap.MutableEntry<Long, View>>
+            get() = object : AbstractMutableSet<MutableMap.MutableEntry<Long, View>>() {
+                override val size: Int get() = platformNodes.values.count { it is PlatformNode.NativeView }
+                override fun add(element: MutableMap.MutableEntry<Long, View>): Boolean =
+                    throw UnsupportedOperationException("Use registry.put")
+
+                override fun iterator(): MutableIterator<MutableMap.MutableEntry<Long, View>> {
+                    val keys = platformNodes.filterValues { it is PlatformNode.NativeView }.keys.iterator()
+                    var current: Long? = null
+                    return object : MutableIterator<MutableMap.MutableEntry<Long, View>> {
+                        override fun hasNext() = keys.hasNext()
+                        override fun next(): MutableMap.MutableEntry<Long, View> {
+                            val id = keys.next()
+                            current = id
+                            return object : MutableMap.MutableEntry<Long, View> {
+                                override val key = id
+                                override val value: View get() = this@NativelyAndroidHost.registry.getValue(id)
+                                override fun setValue(newValue: View): View =
+                                    this@NativelyAndroidHost.registry.put(id, newValue)!!
+                            }
+                        }
+                        override fun remove() {
+                            val id = current ?: throw IllegalStateException("No current entry")
+                            this@NativelyAndroidHost.registry.remove(id)
+                            current = null
+                        }
+                    }
+                }
+            }
+    }
+
+    fun nativeItem(id: Long): MenuItem? = (platformNodes[id] as? PlatformNode.NativeItem)?.item
 
     private data class PublicationHold(
         val open: NativelyCommand.PublicationOpen,
@@ -1092,6 +1150,15 @@ class NativelyAndroidHost(
         var oldRemoveCount = 0
         val normalized = ArrayList<NativelyCommand>()
 
+        // ADR-0026 (2026-10-18): a no-slot scroll removal may also create
+        // ordinary lazy entries, appended after every retained child in the
+        // same UI-thread handoff. Nothing here is staged or held.
+        val admitsEntries = publish.candidateRootId == 0L &&
+            registry[publish.boundaryNodeId] is NativelyScrollView
+        val entryIds = mutableSetOf<Long>()
+        val entryEdges = mutableSetOf<Long>()
+        val boundaryChildren = publishedOrder.toMutableList()
+
         fun retainedRemovalGeometry(id: Long): Boolean {
             if (publish.candidateRootId != 0L || id !in registry ||
                 id in stagedNodeOwners || isInOldPublication(id, oldId)) return false
@@ -1111,11 +1178,20 @@ class NativelyAndroidHost(
         for (mutation in publish.mutations) {
             when (mutation) {
                 is NativelyCommand.CreateNode -> {
-                    if (mutation.id !in stagedIds || stageCreates[mutation.id] != mutation ||
+                    if (mutation.id !in stagedIds) {
+                        if (!admitsEntries || mutation.id in registry ||
+                            mutation.type == "AppBar" || mutation.type == "AppBarIconButton" ||
+                            !entryIds.add(mutation.id)) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                        normalized.add(mutation)
+                    } else if (stageCreates[mutation.id] != mutation ||
                         !finalCreates.add(mutation.id)) return NativelyWireError.INVALID_PUBLICATION
                 }
                 is NativelyCommand.SetFrame -> {
-                    if (mutation.id in stagedIds) {
+                    if (mutation.id in entryIds) {
+                        normalized.add(mutation)
+                    } else if (mutation.id in stagedIds) {
                         if (stageFrames[mutation.id] != mutation) return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
                     } else {
                         if (!retainedRemovalGeometry(mutation.id)) {
@@ -1125,7 +1201,9 @@ class NativelyAndroidHost(
                     }
                 }
                 is NativelyCommand.SetProperty -> {
-                    if (mutation.id in stagedIds) {
+                    if (mutation.id in entryIds) {
+                        normalized.add(mutation)
+                    } else if (mutation.id in stagedIds) {
                         if (stageProperties[mutation.id to mutation.name] != mutation) {
                             return NativelyWireError.INVALID_PUBLICATION
                         }
@@ -1140,7 +1218,12 @@ class NativelyAndroidHost(
                     }
                 }
                 is NativelyCommand.RegisterEvent -> {
-                    if (mutation.id in stagedIds) {
+                    if (mutation.id in entryIds) {
+                        if (mutation.eventType == "navigation" || mutation.eventType == "publication") {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                        normalized.add(mutation)
+                    } else if (mutation.id in stagedIds) {
                         val key = EventKey(mutation.id, mutation.eventType)
                         if (key !in expectedEvents || !finalEvents.add(key)) {
                             return NativelyWireError.INVALID_PUBLICATION
@@ -1148,7 +1231,21 @@ class NativelyAndroidHost(
                     } else normalized.add(mutation)
                 }
                 is NativelyCommand.InsertChild -> {
-                    if (mutation.childId == publish.candidateRootId) {
+                    if (mutation.childId in entryIds) {
+                        if (!entryEdges.add(mutation.childId)) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                        if (mutation.parentId == publish.boundaryNodeId) {
+                            // Contiguous trailing run after retained children.
+                            if (mutation.index != boundaryChildren.size) {
+                                return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                            }
+                            boundaryChildren.add(mutation.childId)
+                        } else if (mutation.parentId !in entryIds) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                        normalized.add(mutation)
+                    } else if (mutation.childId == publish.candidateRootId) {
                         if (mutation.parentId != publish.boundaryNodeId ||
                             (oldId != 0L && mutation.index != oldIndex) ||
                             ++rootInsertCount != 1) {
@@ -1170,9 +1267,11 @@ class NativelyAndroidHost(
                 }
                 is NativelyCommand.RemoveChild -> {
                     if (mutation.childId == oldId) {
-                        if (mutation.parentId != publish.boundaryNodeId || ++oldRemoveCount != 1) {
+                        if (mutation.parentId != publish.boundaryNodeId || ++oldRemoveCount != 1 ||
+                            entryEdges.isNotEmpty()) {
                             return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                         }
+                        boundaryChildren.remove(oldId)
                     } else if (!isInOldPublication(mutation.childId, oldId)) {
                         return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                     }
@@ -1199,6 +1298,7 @@ class NativelyAndroidHost(
         if (finalCreates != stagedIds || finalEvents != expectedEvents ||
             finalInternalEdges != expectedInternalEdges ||
             rootInsertCount != (if (publish.candidateRootId == 0L) 0 else 1) ||
+            entryEdges != entryIds ||
             oldRemoveCount != (if (oldId == 0L) 0 else 1) ||
             (oldId != 0L && publish.mutations.filterIsInstance<NativelyCommand.DeleteNode>()
                 .none { it.id == oldId })) {
@@ -1255,7 +1355,9 @@ class NativelyAndroidHost(
             registeredEvents.filter { it.nodeId == id }.toList()
                 .forEach { unregisterEvent(it.nodeId, it.eventType) }
             cleanupNodeResources(id)
-            val view = registry.remove(id)
+            val view = registry[id]
+            platformNodes.remove(id)
+            configuredButtonProperties.remove(id)
             (view?.parent as? ViewGroup)?.removeView(view)
             nodeParents.remove(id)?.let { parent -> childrenMap[parent]?.remove(id) }
             childrenMap.remove(id)
@@ -2069,7 +2171,7 @@ class NativelyAndroidHost(
         }
 
         // Shadow state for Phase A validation
-        val shadowNodes = HashSet(registry.keys)
+        val shadowNodes = HashSet(platformNodes.keys)
         val shadowTypes = HashMap<Long, String>()
         for ((id, view) in registry) {
             shadowTypes[id] = when (view) {
@@ -2084,11 +2186,20 @@ class NativelyAndroidHost(
                 else -> "UIView"
             }
         }
-        configuredButtonProperties.keys.forEach { shadowTypes[it] = "TextButton" }
+                platformNodes.forEach { (id, node) ->
+            if (node is PlatformNode.NativeItem) shadowTypes[id] = "AppBarIconButton"
+            if (registry[id] is Toolbar) shadowTypes[id] = "AppBar"
+        }
+        configuredButtonProperties.forEach { (id, properties) ->
+            if (shadowTypes[id] !in setOf("AppBar", "AppBarIconButton")) {
+                shadowTypes[id] = if ((properties["buttonFamily"] as? NativelyValue.IntValue)?.value == 2L) "IconButton" else "TextButton"
+            }
+        }
         val shadowButtonProperties = configuredButtonProperties.mapValues { HashMap(it.value) }.toMutableMap()
         val changedButtons = LinkedHashSet<Long>()
         val buttonCreations = HashMap<Long, Int>()
         val deletedButtonCreations = HashMap<Int, Map<String, NativelyValue>>()
+        val deletedButtonTypes = HashMap<Int, String?>()
         val shadowParents = HashMap(nodeParents)
         val shadowChildren = HashMap<Long, MutableList<Long>>()
         for ((id, list) in childrenMap) {
@@ -2187,7 +2298,7 @@ class NativelyAndroidHost(
                     shadowNodes.add(cmd.id)
                     shadowTypes[cmd.id] = type
                     shadowChildren[cmd.id] = ArrayList()
-                    if (type == "TextButton") {
+                    if (type in setOf("TextButton", "IconButton", "AppBarIconButton", "AppBar")) {
                         shadowButtonProperties[cmd.id] = HashMap()
                         changedButtons.add(cmd.id)
                         buttonCreations[cmd.id] = commandIndex
@@ -2208,11 +2319,15 @@ class NativelyAndroidHost(
                     if (shadowEvents.any { it.nodeId == cmd.id }) {
                         return NativelyWireError.ACTIVE_EVENT_REGISTRATIONS
                     }
+                    val deletedType = shadowTypes[cmd.id]
                     shadowNodes.remove(cmd.id)
                     shadowTypes.remove(cmd.id)
                     shadowChildren.remove(cmd.id)
                     buttonCreations.remove(cmd.id)?.let { creation ->
-                        shadowButtonProperties[cmd.id]?.let { deletedButtonCreations[creation] = it }
+                        shadowButtonProperties[cmd.id]?.let {
+                            deletedButtonCreations[creation] = it
+                            deletedButtonTypes[creation] = deletedType
+                        }
                     }
                     shadowButtonProperties.remove(cmd.id)
                     changedButtons.remove(cmd.id)
@@ -2299,7 +2414,7 @@ class NativelyAndroidHost(
                     if (!shadowNodes.contains(cmd.id)) {
                         return NativelyWireError.UNKNOWN_NODE_ID
                     }
-                    if (!cmd.x.isFinite() || !cmd.y.isFinite() || !cmd.width.isFinite() || !cmd.height.isFinite() ||
+                    if (shadowTypes[cmd.id] == "AppBarIconButton" || !cmd.x.isFinite() || !cmd.y.isFinite() || !cmd.width.isFinite() || !cmd.height.isFinite() ||
                         cmd.width < 0.0 || cmd.height < 0.0) {
                         return NativelyWireError.INVALID_GEOMETRY
                     }
@@ -2391,22 +2506,57 @@ class NativelyAndroidHost(
             }
         }
 
-        // Prepare complete, detached descriptors before touching the live registry.
+        for (id in shadowNodes) {
+            if (shadowTypes[id] == "AppBarIconButton" &&
+                (shadowTypes[shadowParents[id]] != "AppBar" || !shadowChildren[id].isNullOrEmpty())) {
+                return NativelyWireError.INVALID_PARENT
+            }
+            if (shadowTypes[id] == "AppBar" && shadowChildren[id].orEmpty().any {
+                    shadowTypes[it] != "AppBarIconButton" }) return NativelyWireError.INVALID_PARENT
+        }
+
+        // Prepare complete, detached descriptors and ordering before live changes.
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
         val preparedButtons = HashMap<Long, MaterialButton>()
         val preparedDeletedCreations = HashMap<Int, MaterialButton>()
+        val preparedItems = HashMap<Long, Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>>()
+        val itemOrders = HashMap<Long, Map<Long, Int>>()
         try {
             for (id in changedButtons) {
                 val properties = shadowButtonProperties[id] ?: continue
+                if (shadowTypes[id] == "AppBar") continue
+                if (shadowTypes[id] == "AppBarIconButton") {
+                    val input = NativelyMeasurementHost.barItemConfiguration(properties)
+                    preparedItems[id] = input to barItemImage(context, input)
+                    continue
+                }
                 val input = NativelyMeasurementHost.buttonConfiguration(context, properties)
                 preparedButtons[id] = NativelyMeasurementHost.makeConfiguredButton(context, input).apply {
                     isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
                 }
             }
             for ((creation, properties) in deletedButtonCreations) {
+                if (deletedButtonTypes[creation] == "AppBar") continue
+                if (deletedButtonTypes[creation] == "AppBarIconButton") {
+                    barItemImage(context, NativelyMeasurementHost.barItemConfiguration(properties))
+                    continue
+                }
                 val input = NativelyMeasurementHost.buttonConfiguration(context, properties)
                 preparedDeletedCreations[creation] = NativelyMeasurementHost.makeConfiguredButton(context, input).apply {
                     isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
+                }
+            }
+            for (id in shadowNodes) if (shadowTypes[id] == "AppBar") {
+                val orders = planItemOrders(id, shadowChildren[id].orEmpty())
+                itemOrders[id] = orders
+                for ((itemId, order) in orders) {
+                    val entry = platformNodes[itemId] as? PlatformNode.NativeItem
+                    if (entry?.item == null || entry.parentId != id || entry.item?.order != order) {
+                        if (itemId !in preparedItems) {
+                            val input = NativelyMeasurementHost.barItemConfiguration(shadowButtonProperties.getValue(itemId))
+                            preparedItems[itemId] = input to barItemImage(context, input)
+                        }
+                    }
                 }
             }
         } catch (error: IllegalArgumentException) {
@@ -2465,9 +2615,14 @@ class NativelyAndroidHost(
                     if (!accepted) return NativelyWireError.NAVIGATION_FAILED
                 }
                 is NativelyCommand.CreateNode -> {
+                    if (cmd.type == "AppBarIconButton") {
+                        platformNodes[cmd.id] = PlatformNode.NativeItem(View.generateViewId())
+                        childrenMap[cmd.id] = ArrayList()
+                        continue
+                    }
                     val recycleKey = recyclingKeyForType(cmd.type)
                     val recycled = recycleKey?.let { recyclePool[it]?.pollLast() }
-                    val view = if (cmd.type == "TextButton") {
+                    val view = if (cmd.type in setOf("TextButton", "IconButton")) {
                         lastMutationBatchCreatedViewCount++
                         liveConfiguredButtons.add(cmd.id)
                         preparedDeletedCreations[commandIndex] ?: preparedButtons.getValue(cmd.id)
@@ -2477,10 +2632,11 @@ class NativelyAndroidHost(
                         recycled
                     } else {
                         lastMutationBatchCreatedViewCount++
-                        createPlatformView(context, cmd.type, currentDensity)
+                        if (cmd.type == "AppBar") makeAppBar(context, cmd.id)
+                        else createPlatformView(context, cmd.type, currentDensity)
                     }
 
-                    registry[cmd.id] = view
+                    platformNodes[cmd.id] = PlatformNode.NativeView(view)
                     if (view is NativelyEditText) {
                         view.nodeId = cmd.id
                         view.host = this
@@ -2495,7 +2651,9 @@ class NativelyAndroidHost(
                 is NativelyCommand.DeleteNode -> {
                     val configured = liveConfiguredButtons.remove(cmd.id)
                     cleanupNodeResources(cmd.id)
-                    val view = registry.remove(cmd.id)
+                    val view = registry[cmd.id]
+                    platformNodes.remove(cmd.id)
+                    configuredButtonProperties.remove(cmd.id)
                     (view?.parent as? ViewGroup)?.removeView(view)
                     if (view != null) {
                         val recycleKey = if (configured) null else recyclingKeyForView(view)
@@ -2514,6 +2672,11 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.InsertChild -> {
+                    if (platformNodes[cmd.childId] is PlatformNode.NativeItem) {
+                        nodeParents[cmd.childId] = cmd.parentId
+                        childrenMap.getOrPut(cmd.parentId) { ArrayList() }.add(cmd.index, cmd.childId)
+                        continue
+                    }
                     val parent = registry[cmd.parentId] ?: continue
                     val child = registry[cmd.childId] ?: continue
                     (child.parent as? ViewGroup)?.removeView(child)
@@ -2540,6 +2703,11 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.MoveChild -> {
+                    if (platformNodes[cmd.childId] is PlatformNode.NativeItem) {
+                        childrenMap[cmd.parentId]?.remove(cmd.childId)
+                        childrenMap[cmd.parentId]?.add(cmd.newIndex, cmd.childId)
+                        continue
+                    }
                     val parent = registry[cmd.parentId] ?: continue
                     val child = registry[cmd.childId] ?: continue
                     if (parent is NativelyScrollView) {
@@ -2580,7 +2748,7 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.SetProperty -> {
-                    if (cmd.id in liveConfiguredButtons) continue
+                    if (cmd.id in liveConfiguredButtons || cmd.id in changedButtons) continue
                     val view = registry[cmd.id] ?: continue
                     applyProperty(view, cmd.id, cmd.name, cmd.value)
                     if (view is NativelyEditText &&
@@ -2644,10 +2812,50 @@ class NativelyAndroidHost(
             }
         }
 
+        for ((barId, orders) in itemOrders) {
+            val bar = registry.getValue(barId) as Toolbar
+            for ((id, order) in orders) {
+                val entry = platformNodes.getValue(id) as PlatformNode.NativeItem
+                val previous = entry.item
+                val replace = previous == null || entry.parentId != barId || previous.order != order
+                if (replace) {
+                    previous?.setOnMenuItemClickListener(null)
+                    entry.parentId?.let { (registry[it] as? Toolbar)?.menu?.removeItem(entry.itemId) }
+                    entry.item = bar.menu.add(0, entry.itemId, order, "").apply {
+                        setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                    }
+                    entry.parentId = barId
+                }
+                if (replace || id in changedButtons) {
+                    val input = preparedItems.getValue(id)
+                    applyBarItem(entry.item!!, input.first, input.second, shadowButtonProperties.getValue(id))
+                }
+            }
+            if (barId in changedButtons) applyAppBarTitle(bar, shadowButtonProperties[barId].orEmpty())
+        }
+
         for ((id, template) in preparedButtons) {
             val button = registry[id] as? MaterialButton ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-            if (button !== template) NativelyMeasurementHost.applyConfiguredButton(button, template)
             val properties = shadowButtonProperties[id].orEmpty()
+            if (button !== template) {
+                val previous = configuredButtonProperties[id].orEmpty()
+                val resourceChanged = listOf(
+                    "buttonMetricContext", "buttonResourceIdentity", "buttonDensity",
+                    "buttonLocale", "buttonBrightness", "buttonMappingVersion", "buttonFamily", "buttonStyle"
+                ).any { previous[it] != properties[it] }
+
+                NativelyMeasurementHost.applyConfiguredButton(
+                    button, template,
+                    foregroundChanged = previous["textColor"] != properties["textColor"] ||
+                        previous["buttonResolvedForeground"] != properties["buttonResolvedForeground"],
+                    backgroundChanged = previous["buttonBackground"] != properties["buttonBackground"],
+                    overlayChanged = previous["buttonOverlay"] != properties["buttonOverlay"],
+                    resourceChanged = resourceChanged,
+                    contentChanged = previous["buttonAttributedTitle"] != properties["buttonAttributedTitle"] || previous["title"] != properties["title"],
+                    iconChanged = resourceChanged || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
+                    shapeChanged = listOf("buttonBorderWidth", "buttonBorderColor", "buttonShape", "buttonCornerRadius").any { previous[it] != properties[it] }
+                )
+            }
             val allowed = (properties["buttonCanRequestFocus"] as? NativelyValue.BoolValue)?.value ?: true
             button.isFocusable = allowed && button.isEnabled
             if (!allowed) button.clearFocus()
@@ -2697,6 +2905,115 @@ class NativelyAndroidHost(
         return NativelyWireError.OK
     }
 
+    /**
+     * Retain a maximum feasible subset of fixed native orders. An anchor's
+     * order minus its desired index leaves room for every intervening item.
+     * A longest nondecreasing subsequence selects compatible anchors; gaps use
+     * public Menu.add orders. Category zero gives the full 16-bit order range.
+     */
+    private fun planItemOrders(barId: Long, desired: List<Long>): Map<Long, Int> {
+        require(desired.size <= 65536)
+        val candidates = desired.mapIndexedNotNull { index, id ->
+            val entry = platformNodes[id] as? PlatformNode.NativeItem
+            val item = entry?.item
+            val adjusted = item?.order?.minus(index)
+            if (entry?.parentId == barId && adjusted != null &&
+                adjusted in 0..(65536 - desired.size)) Triple(index, id, adjusted) else null
+        }
+        val tails = ArrayList<Int>()
+        val previous = IntArray(candidates.size) { -1 }
+        for (index in candidates.indices) {
+            val value = candidates[index].third
+            var low = 0
+            var high = tails.size
+            while (low < high) {
+                val middle = (low + high) / 2
+                if (candidates[tails[middle]].third <= value) low = middle + 1 else high = middle
+            }
+            if (low > 0) previous[index] = tails[low - 1]
+            if (low == tails.size) tails.add(index) else tails[low] = index
+        }
+        val anchors = ArrayList<Pair<Int, Int>>()
+        var cursor = tails.lastOrNull() ?: -1
+        while (cursor >= 0) {
+            val candidate = candidates[cursor]
+            anchors.add(candidate.first to (candidate.third + candidate.first))
+            cursor = previous[cursor]
+        }
+        anchors.reverse()
+        anchors.add(desired.size to 65536)
+        val result = LinkedHashMap<Long, Int>()
+        var leftIndex = -1
+        var leftOrder = -1
+        for ((rightIndex, rightOrder) in anchors) {
+            val step = (rightOrder - leftOrder) / (rightIndex - leftIndex)
+            check(step >= 1)
+            for (index in (leftIndex + 1) until rightIndex) {
+                result[desired[index]] = leftOrder + step * (index - leftIndex)
+            }
+            if (rightIndex < desired.size) result[desired[rightIndex]] = rightOrder
+            leftIndex = rightIndex
+            leftOrder = rightOrder
+        }
+        check(result.size == desired.size && result.values.all { it in 0..65535 })
+        check(result.values.zipWithNext().all { (left, right) -> left < right })
+        return result
+    }
+
+    private fun makeAppBar(context: Context, id: Long): Toolbar {
+        val themed = ContextThemeWrapper(context,
+            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
+        return Toolbar(themed).apply {
+            setOnMenuItemClickListener { item ->
+                val owner = platformNodes.entries.firstOrNull { (_, node) ->
+                    node is PlatformNode.NativeItem && node.parentId == id && node.item === item
+                }
+                if (owner != null && item.isEnabled) {
+                    dispatch(owner.key, "onPressed")
+                    true
+                } else false
+            }
+        }
+    }
+
+    private fun barItemImage(context: Context, input: NativelyMeasurementHost.ButtonConfiguration): Drawable? =
+        if (input.iconTag == 1) NativelyTextStyleResolver.bundledGlyph(context,
+            input.iconSelector, input.iconCodePoint, input.iconSize, input.iconMirror, density) else null
+
+    private fun applyBarItem(
+        item: MenuItem, input: NativelyMeasurementHost.ButtonConfiguration,
+        image: Drawable?, properties: Map<String, NativelyValue>
+    ) {
+        item.icon = image
+        MenuItemCompat.setIconTintList(item, (input.iconColor ?: input.foreground)?.let { ColorStateList.valueOf(it) })
+        item.isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
+        item.isCheckable = true
+        item.isChecked = input.selected
+        item.title = input.semanticsLabel.orEmpty()
+        MenuItemCompat.setContentDescription(item, input.semanticsLabel)
+        MenuItemCompat.setTooltipText(item, input.semanticsLabel)
+    }
+
+    private fun applyAppBarTitle(bar: Toolbar, properties: Map<String, NativelyValue>) {
+        val prefix = "appBarTitle."
+        val text = (properties[prefix + "text"] as? NativelyValue.StringValue)?.value.orEmpty()
+        val title = SpannableString(text)
+        val size = (properties[prefix + "fontSize"] as? NativelyValue.DoubleValue)?.value
+        val family = (properties[prefix + "fontFamily"] as? NativelyValue.StringValue)?.value
+        val weight = (properties[prefix + "fontWeight"] as? NativelyValue.IntValue)?.value?.toInt() ?: 400
+        val style = (properties[prefix + "fontStyle"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0
+        title.setSpan(CustomTypefaceSpan(NativelyTextStyleResolver.resolveTypeface(bar.context, family, weight, style)),
+            0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (size != null) title.setSpan(AbsoluteSizeSpan(ceil(size * density).toInt()),
+            0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        (properties[prefix + "textColor"] as? NativelyValue.ColorValue)?.let { color ->
+            title.setSpan(ForegroundColorSpan(color.argb.toInt()), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        bar.title = title
+        bar.layoutDirection = if ((properties[prefix + "textDirection"] as? NativelyValue.IntValue)?.value == 0L)
+            View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+    }
+
     // -------------------------------------------------------------------------
     // Property Validation & Application
     // -------------------------------------------------------------------------
@@ -2720,16 +3037,16 @@ class NativelyAndroidHost(
         isTextType(type) || isSelectableTextType(type) || isEditableTextType(type)
 
     private fun isButtonType(type: String): Boolean =
-        type == "UIButton" || type == "Button" || type == "TextButton"
+        type == "UIButton" || type == "Button" || type == "TextButton" || type == "IconButton" || type == "AppBarIconButton"
 
     private fun isContainerType(type: String): Boolean =
-        type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || isScrollType(type)
+        type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || type == "AppBar" || isScrollType(type)
 
     private fun isValidEventForType(type: String?, eventType: String): Boolean {
         if (eventType == "navigation" && type == "UIView") return true
         if (eventType == "onTap") return true
         if (eventType == "onPressed" && type != null && isButtonType(type)) return true
-        if (type == "TextButton" && eventType in setOf("onLongPress", "buttonPressed", "buttonHover", "buttonFocus")) return true
+        if (type in setOf("TextButton", "IconButton") && eventType in setOf("onLongPress", "buttonPressed", "buttonHover", "buttonFocus")) return true
         if (eventType == "scroll" && type != null && isScrollType(type)) return true
         if (eventType == "scrollAnimationEnd" && type != null && isScrollType(type)) return true
         if (eventType in setOf("edit", "submit", "focusChange") && type != null && isEditableTextType(type)) return true
@@ -2737,7 +3054,11 @@ class NativelyAndroidHost(
     }
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
-        if (viewType == "TextButton") return NativelyMeasurementHost.validButtonProperty(name, value)
+        if (viewType in setOf("TextButton", "IconButton")) return NativelyMeasurementHost.validButtonProperty(name, value)
+        if (viewType == "AppBarIconButton") return name in NativelyMeasurementHost.barItemProperties &&
+            NativelyMeasurementHost.validButtonProperty(name, value)
+        if (viewType == "AppBar") return name.startsWith("appBarTitle.") &&
+            validatePropertyType("UILabel", name.removePrefix("appBarTitle."), value)
         return when (name) {
             "backgroundColor" -> value is NativelyValue.ColorValue || value is NativelyValue.NullValue
             "opacity" -> when (value) {
@@ -2760,6 +3081,11 @@ class NativelyAndroidHost(
                     ((value is NativelyValue.IntValue && value.value in 100..900) || value is NativelyValue.NullValue)
             "fontStyle" -> (viewType == null || isAnyTextType(viewType)) &&
                     ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
+            "fontGlyph" -> viewType == "UILabel" && when (value) {
+                is NativelyValue.StringValue -> runCatching { NativelyTextStyleResolver.glyphLabel(requireNotNull(context), value.value) }.isSuccess
+                is NativelyValue.NullValue -> true
+                else -> false
+            }
             "fontFamily" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "textAlign" -> (viewType == null || isAnyTextType(viewType)) &&
@@ -3011,6 +3337,16 @@ class NativelyAndroidHost(
                 else -> {}
             }
 
+            "fontGlyph" -> {
+                val label = view as? android.widget.TextView ?: return
+                if (value is NativelyValue.StringValue) {
+                    val glyph = NativelyTextStyleResolver.glyphLabel(requireNotNull(context), value.value)
+                    label.typeface = glyph.first
+                    label.text = glyph.second
+                    label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (glyph.third * density).toFloat())
+                    label.gravity = android.view.Gravity.CENTER
+                } else label.text = null
+            }
             "fontFamily" -> when (value) {
                 is NativelyValue.StringValue -> {
                     val style = textStyles.getOrPut(nodeId) { TextViewStyle() }
@@ -4379,6 +4715,13 @@ class NativelyAndroidHost(
     }
 
     fun cleanupNodeResources(nodeId: Long) {
+        (platformNodes[nodeId] as? PlatformNode.NativeItem)?.let { entry ->
+            entry.item?.setOnMenuItemClickListener(null)
+            entry.parentId?.let { (registry[it] as? Toolbar)?.menu?.removeItem(entry.itemId) }
+            entry.item = null
+            entry.parentId = null
+        }
+        (registry[nodeId] as? Toolbar)?.setOnMenuItemClickListener(null)
         val view = registry[nodeId]
         (view as? NativelyScrollView)?.cleanup()
         (view as? NativelyEditText)?.cleanup()
@@ -4623,7 +4966,7 @@ class NativelyAndroidHost(
      */
     fun triggerEvent(nodeId: Long, eventType: String): Int {
         val key = EventKey(nodeId, eventType)
-        if (!registry.containsKey(nodeId) || !registeredEvents.contains(key) || eventDispatcher == null) {
+        if (!platformNodes.containsKey(nodeId) || !registeredEvents.contains(key) || eventDispatcher == null) {
             return -1
         }
         dispatch(nodeId, eventType)
@@ -4675,13 +5018,13 @@ class NativelyAndroidHost(
         for (key in ArrayList(registeredEvents)) {
             unregisterEvent(key.nodeId, key.eventType)
         }
-        for (id in ArrayList(registry.keys)) {
+        for (id in ArrayList(platformNodes.keys)) {
             cleanupNodeResources(id)
         }
         for (view in registry.values) {
             (view.parent as? ViewGroup)?.removeView(view)
         }
-        registry.clear()
+        platformNodes.clear()
         childrenMap.clear()
         nodeParents.clear()
         textStyles.clear()

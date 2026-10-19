@@ -11,6 +11,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get styledButtonMeasurementAbiVersion => null;
 
   @override
+  int Function()? get contentButtonMeasurementAbiVersion => null;
+
+  @override
   int Function()? get measurementAbiVersion => null;
 
   @override

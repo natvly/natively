@@ -33,6 +33,16 @@ class NativeConfiguredButtonRequest {
     this.paddingTop = 0,
     this.paddingRight = 0,
     this.paddingBottom = 0,
+    this.titleMode = 0,
+    this.spans = const [],
+    this.iconTag = 0,
+    this.iconSelector = '',
+    this.iconCodePoint = 0,
+    this.iconFontWeight = 0,
+    this.iconSize = 0,
+    this.iconGap = 0,
+    this.iconPlacement = 0,
+    this.iconMirror = false,
   });
 
   final NativeConfiguredButtonContext context;
@@ -58,6 +68,17 @@ class NativeConfiguredButtonRequest {
   final double paddingTop;
   final double paddingRight;
   final double paddingBottom;
+
+  final int titleMode;
+  final List<NativeMeasurementSpan> spans;
+  final int iconTag;
+  final String iconSelector;
+  final int iconCodePoint;
+  final int iconFontWeight;
+  final double iconSize;
+  final double iconGap;
+  final int iconPlacement;
+  final bool iconMirror;
 }
 
 /// Measurement-affecting style metrics for a single span within a [NativeMeasurementRequest].
@@ -177,10 +198,9 @@ class NativelyMeasurementEncoder {
   }) {
     final wireVersion =
         version ??
-        (requests.isNotEmpty && requests.first.context.mappingVersion == 2
-            ? 4
-            : 3);
-    final fixedLength = wireVersion == 4 ? 136 : 100;
+        (requests.isEmpty ? 3 : requests.first.context.mappingVersion + 2);
+    final fixedLength = wireVersion >= 4 ? 136 : 100;
+    final extensions = <Uint8List>[];
     final strings = <List<List<int>>>[];
     var payload = 0;
     for (final request in requests) {
@@ -189,7 +209,7 @@ class NativelyMeasurementEncoder {
           min.isFinite &&
           min >= 0 &&
           (max == -1 || (max.isFinite && max >= min));
-      if (request.context.mappingVersion != (wireVersion == 4 ? 2 : 1) ||
+      if (request.context.mappingVersion != wireVersion - 2 ||
           (request.paddingMode != 0 && request.paddingMode != 1) ||
           (wireVersion == 3 && request.paddingMode != 0) ||
           ![
@@ -200,8 +220,12 @@ class NativelyMeasurementEncoder {
           ].every(
             (v) => v.isFinite && v >= 0 && (request.paddingMode == 1 || v == 0),
           ) ||
-          request.family != 1 ||
-          request.style != 1 ||
+          !((request.family == 1 && request.style == 1) ||
+              (wireVersion == 5 &&
+                  request.family == 2 &&
+                  request.style >= 1 &&
+                  request.style <= 4 &&
+                  request.title.isEmpty)) ||
           request.linePolicy != 0 ||
           request.fontWeight < 100 ||
           request.fontWeight > 900 ||
@@ -236,11 +260,21 @@ class NativelyMeasurementEncoder {
           throw ArgumentError('Button string exceeds u16 UTF-8 length.');
         }
       }
+      final extension = _buttonContent(request, wireVersion);
+      extensions.add(extension);
       strings.add(encoded);
+      final recordLength =
+          fixedLength +
+          encoded.fold<int>(0, (sum, bytes) => sum + bytes.length) +
+          extension.length;
+      if (wireVersion == 5 && recordLength > 1024 * 1024) {
+        throw ArgumentError('Button record exceeds 1 MiB.');
+      }
       payload +=
+          extension.length +
           fixedLength +
           encoded.fold<int>(0, (sum, bytes) => sum + bytes.length);
-      if (payload > 0xffffffff) {
+      if (payload > (wireVersion == 5 ? 16 * 1024 * 1024 : 0xffffffff)) {
         throw ArgumentError('Button batch payload exceeds u32.');
       }
     }
@@ -251,7 +285,9 @@ class NativelyMeasurementEncoder {
       final request = requests[i];
       final values = strings[i];
       final length =
-          fixedLength + values.fold<int>(0, (sum, bytes) => sum + bytes.length);
+          fixedLength +
+          values.fold<int>(0, (sum, bytes) => sum + bytes.length) +
+          extensions[i].length;
       data.setUint32(offset, length, Endian.little);
       data.setUint16(offset + 4, 1, Endian.little);
       data.setUint16(offset + 8, request.family, Endian.little);
@@ -298,7 +334,7 @@ class NativelyMeasurementEncoder {
       number(request.maxHeight);
       data.setUint8(cursor, request.brightness);
       cursor += 4;
-      if (wireVersion == 4) {
+      if (wireVersion >= 4) {
         data.setUint8(cursor, request.paddingMode);
         cursor += 4;
         number(request.paddingLeft);
@@ -306,13 +342,142 @@ class NativelyMeasurementEncoder {
         number(request.paddingRight);
         number(request.paddingBottom);
       }
+      bytes.setRange(cursor, cursor + extensions[i].length, extensions[i]);
       offset += length;
     }
     return bytes;
   }
 
+  Uint8List _buttonContent(NativeConfiguredButtonRequest request, int version) {
+    final hasContent =
+        request.titleMode != 0 ||
+        request.spans.isNotEmpty ||
+        request.iconTag != 0 ||
+        request.iconSelector.isNotEmpty ||
+        request.iconCodePoint != 0 ||
+        request.iconFontWeight != 0 ||
+        request.iconSize != 0 ||
+        request.iconGap != 0 ||
+        request.iconPlacement != 0 ||
+        request.iconMirror;
+    if (version != 5) {
+      if (hasContent) {
+        throw ArgumentError('H4 content requires measurement v5.');
+      }
+      return Uint8List(0);
+    }
+
+    final selector = utf8.encode(request.iconSelector);
+    if (request.titleMode < 0 ||
+        request.titleMode > 1 ||
+        request.iconTag < 0 ||
+        request.iconTag > 2 ||
+        request.iconPlacement < 0 ||
+        request.iconPlacement > 1 ||
+        !request.iconSize.isFinite ||
+        request.iconSize < 0 ||
+        !request.iconGap.isFinite ||
+        request.iconGap < 0 ||
+        selector.length > 65535 ||
+        request.spans.length > 65535) {
+      throw ArgumentError('Invalid native title/icon descriptor.');
+    }
+    if (request.iconTag == 0 &&
+        (request.iconSize != 0 ||
+            request.iconGap != 0 ||
+            request.iconPlacement != 0)) {
+      throw ArgumentError('Absent icon has nonzero geometry.');
+    }
+    if (request.iconTag != 1 &&
+        (selector.isNotEmpty ||
+            request.iconCodePoint != 0 ||
+            request.iconFontWeight != 0 ||
+            request.iconMirror)) {
+      throw ArgumentError('Non-glyph icon has a glyph descriptor.');
+    }
+    if (request.iconTag == 1) {
+      final face = jsonDecode(request.iconSelector);
+      if (face is! List ||
+          face.length != 4 ||
+          !(face[0] == null || face[0] is String) ||
+          face[1] is! String ||
+          (face[1] as String).isEmpty ||
+          face[2] != request.iconFontWeight ||
+          face[3] is! String ||
+          !const ['normal', 'italic'].contains(face[3]) ||
+          jsonEncode(face) != request.iconSelector ||
+          request.iconFontWeight < 100 ||
+          request.iconFontWeight > 900 ||
+          request.iconFontWeight % 100 != 0 ||
+          request.iconCodePoint < 0 ||
+          request.iconCodePoint > 0x10ffff ||
+          (request.iconCodePoint >= 0xd800 &&
+              request.iconCodePoint <= 0xdfff)) {
+        throw ArgumentError('Invalid canonical glyph face/scalar.');
+      }
+    }
+
+    final runs = BytesBuilder(copy: false);
+    var end = 0;
+    for (final run in request.spans) {
+      final family = utf8.encode(run.fontFamily);
+      bool splitsSurrogate(int index) =>
+          index > 0 &&
+          index < request.title.length &&
+          request.title.codeUnitAt(index - 1) >= 0xd800 &&
+          request.title.codeUnitAt(index - 1) <= 0xdbff &&
+          request.title.codeUnitAt(index) >= 0xdc00 &&
+          request.title.codeUnitAt(index) <= 0xdfff;
+      if (run.start != end ||
+          run.end <= run.start ||
+          run.end > request.title.length ||
+          splitsSurrogate(run.end) ||
+          !run.fontSize.isFinite ||
+          run.fontSize <= 0 ||
+          run.fontWeight < 100 ||
+          run.fontWeight > 900 ||
+          run.fontWeight % 100 != 0 ||
+          run.fontStyle < 0 ||
+          run.fontStyle > 1 ||
+          family.length > 65535) {
+        throw ArgumentError('Invalid native title metric runs.');
+      }
+      final data = ByteData(21 + family.length)
+        ..setUint32(0, run.start, Endian.little)
+        ..setUint32(4, run.end, Endian.little)
+        ..setFloat64(8, run.fontSize, Endian.little)
+        ..setUint16(16, run.fontWeight, Endian.little)
+        ..setUint8(18, run.fontStyle)
+        ..setUint16(19, family.length, Endian.little);
+      data.buffer.asUint8List().setRange(21, 21 + family.length, family);
+      runs.add(data.buffer.asUint8List());
+      end = run.end;
+    }
+    if ((request.titleMode == 0 && request.spans.isNotEmpty) ||
+        (request.titleMode == 1 && end != request.title.length)) {
+      throw ArgumentError('Native title runs do not match the title mode.');
+    }
+    final metricBytes = runs.takeBytes();
+    final data = ByteData(40 + selector.length + metricBytes.length)
+      ..setUint8(0, request.titleMode)
+      ..setUint8(1, request.iconTag)
+      ..setUint8(2, request.iconPlacement)
+      ..setUint8(3, request.iconMirror ? 1 : 0)
+      ..setUint16(4, request.spans.length, Endian.little)
+      ..setUint32(8, request.iconCodePoint, Endian.little)
+      ..setFloat64(12, request.iconSize, Endian.little)
+      ..setFloat64(20, request.iconGap, Endian.little)
+      ..setUint32(28, selector.length, Endian.little)
+      ..setUint16(32, request.iconFontWeight, Endian.little)
+      ..setUint32(36, metricBytes.length, Endian.little);
+    final bytes = data.buffer.asUint8List();
+    bytes.setRange(40, 40 + selector.length, selector);
+    bytes.setRange(40 + selector.length, bytes.length, metricBytes);
+    return bytes;
+  }
+
   ByteData _buttonHeader(int count, int payload, int version) {
-    if (version != 3 && version != 4) {
+    if (version != 3 && version != 4 && version != 5) {
       throw ArgumentError("Unsupported button measurement version.");
     }
     if (count < 0 || count > 0xffffffff) {

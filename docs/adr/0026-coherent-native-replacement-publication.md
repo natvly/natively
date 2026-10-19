@@ -85,6 +85,148 @@ hold belongs there. Retained scroll extent updates still target the host ID.
 This admits no new container, scroll staging/replacement capability or wire
 meaning. Nonzero-candidate publication retains its existing boundary admission.
 
+### Proposed amendment: lazy-viewport entries in coupled removal (2026-10-18)
+
+**Status: ACCEPTED by explicit project-owner approval on 2026-10-18, as
+drafted, keeping ABI v5.** It narrowly amends the 2026-10-12 clarification above.
+Every other form of changed retained structure still fails explicitly.
+
+**Observed requirement.** A no-slot removal inside a lazy `ListView`/`GridView`
+can shrink a retained item. Dart's existing lazy layout then builds a later entry
+that now intersects the viewport (plus cache extent) in the same layout pass, as a
+new direct child of the retained scroll boundary. `_captureCoupledRemovalGeometry`
+correctly rejects this today (`Coupled removal changed retained native
+structure.`). The failure is reproduced in Dart without a native host and is the
+recorded Android H4 blocker in the
+[TextButton implementation record](../tasks/stage_2_text_button_implementation.md#removal-discrepancy-isolated--2026-10-18).
+Whether an entry appears depends on viewport height and scroll offset, so
+deleting a row in an ordinary scrolled list fails on any platform. Flutter's observable
+behaviour is that the frame showing the removal also shows the newly revealed
+rows. No conformance claim is made by this amendment.
+
+**Proposed decision.** For a session-bound no-slot removal
+(`candidateRootId=0`) whose physical boundary is a lazy scroll host, admit
+**lazy-viewport entry roots** into the same coupled PUBLISH as the retained
+reflow. Their CREATE, SET_FRAME, SET_PROPERTY, REGISTER_EVENT and INSERT_CHILD
+records are ordinary unstaged records in the canonical final diff, applied in
+the same synchronous UI-thread handoff that removes the held old child and moves
+retained siblings. Before PUBLISH, the published projection contains neither the
+entries nor the reflow. Retained frames and scroll extent stay at their
+committed values, and the trailing region the entries will occupy lies outside
+the visible old geometry, so no blank or partially reflowed frame is exposed.
+
+An entry root is admitted only when all of the following hold:
+
+1. its ID is absent from the last published snapshot and from every held,
+   staged, leased or retiring set, and was allocated by the current generation;
+2. it is a direct child of the boundary's existing content container. Entry
+   roots form one contiguous run after every retained child in canonical child
+   order. The retained children, minus the removed old root, keep their exact
+   prior relative order;
+3. its subtree is ordinary native content: no Navigator, route or presentation
+   root, ADR-0025 lease, native-owned item geometry, nested publication request
+   or other node that would itself need STAGE/DRAWABLE proof;
+4. every entry frame and property comes from the same completed Dart layout as
+   the retained reflow. No estimate, placeholder or second layout pass is used.
+
+Everything else stays rejected explicitly. That includes retained exits, reorders,
+reparenting, entries before or between retained children, entries under a
+non-lazy boundary, and coupled changes above the boundary. Native scroll-offset
+clamping after the extent shrinks stays UIKit/Android-owned. Natively observes it
+through the existing offset event, and the next ordinary frame materialises any
+consequences; Dart does not predict it in the removal frame.
+
+**Dart changes.** `_captureCoupledRemovalGeometry` admits the entry
+suffix under rules 1–4 instead of throwing. The held projection excludes entry
+nodes. The PUBLISH diff stays `NativeDiffer(lastPublished, desired)`, including
+the entries. The bootstrap's pending PUBLISHED proof carries them so exact
+PUBLISHED promotes them with the scoped baseline. Failure or abort leaves the
+prior baseline intact; entries are then ordinary pending creates for the next
+attempt, never orphaned published nodes.
+
+**Host changes.** The iOS and Android PUBLISH validators accept
+unstaged entry records only for `candidateRootId=0` on a scroll boundary. They
+validate against the shadow registry before side effects: fresh unique IDs,
+parent edges confined to the entry subtree or the boundary content container,
+contiguous trailing insert indices and no navigation records. Anything else
+keeps returning `-25`/`-23` before side effects. Entry event registrations become
+live with the handoff, like retained input after the hold ends.
+
+**ABI.** No opcode, field, phase, numeric tag or binary layout changes. This
+re-admits the accepted ADR-0027 meaning that "unstaged creates remain ordinary
+creates" inside the PUBLISH envelope, which the 2026-10-12 implementation
+clarification had narrowed for no-slot removal. A v5 host without this change
+rejects such a batch explicitly rather than misapplying it. Under the existing
+exact-version, matched-source rule this proposal therefore keeps ABI v5.
+The owner accepted keeping ABI v5 on 2026-10-18.
+
+Existing abstractions inspected:
+
+- `NativeControlRootElement` publication admission, `_captureCoupledRemovalGeometry`
+  and the held/scoped projection.
+- `LazyScrollLayoutNode` and the lazy viewport's entry materialisation.
+- `NativeDiffer` and the canonical batch.
+- ADR-0027 PUBLISH validation in `NativelyIosHost`/`NativelyAndroidHost`,
+  including `retainedRemovalGeometry` and the scroll content-container mapping.
+
+Reason a new abstraction is necessary: none. This widens one admission rule and
+one validator rule. It adds no queue, state machine, scheduler, staging path or
+container.
+
+Ownership analysis:
+
+- **Dart owns:** lazy entry selection, entry and retained layout, and logical removal.
+- **Natively owns:** admitting entries into the scoped publication, keeping them
+  out of the held projection, and including them in exact PUBLISHED promotion.
+- **Native platform owns:** view creation and attachment within the synchronous
+  handoff, scroll offset, clamping and display traversal.
+
+Platform requirement being satisfied: neither UIKit nor Android runs a display
+traversal inside one synchronous main/UI-thread batch, a fact already relied on by
+the accepted handoff. The entries therefore become visible in the same traversal
+as the reflow.
+
+Why existing ownership is insufficient: the boundary's child list is
+legitimately Dart-owned lazy output. Treating every entry as "changed retained
+structure" forbids a coherent frame the canonical diff already describes.
+
+**Acceptance gates.**
+
+1. Dart: the 2026-10-18 reproduction publishes once with retained IDs, frames and
+   objects preserved. Intermediate held snapshots exclude entries; exact PUBLISHED
+   includes them. Negative cases reject exits, reorder, leading/interleaved entries,
+   a Navigator in an entry and a non-lazy boundary.
+2. iOS and Android host unit tests: validator acceptance plus each negative case
+   rejecting before side effects.
+3. Native runtime: the unchanged Android H4 public flow on the existing API 37 and
+   API 36 devices, and the iOS H4 flow. Inspect the intermediate frames for no
+   blank or partially reflowed frame.
+4. No regression in the existing coupled-removal, ADR-0027 Gate E and Phase 14B
+   publication suites.
+
+**Stop conditions.** Stop and return for review if entries can require
+drawability proof the ordinary path cannot give, if exits or leading entries occur
+in the removal frame without a Dart offset change, or if either host cannot apply
+the entries inside the same handoff without an asynchronous half-applied batch.
+
+**Implementation and acceptance — 2026-10-19.** Implemented as specified; no stop
+condition was reached. Dart: `_captureLazyEntries` in `NativeControlRootElement`
+admits the trailing entry run (rules 1–4) and keeps entries out of the held
+projection and STAGE. `publicationEntryNodes` carries them into the scoped PUBLISH
+and bootstrap's exact-PUBLISHED promotion. Hosts: both PUBLISH validators accept
+unstaged entry records only for `candidateRootId=0` on a scroll boundary. On iOS,
+the scroll insertion path now positions a child after its preceding logical
+sibling's view. Before this, the publication hold shield (a host-owned overlay in
+the content container) offset the raw subview index and placed entries below
+retained siblings.
+
+| Gate | Result |
+| --- | --- |
+| 1. Dart | `coupled_removal_lazy_entry_test.dart`, 4 cases: the reproduction publishes once with retained IDs/frames, held snapshots exclude the entry, exact PUBLISHED includes it; navigation-owner entry, retained exit, reorder, leading/interleaved entries and a non-lazy boundary fail explicitly. `natively_widgets` 793/793, `natively` 105/105, engine/ffi/native_model green. |
+| 2. Hosts | iOS `RunnerTests` (iPhone 18 Pro Max / iOS 27.0) and Android `NativelyAndroidHostTest` (Robolectric): acceptance plus leading, beyond-slot, unattached, navigation-event, entry-before-removal, retained-exit and reorder cases each rejected before side effects; non-scroll boundary rejected. Deleted views may be recycled as entry views; assertions check published slots, not object non-reuse. |
+| 3. Runtime | Unchanged `nativeTitleIconPublicDemo`: Pixel_10_Pro API 37, 1/0, 20.8 s; Pixel_9_Pro API 36, 1/0, 21.4 s; both `PUBLIC_COMPLETE` including removal, restore and final 5/2, no coupled-removal error in logcat. iOS paired flow (iPhone 18 Pro Max / iOS 27.0): driver 1/0, 57.1 s; observer 1/0, 69.3 s, 3,412 frames, 6 phases. API 37 screen recording of a manual removal: the removal, sibling shift and newly revealed lazy row appear in one frame; no blank or partially reflowed frame. |
+| 4. Regression | Existing coupled-removal, Gate E staging/recovery and retirement publication tests pass on iOS 27. Unrelated failures found during the regression runs, all with identical baselines without this change, were resolved; see the [task record](../tasks/stage_2_text_button_implementation.md#lazy-entry-amendment-implemented-and-h4-accepted--2026-10-19). |
+
 ### Authority and invariant
 
 An ordinary committed logical replacement must not publish a native projection where the old coherent child and its geometry have disappeared while the new child cannot draw. Hold the last coherent projection at the smallest safe publication boundary until a complete replacement can become visible in one handoff. This constrains **publication**, not Dart reconciliation.

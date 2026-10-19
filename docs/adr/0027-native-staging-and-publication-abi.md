@@ -46,6 +46,11 @@ advances Dart's scoped baseline. This adds no fields, opcodes, phases, wire
 interpretation or authority to mutate retained nodes during STAGE. Direct-child
 slot identity and unrelated/stale-change rejection remain required.
 
+The **accepted** ADR-0026 amendment (owner-approved 2026-10-18, ABI v5 kept;
+[lazy-viewport entries in coupled removal](0026-coherent-native-replacement-publication.md#proposed-amendment-lazy-viewport-entries-in-coupled-removal-2026-10-18))
+lets a no-slot scroll-boundary PUBLISH also carry unstaged ordinary records
+for newly entering lazy entry roots. All other parts of the clarification above are unchanged.
+
 No-slot scroll removal resolves the boundary's existing native content container
 through the same child-owner mapping as canonical insertion/removal. The wire
 boundary remains the scroll host ID; host identity and physical child ownership

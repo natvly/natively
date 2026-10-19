@@ -145,6 +145,7 @@ int32_t natively_ios_is_host_ready(void);
 /** Optional configured-button/context capability; exactly 3 admits ADR-0037 framing. */
 uint32_t natively_ios_measurement_abi_version(void);
 uint32_t natively_ios_styled_button_measurement_abi_version(void);
+uint32_t natively_ios_content_button_measurement_abi_version(void);
 
 int32_t natively_ios_measure_text(
     const uint8_t* request_bytes,

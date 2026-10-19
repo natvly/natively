@@ -2,6 +2,8 @@ import Foundation
 import CoreGraphics
 #if canImport(UIKit)
 import UIKit
+import CoreText
+import CryptoKit
 #else
 import CoreText
 #endif
@@ -11,6 +13,161 @@ import CoreText
 /// Invariant: ADR-0012 Section 7: Measurement and rendering MUST share effective style resolution.
 public enum NativelyTextStyleResolver {
     #if canImport(UIKit)
+    // Native resource cache belongs to the existing font resolver. Font bundle
+    // changes require a native rebuild/restart; Dart reload never swaps faces.
+    private struct BundledFace {
+        let url: URL
+        let postScriptName: String
+        let digest: String
+    }
+
+    private static var bundledFaces: [String: BundledFace]?
+    private static var bundledDigest = "none"
+    private static let glyphImages: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.totalCostLimit = 16 * 1024 * 1024
+        cache.countLimit = 32
+        return cache
+    }()
+
+    static func glyphLabel(_ descriptor: String) throws -> (UIFont, String) {
+        guard let values = try JSONSerialization.jsonObject(with: Data(descriptor.utf8)) as? [Any],
+              values.count == 3, let selector = values[0] as? String,
+              let scalar = values[1] as? UInt32, let size = values[2] as? Double,
+              size.isFinite, size > 0, size <= 4096 else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+        let font = try bundledGlyphFont(selector: selector, codePoint: scalar, size: size)
+        return (font, String(UnicodeScalar(scalar)!))
+    }
+
+    private static func bundledGlyphFont(selector: String, codePoint: UInt32, size: Double) throws -> UIFont {
+        try loadBundledFonts()
+        guard let face = bundledFaces?[selector], UnicodeScalar(codePoint) != nil,
+              let font = UIFont(name: face.postScriptName, size: CGFloat(size)) else {
+            throw NativelyMeasurementHost.ButtonFittingError.configuration
+        }
+        let ctFont = CTFontCreateWithName(face.postScriptName as CFString, CGFloat(size), nil)
+        guard CFCharacterSetIsLongCharacterMember(CTFontCopyCharacterSet(ctFont), codePoint) else {
+            throw NativelyMeasurementHost.ButtonFittingError.configuration
+        }
+        return font
+    }
+
+    private static func boundedData(_ url: URL, maximum: Int) throws -> Data {
+        let values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+        guard values.isRegularFile == true, let count = values.fileSize, count <= maximum else {
+            throw NativelyMeasurementHost.ButtonFittingError.configuration
+        }
+        let data = try Data(contentsOf: url)
+        guard data.count <= maximum else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+        return data
+    }
+
+    static func bundledFontIdentity() throws -> String {
+        try loadBundledFonts()
+        return bundledDigest
+    }
+
+    private static func loadBundledFonts() throws {
+        guard bundledFaces == nil else { return }
+        guard let root = Bundle.main.resourceURL?.appendingPathComponent("NativelyAssets"),
+              FileManager.default.fileExists(atPath: root.appendingPathComponent("font_manifest.json").path)
+        else { bundledFaces = [:]; return }
+        let manifest = try boundedData(root.appendingPathComponent("font_manifest.json"), maximum: 1024 * 1024)
+        guard manifest.count <= 1024 * 1024,
+              let object = try JSONSerialization.jsonObject(with: manifest) as? [String: Any],
+              object["version"] as? Int == 1, let entries = object["fonts"] as? [[String: Any]],
+              entries.count <= 256 else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+
+        var faces: [String: BundledFace] = [:]
+        var identities: [(String, String)] = []
+        var names = Set<String>()
+        for entry in entries {
+            guard let family = entry["family"] as? String, !family.isEmpty,
+                  let asset = entry["asset"] as? String,
+                  let weight = entry["weight"] as? Int, (100...900).contains(weight), weight % 100 == 0,
+                  let style = entry["style"] as? String, ["normal", "italic"].contains(style),
+                  let digest = entry["sha256"] as? String, digest.count == 64, digest.allSatisfy({ "0123456789abcdef".contains($0) }),
+                  entry["package"] is NSNull || entry["package"] is String,
+                  !asset.hasPrefix("/"), !asset.contains("\\"),
+                  asset.split(separator: "/", omittingEmptySubsequences: false).allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." })
+            else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+            let package = entry["package"] ?? NSNull()
+            let selectorValues: [Any] = [package, family, weight, style]
+            let selector = String(decoding: try JSONSerialization.data(withJSONObject: selectorValues, options: .withoutEscapingSlashes), as: UTF8.self)
+            guard faces[selector] == nil else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+            let url = root.appendingPathComponent(asset)
+            guard url.resolvingSymlinksInPath().path.hasPrefix(root.resolvingSymlinksInPath().path + "/") else {
+                throw NativelyMeasurementHost.ButtonFittingError.configuration
+            }
+            let bytes = try boundedData(url, maximum: 32 * 1024 * 1024)
+            guard bytes.count <= 32 * 1024 * 1024,
+                  SHA256.hash(data: bytes).map({ String(format: "%02x", $0) }).joined() == digest,
+                  let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
+                  descriptors.count == 1,
+                  let name = CTFontDescriptorCopyAttribute(descriptors[0], kCTFontNameAttribute) as? String
+            else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+            guard names.insert(name).inserted else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+            faces[selector] = BundledFace(url: url, postScriptName: name, digest: digest)
+            let id = String(decoding: try JSONSerialization.data(withJSONObject: selectorValues + [asset], options: .withoutEscapingSlashes), as: UTF8.self)
+            identities.append((id, digest))
+        }
+        // Validate the complete manifest before publishing or registering a face.
+        // A failed registration rolls back only this resolver's registrations.
+        var registered: [URL] = []
+        do {
+            for face in faces.values {
+                var registrationError: Unmanaged<CFError>?
+                guard CTFontManagerRegisterFontsForURL(face.url as CFURL, .process, &registrationError) else {
+                    throw NativelyMeasurementHost.ButtonFittingError.configuration
+                }
+                registered.append(face.url)
+            }
+        } catch {
+            for url in registered { CTFontManagerUnregisterFontsForURL(url as CFURL, .process, nil) }
+            throw error
+        }
+        let canonical = identities.sorted { $0.0 < $1.0 }.map { $0.0 + "\t" + $0.1 + "\n" }.joined()
+        bundledDigest = SHA256.hash(data: Data(canonical.utf8)).map { String(format: "%02x", $0) }.joined()
+        bundledFaces = faces
+    }
+
+    static func bundledGlyph(selector: String, codePoint: UInt32, size: Double, mirrored: Bool) throws -> UIImage {
+        guard size.isFinite, size >= 0, size * Double(UIScreen.main.scale) <= 4096,
+              let scalar = UnicodeScalar(codePoint) else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+        // Validate the selected face even when its allocated square is empty.
+        let font = try bundledGlyphFont(selector: selector, codePoint: codePoint, size: max(size, 1))
+        if size == 0 { return UIImage().withRenderingMode(.alwaysTemplate) }
+
+        let key = "\(selector)/\(codePoint)/\(size)/\(mirrored)/\(UIScreen.main.scale)" as NSString
+        if let image = glyphImages.object(forKey: key) { return image }
+        let text = String(scalar) as NSString
+        let measured = text.size(withAttributes: [.font: font])
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format).image { context in
+            if mirrored { context.cgContext.translateBy(x: size, y: 0); context.cgContext.scaleBy(x: -1, y: 1) }
+            text.draw(at: CGPoint(x: (size - measured.width) / 2, y: (size - measured.height) / 2),
+                      withAttributes: [.font: font, .foregroundColor: UIColor.black])
+        }
+        let template = image.withRenderingMode(.alwaysTemplate)
+        glyphImages.setObject(template, forKey: key, cost: Int(image.size.width * image.size.height * image.scale * image.scale * 4))
+        return template
+    }
+
+    static func buildAttributedString(_ content: NativelyAttributedText) -> NSAttributedString {
+        let result = NSMutableAttributedString(string: content.text)
+        for run in content.runs {
+            let range = NSRange(location: Int(run.start), length: Int(run.end - run.start))
+            var attributes: [NSAttributedString.Key: Any] = [
+                .font: resolveFont(fontFamily: run.fontFamily, fontSize: run.fontSize,
+                    fontWeight: run.fontWeight, fontStyle: run.fontStyle)
+            ]
+            if let color = run.color { attributes[.foregroundColor] = resolveColor(color) }
+            result.addAttributes(attributes, range: range)
+        }
+        return result
+    }
+
     public static func resolveFont(
         fontFamily: String?,
         fontSize: Double,

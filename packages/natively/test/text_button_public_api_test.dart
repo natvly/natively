@@ -104,21 +104,19 @@ void main() {
     },
   );
 
-  test('null icon uses the text path; non-null icon fails explicitly', () {
-    final button = TextButton.icon(
+  test('null icon uses the text path; non-null icon composes icon content', () {
+    const label = Text('Save');
+    final button = TextButton.icon(onPressed: null, icon: null, label: label);
+    expect(button.child, same(label));
+
+    // H4 admits the icon/title pair. Ineligible icon content fails when the
+    // native content is resolved, not at construction.
+    final iconButton = TextButton.icon(
       onPressed: null,
-      icon: null,
-      label: const Text('Save'),
+      icon: const Icon(Icons.save),
+      label: label,
     );
-    expect(button.child, isA<Text>());
-    expect(
-      () => TextButton.icon(
-        onPressed: null,
-        icon: const Text('x'),
-        label: const Text('Save'),
-      ),
-      throwsUnsupportedError,
-    );
+    expect(iconButton.child, isNot(isA<Text>()));
   });
 
   test(
@@ -193,9 +191,11 @@ void main() {
           "final a = TextButton(child: const Text('Save'), onPressed: null, onLongPress: () {}, onHover: (_) {}, onFocusChange: (_) {}, focusNode: FocusNode(), autofocus: true, statesController: WidgetStatesController(), style: TextButton.styleFrom(foregroundColor: const Color(0xff007aff), disabledForegroundColor: const Color(0xff8e8e93), textStyle: const TextStyle(fontSize: 18), padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12)));",
       'positive-icon-null':
           "final a = TextButton.icon(icon: null, label: const Text('Save'), onPressed: null);",
-      'extra-clip':
+      'positive-clip':
           "final a = TextButton(child: const Text('Save'), onPressed: null, clipBehavior: Clip.hardEdge);",
-      'named-icon':
+      'positive-icon':
+          "final a = TextButton.icon(icon: const Icon(Icons.save), label: const Text('Save'), onPressed: null, iconAlignment: IconAlignment.end);",
+      'positive-icon-omitted':
           "final a = TextButton.icon(label: const Text('Save'), onPressed: null);",
       'label-alias': "final a = TextButton(label: 'Save', onPressed: null);",
     };

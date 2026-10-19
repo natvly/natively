@@ -1,14 +1,330 @@
 # Stage 2 — First TextButton implementation
 
+## Lazy-entry amendment implemented and H4 accepted — 2026-10-19
+
+**H4 public-runtime acceptance passes on Android API 37, Android API 36 and iOS 27.**
+This supersedes the BLOCKED status below. The removal blocker was resolved by the
+owner-approved [ADR-0026 lazy-viewport entry amendment](../adr/0026-coherent-native-replacement-publication.md#proposed-amendment-lazy-viewport-entries-in-coupled-removal-2026-10-18)
+(accepted 2026-10-18, ABI v5 kept). The demo, test assertions and guard
+semantics are unchanged. Gate-by-gate evidence is in the ADR. The earlier Android
+blockers (rejected input, input-dispatch ANR) did not recur on the freshly booted
+emulators.
+
+| Flow | Device | Result |
+| --- | --- | --- |
+| `nativeTitleIconPublicDemo`, target `lib/text_button_demo.dart` | Pixel_10_Pro, API 37 | 1 test / 0 failures, 20.8 s, `PUBLIC_COMPLETE checkpoints=11` |
+| same | Pixel_9_Pro, API 36 | 1 test / 0 failures, 21.4 s, `PUBLIC_COMPLETE checkpoints=11` |
+| `ControlTests.testNativelyNativeTitleIconPublicFlow` + `RunnerTests.testNativeTitleIconPublicInspection` | iPhone 18 Pro Max, iOS 27.0 | driver 57.1 s, observer 69.3 s, both pass; 3,412 frames, 6 phases, final 5/2 |
+
+Environment notes, so they are not mistaken for product results. The first API 37
+attempt could not start instrumentation ("UiAutomationService already registered",
+cleared by `adb reboot`). A second attempt used the wrong entrypoint
+(`text_button_acceptance.dart`); the H4 flow requires `text_button_demo.dart`.
+
+The same pass fixed the cause of an iOS test-host crash in
+`testPublicationStageKeepsRealCandidateUnpublishedThroughContentReady`
+(`drawableEvents[0]` on an empty array). Several RunnerTests Dart-side handlers
+treated the provisional pre-push generation-1 metrics as authoritative. That
+predates the [pre-push chrome correction](stage_2_native_app_bar_api_preimplementation.md#pre-push-chrome-handoff-correction--2026-10-13)
+and conflicts with `acceptsReady` (authoritative geometry, generation > 1).
+Those handlers now arm readiness only from authoritative metrics, and the
+DRAWABLE read uses `XCTUnwrap`. A real host defect also surfaced: `viewIsAppearing`
+force-published a new generation on every re-appearance, so re-attaching a staged
+route invalidated its readiness. Only the first authoritative appearance is now
+forced. Two fixture requirements are documented in place of
+being treated as failures: `testMountedPublicationRecoversOneWithheldPublishedEvent`
+needs `lib/navigation_retirement_main.dart` with
+`--dart-define=NATIVELY_GATE_E_RECOVERY=true`, and
+`testMountedRetirementRecreatesAWhileOldOwnerIsHeld` passes alone but shares
+disposal counters with that test when run in the same app process.
+
+Existing abstractions inspected: `NativeControlRootElement` publication admission
+and scoped projection; bootstrap's pending-PUBLISHED proof; both hosts' PUBLISH
+validators and `applyDecodedMutations`; `NativelyScrollView.insertContentChild`;
+`NativelyRouteViewController` metrics publication. Reason a new abstraction is
+necessary: none.
+
+Ownership analysis: Dart owns lazy entry selection and layout; Natively owns
+admitting entries into the scoped publication; UIKit/Android own view
+attachment, scroll offset and drawing. For the metrics fix: UIKit owns appearance
+callbacks; Natively must not mint a new generation from a callback that carries no
+environment change.
+
+**Previously failing native suites, resolved 2026-10-19.** Each failure was
+confirmed to have an identical baseline without this session's host edits. All
+13 were then resolved: 12 were stale tests, and one exposed a host defect.
+
+| Suite / test | Cause | Resolution |
+| --- | --- | --- |
+| Android `testEndToEndEnvironmentLifecycleAcceptance`, `testAndroidSampleEnvironmentAndDeduplication`, `testAndroidBridgeGetEnvironment`; iOS `testSampleEnvironmentAndDeduplication`, `testEndToEndEnvironmentLifecycleAcceptance` | Expected the legacy 176-byte root payload | Updated to the accepted [ADR-0016 Phase 15A](../adr/0016-environment-viewport-insets-and-directionality.md#phase-15a-amendment--accepted-2026-10-09) root NATE v3 (192 bytes, version 3, reserved zero; a 176-byte root query buffer is rejected) |
+| Android `retainedPagePresentsNativeSheetAndRestoresPresenterInput` (and the sibling `exercisePageGo` handler) | Sent `ready` for metrics published after BEGIN | Same rule as the already-updated sibling test: post-BEGIN viewport metrics do not restart readiness |
+| iOS `testConfiguredButtonAdmissionPreparationAndRetainedUpdates` | Asserted `UIButton.Configuration` and a `.touchUpInside` action; TextButton deliberately uses the traditional system button with `.primaryActionTriggered` | Asserts the traditional API. Contact-time style updates keep the highlight and identity; disabling is a separate update whose press state UIKit owns |
+| iOS `testNativeAutofillHintsLifecycleAndEditEventPath`, `testNativeTextInputClassesTraitsAndBinaryEvents`, recycling `testCanonicalRangeReplacementReusesAndScrubsCompatibleViews` (event) | `UIControl.sendActions` needs a running `UIApplication`, which the package runner lacks | Tests invoke the control's registered actions directly; hosted RunnerTests still use `sendActions` end to end |
+| iOS recycling (background) | Asserted `nil`; iOS 27's fresh `UILabel` default is `.clear` | Asserts recycled equals a fresh label |
+| iOS `testNativeTextFieldStylingPreservesEditorIdentityAndEditingState` | Requested focus for a field never attached to a window | Field is attached under a mounted root in a key window; focus and editing state arrive in one batch |
+| iOS `testClipboardCAbiFunctions` | UIKit denies system-pasteboard reads to the non-application package runner (`PBErrorDomain 13`) | Skips only when a UIPasteboard round-trip itself fails; hosted `testSelectableTextAndClipboardUseRealUIKit` covers the C ABI and passes |
+| iOS `testScrollingReverseAndRtlMapping` | **Host defect.** The batch for scroll-mapping properties opened only after the first such property was applied, and UIKit callbacks from intermediate geometry overwrote Dart's logical offset (an axis change reset 300 to 0) | The host now opens the batch before the first mapping change. `NativelyScrollView.applyHostMapping` marks mapping-driven scroll callbacks as non-user, and `endHostBatchUpdate` reapplies the logical offset once |
+
+Ownership for the scroll fix: Dart owns the logical offset; Natively owns the
+axis/direction/extent mapping and reapplies the offset at batch end; UIKit owns
+genuine user scrolling, which is unaffected.
+
+Results after the fixes (iPhone 18 Pro Max / iOS 27.0, Robolectric): `NativelyIos`
+package 120 passed, 1 skipped (clipboard, as above), 0 failed. Android unit 203/0.
+Hosted RunnerTests for scrolling, clipboard, text input, publication and
+prepublication: 9 passed, 1 opt-in skip (`testPublicationOpenPreservesAcceptedNativeScrollInScene`
+requires an external scroll driver, unchanged since HEAD). The iOS H4 paired flow
+passes again after the scroll fix: driver 56.8 s, observer 68.7 s.
+
+## Independent Pixel 10 H4 continuation — 2026-10-13
+
+**Android H4 public acceptance remains BLOCKED; production readiness is not
+claimed.** This continuation supersedes the earlier conditional Stage 3 ordering:
+H4 was exercised independently on the owner's existing Pixel_10_Pro, Android 17
+/ API **37**, without changing emulator configuration or rerunning iOS/native
+unit acceptance. The actual public demo's initial frame was visually inspected.
+
+Two complete-method attempts reached real quick taps and a hold, then failed
+RTL (**23.705** and **23.185 seconds**, each one test / one failure). The
+failure frame reported Dart `rtl`, while all native controls remained LTR.
+Counter's template manifest omitted `android:supportsRtl="true"`;
+[Android requires this capability for RTL APIs](https://developer.android.com/guide/topics/manifest/application-element#supportsRtl).
+Enabling it and verifying the existing
+CLI project-generation path resolves that configuration failure without native
+host or button changes.
+
+The corrected complete-method run (**38.269 seconds**, one test / one failure)
+passed rich title/icon metrics, quick taps, hold callbacks, RTL, foreground
+updates/clearing, disabled/re-enabled state, icon clearing/restoration, plain/rich
+title transitions, outline setting/clearing, native focus, retained contact-time
+style updates and genuine scroll cancellation. It then failed the unchanged
+**Removed native resources** assertion. The failure frame still displays
+`Remove content action`, and logcat independently records:
+
+`Bad state: Coupled removal changed retained native structure.`
+
+The first matching exception is at 08:09:49.929 device time in
+`NativeControlRootElement._captureCoupledRemovalGeometry.visit`
+(`native_control.dart:1087`), before native publication. This establishes a
+Natively publication failure, not a failed RTL tap or missing initial frame.
+The exact retained structure discrepancy has not been isolated. ADR-0026's
+accepted no-slot clarification explicitly does not admit changed retained
+structure; its guard and removal assertion remain intact. No production
+publication change, demo workaround or assertion weakening is made here.
+Removal, restoration and the final callback remain unverified in this H4 flow.
+Resolving the discrepancy must preserve that accepted boundary; any widening
+requires an owner-approved architectural amendment.
+
+The independent Stage 3 Android flow subsequently passed on the same API 37
+device: one test / zero failures / 37.174 seconds, including RTL and rendered
+feedback for all four IconButton profiles. That does not substitute for H4
+removal acceptance or the previously specified API 36 evidence. The three
+existing fake-measurement-adapter analysis errors remain separate and their
+source files unchanged.
+
+Diagnostics are outside the repository at
+`/tmp/natively-icon-feedback-timing-20261013/`: `h4-rtl-corrected-public.txt`,
+`h4-corrected-logcat.txt`, `h4-removal-failure.png` and earlier RTL captures.
+Focused template test/analysis, formatting and whitespace checks pass.
+ADR-0036 stays Proposed/BLOCKED. No staging, commits or pushes.
+
+### Removal discrepancy isolated — 2026-10-18
+
+**Root cause established in Dart; the fix needs an owner-approved ADR-0026
+amendment.** The demo's content action is a direct child of a `Column` item in
+a lazy `ListView`, so the physical publication boundary is the scroll host.
+Removing it shrinks that item. When the shrink lets a later lazy row enter
+the viewport in the same frame, that row is materialised as a new child of the
+retained boundary. `_captureCoupledRemovalGeometry` then sees boundary children
+`[…, removed, …]` → `[…, entered]` and throws
+`Coupled removal changed retained native structure.`, as ADR-0026's coupled-removal
+clarification requires ("does not admit changed retained structure").
+
+A disposable Dart reproduction (session-bound `NativeControlRoot`, 200-unit
+viewport, `cacheExtent: 0`, 50-unit rows; removing the third row's first child
+brings a new bottom row into view) throws the identical error from
+`resolvePublicationBoundaries` without any native host. Retained IDs, frames and
+the removed ID behave exactly as in the existing accepted removal case; only the
+entering lazy sibling differs. This explains the platform split. Whether a row
+enters depends on viewport height and scroll offset (the Android flow scrolls
+before removal), not on Android-specific Natively behaviour.
+
+No production publication change, guard weakening or demo workaround was made.
+Options requiring an owner decision: (a) admit lazy-viewport entries into the
+same coupled PUBLISH as retained reflow, analogous to ADR-0026's insertion
+"publish the insertion and any coupled reflow together"; or (b) decline
+publication admission when retained structure changes, so the frame follows the
+ordinary canonical commit path. Both widen the 2026-10-12 clarification.
+Option (a) is drafted as a
+[Proposed ADR-0026 amendment](../adr/0026-coherent-native-replacement-publication.md#proposed-amendment-lazy-viewport-entries-in-coupled-removal-2026-10-18)
+awaiting owner review; nothing is implemented. Until
+one is approved, any session-bound removal in a lazy list that reveals a new row
+fails explicitly. Android H4 acceptance stays BLOCKED.
+
+The same pass corrected two stale cases in
+`packages/natively/test/text_button_public_api_test.dart`, which predated the
+admitted surface. `clipBehavior` (H1–H3 inventory) and both a non-null `icon` and an
+omitted `icon` (H4; Flutter 3.47 declares `Widget? icon`) now compile and construct.
+Ineligible icon content still fails when native content is resolved, which the
+existing projection tests cover.
+
+## Native-first H4 completion — 2026-10-12
+
+**Owner-approved native-first scope implemented; iOS public runtime PASS;
+Android public-runtime acceptance BLOCKED. Full production readiness is not claimed.**
+
+Pixel 10 continuation (2026-10-13): the owner's existing `Pixel_10_Pro` runs
+Android 17 / API 37, not API 36. The requested ordering required the complete
+Stage 3 public flow to pass before running H4. Stage 3 reached genuine action
+reordering and standard IconButton rendered feedback, then failed the filled
+profile's rendered-feedback assertion (one test / one failure / 59.568 seconds).
+A diagnostic retry could not complete Activity launch within 45 seconds (one
+test / one failure / 47.563 seconds). Independent System UI/launcher multi-second
+frames and an already-running Clock launch taking 10.875 seconds established
+degraded system responsiveness. The filled-feedback cause remains unresolved;
+no production correction is inferred from it. **No new H4 public run was made.**
+Prior H4 iOS/native-unit evidence and Android attempts remain unchanged; neither
+Stage 3 nor H4 is eligible for final completion review. See the
+[Pixel 10 continuation](stage_2_native_app_bar_api_preimplementation.md#existing-pixel-10-android-continuation--2026-10-13).
+Logs/captures are outside the repository at
+`/tmp/natively-pixel10-acceptance-20261013/`; no emulator configuration changes,
+staging, commits or pushes were performed.
+
+Android recovery continuation: the existing API 36 control AVD was not running.
+It was launched once with its existing configuration and `-no-snapshot-save`,
+without wiping data or changing graphics settings. Before launching Counter,
+the unrelated Clock application displayed a visually inspected **System UI isn't
+responding** dialog. Current logcat independently records System UI PID 937
+failing to complete startup at 23:51:30 on 2026-10-12 (error ID
+88399027-8f29-42cf-9180-f99392a89e03). Window/input diagnostics identify the
+System UI ANR dialog as the focused input window; Counter has no running process.
+The health gate therefore fails and no new application acceptance attempt is run.
+`dumpsys activity lastanr` reports no ANR since boot, despite this directly captured
+logcat/window/rendered evidence; that command alone is not the health verdict.
+
+The device is Natively_Phase15E_Pixel9Pro_API36_Control_20261011, API 36 Google
+Play 16 KiB arm64 image revision 7, emulator 37.2.12.0. Existing graphics selected
+gfxstream/ANGLE Vulkan SwiftShader. Host checks report 52 GiB free disk and 52%
+system-wide memory free. Graphics/compositor CPU load is recorded, but its causal
+role in the startup failure is unproven; no graphics workaround is applied.
+The installed APK SHA-256 matches the local build exactly:
+`0ae835d308f240588de870c424c8edb52683dbcd72391d90117a54dc7aabcc5f`.
+Its kernel includes text_button_demo.dart and the native-content demo labels.
+No production code or test harness is changed by this continuation. Attempt 10's
+configuration-wait issue remains distinct from the independently established
+environmental failure; attempts 11–12 are not assigned an exclusive cause.
+The three root-analysis errors at benchmark/flex_benchmark.dart:30,
+benchmark/text_measurement_benchmark.dart:32 and
+test/layout/text_measurement_regression_test.dart:17 reproduce unchanged; those
+files match HEAD. Diagnostics and the inspected Clock frame are outside the repo
+at /tmp/natively-h4-android-recovery-20261012. H4 remains blocked on the complete
+Android public flow and final analysis gate; no readiness status is promoted.
+
+The latest owner direction supersedes the stopped passive-content and custom-feedback
+proposals preserved below. [ADR-0037 H4](../adr/0037-button-content-projection-and-native-fitting.md#h4-native-first-title-image-and-styling-completion--accepted-scope)
+now admits plain/native-representable single-line rich Text and real TextButton.icon,
+including retained non-layout component/inherited wrappers. Row/Column/Padding/Stack
+and arbitrary layout content fail explicitly before publication. No passive-content
+host, custom opacity/ripple, replacement control or new interaction owner is implemented.
+
+Existing abstractions inspected: _TextButtonElement/projected adapter; scoped child
+completion; NativeControlElement/root/property diff; intrinsic service/context/cache;
+FlattenedText/native attributed builders; CLI asset sync/font resolvers; optional
+FFI bindings/codecs; both measurement/configuration hosts, Phase A and retirement.
+Reason new values are necessary: IconData/resource metadata, admitted native style
+values and typed v5 title/image metrics were absent. They extend existing owners.
+The small shipped Icons catalogue contains save/check/arrow_back with actual licensed
+MaterialIcons bytes; it does not claim the complete Flutter catalogue.
+
+Ownership analysis: Dart owns immutable configuration, retained component lifecycle
+and final structural geometry; Natively owns validated projection/resource identity,
+metric caching and canonical publication; UIKit/Android own native title/image
+arrangement, input, focus, accessibility and feedback. Platform requirement being
+satisfied: only native-managed content receives authentic system fade/ripple.
+Existing ownership is sufficient with the additional native content descriptors.
+No second renderer, scheduler, layout, environment, navigation or resource channel.
+
+Implementation: configuration-nil system UIButton uses setTitle/setAttributedTitle/
+setImage and public content/title/image insets, with sparse retained setters.
+MaterialButton uses Spannable title, icon/tint/size/gap/gravity and its managed
+background/ripple. Measurement and live configuration share those descriptors.
+Zero-size glyphs validate the registered face/scalar and return an empty native
+image without raster allocation; missing/ambiguous resources fail before live change.
+CLI font packaging validates hashes/paths/static faces; existing native resolvers
+retain glyph images in bounded 16 MiB caches tied to host generation. Optional
+measurement v5/mapping 3 carries native title/icon metrics, not composed chrome;
+v1–v4, mutation ABI v5 and both NATE formats remain unchanged.
+
+The complete current [API inventory](../API_FIDELITY.md#approved-expansion-verification-boundary)
+classifies both constructors, all 25 ButtonStyle fields, all 29 styleFrom arguments
+and transitive Icon/IconData/IconTheme/border/density contracts. Seventeen style
+fields/twenty styleFrom inputs are implemented. Pointer cursors, native elevation,
+IconTheme/variable-font/fallback and value-animation helpers remain named deferrals;
+Flutter ink/layer/shadow/feedback timing and arbitrary child layout are not admitted.
+Explicit padded targets occupy the native control rectangle; default metrics,
+truncation, linear scale and appearance remain native deviations. No ignored argument.
+
+| Gate / focused evidence | Result |
+|---|---|
+| Independent UIKit reference | PASS: 1 test, 0 failures, 14.736 s; configuration nil, plain/attributed title and native image. Genuine held/released frames visually inspected. Probe image is not bundled-glyph proof. |
+| Independent Android Material reference | PASS: 1 test, 0 failures, 7.65 s; plain/bold attributed title and native Drawable, genuine held/released frames inspected. |
+| Resources/service/projection/wire | PASS: 13 asset-sync cases, 86 service/bootstrap cases, 54 projection cases; optional-binding/legacy-wire checks and 5 independent v5 golden/error cases including zero size. Counts are per suite, not an aggregate of overlapping runs. |
+| Pinned Flutter conformance | PASS: 10 H4 cases on Flutter 3.47.2 / Dart 3.13.2 revision d3b14c876900e553bc736ca19295fc09e3853e8e. Precedence, gap/order (including 18-point 48/7 gap), density, target, side/shape/clip/role; unchanged 23 H1–H3 cases reused. |
+| Native fitting/configuration | PASS: 15 UIKit methods, 0 failures, 4.074 s; 20 Android methods, 0 failures, 4.265 s. Rich/glyph fit, malformed wire/resource, retained sparse updates, shape/clip/AX and clearing. |
+| Public iOS | PASS: hosted RunnerTests.testNativeTitleIconPublicInspection, 1 test/0 failures/75.424 s, paired genuine-input ControlTests.testNativelyNativeTitleIconPublicFlow, 1 test/0 failures/56.025 s. iPhone 17 Pro / iOS 26.0 (A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B). Actual real bundled glyph + rich title, quick taps/holds, RTL, foreground, disable/clear, outline/focus, contact update, scroll cancellation, remove/restore and current callbacks (final saves 5/long 2). 4,133 observed frames, six phases, zero identity failures; current passed frame set 1–22 visually inspected. |
+| Public Android | BLOCKED: nativeTitleIconPublicDemo on Pixel 9 Pro / API 36 Google Play arm64 rev 7. Final attempt 12: 1 test / 1 failure / 54.416 s; Android rejected the first quick-touch DOWN (UiAutomation.injectInputEvent returned false), before the callback/remaining flow. Its initial rendered screenshot is blank despite populated native registry assertions, so visible presentation is also unproven in that attempt. Attempt 10 reached actual quick/hold content then failed an immediate RTL assertion (configuration completion wait added); attempt 11 exceeded quick-input timing and ended with a 6,038 ms input-dispatch ANR. System UI/system-server multi-second stalls are independently recorded, but the ANR's Natively versus environment cause is not established. No full Android runtime pass claimed. |
+| Affected final gates | PASS: affected package/demo analysis, 369-file formatting, 12-package architecture (zero violations), six hygiene suites. Root analysis separately FAILS on three pre-existing unrelated fake IntrinsicMeasurementService adapters; not changed by H4. 136 local documentation links and whitespace pass; five unrelated file hashes and the empty index match the initial snapshot. |
+
+The public iOS contact frames show both real icon and attributed title fading and
+restoring under UIKit. Observed held alpha approximately 0.2 is evidence, not a
+constant or timing contract implemented by Natively. No custom fade is introduced.
+Historical iOS attempts with four input failures and a disabled AX mismatch remain
+separate from the corrected passing pair. Android's initial direct-unit sparse-write
+failure was corrected by defaulting content/icon/shape change flags to the existing
+resourceChanged flag; normal host calls already pass exact diffs. The final 20-method
+result above passes. The quick-input helper no longer captures a blocking screenshot
+between DOWN and UP; held captures only occur for deliberate long holds. It sends
+quick events through the normal asynchronous Android input path, checks their
+bounded elapsed time and sends UP in finally. Sample checks await the committed
+Dart-driven native configuration before asserting all existing identities/values.
+These input/wait corrections do not bypass callbacks or weaken native assertions.
+
+Android attempts 7/8 installed the default text-selection entry point after a
+unit-only build replaced the APK; they are setup failures, not TextButton evidence.
+Subsequent builds explicitly select lib/text_button_demo.dart. Attempt 10's genuine
+rich-icon held/released images were visually inspected: actual bundled glyph and
+bold title, native pressed Material feedback and restoration. They prove that
+partial interaction, not the remaining RTL/style/focus/scroll/removal acceptance.
+No full Android conclusion can be drawn from those frames. Attempt 12's 23.504 s
+launch and independent System UI dispatch stalls (up to 3.651 s in the captured
+window) establish concurrent instability, not exclusive emulator fault. The final attempt's blank initial frame is a separate observed presentation failure,
+not successful rendering inferred from registry state. The
+input-dispatch ANR is retained as unresolved; no native/runtime architecture was
+changed to compensate. Bounded retries end here; the remaining requirement is a
+complete genuine-input public flow on a responsive API 36 environment.
+
+Diagnostics/source copies/xcresults/screenshots/recordings remain outside the repo:
+/tmp/natively-h4-native-title-20261012 and the independent Android reference at
+/tmp/natively-h4-native-title-android-20261012. These are temporary diagnostic
+artifacts, not a durable evidence-directory claim. Earlier failed/obsolete frames
+and launches do not count as passing acceptance. Production readiness requires the
+remaining public Android flow and a green final project gate or an owner-approved
+baseline exclusion. H1–H3 evidence is reused; no AppBar, ADR-0036 or other variant
+started. No staging, commit or push.
+
 ## Current continuation: coordinated production-ready TextButton
+
+Historical H1–H3 continuation; superseded only by the native-first H4 status above.
 
 **Status: approved H1–H3 implemented; shared removal/publication correction
 VERIFIED and both complete expanded native flows PASS (2026-10-12).**
 The 2026-10-11 owner instruction accepts the exact styled-text v4 schema,
 non-layout component wrappers and ordinary styling/interactions in
 [ADR-0037 H](../adr/0037-button-content-projection-and-native-fitting.md#h-expanded-button-contract--partially-accepted).
-H4 contains the one remaining concrete resource/v5, composed-host and
-public-semantic proposal. Those dependent APIs are unapproved; they do not stop
+H4 contains the coordinated resource/v5, stable-control composed-content and
+public-semantic proposal, conditionally approved on 2026-10-12 with G-H4.0 first.
+That native gate FAILED; dependent H4 implementation is stopped. No dependent
+API is admitted by the conditional approval; this does not stop
 independent H1–H3 implementation. Full TextButton production readiness is not
 claimed. The completed first-slice record below is historical and preserved.
 
@@ -24,8 +340,8 @@ the example/fixture separation and quick-tap correction are recorded next.
 | Component wrappers | Implemented scoped Element child inflation and normal ComponentElement lifecycle, validating the current plain Text terminal before physical registration. No layout terminal is dropped. Added lazy-mount initial completion through the existing adapter; no engine/queue change. |
 | Styling/theme/state/focus | ButtonStyle, TextButtonTheme/Data, ThemeData aspect, WidgetStateProperty/controller, styleFrom, property resolution, Dart size constraints/alignment and native event/focus mappings implemented. Caller-owned inputs detach without disposal. Complete iOS and Android expanded flows now pass, including removal and final continuing input. UIKit pointer/hardware-key coverage is not established. |
 | Deterministic/reference checks | 23 expanded Flutter cases PASS (reused). 18 public/wire cases, 24 projection cases including five unsized layouts and lazy removal, 245 shared regressions, 19 Android measurement tests, 10 distinct UIKit fitting cases and 12-package architecture checks PASS. Native mounted acceptance is recorded separately below. |
-| Unapproved content/public choices | H4 supplies exact glyph-resource/v5 fields, native composed-content strategy and shape/hit/role/render limitations. No icon fields encoded into accepted v4; no composed host or extra public parameter implemented. |
-| Final completion | Bounded shared publication repair and full native runtime acceptance pass. H4 remains unapproved, AppBar BLOCKED and ADR-0036 Proposed/BLOCKED; whole TextButton production readiness is not claimed. Independent release and hygiene checks are recorded separately. No staging/commit/push. Routine logs are outside the repository; historical evidence is unchanged. |
+| H4 gated content/public choices | H4 conditionally approves exact glyph/rich/chrome v5, stable-control composition and shape/hit/role limitations, subject to G-H4.0. The proposed passive composition FAILED UIKit rendered-feedback verification. No icon fields encoded into accepted v4; no H4 composed host or extra public parameter implemented. |
+| Final completion | Bounded shared publication repair and full native runtime acceptance pass. H4 implementation is stopped at failed G-H4.0, AppBar BLOCKED and ADR-0036 Proposed/BLOCKED; whole TextButton production readiness is not claimed. Independent release and hygiene checks are recorded separately. No staging/commit/push. Routine logs are outside the repository; historical evidence is unchanged. |
 
 Existing abstractions inspected: Element/ComponentElement scoped child inflation;
 NativeControlElement/root event/focus/materialisation ownership; Theme/MediaQuery/
@@ -40,6 +356,305 @@ frames; Natively owns projection, cache/transport and one canonical transaction;
 UIKit/Android own native views, internal content, input, focus eligibility and
 feedback. Styled detached fitting must describe the displayed control. Existing
 ownership is sufficient; approved H1/H2 extend its inputs/terminal selection.
+
+### H4 native feasibility gate — 2026-10-12
+
+**G-H4.0 FAILED; H4 implementation stopped under the owner's mandatory gate.**
+The coordinated proposal was conditionally approved, not accepted as empirical
+proof. A disposable copy of the existing UIKit Control project/test infrastructure
+ran on iPhone 17 Pro, iOS 26.0, simulator
+`A0A9D995-A770-4D4B-BC0F-1CA93F3B8F2B`, built with the installed Xcode/iOS 27 SDK.
+The fixture used three traditional `UIButton(type: .system)` controls with
+configuration nil: a native title/image reference, a proposed passive compartment
+with two ordinary UILabels, and a compartment with an UIImageView plus two
+UILabels. Each proposed-wrapper candidate contained the real UIButton and its
+noninteractive content compartment as siblings, exactly the proposed native
+hosting boundary. All were in one UIScrollView with immediate touch delivery.
+The SF Symbol was only a native probe image, not an H4 glyph-resource admission.
+
+XCUITest delivered a 1.5-second hold/release and a quick tap to each control.
+`testGatherNativeContentFeedback` completed one collection test, zero failures,
+14.158 seconds; that result means **capture succeeded, not G-H4.0 passed**.
+Intermediate frames were captured after 0.350–0.366 seconds of continuous native
+contact. The visible screen recording was inspected independently of the
+window captures. Configuration stayed nil, center hit tests reached the actual
+UIButton, rest/held object identities matched, and each control delivered two
+touchUpInside events. These facts did not make the passive content fade.
+
+| Independently compared measured control rectangle | Observed rendered result |
+|---|---|
+| Native title/image reference | Visibly faded; 9,050 changed pixels. Held text/icon contrast against white was approximately 20% of its resting value. This is observed evidence, not a feedback constant to implement. |
+| Two passive UILabel children | No visible fade; zero changed pixels in its own rest/held rectangle, contrast unchanged. |
+| Passive image plus two UILabel children | No visible fade on either image or text; zero changed pixels in its own rest/held rectangle, contrast unchanged. |
+
+The retained system control owns contact and fades its native-managed content;
+the sibling compartment's pixels do not participate. The proposed passive hosting
+boundary therefore fails the required authentic composed-content feedback even
+with correct hit testing and highlighted state. No custom alpha, animation,
+touch forwarding, replacement control or renderer was added. This rejects this
+candidate; it is not a claim that every possible native mapping was investigated.
+
+| H4 gate | Current result |
+|---|---|
+| G-H4.0 | FAILED on UIKit composed-content rendered feedback. Cancellation, scroll initiation, long-press semantics, disabled/focus/accessibility checks and Android feasibility remain BLOCKED/not executed after the first failure. Quick tap and hold/release input were collected; complete interaction acceptance is not claimed. |
+| Resources/wire | BLOCKED; no H4 bundled glyphs or optional measurement v5 implemented. |
+| Composition/layout | BLOCKED; no production composed-content host implemented. |
+| Public API conformance | BLOCKED; existing pinned audit retained, no H4 public extension implemented. |
+| Native configuration/fitting | BLOCKED for H4; unaffected H1–H3 evidence retained. |
+| Real public runtime, both platforms | BLOCKED for H4; independent native feasibility is not public-runtime acceptance. |
+| Shared family contract | BLOCKED for H4 additions; existing retained-update checks/evidence unchanged. |
+| Final affected gates | BLOCKED for H4 completion; documentation whitespace, links and preservation checked only. |
+
+Existing abstractions inspected: UIKit Control/XCUITest harness;
+NativelyMeasurementHost default-system configuration and retained setters;
+existing scroll touch delivery; MaterialButton profile and existing registry/
+NativelyViewGroup composition proposal. Reason a new production abstraction is
+necessary: none established; the disposable probe is evidence only. Dart owns
+declared configuration and structural layout; Natively owns projection, native
+registration and publication; UIKit/Android own interaction and feedback. The
+candidate cannot extend UIKit's content feedback to the passive compartment
+through the tested ownership mapping. Existing H1–H3 ownership remains intact.
+
+Diagnostics, probe source, xcresult, PNGs, observations, screen recording and
+pixel comparison are outside the repository at
+`/tmp/natively-h4-feasibility-20261012/` (temporary, not durable repository
+evidence). The settled capture/result set is authoritative; an earlier build
+failed on a renamed SDK rectangle-string API and initial diagnostic snapshots
+were taken before the reference fade settled. Neither attempt was a native-gate
+verdict. No existing acceptance programme was rerun.
+
+Flutter API verified: reuse the complete H4 inventory in ADR-0037 against Flutter
+3.47.2 / Dart 3.13.2; no public API changed. Intentional deviations remain
+proposals and are not newly admitted. Owner decision: reconsider the failed
+composed-feedback architecture/requirement before resuming H4. Do not silently
+narrow ordinary Widget composition or implement synthetic feedback. No H4
+production/API/ABI/resource changes, staging, commits or push.
+
+### H4 inside-control feedback alternatives — 2026-10-12
+
+**Investigation complete; automatic descendant feedback FAILED. H4 remains
+BLOCKED. The fallback below is a proposal, not an implementation or approval.**
+The earlier sibling-hosting failure is preserved and was not repeated as a new
+experiment. Two new disposable UIKit Control copies tested passive descendants
+inside a retained `UIButton(type: .system)`, configuration nil: first inside a
+nested UIView compartment, then as direct UILabel/UIImageView subviews. Each
+copy used the same independent traditional title/image reference, ordinary text
+and mixed image/text candidates, on the same iPhone 17 Pro/iOS 26.0 simulator
+identified above. No highlight colour/image, opacity, tint dimming or custom
+feedback was assigned. The template image inherited the actual button's tint.
+
+XCUITest supplied genuine 1.5-second holds/releases and quick taps. The nested
+collection completed one test, zero failures, **17.118 seconds**; the verified
+direct-child collection completed one test, zero failures, **14.224 seconds**.
+These counts prove collection, not feedback acceptance. Held captures followed
+0.350–0.366 seconds of continuous contact. The recorded intermediate frames and
+released XCUITest screenshots were inspected, independently of highlight flags.
+
+| Candidate, tested nested and direct | Rest → held → released observation |
+|---|---|
+| Independent native title/image reference | Visible native fade: 9,050 changed pixels in its measured button rectangle; held/rest ink contrast approximately 0.20. Released rectangle matched its rest pixels exactly. The ratio is a measurement, not an implementation constant. |
+| Two ordinary UILabel descendants | Zero changed rest/held pixels; contrast ratio 1.0; released rectangle matched rest. |
+| UIImageView and two UILabel descendants | Zero changed rest/held pixels; contrast ratio 1.0; released rectangle matched rest. |
+
+All actual UIButton identities remained stable, configuration remained nil,
+center hit tests reached the control and each delivered two touchUpInside events.
+The button's alpha remained 1 and effective tintAdjustmentMode remained normal.
+Its passive labels/images remained unhighlighted, alpha 1 and normal tint mode
+during contact. This proves no automatic feedback for these tested descendants;
+it does not establish impossibility for every supported UIKit strategy. Complete
+cancellation, scrolling, disabled, focus and accessibility acceptance was not
+run after this feedback failure. No Android runtime pass is claimed here.
+
+The settled nested source/captures/result/recording are at
+`/tmp/natively-h4-inside-20261012/`; the verified direct-child equivalents are at
+`/tmp/natively-h4-direct-20261012/`, including
+`verified-direct-feedback.xcresult`, `verified-native-contact.mov`, rendered
+comparisons and released attachments. An initial copied direct test accidentally
+launched the nested app identifier; its result is excluded. The corrected test
+launches `com.natively.h4direct`. These diagnostics are temporary, outside the
+repository; existing durable evidence is unchanged.
+
+**Public UIKit contracts, automatic versus coordinated:**
+
+| Public mechanism | Established contract and boundary |
+|---|---|
+| [UIControl.isHighlighted](https://developer.apple.com/documentation/uikit/uicontrol/ishighlighted) | Native control touch handling changes its own state. The inside probes do not show propagation to arbitrary descendant appearance. |
+| [UILabel.isHighlighted](https://developer.apple.com/documentation/uikit/uilabel/ishighlighted) and [highlightedTextColor](https://developer.apple.com/documentation/uikit/uilabel/highlightedtextcolor) | Explicit label state and a non-nil highlighted colour provide label-specific rendering. Neither input was automatically supplied by UIButton. Coordinating them would be Natively work, not inherited system fade. |
+| [UIImageView.isHighlighted](https://developer.apple.com/documentation/uikit/uiimageview/ishighlighted) | Selects normal/highlighted image content. Apple's [image discussion](https://developer.apple.com/documentation/uikit/uiimageview/image) additionally describes default image highlighting when highlightedImage is nil; neither description establishes automatic parent-state propagation or general child fade. Here the image state stayed false. Explicitly setting it is a separate, untested coordination strategy. |
+| [tintAdjustmentMode](https://developer.apple.com/documentation/uikit/uiview/tintadjustmentmode-swift.property) | Effective mode inherits through ancestors; dimmed changes effective tint and notifies tint-aware views. UIButton did not switch it during these presses. Explicit dimming is not the system press transition and does not supply feedback for every explicitly coloured label or arbitrary decoration. |
+
+**One recommended candidate: retained control with native-local content
+presentation.** Keep the passive compartment inside UIButton on iOS and within
+the existing proposed stable native host beside MaterialButton on Android.
+Keep control-managed title/image projection wherever representable; ordinary
+multi-view children retain Dart layout and native child objects. Containment in
+UIKit's managed titleLabel/imageView was not adopted: their public content APIs
+do not establish a general-purpose composition container/fitting contract.
+Manipulating their UIKit-owned geometry to borrow internal feedback would need
+a separately justified ownership mapping, not a screenshot workaround.
+
+On iOS, the smallest supported animation route is the existing
+`NativelyConfiguredButton.isHighlighted` observer plus the passive compartment's
+alpha. Native highlight entry supplies the pressed appearance immediately;
+native highlight exit requests restoration through public
+[UIView.animate](https://developer.apple.com/documentation/uikit/uiview/animate(withduration:delay:options:animations:completion:)),
+with zero delay and interaction/current-animation options. UIKit executes the
+interpolation, using [documented animation options](https://developer.apple.com/documentation/uikit/uiview/animationoptions);
+Natively must choose an explicitly approved endpoint, duration and curve.
+There is no verified public system-button fade recipe to reuse. No Apple's
+private constants are inferred from the measured reference. This would be
+**UIKit-executed custom content feedback**, not automatic UIButton feedback.
+No fallback code, animation or manually coordinated child highlight was added.
+
+Only actual native state transitions would request presentation changes, not
+Dart events, parent rebuilds or configuration reapplication. A newly attached
+compartment must reflect current native state once; compatible updates must not
+restart feedback. UIKit keeps contact, cancellation, scrolling and focus;
+existing native disable/removal paths terminate interaction. The compartment
+is passive, with one control activation/accessibility node, and no independent
+callbacks, native IDs, scheduler, timer or recogniser. Quick-tap visibility and
+interruption/restoration are requirements for a new gate, not proven by this
+proposal. Existing H1–H3 automatic title/image fade remains unchanged.
+
+**Framework precedent and Android boundary:** Apple's
+[SwiftUI ButtonStyleConfiguration](https://developer.apple.com/documentation/swiftui/buttonstyleconfiguration)
+exposes label/pressed state while ButtonStyle retains standard interaction;
+that supports separating appearance from interaction, not a claim about
+UIButton descendant fade. React Native's
+[TouchableOpacity](https://reactnative.dev/docs/touchableopacity) explicitly wraps
+children in an Animated.View. Its [Pressable](https://reactnative.dev/docs/pressable)
+uses Pressability and offers foreground native ripple above opaque children.
+Those are framework feedback/interaction choices, not evidence of automatic
+UIButton/MaterialButton child feedback; do not import their recognisers or
+animation architecture into Natively.
+
+The installed MaterialButton 1.13.0 extends AppCompatButton, not ViewGroup.
+Its [managed-background contract](https://developer.android.com/reference/com/google/android/material/button/MaterialButton)
+and [versioned helper source](https://github.com/material-components/material-components-android/blob/1.13.0/lib/java/com/google/android/material/button/MaterialButtonHelper.java)
+put its ripple in the background. Passive sibling content can obscure that
+ripple, especially with opaque images/backgrounds; a text-only screenshot would
+not prove arbitrary composition. Do not replace the managed background or share
+one Drawable instance between separate view owners.
+
+The corresponding candidate is a platform
+[RippleDrawable](https://developer.android.com/reference/android/graphics/drawable/RippleDrawable)
+in the stable host's [native foreground](https://developer.android.com/reference/android/view/View#setForeground(android.graphics.drawable.Drawable)),
+above passive content. The retained `NativelyConfiguredButton.drawableStateChanged`
+and public `drawableHotspotChanged` extension points would supply actual native
+state/hotspot in the host's coordinates. Preserve Material's managed shape,
+background and interaction; suppress its background ripple through its public
+rippleColor input only in composed mode so there is one visible effect. The
+foreground needs the correct native colour/state list, mask, bounds and lifecycle.
+Android supplies ripple rendering/animation; Natively supplies native-local
+state/draw order. This is an unverified proposed extension, not proof of unchanged
+MaterialButton feedback or permission to implement a custom ripple renderer.
+Foreground API 23 and RippleDrawable API 21 fit the accepted minimum API 24;
+no SDK/dependency change is proposed. No Android probe was run in this review.
+
+Existing abstractions inspected: UIKit Control/XCUITest; existing
+NativelyConfiguredButton highlight/drawable-state observers; native descriptor
+setters, stable-host/compartment proposal, registry and Dart layout adapter.
+Reason a new abstraction is necessary: no new production abstraction is approved;
+the candidate extends those native owners only. Dart owns configuration and
+structural frames; Natively owns retained composition, native-local appearance
+mapping and canonical publication; UIKit/Android own contact, focus, cancellation
+and animation execution. Automatic native content feedback is insufficient for
+the tested arbitrary descendants. An explicitly mapped appearance policy, not
+a second interaction owner, is the proposed change.
+
+**Exact owner decision:** amend ADR-0037 H4 to permit native-local composed-content
+presentation, acknowledging UIKit-executed, Natively-defined fading and the
+Android foreground-ripple mapping. Specify/approve the iOS visual policy rather
+than claiming exact automatic system fade. Existing projected content continues
+using unmodified native feedback. This amendment is not accepted by this record.
+If exact automatic system fade for arbitrary composition remains mandatory,
+keep H4 composition deferred; no passing mapping has been established.
+
+After that approval only, prove the candidate in disposable native infrastructure
+before production: (1) text, mixed and opaque passive content with real quick tap,
+hold/release, drag/cancel and scroll; inspect intermediate/released frames beside
+independent references; (2) disabled/re-enabled, focus/AX/hit testing with one
+activation owner; (3) retained label/style/content changes during contact and
+unchanged/sibling/callback-only updates without feedback restarts. One iOS runtime
+and one responsive API 36 environment suffice. Failure stops H4 again. Only a
+genuine amended G-H4.0 pass permits the already defined later gates, including
+public-runtime observations; existing unaffected evidence is reused.
+
+Flutter API verified: unchanged complete ADR-0037 H4 inventory, pinned Flutter
+3.47.2 / Dart 3.13.2. Intentional deviation proposed here is composed-content
+native-local feedback, not a new public API. No production, public API, resource,
+measurement v5 or ABI change; no staging, commits or push.
+
+### H4 architectural finalisation — 2026-10-12
+
+Documentation-only source/platform review amended
+[ADR-0037 H4](../adr/0037-button-content-projection-and-native-fitting.md#h4-native-first-title-image-and-styling-completion--accepted-scope)
+into one coordinated owner-review package: immutable bundled glyph identity,
+optional content-button v5 (rich metrics and native chrome included), normal
+Widget child composition, complete pinned style inventories and stable actual
+native controls across content-strategy changes. The earlier view-replacement
+and generic UIControl/clickable-container feedback assumptions are superseded.
+UIKit remains the traditional system UIButton with configuration nil; Android
+remains the installed MaterialButton profile. The approved v1–v4, mutation ABI,
+environment and canonical publication contracts are unchanged.
+
+**H4 stays Proposed; complete implementation readiness is BLOCKED.** Public
+UIKit APIs do not establish traditional native fade for arbitrary passive child
+views; MaterialButton is not a ViewGroup. G-H4.0 must independently prove the
+proposed composed-content mapping and then observe it in the public runtime.
+No custom fade/ripple, replacement control or silent content restriction is
+approved as a fallback. The ADR requests one owner approval of the exact package
+and gate-first sequence; a failed gate stops implementation. No H4 tests were
+run or production APIs/hosts/ABI implemented during this review. All prior
+verified fixes and acceptance evidence remain intact; no staging/commit/push.
+
+### Retained callback and style updates — 2026-10-12
+
+The owner's original developer-demo reproduction was checked with genuine Save
+taps on both platforms. Counter-only callbacks already generated **zero native
+button writes**, with stable Element/native identity. UIKit's visible fade matched
+an independently configured traditional `UIButton(type: .system)` in the same
+native scroll viewport. Normal Widget rebuilds and this fade are not remounts.
+
+The related defect was local to **both TextButton native configuration adapters**:
+a legitimate property change reapplied unchanged title, font, insets and other
+configuration. The initial iOS public observer failed with nine title assignments
+for four actual label changes. That failure is retained separately from the
+corrected pass. Existing Dart reconciliation/property diffing needed no change.
+The retained UIKit and Android application functions now assign only changed
+live values; existing canonical property maps distinguish changed foreground,
+background, overlay and Android resource inputs. Absent UIKit foreground still
+uses native tint, and no highlighted state, managed ripple background or animator
+is reset. Detached fitting and live controls keep the same resulting descriptor.
+
+Existing abstractions inspected: NativeControlElement, keyed reconciliation,
+projected Text lifecycle, intrinsic cache, canonical native property maps,
+Phase A configuration templates and retained UIKit/MaterialButton setters.
+Reason a new production abstraction is necessary: none. Dart owns declared
+configuration and structural frames; Natively owns property diffing, fitting and
+canonical publication; UIKit/Android own contact, feedback, cancellation and
+focus. Existing ownership is sufficient. No new renderer, scheduler, state
+machine, diff engine, ABI or public API was introduced.
+
+| Focused evidence | Result |
+|---|---|
+| Dart projection and family updates | 33 cases pass, including four parameterized TextButton/generic Button × platform cases: unchanged/sibling updates, label, current callback, applicable style, enabled transitions and removal. An accidental test-edit predicate failure was corrected to the original assertion before this passing run. |
+| Real iOS developer demo | iPhone 17 Pro / iOS 26.0: input driver 56.477 s and mounted observer 64.649 s, one test each, zero failures. Eight Save callbacks; four label changes/four title assignments; zero counter-only writes. 3,309 frame observations retain the same UIButton/parent with no invalid frames. Native scrolling cancels contact without activation. |
+| UIKit contact appearance | Actual public-demo intermediate captures and frame traces inspected: native fade, release and held style update remain visible. Held foreground-update intervals stay at title strength 0.2 for both the Natively button and independent system reference; this is observed evidence, not an implementation opacity constant. |
+| Focused UIKit regression | Three existing fitting/contact/background methods pass, zero failures, 2.700 s; fitting, held style parity and explicit background replacement/clearing remain valid. |
+| Focused Android regression | `testRetainedButtonOnlyAssignsChangedInputsDuringContact` passes. Final public-runtime flow: one test, zero failures, 18.010 s on Pixel 9 Pro / API 36, arm64 16 KiB Google Play image, responsive `Natively_Phase15E_Pixel9Pro_API36_Control_20261011` AVD. Eight Save callbacks; four label changes/four title writes; zero counter-only writes. All 655 frame observations retain the same View/parent, with zero invalid frames and 175 pressed frames. Rendered labels, managed background/animator, enabled transitions and genuine cancellation are checked. |
+| Android contact appearance | Public-demo contact captures were visually inspected against an independent MaterialButton in the same native viewport. The short hold shows native ripple. At the matched two-second hold the reference ripple has also finished before its foreground update; Natively and the reference both remain pressed and display the new red foreground without restarting feedback. An initial shorter reference hold was not equivalent and was replaced by this matched-duration comparison. |
+
+The original public demo remains readable, with private widget classes for its
+update controls. The reusable [button-family testing contract](../TESTING.md#button-family-retained-updates)
+requires future variants to extend the same checks for their admitted inputs.
+Generic Button's earlier identity/current-callback evidence is reused; no future
+variant was created. Unaffected appearance, overlay, fitting, scrolling,
+publication and scaling evidence is preserved. Routine diagnostics remain
+outside the repository under `/tmp/natively-textbutton-updates-20261012/`.
+Flutter API verified: the existing complete audit, **Flutter 3.47.2 / Dart 3.13.2**;
+public semantics and intentional deviations are unchanged. H4 remains unapproved;
+no staging, commit, push or other phase work.
 
 ### Readable examples and immediate native press feedback — 2026-10-12
 

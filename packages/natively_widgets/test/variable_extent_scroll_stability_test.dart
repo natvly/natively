@@ -8,6 +8,63 @@ import 'package:test/test.dart';
 
 void main() {
   test(
+    'no-op retained configuration keeps measurements without a scroll command',
+    () {
+      final controller = ScrollController();
+      final strategy = ListViewportStrategy();
+      final scroll = LazyScrollView(
+        controller: controller,
+        strategy: strategy,
+        cacheExtent: 1000,
+        childrenDelegate: SliverChildListDelegate(
+          List.generate(
+            9,
+            (index) => SizedBox(key: ValueKey(index), height: 100),
+          ),
+        ),
+      );
+      final root = NativeControlRoot(
+        child: Directionality(textDirection: TextDirection.ltr, child: scroll),
+      ).createElement();
+      root.mount(null, null);
+      root.layoutNode.layout(BoxConstraints.tight(const Size(300, 600)));
+      final owner = LayoutOwner()..rootNode = root.layoutNode;
+      owner.flushLayout();
+      root.takePendingMutations();
+      root.acknowledgePendingMutations();
+
+      final payload = ByteData(8)..setFloat64(0, 200, Endian.little);
+      root.dispatchEvent(
+        const NativeEventDescriptor(
+          nodeId: NativeNodeId(1),
+          eventType: 'scroll',
+        ),
+        payload.buffer.asUint8List(),
+      );
+      owner.flushLayout();
+      root.takePendingMutations();
+      root.acknowledgePendingMutations();
+
+      final element = controller.position as LazyScrollViewElement;
+      final nativeId = element.nativeId;
+      element.update(scroll);
+      owner.flushLayout();
+
+      expect(controller.position, same(element));
+      expect(element.nativeId, nativeId);
+      expect(controller.offset, 200);
+      expect(controller.position.maxScrollExtent, 300);
+      expect(
+        root.takePendingMutations().whereType<ScrollToMutation>(),
+        isEmpty,
+      );
+      root.deactivate();
+      root.unmount();
+      controller.dispose();
+    },
+  );
+
+  test(
     'variable extents preserve native momentum after jump and back-scroll',
     () {
       final controller = ScrollController();

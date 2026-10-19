@@ -199,14 +199,16 @@ final class NativeRecyclingTests: XCTestCase {
         XCTAssertEqual(label.text, "fresh-label")
         XCTAssertFalse(label.isHidden)
         XCTAssertEqual(label.alpha, 1.0)
-        XCTAssertNil(label.backgroundColor)
+        // Recycling restores the fresh-view default; UIKit's own UILabel
+        // default background differs by OS release (nil or clear).
+        XCTAssertEqual(label.backgroundColor, NativelyLabel().backgroundColor)
 
         XCTAssertFalse(button.isHidden)
         XCTAssertEqual(button.alpha, 1.0)
         XCTAssertNil(button.backgroundColor)
         #if canImport(UIKit)
         XCTAssertEqual(button.title(for: .normal), "fresh-button")
-        button.sendActions(for: .touchUpInside)
+        button.invokeRegisteredActions(for: .touchUpInside)
         XCTAssertEqual(recyclingEventNodeId, 5)
         XCTAssertEqual(recyclingEventType, "onPressed")
         #else

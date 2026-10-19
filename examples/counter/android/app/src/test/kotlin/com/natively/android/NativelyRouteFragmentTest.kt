@@ -18,6 +18,39 @@ import java.nio.ByteOrder
 @Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
 class NativelyRouteFragmentTest {
     @Test
+    fun routeBackgroundUsesThemeBehindExplicitContent() {
+        for (theme in listOf(android.R.style.Theme_Material_Light, android.R.style.Theme_Material)) {
+            val context = android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(), theme)
+            val host = NativelyAndroidHost({ context })
+            val route = NativelyNavigationPresentation(1, 1, 10, 0, 0)
+            val identity = NativelyNavigationIdentity(1, 9, 1, 0)
+            val fragment = NativelyRouteFragment()
+            fragment.bind(host, NativelyNavigationTransaction(identity, emptyList(), listOf(route)), route)
+            val viewport = fragment.onCreateView(LayoutInflater.from(context), null, null) as NativelyViewGroup
+            val attributes = context.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
+            val expected = attributes.getColor(0, 0)
+            attributes.recycle()
+            assertEquals(255, android.graphics.Color.alpha(expected))
+            assertEquals(expected, (viewport.background as android.graphics.drawable.ColorDrawable).color)
+
+            val content = View(context)
+            viewport.addView(content)
+            viewport.layout(0, 0, 100, 100)
+            content.layout(0, 0, 100, 100)
+            val bitmap = android.graphics.Bitmap.createBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            content.setBackgroundColor(android.graphics.Color.RED)
+            viewport.draw(canvas)
+            assertEquals(android.graphics.Color.RED, bitmap.getPixel(50, 50))
+            content.background = null
+            viewport.draw(canvas)
+            assertEquals(expected, bitmap.getPixel(50, 50))
+            fragment.closeSession()
+            fragment.onDestroyView()
+        }
+    }
+
+    @Test
     @Config(qualifiers = "w400dp-h800dp-mdpi")
     fun clippedViewportPublishesVisibleBoundsOriginAndSettledImeChanges() {
         val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup()

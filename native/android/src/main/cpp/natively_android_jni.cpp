@@ -303,6 +303,10 @@ uint32_t natively_android_measurement_abi_version(void) {
 }
 
 __attribute__((visibility("default")))
+uint32_t natively_android_content_button_measurement_abi_version(void) {
+    return 5;
+}
+
 uint32_t natively_android_styled_button_measurement_abi_version(void) {
     return 4;
 }

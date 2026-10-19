@@ -85,6 +85,10 @@ void main() {
           androidManifest.readAsStringSync(),
           contains('android:label="My Cool App"'),
         );
+        expect(
+          androidManifest.readAsStringSync(),
+          contains('android:supportsRtl="true"'),
+        );
 
         final androidBuild = File(
           '${projectDir.path}/android/app/build.gradle.kts',

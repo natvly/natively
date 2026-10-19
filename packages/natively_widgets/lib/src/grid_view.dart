@@ -18,6 +18,7 @@ class GridView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     required this.gridDelegate,
     super.cacheExtent,
@@ -32,6 +33,7 @@ class GridView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     required this.gridDelegate,
     required NullableIndexedWidgetBuilder itemBuilder,
@@ -55,6 +57,7 @@ class GridView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     required this.gridDelegate,
     required this.childrenDelegate,
@@ -74,6 +77,7 @@ class GridView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     required int crossAxisCount,
     double mainAxisSpacing = 0.0,
@@ -99,6 +103,7 @@ class GridView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     required double maxCrossAxisExtent,
     double mainAxisSpacing = 0.0,
@@ -123,6 +128,7 @@ class GridView extends BoxScrollView {
   final SliverChildDelegate childrenDelegate;
 
   void _validateGridInputs() {
+    validateNativelyPrimary(primary, controller);
     if (cacheExtent != null && cacheExtent! < 0.0) {
       throw ArgumentError.value(
         cacheExtent,
@@ -134,20 +140,10 @@ class GridView extends BoxScrollView {
 
   @override
   Widget build(BuildContext context) {
-    return buildNativelyBoxScrollView(
-      context: context,
+    return NativelyBoxScrollView(
       view: this,
-      buildViewport: (effectivePadding) => LazyScrollView(
-        scrollDirection: scrollDirection,
-        reverse: reverse,
-        padding: effectivePadding,
-        controller: controller,
-        cacheExtent: resolveNativelyCacheExtent(this),
-        keyboardDismissBehavior:
-            keyboardDismissBehavior ?? ScrollViewKeyboardDismissBehavior.manual,
-        childrenDelegate: childrenDelegate,
-        strategy: GridViewportStrategy(gridDelegate: gridDelegate),
-      ),
+      childrenDelegate: childrenDelegate,
+      strategy: GridViewportStrategy(gridDelegate: gridDelegate),
     );
   }
 }

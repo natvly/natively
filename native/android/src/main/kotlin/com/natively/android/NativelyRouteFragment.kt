@@ -86,6 +86,15 @@ internal class NativelyRouteFragment : Fragment() {
         if (!stagedInitialPage && !stagedReconciliation) postponeEnterTransition()
         return NativelyViewGroup(inflater.context).also { viewport ->
             container = viewport
+            val background = viewport.context.obtainStyledAttributes(
+                intArrayOf(android.R.attr.colorBackground)
+            )
+            try {
+                viewport.background = background.getDrawable(0)
+            } finally {
+                background.recycle()
+            }
+
             if (stagedReconciliation) {
                 viewport.alpha = 0f
                 setCoveredByPresentation(true)

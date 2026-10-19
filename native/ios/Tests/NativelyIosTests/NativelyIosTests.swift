@@ -8,13 +8,25 @@ private final class EnvironmentFixtureView: UIView {
     override var safeAreaInsets: UIEdgeInsets { fixtureSafeAreaInsets }
 }
 
+extension UIControl {
+    /// UIControl.sendActions routes through UIApplication, which this package
+    /// runner does not start. Invoke the host's registered actions directly.
+    func invokeRegisteredActions(for event: UIControl.Event) {
+        for target in allTargets {
+            for action in actions(forTarget: target, forControlEvent: event) ?? [] {
+                _ = (target as NSObject).perform(Selector(action), with: self)
+            }
+        }
+    }
+}
+
 private extension NativelyTextField {
     func simulateUserEdit(text: String, selectionBase: Int32, selectionExtent: Int32) {
         self.text = text
         let start = position(from: beginningOfDocument, offset: Int(selectionBase))!
         let end = position(from: beginningOfDocument, offset: Int(selectionExtent))!
         selectedTextRange = textRange(from: start, to: end)
-        sendActions(for: .editingChanged)
+        invokeRegisteredActions(for: .editingChanged)
     }
 
     func simulateSubmit() {
@@ -752,14 +764,16 @@ final class NativelyIosTests: XCTestCase {
             .setFrame(id: 901, x: 10, y: 20, width: 180, height: 60),
             .registerEvent(id: 901, eventType: "onPressed")]), .ok)
         let button = try XCTUnwrap(host.registry[901] as? UIButton)
-        XCTAssertEqual(button.configuration?.title, "Continue")
+        XCTAssertEqual(button.title(for: .normal), "Continue")
         XCTAssertEqual(button.frame, CGRect(x: 10, y: 20, width: 180, height: 60))
         XCTAssertEqual(host.registry.count, 1)
         XCTAssertEqual(host.mountContentRoot(901), .ok)
         host.eventDispatcher = testEventDispatcher
         sEventCount = 0
         XCTAssertEqual(button.allTargets.count, 1)
-        XCTAssertEqual(button.actions(forTarget: host, forControlEvent: .touchUpInside), ["handleButtonTap:"])
+        // TextButton uses the traditional system button (2026-10-12 press-fade
+        // correction); activation is the control's primary action.
+        XCTAssertEqual(button.actions(forTarget: host, forControlEvent: .primaryActionTriggered), ["handleButtonTap:"])
         // This package runner has no UIApplicationMain; hosted genuine input is G7.
         host.triggerEvent(nodeId: 901, eventType: "onPressed")
         XCTAssertEqual(sEventCount, 1)
@@ -767,7 +781,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(apply([.setFrame(id: 901, x: 90, y: 90, width: 20, height: 12),
             .setProperty(id: 901, name: "buttonFontSize", value: .doubleValue(0))]), .invalidPropertyType)
         XCTAssertEqual(button.frame, CGRect(x: 10, y: 20, width: 180, height: 60))
-        XCTAssertEqual(button.configuration?.title, "Continue")
+        XCTAssertEqual(button.title(for: .normal), "Continue")
         XCTAssertEqual(apply([.setProperty(id: 901, name: "unknown", value: .nullValue)]), .invalidPropertyType)
         XCTAssertEqual(apply([.setProperty(id: 901, name: "buttonFontSize", value: .nullValue)]), .invalidPropertyType)
         XCTAssertEqual(apply([.setProperty(id: 901, name: "buttonMetricContext", value: .intValue(0))]), .invalidPropertyType)
@@ -777,20 +791,25 @@ final class NativelyIosTests: XCTestCase {
             .insertChild(parentId: 901, childId: 903, index: 0)]), .invalidParent)
         XCTAssertNil(host.registry[903])
 
+        // Style updates during contact keep the native press and identity.
         button.isHighlighted = true
         XCTAssertEqual(apply([.setProperty(id: 901, name: "title", value: .stringValue("Updated")),
             .setProperty(id: 901, name: "buttonFontSize", value: .nullValue),
             .setProperty(id: 901, name: "buttonFontSize", value: .doubleValue(28)),
             .setProperty(id: 901, name: "textColor", value: .colorValue(0xffff0000)),
             .setProperty(id: 901, name: "textColor", value: .nullValue),
-            .setProperty(id: 901, name: "semanticsLabel", value: .stringValue("Next step")),
-            .setProperty(id: 901, name: "enabled", value: .boolValue(false)),
-            .unregisterEvent(id: 901, eventType: "onPressed")]), .ok)
+            .setProperty(id: 901, name: "semanticsLabel", value: .stringValue("Next step"))]), .ok)
         XCTAssertTrue(host.registry[901] === button)
         XCTAssertTrue(button.isHighlighted)
+        // Disabling is a separate update. UIKit owns the resulting press state
+        // (a disabled control is not highlighted); Natively does not replay it.
+        XCTAssertEqual(apply([.setProperty(id: 901, name: "enabled", value: .boolValue(false)),
+            .unregisterEvent(id: 901, eventType: "onPressed")]), .ok)
+        XCTAssertTrue(host.registry[901] === button)
         XCTAssertFalse(button.isEnabled)
-        XCTAssertEqual(button.configuration?.title, "Updated")
-        XCTAssertNil(button.configuration?.baseForegroundColor)
+        XCTAssertEqual(button.title(for: .normal), "Updated")
+        // Clearing textColor restores the native default instead of keeping red.
+        XCTAssertNotEqual(button.titleColor(for: .normal), UIColor(red: 1, green: 0, blue: 0, alpha: 1))
         XCTAssertEqual(button.accessibilityLabel, "Next step")
         XCTAssertEqual(apply([.setProperty(id: 901, name: "enabled", value: .boolValue(true)),
             .registerEvent(id: 901, eventType: "onPressed")]), .ok)
@@ -1912,10 +1931,11 @@ final class NativelyIosTests: XCTestCase {
         root.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
         NativelyIosHost.shared.rootView = root
 
-        // Setting rootView should have triggered updateEnvironment()
+        // Setting rootView should have triggered updateEnvironment().
+        // Application-root events use 192-byte NATE v3 (ADR-0016 Phase 15A).
         XCTAssertEqual(sEventCount, 1)
         XCTAssertEqual(sReceivedEventType, "__natively_environment__")
-        XCTAssertEqual(sReceivedPayload.count, 176)
+        XCTAssertEqual(sReceivedPayload.count, 192)
 
         // Calling updateEnvironment again without any changes should deduplicate (no event)
         let didUpdate = NativelyIosHost.shared.updateEnvironment()
@@ -1947,10 +1967,10 @@ final class NativelyIosTests: XCTestCase {
         platformRoot.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
         host.rootView = platformRoot
 
-        // 1. Initial environment event emitted
+        // 1. Initial environment event emitted (192-byte root NATE v3)
         XCTAssertEqual(sEventCount, 1)
         XCTAssertEqual(sReceivedEventType, "__natively_environment__")
-        XCTAssertEqual(sReceivedPayload.count, 176)
+        XCTAssertEqual(sReceivedPayload.count, 192)
 
         // 2. Mount native view hierarchy: root container (4000) and child view (4001)
         let initialCommands: [NativelyCommand] = [
@@ -2707,7 +2727,15 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertNil(host.registry[601])
     }
 
-    func testClipboardCAbiFunctions() {
+    func testClipboardCAbiFunctions() throws {
+        #if canImport(UIKit)
+        // UIKit restricts system-pasteboard reads to a foreground application.
+        // This package runner starts none; skip only when UIPasteboard itself
+        // cannot round-trip, so a real host defect still fails here.
+        UIPasteboard.general.string = "natively-probe"
+        try XCTSkipUnless(UIPasteboard.general.string == "natively-probe",
+            "System pasteboard reads are unavailable to this non-application test runner")
+        #endif
         let testText = "Hello Natively Clipboard 🚀"
         let utf8Bytes = Array(testText.utf8)
 
@@ -3230,14 +3258,32 @@ final class NativelyIosTests: XCTestCase {
     func testNativeTextFieldStylingPreservesEditorIdentityAndEditingState() {
         let host = NativelyIosHost.shared
         host.reset()
+        defer { host.reset() }
+        // UIKit grants first responder only to views in a key window, so the
+        // editor is attached under a mounted root before focus is requested.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        host.rootView = window.rootViewController?.view
+        let root = buildBatchBuffer(commands: [
+            .createNode(id: 911, viewType: "UIView"),
+            .setFrame(id: 911, x: 0, y: 0, width: 400, height: 800),
+        ])
+        XCTAssertEqual(root.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+        XCTAssertEqual(host.mountContentRoot(911), .ok)
+        // Focus and editing state arrive in one batch; the host applies the
+        // desired editing state once after every property has landed.
         let initial = buildBatchBuffer(commands: [
             .createNode(id: 912, viewType: "UITextField"),
+            .setFrame(id: 912, x: 20, y: 40, width: 300, height: 44),
+            .insertChild(parentId: 911, childId: 912, index: 0),
+            .setProperty(id: 912, name: "isFocused", value: .boolValue(true)),
             .setProperty(id: 912, name: "text", value: .stringValue("editing")),
             .setProperty(id: 912, name: "selectionBase", value: .intValue(1)),
             .setProperty(id: 912, name: "selectionExtent", value: .intValue(5)),
             .setProperty(id: 912, name: "composingStart", value: .intValue(0)),
             .setProperty(id: 912, name: "composingEnd", value: .intValue(7)),
-            .setProperty(id: 912, name: "isFocused", value: .boolValue(true)),
             .setProperty(id: 912, name: "placeholder", value: .stringValue("Hint")),
             .setProperty(id: 912, name: "placeholderColor", value: .colorValue(0xFF506070)),
             .setProperty(id: 912, name: "placeholderFontSize", value: .doubleValue(12)),

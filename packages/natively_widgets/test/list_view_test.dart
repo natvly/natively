@@ -998,6 +998,36 @@ void main() {
   });
 
   group('ListViewportStrategy - Sparse Variable Extents', () {
+    test('adopting the same strategy preserves measured extents', () {
+      final strategy = ListViewportStrategy();
+      const constraints = BoxConstraints.tightFor(width: 300, height: 400);
+
+      strategy.computeContentSize(
+        constraints: constraints,
+        itemCount: 9,
+        padding: EdgeInsets.zero,
+        scrollDirection: Axis.vertical,
+      );
+      for (var index = 0; index < 9; index++) {
+        strategy.recordMeasuredChildExtent(index, 100);
+      }
+
+      strategy.adoptStateFrom(strategy);
+
+      expect(
+        strategy
+            .computeContentSize(
+              constraints: constraints,
+              itemCount: 9,
+              padding: EdgeInsets.zero,
+              scrollDirection: Axis.vertical,
+            )
+            .height,
+        900,
+      );
+      expect(strategy.logicalOffsetForIndex(3), 300);
+    });
+
     test('million-item sparse measurements support direct offset lookup', () {
       final strategy = ListViewportStrategy();
       const constraints = BoxConstraints.tightFor(width: 300, height: 400);

@@ -70,6 +70,61 @@ class NativelyMeasurementHostTest {
     }
 
     @Test
+    fun testRetainedButtonOnlyAssignsChangedInputsDuringContact() {
+        val initial = NativelyMeasurementHost.ButtonConfiguration(title = "Save")
+        val button = NativelyMeasurementHost.makeConfiguredButton(context, initial)
+        val background = button.background
+        val animator = button.stateListAnimator
+        val shape = button.shapeAppearanceModel
+        var textWrites = 0
+        button.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { textWrites++ }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+        button.isPressed = true
+
+        val red = initial.copy(foreground = Color.RED, resolvedForeground = true)
+        NativelyMeasurementHost.applyConfiguredButton(
+            button,
+            NativelyMeasurementHost.makeConfiguredButton(context, red),
+            foregroundChanged = true, backgroundChanged = false,
+            overlayChanged = false, resourceChanged = false
+        )
+        assertEquals("Foreground updates must not assign the same native text", 0, textWrites)
+        assertEquals(Color.RED, button.currentTextColor)
+        assertTrue(button.isPressed)
+        assertSame(background, button.background)
+        assertSame(animator, button.stateListAnimator)
+        assertSame(shape, button.shapeAppearanceModel)
+
+        val foreground = button.textColors
+        val ripple = button.rippleColor
+        NativelyMeasurementHost.applyConfiguredButton(
+            button,
+            NativelyMeasurementHost.makeConfiguredButton(context, red),
+            foregroundChanged = false, backgroundChanged = false,
+            overlayChanged = false, resourceChanged = false
+        )
+        assertEquals(0, textWrites)
+        assertSame(foreground, button.textColors)
+        assertSame(ripple, button.rippleColor)
+
+        val renamed = red.copy(title = "Saved")
+        NativelyMeasurementHost.applyConfiguredButton(
+            button,
+            NativelyMeasurementHost.makeConfiguredButton(context, renamed),
+            foregroundChanged = false, backgroundChanged = false,
+            overlayChanged = false, resourceChanged = false
+        )
+        assertEquals(1, textWrites)
+        assertEquals("Saved", button.text.toString())
+        assertTrue(button.isPressed)
+        assertSame(background, button.background)
+        assertSame(animator, button.stateListAnimator)
+    }
+
+    @Test
     fun testConfiguredButtonIndependentFittingAndDensity() {
         for (dpi in listOf(160, 320)) {
             val config = Configuration(context.resources.configuration)
@@ -292,7 +347,7 @@ class NativelyMeasurementHostTest {
         val locale = string(result)
         val resource = string(result)
         assertEquals(context.resources.configuration.locales[0].toLanguageTag(), locale)
-        assertTrue(resource.contains("MDC1.13.0/TextButton/map1"))
+        assertTrue(resource.contains("MDC1.13.0/TextButton/map3/fonts/"))
         assertEquals(contextLength.toInt(), result.position())
 
         // Handwritten request fields follow the approved table, independently of native decoding.
@@ -366,6 +421,27 @@ class NativelyMeasurementHostTest {
         assertEquals(-103, exchange(defaultWithPadding).second.getInt(24))
         val shortStyled = fitRequest(version = 4).apply { limit(limit() - 1) }
         assertEquals(-2L, exchange(shortStyled).first)
+        // Independent v5 extension: rich title + transparent native icon.
+        val extensionHex = "0102010001000000000000000000000000003840000000000000204000000000000000001500000000000000080000000000000000003240bc02000000"
+        val extension = extensionHex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        val base = fitRequest(version = 4)
+        val content = ByteBuffer.allocate(base.remaining() + extension.size).order(ByteOrder.LITTLE_ENDIAN).apply {
+            put(base).put(extension)
+            putInt(4, 5); putInt(12, position() - 16); putInt(16, position() - 16); putInt(28, 3)
+            flip()
+        }
+        val nativeContent = exchange(content, 68)
+        assertEquals(68L, nativeContent.first)
+        assertEquals(5, nativeContent.second.getInt(4))
+        assertEquals(0, nativeContent.second.getInt(24))
+        assertEquals(20.0, nativeContent.second.getDouble(28), 0.001)
+        assertEquals(12.0, nativeContent.second.getDouble(36), 0.001)
+        assertEquals(-107L, exchange(content.duplicate().order(ByteOrder.LITTLE_ENDIAN).apply { position(0) }, 67).first)
+        val badContent = content.duplicate().order(ByteOrder.LITTLE_ENDIAN).apply {
+            position(0)
+            put(limit() - extension.size + 6, 1.toByte())
+        }
+        assertEquals(-103, exchange(badContent, 68).second.getInt(24))
         NativelyMeasurementHost.invalidateButtonContext()
         val nextSerial = exchange(contextQuery()).second.getLong(36)
         assertTrue(nextSerial > serial)

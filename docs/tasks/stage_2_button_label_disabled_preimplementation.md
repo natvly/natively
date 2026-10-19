@@ -183,3 +183,76 @@ intrinsic measurement, non-retained identity or ABI problem was encountered;
 no additional architectural decision is required for this correction.
 No staging, commits, push, reset or work discard occurred. AppBar/content
 variants and ADR-0036 require their own future approval.
+
+## 6. Retained-update follow-up — 2026-10-12
+
+Owner request: reproduce the reported generic Button re-rendering in the current
+public runtime before changing production code. The preceding completed
+TextButton foreground/implicit-overlay correction was checkpointed locally as
+`1c3268991679711c04dbc07cee7cac23fe5e0739`. This follow-up does not reopen that
+acceptance, introduce a Button variant, or begin ADR-0037 H4.
+
+**Outcome: native recreation was not reproduced on either platform.** No
+framework or native-host production change was made. The public demo adds
+repeatable Save/Saved toggling, callback-only replacement and a delayed label
+update during a genuine held press. Existing private widget-class composition,
+keys and finite Button constraints are preserved. Focused regressions exercise
+these interactions rather than replacing the earlier completed programme.
+
+Existing abstractions inspected:
+
+- `Button` owns immutable label/enabled/callback configuration.
+- `Element.updateChild` and `NativeControlElement` retain compatible Elements,
+  native IDs and current callback dispatch.
+- `NativeDiffer` emits retained property changes through the existing mutation
+  pipeline; callback replacement with unchanged event registration emits no
+  native mutation.
+- Existing UIKit and Android generic Button factories/setters update the same
+  `UIButton`/`android.widget.Button` objects. Label changes use the existing
+  `title` property; enabled changes use the existing native setters.
+
+Reason a new abstraction is necessary: none. Dart owns application configuration
+and setState; Natively owns compatible reconciliation/property publication;
+UIKit/Android own native press feedback. Existing ownership is sufficient, and
+no scheduler, rendering path, interaction state machine or ABI change is needed.
+
+Focused evidence (diagnostics remain outside the repository under
+`/tmp/natively-button-retained-20261012/`):
+
+| Layer | Result | Independent observation |
+| --- | --- | --- |
+| Dart `button_state_test.dart` | 3 tests passed | Real setState/engine flush; eight label/sibling changes retain Element, State, native IDs and frames, with no create/delete. Unchanged parent and callback-only changes yield empty batches; disabled dispatch and current callbacks remain correct. |
+| iOS mounted inspection plus genuine XCUITest input | One paired flow; each test 1/0, 97.842 s and 71.061 s | iPhone 17 Pro, iOS 26.0/23A343, arm64. Native ID 7, UIButton pointer `0x00000001043378b0`, parent and frame `[20,152,362,72]` retained throughout 5,753 display frames; zero identity/detachment/control-visibility failures. Nine label transitions, 204 highlighted frames, held update, release and real drag-out cancellation observed. |
+| Android public-runtime instrumentation | 1 test / 0 failures, 12.385 s | Pixel 9 Pro/API 36, arm64 16 KiB Google APIs Play Store image; AVD `Natively_Phase15E_Pixel9Pro_API36_Control_20261011`, emulator-5554, automatic graphics/ANGLE SwiftShader. Native ID 7, actual View object identity hash 187583254, parent and bounds `[60,426][1220,642]` retained; 528 frames, zero invalid frames, 134 pressed frames. Actual TextView layout labels, enabled state, current callbacks, held update and input cancellation asserted. |
+
+Recordings and contact frames were visually inspected on both platforms:
+Save/Saved changes retain the control geometry and native feedback, with no
+control remount or subtree flash. UIKit title presentation can fade while the
+system button remains highlighted; this is distinct from control recreation.
+The first display-frame observer may see the old titleLabel text before UIKit
+lays out its newly assigned normal title. Settled input checks verify the actual
+rendered new label; no synchronous titleLabel or constant title-opacity promise
+is introduced. Neither native run claims keyboard-focus transition coverage.
+Both flows finish with Old=1/New=3 and cancelled contact adds no activation.
+
+The first Android attempt entered the test but failed before its first tap:
+a **Settings isn't responding** window covered Counter, so the measured target
+lacked window focus. Earlier unrelated system-app ANRs were recorded. That
+attempt is not a Button failure or a passing result. After the interrupted
+emulators closed, a bounded fresh boot of the same existing API 36 AVD preserved
+its data and used automatic graphics. Boot completion, a rendered responsive
+Settings window and foreground state were checked before the passing Counter
+flow. No host/SDK/dependency or production change compensated for the environment.
+
+Affected Dart analysis/formatting, Android instrumentation compilation and Git
+whitespace checks pass. Prior completed evidence is retained rather than rerun.
+Unrelated `.gitignore`, the pre-existing Phase 15E emulator-log change and
+navigation work remain untouched. New demo/test/record edits remain uncommitted.
+
+Flutter API verified: the existing complete button-family inventory is reused;
+this follow-up leaves the Natively-specific `Button(label: ...)` public contract
+unchanged. Flutter baseline: 3.47.2 / Dart 3.13.2. Intentional deviations: the
+existing finite-tight, string-label generic native Button contract remains; no
+new Flutter Material button-family compatibility or focus guarantee is claimed.
+Stop after this verification; no production correction is justified by these
+results.

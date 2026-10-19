@@ -57,6 +57,7 @@ class NavigationTransactionCommit {
     bool eligible() =>
         _current &&
         transaction.isPreparing &&
+        (root.measurementContext?.platform != 1 || generation > 1) &&
         transaction.measuredGeneration(presentationId) == generation;
     if (!eligible() || !_contentQueued.add((presentationId, generation))) {
       return;
@@ -112,7 +113,7 @@ class NavigationTransactionCommit {
     _cancelPublicationWait = null;
     // Hosts validate content-ready and begin together against shadow state, then
     // consume them after ordinary node mutations in the same atomic batch. UIKit
-    // needs both within its single synchronous viewIsAppearing frame flush.
+    // needs both within the authoritative viewIsAppearing frame flush.
     for (final id in transaction.incomingPresentationIds) {
       final generation = transaction.measuredGeneration(id);
       if (generation == null ||

@@ -1688,6 +1688,25 @@ Exit criteria:
 - built-in and third-party routers remain independent of visual design components
 - supported surface documentation distinguishes implemented APIs from proposals
 
+### Separate follow-up: framework error content
+
+**Status: PLANNED; separate investigation and implementation approval required.**
+Record Option B from the
+[ADR-0023 handshake decision](adr/0023-native-navigation-and-routing.md#accepted-correction-current-generation-readiness-and-recovery--2026-10-13)
+as a framework-wide follow-up for error content on application build **and layout**
+exceptions. It is outside the accepted Option C navigation recovery correction
+and is not a prerequisite for that decision's acceptance.
+
+Define which recoverable failures can publish valid framework error content,
+how the original exception remains reported, and what happens if error-content
+layout or native commit also fails. Build-error substitution alone must not be
+claimed as layout-error recovery. Separately decide whether successfully committed
+error content permits a route transition to complete instead of rolling back;
+do not silently change Option C's failed-preparation guarantee. Preserve canonical
+publication, native interaction ownership and current-generation validation.
+No public error-widget API, production implementation or navigation-policy change
+is approved by recording this item.
+
 ## Phase 16: Platform-Specific UI Authoring
 
 **Status: PLANNED; file-resolution rules, API names and signatures remain proposals.**

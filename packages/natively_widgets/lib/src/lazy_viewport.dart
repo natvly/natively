@@ -17,6 +17,7 @@ import 'curves.dart';
 import 'directionality.dart';
 import 'layout_element.dart';
 import 'native_control.dart';
+import 'primary_scroll.dart';
 import 'scroll_controller.dart';
 import 'scroll_view.dart';
 import 'scroll_visibility.dart';
@@ -223,6 +224,8 @@ class _SparseExtentIndex {
   }
 
   void copyFrom(_SparseExtentIndex other) {
+    if (identical(this, other)) return;
+
     if (estimatePatternLength != other.estimatePatternLength ||
         learnPatternFromLeadingCycle != other.learnPatternFromLeadingCycle) {
       return;
@@ -697,6 +700,8 @@ class LazyScrollView extends NativeControl {
         scrollDirection == Axis.vertical ? 0 : 1,
       ),
       'reverse': NativeValue.bool(reverse),
+      if (context != null && NativelyPrimaryScrollScope.automaticOf(context))
+        'contentScrollView': const NativeValue.bool(true),
       'scrollbarVisible': NativeValue.bool(scrollbarVisible),
       'keyboardDismissBehavior': NativeValue.int(
         keyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.manual

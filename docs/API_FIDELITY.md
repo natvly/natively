@@ -517,6 +517,60 @@ Source/API classes inspected:
 - `SingleChildScrollView`
 - Material `Scrollbar`
 
+### Primary-scroll correction — 2026-10-13
+
+Pre/post audit: Flutter **3.47.2 / Dart 3.13.2**, Flutter commit
+`d3b14c876900e553bc736ca19295fc09e3853e8e`,
+`packages/flutter/lib/src/widgets/{scroll_view,single_child_scroll_view,primary_scroll_controller}.dart`.
+All ScrollView/BoxScrollView/ListView/GridView constructors and
+SingleChildScrollView retain Flutter's nullable `bool? primary`, default `null`.
+**Only `primary` changes from omitted to admitted in this correction.**
+The complete constructor/property inventory below preserves other classifications.
+Rows apply wherever the named parameter is present in the pinned constructor;
+ListView includes default/builder/separated/custom, GridView includes
+default/builder/custom/count/extent.
+
+| Pinned parameter/property | Classification | Mapping / boundary |
+| --- | --- | --- |
+| `key`, `scrollDirection`, `reverse`, `controller`, `keyboardDismissBehavior` | admitted now, unchanged | Existing identity, native axis/offset/controller/dismissal owners. |
+| `primary` | admitted now, experimental | `primary ?? (controller == null && scrollDirection == Axis.vertical)`; `true` plus controller throws `ArgumentError`. |
+| BoxScrollView/SingleChildScrollView `padding`; SingleChildScrollView `child` | admitted now, unchanged | Structural composition; managed-primary exception below. |
+| `cacheExtent` | admitted now, unchanged | Pixel extent only; Flutter deprecates it in favour of `scrollCacheExtent`. |
+| `children`, `childrenDelegate`, `itemBuilder`, `itemCount`, `separatorBuilder`, `findChildIndexCallback`, ListView.separated `findItemIndexCallback` | admitted now, unchanged | Existing finite-child lazy layout/reconciliation. Nullable/infinite Flutter builder counts remain outside this subset. |
+| ListView `itemExtent`; GridView `gridDelegate`, `crossAxisCount`, `maxCrossAxisExtent`, `mainAxisSpacing`, `crossAxisSpacing`, `childAspectRatio`, `mainAxisExtent` | admitted now, unchanged | Existing fixed/list and admitted grid delegate strategies. |
+| `physics`, `scrollBehavior`, `dragStartBehavior`, `clipBehavior`, `hitTestBehavior` | not admitted, unchanged | No approved mapping of arbitrary Flutter gesture/physics/painting policies. |
+| `center`, `anchor`, `paintOrder`, `shrinkWrap` | not admitted, unchanged | No approved sliver-centred/paint-order/shrink-wrapping native viewport contract. |
+| `scrollCacheExtent`, `prototypeItem`, `itemExtentBuilder` | deferred, unchanged | Future lazy-viewport strategy/cache extensions; no API admission here. |
+| `restorationId` | deferred, unchanged | Future scroll restoration subsystem. |
+| `semanticChildCount`, `addAutomaticKeepAlives`, `addRepaintBoundaries`, `addSemanticIndexes` | not admitted, unchanged | Flutter sliver semantics/retention/painting policies have no approved equivalent public mapping. |
+| PrimaryScrollController inheritance/attachment | not admitted, unchanged | No inherited controller lookup or automatic attachment is introduced. |
+
+Intentional native deviation: Flutter resolves unspecified primary through
+`PrimaryScrollController.shouldInherit` (including platform/axis policy).
+Natively uses the owner-approved formula above solely to designate native route
+content. The existing presentation root bounds selection: the first eligible
+scroll in tree order wins; descendants inside another scroll viewport cannot
+win, even when the outer scroll opts out. `primary: false` opts out. Covered,
+nested and sibling routes have independent associations.
+
+On managed iOS AppBar pages, the route controller associates the selected scroll
+with `setContentScrollView(_:for: .top)` and only that scroll uses `.automatic`.
+Its viewport is full bleed regardless of `extendBodyBehindAppBar`; no Scaffold
+top allocation, synthetic top scroll padding or duplicate Dart top/bottom safe
+padding is applied. Explicit application padding remains explicit. Residual
+media top/bottom padding is consumed only inside this selected scroll. Other
+scrolls retain `.never` and their previous Dart padding; non-scrolling bodies
+retain media for explicit SafeArea. No-AppBar pages are unchanged.
+
+`primary` is currently **iOS-effective**. Android accepts it without changing
+scroll behaviour. Android AppBarLayout lift-on-scroll target association is
+**deferred to Android native chrome integration**, not claimed by this API.
+
+Tests: `scroll_api_fidelity_test.dart`, `icon_button_app_bar_test.dart`, existing
+`box_scroll_view_media_query_padding_test.dart`, and iOS
+`testRouteContentScrollAssociationSurvivesPopAcknowledgement`. Runtime geometry
+and the separate unresolved swipe result are recorded in the AppBar task record.
+
 ### Phase 11 compatibility scope
 
 The Phase 11 public type hierarchy follows Flutter where that hierarchy maps
@@ -561,7 +615,7 @@ Intentional deviations:
 - Natively preserves Flutter's `ScrollView` -> `BoxScrollView` ->
   `ListView`/`GridView` type relationship, but the constructor surface is a
   native-supported subset rather than a source-complete Flutter clone.
-- `BoxScrollView` matches Flutter's null-padding behaviour: ambient `MediaQuery.padding` is consumed only on the scroll main axis, explicit padding replaces it, and already-consumed ancestor insets are not re-added.
+- Outside the managed iOS primary-scroll deviation above, `BoxScrollView` matches Flutter's null-padding behaviour: ambient `MediaQuery.padding` is consumed only on the scroll main axis, explicit padding replaces it, and already-consumed ancestor insets are not re-added.
 - Material `Scrollbar` is represented by the platform-native transient
   indicator rather than Flutter's `RawScrollbar` painting stack.
 - Flutter permits a nullable `keyboardDismissBehavior` so a `ScrollBehavior`
@@ -1204,48 +1258,59 @@ ADR-0036 remains Proposed/BLOCKED. No ABI, navigation or layout owner changes.
 
 ## Experimental TextButton completion — 2026-10-11
 
-The later coordinated production-ready request supersedes the minimal-slice
-omissions **as an implementation target**, without silently admitting them.
-[Current implementation status](tasks/stage_2_text_button_implementation.md#current-continuation-coordinated-production-ready-textbutton)
-records 23 executed expanded pinned Flutter cases and the completed affected
-Natively/native comparisons. [ADR-0037 H](adr/0037-button-content-projection-and-native-fitting.md#h-expanded-button-contract--partially-accepted)
-records H1's accepted v4 fitting, H2's accepted component wrappers and H3's
-approved ordinary styling/interactions. Their implementations and deterministic
-checks pass, and the owner-approved coupled-removal correction is verified by
-both complete expanded public-runtime flows. The subsequent native appearance,
-quick-tap feedback and local text-scale corrections also pass their affected
-checks, recorded separately in the task. H4's exact icon/v5, composed-host and public-semantic package remains
-Proposed and unapproved. The historical completion classifications below describe
-the verified first subset;
-ordinary missing interactions are not intentional appearance deviations.
+The historical first slice and H1–H3 results below remain preserved. The owner's
+2026-10-12 direction supersedes the stopped arbitrary-content proposal with
+[accepted native-first H4](adr/0037-button-content-projection-and-native-fitting.md#h4-native-first-title-image-and-styling-completion--accepted-scope).
+Implementation and current gate results are in the
+[continuation record](tasks/stage_2_text_button_implementation.md#native-first-h4-completion--2026-10-12).
+Neither arbitrary Widget content nor full Flutter Material rendering is admitted.
 
 ### Approved expansion: verification boundary
 
-This inventory supersedes the historical omissions for the verified experimental
-H1–H3 scope. It does not claim full TextButton production readiness or admit H4.
+The following inventory describes the owner-approved implemented native-compatible
+H1–H4 surface; the continuation record distinguishes runtime passes from any
+remaining final gate. Historical classifications below are not current omissions.
 
-| Complete pinned entry group | Current approved mapping / remaining classification |
+Flutter API verified: complete local pinned TextButton/default and icon constructors,
+ButtonStyle, styleFrom, Icon, IconData, IconTheme/Data and border/value declarations.
+Flutter baseline: **3.47.2 / Dart 3.13.2**, revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. Ten additional pinned H4 oracle cases
+pass, alongside the unchanged 23-case H1–H3 evidence.
+
+| Complete pinned entry group | Implemented mapping / remaining classification |
 |---|---|
-| Default constructor `key`, `onPressed`, `child` | Implemented normal keys and mounted plain-Text terminal through ordinary Stateless/Stateful/Inherited wrappers. Layout/native terminals, rich Text and multiple terminals fail before publication. |
-| `onLongPress`, `onHover`, `onFocusChange`, `focusNode`, `autofocus`, `statesController` | H3 approved and implemented native recognition/events, button focus eligibility and caller-owned lifecycle. `enabled` now uses both callbacks. Genuine pointer/keyboard evidence is separate from touch input. |
-| `style` | H3 approved and implemented nine ButtonStyle fields: textStyle, foregroundColor, backgroundColor, overlayColor, padding, minimumSize, fixedSize, maximumSize, alignment. Resolve each property through widget → component theme → native default; merge explicit child typography last. |
-| `clipBehavior`, `isSemanticButton` | Unimplemented; H4's exact clipping/accessible-role proposal requires approval. The existing real button remains accessible. |
-| Icon constructor shared entries, `label`, `icon` | Implemented null-icon text path with the approved shared entries; non-null icon rejects explicitly. `iconAlignment` awaits H4. This does not admit glyph resources or an arbitrary Widget icon. |
-| Inherited `enabled`, `tooltip`, deprecated `iconAlignment` | Enabled OR semantics implemented; tooltip remains deferred to an actual tooltip subsystem. The ignored deprecated base field is not exposed. |
-| Flutter implementation members `createState`, `defaultStyleOf`, `themeStyleOf`, `allOrNull`, `defaultColor`, `scaledPadding`; `ButtonStyleButton` base | Not admitted as a Flutter rendering/state facade; existing Natively Element/native-control adapter owns this implementation. |
-| styleFrom: foregroundColor, backgroundColor, disabledForegroundColor, disabledBackgroundColor, overlayColor, textStyle, padding, minimumSize, fixedSize, maximumSize, alignment | Eleven approved inputs implemented, including explicit disabled colour, null fallthrough and once-only directional padding/scale. |
-| styleFrom: iconColor, disabledIconColor, iconSize, iconAlignment, side, shape, enabledMouseCursor, disabledMouseCursor, visualDensity, tapTargetSize, enableFeedback | Eleven inputs remain unimplemented pending H4's exact value/resource/native mapping. No accepted-and-ignored parameters. |
-| styleFrom: shadowColor, surfaceTintColor, elevation, animationDuration, splashFactory, backgroundBuilder, foregroundBuilder | Seven inputs not admitted for cross-platform Flutter rendering semantics. No custom ink/layer engine or synthetic feedback. |
+| Default constructor: `key`, `onPressed`, `child`, `onLongPress`, `onHover`, `onFocusChange`, `style`, `focusNode`, `autofocus`, `statesController`, `clipBehavior`, `isSemanticButton` (all 12) | Normal keys, latest nullable callbacks, native events/focus and caller-owned controller lifetime. Plain or native-representable single-line rich Text through retained non-layout wrappers. Clip null resolves none; semantic role null resolves true. Unsupported layout/content fails before publication. |
+| `.icon`: ten shared entries excluding child/role, plus `icon`, required `label`, `iconAlignment` (all 13) | Actual registered IconData glyph + native plain/attributed title, or null-icon label. Real native image/tint/size/gap/direction/clear. Eligible non-layout wrappers retained. No `isSemanticButton` argument upstream or here. |
+| `enabled`, `tooltip`, deprecated base `iconAlignment` | Enabled OR semantics implemented. Tooltip deferred to tooltip subsystem; ignored deprecated base field not exposed. |
+| Flutter implementation members `createState`, `defaultStyleOf`, `themeStyleOf`, `allOrNull`, `defaultColor`, `scaledPadding`; ButtonStyleButton base | Not admitted as Flutter rendering/state facade. Existing Element/native-control and theme owners provide implementation. |
+| ButtonStyle admitted (17) | textStyle, foregroundColor, backgroundColor, overlayColor, padding, minimumSize, fixedSize, maximumSize, alignment, iconColor, iconSize, iconAlignment, side, shape, visualDensity, tapTargetSize, enableFeedback. Widget → component theme → native default, per-state null fallthrough and explicit child precedence. |
+| ButtonStyle deferred (2) | mouseCursor: native pointer-cursor mapping; elevation: future native ElevatedButton profile. |
+| ButtonStyle not admitted (6) | shadowColor, surfaceTintColor, animationDuration, splashFactory, backgroundBuilder, foregroundBuilder: no approved Flutter layer/shadow/ink or caller-owned feedback timing. |
+| styleFrom admitted (20) | foregroundColor, backgroundColor, disabledForegroundColor, disabledBackgroundColor, overlayColor, textStyle, padding, minimumSize, fixedSize, maximumSize, alignment, iconColor, disabledIconColor, iconSize, iconAlignment, side, shape, visualDensity, tapTargetSize, enableFeedback. |
+| styleFrom deferred (3) | enabledMouseCursor, disabledMouseCursor, elevation; same named native subsystems above. |
+| styleFrom not admitted (6) | shadowColor, surfaceTintColor, animationDuration, splashFactory, backgroundBuilder, foregroundBuilder. |
+| ButtonStyle methods | Existing copyWith/merge/equality/hash include admitted fields. lerp and Flutter diagnostics deferred to animation/value/diagnostic subsystem; no platform feedback timing control. |
+| Icon constructor | icon, key, size, color, semanticLabel, textDirection, applyTextScaling, fontWeight admitted. fill, weight, grade, opticalSize deferred to native variable-font support; shadows/blendMode not admitted without a native leaf mapping. |
+| IconData constructor/properties | codePoint, fontFamily, fontPackage, matchTextDirection admitted, equality/hash implemented. fontFamilyFallback deferred to native font-fallback verification. No silent fallback/substitution. |
+| Icons catalogue | Only save, check, arrow_back admitted with bundled MaterialIcons bytes/license. Remaining catalogue deferred to resource/catalogue admission, not fabricated native substitutes. |
+| IconTheme / IconThemeData | Complete constructor/member inventory deferred to IconTheme foundation using existing inherited tracking. No implicit nonexistent IconTheme. |
+| Border/shape and density values | Uniform BorderSide, circular uniform RoundedRectangleBorder and StadiumBorder, VisualDensity standard/comfortable/compact and value arithmetic, MaterialTapTargetSize padded/shrinkWrap. Custom/unequal/elliptical paths and save-layer clip fail explicitly. |
 
-The eleven implemented styleFrom inputs plus eleven pending inputs plus seven
-unadmitted inputs classify all **29**. The nine implemented ButtonStyle fields
-leave iconColor, iconSize, mouseCursor, side, shape, visualDensity, tapTargetSize,
-enableFeedback, iconAlignment under the exact H4 decision, and shadowColor,
-surfaceTintColor, elevation, animationDuration, splashFactory, backgroundBuilder,
-foregroundBuilder unadmitted: all **25** fields are accounted for. Shared public
-WidgetState/property/controller and TextButtonTheme/Data contracts are audited in
-H3 and protected by the public/projection tests. Their appearance defaults remain
-native; Flutter Material natural dimensions are not UIKit expectations.
+The complete **25** ButtonStyle fields and **29** styleFrom arguments are accounted
+for; exact typed mappings and remaining transitive classifications are in ADR-0037
+H4. Unsupported/deferred arguments are absent, so explicit use fails at compile
+time; unsupported admitted-value shapes/content fail before native publication.
+
+Intentional deviations: native UIKit/Material appearance, fitting, single-line
+truncation and linear scale; no arbitrary Widget child layout. Explicit padded
+hit targets allocate the actual native control (including its shape/background)
+at least 48+4h by 48+4v subject to parent constraints, rather than Flutter's separate
+visual/hit boxes. Default targets retain platform defaults. Nine native alignment
+anchors only. iOS excludes foreground-derived Material overlays, preserves explicit
+overlay provenance and native fade. enableFeedback=false controls Android
+sound/haptic flags, not native visual or OS accessibility feedback. Standalone
+Icon defaults to explicit values/local media/native tint until IconTheme admission.
+No native framework/dependency/SDK upgrade, environment or navigation change.
 
 ### Historical first-slice admission
 
@@ -1336,3 +1401,80 @@ return/removal/cleanup and one accessible retained button. See the
 Generic Button remains experimental and unchanged in public semantics. Rich text,
 icon variants, wrappers, arbitrary child hosting and the remaining button family
 are deferred/unadmitted as above; AppBar and Proposed/BLOCKED ADR-0036 remain separate.
+
+## Stage 3 IconButton and native AppBar implementation audit
+
+**Implementation authorised; public/runtime admission pending verification.**
+The owner-approved
+[Android native-item reorder exception](adr/0037-button-content-projection-and-native-fitting.md#android-keyed-item-reordering--accepted-exception-2026-10-13)
+resolves the earlier identity stop; affected-only native replacement still requires
+focused acceptance.
+The classifications below are targets, not completed API admission.
+The [current implementation checkpoint](tasks/stage_2_native_app_bar_api_preimplementation.md#stage-3-implementation-and-runtime-checkpoint--2026-10-13)
+separates deterministic/native-host evidence from public input and visible
+feedback gates. Android's accepted affected-only reorder exception does not
+waive either runtime gate or UIKit's retained-item requirement.
+The owner's 2026-10-13 approval and [ADR-0037 I](adr/0037-button-content-projection-and-native-fitting.md)
+supersede the earlier custom-view AppBar proposal. This inventory records the
+implementation target, not a passing native acceptance result.
+
+Flutter API verified: `material/icon_button.dart`, `icon_button_theme.dart` and
+`app_bar.dart` from Flutter **3.47.2 / Dart 3.13.2**, revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. The four IconButton constructors each
+have the following complete 26-entry inventory (shared nullable defaults unless
+specified). The native profile is selected by the constructor; it is not a
+TextButton fitting profile.
+
+| Entries | Implementation classification and mapping |
+|---|---|
+| `key`, required nullable `onPressed`, required `icon`, `selectedIcon`, `isSelected` | Admitted target: ordinary keyed lifecycle, current native callbacks, mounted glyph projection, native selected/disabled state. Null `onPressed` disables even with a non-null long-press callback. Null selection is nonselectable. |
+| `iconSize`, `padding`, `alignment`, `constraints`, `visualDensity` | Admitted target: native image/content insets and alignment, Dart outer constraints/density, separate native whole-control fitting. Native minima may differ from Material's visual/hit-box split. |
+| `color`, `disabledColor`, `focusColor`, `hoverColor`, `highlightColor`, `style` | Admitted target only for existing state-resolved native ButtonStyle entries; explicit interaction colours are native effects, not Flutter ink. UIKit excludes implicitly derived Material overlays. |
+| `onHover`, `onLongPress`, `focusNode`, `autofocus` (false), `statesController` | Admitted target for standalone controls: existing native events/focus owner; no Dart replay of native transient state. Hosted items explicitly reject these configurations. |
+| `tooltip`, `enableFeedback` | Admitted target: native help/accessibility text and Android sound/haptic flags; no cross-platform Material tooltip painter or suppression of system accessibility/visual feedback. |
+| `splashRadius`, `splashColor`, `mouseCursor` | Not admitted: Flutter ink radius/paint and Flutter mouse cursor have no approved native mapping. Omitted constructor arguments fail at Dart compilation. |
+
+`IconButton.styleFrom` has exactly 26 nullable entries. Admitted target:
+`foregroundColor`, `backgroundColor`, `disabledForegroundColor`,
+`disabledBackgroundColor`, `focusColor`, `hoverColor`, `highlightColor`,
+`overlayColor`, `minimumSize`, `fixedSize`, `maximumSize`, `iconSize`, `side`,
+`shape`, `padding`, `visualDensity`, `tapTargetSize`, `enableFeedback`, `alignment`.
+These resolve through the existing ButtonStyle/native mapping. Not admitted:
+`shadowColor`, `surfaceTintColor`, `elevation`, `enabledMouseCursor`,
+`disabledMouseCursor`, `animationDuration`, `splashFactory`; native profile
+feedback and appearance do not admit Flutter shadow/ink execution.
+
+IconButtonThemeData `style`, equality/hash and IconButtonTheme `key`, `data`,
+`child`, `of`, notification/wrap are admitted targets through existing inherited
+theme dependency ownership. `lerp` and diagnostics are deferred to theme
+interpolation/diagnostic support; no animation owner is added. No IconTheme or
+arbitrary Widget icon composition is admitted by this task.
+
+AppBar's complete **34-entry** pinned constructor inventory remains recorded in
+[the existing audit](tasks/stage_2_native_app_bar_api_preimplementation.md#2-pinned-flutter-contract-and-complete-inventory).
+This slice admits only `key`, nullable `title`, nullable `actions`, and nullable
+`toolbarHeight`: Android defaults to 56 under Scaffold's existing slot constraints.
+On iOS a non-null height is explicitly rejected: the eligible route's existing
+UINavigationController owns the bar and its measured aggregate safe area. AppBar
+configures that route's navigationItem without a UIView or allocated bar frame.
+A mounted limited Text title supplies native title presentation; an unstyled iOS
+title preserves UIKit typography, and explicit font/colour attributes do not
+replace UIKit's standard or scroll-edge appearance. Multiple mounted keyed default IconButtons
+become system items, with image, tint, selected/enabled state, accessible text and
+press callbacks. Unsupported hosted style/interaction or title/action composition
+fails before native materialisation. The other 30 constructor entries retain the
+explicit defer/not-admitted classifications in the complete audit.
+
+Intentional deviations: native profile fitting, appearance, hit testing and
+feedback; system-managed item grouping and item geometry; platform toolbar height;
+native help presentation; restricted mounted title/glyph projection. The approved
+[primary-scroll correction](#primary-scroll-correction--2026-10-13) supersedes the
+earlier allocated iOS body policy: managed primary scroll bodies are full bleed
+with UIKit automatic adjustment regardless of `extendBodyBehindAppBar`.
+Non-scrolling bodies retain media top padding for explicit SafeArea. Scaffold's
+false default is unchanged. Controller-managed iOS visual/navigation acceptance
+remains pending; matching scroll geometry does not establish working back swipes.
+iOS uses
+real available Liquid Glass with older native fallbacks. Android uses installed
+MDC 1.13.0 and AppCompat Toolbar. No customView action substitute, Flutter Material
+renderer, navigation owner, native inset consumption or ABI framing change.

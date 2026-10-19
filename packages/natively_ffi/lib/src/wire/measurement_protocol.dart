@@ -22,6 +22,7 @@ abstract final class NativelyMeasurementProtocol {
   /// Separately negotiated configured-button/context framing (ADR-0037).
   static const int configuredButtonVersion = 3;
   static const int styledButtonVersion = 4;
+  static const int contentButtonVersion = 5;
   static const int buttonResultRecordLength = 52;
   static const int buttonContextResponseCapacity = 131126;
 

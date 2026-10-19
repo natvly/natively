@@ -24,9 +24,15 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** Observes MaterialButton's own pressed/focus/hover states without a touch interceptor. */
-internal class NativelyConfiguredButton(context: Context) :
-    MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle) {
+internal class NativelyConfiguredButton(
+    context: Context, styleAttribute: Int = androidx.appcompat.R.attr.borderlessButtonStyle
+) : MaterialButton(context, null, styleAttribute) {
     var stateEvent: ((String, Boolean) -> Unit)? = null
+    var semanticButtonRole = true
+
+    override fun getAccessibilityClassName(): CharSequence =
+        if (semanticButtonRole) super.getAccessibilityClassName() else android.view.View::class.java.name
+
     private var reportedPressed = false
     private var reportedHovered = false
     private var reportedFocused = false
@@ -92,7 +98,27 @@ object NativelyMeasurementHost {
         val resolvedForeground: Boolean = false,
         val background: Int? = null,
         val overlay: Int? = null,
-        val verticalAlignment: Int = 0
+        val verticalAlignment: Int = 0,
+        val attributedTitle: NativelyAttributedText? = null,
+        val iconTag: Int = 0,
+        val iconSelector: String = "",
+        val iconCodePoint: Int = 0,
+        val iconSize: Double = 0.0,
+        val iconGap: Double = 0.0,
+        val iconPlacement: Int = 0,
+        val iconMirror: Boolean = false,
+        val iconColor: Int? = null,
+        val borderWidth: Double? = null,
+        val borderColor: Int? = null,
+        val shape: Int = 0,
+        val cornerRadius: Double = 0.0,
+        val clips: Boolean = false,
+        val semanticRole: Boolean = true,
+        val enableFeedback: Boolean = true,
+        val family: Int = 1,
+        val profile: Int = 1,
+        val selected: Boolean = false,
+        val selectable: Boolean = false
     )
 
     internal fun makeConfiguredButton(
@@ -118,12 +144,39 @@ object NativelyMeasurementHost {
             context.createConfigurationContext(local),
             com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
         )
+        val attribute = if (input.family == 2) when (input.profile) {
+            1 -> com.google.android.material.R.attr.materialIconButtonStyle
+            2 -> com.google.android.material.R.attr.materialIconButtonFilledStyle
+            3 -> com.google.android.material.R.attr.materialIconButtonFilledTonalStyle
+            4 -> com.google.android.material.R.attr.materialIconButtonOutlinedStyle
+            else -> error("Unsupported icon profile")
+        } else androidx.appcompat.R.attr.borderlessButtonStyle
         val style = TypedValue()
-        check(themed.theme.resolveAttribute(androidx.appcompat.R.attr.borderlessButtonStyle, style, true))
-        check(style.resourceId == com.google.android.material.R.style.Widget_Material3_Button_TextButton)
+        check(themed.theme.resolveAttribute(attribute, style, true))
+        if (input.family == 1) {
+            check(style.resourceId == com.google.android.material.R.style.Widget_Material3_Button_TextButton)
+        }
 
-        return NativelyConfiguredButton(themed).apply {
-            text = input.title
+        return NativelyConfiguredButton(themed, attribute).apply {
+            if (input.family == 2) {
+                isToggleCheckedStateOnClick = false
+                isCheckable = input.selectable
+                isChecked = input.selected
+            }
+            text = input.attributedTitle?.let {
+                NativelyTextStyleResolver.buildSpannable(it, themed, density)
+            } ?: input.title
+            if (input.iconTag != 0) {
+                icon = if (input.iconTag == 1) NativelyTextStyleResolver.bundledGlyph(context,
+                    input.iconSelector, input.iconCodePoint, input.iconSize, input.iconMirror, density)
+                else object : android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT) {
+                    override fun getIntrinsicWidth() = 0
+                    override fun getIntrinsicHeight() = 0
+                }
+                iconSize = ceil(input.iconSize * density).toInt()
+                iconPadding = ceil(input.iconGap * density).toInt()
+                iconGravity = if (input.iconPlacement == 1) MaterialButton.ICON_GRAVITY_TEXT_END else MaterialButton.ICON_GRAVITY_TEXT_START
+            }
             isAllCaps = false
             setSingleLine(true)
             ellipsize = TextUtils.TruncateAt.END
@@ -168,44 +221,100 @@ object NativelyMeasurementHost {
                     intArrayOf(disabled, input.foreground)
                 ))
             }
+            if (input.iconTag != 0) {
+                val color = input.iconColor ?: input.foreground
+                if (color != null) {
+                    val disabled = iconTint?.getColorForState(intArrayOf(-android.R.attr.state_enabled), color) ?: color
+                    iconTint = if (input.resolvedForeground) ColorStateList.valueOf(color) else ColorStateList(
+                        arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(disabled, color))
+                }
+            }
+            input.borderWidth?.let { strokeWidth = ceil(it * density).toInt() }
+            input.borderColor?.let { strokeColor = ColorStateList.valueOf(it) }
+            if (input.shape != 0) {
+                val corners: com.google.android.material.shape.CornerSize = if (input.shape == 2)
+                    com.google.android.material.shape.RelativeCornerSize(0.5f)
+                else com.google.android.material.shape.AbsoluteCornerSize((input.cornerRadius * density).toFloat())
+                shapeAppearanceModel = shapeAppearanceModel.toBuilder().setAllCornerSizes(corners).build()
+            }
+            clipToOutline = input.clips
+            semanticButtonRole = input.semanticRole
+            isSoundEffectsEnabled = input.enableFeedback
+            isHapticFeedbackEnabled = input.enableFeedback
             input.background?.let { backgroundTintList = ColorStateList.valueOf(it) }
             input.overlay?.let { rippleColor = ColorStateList.valueOf(it) }
         }
     }
 
-    /** Apply a complete fresh resource descriptor without replacing the managed background. */
-    internal fun applyConfiguredButton(button: MaterialButton, template: MaterialButton) {
-        button.isEnabled = template.isEnabled
-        button.isAllCaps = false
-        button.setSingleLine(true)
-        button.ellipsize = template.ellipsize
-        button.text = template.text
-        button.typeface = template.typeface
-        button.setTextSize(TypedValue.COMPLEX_UNIT_PX, template.textSize)
-        button.layoutDirection = template.layoutDirection
-        button.textDirection = template.textDirection
-        button.textAlignment = template.textAlignment
-        button.gravity = template.gravity
-        button.contentDescription = template.contentDescription
-        button.setTextColor(template.textColors)
+    /** Resolve fresh defaults without replaying unchanged values over native interaction. */
+    internal fun applyConfiguredButton(
+        button: MaterialButton,
+        template: MaterialButton,
+        foregroundChanged: Boolean = true,
+        backgroundChanged: Boolean = true,
+        overlayChanged: Boolean = true,
+        resourceChanged: Boolean = true,
+        contentChanged: Boolean = resourceChanged,
+        iconChanged: Boolean = resourceChanged,
+        shapeChanged: Boolean = resourceChanged
+    ) {
+        if (button.isEnabled != template.isEnabled) button.isEnabled = template.isEnabled
+        if (button.isCheckable != template.isCheckable) button.isCheckable = template.isCheckable
+        if (button.isChecked != template.isChecked) button.isChecked = template.isChecked
+        if (contentChanged || !TextUtils.equals(button.text, template.text)) button.text = template.text
+        if (iconChanged) {
+            button.icon = template.icon
+            button.iconTint = template.iconTint
+        }
+        if (button.iconSize != template.iconSize) button.iconSize = template.iconSize
+        if (button.iconPadding != template.iconPadding) button.iconPadding = template.iconPadding
+        if (button.iconGravity != template.iconGravity) button.iconGravity = template.iconGravity
+        if (button.clipToOutline != template.clipToOutline) button.clipToOutline = template.clipToOutline
+        if (button.isSoundEffectsEnabled != template.isSoundEffectsEnabled) button.isSoundEffectsEnabled = template.isSoundEffectsEnabled
+        if (button.isHapticFeedbackEnabled != template.isHapticFeedbackEnabled) button.isHapticFeedbackEnabled = template.isHapticFeedbackEnabled
+        (button as? NativelyConfiguredButton)?.semanticButtonRole = (template as? NativelyConfiguredButton)?.semanticButtonRole ?: true
+        if (button.typeface != template.typeface) button.typeface = template.typeface
+        if (button.textSize != template.textSize) {
+            button.setTextSize(TypedValue.COMPLEX_UNIT_PX, template.textSize)
+        }
+        if (button.layoutDirection != template.layoutDirection) {
+            button.layoutDirection = template.layoutDirection
+        }
+        if (button.textDirection != template.textDirection) button.textDirection = template.textDirection
+        if (button.textAlignment != template.textAlignment) button.textAlignment = template.textAlignment
+        if (button.gravity != template.gravity) button.gravity = template.gravity
+        if (!TextUtils.equals(button.contentDescription, template.contentDescription)) {
+            button.contentDescription = template.contentDescription
+        }
+        if (foregroundChanged || resourceChanged) button.setTextColor(template.textColors)
+        if (backgroundChanged || resourceChanged) button.backgroundTintList = template.backgroundTintList
+        if (overlayChanged || resourceChanged) button.rippleColor = template.rippleColor
 
-        button.backgroundTintList = template.backgroundTintList
-        button.backgroundTintMode = template.backgroundTintMode
-        button.rippleColor = template.rippleColor
-        button.strokeColor = template.strokeColor
-        button.strokeWidth = template.strokeWidth
-        button.shapeAppearanceModel = template.shapeAppearanceModel
+        // These values are resource-owned, rather than admitted style inputs.
+        if (resourceChanged || shapeChanged) {
+            button.backgroundTintMode = template.backgroundTintMode
+            button.strokeColor = template.strokeColor
+            if (button.strokeWidth != template.strokeWidth) button.strokeWidth = template.strokeWidth
+            button.shapeAppearanceModel = template.shapeAppearanceModel
+        }
         if (button.insetTop != template.insetTop) button.insetTop = template.insetTop
         if (button.insetBottom != template.insetBottom) button.insetBottom = template.insetBottom
-        button.setPaddingRelative(template.paddingStart, template.paddingTop,
-            template.paddingEnd, template.paddingBottom)
-        button.minWidth = template.minWidth
-        button.minimumWidth = template.minimumWidth
-        button.minHeight = template.minHeight
-        button.minimumHeight = template.minimumHeight
-        button.elevation = template.elevation
-        // The retained animator owns an active native press. Replacing it for
-        // every style update would restart or cancel that interaction.
+        if (button.paddingStart != template.paddingStart || button.paddingTop != template.paddingTop ||
+            button.paddingEnd != template.paddingEnd || button.paddingBottom != template.paddingBottom
+        ) {
+            button.setPaddingRelative(
+                template.paddingStart, template.paddingTop,
+                template.paddingEnd, template.paddingBottom
+            )
+        }
+        if (button.minWidth != template.minWidth) button.minWidth = template.minWidth
+        if (button.minimumWidth != template.minimumWidth) button.minimumWidth = template.minimumWidth
+        if (button.minHeight != template.minHeight) button.minHeight = template.minHeight
+        if (button.minimumHeight != template.minimumHeight) {
+            button.minimumHeight = template.minimumHeight
+        }
+        if (button.elevation != template.elevation) button.elevation = template.elevation
+        // Retain the managed background and animator through active native presses.
     }
 
     internal fun buttonConfiguration(
@@ -227,12 +336,16 @@ object NativelyMeasurementHost {
             return value
         }
         val current = currentButtonContext(context)
-        require(integer("buttonFamily") == 1L && integer("buttonStyle") == 1L &&
-            integer("buttonMappingVersion") in 1L..2L && integer("buttonMetricContext") == current.serial &&
+        val family = integer("buttonFamily").toInt()
+        val profile = integer("buttonStyle").toInt()
+        require((family == 1 && profile == 1) ||
+            (family == 2 && profile in 1..4 && integer("buttonMappingVersion") == 3L))
+        require(integer("buttonMappingVersion") in 1L..3L && integer("buttonMetricContext") == current.serial &&
             number("buttonDensity") == current.density &&
             string("buttonResourceIdentity") == current.resource && string("buttonLocale") == current.locale &&
             integer("buttonLinePolicy") == 0L && properties["enabled"] is NativelyValue.BoolValue)
         val title = string("title")
+        require(family != 2 || title.isEmpty())
         require(title.none { it.code in listOf(10, 13, 133, 8232, 8233) })
         val weight = integer("buttonFontWeight")
         val style = integer("buttonFontStyle")
@@ -246,7 +359,7 @@ object NativelyMeasurementHost {
         require((size * scale).isFinite())
         val padding = if (properties.containsKey("buttonPaddingMode")) {
             val mode = integer("buttonPaddingMode")
-            require(integer("buttonMappingVersion") == 2L && mode in 0L..1L)
+            require(integer("buttonMappingVersion") >= 2L && mode in 0L..1L)
             val values = listOf("buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom").map {
                 val value = (properties[it] as? NativelyValue.DoubleValue)?.value ?: error("Missing $it")
                 require(value.isFinite() && value >= 0.0 && (mode == 1L || value == 0.0))
@@ -262,6 +375,40 @@ object NativelyMeasurementHost {
         if (properties.containsKey("buttonFocusRequest")) {
             require(integer("buttonFocusRequest") >= 0L && properties["buttonFocusTarget"] is NativelyValue.BoolValue)
         }
+        val attributed = (properties["buttonAttributedTitle"] as? NativelyValue.AttributedTextValue)?.value
+        if (attributed != null) require(integer("buttonMappingVersion") == 3L && attributed.text == title)
+        val tag = if (properties.containsKey("buttonIconTag")) integer("buttonIconTag").toInt() else 0
+        var selector = ""
+        var scalar = 0
+        var iconSize = 0.0
+        var gap = 0.0
+        var placement = 0
+        var mirror = false
+        if (tag != 0) {
+            require(integer("buttonMappingVersion") == 3L && tag in 1..2)
+            selector = string("buttonIconSelector")
+            val rawScalar = integer("buttonIconCodePoint")
+            require(rawScalar in 0L..0x10ffffL && rawScalar !in 0xd800L..0xdfffL)
+            scalar = rawScalar.toInt()
+            iconSize = (properties["buttonIconSize"] as? NativelyValue.DoubleValue)?.value ?: error("Missing icon size")
+            require(iconSize.isFinite() && iconSize >= 0)
+            gap = (properties["buttonIconGap"] as? NativelyValue.DoubleValue)?.value ?: error("Missing icon gap")
+            placement = integer("buttonIconPlacement").toInt()
+            mirror = (properties["buttonIconMirror"] as? NativelyValue.BoolValue)?.value ?: error("Missing mirror")
+            require(iconSize <= 4096 && gap.isFinite() && gap >= 0 && gap <= 4096 && placement in 0..1)
+            val weight = integer("buttonIconFontWeight")
+            if (tag == 1) {
+                val face = org.json.JSONArray(selector)
+                require(face.length() == 4 && face.getLong(2) == weight)
+            } else require(selector.isEmpty() && scalar == 0 && weight == 0L && !mirror)
+        }
+        fun color(name: String) = (properties[name] as? NativelyValue.ColorValue)?.argb?.toInt()
+        fun nonnegative(name: String): Double? = (properties[name] as? NativelyValue.DoubleValue)?.value?.also {
+            require(it.isFinite() && it >= 0 && it * current.density <= 0x3fffffff)
+        }
+        val shape = if (properties.containsKey("buttonShape")) integer("buttonShape").toInt().also { require(it in 1..2) } else 0
+        val corner = nonnegative("buttonCornerRadius") ?: 0.0
+        require(!properties.containsKey("buttonCornerRadius") || shape == 1)
         return ButtonConfiguration(title, size, scale, weight.toInt(), style.toInt(),
             if (properties.containsKey("buttonFontFamily")) string("buttonFontFamily") else null,
             direction.toInt(), alignment.toInt(), brightness.toInt(),
@@ -269,19 +416,64 @@ object NativelyMeasurementHost {
             if (properties.containsKey("semanticsLabel")) string("semanticsLabel") else null, padding,
             (properties["buttonResolvedForeground"] as? NativelyValue.BoolValue)?.value ?: false,
             (properties["buttonBackground"] as? NativelyValue.ColorValue)?.argb?.toInt(),
-            (properties["buttonOverlay"] as? NativelyValue.ColorValue)?.argb?.toInt(), vertical.toInt())
+            (properties["buttonOverlay"] as? NativelyValue.ColorValue)?.argb?.toInt(), vertical.toInt(), attributed,
+            tag, selector, scalar, iconSize, gap, placement, mirror, color("buttonIconColor"),
+            nonnegative("buttonBorderWidth"), color("buttonBorderColor"), shape, corner,
+            (properties["buttonClip"] as? NativelyValue.BoolValue)?.value ?: false,
+            (properties["buttonSemanticRole"] as? NativelyValue.BoolValue)?.value ?: true,
+            (properties["buttonEnableFeedback"] as? NativelyValue.BoolValue)?.value ?: true,
+            family, profile, (properties["buttonSelected"] as? NativelyValue.BoolValue)?.value ?: false,
+            (properties["buttonSelectable"] as? NativelyValue.BoolValue)?.value ?: false)
+    }
+
+    internal val barItemProperties = setOf(
+        "buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconFontWeight",
+        "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor", "enabled",
+        "buttonSelected", "semanticsLabel", "textDirection"
+    )
+
+    internal fun barItemConfiguration(properties: Map<String, NativelyValue>): ButtonConfiguration {
+        require(properties.keys.all { it in barItemProperties })
+        fun integer(name: String) = (properties[name] as? NativelyValue.IntValue)?.value
+            ?: error("Missing $name")
+        fun boolean(name: String) = (properties[name] as? NativelyValue.BoolValue)?.value
+            ?: error("Missing $name")
+        val tag = integer("buttonIconTag").toInt()
+        val selector = (properties["buttonIconSelector"] as? NativelyValue.StringValue)?.value
+            ?: error("Missing icon selector")
+        val scalar = integer("buttonIconCodePoint")
+        val weight = integer("buttonIconFontWeight")
+        val size = (properties["buttonIconSize"] as? NativelyValue.DoubleValue)?.value
+            ?: error("Missing icon size")
+        val mirror = boolean("buttonIconMirror")
+        val direction = integer("textDirection").toInt()
+        require(tag in 1..2 && direction in 0..1 && size.isFinite() && size in 0.0..4096.0)
+        require(scalar in 0L..0x10ffffL && scalar !in 0xd800L..0xdfffL)
+        if (tag == 1) {
+            val face = org.json.JSONArray(selector)
+            require(face.length() == 4 && face.getLong(2) == weight)
+        } else require(selector.isEmpty() && scalar == 0L && weight == 0L && !mirror)
+        boolean("enabled")
+        return ButtonConfiguration("", direction = direction,
+            foreground = (properties["textColor"] as? NativelyValue.ColorValue)?.argb?.toInt(),
+            semanticsLabel = (properties["semanticsLabel"] as? NativelyValue.StringValue)?.value,
+            iconTag = tag, iconSelector = selector, iconCodePoint = scalar.toInt(),
+            iconSize = size, iconMirror = mirror,
+            iconColor = (properties["buttonIconColor"] as? NativelyValue.ColorValue)?.argb?.toInt(),
+            selected = (properties["buttonSelected"] as? NativelyValue.BoolValue)?.value ?: false)
     }
 
     internal fun validButtonProperty(name: String, value: NativelyValue): Boolean {
-        val strings = setOf("title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale")
+        val strings = setOf("title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale", "buttonIconSelector")
         val integers = setOf("buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext",
-            "buttonFontWeight", "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness", "buttonPaddingMode", "buttonFocusRequest")
-        val numbers = setOf("buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVerticalAlignment")
-        val colors = setOf("textColor", "buttonBackground", "buttonOverlay")
-        val booleans = setOf("enabled", "buttonResolvedForeground", "buttonFocusTarget", "buttonCanRequestFocus")
-        if (name !in strings && name !in integers && name !in numbers && name !in colors && name !in booleans) return false
+            "buttonFontWeight", "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness", "buttonPaddingMode", "buttonFocusRequest", "buttonIconTag", "buttonIconCodePoint", "buttonIconFontWeight", "buttonIconPlacement", "buttonShape")
+        val numbers = setOf("buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVerticalAlignment", "buttonIconSize", "buttonIconGap", "buttonBorderWidth", "buttonCornerRadius")
+        val colors = setOf("textColor", "buttonBackground", "buttonOverlay", "buttonIconColor", "buttonBorderColor")
+        val booleans = setOf("enabled", "buttonResolvedForeground", "buttonFocusTarget", "buttonCanRequestFocus", "buttonIconMirror", "buttonClip", "buttonSemanticRole", "buttonEnableFeedback", "buttonSelected", "buttonSelectable")
+        if (name != "buttonAttributedTitle" && name !in strings && name !in integers && name !in numbers && name !in colors && name !in booleans) return false
         if (value is NativelyValue.NullValue) return true
         return when (name) {
+            "buttonAttributedTitle" -> value is NativelyValue.AttributedTextValue
             in strings -> value is NativelyValue.StringValue
             in integers -> value is NativelyValue.IntValue
             in numbers -> value is NativelyValue.DoubleValue
@@ -357,7 +549,7 @@ object NativelyMeasurementHost {
         val config = context.resources.configuration
         val density = context.resources.displayMetrics.density.toDouble()
         val locale = config.locales[0]?.toLanguageTag().orEmpty()
-        val resource = "Android/${Build.VERSION.SDK_INT}/MDC1.13.0/TextButton/map1"
+        val resource = "Android/${Build.VERSION.SDK_INT}/MDC1.13.0/TextButton/map3/fonts/${NativelyTextStyleResolver.bundledFontIdentity(context)}"
         check(density.isFinite() && density > 0 && locale.isNotEmpty())
         check(locale.toByteArray(Charsets.UTF_8).size <= 65535)
         val inputs = ButtonResourceInputs(density, locale, config.fontScale,
@@ -396,6 +588,62 @@ object NativelyMeasurementHost {
         bytes.putShort(encoded.size.toShort()).put(encoded)
     }
 
+    // v5 title/image inputs use the existing bounded record parser.
+    private fun readButtonContent(record: ByteBuffer, base: ButtonConfiguration): Pair<ButtonConfiguration, Boolean> {
+        val mode = record.get().toInt() and 0xff
+        val icon = record.get().toInt() and 0xff
+        val placement = record.get().toInt() and 0xff
+        val mirror = record.get().toInt() and 0xff
+        val count = record.short.toInt() and 0xffff
+        val reserved = record.short.toInt() and 0xffff
+        val codePoint = record.int
+        val size = record.double
+        val gap = record.double
+        val selectorLength = record.int
+        val faceWeight = record.short.toInt() and 0xffff
+        val reserved2 = record.short.toInt() and 0xffff
+        val runsLength = record.int
+        if (selectorLength !in 0..65535 || runsLength < 0 || selectorLength > record.remaining() ||
+            runsLength > record.remaining() - selectorLength) throw ButtonWireFailure(-5)
+        val selectorBytes = ByteArray(selectorLength).also { record.get(it) }
+        val selector = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(selectorBytes)).toString()
+        val endPosition = record.position() + runsLength
+        var valid = mode in 0..1 && icon in 0..2 && placement in 0..1 && mirror in 0..1 && reserved == 0 && reserved2 == 0
+        val runs = mutableListOf<NativelyTextRun>()
+        var previous = 0L
+        repeat(count) {
+            val start = record.int.toLong() and 0xffffffffL
+            val end = record.int.toLong() and 0xffffffffL
+            val fontSize = record.double
+            val weight = record.short.toInt() and 0xffff
+            val style = record.get().toInt() and 0xff
+            val family = readButtonString(record)
+            val splitSurrogate = end > 0 && end < base.title.length && Character.isHighSurrogate(base.title[end.toInt() - 1])
+            valid = valid && start == previous && start < end && end <= base.title.length && !splitSurrogate &&
+                fontSize.isFinite() && fontSize > 0 && weight in 100..900 && weight % 100 == 0 && style in 0..1
+            runs += NativelyTextRun(start, end, fontSize, weight, style, null, family.ifEmpty { null })
+            previous = end
+        }
+        if (record.position() != endPosition) throw ButtonWireFailure(-15)
+        valid = valid && (if (mode == 0) count == 0 else previous == base.title.length.toLong())
+        if (icon == 0) valid = valid && selector.isEmpty() && faceWeight == 0 && codePoint == 0 &&
+            size == 0.0 && gap == 0.0 && placement == 0 && mirror == 0
+        else {
+            valid = valid && size.isFinite() && size >= 0 && size <= 4096 && gap.isFinite() && gap >= 0 && gap <= 4096
+            if (icon == 2) valid = valid && selector.isEmpty() && faceWeight == 0 && codePoint == 0 && mirror == 0
+            else {
+                val face = runCatching { org.json.JSONArray(selector) }.getOrNull()
+                valid = valid && codePoint in 0..0x10ffff && codePoint !in 0xd800..0xdfff && face?.length() == 4 &&
+                    (face.isNull(0) || face.opt(0) is String) && face.opt(1) is String && face.optString(1).isNotEmpty() &&
+                    face.optInt(2) == faceWeight && faceWeight in 100..900 && faceWeight % 100 == 0 &&
+                    face.optString(3) in listOf("normal", "italic")
+            }
+        }
+        return base.copy(attributedTitle = if (mode == 1) NativelyAttributedText(base.title, runs) else null,
+            iconTag = icon, iconSelector = selector, iconCodePoint = codePoint, iconSize = size,
+            iconGap = gap, iconPlacement = placement, iconMirror = mirror == 1) to valid
+    }
+
     private fun measureButtons(
         request: ByteBuffer, response: ByteBuffer, count: Int, version: Int, context: Context?
     ): Long {
@@ -429,7 +677,7 @@ object NativelyMeasurementHost {
                         if (count != 1) return -103
                         val family = record.short.toInt() and 0xffff
                         val style = record.short.toInt() and 0xffff
-                        contextStatus = if (flags != 0) -103 else if (family == 1 && style == 1) 0 else -102
+                        contextStatus = if (flags != 0) -103 else if ((family == 1 && style == 1) || (family == 2 && style in 1..4 && version == 5)) 0 else -102
                     }
                     1 -> {
                         val family = record.short.toInt() and 0xffff
@@ -462,7 +710,7 @@ object NativelyMeasurementHost {
                         val fontPixels = size * scale * density
                         var padding: List<Double>? = null
                         var validPadding = true
-                        if (version == 4) {
+                        if (version >= 4) {
                             val mode = record.get().toInt() and 0xff
                             val paddingReserved = listOf(record.get(), record.get(), record.get())
                             val values = List(4) { record.double }
@@ -470,7 +718,11 @@ object NativelyMeasurementHost {
                                 values.all { it.isFinite() && it >= 0 && (mode == 1 || it == 0.0) && representable(it) }
                             if (mode == 1 && validPadding) padding = values
                         }
-                        val valid = validPadding && flags == 0 && reserved == 0 && tail.all { it == 0.toByte() } &&
+                        var input = ButtonConfiguration(title, size, scale, weight, fontStyle,
+                            fontFamily.ifEmpty { null }, direction, alignment, brightness, padding = padding)
+                        val content = if (version == 5) readButtonContent(record, input) else input to true
+                        input = content.first.copy(family = family, profile = style)
+                        val valid = content.second && validPadding && flags == 0 && reserved == 0 && tail.all { it == 0.toByte() } &&
                             serial > 0 && resource.isNotEmpty() && locale.isNotEmpty() &&
                             density.isFinite() && density > 0 && size.isFinite() && size > 0 &&
                             scale.isFinite() && scale > 0 && (size * scale).isFinite() &&
@@ -480,10 +732,9 @@ object NativelyMeasurementHost {
                             bounds(minWidth, maxWidth) && bounds(minHeight, maxHeight) &&
                             listOf(minWidth, maxWidth, minHeight, maxHeight).all { representable(it) } &&
                             fontPixels.isFinite() && fontPixels > 0 && fontPixels <= Float.MAX_VALUE.toDouble()
-                        val status = if (family != 1 || style != 1 || mapping != (if (version == 4) 2 else 1)) -102 else if (valid) 0 else -103
+                        val status = if (!((family == 1 && style == 1) || (family == 2 && style in 1..4 && version == 5 && title.isEmpty())) || mapping != version - 2) -102 else if (valid) 0 else -103
                         fits.add(ButtonFitRecord(serial, density, locale, resource,
-                            ButtonConfiguration(title, size, scale, weight, fontStyle,
-                                fontFamily.ifEmpty { null }, direction, alignment, brightness, padding = padding),
+                            input,
                             minWidth, maxWidth, minHeight, maxHeight, status))
                     }
                     else -> {
@@ -513,7 +764,7 @@ object NativelyMeasurementHost {
             when (kind) {
                 0 -> if (contextStatus != 0) error(0, contextStatus) else {
                     output.putInt(outputCapacity - 16).putShort(0).putShort(0).putInt(0)
-                    output.putInt(2).putInt(if (version == 4) 2 else 1).putLong(current!!.serial).putDouble(current.density)
+                    output.putInt(2).putInt(version - 2).putLong(current!!.serial).putDouble(current.density)
                     putButtonString(output, current.locale)
                     putButtonString(output, current.resource)
                 }
@@ -588,18 +839,18 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
         val count = requestBuffer.int
         val payloadLen = requestBuffer.int
 
-        if (count < 0 || payloadLen < 0 || requestBuffer.remaining() < payloadLen) {
+        if (count < 0 || count > 4096 || payloadLen < 0 || payloadLen > 16 * 1024 * 1024 || requestBuffer.remaining() < payloadLen) {
             return -2L // NATIVELY_ERROR_INVALID_LENGTH
         }
 
-        if (version == 3 || version == 4) {
+        if (version == 3 || version == 4 || version == 5) {
             if (requestBuffer.remaining() != payloadLen) return -15
             return measureButtons(requestBuffer, responseBuffer, count, version, context)
         }

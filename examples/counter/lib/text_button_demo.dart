@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:natively/natively.dart';
 
 // Run with: natively run -t lib/text_button_demo.dart
@@ -15,6 +17,11 @@ class _TextButtonPageState extends State<_TextButtonPage> {
   int _saves = 0;
   int _taps = 0;
   int _longPresses = 0;
+  int _rebuilds = 0;
+
+  String _saveLabel = 'Save';
+  bool _redSave = false;
+  Timer? _heldUpdate;
 
   bool _enabled = true;
   bool _emphasized = false;
@@ -29,51 +36,90 @@ class _TextButtonPageState extends State<_TextButtonPage> {
 
   void _toggleStyle() => setState(() => _emphasized = !_emphasized);
 
+  void _rebuild() => setState(() => _rebuilds++);
+
+  void _changeLabel() => setState(() {
+    _saveLabel = _saveLabel == 'Save' ? 'Saved' : 'Save';
+  });
+
+  void _changeForeground() => setState(() => _redSave = !_redSave);
+
+  void _updateDuringHold() {
+    _heldUpdate?.cancel();
+    _heldUpdate = Timer(const Duration(seconds: 2), () {
+      if (mounted) {
+        setState(() {
+          _redSave = !_redSave;
+          _rebuilds++;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _heldUpdate?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          const Text('TextButton examples', style: TextStyle(fontSize: 26)),
+    body: ListView(
+      padding: const EdgeInsets.all(
+        24,
+      ).copyWith(top: MediaQuery.paddingOf(context).top),
 
-          const SizedBox(height: 8),
+      children: [
+        const Text('TextButton examples', style: TextStyle(fontSize: 26)),
 
-          const Text(
-            'Native text buttons, with the platform’s press feedback.',
-          ),
+        const SizedBox(height: 8),
 
-          const SizedBox(height: 24),
+        const Text('Native text buttons, with the platform’s press feedback.'),
 
-          _BasicButtons(
-            saves: _saves,
-            enabled: _enabled,
-            onSave: _save,
-            onToggleEnabled: _toggleEnabled,
-          ),
+        const SizedBox(height: 24),
 
-          const SizedBox(height: 28),
+        const _NativeContentButtons(),
 
-          _StyledButtons(
-            emphasized: _emphasized,
-            onSave: _save,
-            onToggleStyle: _toggleStyle,
-          ),
+        const SizedBox(height: 24),
 
-          const SizedBox(height: 28),
+        _BasicButtons(
+          saves: _saves,
+          label: _saveLabel,
+          red: _redSave,
+          enabled: _enabled,
+          onSave: _save,
+          onToggleEnabled: _toggleEnabled,
+        ),
 
-          _CallbackButtons(
-            taps: _taps,
-            longPresses: _longPresses,
-            onTap: _tap,
-            onLongPress: _longPress,
-          ),
+        _UpdateButtons(
+          rebuilds: _rebuilds,
+          onRebuild: _rebuild,
+          onChangeLabel: _changeLabel,
+          onChangeForeground: _changeForeground,
+          onUpdateDuringHold: _updateDuringHold,
+        ),
 
-          const SizedBox(height: 28),
+        const SizedBox(height: 28),
 
-          _NaturalSizeButtons(onPressed: _save),
-        ],
-      ),
+        _StyledButtons(
+          emphasized: _emphasized,
+          onSave: _save,
+          onToggleStyle: _toggleStyle,
+        ),
+
+        const SizedBox(height: 28),
+
+        _CallbackButtons(
+          taps: _taps,
+          longPresses: _longPresses,
+          onTap: _tap,
+          onLongPress: _longPress,
+        ),
+
+        const SizedBox(height: 28),
+
+        _NaturalSizeButtons(onPressed: _save),
+      ],
     ),
   );
 }
@@ -81,12 +127,16 @@ class _TextButtonPageState extends State<_TextButtonPage> {
 class _BasicButtons extends StatelessWidget {
   const _BasicButtons({
     required this.saves,
+    required this.label,
+    required this.red,
     required this.enabled,
     required this.onSave,
     required this.onToggleEnabled,
   });
 
   final int saves;
+  final String label;
+  final bool red;
   final bool enabled;
   final void Function() onSave;
   final void Function() onToggleEnabled;
@@ -102,7 +152,11 @@ class _BasicButtons extends StatelessWidget {
 
       Text('Saved $saves times'),
 
-      TextButton(onPressed: enabled ? onSave : null, child: const Text('Save')),
+      TextButton(
+        onPressed: enabled ? onSave : null,
+        style: red ? TextButton.styleFrom(foregroundColor: Colors.red) : null,
+        child: Text(label),
+      ),
 
       // With no eligible callback, the native control is disabled.
       const TextButton(onPressed: null, child: Text('Unavailable')),
@@ -110,6 +164,44 @@ class _BasicButtons extends StatelessWidget {
       TextButton(
         onPressed: onToggleEnabled,
         child: Text(enabled ? 'Disable Save' : 'Enable Save'),
+      ),
+    ],
+  );
+}
+
+class _UpdateButtons extends StatelessWidget {
+  const _UpdateButtons({
+    required this.rebuilds,
+    required this.onRebuild,
+    required this.onChangeLabel,
+    required this.onChangeForeground,
+    required this.onUpdateDuringHold,
+  });
+
+  final int rebuilds;
+  final void Function() onRebuild;
+  final void Function() onChangeLabel;
+  final void Function() onChangeForeground;
+  final void Function() onUpdateDuringHold;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('Parent rebuilds: $rebuilds'),
+      TextButton(onPressed: onRebuild, child: const Text('Rebuild unchanged')),
+      TextButton(
+        onPressed: onChangeLabel,
+        child: const Text('Change Save label'),
+      ),
+      TextButton(
+        onPressed: onChangeForeground,
+        child: const Text('Change Save foreground'),
+      ),
+      TextButton(
+        onPressed: onUpdateDuringHold,
+        child: const Text('Update while held'),
       ),
     ],
   );
@@ -222,6 +314,152 @@ class _NaturalSizeButtons extends StatelessWidget {
 
           TextButton(onPressed: onPressed, child: const Text('Save document')),
         ],
+      ),
+    ],
+  );
+}
+
+/// Native title/image content: the label and glyph share the real button feedback.
+class _NativeContentButtons extends StatefulWidget {
+  const _NativeContentButtons();
+
+  @override
+  State<_NativeContentButtons> createState() => _NativeContentButtonsState();
+}
+
+class _NativeContentButtonsState extends State<_NativeContentButtons> {
+  final _states = WidgetStatesController();
+  final _focus = FocusNode();
+
+  int _saves = 0;
+  int _longPresses = 0;
+  bool _enabled = true;
+  bool _rtl = false;
+  bool _red = false;
+  bool _icon = true;
+  bool _rich = true;
+  bool _outline = false;
+  bool _updateOnContact = false;
+  bool _shown = true;
+
+  void _save() => setState(() => _saves++);
+
+  void _longPress() => setState(() => _longPresses++);
+
+  void _contactChanged() {
+    if (_updateOnContact && _states.value.contains(WidgetState.pressed)) {
+      setState(() {
+        _updateOnContact = false;
+        _red = !_red;
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _states.addListener(_contactChanged);
+  }
+
+  @override
+  void dispose() {
+    _states.removeListener(_contactChanged);
+    _states.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text('Native title and icon', style: TextStyle(fontSize: 20)),
+
+      Text('Native content saves: $_saves / long: $_longPresses'),
+      Text(
+        'Content: ${_enabled ? "enabled" : "disabled"} / ${_rtl ? "rtl" : "ltr"} / ${_red ? "red" : "default"} / ${_icon ? "icon" : "plain"} / ${_rich ? "rich" : "text"}',
+      ),
+
+      if (_shown)
+        Directionality(
+          textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: TextButton.icon(
+            key: const ValueKey('native-content-save'),
+            onPressed: _enabled ? _save : null,
+            onLongPress: _enabled ? _longPress : null,
+            focusNode: _focus,
+            statesController: _states,
+            style: TextButton.styleFrom(
+              foregroundColor: _red ? Colors.red : null,
+              iconSize: 24,
+              textStyle: const TextStyle(fontSize: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              side: _outline
+                  ? const BorderSide(color: Colors.blue, width: 2)
+                  : BorderSide.none,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(8)),
+              ),
+            ),
+            icon: _icon ? const Icon(Icons.save) : null,
+            label: _rich
+                ? Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: _saves == 0 ? 'Save ' : 'Saved '),
+                        const TextSpan(
+                          text: 'document',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                    semanticsLabel: 'Native content action',
+                  )
+                : Text(
+                    _saves == 0 ? 'Save document' : 'Saved document',
+                    semanticsLabel: 'Native content action',
+                  ),
+          ),
+        ),
+
+      TextButton(
+        onPressed: () => setState(() => _rtl = !_rtl),
+        child: const Text('Content direction'),
+      ),
+      TextButton(
+        onPressed: () => setState(() => _red = !_red),
+        child: const Text('Content foreground'),
+      ),
+      TextButton(
+        onPressed: () => setState(() => _enabled = !_enabled),
+        child: const Text('Content enabled'),
+      ),
+      TextButton(
+        onPressed: () => setState(() => _icon = !_icon),
+        child: const Text('Content icon'),
+      ),
+      TextButton(
+        onPressed: () => setState(() => _rich = !_rich),
+        child: const Text('Content rich title'),
+      ),
+      TextButton(
+        onPressed: () => setState(() => _outline = !_outline),
+        child: const Text('Content outline'),
+      ),
+      TextButton(
+        onPressed: () => setState(() => _updateOnContact = true),
+        child: const Text('Content update during contact'),
+      ),
+      TextButton(
+        onPressed: _focus.requestFocus,
+        child: const Text('Content focus'),
+      ),
+      TextButton(
+        onPressed: () => setState(() => _shown = !_shown),
+        child: Text(
+          _shown ? 'Remove content action' : 'Restore content action',
+        ),
       ),
     ],
   );

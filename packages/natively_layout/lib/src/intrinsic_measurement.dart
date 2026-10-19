@@ -37,7 +37,7 @@ class ConfiguredButtonMeasurementContext {
 
   void validate() {
     if ((platform != 1 && platform != 2) ||
-        (mappingVersion != 1 && mappingVersion != 2) ||
+        (mappingVersion < 1 || mappingVersion > 3) ||
         metricContextSerial <= 0 ||
         metricContextSerial > 0x7fffffffffffffff ||
         !density.isFinite ||
@@ -91,6 +91,16 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     this.brightness = 1,
     this.paddingMode = 0,
     this.padding = EdgeInsets.zero,
+    this.titleMode = 0,
+    this.spans = const [],
+    this.iconTag = 0,
+    this.iconSelector = '',
+    this.iconCodePoint = 0,
+    this.iconFontWeight = 0,
+    this.iconSize = 0,
+    this.iconGap = 0,
+    this.iconPlacement = 0,
+    this.iconMirror = false,
   });
 
   final ConfiguredButtonMeasurementContext context;
@@ -116,10 +126,65 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   final int paddingMode;
   final EdgeInsets padding;
 
+  final int titleMode;
+  final List<TextRunMetrics> spans;
+  final int iconTag;
+  final String iconSelector;
+  final int iconCodePoint;
+  final int iconFontWeight;
+  final double iconSize;
+  final double iconGap;
+  final int iconPlacement;
+  final bool iconMirror;
+
   void validate() {
     context.validate();
+    if (context.mappingVersion < 3 && (titleMode != 0 || iconTag != 0) ||
+        titleMode < 0 ||
+        titleMode > 1 ||
+        iconTag < 0 ||
+        iconTag > 2 ||
+        iconPlacement < 0 ||
+        iconPlacement > 1 ||
+        !iconSize.isFinite ||
+        iconSize < 0 ||
+        !iconGap.isFinite ||
+        iconGap < 0 ||
+        titleMode == 0 && spans.isNotEmpty ||
+        iconTag == 0 && (iconSize != 0 || iconGap != 0 || iconPlacement != 0) ||
+        iconTag != 1 &&
+            (iconSelector.isNotEmpty ||
+                iconCodePoint != 0 ||
+                iconFontWeight != 0 ||
+                iconMirror)) {
+      throw ArgumentError('Invalid native title/icon fitting input.');
+    }
+    var offset = 0;
+    for (final run in spans) {
+      if (run.start != offset ||
+          run.end <= run.start ||
+          run.end > title.length ||
+          !run.fontSize.isFinite ||
+          run.fontSize <= 0 ||
+          run.start > 0 &&
+              title.codeUnitAt(run.start) >= 0xdc00 &&
+              title.codeUnitAt(run.start) <= 0xdfff) {
+        throw ArgumentError('Invalid button title metric run.');
+      }
+      offset = run.end;
+    }
+    if (titleMode == 1 && offset != title.length ||
+        iconTag == 1 &&
+            (iconSelector.isEmpty ||
+                iconCodePoint < 0 ||
+                iconCodePoint > 0x10ffff ||
+                iconCodePoint >= 0xd800 && iconCodePoint <= 0xdfff ||
+                iconFontWeight < 100 ||
+                iconFontWeight > 900)) {
+      throw ArgumentError('Incomplete native title/icon fitting input.');
+    }
     if ((paddingMode != 0 && paddingMode != 1) ||
-        (paddingMode == 1 && context.mappingVersion != 2) ||
+        (paddingMode == 1 && context.mappingVersion < 2) ||
         (paddingMode == 0 && padding != EdgeInsets.zero) ||
         !padding.isNonNegative ||
         ![
@@ -128,8 +193,11 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
           padding.right,
           padding.bottom,
         ].every((v) => v.isFinite) ||
-        family != 1 ||
-        style != 1 ||
+        !((family == 1 && style == 1) ||
+            (family == 2 &&
+                style >= 1 &&
+                style <= 4 &&
+                context.mappingVersion >= 3)) ||
         linePolicy != 0 ||
         (direction != 0 && direction != 1) ||
         alignment < 0 ||
@@ -153,6 +221,10 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
       min >= 0 &&
       ((max.isFinite && max >= min) || max == double.infinity);
 
+  static bool _sameRuns(List<TextRunMetrics> a, List<TextRunMetrics> b) =>
+      a.length == b.length &&
+      Iterable<int>.generate(a.length).every((i) => a[i] == b[i]);
+
   @override
   bool operator ==(Object other) =>
       other is ConfiguredButtonMeasurementRequest &&
@@ -173,10 +245,20 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
       minHeight == other.minHeight &&
       maxHeight == other.maxHeight &&
       paddingMode == other.paddingMode &&
-      padding == other.padding;
+      padding == other.padding &&
+      titleMode == other.titleMode &&
+      _sameRuns(spans, other.spans) &&
+      iconTag == other.iconTag &&
+      iconSelector == other.iconSelector &&
+      iconCodePoint == other.iconCodePoint &&
+      iconFontWeight == other.iconFontWeight &&
+      iconSize == other.iconSize &&
+      iconGap == other.iconGap &&
+      iconPlacement == other.iconPlacement &&
+      iconMirror == other.iconMirror;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     context,
     title,
     family,
@@ -195,7 +277,17 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     maxHeight,
     paddingMode,
     padding,
-  );
+    titleMode,
+    Object.hashAll(spans),
+    iconTag,
+    iconSelector,
+    iconCodePoint,
+    iconFontWeight,
+    iconSize,
+    iconGap,
+    iconPlacement,
+    iconMirror,
+  ]);
 }
 
 /// Canonical identity for every text-style input that can affect intrinsic geometry.

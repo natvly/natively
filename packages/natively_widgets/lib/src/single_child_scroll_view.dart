@@ -12,7 +12,9 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'curves.dart';
 import 'directionality.dart';
+import 'media_query.dart';
 import 'native_control.dart';
+import 'primary_scroll.dart';
 import 'scroll_controller.dart';
 import 'scroll_view.dart';
 import 'scroll_visibility.dart';
@@ -29,6 +31,7 @@ class SingleChildScrollView extends StatelessWidget {
     this.reverse = false,
     this.padding,
     this.controller,
+    this.primary,
     this.keyboardDismissBehavior,
     this.child,
   });
@@ -37,19 +40,49 @@ class SingleChildScrollView extends StatelessWidget {
   final bool reverse;
   final EdgeInsetsGeometry? padding;
   final ScrollController? controller;
+
+  /// Route content-scroll designation; no inherited controller attachment.
+  final bool? primary;
   final ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
+    validateNativelyPrimary(primary, controller);
+    return NativelyPrimaryScroll(
+      candidate:
+          primary ?? (controller == null && scrollDirection == Axis.vertical),
+      content: _SingleChildScrollContents(view: this),
+    );
+  }
+}
+
+class _SingleChildScrollContents extends StatelessWidget {
+  const _SingleChildScrollContents({required this.view});
+
+  final SingleChildScrollView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final automatic = NativelyPrimaryScrollScope.automaticOf(context);
+    final media = MediaQuery.maybeOf(context);
+    final child = view.child;
     return _NativelySingleChildScrollView(
-      scrollDirection: scrollDirection,
-      reverse: reverse,
-      padding: padding,
-      controller: controller,
+      scrollDirection: view.scrollDirection,
+      reverse: view.reverse,
+      padding: view.padding,
+      controller: view.controller,
       keyboardDismissBehavior:
-          keyboardDismissBehavior ?? ScrollViewKeyboardDismissBehavior.manual,
-      child: child,
+          view.keyboardDismissBehavior ??
+          ScrollViewKeyboardDismissBehavior.manual,
+      child: media != null && child != null
+          ? MediaQuery(
+              data: automatic
+                  ? media.removePadding(removeTop: true, removeBottom: true)
+                  : media,
+              child: child,
+            )
+          : child,
     );
   }
 }
@@ -94,6 +127,8 @@ class _NativelySingleChildScrollView extends NativeControl {
         scrollDirection == Axis.vertical ? 0 : 1,
       ),
       'reverse': NativeValue.bool(reverse),
+      if (context != null && NativelyPrimaryScrollScope.automaticOf(context))
+        'contentScrollView': const NativeValue.bool(true),
       'scrollbarVisible': NativeValue.bool(scrollbarVisible),
       'keyboardDismissBehavior': NativeValue.int(
         keyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.manual

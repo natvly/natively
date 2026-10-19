@@ -76,6 +76,27 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
             paddingTop: request.padding.top,
             paddingRight: request.padding.right,
             paddingBottom: request.padding.bottom,
+            titleMode: request.titleMode,
+            spans: request.spans
+                .map(
+                  (r) => NativeMeasurementSpan(
+                    start: r.start,
+                    end: r.end,
+                    fontSize: r.fontSize,
+                    fontWeight: r.fontWeight.value,
+                    fontStyle: r.fontStyle.index,
+                    fontFamily: r.fontFamily ?? '',
+                  ),
+                )
+                .toList(growable: false),
+            iconTag: request.iconTag,
+            iconSelector: request.iconSelector,
+            iconCodePoint: request.iconCodePoint,
+            iconFontWeight: request.iconFontWeight,
+            iconSize: request.iconSize,
+            iconGap: request.iconGap,
+            iconPlacement: request.iconPlacement,
+            iconMirror: request.iconMirror,
           ),
         )
         .toList(growable: false);

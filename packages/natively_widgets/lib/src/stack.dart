@@ -105,6 +105,9 @@ class StackElement extends MultiChildLayoutElement
   bool get isPresentationRoot => false;
 
   @override
+  bool get hasNativeOwnedGeometry => false;
+
+  @override
   void mount(Element? parent, Object? newSlot) {
     super.mount(parent, newSlot);
     Element? ancestor = parent;

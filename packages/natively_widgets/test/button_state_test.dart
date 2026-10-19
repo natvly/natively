@@ -39,7 +39,137 @@ class _Transport implements MutationConsumer {
   void consume(MutationBatch batch) => batches.add(batch);
 }
 
+class _ButtonUpdateDemo extends StatefulWidget {
+  const _ButtonUpdateDemo();
+
+  @override
+  State<_ButtonUpdateDemo> createState() => _ButtonUpdateDemoState();
+}
+
+class _ButtonUpdateDemoState extends State<_ButtonUpdateDemo> {
+  String label = 'Save';
+  int siblingRevision = 0;
+  int oldCalls = 0;
+  int currentCalls = 0;
+  bool enabled = true;
+  bool currentCallback = false;
+
+  void update(void Function() change) => setState(change);
+
+  void _oldPressed() => oldCalls++;
+
+  void _currentPressed() => currentCalls++;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        height: 56,
+        child: Button(
+          key: const ValueKey('retained-button'),
+          label: label,
+          onPressed: enabled
+              ? (currentCallback ? _currentPressed : _oldPressed)
+              : null,
+        ),
+      ),
+      SizedBox(
+        height: 56,
+        child: Button(
+          key: const ValueKey('sibling'),
+          label: 'Sibling: $siblingRevision',
+          onPressed: null,
+        ),
+      ),
+    ],
+  );
+}
+
 void main() {
+  test(
+    'setState label toggles and sibling rebuilds retain Button identity',
+    () {
+      final owner = LayoutOwner();
+      final transport = _Transport();
+      final engine = NativelyEngine(layoutOwner: owner, consumer: transport);
+      final root =
+          const NativeControlRoot(child: _ButtonUpdateDemo()).createElement()
+            ..assignScheduler(engine.dirtyQueue)
+            ..mount(null, null);
+      engine.rootElement = root;
+      engine.materializer = DelegateNativeTreeMaterializer(root.materialise);
+      owner.rootNode = root.layoutNode;
+      owner.stageRootConstraints(BoxConstraints.tight(const Size(240, 112)));
+      addTearDown(() {
+        owner.rootNode = null;
+        root.deactivate();
+        root.unmount();
+      });
+      engine.flush();
+
+      final elements = <Element>[];
+      void visit(Element element) {
+        elements.add(element);
+        element.visitChildren(visit);
+      }
+
+      visit(root);
+      final stateElement = elements.whereType<StatefulElement>().single;
+      final state = stateElement.state as _ButtonUpdateDemoState;
+      final target =
+          elements.singleWhere(
+                (element) =>
+                    element.widget.key == const ValueKey('retained-button'),
+              )
+              as NativeControlElement;
+      final id = target.nativeId;
+      final originalIds = engine.committedSnapshot.nodes.keys.toSet();
+      final originalFrame = engine.committedSnapshot[id]!.frame;
+
+      MutationBatch update(void Function() change) {
+        state.update(change);
+        final batch = engine.flush();
+        final next = engine.committedSnapshot;
+        expect(next.nodes.keys.toSet(), originalIds);
+        expect(target.nativeId, id);
+        expect(target.mounted, isTrue);
+        expect(stateElement.state, same(state));
+        expect(next[id]!.frame, originalFrame);
+        expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+        expect(batch.mutations.whereType<DeleteNodeMutation>(), isEmpty);
+        return batch;
+      }
+
+      for (var iteration = 0; iteration < 8; iteration++) {
+        final label = iteration.isEven ? 'Saved' : 'Save';
+        update(() {
+          state.label = label;
+          state.siblingRevision++;
+        });
+        expect(
+          engine.committedSnapshot[id]!.properties['title'],
+          NativeStringValue(label),
+        );
+      }
+      expect(update(() {}).isEmpty, isTrue);
+      expect(update(() => state.currentCallback = true).isEmpty, isTrue);
+      void press() => root.dispatchEvent(
+        NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+      );
+      press();
+      expect(state.currentCalls, 1);
+      expect(state.oldCalls, 0);
+      update(() => state.enabled = false);
+      press();
+      expect(state.currentCalls, 1);
+      update(() => state.enabled = true);
+      press();
+      expect(state.currentCalls, 2);
+      expect(state.oldCalls, 0);
+    },
+  );
+
   test(
     'enabled transitions retain identity and use one canonical property/event commit',
     () {

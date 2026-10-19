@@ -93,6 +93,8 @@ class FfiMeasurementTransport {
 
   void _requireButtons({int version = 3}) {
     if (bindings.measurementAbiVersion?.call() != 3 ||
+        (version == 5 &&
+            bindings.contentButtonMeasurementAbiVersion?.call() != 5) ||
         (version == 4 &&
             bindings.styledButtonMeasurementAbiVersion?.call() != 4) ||
         bindings.measureText == null) {
@@ -103,7 +105,9 @@ class FfiMeasurementTransport {
   }
 
   NativeConfiguredButtonContext queryButtonContext() {
-    final version = bindings.styledButtonMeasurementAbiVersion?.call() == 4
+    final version = bindings.contentButtonMeasurementAbiVersion?.call() == 5
+        ? 5
+        : bindings.styledButtonMeasurementAbiVersion?.call() == 4
         ? 4
         : 3;
     _requireButtons(version: version);
@@ -122,7 +126,7 @@ class FfiMeasurementTransport {
     List<NativeConfiguredButtonRequest> requests,
   ) {
     if (requests.isEmpty) return const [];
-    final version = requests.first.context.mappingVersion == 2 ? 4 : 3;
+    final version = requests.first.context.mappingVersion + 2;
     _requireButtons(version: version);
     final bytes = encoder.encodeButtons(requests);
     final response = _exchange(

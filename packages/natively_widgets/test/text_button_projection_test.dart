@@ -101,7 +101,7 @@ class _Fixture {
   }
 
   NativeNode get button => engine.committedSnapshot.nodes.values.singleWhere(
-    (node) => node.viewType.value == 'TextButton',
+    (node) => ['TextButton', 'UIButton'].contains(node.viewType.value),
   );
 
   MutationBatch update(Widget child) {
@@ -238,7 +238,602 @@ class _NaturalFixture extends StatelessWidget {
   }
 }
 
+class _CallbackUpdatePage extends StatefulWidget {
+  const _CallbackUpdatePage({required this.textButton});
+
+  final bool textButton;
+
+  @override
+  State<_CallbackUpdatePage> createState() => _CallbackUpdatePageState();
+}
+
+class _CallbackUpdatePageState extends State<_CallbackUpdatePage> {
+  int saves = 0;
+  String label = 'Save';
+  bool enabled = true;
+  bool red = false;
+  bool latestCallback = false;
+  bool visible = true;
+  int originalCalls = 0;
+  int latestCalls = 0;
+
+  void change(void Function() update) => setState(update);
+
+  void save() => setState(() {
+    originalCalls++;
+    saves++;
+  });
+
+  void latestSave() => setState(() {
+    latestCalls++;
+    saves++;
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text('Saved $saves times'),
+      if (visible)
+        if (widget.textButton)
+          TextButton(
+            key: const ValueKey('save'),
+            onPressed: enabled ? (latestCallback ? latestSave : save) : null,
+            style: red
+                ? TextButton.styleFrom(foregroundColor: Colors.red)
+                : null,
+            child: Text(label),
+          )
+        else
+          SizedBox(
+            width: 160,
+            height: 40,
+            child: Button(
+              key: const ValueKey('save'),
+              label: label,
+              onPressed: enabled ? (latestCallback ? latestSave : save) : null,
+            ),
+          ),
+    ],
+  );
+}
+
 void main() {
+  const contentContext = ConfiguredButtonMeasurementContext(
+    platform: 1,
+    mappingVersion: 3,
+    metricContextSerial: 7,
+    density: 2,
+    locale: 'en',
+    resourceIdentity: 'fixture/fonts/sha256',
+  );
+
+  group('native title/image H4', () {
+    test('pinned density arithmetic and allocated padded target deviation', () {
+      const limits = BoxConstraints(
+        minWidth: 20,
+        maxWidth: 100,
+        minHeight: 10,
+        maxHeight: 60,
+      );
+      expect(VisualDensity.compact.baseSizeAdjustment, const Offset(-8, -8));
+      expect(
+        VisualDensity.compact.effectiveConstraints(limits),
+        const BoxConstraints(
+          minWidth: 12,
+          maxWidth: 100,
+          minHeight: 2,
+          maxHeight: 60,
+        ),
+      );
+      for (final padded in [false, true]) {
+        final fixture = _Fixture(
+          TextButton(
+            onPressed: null,
+            style: TextButton.styleFrom(
+              fixedSize: const Size(24, 24),
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: padded
+                  ? MaterialTapTargetSize.padded
+                  : MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('Save'),
+          ),
+          context: contentContext,
+        );
+        try {
+          expect(
+            fixture.button.frame.size,
+            padded ? const Size(40, 40) : const Size(24, 24),
+          );
+        } finally {
+          fixture.dispose();
+        }
+      }
+    });
+
+    for (final scale in [1.0, 1.5, 2.0]) {
+      test('pinned icon gap at local scale $scale', () {
+        final fixture = _Fixture(
+          MediaQuery(
+            data: MediaQueryData(textScaleFactor: scale),
+            child: TextButton.icon(
+              onPressed: null,
+              icon: const Icon(Icons.save),
+              label: const Text('Save'),
+            ),
+          ),
+          context: contentContext,
+        );
+        addTearDown(fixture.dispose);
+        expect(
+          fixture.service.requests.last.iconGap,
+          scale == 1
+              ? 8
+              : scale == 1.5
+              ? 6
+              : 4,
+        );
+      });
+    }
+
+    test('18-point button style has independently derived 48/7 gap', () {
+      final fixture = _Fixture(
+        TextButton.icon(
+          onPressed: null,
+          style: TextButton.styleFrom(textStyle: const TextStyle(fontSize: 18)),
+          icon: const Icon(Icons.save),
+          label: const Text('Save'),
+        ),
+        context: contentContext,
+      );
+      addTearDown(fixture.dispose);
+      expect(fixture.service.requests.last.iconGap, closeTo(48 / 7, 0.000001));
+    });
+
+    test('rich title preserves native runs without child native views', () {
+      final fixture = _Fixture(
+        const TextButton(
+          onPressed: null,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: 'Save ', style: TextStyle(fontSize: 18)),
+                TextSpan(
+                  text: 'document',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        context: contentContext,
+      );
+      addTearDown(fixture.dispose);
+      final request = fixture.service.requests.last;
+      expect(request.title, 'Save document');
+      expect(request.titleMode, 1);
+      expect(
+        request.spans.map(
+          (run) => [run.start, run.end, run.fontSize, run.fontWeight],
+        ),
+        [
+          [0, 5, 18.0, FontWeight.normal],
+          [5, 13, 22.0, FontWeight.bold],
+        ],
+      );
+      expect(
+        fixture.button.properties['buttonAttributedTitle'],
+        isA<NativeAttributedTextValue>(),
+      );
+      expect(
+        fixture.engine.committedSnapshot.nodes.values.where(
+          (n) => n.viewType.value == 'UILabel',
+        ),
+        isEmpty,
+      );
+    });
+
+    for (final direction in TextDirection.values) {
+      for (final alignment in IconAlignment.values) {
+        test('real glyph image ${direction.name}/${alignment.name}', () {
+          final fixture = _Fixture(
+            Directionality(
+              textDirection: direction,
+              child: TextButton.icon(
+                key: const ValueKey('icon-button'),
+                onPressed: () {},
+                iconAlignment: alignment,
+                icon: const _LabelWrapper(
+                  child: Icon(Icons.arrow_back, size: 30, color: Colors.red),
+                ),
+                label: const _LabelWrapper(child: Text('Back')),
+              ),
+            ),
+            context: contentContext,
+          );
+          addTearDown(fixture.dispose);
+          final request = fixture.service.requests.last;
+          expect(request.iconTag, 1);
+          expect(request.iconCodePoint, 0xe092);
+          expect(
+            request.iconSelector,
+            '["natively_widgets","MaterialIcons",400,"normal"]',
+          );
+          expect(request.iconSize, 30);
+          expect(request.iconGap, 8);
+          expect(request.iconPlacement, alignment.index);
+          expect(request.iconMirror, direction == TextDirection.rtl);
+          expect(
+            fixture.button.properties['buttonIconColor'],
+            const NativeValue.color(0xffff0000),
+          );
+          expect(
+            fixture.engine.committedSnapshot.nodes.values.where(
+              (n) => n.viewType.value == 'UILabel',
+            ),
+            isEmpty,
+          );
+        });
+      }
+    }
+
+    test('icon/rich clearing and callback-only update retain identity', () {
+      final fixture = _Fixture(
+        TextButton.icon(
+          key: const ValueKey('retained'),
+          onPressed: () {},
+          icon: const Icon(Icons.save),
+          label: const Text.rich(
+            TextSpan(
+              text: 'Save',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ),
+        context: contentContext,
+      );
+      addTearDown(fixture.dispose);
+      final id = fixture.button.id;
+      final element = fixture.elements.singleWhere(
+        (e) => e.widget.key == const ValueKey('retained'),
+      );
+      final unchanged = fixture.update(
+        TextButton.icon(
+          key: const ValueKey('retained'),
+          onPressed: () {},
+          icon: const Icon(Icons.save),
+          label: const Text.rich(
+            TextSpan(
+              text: 'Save',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ),
+      );
+      expect(unchanged.mutations.whereType<SetPropertyMutation>(), isEmpty);
+      final cleared = fixture.update(
+        const TextButton(
+          key: ValueKey('retained'),
+          onPressed: null,
+          child: Text('Saved'),
+        ),
+      );
+      expect(fixture.button.id, id);
+      expect(
+        fixture.elements.singleWhere(
+          (e) => e.widget.key == const ValueKey('retained'),
+        ),
+        same(element),
+      );
+      expect(
+        fixture.button.properties.containsKey('buttonAttributedTitle'),
+        isFalse,
+      );
+      expect(fixture.button.properties.containsKey('buttonIconTag'), isFalse);
+      expect(cleared.mutations.whereType<CreateNodeMutation>(), isEmpty);
+      expect(cleared.mutations.whereType<DeleteNodeMutation>(), isEmpty);
+      expect(
+        fixture.button.properties['title'],
+        const NativeValue.string('Saved'),
+      );
+    });
+
+    for (final icon in [
+      null,
+      const Icon(null),
+      const Icon(Icons.save, size: 0),
+    ]) {
+      test('nullable/empty icon ${icon?.icon?.codePoint}/${icon?.size}', () {
+        final fixture = _Fixture(
+          TextButton.icon(
+            onPressed: null,
+            icon: icon,
+            label: const Text('Save'),
+          ),
+          context: contentContext,
+        );
+        addTearDown(fixture.dispose);
+        expect(fixture.service.requests.last.iconTag, icon == null ? 0 : 2);
+        expect(
+          fixture.service.requests.last.iconSize,
+          icon == null || icon.size == 0 ? 0 : 24,
+        );
+      });
+    }
+
+    test(
+      'local styling wins over component theme and child wins for icon colour',
+      () {
+        final fixture = _Fixture(
+          TextButtonTheme(
+            data: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                iconAlignment: IconAlignment.end,
+                iconColor: Colors.red,
+                iconSize: 40,
+              ),
+            ),
+            child: TextButton.icon(
+              onPressed: null,
+              style: TextButton.styleFrom(
+                iconAlignment: IconAlignment.start,
+                iconSize: 28,
+              ),
+              icon: const Icon(Icons.check, color: Colors.blue),
+              label: const Text('Done'),
+            ),
+          ),
+          context: contentContext,
+        );
+        addTearDown(fixture.dispose);
+        expect(fixture.service.requests.last.iconSize, 28);
+        expect(fixture.service.requests.last.iconPlacement, 0);
+        expect(
+          fixture.button.properties['buttonIconColor'],
+          const NativeValue.color(0xff0000ff),
+        );
+      },
+    );
+
+    test('native border shape clip semantic role and feedback properties', () {
+      final fixture = _Fixture(
+        TextButton(
+          onPressed: null,
+          clipBehavior: Clip.hardEdge,
+          isSemanticButton: false,
+          style: TextButton.styleFrom(
+            side: const BorderSide(color: Colors.red, width: 2),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(8)),
+            ),
+            enableFeedback: false,
+          ),
+          child: const Text('Save'),
+        ),
+        context: contentContext,
+      );
+      addTearDown(fixture.dispose);
+      expect(
+        fixture.button.properties['buttonBorderWidth'],
+        const NativeValue.double(2),
+      );
+      expect(
+        fixture.button.properties['buttonCornerRadius'],
+        const NativeValue.double(8),
+      );
+      expect(
+        fixture.button.properties['buttonClip'],
+        const NativeValue.bool(true),
+      );
+      expect(
+        fixture.button.properties['buttonSemanticRole'],
+        const NativeValue.bool(false),
+      );
+      expect(
+        fixture.button.properties['buttonEnableFeedback'],
+        const NativeValue.bool(false),
+      );
+    });
+
+    for (final unsupported in <Widget>[
+      const Row(children: [Text('Save')]),
+      const Column(children: [Text('Save')]),
+      const Padding(padding: EdgeInsets.all(8), child: Text('Save')),
+      const Stack(children: [Text('Save')]),
+    ]) {
+      test('reject arbitrary ${unsupported.runtimeType} in button', () {
+        expect(
+          () => _Fixture(
+            TextButton(onPressed: null, child: unsupported),
+            context: contentContext,
+          ),
+          throwsUnsupportedError,
+        );
+      });
+    }
+
+    test(
+      'standalone Icon uses validated native glyph property and square layout',
+      () {
+        const icon = Icon(Icons.save, size: 20, color: Colors.red);
+        expect(
+          icon.properties['fontGlyph'],
+          const NativeValue.string(
+            r'["[\"natively_widgets\",\"MaterialIcons\",400,\"normal\"]",58704,20.0]',
+          ),
+        );
+        expect(const Icon(null).properties.containsKey('fontGlyph'), isFalse);
+        expect(
+          () => const Icon(IconData(0xd800, fontFamily: 'Bad')).properties,
+          throwsArgumentError,
+        );
+      },
+    );
+  });
+
+  for (final textButton in [true, false]) {
+    for (final platform in [1, 2]) {
+      test(
+        'button-family update contract ${textButton ? "TextButton" : "Button"} platform $platform',
+        () {
+          final fixture = _Fixture(
+            _CallbackUpdatePage(textButton: textButton),
+            context: ConfiguredButtonMeasurementContext(
+              platform: platform,
+              mappingVersion: 2,
+              metricContextSerial: 7,
+              density: 2,
+              locale: 'en',
+              resourceIdentity: 'fixture',
+            ),
+          );
+          addTearDown(fixture.dispose);
+          final state =
+              fixture.elements.whereType<StatefulElement>().single.state
+                  as _CallbackUpdatePageState;
+          final element = fixture.elements.singleWhere(
+            (e) => e.widget.key == const ValueKey('save'),
+          );
+          final projected = textButton
+              ? fixture.elements.singleWhere(
+                  (e) => e.widget is Text && (e.widget as Text).data == 'Save',
+                )
+              : null;
+          final id = fixture.button.id;
+          final frame = fixture.button.frame;
+          final queries = fixture.service.requests.length;
+
+          void retained() {
+            expect(fixture.button.id, id);
+            expect(
+              fixture.elements.singleWhere(
+                (e) => e.widget.key == const ValueKey('save'),
+              ),
+              same(element),
+            );
+            if (projected != null) {
+              expect(fixture.elements, contains(same(projected)));
+            }
+          }
+
+          List<SetPropertyMutation> properties(MutationBatch batch) => batch
+              .mutations
+              .whereType<SetPropertyMutation>()
+              .where((m) => m.id == id)
+              .toList();
+          void untouched(MutationBatch batch) {
+            retained();
+            expect(properties(batch), isEmpty);
+            expect(
+              batch.mutations.whereType<SetFrameMutation>().where(
+                (m) => m.id == id,
+              ),
+              isEmpty,
+            );
+            expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+            expect(batch.mutations.whereType<DeleteNodeMutation>(), isEmpty);
+            expect(fixture.button.frame, frame);
+          }
+
+          for (var i = 1; i <= 6; i++) {
+            fixture.root.dispatchEvent(
+              NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+            );
+            untouched(fixture.engine.flush());
+            expect(state.saves, i);
+          }
+          state.change(() {});
+          untouched(fixture.engine.flush());
+          expect(fixture.service.requests.length, queries);
+
+          for (final label in ['Saved', 'Save', 'Saved', 'Save']) {
+            state.change(() => state.label = label);
+            final batch = fixture.engine.flush();
+            retained();
+            expect(properties(batch).map((m) => m.name), ['title']);
+            expect(
+              fixture.button.properties['title'],
+              NativeValue.string(label),
+            );
+          }
+          if (textButton) {
+            fixture.root.dispatchEvent(
+              NativeEventDescriptor(nodeId: id, eventType: 'buttonPressed'),
+              Uint8List.fromList([1]),
+            );
+            untouched(fixture.engine.flush());
+            state.change(() => state.red = true);
+            final style = fixture.engine.flush();
+            retained();
+            expect(properties(style).map((m) => m.name).toSet(), {
+              'textColor',
+              'buttonResolvedForeground',
+              if (platform == 2) 'buttonOverlay',
+            });
+            expect(properties(style).any((m) => m.name == 'title'), isFalse);
+            expect(
+              fixture.button.properties['textColor'],
+              NativeValue.color(Colors.red.value),
+            );
+
+            fixture.root.dispatchEvent(
+              NativeEventDescriptor(nodeId: id, eventType: 'buttonPressed'),
+              Uint8List.fromList([0]),
+            );
+            fixture.engine.flush();
+          }
+
+          state.change(() => state.latestCallback = true);
+          untouched(fixture.engine.flush());
+          fixture.root.dispatchEvent(
+            NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+          );
+          untouched(fixture.engine.flush());
+          expect(state.originalCalls, 6);
+          expect(state.latestCalls, 1);
+
+          for (final enabled in [false, true]) {
+            state.change(() => state.enabled = enabled);
+            final batch = fixture.engine.flush();
+            retained();
+            expect(properties(batch).map((m) => m.name).toSet(), {
+              'enabled',
+              if (textButton) 'textColor',
+              if (textButton) 'buttonResolvedForeground',
+            });
+            fixture.root.dispatchEvent(
+              NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+            );
+            untouched(fixture.engine.flush());
+            expect(state.latestCalls, enabled ? 2 : 1);
+          }
+
+          state.change(() => state.visible = false);
+          final removed = fixture.engine.flush();
+          expect(element.mounted, isFalse);
+          expect(
+            fixture.engine.committedSnapshot.nodes.containsKey(id),
+            isFalse,
+          );
+          expect(
+            removed.mutations.whereType<DeleteNodeMutation>().map((m) => m.id),
+            contains(id),
+          );
+          fixture.root.dispatchEvent(
+            NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+          );
+          fixture.engine.flush();
+          expect(state.latestCalls, 2);
+        },
+      );
+    }
+  }
+
   test('iOS omits foreground-derived overlays without losing style values', () {
     final states = WidgetStatesController({WidgetState.pressed});
     final fixture = _Fixture(

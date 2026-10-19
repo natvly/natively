@@ -145,3 +145,23 @@ the native acceptance flow's labels, keys, counters, contact updates, focus,
 coverage and removal checks. Build that entrypoint for the styled native flow;
 add `--dart-define=NATIVELY_STYLED_BUTTON_DEMO=false` for the earlier projection
 flow. The introductory demo contains no acceptance orchestration.
+
+## Native AppBar example
+
+[`lib/app_bar_example.dart`](lib/app_bar_example.dart) is the developer-facing
+notes app: a scrolling notebook, two native icon actions and a pushed detail
+page with native back navigation. It uses default scroll integration and native
+semantic colours, with ordinary horizontal margins inside each row.
+
+```sh
+../../bin/natively run -t lib/app_bar_example.dart
+```
+
+[`lib/icon_button_app_bar_demo.dart`](lib/icon_button_app_bar_demo.dart) remains
+an acceptance fixture. Its labels, keys and controls are used by native tests;
+copy the notes example when starting an application.
+
+The notes flow was inspected on iPhone 17 Pro / iOS 26 in light and dark modes.
+Android was not verified for this example. Native back-button activation works;
+the separate managed-AppBar edge-swipe check remains unresolved. These results
+do not constitute owner visual or swipe acceptance.

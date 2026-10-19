@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:natively_cli/src/assets/asset_sync.dart';
@@ -23,6 +24,128 @@ void main() {
     Directory('${project.path}/ios/Runner').createSync(recursive: true);
     return project;
   }
+
+  test('bundled root and package fonts have stable independent hashes', () {
+    final project = createProject("""
+name: font_app
+flutter:
+  fonts:
+    - family: AppIcons
+      fonts:
+        - asset: fonts/app.otf
+""");
+    final fontBytes = [0x4f, 0x54, 0x54, 0x4f, 0, 0, 0, 0, 0, 0, 0, 0];
+    File('${project.path}/fonts/app.otf')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(fontBytes);
+    final package = Directory('${tempDir.path}/icons')..createSync();
+    File('${package.path}/pubspec.yaml').writeAsStringSync("""
+name: icons
+flutter:
+  fonts:
+    - family: PackageIcons
+      fonts:
+        - asset: glyphs.ttf
+          weight: 700
+          style: italic
+""");
+    File('${package.path}/glyphs.ttf').writeAsBytesSync(fontBytes);
+    File('${project.path}/.dart_tool/package_config.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'icons', 'rootUri': package.uri.toString()},
+          ],
+        }),
+      );
+
+    final result = syncNativelyAssets(project);
+    expect(result.assetCount, 2);
+    final android = File(
+      '${project.path}/android/app/src/main/assets/natively_assets/font_manifest.json',
+    );
+    final ios = File(
+      '${project.path}/ios/Runner/NativelyAssets/font_manifest.json',
+    );
+    expect(android.readAsStringSync(), ios.readAsStringSync());
+    final manifest = jsonDecode(android.readAsStringSync()) as Map;
+    expect(manifest, {
+      'version': 1,
+      'fonts': [
+        {
+          'package': null,
+          'family': 'AppIcons',
+          'asset': 'fonts/app.otf',
+          'weight': 400,
+          'style': 'normal',
+          'sha256':
+              'debb925b92a234412979cc5c30a5f6e22b40a9c165d053caf170b1f1fcbcb090',
+        },
+        {
+          'package': 'icons',
+          'family': 'PackageIcons',
+          'asset': 'packages/icons/glyphs.ttf',
+          'weight': 700,
+          'style': 'italic',
+          'sha256':
+              'debb925b92a234412979cc5c30a5f6e22b40a9c165d053caf170b1f1fcbcb090',
+        },
+      ],
+    });
+    final original = ios.readAsStringSync();
+    syncNativelyAssets(project);
+    expect(ios.readAsStringSync(), original);
+  });
+
+  test('duplicate font selectors fail before replacing managed evidence', () {
+    final project = createProject("""
+name: duplicate_fonts
+flutter:
+  fonts:
+    - family: Icons
+      fonts:
+        - asset: fonts/a.otf
+        - asset: fonts/b.otf
+""");
+    for (final name in ['a', 'b']) {
+      File('${project.path}/fonts/$name.otf')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([0x4f, 0x54, 0x54, 0x4f, 0, 0, 0, 0, 0, 0, 0, 0]);
+    }
+    final sentinel = File('${project.path}/ios/Runner/NativelyAssets/sentinel')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('preserved');
+    expect(() => syncNativelyAssets(project), throwsFormatException);
+    expect(sentinel.readAsStringSync(), 'preserved');
+  });
+
+  test('fonts reject traversal and symbolic source files', () {
+    final project = createProject("""
+name: invalid_font
+flutter:
+  fonts:
+    - family: Icons
+      fonts:
+        - asset: ../outside.otf
+""");
+    expect(() => syncNativelyAssets(project), throwsFormatException);
+    File('${project.path}/pubspec.yaml').writeAsStringSync("""
+name: invalid_font
+flutter:
+  fonts:
+    - family: Icons
+      fonts:
+        - asset: fonts/linked.otf
+""");
+    final outside = File('${tempDir.path}/outside.otf')
+      ..writeAsBytesSync([0x4f, 0x54, 0x54, 0x4f, 0, 0, 0, 0, 0, 0, 0, 0]);
+    Link('${project.path}/fonts/linked.otf')
+      ..parent.createSync(recursive: true)
+      ..createSync(outside.path);
+    expect(() => syncNativelyAssets(project), throwsStateError);
+  });
 
   test('syncs file and directory entries while preserving asset keys', () {
     final project = createProject('''

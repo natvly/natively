@@ -178,6 +178,8 @@ class NativeTreeSnapshot {
       final key = entry.key;
       final node = entry.value;
 
+      _validateGeometryAuthority(node, this);
+
       if (key != node.id) {
         throw StateError(
           'NativeTreeSnapshot node key $key does not match node.id ${node.id}.',
@@ -334,6 +336,8 @@ void _validateIncrementalUpdate({
     final structureChanged =
         oldNode == null ||
         oldNode.parentId != node.parentId ||
+        oldNode.viewType != node.viewType ||
+        oldNode.hasNativeOwnedGeometry != node.hasNativeOwnedGeometry ||
         !identical(oldNode.children, node.children);
     if (structureChanged) {
       _validateNodeRelationships(node, next);
@@ -405,6 +409,7 @@ void _validateIncrementalUpdate({
 }
 
 void _validateNodeRelationships(NativeNode node, NativeTreeSnapshot snapshot) {
+  _validateGeometryAuthority(node, snapshot);
   final rootId = snapshot.rootId;
   final nodes = snapshot.nodes;
 
@@ -450,6 +455,38 @@ void _validateNodeRelationships(NativeNode node, NativeTreeSnapshot snapshot) {
         'Node (${node.id}) references child $childId, but child.parentId is '
         '${child.parentId}.',
       );
+    }
+  }
+}
+
+void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
+  final isItemType = node.viewType.value == 'AppBarIconButton';
+  if (node.viewType.value != 'AppBar' &&
+      isItemType != node.hasNativeOwnedGeometry) {
+    throw StateError(
+      'Node ${node.id} type ${node.viewType} has incompatible geometry authority.',
+    );
+  }
+  if (isItemType &&
+      (node.parentId == null ||
+          snapshot[node.parentId!]?.viewType.value != 'AppBar' ||
+          node.children.isNotEmpty)) {
+    throw StateError(
+      'Native item ${node.id} requires an AppBar parent and no children.',
+    );
+  }
+  if (node.viewType.value == 'AppBar') {
+    for (final childId in node.children) {
+      if (snapshot[childId]?.viewType.value != 'AppBarIconButton') {
+        throw StateError('AppBar ${node.id} accepts only native icon items.');
+      }
+    }
+  } else {
+    for (final childId in node.children) {
+      if (snapshot[childId]?.hasNativeOwnedGeometry == true &&
+          snapshot[childId]?.viewType.value != 'AppBar') {
+        throw StateError('Native item $childId requires an AppBar parent.');
+      }
     }
   }
 }

@@ -10,6 +10,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private let navigator: UInt64
     private weak var container: UIView?
     let controller = UINavigationController()
+    private lazy var noChromeDelegate = NoChromeDelegate(owner: self)
     private var routes: [UInt64: NativelyRouteViewController] = [:]
     private var committed: [NativelyNavigationPresentation] = []
     private var revision: UInt64 = 0
@@ -117,6 +118,80 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
 
     var ownedRoots: Set<UInt64> {
         Set((active.map { $0.before + $0.desired } ?? committed).map(\.root))
+    }
+
+    /// Resolve route chrome by the existing presentation-root identity. Bare
+    /// overlays deliberately have no managed navigation item capability.
+    func navigationItem(forRoot root: UInt64) -> UINavigationItem? {
+        guard ownedRoots.contains(root),
+              let route = routes.values.first(where: { $0.presentation.root == root }),
+              route.presentation.kind == 0 else { return nil }
+        return route.navigationItem
+    }
+
+    func configureAppBars(_ bars: [UInt64: UInt64], directions: [UInt64: Int64]) {
+        for route in routes.values {
+            let id = bars[route.presentation.root]
+            route.appBarNode = id
+            route.appBarDirection = directions[route.presentation.root]
+            if id == nil {
+                route.appBarTitleAttributes = [:]
+                route.navigationItem.title = nil
+                route.navigationItem.rightBarButtonItems = nil
+                route.navigationItem.standardAppearance = nil
+                route.navigationItem.scrollEdgeAppearance = nil
+            }
+        }
+        if let route = controller.topViewController as? NativelyRouteViewController {
+            applyChrome(for: route, animated: false)
+        }
+    }
+
+    func configureContentScrollViews(_ scrolls: [UInt64: NativelyScrollView]) {
+        for route in routes.values {
+            let next = route.appBarNode == nil ? nil : scrolls[route.presentation.root]
+            let previous = route.contentScrollView(for: .top)
+            guard previous !== next else { continue }
+
+            previous?.contentInsetAdjustmentBehavior = .never
+            next?.contentInsetAdjustmentBehavior = .automatic
+            route.setContentScrollView(next, for: .top)
+        }
+    }
+
+    func configureAppBarTitle(_ attributes: [NSAttributedString.Key: Any], forRoot root: UInt64) {
+        routes.values.first(where: { $0.presentation.root == root })?.appBarTitleAttributes = attributes
+    }
+
+    private func applyChrome(for route: NativelyRouteViewController, animated: Bool) {
+        // Title-only styling must not replace UIKit's standard/scroll-edge
+        // appearance, which also carries platform-owned background behaviour.
+        let attributes = route.appBarTitleAttributes
+        if controller.navigationBar.titleTextAttributes as NSDictionary? != attributes as NSDictionary {
+            controller.navigationBar.titleTextAttributes = attributes.isEmpty ? nil : attributes
+        }
+        let semantic: UISemanticContentAttribute = route.appBarDirection.map {
+            $0 == 0 ? .forceRightToLeft : .forceLeftToRight
+        } ?? .unspecified
+        if controller.view.semanticContentAttribute != semantic {
+            controller.view.semanticContentAttribute = semantic
+        }
+        if controller.navigationBar.semanticContentAttribute != semantic {
+            controller.navigationBar.semanticContentAttribute = semantic
+        }
+        let hidden = route.appBarNode == nil
+        let delegate: UINavigationControllerDelegate = hidden ? noChromeDelegate : self
+        if controller.delegate !== delegate {
+            controller.delegate = delegate
+        }
+        if controller.isNavigationBarHidden != hidden {
+            controller.setNavigationBarHidden(hidden, animated: animated)
+        }
+        // Changing destination chrome must not disable UIKit's active pop.
+        // The existing terminal acknowledgement restores gesture eligibility.
+        if active == nil && controller.transitionCoordinator == nil {
+            setInteractiveBackEnabled(committed.count > 1 && committed.last?.kind == 0)
+        }
     }
 
     /// Keyboard geometry can change while UIKit's route bounds stay fixed.
@@ -323,19 +398,38 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         edgeWidth = 0; edgeInputEnded = false
     }
 
-    func navigationController(_ navigationController: UINavigationController,
-                              animationControllerFor operation: UINavigationController.Operation,
-                              from fromVC: UIViewController, to toVC: UIViewController) -> UIViewControllerAnimatedTransitioning? {
-        guard usesNoChromeEdgeFallback, operation == .pop,
-              edgeInteraction != nil,
-              fromVC === edgeFrom, toVC === edgeTo else { return nil }
-        return edgeAnimator
-    }
+    // UIKit's visible-bar delegate must not advertise custom animation hooks,
+    // even hooks returning nil. Only the ADR-0024 hidden-bar path exposes them.
+    private final class NoChromeDelegate: NSObject, UINavigationControllerDelegate {
+        private weak var owner: NativelyPageNavigation?
 
-    func navigationController(_ navigationController: UINavigationController,
-                              interactionControllerFor animationController: UIViewControllerAnimatedTransitioning) -> UIViewControllerInteractiveTransitioning? {
-        guard animationController === edgeAnimator else { return nil }
-        return edgeInteraction
+        init(owner: NativelyPageNavigation) {
+            self.owner = owner
+        }
+
+        func navigationController(_ navigationController: UINavigationController,
+                                  willShow viewController: UIViewController, animated: Bool) {
+            owner?.navigationController(navigationController, willShow: viewController, animated: animated)
+        }
+
+        func navigationController(_ navigationController: UINavigationController,
+                                  didShow viewController: UIViewController, animated: Bool) {
+            owner?.navigationController(navigationController, didShow: viewController, animated: animated)
+        }
+
+        func navigationController(_ navigationController: UINavigationController,
+                                  animationControllerFor operation: UINavigationController.Operation,
+                                  from fromVC: UIViewController, to toVC: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+            guard let owner, operation == .pop, owner.edgeInteraction != nil,
+                  fromVC === owner.edgeFrom, toVC === owner.edgeTo else { return nil }
+            return owner.edgeAnimator
+        }
+
+        func navigationController(_ navigationController: UINavigationController,
+                                  interactionControllerFor animationController: UIViewControllerAnimatedTransitioning) -> UIViewControllerInteractiveTransitioning? {
+            guard let owner, animationController === owner.edgeAnimator else { return nil }
+            return owner.edgeInteraction
+        }
     }
 
     func projectPreparation(_ command: NativelyNavigationCommand,
@@ -417,13 +511,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 route.modalPresentationStyle = .pageSheet
                 route.sheetPresentationController?.detents = [.medium(), .large()]
             }
-            // viewIsAppearing supplies actual UIKit geometry, then consumes the
-            // ordinary pending framework work before the first visible frame.
-            // Preparation is admitted during a mutation commit. Enter UIKit on
-            // the next main turn so its synchronous layout handshake cannot
-            // reenter that commit or flush an already-active Dart pipeline.
         }
         if let route = preparationPages.first {
+            // Preparation is admitted during a mutation commit. Consume the
+            // provisional frame only after that commit and Dart flush unwind.
             DispatchQueue.main.async { [weak self, weak route] in
                 guard let self, let route, !self.closed, !self.faulted,
                       !self.preparationRollback, self.active === tx else { return }
@@ -436,6 +527,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                         container.addSubview(self.controller.view)
                     }
                     if route.presentation.kind == 0 {
+                        guard route.preparePageChrome(in: self.controller.view),
+                              self.active === tx, !self.preparationRollback, !self.faulted else { return }
                         let retained = Array(self.controller.viewControllers.prefix(retainedCount))
                         let isPlainPush = retainedCount == self.committed.count && incoming.count == 1
                         if isPlainPush {
@@ -486,6 +579,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             if controller.viewControllers.contains(where: { $0 === next }) { continue }
             guard controller.topViewController === route else { return }
             if next.presentation.kind == 0 {
+                guard next.preparePageChrome(in: controller.view),
+                      active === tx, !preparationRollback, !faulted else { return }
                 controller.pushViewController(next, animated: index == preparationPages.count - 2)
             } else {
                 guard route.presentedViewController == nil,
@@ -679,6 +774,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     }
 
     func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
+        if let route = viewController as? NativelyRouteViewController {
+            applyChrome(for: route, animated: animated)
+        }
         guard !closed, !faulted, active == nil, committed.count > 1,
               committed.last?.kind == 0 else { return }
         let actual = navigationController.viewControllers.compactMap { ($0 as? NativelyRouteViewController)?.presentation }
@@ -700,6 +798,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     }
 
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
+        if let route = viewController as? NativelyRouteViewController {
+            applyChrome(for: route, animated: false)
+        }
         if preparationRollback { observePreparationRollback(); return }
         if let tx = active, tx.phase == 0,
            let route = viewController as? NativelyRouteViewController,
@@ -847,7 +948,14 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if let presented = controller.topViewController?.presentedViewController as? NativelyRouteViewController {
             actual.append(presented.presentation)
         }
-        guard actual == tx.before else { fault(); return }
+        guard actual == tx.before else {
+            // UIKit can defer setViewControllers until its current push ends.
+            // Disappearance/didShow will observe that restoration; an interim
+            // stack is not evidence that the requested rollback failed.
+            if controller.transitionCoordinator != nil { return }
+            fault()
+            return
+        }
         let retained = Set(tx.before.map(\.presentation))
         let exits = tx.desired.filter { !retained.contains($0.presentation) }
         guard exits.allSatisfy({ routes[$0.presentation]?.parent == nil && routes[$0.presentation]?.viewIfLoaded?.window == nil }) else { return }
@@ -1072,6 +1180,10 @@ private final class NativelyRouteViewController: UIViewController {
     private var generation: UInt64 = 0
     var currentMetricsGeneration: UInt64 { generation }
     private var readyGeneration: UInt64 = 0
+    private var authoritativeGeometry = false
+    var appBarNode: UInt64?
+    var appBarDirection: Int64?
+    var appBarTitleAttributes: [NSAttributedString.Key: Any] = [:]
     private(set) var appearedDuringPublicationStaging = false
     private var closed = false
     var emit: ((Data) -> Void)?
@@ -1087,15 +1199,56 @@ private final class NativelyRouteViewController: UIViewController {
     }
     required init?(coder: NSCoder) { fatalError("Route restoration requires a fresh Dart projection") }
 
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        // Sheets retain UIKit's presentation material. Pages and full-screen
+        // modals need their own opaque backing behind optional Dart decoration.
+        if presentation.kind != 2, view.backgroundColor == nil {
+            view.backgroundColor = .systemBackground
+        }
+    }
+
     override func accessibilityPerformEscape() -> Bool {
         onAccessibilityEscape?() ?? super.accessibilityPerformEscape()
+    }
+
+    func preparePageChrome(in viewport: UIView) -> Bool {
+        guard !closed, transaction.phase == 0, generation == 0,
+              viewport.bounds.width > 0, viewport.bounds.height > 0 else {
+            failed?()
+            return false
+        }
+
+        // Discover the real destination subtree before UIKit chooses its bar
+        // transition. This viewport is provisional; no content attaches here.
+        publishMetrics(host.sampleEnvironment(in: viewport))
+        "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
+        return !closed && transaction.phase == 0 && generation == 1
     }
 
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
         guard !closed else { return }
-        publishMetrics()
-        guard transaction.phase == 0 else { return }
+        guard transaction.phase == 0 else {
+            publishMetrics()
+            return
+        }
+
+        // Pages already configured their navigation item before the push.
+        // Bare presentations still obtain their provisional viewport here.
+        if generation == 0 {
+            publishMetrics()
+            "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
+        }
+        navigationController?.view.layoutIfNeeded()
+        view.layoutIfNeeded()
+        // The first appearance must supersede the provisional pre-push sample
+        // even when the environments are equal. A later re-appearance (for
+        // example re-attachment to the window) only republishes real changes.
+        let firstAuthoritative = !authoritativeGeometry
+        authoritativeGeometry = true
+        publishMetrics(force: firstAuthoritative)
         "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
         view.layoutIfNeeded()
         // A staged route needs UIKit containment and real metrics, but it has
@@ -1125,7 +1278,7 @@ private final class NativelyRouteViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let previousGeneration = generation
-        if transaction.phase > 0 || host.isStagedPublicationNode(transaction.identity.navigator) {
+        if authoritativeGeometry && (transaction.phase > 0 || host.isStagedPublicationNode(transaction.identity.navigator)) {
             publishMetrics()
         }
         if presentation.kind == 2, generation != previousGeneration {
@@ -1136,10 +1289,13 @@ private final class NativelyRouteViewController: UIViewController {
         }
     }
 
-    private func publishMetrics() {
+    private func publishMetrics(force: Bool = false) {
         guard !closed, view.bounds.width > 0, view.bounds.height > 0 else { return }
-        let next = host.sampleEnvironment(in: view)
-        guard next != measured else { return }
+        publishMetrics(host.sampleEnvironment(in: view), force: force)
+    }
+
+    private func publishMetrics(_ next: NativelyEnvironmentSnapshot, force: Bool = false) {
+        guard !closed, force || next != measured else { return }
         measured = next; generation += 1; readyGeneration = 0
         do {
             if transaction.phase == 0 { try transaction.measured(presentation.presentation, generation: generation) }
@@ -1149,7 +1305,7 @@ private final class NativelyRouteViewController: UIViewController {
     }
 
     func refreshEnvironment() {
-        guard !closed, let routeView = viewIfLoaded,
+        guard !closed, authoritativeGeometry, let routeView = viewIfLoaded,
               let window = host.rootView?.window,
               routeView.window === window,
               transaction.phase > 0 || host.isStagedPublicationNode(transaction.identity.navigator)
@@ -1158,11 +1314,11 @@ private final class NativelyRouteViewController: UIViewController {
     }
 
     func acceptsReady(_ id: NativelyNavigationIdentity, generation: UInt64) -> Bool {
-        !closed && id == transaction.identity && transaction.phase == 0 && generation > 0 &&
+        !closed && id == transaction.identity && transaction.phase == 0 && authoritativeGeometry && generation > 1 &&
             generation == self.generation && measured == host.sampleEnvironment(in: view)
     }
     func isStagedContentDrawable(_ expectedGeneration: UInt64) -> Bool {
-        !closed && transaction.phase == 0 && generation == expectedGeneration &&
+        !closed && authoritativeGeometry && transaction.phase == 0 && generation == expectedGeneration &&
             readyGeneration == generation && measured == host.sampleEnvironment(in: view) &&
             view.bounds.width > 0 && view.bounds.height > 0
     }

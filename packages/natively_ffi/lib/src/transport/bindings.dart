@@ -249,6 +249,14 @@ class NativelyFfiBindings {
               '${prefix}_styled_button_measurement_abi_version',
             )
           : null,
+      contentButtonMeasurementAbiVersion =
+          library.providesSymbol(
+            '${prefix}_content_button_measurement_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_content_button_measurement_abi_version',
+            )
+          : null,
       getEnvironment = library.providesSymbol('${prefix}_get_environment')
           ? library.lookupFunction<_GetEnvironmentC, NativeGetEnvironmentFn>(
               '${prefix}_get_environment',
@@ -341,6 +349,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? measurementAbiVersion;
 
   final NativeAbiVersionFn? styledButtonMeasurementAbiVersion;
+  final NativeAbiVersionFn? contentButtonMeasurementAbiVersion;
 
   /// Queries the current native environment snapshot synchronously.
   final NativeGetEnvironmentFn? getEnvironment;

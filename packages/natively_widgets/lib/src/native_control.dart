@@ -4,8 +4,10 @@ import 'package:natively_native_model/natively_native_model.dart';
 
 import 'focus_node.dart';
 import 'layout_element.dart';
+import 'lazy_viewport.dart';
 import 'navigation/activity.dart';
 import 'navigation/navigator.dart';
+import 'primary_scroll.dart';
 import 'scroll_visibility.dart';
 
 typedef _QueuedMutation = ({
@@ -30,6 +32,11 @@ class _PublicationAdmission {
 
   final Map<NativeNodeId, NativeNode> coupledBaselines = {};
   final Map<NativeNodeId, NativeNode> coupledTargets = {};
+
+  // ADR-0026 (2026-10-18): unstaged lazy entries revealed by a no-slot
+  // removal. Roots are trailing boundary children; values cover each subtree.
+  List<NativeNodeId> entryRoots = const [];
+  Map<NativeNodeId, NativeNode> entryNodes = const {};
 
   _PublicationAdmission? unpublishedAncestor;
   PublicationOpenMutation? open;
@@ -106,6 +113,9 @@ abstract class NativeHostElement extends LayoutElement {
   /// Whether this element is currently an active native container.
   bool get isNativeContainer => true;
 
+  /// Native bar items have identity and events, but no Dart layout node.
+  bool get hasNativeOwnedGeometry => false;
+
   /// Whether navigation owns this view's native parent edge (ADR-0023).
   ///
   /// This role is fixed for the element lifetime. The element stays in the
@@ -143,6 +153,9 @@ class NativeControlElement extends NativeHostElement {
 
   @override
   LayoutNode get layoutNode {
+    if (hasNativeOwnedGeometry) {
+      throw StateError('Native item $nativeId has no Dart layout node.');
+    }
     assert(
       _layoutNode != null,
       'NativeControlElement.layoutNode accessed before mount',
@@ -179,7 +192,9 @@ class NativeControlElement extends NativeHostElement {
         return;
       }
       completeChildConfiguration();
-      control.updateLayoutNode(layoutNode, _root);
+      if (!hasNativeOwnedGeometry) {
+        control.updateLayoutNode(layoutNode, _root);
+      }
       final next = control.computeProperties(this);
       final events = callbacks.keys.toSet();
       if (_lastProperties != null && !_sameMap(_lastProperties!, next)) {
@@ -193,9 +208,11 @@ class NativeControlElement extends NativeHostElement {
       super.performRebuild();
       return;
     }
-    control.updateLayoutContext(this, layoutNode, _root);
+    if (!hasNativeOwnedGeometry) {
+      control.updateLayoutContext(this, layoutNode, _root);
+    }
     super.performRebuild();
-    if (layoutNode.needsLayout) {
+    if (!hasNativeOwnedGeometry && layoutNode.needsLayout) {
       markNativeGeometryChanged();
     }
     if (_lastProperties != null) {
@@ -218,11 +235,13 @@ class NativeControlElement extends NativeHostElement {
       throw StateError('Native controls require a NativeControlRoot.');
     }
     _root = ancestor;
-    _layoutNode = control.createLayoutNode(_root);
+    if (!hasNativeOwnedGeometry) {
+      _layoutNode = control.createLayoutNode(_root);
+    }
     nativeId = _root._ids.allocate();
     _root._controls[nativeId] = this;
     _root.markNativeStructureChanged();
-    attachToLayoutHost();
+    if (!hasNativeOwnedGeometry) attachToLayoutHost();
     _reconcileChild();
     performRebuild();
   }
@@ -247,10 +266,10 @@ class NativeControlElement extends NativeHostElement {
     final oldProps = _lastProperties ?? properties;
     final oldCallbacks = control.callbacks;
     super.update(newWidget);
-    newWidget.updateLayoutNode(layoutNode, _root);
-    newWidget.updateLayoutContext(this, layoutNode, _root);
-    if (layoutNode.needsLayout) {
-      markNativeGeometryChanged();
+    if (!hasNativeOwnedGeometry) {
+      newWidget.updateLayoutNode(layoutNode, _root);
+      newWidget.updateLayoutContext(this, layoutNode, _root);
+      if (layoutNode.needsLayout) markNativeGeometryChanged();
     }
     final newProps = properties;
     if (!_sameMap(oldProps, newProps)) {
@@ -269,7 +288,8 @@ class NativeControlElement extends NativeHostElement {
     if (control.child != null || _child != null) {
       final oldChild = _child;
       _child = updateChild(_child, control.child, null);
-      if (layoutNode.needsLayout || !identical(oldChild, _child)) {
+      if (!hasNativeOwnedGeometry &&
+          (layoutNode.needsLayout || !identical(oldChild, _child))) {
         markNativeGeometryChanged();
       }
     }
@@ -288,11 +308,11 @@ class NativeControlElement extends NativeHostElement {
   @override
   void unmount() {
     _root.unregisterControl(nativeId);
-    final parentNode = layoutNode.parent;
+    final parentNode = _layoutNode?.parent;
     if (parentNode is SingleChildLayoutNode) {
       parentNode.child = null;
     } else if (parentNode is MultiChildLayoutNode) {
-      parentNode.removeChild(layoutNode);
+      parentNode.removeChild(_layoutNode!);
     }
     super.unmount();
     _layoutNode = null;
@@ -487,6 +507,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         : oldRoots.single;
     if (oldRootId.value == 0 && newWidget == null) return null;
     final oldNode = _committedNativeTree?[oldRootId];
+    // Native-owned items have no view rectangle or local drawable boundary.
+    // Their parent projects removal through the canonical ordered item batch;
+    // view publication must not acquire an item as its old view root.
+    if (oldNode?.hasNativeOwnedGeometry ?? false) return null;
     if (oldRootId.value != 0 && oldNode != null && oldNode.parentId == null) {
       return null;
     }
@@ -790,7 +814,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       if (admission.unpublishedAncestor != null) continue;
       if (admission.oldRootId.value == 0 &&
           admission.open == null &&
-          previous[boundaryId]?.frame != desired[boundaryId]?.frame) {
+          previous[boundaryId]?.dartFrame != desired[boundaryId]?.dartFrame) {
         // An insertion that changes its own parent geometry has no stable
         // local publication slot. It follows the ordinary initial mount path.
         _pendingPublications.remove(boundaryId);
@@ -910,7 +934,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         : candidateBoundary.children.indexOf(candidateRoot.id);
     final replacedChildren = <NativeNodeId>[
       for (final id in candidateBoundary.children)
-        if (id != admission.candidateRootId) id,
+        if (id != admission.candidateRootId &&
+            !admission.entryNodes.containsKey(id))
+          id,
     ];
     if (oldRoot != null &&
         oldIndex >= 0 &&
@@ -936,7 +962,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           oldSibling.parentId != nextSibling.parentId ||
           oldSibling.viewType != nextSibling.viewType ||
           (!coupledRemoval &&
-              oldSibling.frame != nextSibling.frame &&
+              oldSibling.dartFrame != nextSibling.dartFrame &&
               _sameMap(oldSibling.properties, nextSibling.properties))) {
         throw StateError(
           'Publication changed sibling structure or coupled geometry '
@@ -976,7 +1002,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       },
       nodes: {
         for (final entry in desired.nodes.entries)
-          if (!candidateIds.contains(entry.key))
+          if (!candidateIds.contains(entry.key) &&
+              !admission.entryNodes.containsKey(entry.key))
             entry.key: _holdCoupledGeometry(admission, entry.value).copyWith(
               children: entry.key == boundaryId ? replacedChildren : null,
             ),
@@ -1005,6 +1032,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           ...candidateIds,
           ...oldIds,
           ...admission.coupledTargets.keys,
+          ...admission.entryNodes.keys,
         },
       );
     }
@@ -1017,6 +1045,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         ...candidateIds,
         ...oldIds,
         ...admission.coupledTargets.keys,
+        ...admission.entryNodes.keys,
       },
     );
   }
@@ -1041,7 +1070,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       final after = desired[ancestor];
       if (before == null ||
           after == null ||
-          before.frame != after.frame ||
+          before.dartFrame != after.dartFrame ||
           _publicationLayoutProperties.any(
             (name) => before.properties[name] != after.properties[name],
           )) {
@@ -1052,6 +1081,12 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       ancestor = before.parentId;
     }
     final leasedIds = _leasedNativeIds();
+    final entryRoots = _captureLazyEntries(
+      admission,
+      previous,
+      desired,
+      leasedIds,
+    );
 
     void visit(NativeNodeId id) {
       if (id == admission.oldRootId) return;
@@ -1065,7 +1100,11 @@ class NativeControlRootElement extends SingleChildLayoutElement {
             before.children
                 .where((child) => child != admission.oldRootId)
                 .toList(),
-            after.children,
+            id == admission.boundaryId
+                ? after.children
+                      .where((child) => !entryRoots.contains(child))
+                      .toList()
+                : after.children,
           )) {
         throw StateError('Coupled removal changed retained native structure.');
       }
@@ -1093,7 +1132,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           _publicationLayoutProperties.any(
             (name) => before.properties[name] != after.properties[name],
           );
-      if (before.frame != after.frame ||
+      if (before.dartFrame != after.dartFrame ||
           layoutPropertiesChanged ||
           admission.coupledBaselines.containsKey(id)) {
         if (before.eventTypes.contains('navigation') ||
@@ -1105,7 +1144,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         }
         final measured = _lastDesired?[id];
         if (measured == null ||
-            measured.frame != after.frame ||
+            measured.dartFrame != after.dartFrame ||
             (boundary &&
                 _publicationLayoutProperties.any(
                   (name) => measured.properties[name] != after.properties[name],
@@ -1120,7 +1159,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           id,
           () => before,
         );
-        if (baseline.frame != before.frame) {
+        if (baseline.dartFrame != before.dartFrame) {
           throw StateError(
             'Coupled publication baseline changed before PUBLISHED.',
           );
@@ -1137,7 +1176,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
             }
           }
           admission.coupledTargets[id] = baseline.copyWith(
-            frame: after.frame,
+            frame: after.dartFrame,
             properties: properties,
           );
         }
@@ -1149,6 +1188,82 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
 
     visit(admission.boundaryId);
+  }
+
+  /// Admits lazy-viewport entries revealed by this removal (ADR-0026
+  /// 2026-10-18 amendment). Returns the admitted entry roots; anything outside
+  /// rules 1–4 fails explicitly as changed retained structure.
+  Set<NativeNodeId> _captureLazyEntries(
+    _PublicationAdmission admission,
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot desired,
+    Set<NativeNodeId> leasedIds,
+  ) {
+    final boundaryId = admission.boundaryId;
+    final children = desired[boundaryId]!.children;
+    final firstEntry = children.indexWhere((id) => !previous.contains(id));
+    final roots = firstEntry < 0
+        ? const <NativeNodeId>[]
+        : children.sublist(firstEntry);
+
+    if (roots.isNotEmpty) {
+      // Rule 2: one contiguous run after every retained child, under a lazy
+      // scroll host's existing content container.
+      if (roots.any(previous.contains) ||
+          _controls[boundaryId]?.widget is! LazyScrollView) {
+        throw StateError('Coupled removal changed retained native structure.');
+      }
+
+      final otherOwned = <NativeNodeId>{
+        ...leasedIds,
+        for (final other in {
+          ..._pendingPublications.values,
+          ..._openPublications.values,
+        })
+          if (!identical(other, admission)) ...{
+            other.boundaryId,
+            other.oldRootId,
+            other.candidateRootId,
+            ..._candidateNativeIds(other.candidateBranch),
+            ...other.entryNodes.keys,
+          },
+      };
+
+      final nodes = <NativeNodeId, NativeNode>{};
+      void collect(NativeNodeId id) {
+        final node = desired[id];
+        final measured = _lastDesired?[id];
+        final element = _controls[id];
+        // Rules 1, 3 and 4: fresh, ordinary, current-layout content only.
+        if (node == null ||
+            nodes.containsKey(id) ||
+            previous.contains(id) ||
+            otherOwned.contains(id) ||
+            element == null ||
+            element.hasNativeOwnedGeometry ||
+            node.eventTypes.contains('navigation') ||
+            desired.presentationRootIds.contains(id) ||
+            measured == null ||
+            measured.dartFrame != node.dartFrame) {
+          throw StateError(
+            'Coupled removal entry is not ordinary current lazy content.',
+          );
+        }
+        nodes[id] = node;
+        node.children.forEach(collect);
+      }
+
+      roots.forEach(collect);
+      if (admission.publishingRevision == null) {
+        admission.entryRoots = List.unmodifiable(roots);
+        admission.entryNodes = Map.unmodifiable(nodes);
+      }
+    } else if (admission.publishingRevision == null) {
+      admission.entryRoots = const [];
+      admission.entryNodes = const {};
+    }
+
+    return roots.toSet();
   }
 
   NativeNode _holdCoupledGeometry(
@@ -1179,7 +1294,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       }
     }
     return node.copyWith(
-      frame: before.frame == after.frame ? null : after.frame,
+      frame: before.dartFrame == after.dartFrame ? null : after.dartFrame,
       properties: properties,
     );
   }
@@ -1187,6 +1302,13 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   Map<NativeNodeId, NativeNode> publicationCoupledNodes(
     NativePublicationIdentity identity,
   ) => Map.unmodifiable(_admissionFor(identity)!.coupledTargets);
+
+  /// Lazy entries admitted into this no-slot PUBLISH (ADR-0026 2026-10-18).
+  ({List<NativeNodeId> roots, Map<NativeNodeId, NativeNode> nodes})
+  publicationEntryNodes(NativePublicationIdentity identity) {
+    final admission = _admissionFor(identity)!;
+    return (roots: admission.entryRoots, nodes: admission.entryNodes);
+  }
 
   void confirmPublicationOpen(PublicationOpenMutation open) {
     final boundaryId = open.identity.boundaryNodeId;
@@ -1225,6 +1347,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     },
     candidatePresentationRoots: target.presentationRootIds,
     coupledNodes: publicationCoupledNodes(identity),
+    entries: publicationEntryNodes(identity),
   );
 
   /// Promotes only the accepted local projection after exact PUBLISHED proof.
@@ -1236,6 +1359,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     required Map<NativeNodeId, NativeNode> candidateNodes,
     required Set<NativeNodeId> candidatePresentationRoots,
     Map<NativeNodeId, NativeNode> coupledNodes = const {},
+    ({List<NativeNodeId> roots, Map<NativeNodeId, NativeNode> nodes}) entries =
+        (roots: const [], nodes: const {}),
   }) {
     final admission = _admissionFor(identity);
     if (admission == null) {
@@ -1246,7 +1371,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     final currentBoundary = current[boundaryId];
     if (currentBoundary == null ||
         targetBoundary.id != boundaryId ||
-        (currentBoundary.frame != targetBoundary.frame &&
+        (currentBoundary.dartFrame != targetBoundary.dartFrame &&
             !coupledNodes.containsKey(boundaryId))) {
       throw StateError('Publication boundary changed during staging.');
     }
@@ -1295,6 +1420,23 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       children.insert(insertionIndex, candidateRoot.id);
     }
 
+    if (entries.roots.isNotEmpty) {
+      if (candidateRoot != null ||
+          !_sameNativeIds(entries.roots, admission.entryRoots) ||
+          entries.nodes.length != admission.entryNodes.length ||
+          entries.nodes.entries.any(
+            (entry) =>
+                current.contains(entry.key) ||
+                admission.entryNodes[entry.key] != entry.value,
+          ) ||
+          entries.roots.any(
+            (id) => entries.nodes[id]?.parentId != boundaryId,
+          )) {
+        throw StateError('Publication entries left their admitted boundary.');
+      }
+      children.addAll(entries.roots);
+    }
+
     final oldIds = <NativeNodeId>{};
     void collectOld(NativeNodeId id) {
       if (!oldIds.add(id)) return;
@@ -1312,7 +1454,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       if (baseline == null ||
           node == null ||
           admission.coupledTargets[entry.key] != entry.value ||
-          node.frame != baseline.frame ||
+          node.dartFrame != baseline.dartFrame ||
           node.parentId != baseline.parentId ||
           node.viewType != baseline.viewType ||
           oldIds.contains(entry.key) ||
@@ -1332,6 +1474,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         for (final node in retained)
           node.id == boundaryId ? node.copyWith(children: children) : node,
         for (final id in candidateIds) candidateNodes[id]!,
+        ...entries.nodes.values,
       ],
       presentationRootIds: {
         ...current.presentationRootIds.difference(oldIds),
@@ -2117,6 +2260,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     // not change. MeasurementRequest already includes this value in cache
     // identity, so the next layout naturally bypasses stale cache entries.
     for (final control in _controls.values) {
+      if (control.hasNativeOwnedGeometry) continue;
       final node = control.layoutNode;
       if (node is IntrinsicLeafLayoutNode) {
         if (control is NativeControlElement) {
@@ -2267,6 +2411,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   @override
   void markNativeStructureChanged() {
     _full = true;
+    invalidateNativelyPrimaryScrolls(this);
   }
 
   void _collectNativeFrameIds(Element element) {
@@ -2421,6 +2566,22 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         ? null
         : parent?.nativeId ?? nativeId;
     final children = _immediateNativeChildren(element);
+    if (element.hasNativeOwnedGeometry) {
+      if ((children.isNotEmpty && element.viewType.value != 'AppBar') ||
+          parentId == null) {
+        throw StateError(
+          'Native items require a parent; only AppBar can contain items.',
+        );
+      }
+      return NativeNode.nativeItem(
+        id: element.nativeId,
+        viewType: element.viewType,
+        children: children,
+        parentId: parentId,
+        properties: element.properties,
+        eventTypes: element.callbacks.keys.toSet(),
+      );
+    }
     return NativeNode(
       id: element.nativeId,
       viewType: element.viewType,
@@ -2602,6 +2763,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           );
         }
 
+        if (existing.hasNativeOwnedGeometry) continue;
+
         final Rect frame;
         if (id == nativeId) {
           frame = _rootNode().frame;
@@ -2615,7 +2778,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           frame = _elementFrame(element);
         }
 
-        if (frame != existing.frame) {
+        if (frame != existing.dartFrame) {
           changedFrames[id] = frame;
         }
       }

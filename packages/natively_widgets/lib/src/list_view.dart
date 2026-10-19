@@ -19,6 +19,7 @@ class ListView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     this.itemExtent,
     super.cacheExtent,
@@ -35,6 +36,7 @@ class ListView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     this.itemExtent,
     required NullableIndexedWidgetBuilder itemBuilder,
@@ -60,6 +62,7 @@ class ListView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     required NullableIndexedWidgetBuilder itemBuilder,
     @Deprecated(
@@ -106,6 +109,7 @@ class ListView extends BoxScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     super.padding,
     this.itemExtent,
     required this.childrenDelegate,
@@ -127,6 +131,7 @@ class ListView extends BoxScrollView {
   final bool _learnPatternFromLeadingCycle;
 
   void _validateListInputs() {
+    validateNativelyPrimary(primary, controller);
     if (cacheExtent != null && cacheExtent! < 0.0) {
       throw ArgumentError.value(
         cacheExtent,
@@ -145,23 +150,13 @@ class ListView extends BoxScrollView {
 
   @override
   Widget build(BuildContext context) {
-    return buildNativelyBoxScrollView(
-      context: context,
+    return NativelyBoxScrollView(
       view: this,
-      buildViewport: (effectivePadding) => LazyScrollView(
-        scrollDirection: scrollDirection,
-        reverse: reverse,
-        padding: effectivePadding,
-        controller: controller,
-        cacheExtent: resolveNativelyCacheExtent(this),
-        keyboardDismissBehavior:
-            keyboardDismissBehavior ?? ScrollViewKeyboardDismissBehavior.manual,
-        childrenDelegate: childrenDelegate,
-        strategy: ListViewportStrategy(
-          itemExtent: itemExtent,
-          estimatePatternLength: _estimatePatternLength,
-          learnPatternFromLeadingCycle: _learnPatternFromLeadingCycle,
-        ),
+      childrenDelegate: childrenDelegate,
+      strategy: ListViewportStrategy(
+        itemExtent: itemExtent,
+        estimatePatternLength: _estimatePatternLength,
+        learnPatternFromLeadingCycle: _learnPatternFromLeadingCycle,
       ),
     );
   }

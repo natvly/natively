@@ -72,6 +72,30 @@ Public API documentation and marketing must not claim more support than this fil
 | ScrollController | experimental | Programmatic jumpTo and native-backed animateTo with transactional rollback, duration and curve mapping (linear, ease, easeIn, easeOut, easeInOut), initialScrollOffset native sync, offset observation, attachment lifecycle, zero-mutation physical scrolling; keepScrollOffset deferred (Phase 11) |
 | Scrollbar | experimental | Native platform scroll indicator opt-in with optional explicit `ScrollController` validation. Styling, persistent-thumb, track, notification-filtering, interaction, and orientation controls are intentionally not exposed until native semantics exist (Phase 11) |
 
+### Managed iOS primary scroll (2026-10-13)
+
+`ScrollView`, `BoxScrollView`, every admitted `ListView`/`GridView` constructor,
+and `SingleChildScrollView` admit experimental `bool? primary = null`.
+Effective primary is `primary ?? (controller == null && scrollDirection == Axis.vertical)`;
+`primary: true` with a controller fails with `ArgumentError`. This designates
+native route content; PrimaryScrollController, inherited controller lookup and
+automatic controller attachment remain not admitted.
+
+For each managed iOS AppBar route, the first eligible scroll in tree order uses
+UIKit automatic insets and the route's content-scroll association. Scrolls nested
+inside another scroll viewport are excluded; false opts out. Its viewport fills
+the route under the bar even with `extendBodyBehindAppBar: false` (intentional
+platform-determined deviation). Scaffold allocates no top slot on this path;
+the selected scroll consumes top/bottom media padding without duplicating it in
+Dart. Explicit content padding remains supported. Non-primary and no-AppBar
+scroll behaviour is unchanged. Non-scrolling bodies retain residual MediaQuery
+padding for explicit SafeArea. Android accepts `primary` with no behaviour
+change; AppBarLayout lift-on-scroll association remains deferred.
+
+The [complete pinned audit](API_FIDELITY.md#primary-scroll-correction--2026-10-13)
+and [runtime record](tasks/stage_2_native_app_bar_api_preimplementation.md)
+distinguish geometry verification from owner visual/swipe acceptance.
+
 ## Decoration and painting
 
 | Feature | Status | Requirement |
@@ -656,7 +680,7 @@ separately unresolved; current native acceptance is simulator/API 36 evidence.
 | API / contract | Status | Scope and limits |
 | --- | --- | --- |
 | `Scaffold` | experimental | Optional stateless finite screen composition. Exact constructor: `key`, nullable `body`, generic `Widget? appBar`, generic `Widget? bottomNavigationBar`, nullable `Widget? floatingActionButton`, nullable `backgroundColor`, nullable `resizeToAvoidBottomInset` (effective true), `bool extendBodyBehindAppBar = false`, `bool extendBody = false`. The nullable entries default to null. Later approved extension slices are specified below. |
-| Body / slot media | experimental | Body-only Scaffold retains residual safe-area information. A present appBar consumes body top padding; a present bottomNavigationBar consumes body bottom padding. Generic bottom child receives media with only top padding removed and has no implicit bottom/side SafeArea; resize=false with positive bottom viewInset restores its bottom padding from viewPadding. Only caller SafeArea contributes safe height to measured D. Body removes present-slot padding before resize-dependent bottom viewInset removal. Standalone consumers, appearance provenance and existing transforms remain. |
+| Body / slot media | experimental | Body-only Scaffold retains residual safe-area information. A present generic appBar consumes body top padding (managed iOS AppBar uses the primary-scroll exception above); a present bottomNavigationBar consumes body bottom padding. Generic bottom child receives media with only top padding removed and has no implicit bottom/side SafeArea; resize=false with positive bottom viewInset restores its bottom padding from viewPadding. Only caller SafeArea contributes safe height to measured D. Body removes present-slot padding before resize-dependent bottom viewInset removal. Standalone consumers, appearance provenance and existing transforms remain. |
 | Keyboard / layout | experimental | BottomNavigationBar stays at local [H−D,H], potentially covered by the real keyboard. Unextended body/action content end is max(0,H−max(K,D)), K=local bottom viewInset when effective resize=true, otherwise 0; exclusion occurs once. The 15E body extension is specified below. Focused-field reveal uses existing presentation-space/native scroll owners. Colour-only changes and compatible updates preserve native identity. |
 | Background | experimental | Explicit colour, then ambient Theme background token, then no override; no Material scaffoldBackgroundColor/default styling. |
 
@@ -757,11 +781,15 @@ The owner-approved H1–H3 experimental expansion passes both complete native
 public-runtime flows after the approved coupled-removal correction. The
 [current implementation record](tasks/stage_2_text_button_implementation.md#current-continuation-coordinated-production-ready-textbutton)
 separately records the later appearance, quick-tap and text-scale verification.
-H4's icon/v5, composed-host and remaining public-semantic proposal is unapproved.
+The owner-approved native-first H4 implementation adds native rich title/image,
+bundled glyph resources and optional whole-control measurement v5. Its public-runtime
+acceptance passes on iOS 27 and Android API 37/36 (2026-10-19), after the accepted
+ADR-0026 lazy-viewport entry amendment resolved the removal blocker. Arbitrary
+Widget layout content and custom composed feedback remain unsupported.
 Its 23 executed Flutter reference cases establish reference semantics; the
 recorded genuine native flows establish platform behaviour independently.
 The [current admitted API inventory](API_FIDELITY.md#approved-expansion-verification-boundary)
-defines the verified H1–H3 surface. Full TextButton production readiness, AppBar
+distinguishes the verified H1–H3 surface from the approved H4 implementation/gates. Full TextButton production readiness, AppBar
 and ADR-0036 remain outside this completion.
 
 ### Historical first-slice admission
@@ -791,6 +819,14 @@ classifies every default/icon constructor entry, inherited public member and all
 arbitrary child hosting and the remaining button-family APIs require later scoped
 admission. Existing generic Button is retained. AppBar stays separately BLOCKED;
 ADR-0036 remains Proposed/BLOCKED. This completes neither Stage 2 nor Phase 15.
+
+The historical AppBar stop above is superseded by the owner-approved Stage 3
+native-item mapping and Android reorder exception. IconButton's four standalone
+profiles, IconButtonTheme and the limited native AppBar implementation are present
+but remain under acceptance; no completed surface admission is claimed here.
+See the [current checkpoint](tasks/stage_2_native_app_bar_api_preimplementation.md#stage-3-implementation-and-runtime-checkpoint--2026-10-13)
+for actual platform results and remaining gates. TextButton H4's Android runtime
+blocker and Proposed/BLOCKED ADR-0036 remain separate.
 
 The evidence distinguishes 70 affected Dart cases, 18 iOS native unit methods,
 20 Android native unit methods, one pinned oracle and one shared runtime flow per

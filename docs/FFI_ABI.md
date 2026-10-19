@@ -84,7 +84,9 @@ can stage and publish in either order, while each exact `PUBLISHED` promotes onl
 its boundary into the one canonical published snapshot. A request with
 `candidateRootId=0` removes an old child without staging a fake candidate;
 `oldRootId=0` inserts a candidate without a fake old view. Both native hosts
-accept these zero-root paths. The iOS external decoder accepts the five
+accept these zero-root paths. A no-slot PUBLISH on a scroll boundary may also carry
+unstaged ordinary records for trailing lazy entry roots (accepted ADR-0026
+amendment, 2026-10-18); this changes no opcode, field or binary layout. The iOS external decoder accepts the five
 PUBLICATION actions and routes them to the production host. Matched
 Dart-v5/iOS-v5 Gate E acceptance passed on the exercised iOS 26.0 Simulator,
 including lost-PUBLISHED QUERY_STATUS recovery and duplicate-terminal control.
@@ -328,9 +330,17 @@ optional `natively_<platform>_measurement_abi_version` capability. Its tables,
 statuses, capacity checks and failed-batch no-cache rule are authoritative for
 that extension. Both hosts advertise capability 3 for the verified experimental
 direct-plain-Text profile; see the [implementation evidence](tasks/stage_2_text_button_evidence/README.md).
-Text continues to use the v1/v2 formats below,
-and absence/wrong capability must reject new button operations without disabling
-legacy text/generic Button. Mutation v5 and both NATE formats are unchanged.
+The accepted H1–H3 expansion adds optional
+`natively_<platform>_styled_button_measurement_abi_version` (4, mappingVersion 2).
+The owner-approved native-first [H4 schema](adr/0037-button-content-projection-and-native-fitting.md#optional-native-titleicon-measurement-v5--exact-approved-revision)
+adds optional `natively_<platform>_content_button_measurement_abi_version`
+(5, mappingVersion 3), for whole native title/icon fitting and packaged-font
+context identity. Its exact request tables, independent goldens and bounded
+response rules are authoritative; it has no composed-content/chrome query.
+Capability lookup prefers 5 → 4 → 3. Missing v5 rejects rich/icon requests rather
+than losing content, while preserving legacy operations.
+Text continues to use the v1/v2 formats below. Mutation ABI v5, root NATE v3
+(192 bytes) and route NATE v2 (176 bytes) are unchanged.
 
 Native text measurement operates through a dedicated, synchronous binary ABI on both platforms:
 

@@ -9,6 +9,264 @@ private func receiveNavigation(_ node: UInt64, _ name: UnsafePointer<CChar>?, _ 
 }
 
 final class NavigationPageTests: XCTestCase {
+    func testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+
+        let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        var generation: UInt64 = 0
+        var generations: [UInt64] = []
+        var safeAreas: [CGFloat] = []
+        var settled = false
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                    generations.append(generation)
+                    safeAreas.append(owner.controller.topViewController?.view.safeAreaInsets.top ?? 0)
+                }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1 {
+                    XCTAssertTrue(owner.controller.viewControllers.isEmpty,
+                        "Provisional chrome is committed before the first page enters UIKit's stack")
+                    XCTAssertNil(host.registry[10]?.superview)
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity,
+                            presentation: 1, generation: 1))
+                    ]), host), .invalidNavigation)
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.node(11, type: "AppBar"), self.insert(parent: 10, child: 11)
+                    ]), host), .ok)
+                } else {
+                    XCTAssertEqual(generation, 2)
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity,
+                            presentation: 1, generation: 1)),
+                        self.command(NativelyNavigationCommand(action: 3, identity: identity))
+                    ]), host), .invalidNavigation)
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity,
+                            presentation: 1, generation: generation)),
+                        self.command(NativelyNavigationCommand(action: 3, identity: identity))
+                    ]), host), .ok)
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(NativelyNavigationCommand(action: 1,
+            identity: identity, edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { settled }
+        XCTAssertEqual(generations, [1, 2])
+        XCTAssertGreaterThan(safeAreas[1], safeAreas[0])
+        XCTAssertFalse(owner.controller.isNavigationBarHidden)
+        XCTAssertNil(host.registry[11], "Route chrome never creates a placeholder UIView")
+        XCTAssertTrue(host.nativeAppBar(11) === owner.controller.topViewController?.navigationItem)
+        let originalItem = host.nativeAppBar(11)
+        XCTAssertEqual(apply(batch([node(12, type: "AppBar"), insert(parent: 10, child: 12, index: 1)]), host), .invalidNavigation)
+        XCTAssertNil(host.nativeAppBar(12))
+        XCTAssertTrue(host.nativeAppBar(11) === originalItem)
+        XCTAssertEqual(apply(batch([node(13, type: "AppBar")]), host), .invalidNavigation)
+        XCTAssertNil(host.nativeAppBar(13))
+
+        owner.configureAppBars([10: 11], directions: [10: 0])
+        XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceRightToLeft)
+        XCTAssertTrue(host.nativeAppBar(11) === originalItem)
+        owner.configureAppBars([10: 11], directions: [10: 1])
+        XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceLeftToRight)
+        XCTAssertTrue(host.nativeAppBar(11) === originalItem)
+    }
+
+    func testRouteContentScrollAssociationSurvivesPopAcknowledgement() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+
+        var identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        var root: UInt64 = 10
+        var presentation: UInt64 = 1
+        var generation: UInt64?
+        var settled = false
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__", let measured = generation {
+                generation = nil
+                if host.nativeAppBar(root + 1) == nil {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.node(root + 1, type: "AppBar"), self.insert(parent: root, child: root + 1),
+                        self.node(root + 2, type: "UIScrollView"), self.insert(parent: root, child: root + 2, index: 1),
+                        self.contentScrollProperty(root + 2)
+                    ]), host), .ok)
+                } else if measured > 1 {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity,
+                            presentation: presentation, generation: measured)),
+                        self.command(NativelyNavigationCommand(action: 3, identity: identity))
+                    ]), host), .ok)
+                }
+            }
+        }
+        for index in 0..<2 {
+            presentation = UInt64(index + 1)
+            root = presentation * 10
+            settled = false
+            identity = NativelyNavigationIdentity(epoch: 1, navigator: 9,
+                transaction: UInt64(index * 2 + 1), revision: UInt64(index))
+            let page = NativelyNavigationPresentation(lifetime: presentation, presentation: presentation,
+                root: root, presenter: 0, kind: 0)
+            XCTAssertEqual(apply(batch([node(root), command(NativelyNavigationCommand(action: 1,
+                identity: identity, edits: [NativelyNavigationEdit(kind: 1, index: UInt32(index), incoming: page)]))]), host), .ok)
+            wait { settled }
+            XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+                identity: identity, outcome: 0, actualRevision: UInt64(index + 1)))]), host), .ok)
+            let scroll = try XCTUnwrap(host.registry[root + 2] as? UIScrollView)
+            XCTAssertTrue(owner.controller.topViewController?.contentScrollView(for: .top) === scroll)
+            XCTAssertEqual(scroll.contentInsetAdjustmentBehavior, .automatic)
+            let route = try XCTUnwrap(owner.controller.topViewController)
+            XCTAssertFalse(try XCTUnwrap(owner.controller.delegate).responds(to:
+                #selector(UINavigationControllerDelegate.navigationController(_:animationControllerFor:from:to:))))
+            for appearance in [UIUserInterfaceStyle.light, .dark] {
+                let traits = UITraitCollection(userInterfaceStyle: appearance)
+                let background = try XCTUnwrap(route.view.backgroundColor).resolvedColor(with: traits)
+                XCTAssertEqual(background, UIColor.systemBackground.resolvedColor(with: traits))
+                XCTAssertEqual(background.cgColor.alpha, 1)
+            }
+            let content = try XCTUnwrap(host.registry[root])
+            XCTAssertTrue(content.superview === route.view)
+            content.backgroundColor = .systemRed
+            XCTAssertEqual(content.backgroundColor, .systemRed)
+            XCTAssertEqual(route.view.backgroundColor, .systemBackground)
+            content.backgroundColor = nil
+            XCTAssertEqual(route.view.backgroundColor, .systemBackground)
+        }
+
+        let first = owner.controller.viewControllers[0]
+        let second = owner.controller.viewControllers[1]
+        XCTAssertTrue(first.contentScrollView(for: .top) === host.registry[12])
+        XCTAssertTrue(second.contentScrollView(for: .top) === host.registry[22])
+        settled = false
+        owner.controller.popViewController(animated: true)
+        wait { settled }
+        let pop = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 2, revision: 2)
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+            identity: pop, outcome: 0, actualRevision: 3))]), host), .ok)
+        XCTAssertTrue(first.contentScrollView(for: .top) === host.registry[12])
+        XCTAssertNil(host.registry[20]?.superview)
+    }
+
+    func testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages() throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+
+        var identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        var presentation: UInt64 = 1
+        var root: UInt64 = 10
+        var generation: UInt64 = 0
+        var hasBar = true
+        var settled = false
+        var priorControllers: [UIViewController] = []
+        var provisionalCount = 0
+        var authoritativeCount = 0
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1 {
+                    provisionalCount += 1
+                    XCTAssertEqual(owner.controller.viewControllers, priorControllers)
+                    XCTAssertNil(host.registry[root]?.superview)
+                    if hasBar {
+                        XCTAssertEqual(self.apply(self.batch([
+                            self.node(root + 1, type: "AppBar"), self.insert(parent: root, child: root + 1)
+                        ]), host), .ok)
+                        let item = host.nativeAppBar(root + 1)
+                        XCTAssertNotNil(item)
+                        XCTAssertFalse(priorControllers.contains { $0.navigationItem === item })
+                    }
+                } else {
+                    authoritativeCount += 1
+                    XCTAssertEqual(generation, 2)
+                    XCTAssertEqual(owner.controller.viewControllers.count, priorControllers.count + 1)
+                    XCTAssertEqual(owner.controller.isNavigationBarHidden, !hasBar,
+                        "willShow must already see the destination's actual bar intent")
+                    if hasBar {
+                        XCTAssertTrue(owner.controller.topViewController?.navigationItem === host.nativeAppBar(root + 1))
+                    }
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity,
+                            presentation: presentation, generation: generation)),
+                        self.command(NativelyNavigationCommand(action: 3, identity: identity))
+                    ]), host), .ok)
+                }
+            }
+        }
+
+        // Visible -> visible, visible -> hidden, and hidden -> visible use
+        // the same preparation contract without guessing the outgoing intent.
+        for (index, bar) in [true, true, false, true].enumerated() {
+            hasBar = bar
+            presentation = UInt64(index + 1)
+            root = presentation * 10
+            identity = NativelyNavigationIdentity(epoch: 1, navigator: 9,
+                transaction: UInt64(index * 2 + 1), revision: UInt64(index))
+            priorControllers = owner.controller.viewControllers
+            settled = false
+            let page = NativelyNavigationPresentation(lifetime: presentation, presentation: presentation,
+                root: root, presenter: 0, kind: 0)
+            XCTAssertEqual(apply(batch([node(root), command(NativelyNavigationCommand(action: 1,
+                identity: identity, edits: [NativelyNavigationEdit(kind: 1, index: UInt32(index), incoming: page)]))]), host), .ok)
+            wait { settled }
+            XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+                identity: identity, outcome: 0, actualRevision: UInt64(index + 1)))]), host), .ok)
+            XCTAssertEqual(owner.controller.isNavigationBarHidden, !hasBar)
+        }
+        XCTAssertEqual(provisionalCount, 4)
+        XCTAssertEqual(authoritativeCount, 4)
+    }
+
+    private func contentScrollProperty(_ id: UInt64) -> Data {
+        var bytes = Data([7])
+        put(id, &bytes)
+        let name = Data("contentScrollView".utf8)
+        put(UInt16(name.count), &bytes)
+        bytes.append(name)
+        bytes.append(contentsOf: [1, 1])
+        return bytes
+    }
+
     func testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence() throws {
         let host = NativelyIosHost()
         let parent = UIViewController()
@@ -31,6 +289,7 @@ final class NavigationPageTests: XCTestCase {
                     generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
                 }
             } else if name == "__natively_runtime_frame__", let measured = generation {
+                guard measured > 1 else { return }
                 generation = nil
                 XCTAssertEqual(self.apply(self.batch([
                     self.command(NativelyNavigationCommand(action: 2, identity: initial,
@@ -102,6 +361,7 @@ final class NavigationPageTests: XCTestCase {
                     generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
                 }
             } else if name == "__natively_runtime_frame__", let measured = generation {
+                guard measured > 1 else { return }
                 generation = nil
                 XCTAssertEqual(self.apply(self.batch([
                     self.command(NativelyNavigationCommand(action: 2, identity: id,
@@ -181,6 +441,7 @@ final class NavigationPageTests: XCTestCase {
                     generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
                 }
             } else if name == "__natively_runtime_frame__", let measured = generation {
+                guard measured > 1 else { return }
                 generation = nil
                 XCTAssertEqual(self.apply(self.batch([
                     self.command(NativelyNavigationCommand(action: 2, identity: id, presentation: presentation, generation: measured)),
@@ -306,6 +567,7 @@ final class NavigationPageTests: XCTestCase {
                     generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(payload[47 + $1]) << ($1 * 8) }
                 }
             } else if name == "__natively_runtime_frame__", let measured = generation {
+                guard measured > 1 else { return }
                 generation = nil
                 if !injectedEarlyDidShow {
                     injectedEarlyDidShow = true
@@ -462,6 +724,7 @@ final class NavigationPageTests: XCTestCase {
                     generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
                 }
             } else if name == "__natively_runtime_frame__", let measured = generation {
+                guard measured > 1 else { return }
                 generation = nil
                 XCTAssertEqual(self.apply(self.batch([
                     self.command(NativelyNavigationCommand(action: 2, identity: id, presentation: presentation, generation: measured)),
@@ -564,9 +827,14 @@ final class NavigationPageTests: XCTestCase {
         else if command.action == 4 { put(command.outcome, &body); put(command.actualRevision, &body) }
         var bytes = Data([0x0c, command.action]); put(UInt32(body.count), &bytes); bytes.append(body); return bytes
     }
-    private func node(_ id: UInt64) -> Data {
+    private func node(_ id: UInt64, type: String = "UIView") -> Data {
         var bytes = Data([1]); put(id, &bytes)
-        let name = Data("UIView".utf8); put(UInt16(name.count), &bytes); bytes.append(name)
+        let name = Data(type.utf8); put(UInt16(name.count), &bytes); bytes.append(name)
+        return bytes
+    }
+    private func insert(parent: UInt64, child: UInt64, index: UInt32 = 0) -> Data {
+        var bytes = Data([3])
+        put(parent, &bytes); put(child, &bytes); put(index, &bytes)
         return bytes
     }
     private var applying = false
@@ -642,6 +910,7 @@ final class NavigationPageTests: XCTestCase {
                     generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(payload[47 + $1]) << ($1 * 8) }
                 }
             } else if name == "__natively_runtime_frame__", let current = generation {
+                guard current > 1 else { return }
                 if withholdReadiness { return }
                 XCTAssertFalse(self.applying, "The ordinary runtime frame must run after commit returns")
                 generation = nil
@@ -697,9 +966,9 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertEqual(edgeGesture.name, "NativelyNoChromeEdgePop")
         XCTAssertFalse(owner.gestureRecognizerShouldBegin(edgeGesture),
             "A pan with no horizontal back intent must not begin")
-        XCTAssertNil(owner.navigationController(owner.controller, animationControllerFor: .push,
+        XCTAssertNil(owner.controller.delegate?.navigationController?(owner.controller, animationControllerFor: .push,
             from: owner.controller.viewControllers[0], to: owner.controller.viewControllers[1]))
-        XCTAssertNil(owner.navigationController(owner.controller, animationControllerFor: .pop,
+        XCTAssertNil(owner.controller.delegate?.navigationController?(owner.controller, animationControllerFor: .pop,
             from: owner.controller.viewControllers[1], to: owner.controller.viewControllers[0]),
             "Programmatic pop keeps UIKit's standard animator")
         if #available(iOS 26.0, *) {
@@ -766,6 +1035,115 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertNil(applicationContent.superview)
         XCTAssertNotNil(host.registry[10]?.superview)
     }
+
+    func testFailedVisibleBarPushRestoresVisibleBar() throws {
+        try assertFailedPushRestoresChrome(committedHasBar: true, incomingHasBar: true)
+    }
+
+    func testFailedNoBarPushRestoresVisibleBar() throws {
+        try assertFailedPushRestoresChrome(committedHasBar: true, incomingHasBar: false)
+    }
+
+    func testFailedVisibleBarPushRestoresNoBar() throws {
+        try assertFailedPushRestoresChrome(committedHasBar: false, incomingHasBar: true)
+    }
+
+    private func assertFailedPushRestoresChrome(committedHasBar: Bool, incomingHasBar: Bool) throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+
+        var identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        var presentation: UInt64 = 1
+        var generation: UInt64 = 0
+        var hasBar = committedHasBar
+        var withholdReadiness = false
+        var tags: [UInt8] = []
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, payload in
+            if name == "navigation" {
+                tags.append(payload[2])
+                if payload[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(payload[47 + $1]) << ($1 * 8) }
+                }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1, hasBar {
+                    let root = presentation * 10
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.node(root + 1, type: "AppBar"), self.insert(parent: root, child: root + 1)
+                    ]), host), .ok)
+                } else if generation > 1, !withholdReadiness {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity,
+                            presentation: presentation, generation: generation)),
+                        self.command(NativelyNavigationCommand(action: 3, identity: identity))
+                    ]), host), .ok)
+                }
+            }
+        }
+
+        for index in 0..<2 {
+            presentation = UInt64(index + 1)
+            identity = NativelyNavigationIdentity(epoch: 1, navigator: 9,
+                transaction: UInt64(index * 2 + 1), revision: UInt64(index))
+            tags.removeAll()
+            let page = NativelyNavigationPresentation(lifetime: presentation, presentation: presentation,
+                root: presentation * 10, presenter: 0, kind: 0)
+            XCTAssertEqual(apply(batch([node(page.root), command(NativelyNavigationCommand(action: 1,
+                identity: identity, edits: [NativelyNavigationEdit(kind: 1, index: UInt32(index), incoming: page)]))]), host), .ok)
+            wait { tags.contains(4) || tags.contains(6) }
+            XCTAssertFalse(tags.contains(6))
+            XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+                identity: identity, outcome: 0, actualRevision: UInt64(index + 1)))]), host), .ok)
+        }
+
+        let retainedControllers = owner.controller.viewControllers
+        let retainedContent = try XCTUnwrap(host.registry[20])
+        let retainedItem = owner.controller.topViewController?.navigationItem
+        presentation = 3
+        identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 5, revision: 2)
+        hasBar = incomingHasBar
+        withholdReadiness = true
+        tags.removeAll()
+        let incoming = NativelyNavigationPresentation(lifetime: 3, presentation: 3, root: 30, presenter: 0, kind: 0)
+        XCTAssertEqual(apply(batch([node(30), command(NativelyNavigationCommand(action: 1,
+            identity: identity, edits: [NativelyNavigationEdit(kind: 1, index: 2, incoming: incoming)]))]), host), .ok)
+
+        wait { tags.contains(4) || tags.contains(6) }
+        XCTAssertFalse(tags.contains(6), "An in-progress UIKit restoration must not fault the Navigator")
+        XCTAssertFalse(tags.contains(3), "Failed preparation never begins a logical transaction")
+        XCTAssertFalse(tags.contains(5), "Staged resources remain reserved until acknowledgement")
+        XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+        XCTAssertEqual(owner.controller.viewControllers, retainedControllers)
+        XCTAssertTrue(owner.controller.topViewController?.navigationItem === retainedItem)
+        XCTAssertTrue(host.registry[20] === retainedContent)
+        XCTAssertNotNil(retainedContent.window)
+        XCTAssertEqual(owner.controller.isNavigationBarHidden, !committedHasBar)
+        XCTAssertNil(host.registry[30]?.superview)
+        XCTAssertEqual(owner.ownedRoots, [10, 20, 30])
+        XCTAssertFalse(owner.edgePopGestureRecognizer?.isEnabled ?? false)
+        XCTAssertFalse(owner.controller.interactivePopGestureRecognizer?.isEnabled ?? false)
+        if #available(iOS 26.0, *) {
+            XCTAssertFalse(owner.controller.interactiveContentPopGestureRecognizer?.isEnabled ?? false)
+        }
+
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4,
+            identity: identity, outcome: 2, actualRevision: 2))]), host), .ok)
+        XCTAssertEqual(tags.filter { $0 == 5 }.count, 1)
+        XCTAssertEqual(owner.ownedRoots, [10, 20])
+        XCTAssertEqual(owner.edgePopGestureRecognizer?.isEnabled, !committedHasBar)
+        XCTAssertEqual(owner.controller.interactivePopGestureRecognizer?.isEnabled, committedHasBar)
+        XCTAssertEqual(owner.controller.isNavigationBarHidden, !committedHasBar)
+        XCTAssertTrue(owner.controller.topViewController?.navigationItem === retainedItem)
+    }
+
     func testInvalidWholeBatchDoesNotScheduleUIKitPreparation() throws {
         let host = NativelyIosHost()
         let parent = UIViewController()

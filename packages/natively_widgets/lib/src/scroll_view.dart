@@ -25,6 +25,7 @@ abstract class ScrollView extends StatelessWidget {
     this.scrollDirection = Axis.vertical,
     this.reverse = false,
     this.controller,
+    this.primary,
     this.cacheExtent,
     this.keyboardDismissBehavior,
   });
@@ -32,6 +33,11 @@ abstract class ScrollView extends StatelessWidget {
   final Axis scrollDirection;
   final bool reverse;
   final ScrollController? controller;
+
+  /// Designates a route content scroll view for native navigation chrome.
+  /// Null selects a controller-less vertical scroll view. This does not attach
+  /// an inherited PrimaryScrollController. Currently effective on iOS only.
+  final bool? primary;
 
   /// The extent of the cache area in logical pixels before and after the
   /// viewport.
@@ -50,6 +56,7 @@ abstract class BoxScrollView extends ScrollView {
     super.scrollDirection,
     super.reverse,
     super.controller,
+    super.primary,
     this.padding,
     super.cacheExtent,
     super.keyboardDismissBehavior,

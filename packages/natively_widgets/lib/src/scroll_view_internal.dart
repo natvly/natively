@@ -1,13 +1,16 @@
-// Internal helpers for the supported Natively ScrollView surface.
+// Internal composition for the supported Natively ScrollView surface.
 // Not exported from package:natively_widgets/natively_widgets.dart.
-
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
+import 'lazy_viewport.dart';
 import 'media_query.dart';
+import 'primary_scroll.dart';
 import 'scroll_view.dart';
+import 'sliver_child_delegate.dart';
 
-/// Resolves the lazy viewport cache extent in logical pixels.
+export 'primary_scroll.dart' show validateNativelyPrimary;
+
 double resolveNativelyCacheExtent(ScrollView view) {
   final cacheExtent = view.cacheExtent;
   if (cacheExtent != null && cacheExtent < 0.0) {
@@ -20,37 +23,78 @@ double resolveNativelyCacheExtent(ScrollView view) {
   return cacheExtent ?? 250.0;
 }
 
-/// Builds the internal viewport for a [BoxScrollView].
-///
-/// When [BoxScrollView.padding] is null, Flutter consumes the ambient
-/// [MediaQueryData.padding] on the scroll view's main axis and leaves the
-/// cross-axis padding available to descendants. Natively follows the same
-/// contract so system status bars, display cutouts, home indicators, and
-/// ancestors that have already consumed those insets compose naturally.
-Widget buildNativelyBoxScrollView({
-  required BuildContext context,
-  required BoxScrollView view,
-  required Widget Function(EdgeInsetsGeometry? effectivePadding) buildViewport,
-}) {
-  final explicitPadding = view.padding;
-  if (explicitPadding != null) {
-    return buildViewport(explicitPadding);
+class NativelyBoxScrollView extends StatelessWidget {
+  const NativelyBoxScrollView({
+    required this.view,
+    required this.childrenDelegate,
+    required this.strategy,
+  });
+
+  final BoxScrollView view;
+  final SliverChildDelegate childrenDelegate;
+  final LazyViewportStrategy strategy;
+
+  @override
+  Widget build(BuildContext context) {
+    validateNativelyPrimary(view.primary, view.controller);
+    return NativelyPrimaryScroll(
+      candidate:
+          view.primary ??
+          (view.controller == null && view.scrollDirection == Axis.vertical),
+      content: _BoxScrollContents(
+        view: view,
+        childrenDelegate: childrenDelegate,
+        strategy: strategy,
+      ),
+    );
   }
+}
 
-  final mediaQuery = MediaQuery.maybeOf(context);
-  if (mediaQuery == null) {
-    return buildViewport(null);
+class _BoxScrollContents extends StatelessWidget {
+  const _BoxScrollContents({
+    required this.view,
+    required this.childrenDelegate,
+    required this.strategy,
+  });
+
+  final BoxScrollView view;
+  final SliverChildDelegate childrenDelegate;
+  final LazyViewportStrategy strategy;
+
+  @override
+  Widget build(BuildContext context) {
+    final automatic = NativelyPrimaryScrollScope.automaticOf(context);
+    final media = MediaQuery.maybeOf(context);
+    final vertical = view.scrollDirection == Axis.vertical;
+    final automaticPadding = media == null || automatic
+        ? EdgeInsets.zero
+        : vertical
+        ? media.padding.copyWith(left: 0, right: 0)
+        : media.padding.copyWith(top: 0, bottom: 0);
+    final padding = view.padding ?? automaticPadding;
+    final viewport = LazyScrollView(
+      scrollDirection: view.scrollDirection,
+      reverse: view.reverse,
+      padding: padding,
+      controller: view.controller,
+      cacheExtent: resolveNativelyCacheExtent(view),
+      keyboardDismissBehavior:
+          view.keyboardDismissBehavior ??
+          ScrollViewKeyboardDismissBehavior.manual,
+      childrenDelegate: childrenDelegate,
+      strategy: strategy,
+    );
+    if (media == null) return viewport;
+
+    final remaining = automatic
+        ? media.removePadding(removeTop: true, removeBottom: true)
+        : view.padding != null
+        ? media
+        : media.copyWith(
+            padding: vertical
+                ? media.padding.copyWith(top: 0, bottom: 0)
+                : media.padding.copyWith(left: 0, right: 0),
+          );
+    return MediaQuery(data: remaining, child: viewport);
   }
-
-  final horizontalPadding = mediaQuery.padding.copyWith(top: 0.0, bottom: 0.0);
-  final verticalPadding = mediaQuery.padding.copyWith(left: 0.0, right: 0.0);
-
-  final isVertical = view.scrollDirection == Axis.vertical;
-  final effectivePadding = isVertical ? verticalPadding : horizontalPadding;
-  final remainingPadding = isVertical ? horizontalPadding : verticalPadding;
-
-  return MediaQuery(
-    data: mediaQuery.copyWith(padding: remainingPadding),
-    child: buildViewport(effectivePadding),
-  );
 }

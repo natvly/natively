@@ -72,6 +72,46 @@ Verify:
 No native host should be required.
 Phase 1 reconciliation and framework lifecycle tests reside in `packages/natively_framework/test/`.
 
+### Button-family retained updates
+
+Every admitted button variant must reuse the following update contract. A Widget
+rebuild is permitted; redundant native configuration and compatible control
+recreation are not.
+
+- Unchanged parent and sibling rebuilds produce no button property assignments
+  or additional fitting queries.
+- Compatible label/content changes retain Element, State, keys and native objects;
+  only changed configuration reaches the control.
+- Callback replacement delivers the latest callback without native styling work.
+- Style and enabled-state changes apply their changed inputs while retaining
+  valid platform-owned highlighting, fade/ripple, cancellation and focus.
+- Genuine contact survives unrelated updates; scrolling cancels through the
+  platform's existing interaction owner.
+- Removal unregisters callbacks and releases resources through the existing
+  unmount/publication lifecycle; stale events cannot activate removed controls.
+
+The parameterized retained-update cases in
+[text_button_projection_test.dart](../packages/natively_widgets/test/text_button_projection_test.dart)
+exercise TextButton and the temporary generic Button for both platform mappings.
+They independently check mutations, fitting queries, retained identity, current
+callbacks, enabled transitions and removal. Generic Button has no admitted style
+API, so its cases do not invent one. Future FilledButton, OutlinedButton,
+ElevatedButton and IconButton admissions must extend these same cases for their
+actual content/style contracts, without placeholder variants.
+
+Native evidence additionally requires the actual public Dart runtime: the
+`testTextButtonCallbackUpdatesPublicInspection` observer in
+[RunnerTests.swift](../examples/counter/ios/RunnerTests/RunnerTests.swift), its
+`testNativelyTextButtonCallbackUpdates` genuine-input driver in
+[ControlTests.swift](../tool/ios_navigation_control/ControlTests.swift), and
+`textButtonCallbackUpdatesPublicDemo` in
+[CounterAcceptanceTest.kt](../examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CounterAcceptanceTest.kt).
+Observe retained objects, actual rendered labels, setter activity and intermediate
+contact/release appearance. Native IDs alone are insufficient. Compare UIKit
+feedback with an independent traditional system button where relevant; Android
+retains its native Material feedback. The animations need not be identical across
+platforms. Reuse unchanged earlier evidence rather than repeating whole phases.
+
 ## Layout tests
 
 Use fake intrinsic measurement services when testing structural layout.

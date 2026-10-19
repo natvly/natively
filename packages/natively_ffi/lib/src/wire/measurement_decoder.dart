@@ -28,7 +28,7 @@ class NativeConfiguredButtonContext {
 
   void validate() {
     if ((platform != 1 && platform != 2) ||
-        (mappingVersion != 1 && mappingVersion != 2) ||
+        (mappingVersion < 1 || mappingVersion > 3) ||
         metricContextSerial <= 0 ||
         metricContextSerial > 0x7fffffffffffffff ||
         !density.isFinite ||
@@ -104,7 +104,7 @@ class NativelyMeasurementDecoder {
     }
     try {
       result.validate();
-      if (result.mappingVersion != (version == 4 ? 2 : 1)) {
+      if (result.mappingVersion != version - 2) {
         throw ArgumentError('Wrong mapping version.');
       }
     } on ArgumentError {
@@ -149,7 +149,7 @@ class NativelyMeasurementDecoder {
     final record = _ButtonResponseReader(bytes, 0, bytes.length);
     if (record.u32() != NativelyMeasurementProtocol.responseMagic ||
         record.u32() != version ||
-        (version != 3 && version != 4)) {
+        (version != 3 && version != 4 && version != 5)) {
       record.fail('Invalid button response magic/version.');
     }
     if (record.u32() != count ||

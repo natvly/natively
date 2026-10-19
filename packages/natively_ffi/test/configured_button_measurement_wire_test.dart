@@ -348,6 +348,45 @@ void main() {
     },
   );
 
+  test(
+    'optional native-title capability uses v5 without changing legacy clients',
+    () {
+      final bindings = _Bindings(3, styledVersion: 4, contentVersion: 5);
+      final transport = FfiMeasurementTransport(bindings: bindings);
+      final context = transport.queryButtonContext();
+      expect(context.mappingVersion, 3);
+      expect(
+        transport
+            .measureButtonBatch([
+              NativeConfiguredButtonRequest(context: context, title: 'Save'),
+            ])
+            .single
+            .width,
+        82.5,
+      );
+      expect(bindings.observedVersions, [5, 5]);
+      transport.measureButtonBatch([_request('')]);
+      expect(bindings.observedVersions.last, 3);
+
+      for (final unsupported in [null, 4, 6]) {
+        final legacy = _Bindings(
+          3,
+          styledVersion: 4,
+          contentVersion: unsupported,
+        );
+        final fallback = FfiMeasurementTransport(bindings: legacy);
+        expect(fallback.queryButtonContext().mappingVersion, 2);
+        expect(
+          () => fallback.measureButtonBatch([
+            NativeConfiguredButtonRequest(context: context, title: 'Save'),
+          ]),
+          throwsUnsupportedError,
+        );
+        expect(legacy.observedVersions, [4]);
+      }
+    },
+  );
+
   test('capacity is validated before reading native response memory', () {
     final bindings = _Bindings(3)..invalidLength = true;
     final transport = FfiMeasurementTransport(bindings: bindings);
@@ -361,13 +400,18 @@ void main() {
 }
 
 class _Bindings implements NativelyFfiBindings {
-  _Bindings(this.version, {this.styledVersion});
+  _Bindings(this.version, {this.styledVersion, this.contentVersion});
 
   final int? version;
   final int? styledVersion;
+  final int? contentVersion;
   final observedVersions = <int>[];
   bool invalidLength = false;
   int calls = 0;
+
+  @override
+  int Function()? get contentButtonMeasurementAbiVersion =>
+      contentVersion == null ? null : () => contentVersion!;
 
   @override
   int Function()? get styledButtonMeasurementAbiVersion =>
@@ -396,6 +440,7 @@ class _Bindings implements NativelyFfiBindings {
         final bytes = _hex(contextQuery ? _contextResponse : _fitResponse)
           ..[4] = protocolVersion;
         if (contextQuery && protocolVersion == 4) bytes[32] = 2;
+        if (contextQuery && protocolVersion == 5) bytes[32] = 3;
         response.asTypedList(bytes.length).setAll(0, bytes);
         outLength.value = bytes.length;
         return 0;

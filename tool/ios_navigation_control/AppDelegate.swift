@@ -64,6 +64,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        if ProcessInfo.processInfo.arguments.contains("-managed-appbar-reference") {
+            let reference = ManagedAppBarReferenceController()
+            let navigation = UINavigationController(rootViewController: reference)
+            let window = UIWindow(frame: UIScreen.main.bounds)
+            window.rootViewController = navigation
+            self.window = window
+            window.makeKeyAndVisible()
+            return true
+        }
         let captureReference = ProcessInfo.processInfo.arguments.contains("-capture-interactive-reference")
         if captureReference { application.isIdleTimerDisabled = true }
         let root = UIViewController()
@@ -171,5 +180,103 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
     func navigationController(_ navigationController: UINavigationController,
                               didShow viewController: UIViewController, animated: Bool) {
         report("didShow", navigationController)
+    }
+}
+
+
+/// Independent controller-managed UIKit reference; no Natively layout or host.
+private final class ManagedAppBarReferenceController: UIViewController {
+    private let scroll = UIScrollView()
+    private let content = UIStackView()
+    private var activations = 0
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        navigationItem.title = "Native actions"
+        navigationItem.rightBarButtonItems = [
+            makeItem("arrow.left", label: "Back action", enabled: true),
+            makeItem("checkmark", label: "Check action", enabled: false),
+            makeItem("square.and.arrow.down", label: "Save action", enabled: true)
+        ]
+        if ProcessInfo.processInfo.arguments.contains("-resolved-title-appearance") {
+            let appearance = UINavigationBarAppearance()
+            appearance.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 14), .foregroundColor: UIColor.label]
+            navigationItem.standardAppearance = appearance
+            navigationItem.scrollEdgeAppearance = appearance.copy() as? UINavigationBarAppearance
+        }
+        if ProcessInfo.processInfo.arguments.contains("-title-attributes-only") {
+            navigationController?.navigationBar.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 14), .foregroundColor: UIColor.label]
+        }
+        if ProcessInfo.processInfo.arguments.contains("-rtl-container") {
+            navigationController?.view.semanticContentAttribute = .forceRightToLeft
+        }
+        if ProcessInfo.processInfo.arguments.contains("-rtl-bar") {
+            navigationController?.navigationBar.semanticContentAttribute = .forceRightToLeft
+        }
+
+        content.axis = .vertical
+        content.spacing = 16
+        content.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(content)
+        view.addSubview(scroll)
+        NSLayoutConstraint.activate([
+            content.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 16),
+            content.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -16),
+            content.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 16),
+            content.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -16),
+            content.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -32)
+        ])
+        for title in ["IconButton and AppBar", "Taps: 0 / long: 0 / callback: 0", "Rebuilds: 0"] {
+            let label = UILabel()
+            label.text = title
+            content.addArrangedSubview(label)
+        }
+        for title in ["Reorder actions", "Replace callback", "Rebuild parent", "Toggle selection", "Toggle enabled", "Change tint", "Change direction"] {
+            let button = UIButton(type: .system)
+            button.setTitle(title, for: .normal)
+            content.addArrangedSubview(button)
+        }
+        let push = UIButton(type: .system)
+        push.setTitle("Push reference page", for: .normal)
+        push.addTarget(self, action: #selector(pushReference), for: .touchUpInside)
+        content.insertArrangedSubview(push, at: 0)
+
+        let spacer = UIView()
+        spacer.heightAnchor.constraint(equalToConstant: 700).isActive = true
+        content.addArrangedSubview(spacer)
+        setContentScrollView(scroll, for: .top)
+    }
+
+    @objc private func pushReference() {
+        let detail = ManagedAppBarReferenceController()
+        detail.loadViewIfNeeded()
+        detail.navigationItem.title = "Reference detail"
+        navigationController?.pushViewController(detail, animated: true)
+    }
+
+    private func makeItem(_ symbol: String, label: String, enabled: Bool) -> UIBarButtonItem {
+        let item = UIBarButtonItem(image: UIImage(systemName: symbol), style: .plain,
+                                  target: self, action: #selector(activate))
+        item.accessibilityLabel = label
+        item.isEnabled = enabled
+        return item
+    }
+
+    @objc private func activate() {
+        activations += 1
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if ProcessInfo.processInfo.arguments.contains("-allocated-safe-viewport") {
+            scroll.contentInsetAdjustmentBehavior = .never
+            scroll.frame = view.bounds.inset(by: view.safeAreaInsets)
+        } else {
+            scroll.frame = view.bounds
+        }
+        NSLog("MANAGED_REFERENCE safe=%@ bar=%@ scroll=%@ observed=%@", String(describing: view.safeAreaInsets),
+              String(describing: navigationController?.navigationBar.frame), String(describing: scroll.frame),
+              String(describing: contentScrollView(for: .top)))
     }
 }

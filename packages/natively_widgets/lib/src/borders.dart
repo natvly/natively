@@ -136,3 +136,39 @@ class Border {
     return 'Border(top: $top, right: $right, bottom: $bottom, left: $left)';
   }
 }
+
+/// Native-supported uniform outline. Rendering/path APIs are not admitted.
+abstract class OutlinedBorder {
+  const OutlinedBorder({this.side = BorderSide.none});
+
+  final BorderSide side;
+}
+
+class RoundedRectangleBorder extends OutlinedBorder {
+  const RoundedRectangleBorder({
+    super.side,
+    this.borderRadius = BorderRadius.zero,
+  });
+
+  final BorderRadius borderRadius;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoundedRectangleBorder &&
+      side == other.side &&
+      borderRadius == other.borderRadius;
+
+  @override
+  int get hashCode => Object.hash(side, borderRadius);
+}
+
+class StadiumBorder extends OutlinedBorder {
+  const StadiumBorder({super.side});
+
+  @override
+  bool operator ==(Object other) =>
+      other is StadiumBorder && side == other.side;
+
+  @override
+  int get hashCode => side.hashCode;
+}

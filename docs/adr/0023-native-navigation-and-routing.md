@@ -326,6 +326,8 @@ settlement. Later metrics changes use ordinary relayout under native ownership
 without restarting/replaying the transition. Failed/abandoned preparation releases
 only its staged resources after acknowledgement.
 
+These rules govern successful preparation; failed push preparation follows Option C in the [accepted 2026-10-13 amendment](#accepted-correction-current-generation-readiness-and-recovery--2026-10-13).
+
 The capability investigation must prove authoritative metrics → ordinary layout
 → attachment → first visible frame for each mechanism, including changed metrics
 before visibility. If no public boundary can uphold this ordering, that remains
@@ -616,8 +618,9 @@ In addition to the original phase acceptance matrix, verify:
 
 - staged incoming content can exist while all public stack queries still observe
   the previous committed revision; settlement promotes once;
-- actual measured metrics precede ordinary layout, attachment and the first visible frame,
-  with no empty first frame or guessed container size;
+- for successful preparation, actual measured metrics precede ordinary layout,
+  attachment and the first visible frame, with no empty first frame or guessed
+  container size;
 - every legal topology-table row and rejected overlay push behaves identically
   at the logical level on both hosts;
 - every legal cross-kind replacement preserves lifetime/State/result and changes
@@ -646,3 +649,320 @@ The final 2026-09-26 approval clears the native capability production stop and
 authorizes incremental production Phase 14 integration. Disposable evidence and
 negative controls remain intact. No broader native ownership is authorized, and
 Phase 14 remains incomplete until its production acceptance requirements pass.
+
+
+### Approved controller-managed chrome preparation handoff — 2026-10-13
+
+The owner approved this narrow lifecycle extension and its implementation. The
+previous preparation blocker is resolved by this approval; the historical failure
+and proposed alternatives above remain evidence, not the current stop condition.
+
+Before pushing each incoming page, the existing asynchronous preparation turn
+samples the current navigation-controller viewport as a **provisional** first
+route measurement. One ordinary runtime frame mounts/reconciles the destination
+and commits its AppBar configuration while the controller is still outside the
+stack. UIKit therefore receives the destination's actual navigation item and
+bar/no-bar intent before `pushViewController` or `setViewControllers`; an absent
+AppBar remains a genuine no-bar route. This owner-approved ordering correction
+supersedes publishing that first page measurement in `viewIsAppearing`, which
+hid and then showed the bar during a visible-bar push. The provisional viewport
+is not authoritative destination geometry and cannot attach content. Bare modal
+and sheet presentations retain their appearance-time provisional measurement.
+`NativelyIosHost` validates the entire shadow tree and associates each frameless AppBar with exactly one eligible page root before any
+native mutation. The existing `NativelyPageNavigation` configures that route's
+`navigationItem` and destination-based managed-bar visibility. Bare presentations
+and duplicate or missing route associations fail validation.
+
+After that frame returns, UIKit starts the page transition with known chrome.
+In `viewIsAppearing`, UIKit completes layout of the existing navigation controller
+and route. The route controller publishes a distinct authoritative
+measurement generation, even if its environment values equal the provisional
+values. A second ordinary runtime frame lays out/materialises current content.
+`NavigationTransactionCommit` withholds iOS content-ready/begin for generation 1;
+the native route rejects that provisional generation as well. Current-generation
+and actual-geometry guards remain mandatory. Android's first-generation protocol
+is unchanged. This is bounded preparation using the existing route environment,
+not a new packet, renderer, recursive flush or polling loop.
+
+No provisional content is attached to the route. Content-ready attaches the
+retained presentation root only after authoritative layout, and begin remains
+subject to the existing transaction/publication guards. Failure follows existing
+rollback/fault handling and cannot admit provisional or stale geometry. Staged
+navigation uses the same authoritative generation before publication; subsequent
+native environment changes use the existing generation delivery and dirty queue.
+
+UIKit owns navigation-bar geometry, safe areas, transitions and appearance.
+AppBar is route configuration in the existing platform-node registry, not a
+UIView. Its retained native items remain keyed and callback-addressed as before.
+Scaffold consumes the actual aggregate native top safe inset once for normal
+body layout, or retains that occupied top region as body padding when extending
+behind the bar. No standalone bar height is allocated. Non-null iOS
+`toolbarHeight` is rejected; Android Toolbar allocation is unchanged.
+
+Verification must prove the provisional/authoritative ordering, rejection of
+stale readiness, first visible geometry, rollback/restoration, route association,
+retained item identity and genuine controller-managed visual/navigation behaviour
+before claiming completion. Visible-bar routes use UIKit navigation; ADR-0024's
+custom no-chrome fallback applies only while the managed bar is hidden.
+
+### Accepted correction: current-generation readiness and recovery — 2026-10-13
+
+**Status: Accepted — Option C, by explicit project-owner decision on 2026-10-13.
+Production changes are not authorized by this documentation update.**
+
+The owner-approved guarantee is:
+
+> a push is reported successful, and the logical stack committed, only after current-generation content has been attached by a successful commit; a failed preparation is reported as failed and the previous page restored, with restoration reported only after it is observed; if restoration cannot be observed, fault. A failed destination may be briefly visible before recovery; this is no longer claimed otherwise.
+
+For this push-preparation failure contract, this amendment explicitly supersedes
+any earlier wording in this ADR that promises failure cannot affect visibility.
+It no longer guarantees:
+
+- that an unready or failed destination never becomes visible;
+- that the visible stack remains untouched throughout a preparation failure;
+- zero empty/failed-page frames, or a specified maximum frame count or duration
+  before recovery. “Briefly” is not a measured numerical bound.
+
+Current-generation readiness, successful attachment/commit, observed restoration
+and fault reporting remain required. This decision neither accepts failed
+preparation as successful nor treats a restoration request as observed restoration.
+The investigation and alternatives below are retained as the decision's rationale.
+
+The [AppBar task record](../tasks/stage_2_native_app_bar_api_preimplementation.md#ios-27-failed-preparation-rollback-observation--2026-10-13)
+records recovery after an unready destination reaches `didShow`. That establishes
+a lifecycle ordering problem, not the duration of visible empty pixels.
+
+#### 1. What actually failed, and which failures are real
+
+`NavigationPageTests.testProductionPagePreparationCommitAndNativePop` deliberately
+sets `withholdReadiness = true` (line 981 in the investigated working tree). The
+frame receiver returns at line 914 after receiving the new geometry generation,
+instead of sending content-ready and BEGIN. Thus the `deferred27.log` failure is
+**test injection by withholding readiness**, not an observed application layout
+exception or evidence that ordinary successful pushes fail on iOS 27.
+
+The same ordinary preparation path nevertheless contains real fallible work:
+
+| Cause / existing source owner | Possible in an ordinary push? | Present outcome and evidence limit |
+| --- | --- | --- |
+| Application route/build/layout/lazy-child code throws; invalid constraints or measurement inputs | Yes. `ComponentElement.performRebuild`, `NavigationPresentationRoot` and engine layout propagate failures. Geometry-dependent application code can succeed at generation 1 and fail at generation 2. | No framework ErrorWidget replacement exists on this path. A failed flush cannot establish current content-ready. If control returns to native appearance without readiness, preparation requests recovery. The prior screen may return; visibility before recovery is not guaranteed. No such ordinary application failure was reproduced in this investigation. |
+| Native intrinsic measurement, materialisation, mutation validation or native commit fails | Possible with invalid input, a framework/native defect, or resource failure; not established in the healthy demo. `NativelyEngine.flush` rejects invalid remaining work and rethrows failed commits. | No successful readiness acknowledgement should result. Native recovery/fault handling applies if the process remains operational. A crash is outside recoverable navigation guarantees. A populated registry or return from the void frame callback proves neither attachment nor a successful commit. |
+| Runtime frame cannot flush because it is closed, has no pending work, or the engine is not idle | `RuntimeAdapter.flushPendingNow:104` has these real refusal paths. **No healthy ordinary-push path reaching them was demonstrated.** Page preparation is deliberately dispatched after the originating commit, and metrics normally mark pending work before the frame request. | It returns false; bootstrap's frame receiver does not turn that into readiness. Non-staged `viewIsAppearing` checks readiness immediately and requests recovery if absent. It does not indefinitely wait for the scheduled flush. Reentrantly flushing is not a valid repair. |
+| Busy/scheduled runtime, slow layout, GC pause | Scheduling can be delayed. However, current metrics/frame dispatch and Dart work run synchronously on the platform thread; the appearance callback directly consumes eligible pending work. | Slow synchronous work stalls the UI thread, rather than letting UIKit independently advance while a background generation-2 build finishes. Deferring a flush during commit is a real engine rule, but ordinary preparation already avoids that originating commit. No additional ordinary asynchronous readiness race was established. |
+| Geometry or transaction changes between publication and ready | Possible when geometry genuinely changes; stale identity/generation/sample checks are real. `publishMetrics`, `acceptsReady` and Dart metrics validation reject mismatches, retired identities, invalid sizes/insets or obsolete generations. | Readiness for the wrong destination/geometry cannot authorise success. Recovery or fault is possible if valid readiness is absent. The ordinary synchronous path is usually stable; a generation-2 mismatch was not reproduced here. Staged publication intentionally permits later readiness and is a separate lifecycle, not proof that an ordinary push can wait. |
+| Hot reload during a push | Development only. Reassembly marks existing work through the runtime adapter. Same-thread execution prevents arbitrary interleaving inside a synchronous flush. Changed application code can still throw when it is next built. | The exception/refusal paths above apply; no separate mid-flush reload failure was established. Hot restart closes/resets the runtime/session and is not an ordinary push requiring restoration of the old application. |
+| Memory pressure | No memory-warning handler that withholds/defer generation 2 was found in the relevant native/runtime owners. | A GC pause can stall execution; a recoverable allocation error falls under failed work; OS termination loses the process. **No evidence that ordinary memory pressure alone creates this readiness failure.** Navigation cannot promise rollback after process termination. |
+| Host closure, lost/invalid presentation geometry, stale events or broken event transport | Existing validation/closure paths can prevent progress, but indicate teardown, changed ownership or a defect, not the normal healthy push. | Rejection, recovery or a fault rather than false successful settlement. Exact rendered outcomes were not reproduced for each path. |
+
+This is the source-level inventory of mechanisms that can prevent current
+readiness, not a claim to have injected every possible application exception.
+Asynchronous application data is not itself failed readiness: an application may
+successfully build loading content. The cost of the guarantee should be judged
+against genuine fallible layout/commit and lifecycle validation, **not** against
+a claim that the injected failure is routinely occurring in the examples.
+
+**Rendered evidence limitation.** The earlier `deferred27.log` records a restore
+request around 478190.111, `didShow` for the unready page around 478190.593, and
+`didShow` for the restored page around 478190.597. Approximately 482 ms from the
+restore request to the unready `didShow` is **not a blank-screen duration**.
+Callbacks do not count displayed frames.
+
+On 2026-10-13 the unchanged focused test was copied with current native sources to
+a disposable Swift package and rerun on iPhone 18 Pro Max / iOS 27.0
+(`394B2939-328F-412D-9199-74C45E9164E6`): **1 test passed, 2.365 s**. A simultaneous
+simulator recording was attempted. This hostless `xctest` run's windows did not
+replace the foreground Notes application on the recorded display. The resulting
+video has one frame (0.066667 s), showing Notes, and cannot reveal the failed test
+route. Furthermore, this state test uses visually empty route roots.
+**Whether an empty destination is actually displayed, and for how many frames,
+remains unverified; the answer is not “zero frames”.** A visible application-hosted
+fault reproduction with identifiable pages would be needed to answer that.
+No test source was changed to manufacture that evidence under this task's boundary.
+
+Current run, recording, source copies and results:
+`/tmp/natively-handshake-options-20261013/{fault27.log,fault27.mp4,fault27.xcresult,probe}`.
+Prior ordering evidence remains in `/tmp/natively-rollback27-20261013/deferred27.log`.
+These temporary artifacts are diagnostic evidence, not repository acceptance.
+
+#### 2. Final geometry still has Dart consumers
+
+Primary-scroll integration delegates adjustment of the selected route scroll view
+to UIKit. It does not remove actual route bounds or all inherited media from Dart.
+The following covers framework consumers found in the first-layout path, and the
+public application escape hatch that prevents an exhaustive list of app usages.
+
+| Consumer / existing owner | Uses padding or related final geometry | Still needs actual route media? |
+| --- | --- | --- |
+| `SafeArea`, `safe_area.dart:55–73` | Selected `padding` edges; bottom `viewPadding` with `maintainBottomViewPadding`; transforms descendant residual padding | Yes outside an already-consumed scope. An explicit SafeArea is still an admitted Dart structural-layout request. |
+| `Padding`, `padding.dart` | Only its explicit EdgeInsets; it does not read MediaQuery automatically | No inherent dependency. Application-supplied `MediaQuery.paddingOf` values do depend on actual media. There is no separate automatic Padding widget. |
+| `ListView` / `GridView` through `BoxScrollView`, `scroll_view_internal.dart:67` | Null padding normally consumes main-axis media padding; transforms descendant media | Selected automatic iOS primary scroll has zero Dart automatic safe padding and consumes descendant top/bottom media instead. Other vertical/horizontal scrolls, opt-outs, nested scrolls and Android retain their existing Dart rules. |
+| `SingleChildScrollView`, `single_child_scroll_view.dart:68` | Explicit padding only; automatic primary scope removes descendant top/bottom padding | It does not independently add default safe padding. Explicit descendants/application media consumers outside that consumed scope still need actual values. |
+| `Scaffold`, `scaffold.dart`, body configuration and `_ScaffoldBar` | Generic top-slot SafeArea, bottom-slot media transforms, keyboard `viewInsets`, bottom extension padding from measured bar/residual padding | Managed iOS AppBar consumes no Dart top slot and adds no synthetic top scroll padding. Generic bars and remaining bottom/keyboard/extension work still require actual local geometry and residual media. Null body background or lack of explicit SafeArea does not automatically inset arbitrary non-scroll content. |
+| Scaffold floating action | Existing SafeArea and content-bottom/keyboard placement | Yes, independently of the primary scroll's native adjustment. |
+| `MediaQuery` residual transforms | `removePadding` / `removeViewInsets` preserve the meaning of consumed regions | Need a valid actual source snapshot; a transform is not an alternative geometry source. |
+| `NavigationPresentationRoot` | Actual finite route width/height and environment for the first constrained subtree | Yes even where UIKit consumes safe padding. Primary scrolling does not remove route size constraints. |
+| Application `MediaQuery.of`, `paddingOf`, `viewPaddingOf`, `viewInsetsOf` and derived layout | Any admitted widget construction, explicit Padding or custom layout based on these values | Yes. Natively cannot assume all user bodies ignore safe areas or cannot throw after media changes. |
+
+`primary_scroll.dart` selects per route, in tree order, excluding nested viewport
+candidates. Automatic consumption is limited to the designated primary scroll
+with managed iOS chrome. Focus visibility (`scroll_visibility.dart`) and text-field
+keyboard visibility also read insets, but are subsequent reveal/interaction work,
+not additional initial safe-padding owners. Appearance/text-scale reads are
+separate environment dependencies. No public API change is proposed here.
+
+#### 3. Supported lifecycle and primary-source precedents
+
+**UIKit.** Loading a detached destination does not establish its eventual safe
+area. [`loadViewIfNeeded`](https://developer.apple.com/documentation/uikit/uiviewcontroller/loadviewifneeded())
+loads its hierarchy; [`safeAreaInsets`](https://developer.apple.com/documentation/uikit/uiview/safeareainsets)
+depend on its actual position/containment.
+[`viewIsAppearing`](https://developer.apple.com/documentation/uikit/uiviewcontroller/viewisappearing(_:))
+is an appearance notification, not a veto of an already requested
+[`pushViewController`](https://developer.apple.com/documentation/uikit/uinavigationcontroller/pushviewcontroller(_:animated:)).
+No supported pre-push authoritative destination-layout admission boundary was
+identified in the reviewed APIs.
+
+Reuse the completed four-combination bar/no-bar probe in
+`/tmp/natively-prepush-geometry-20261013`; it was not rerun:
+
+| Observed configuration | iPhone 17 Pro / iOS 26.0 | iPhone 18 Pro Max / iOS 27.0 |
+| --- | --- | --- |
+| Detached bounds assigned from container; layout completed | 402 × 874; safe insets all zero | 440 × 956; safe insets all zero |
+| Actual contained destination after nav/route layout in `viewIsAppearing`, visible bar | (116, 0, 34, 0) | (116, 0, 34, 0) |
+| Same, hidden bar | (62, 0, 34, 0) | (62, 0, 34, 0) |
+| One focused test, four combinations | Passed, 2.806 s | Passed, 2.402 s |
+
+The initial iOS 27 probe failed four assertions when reading immediately on
+callback entry without that layout; its log remains preserved. These measured
+values are not proposed constants or borrowed geometry, and do not prove that
+failed content cannot appear.
+
+**Flutter 3.47.2**, verified at pinned revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`:
+
+- [`ComponentElement.performRebuild`](https://github.com/flutter/flutter/blob/3.47.2/packages/flutter/lib/src/widgets/framework.dart#L5823-L5874)
+  catches build/update-child failures, reports them and substitutes
+  `ErrorWidget.builder` output. This is actual error content, not rollback of a
+  native controller transition.
+- [`RenderObject.layout`](https://github.com/flutter/flutter/blob/3.47.2/packages/flutter/lib/src/rendering/object.dart#L2894-L2940)
+  catches and reports resize/layout errors. It does **not** universally replace
+  a failed layout subtree with an ErrorWidget or guarantee valid resulting
+  geometry. Build-error recovery must not be advertised as complete layout-error
+  recovery.
+- [`TransitionRoute.didPush`](https://github.com/flutter/flutter/blob/3.47.2/packages/flutter/lib/src/widgets/routes.dart#L337-L350)
+  starts its animation controller independently of a Natively-style
+  current-geometry content-ready acknowledgement. These sources establish no
+  automatic route rollback on child build/layout failure. No Flutter fault
+  recording was run here; they do not prove a particular failed frame's pixels.
+
+**react-native-screens**, reviewed upstream revision
+`0017c1d5a4df209e49c7e5396042155008db4c74` (source precedent, not a Natively dependency):
+
+- [`RNSScreenStack.mm`](https://github.com/software-mansion/react-native-screens/blob/0017c1d5a4df209e49c7e5396042155008db4c74/ios/legacy/RNSScreenStack.mm#L748-L835)
+  updates real navigation-controller stacks and pushes the incoming controller.
+  It skips unattached windows and defers stack updates during an existing
+  transition. In this implementation, React subview/Fabric mounting completion
+  queues stack work after pending layout work (same file, `didUpdateReactSubviews`
+  and `mountingTransactionDidMount`). That is not proof of final destination
+  safe-area readiness before push.
+- [`RNSScreen.mm`](https://github.com/software-mansion/react-native-screens/blob/0017c1d5a4df209e49c7e5396042155008db4c74/ios/legacy/RNSScreen.mm)
+  publishes actual bounds to React layout state and calls this from
+  `viewDidLayoutSubviews`; safe-area changes have their own notification.
+  Destination geometry continues to be reconciled during UIKit layout.
+- [`ScreenStackItem.tsx`](https://github.com/software-mansion/react-native-screens/blob/0017c1d5a4df209e49c7e5396042155008db4c74/src/legacy/components/ScreenStackItem.tsx)
+  selects safe-area edges according to header/transition configuration, including
+  iOS 26 handling. [`RNSSafeAreaViewShadowNode.cpp`](https://github.com/software-mansion/react-native-screens/blob/0017c1d5a4df209e49c7e5396042155008db4c74/common/cpp/react/renderer/components/rnscreens/RNSSafeAreaViewShadowNode.cpp)
+  incorporates native inset state into selected Yoga layout margins. This is not
+  evidence that all safe-area consumption can simply be removed from Dart.
+- No equivalent generation/content-ready rollback gate for subsequent layout
+  failure was found in this reviewed native-stack path. This is a scoped source
+  finding, not a claim about every React error boundary or every stack variant.
+  No React Native runtime fault/first-frame experiment was performed.
+
+Neither precedent supplies the missing UIKit veto. Neither justifies importing
+another layout system, masking failed content or declaring arbitrary layout
+infallible.
+
+#### 4. Existing owners and alternatives considered
+
+Existing abstractions inspected:
+
+- `NativelyPageNavigation.prepare:469` / `advancePreparation:569` start native
+  navigation after chrome discovery; preparation is dispatched after the
+  originating mutation commit.
+- `NativelyRouteViewController.preparePageChrome:1216` currently publishes
+  generation 1. `viewIsAppearing:1230` obtains real geometry, publishes generation
+  2 and requests canonical work; `acceptsReady:1312` validates identity,
+  generation and the actual environment; `contentReady:1342` attaches content.
+- `RuntimeAdapter.flushPendingNow:104`, bootstrap's native frame receiver,
+  `NativelyEngine.flush`, and `ProductionDirtyQueue` retain non-reentrancy and the
+  single rebuild/layout/materialise/commit pipeline.
+- Navigation `mounted_host.dart`, `transaction.dart` metrics validation and
+  `transaction_commit.dart` readiness/BEGIN bind successful work to the active
+  presentation and current generation.
+- `rollbackPreparation:894`, `restorePreparationProjection:906` and
+  `observePreparationRollback:946` request and observe restoration; they cannot
+  retroactively prevent visibility. Settlement/acknowledgement owns cleanup.
+
+Line numbers refer to the investigated working tree. A void frame callback is
+not a success acknowledgement. Waiting for generation-2 readiness before the
+present push would deadlock: readiness requires actual contained geometry, which
+this path first obtains during appearance. Calling generation 1 authoritative
+would hide the dependency, not solve it. The options do not approve provisional
+geometry or a new provisional-content path.
+
+| Option | Guarantee considered | Rollback / content-ready / generation checks | What is no longer guaranteed; feasibility |
+| --- | --- | --- | --- |
+| **A — native safe-area consumption** | For a designated automatic primary scroll, UIKit owns safe-area content adjustment; Dart does not duplicate that padding. A stronger “first Dart layout never needs final geometry” guarantee would require eliminating every dependency listed above. | Native consumption alone removes none of the three mechanisms safely: route bounds, application layout and commit can still fail. Removing readiness/rollback on this basis would require a separate, narrower public layout contract; identity/generation checks still protect actual environment updates. | The limited scroll guarantee already exists. Generalising it would change SafeArea/MediaQuery/Scaffold and application layout semantics and potentially structural-layout ownership. It is **not a sufficient general handshake option** under current promises; no such architecture change is recommended. |
+| **B — error content, no layout-failure rollback** | Recoverable build/layout failure produces reported, valid error content for the destination; native navigation proceeds to that error page. This promise covers only failures for which an independently valid error subtree can actually be committed. | Remove rollback for those recoverable content failures; readiness describes normal/error content publication, not a veto of UIKit visibility. Keep current identity/generation validation and recovery/fault handling for native commit/host failures not covered by the error boundary. | Gives up leaving the previous page untouched on application layout failure and may expose an error page. It does **not** prove no empty frame while recovery content is prepared, nor recovery from arbitrary native/resource failures. Requires an approved error-content contract and implementation; Flutter's build handling alone does not establish a complete layout fallback. Not present today. |
+| **C — accepted: readiness for successful commit, rollback as recovery only** | The exact owner-approved guarantee at the start of this amendment governs successful push reporting, logical stack commitment, failed preparation, observed restoration and fault reporting. | Keep content-ready as evidence for attachment/logical success; keep identity/generation/sample validation; keep existing rollback/restoration as recovery and acknowledgement as cleanup. Remove only the claim that these gates can veto visibility after UIKit has received the push. No extra scheduler or restoration mechanism. | Explicitly gives up “an unready/failed destination can never appear”, “the visible stack never changes on preparation failure”, and any maximum blank-frame/duration promise. UIKit may display the destination before recovery. Current state tests support recovery, **not** the missing visual guarantee. This is the smallest implementable contract correction using existing owners. |
+
+**Decision: C accepted.** The owner explicitly accepts the lost failure-visibility
+guarantees listed above. The evidence supports successful current-generation
+publication and observed restoration, while the supported native lifecycle does
+not support the stronger veto. Option B is a separate
+[framework error-content roadmap item](../ROADMAP.md#separate-follow-up-framework-error-content),
+not an additional accepted mechanism in this ADR. Ordinary examples succeeding is consistent with
+this being a failure-policy question, rather than a defect in every successful
+push. Real application/layout/commit failures make “injection only, ignore it” an
+insufficient contract, but do not justify a new navigation mechanism.
+
+Ownership analysis:
+
+- Dart owns immutable widget configuration, application errors and structural
+  layout under actual route constraints.
+- Natively owns canonical publication, readiness correlation, logical success,
+  recovery reporting and lifetime/cleanup through the existing transaction owner.
+- UIKit owns actual containment, safe areas, navigation animation, visibility and
+  transition completion once a push is requested.
+- Platform requirement: actual insets come from the actual controller hierarchy;
+  appearance notification is not a failure-safe admission veto.
+- Existing ownership is insufficient **for the strict never-visible guarantee**,
+  because Natively asks UIKit to transition to obtain geometry and then tries to
+  retain visibility admission authority. C corrects that claimed authority.
+- Reason a new abstraction is necessary: **none established** for C. B would need
+  a separately approved error boundary; A's generalisation would need a separate
+  public/architectural decision. Neither is silently included in C.
+
+#### Verification follow-up and implementation boundary
+
+- **Non-blocking for this architectural acceptance:** add an application-hosted,
+  debug-only injected preparation failure in the notes example, with identifiable
+  previous and failed pages; record it on iOS 27 and report how many captured
+  frames show the failed page before recovery. Retain the capture cadence and
+  recording limitations so callback timings cannot be mistaken for frame counts.
+  This item remains outstanding; it does not reopen or block acceptance of C.
+
+Future implementation verification must cover normal current-generation success,
+actual application build/layout failure, failed measurement/commit, stale
+readiness and flush refusal, and restoration reported only after the previous
+retained native stack is observed restored (otherwise fault). Reuse valid
+bar/no-bar, swipe and rollback evidence; do not repeat broad acceptance. A
+failed-page frame is permitted under the accepted guarantee and must be reported
+honestly, not hidden or relabelled as “never visible”.
+
+This update records the architectural decision and the separate roadmap item only.
+It does not authorize production/test changes or execute the debug-only follow-up.
+No API/ABI, Android, modal/sheet, AppBar, or ADR-0024 no-chrome ownership change is
+approved. No provisional/borrowed geometry, hidden presentation, custom animation,
+offsets, timers, save/restore replay, or new synchronisation machinery is approved.

@@ -17,8 +17,13 @@
   supported surface. Candidate fitting and retained parity must be verified.
   [Amendment H](#h-expanded-button-contract--partially-accepted) records the
   separate 2026-10-11 approval of H1 styled-text v4, H2 non-layout component
-  projection and H3 ordinary styling/interactions. H4 remains Proposed; no icon,
-  arbitrary-content host, new hit routing or rendering-field admission is approved.
+  projection and H3 ordinary styling/interactions. On 2026-10-12 the owner
+  conditionally approved the coordinated H4 sequence, requiring G-H4.0 first.
+  That arbitrary-content gate FAILED. The owner's subsequent native-local
+  feedback investigation was stopped and superseded on 2026-10-12 by the
+  **approved native-first H4 revision** below. A–F and H1–H3 remain accepted.
+  H4 implementation is authorised for native titles/images only; admission and
+  production-readiness still require its independent wire and runtime gates.
 
 ## Context and authority
 
@@ -1030,126 +1035,710 @@ failure-before-publication cannot be demonstrated. No unsupported fields are
 silently admitted; full production readiness remains blocked while a required
 content/resource or public-semantic choice remains unresolved.
 
-### H4. One concrete remaining proposal — not Accepted
+### H4. Native-first title, image and styling completion — Accepted scope
 
-**Recommended decision:** retain the approved projected-text strategy; add an
-explicit glyph-icon projection strategy and a distinct native composed-content
-strategy only after the gates below. Do not silently flatten layout widgets or
-pretend MaterialButton is a ViewGroup. Approval of this package, including its
-intentional limitations, is the one remaining owner architectural/public decision.
-It does not request H1–H3 approval again.
+**Owner-approved revised architecture, 2026-10-12; implementation present,
+final Android runtime gate BLOCKED.** Independent UIKit/Material references,
+resource/projection/wire and pinned conformance gates pass. The actual iOS public
+flow passes with genuine title/image fade. Android's complete flow has not passed;
+partial rendered feedback does not replace the rejected-input/ANR investigation.
+See the [current gate results](../tasks/stage_2_text_button_implementation.md#native-first-h4-completion--2026-10-12).
+Production readiness is not established; no stopped composed-feedback proposal is
+revived.
+The latest direction supersedes the arbitrary-content and native-local-feedback
+proposals. Approval authorises native-compatible implementation, not a passing
+acceptance claim. UIKit remains a configuration-nil system UIButton. Android
+remains the current MaterialButton profile. No passive-content compartment,
+stable composed host, coordinated opacity, custom ripple or replacement control
+is admitted.
 
-#### Glyph resource and public mapping (proposal only)
+#### Historical failed feasibility gates
 
-Admit the pinned `IconData(codePoint, {fontFamily, fontPackage,
-matchTextDirection = false, fontFamilyFallback})` identity and
-`Icon(IconData? icon, {key, size, color, semanticLabel, textDirection,
-applyTextScaling})`. Non-null data initially requires one explicitly registered
-bundled font family; a non-null fallback list is not admitted. Null Icon occupies
-its resolved square without a glyph. `size` resolves Icon → button iconSize →
-24; colour resolves explicit Icon → button iconColor → button
-foreground → native tint. `applyTextScaling` defaults false; true applies local
-linear scale once. The full pinned Icon constructor also contains `fill`, `weight`,
-`grade`, `opticalSize`, `shadows`, `blendMode`, `fontWeight`: defer variation/weight
-to the existing font resolver's separately verified variable-font contract; do not
-admit shadow/blend rendering without a mapped native contract. No SF Symbol or
-Android named drawable substitutes for the caller's code point.
+The original G-H4.0 probe found that passive sibling content did not inherit
+traditional UIButton fade. The follow-up found the same for ordinary UILabel /
+UIImageView descendants directly inside the button or inside a nested compartment.
+Those failures and their rendered evidence remain in the
+[implementation record](../tasks/stage_2_text_button_implementation.md#h4-native-feasibility-gate--2026-10-12)
+and [follow-up](../tasks/stage_2_text_button_implementation.md#h4-inside-control-feedback-alternatives--2026-10-12).
+The later native-local animation/foreground-ripple candidate was an investigation,
+not an implemented or accepted production mapping. The owner stopped it; do not
+resume it. These findings prohibit claiming arbitrary Widget composition, but do
+not block independently supported native title/image functionality.
 
-Reuse CLI asset packaging, bootstrap readiness, existing native font resolvers
-and measurement-context identity. Extend packaging to an immutable manifest of
-package/family, bundled resource URI and SHA-256; register it synchronously before
-the runtime admits icon fitting. UIKit CoreText font registration and Android
-Typeface asset loading resolve the same resource; native glyph rasterisation
-produces a template UIImage/Drawable at the requested logical square. Native
-leaf rasterisation is not Dart structural layout. Missing family/glyph/hash fails
-before fitting/publication; asynchronous decoration `loadImage` is unsuitable.
-The manifest/rasterisation generation participates in the existing opaque
-measurement context identity. Restart retires the generation; reload retains
-unchanged resources. No second environment channel or icon service/cache.
+#### Decision and existing owners
 
-Proposed `.icon` adds `IconAlignment? iconAlignment` with start default, true
-leading/trailing resolved using local direction, and real mounted Icon/label
-Elements. Label follows H2; native configuration owns icon-title arrangement.
-UIKit maps image/imagePlacement/imagePadding; installed Android MaterialButton
-maps icon/iconGravity/iconSize/iconPadding. Use a native gap of 8 logical units
-as an explicit common proposal, rather than claiming all scaled Flutter gap
-behaviour. Icon semantic text contributes to the one button label; no second
-accessible image inside the control. This first resource proposal does not introduce
-IconTheme/Data; their complete pinned inventory and inherited aspect mapping remain
-a later finite admission gate. It therefore has no unapproved IconTheme dependency.
+One retained native control owns native plain/attributed title and glyph image.
+Accept plain Text, representable single-line Text.rich, eligible Icon/Text pairs,
+and existing non-layout StatelessWidget/StatefulWidget/InheritedWidget chains.
+Reject Row, Column, Padding, Stack and other layout content explicitly before
+publication. Do not flatten arbitrary trees or create a registered child label.
 
-**Separate proposed v5 measurement profile:** new optional
-`*_icon_button_measurement_abi_version()` returns 5; old capabilities keep 3/4.
-Same entry point/header, mappingVersion 3 and context/response record shape;
-opaque context identity includes the immutable manifest and rasteriser mapping.
-A fit carries the entire v4 descriptor followed by this extension at B = 136+S
-(where S is the existing four UTF-8 lengths):
-
-| Offset from B | Field |
+| Existing owner / extension point | Approved scoped responsibility |
 |---|---|
-| 0..3 | u8 tag (1 glyph, 2 empty square), u8 placement (0 leading, 1 trailing), u8 mirror (0/1), zero reserved u8 |
-| 4 | LE u32 Unicode scalar; tag 2 requires zero |
-| 8, 16 | LE f64 resolved square size and native image-title gap; finite nonnegative |
-| 24 | LE u32 resolved ARGB tint (appearance only) |
-| 28, 30 | LE u16 font weight (400 initially), zero reserved u16 |
-| 32 | LE u32 canonical resource-ID UTF-8 byte length R, at most 65535 |
-| 36..67 | 32-byte source SHA-256; tag 2 requires zeros |
-| 68 | R UTF-8 resource-ID bytes; tag 2 requires R=0 |
+| `_TextButtonElement`, `_ProjectedTextElement`, `completeChildConfiguration` | Retain actual terminal/component Elements, keys, State and inherited dependencies; extend the existing scoped terminal projection to rich title and icon descriptors. |
+| `_ConfiguredButtonLayoutNode`, intrinsic service / measurement cache | Query whole native title/image fitting; Dart applies style and parent constraints. No chrome-only query or composed child layout. |
+| NativeControlElement/root, property diff / canonical transaction | One control ID, callbacks, focus, retirement and publication. No host/container or child edge for projected content. |
+| Both NativelyMeasurementHost configure/make/apply methods and host Phase A | Same descriptor for detached and live controls, complete validation before commit, sparse retained setters. UIKit configuration stays nil; Material managed background stays intact. |
+| Existing CLI asset sync / native font resolvers / context readiness | Package declared font faces, validate immutable resource identity, resolve actual glyphs and bind measurement/live content to the existing context generation. |
+| Existing FFI service, optional bindings and measurement codecs | Optional native-title/icon v5; preserve v1–v4 and mutation ABI v5. No new transport or environment channel. |
 
-Record length 204+S+R; maximum 327879. Fit response remains 52 bytes per result,
-capacity 16+52*N; context capacity remains 131126. Check exact lengths, version,
-scalar excluding surrogates, tag/reserved values, resource/hash/context match,
-finite metrics and capacity before native preparation. No changes to v4 records.
-Typed key includes resource/hash/scalar/size/gap/placement/mirror/context; tint
-and semantics remain appearance inputs. Detached/live/Phase A use one resolver;
-failed resource/configuration leaves the previous batch and resource references
-unchanged. These exact bytes are a proposal, not deployed ABI.
+Existing abstractions inspected: the sources in the owner inventory above, existing
+FlattenedText/native attributed builders, asset packaging and platform font resolution.
+Reason new values are necessary: typed icon metadata and v5 title/image metrics are
+missing. They extend those owners; no universal button base, renderer, layout system,
+resource service, scheduler or registry is required.
 
-#### Composed content and public-semantic limits (proposal only)
+Dart owns configuration, inherited dependencies and allocated geometry. Natively
+owns terminal projection, validated resource/metric identity and canonical publication.
+UIKit/Android own contact, cancellation, focus, accessibility activation and feedback.
+Their built-in title/image APIs satisfy the required feedback; passive views do not.
 
-For Padding/Align/Row/Column and other admitted noninteractive content, recommend
-an explicit second physical strategy: UIKit UIControl containing one UIView
-content compartment; Android native FrameLayout control with one content
-compartment, managed MaterialShapeDrawable/RippleDrawable and platform input.
-The latter deliberately replaces the MaterialButton strategy for composed
-content; it is not a hidden change to projected text. Existing LayoutNodes and
-Dart constraints compute child frames and outer padding/style limits. Existing
-registry/materialisation/Phase A owns parent insertion and atomic replacement.
-Native tracking, pressed/focus/hover/long-click, cancellation and accessibility
-remain platform-owned. Reject nested interactive/focusable descendants before
-publication. Merge admitted child labels into one button accessibility node.
-Strategy changes retain compatible logical Element/State/keys but replace the
-incompatible native view once; updates within a strategy retain native identity.
-Removal/covering clears targets through existing route/lifecycle ownership.
+#### Public API inventory and defaults
 
-Gate this strategy on independently verified native fitting/content-parent,
-press-cancel/scroll arbitration, disabled long-only interaction, focus/AX and
-atomic failure on **both** platforms. UIControl and FrameLayout do not themselves
-prove an equivalent native button interaction contract. If either gate fails,
-keep composed content deferred; do not add another gesture scheduler or emulate
-UIKit with Dart. No production class for this strategy is approved now.
+Flutter API verified: local pinned **Flutter 3.47.2 / Dart 3.13.2**, revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`;
+`material/text_button.dart`, `button_style.dart`, `button_style_button.dart`,
+`theme_data.dart`, `widgets/icon.dart`, `icon_data.dart`, `icon_theme.dart`,
+`icon_theme_data.dart` and the painting border declarations. This is a source
+inventory, not new conformance evidence. Reuse the 23 passing expanded oracle
+cases only for unchanged semantics; add the finite H4 cases below.
 
-| Exact proposed admission | Native mapping / explicit limitation |
+Both constructors retain key, required nullable onPressed, onLongPress, onHover,
+onFocusChange, style, focusNode, autofocus=false, statesController and their
+required child/label. Add pinned `Clip? clipBehavior`; null/default resolves none.
+The ordinary constructor adds `bool? isSemanticButton` (null resolves true).
+The pinned `.icon` constructor has **no isSemanticButton parameter**; add its
+`IconAlignment? iconAlignment`, keep `Widget? icon`, and retain required label.
+Enabled means onPressed OR onLongPress is non-null. No convenience `gap`,
+resource-name, content-strategy or platform-appearance public parameter.
+
+The following table exhausts the pinned **25 ButtonStyle fields and 29 styleFrom
+parameters**. "Existing" preserves H1–H3; "H4" is owner-approved admission implemented under the
+specified gates; completion evidence is recorded separately; deferred/not admitted values must fail explicitly, never be
+silently accepted. Widget style → component theme → native default precedence
+and per-state null fallback remain unchanged. styleFrom-only disabled values
+form the corresponding state property, not extra ButtonStyle fields.
+
+| ButtonStyle field | Exact styleFrom parameter(s) | Decision, native mapping and finite check |
+|---|---|---|
+| textStyle | textStyle | Existing; same native font resolver for fit/live, local scale once. Extend rich metric runs; metric change refits, colour-only change does not. |
+| foregroundColor | foregroundColor, disabledForegroundColor | Existing; UIKit title/tint and Android text tint, explicit child colour precedence. Default/disabled/clear/held update reference. |
+| backgroundColor | backgroundColor, disabledBackgroundColor | Existing; explicit UIKit background and managed Material background tint; replacement/clear test. Never infer background from foreground. |
+| overlayColor | overlayColor | Existing; retain explicit source and native background/ripple mapping. Foreground-derived styleFrom overlay stays excluded on UIKit and meaningful on Android. Held/cleared source test. |
+| padding | padding | Existing; resolved directional insets once; native content insets are applied once. Fit/RTL fixture. |
+| minimumSize | minimumSize | Existing; Dart constraints and native preferred size. Constraint fixture. |
+| fixedSize | fixedSize | Existing; Dart final size, including admitted infinite-axis handling. Constraint fixture. |
+| maximumSize | maximumSize | Existing; Dart constraint cap, never hidden fallback geometry. Constraint fixture. |
+| alignment | alignment | Existing nine anchors; resolve direction then native horizontal/vertical content alignment . Arbitrary fractional alignment needs a separate verified mapping and is not admitted. |
+| iconColor | iconColor, disabledIconColor | H4; native image tint, explicit Icon colour wins. Disabled/clear test. |
+| iconSize | iconSize | H4; finite nonnegative logical square, same resource image fit/live. Scale/zero/explicit-size fixture. |
+| iconAlignment | iconAlignment | H4; start/end, direction-aware image/title ordering; constructor override as below. RTL reference. |
+| side | side | H4; existing uniform BorderSide value, native border/stroke; explicit side overrides shape.side, null falls back. Width/colour/state/clear reference; no stroke outside allocated bounds. |
+| shape | shape | H4; native rounded-rectangle/stadium geometry described below; no Flutter path painter. Shape/clip/state reference. |
+| visualDensity | visualDensity | H4; VisualDensity(horizontal=0, vertical=0), each in [-4,4], existing Dart constraint adjustment by (4h,4v). Standard/compact/tight fixture, not an Android resource-density change. |
+| tapTargetSize | tapTargetSize | H4; padded/shrinkWrap, default native profile remains unchanged. Explicit padded allocates at least 48+4h by 48+4v logical units, subject to parent constraints; shrinkWrap adds no hit minimum. Genuine edge-hit/AX fixture. |
+| enableFeedback | enableFeedback | H4; null/true native defaults; false Android sound/haptic flags, UIKit adds no sound/haptic. Visual fade/ripple and OS accessibility feedback are not suppressed. Native flag/input check. |
+| mouseCursor | enabledMouseCursor, disabledMouseCursor | Deferred to a separately verified pointer-cursor mapping in the existing native interaction owner; native default hover is retained. UIKit hover is not an exact Flutter MouseCursor mapping. No ignored explicit cursors. |
+| shadowColor | shadowColor | Not admitted for Flutter shadow rendering; would require a separately approved native elevation profile. No implied TextButton shadow. |
+| surfaceTintColor | surfaceTintColor | Not admitted: Flutter tonal elevation overlay is not the native text-button profile. |
+| elevation | elevation | Deferred to future ElevatedButton's native elevation profile; not an ignored zero on TextButton. |
+| animationDuration | animationDuration | Not admitted as caller control of platform feedback timing. UIKit/Material own transition timing. |
+| splashFactory | splashFactory | Not admitted: InkFeature creation is Flutter rendering ownership. |
+| backgroundBuilder | backgroundBuilder | Not admitted: arbitrary interactive/stateful layer builders have no approved native button-layer contract. Native title/image projection does not admit them. |
+| foregroundBuilder | foregroundBuilder | Not admitted for the same reason; no covert overlay renderer. |
+
+The added ButtonStyle types are `WidgetStateProperty<Color?>? iconColor`,
+`WidgetStateProperty<double?>? iconSize`, `IconAlignment? iconAlignment`,
+`WidgetStateProperty<BorderSide?>? side`,
+`WidgetStateProperty<OutlinedBorder?>? shape`, `VisualDensity? visualDensity`,
+`MaterialTapTargetSize? tapTargetSize` and `bool? enableFeedback`; all default
+null. Corresponding styleFrom inputs are nullable plain Color/double/enum /
+BorderSide/OutlinedBorder/VisualDensity/MaterialTapTargetSize/bool values;
+`disabledIconColor` is Color?, not a second icon-size or role argument.
+VisualDensity's standard/comfortable/compact values and effectiveConstraints /
+baseSizeAdjustment/copy/equality use the pinned value arithmetic. Adaptive
+platform defaults remain deferred to native pointer/profile verification; do not
+copy Flutter's platform selection into native touch defaults.
+
+Retain existing ButtonStyle copyWith/merge/equality/hash and add admitted fields
+to value resolution/diffing. Pinned `lerp` is value interpolation, not a native
+animation owner: defer it to the existing animation/value subsystem, along with
+Flutter diagnostic-builder helpers. TextButton's Material-specific defaultStyleOf /
+themeStyleOf and ButtonStyleButton factory helpers remain not admitted as public
+native-theme promises; existing native/theme resolution owns those responsibilities.
+
+The admitted shape input is `WidgetStateProperty<OutlinedBorder?>?`, with
+RoundedRectangleBorder({side=BorderSide.none, borderRadius=BorderRadius.zero})
+and StadiumBorder({side=BorderSide.none}). Admit circular uniform corners and
+uniform existing BorderSide; reject custom ShapeBorder paths, elliptical/unequal
+corners, arbitrary stroke alignment and CircleBorder eccentricity. Native
+corner/border decoration and MaterialButton shapeAppearanceModel/stroke suffice
+for the admitted values; preserve the Material-managed background/ripple.
+Shape painting/path methods are not public rendering capabilities. Clip.none,
+hardEdge and antiAlias use the accepted ADR-0015 native geometric clipping
+normalisation; antiAliasWithSaveLayer is not admitted. Clip applies to the retained native control, without an invented feedback layer.
+
+For explicit padded targets the native control occupies the allocated hit
+rectangle; content stays aligned with resolved insets. Its explicit background /
+shape also occupies that rectangle. This differs from Flutter's separate visual
+and enlarged hit boxes and avoids overlapping sibling hit routing. Unspecified
+targets retain existing native profile geometry. Parent constraints can prevent
+a requested minimum; do not reach outside the allocated frame with TouchDelegate
+or a new event router. Density changes alter metric keys; colour/side/shape-only
+changes within existing bounds do not trigger native fitting.
+
+#### Glyph resources, icons and rich title
+
+Admit IconData(codePoint, {fontFamily, fontPackage,
+matchTextDirection=false}) and
+Icon(IconData? icon, {key, size, color, semanticLabel, textDirection,
+applyTextScaling, fontWeight}). Non-null data requires a declared bundled font;
+fontFamilyFallback is deferred to native font-fallback verification, not ignored.
+The remaining pinned Icon fields fill/weight/grade/opticalSize are deferred to
+native variable-font support (Android Typeface.Builder starts at API 26 whereas
+Natively supports API 24); shadows/blendMode are not admitted without a native
+leaf contract. fontWeight selects a declared static face, not synthetic variable
+axes. Null Icon allocates the same resolved square with no resource/image.
+
+No new IconTheme admission is needed for TextButton: resolved button style supplies
+its projected icon defaults. Pinned IconTheme's
+constructor/merge/of/data/updateShouldNotify and IconThemeData's nine fields
+(size, fill, weight, grade, opticalSize, color, opacity, shadows,
+applyTextScaling), copyWith/merge/resolve/isConcrete/lerp/fallback/equality/hash /
+diagnostics are **deferred to the IconTheme foundation**, using existing inherited
+aspect tracking and native font resolution. Standalone Icon uses explicit values,
+local media and native tint; it does not pretend a nonexistent IconTheme exists.
+This is an explicit compatibility limit, not another content-host subset.
+
+Size resolves explicit Icon → button iconSize → 24 logical units; colour resolves
+explicit Icon → button iconColor → button foreground → native tint. Explicit
+applyTextScaling=true applies local linear scaling once; default false. A state
+change updates only children using that default. A child-explicit colour remains
+unchanged when button foreground changes. No glyph substitution with SF Symbols
+or Android named drawables. Mirror only matchTextDirection glyphs in RTL, not the
+whole title or content tree. One accessible button combines label and meaningful
+icon semantic text; redundant images/child labels are not separate activation nodes.
+`isSemanticButton=false` removes the UIKit button trait / Android button class
+annotation while retaining the label, enabled state and activation action. It
+never hides the control or permits interactive children. Verify accessibility
+snapshots and genuine activation for labelled, disabled and icon-only content.
+
+Reuse conventional pubspec `flutter.fonts` entries (family, fonts with asset,
+weight and style), package resolution via package_config, and the existing asset
+sync destinations. The immutable UTF-8 JSON manifest is:
+`{"version":1,"fonts":[{"package":null,"family":"AppIcons","asset":"assets/icons.ttf","weight":400,"style":"normal","sha256":"<64 lowercase hex>"}]}`.
+Package is null for the root or the exact package name; sort unique entries by
+(package-or-empty, family, weight, style, asset). Resource ID is the canonical
+JSON array `[package,family,weight,style,asset]`; SHA-256 is of the bundled file.
+Serialize canonical arrays as UTF-8 JSON with no insignificant whitespace,
+unescaped Unicode and standard JSON escaping; do not normalize caller identifiers.
+The manifest identity is SHA-256 of the sorted resource-ID arrays, each followed
+by a tab, its lowercase file hash and a newline. Name the packaged file
+`font_manifest.json` in existing Android `natively_assets` / iOS `NativelyAssets`
+roots. Paths stay relative to that asset root; reject traversal, symlink escape,
+duplicate identities and hash mismatch.
+No caller-supplied filesystem URL, download, ad hoc registry or asynchronous
+image loading participates in synchronous fit.
+
+Extend `currentButtonContext` in each NativelyMeasurementHost to validate/register
+the packaged manifest before returning the existing context query. The existing
+`FfiMeasurementService.queryButtonContext` / root context-readiness path delivers
+its opaque identity; no resource packet/channel is added. Resource registration
+must complete before measurement or Phase A, and queries never attach live views.
+CoreText registers the bundled face and resolves its font; Android uses
+Typeface.createFromAsset (available below API 26). Resolve glyph
+presence in that face, not successful fallback to an unrelated font. Native
+font rasterisation creates a template UIImage / tinted Drawable at the resolved
+square; reuse the same descriptor and resource generation for detached/live
+controls. Retain resources with existing host/application lifetime. The existing native
+font resolvers retain rasterised glyphs in a 16 MiB NSCache / LruCache, cleared
+with the host resource generation; the existing measurement cache retains
+metrics. No separate resource service or unbounded global cache is introduced. Restart retires the generation, reload
+retains unchanged resources; asset/font changes require native rebuild/restart.
+Missing resource/glyph/face or incompatible context fails before publication.
+
+`.icon` projects only an eligible Icon plus projected plain/rich Text label;
+other terminals and arbitrary layout subtrees fail explicitly. The pinned ordering is
+constructor iconAlignment → component-theme iconAlignment → resolved button
+style iconAlignment → start. For the eligible pair use the pinned scaled gap:
+`t = clamp(localScale * (resolvedFontSize ?? 14) / 14, 1, 2) - 1`, `gap = 8 - 4*t`.
+Zero icon remains a mounted square; null icon has no square/gap. UIKit uses public contentEdgeInsets/titleEdgeInsets/imageEdgeInsets and native
+setImage/setAttributedTitle; there are no titleRect/imageRect overrides or private
+subview positioning; do not assign a UIButton.Configuration. Android
+uses MaterialButton icon/iconSize/iconPadding/iconGravity and compound text.
+Ineligible pairs are rejected; ordinary Row/Flex semantics outside buttons remain unchanged.
+Native title truncation/minima remain native differences; no Flutter M3 metrics
+are inferred from the class name.
+
+Text.rich reuses FlattenedText.fromSpan and the existing attributed-text value /
+NSAttributedString/Spannable builders. Runs retain existing UTF-16 boundaries,
+font/style/colour semantics; metric runs fit synchronously, colours do not refit.
+The projected title remains the existing single-line native title profile;
+wrapping/multiple text children are not admitted inside buttons. Existing unsupported
+InlineSpan features (embedded WidgetSpan/recognizers/custom text rendering) stay
+unsupported; they are not covertly flattened. Rich title never becomes a second
+registered UILabel/TextView. Clearing rich/plain/icon content clears only obsolete
+native title/image properties while retaining the control and interaction.
+
+#### Optional native-title/icon measurement v5 — exact approved revision
+
+Keep root NATE v3/192 bytes, route NATE v2/176 bytes and mutation ABI v5 unchanged.
+Negotiate `*_content_button_measurement_abi_version()` = 5 through existing optional
+symbol lookup, NATM/NATR entry point and 16-byte envelope. Versions 1–4 retain
+exact bytes. Mapping 3 uses context kind 0 unchanged (capacity 131126) and fit kind
+1 only. **Kind 2 is invalid:** there is no composed-chrome protocol.
+
+The existing opaque context resourceIdentity incorporates the validated manifest
+identity and mapping revision. Dart has no asset-manifest reader; therefore the
+request carries a canonical face selector `[package,family,weight,style]`, not a
+caller-selected file path/hash. Native resolution maps this unique selector to the
+manifest's full resource ID and validated source hash in the current generation.
+Reject duplicate selectors even when their assets differ. Metric keys include the
+selector and entire context identity, so replacing bytes invalidates metrics.
+This keeps resource identity native-owned through the existing context query;
+no second resource query/channel or asynchronous font loading is introduced.
+
+Kind 1 retains the complete v4 request prefix (B=136+S; S is the sum of the four
+UTF-8 string lengths) and appends:
+
+| Offset from B | Little-endian field |
 |---|---|
-| `shape: WidgetStateProperty<OutlinedBorder?>?`, `side: WidgetStateProperty<BorderSide?>?` and corresponding styleFrom values | Only `RoundedRectangleBorder({side = BorderSide.none, borderRadius = BorderRadius.zero})`, uniform existing BorderSide, circular equal corner radii initially. UIKit configuration background cornerRadius/stroke; Android shapeAppearanceModel/stroke. Arbitrary ShapeBorder paths, unequal/elliptical corners and border interpolation remain deferred. No guessed radius. |
-| `tapTargetSize: MaterialTapTargetSize.shrinkWrap`, `visualDensity: VisualDensity.standard` | Visual and native hit rectangle equals allocated frame. Flutter padded targets/nonstandard density remain deferred: expanding a parent-owned hit area needs approved overlap/AX routing. Android TouchDelegate is evidence of an owner, not permission to add routing. |
-| `bool? isSemanticButton = true` (default constructor only) | false removes UIKit button trait; Android AX class becomes View while preserving clickable action, label and enabled state. Never hide the accessible control. Actual initial/disabled/activation AX snapshots on both platforms gate admission. |
-| `bool? enableFeedback` | null/true leaves platform defaults; false disables Android sound/haptic flags, with release/native-input evidence. UIKit plain UIButton produces no Natively-synthesised sound/haptic; visual native feedback remains. No false promise to suppress OS accessibility feedback. |
-| `Clip? clipBehavior` | none/hardEdge for the composed compartment through native clipping; antiAlias variants remain deferred until an exact native mapping is verified. Projected title arrangement stays platform-owned. |
-| `WidgetStateProperty<MouseCursor?>? mouseCursor` | Native default only initially. Android PointerIcon requires API 24 fallback; explicit Flutter cursor classes need a complete value mapping, and UIKit hover does not establish it. Defer explicit cursors rather than ignore them. |
-| `shadowColor`, `surfaceTintColor`, `elevation`, `animationDuration`, `splashFactory`, `backgroundBuilder`, `foregroundBuilder` | Not admitted for exact cross-platform Flutter rendering semantics. Native managed feedback remains authoritative. Do not expose even zero/false convenience values as ignored parameters. Composed content does not implicitly admit Flutter layer builders. |
+| 0,1,2,3 | u8 titleMode (0 plain, 1 rich), iconTag (0 none, 1 glyph, 2 empty square), placement (0 leading, 1 trailing), mirror (0/1) |
+| 4,6 | u16 runCount; zero reserved u16 |
+| 8 | u32 Unicode scalar, glyph only; no surrogate |
+| 12,20 | f64 resolved icon square and gap |
+| 28 | u32 face-selector UTF-8 byte length R, at most 65535 |
+| 32,34 | u16 static face weight; zero reserved u16 |
+| 36 | u32 metric-run byte length T |
+| 40 | R selector bytes, followed by T metric-run bytes |
 
-Platform contracts used for this proposal are Apple's
-[UIButton.Configuration](https://developer.apple.com/documentation/uikit/uibutton/configuration-swift.struct)
-and [UIControl](https://developer.apple.com/documentation/uikit/uicontrol), Android's
-[MaterialButton](https://developer.android.com/reference/com/google/android/material/button/MaterialButton),
-[Typeface](https://developer.android.com/reference/android/graphics/Typeface),
-[TouchDelegate](https://developer.android.com/reference/android/view/TouchDelegate)
-and [PointerIcon](https://developer.android.com/reference/android/view/PointerIcon).
-These API capabilities support the proposed mapping; unresolved platform assumptions
-remain the gates above, rather than asserted compatibility.
+Each run reuses text-v2 metric fields: u32 UTF-16 start/end, f64 already-scaled
+font size, u16 weight, u8 style, u16 family length F and F UTF-8 bytes (21+F).
+Runs cover the title exactly in order, without overlap or surrogate splits; plain
+mode requires zero runs/T. Empty rich title has zero runs. Record length is
+**176+S+R+T**. No icon requires all icon fields zero; empty square permits size/gap /
+placement but no scalar, selector, weight or mirror. Glyph requires a registered
+unique face, present glyph and finite nonnegative size/gap. Colours and semantics
+are absent. Native code never applies text scale twice to rich runs.
 
-Owner decision required: accept or revise this exact resource/v5, composed-host
-and public-semantic package. Its implementation remains unapproved. Approved
-H1–H3 work and its independent tests continue. A–F stay Accepted; H4 stays
-Proposed, ADR-0036 remains Proposed/BLOCKED, and AppBar stays separately blocked.
+Success remains the exact 52-byte fit response and serial check; capacity 16+52*N.
+Errors keep the existing 12-byte framing/statuses. Bound requests to 1 MiB per
+record and 16 MiB payload; perform checked allocation and validate all lengths,
+reserved bits, UTF-8/scalars/runs, finite metrics, context/resource, output capacity
+and UI-thread availability before preparation. Never accept partial results or
+lossily downgrade rich/icon content on a host lacking v5. H1–H3 still use v3/v4.
+
+Live properties use existing typed values: title String/NativeAttributedText,
+icon tag/selector/scalar/static weight/size/gap/placement/mirror/tint, plus mapped
+border/shape/clip/role/feedback values. No contentMode or resource-hash property
+is sent: resource validation is bound to the current context. Extend existing
+allowlists and merged Phase A validation; resolve the complete configuration
+before sparse retained setters. Cache includes metric runs, glyph selector,
+size/gap/direction, padding/constraints/context; excludes colours/callbacks/AX.
+
+#### Ordering, interaction and failure
+
+Reconcile actual projected child/components → complete scoped configuration →
+query whole-control intrinsic fitting → Dart layout → materialise existing control
+properties/frame → validate complete descriptor in native Phase A → one commit.
+Use existing ADR-0035 completion and failed-work retention; no recursive flush,
+new phase, intermediate batch or native structural layout. Failure must retain the
+previous live batch. Rich/plain/icon clearing removes obsolete content only;
+compatible Element, State, control and parent identities remain stable.
+
+Native resources share existing host/application lifetime. Restart retires the
+resource generation; reload retains unchanged packaged assets. Native code/font
+changes require rebuild/restart. Contact/focus state remains native-owned; unchanged
+and callback-only rebuilds must not assign native content again.
+
+Relevant primary contracts remain Apple's
+[UIButton](https://developer.apple.com/documentation/uikit/uibutton),
+[attributed titles](https://developer.apple.com/documentation/uikit/uibutton/setattributedtitle(_:for:)),
+[content insets](https://developer.apple.com/documentation/uikit/uibutton/contentedgeinsets),
+[image insets](https://developer.apple.com/documentation/uikit/uibutton/imageedgeinsets)
+and [font registration](https://developer.apple.com/documentation/coretext/ctfontmanagerregisterfontsforurl(_:_:_:)).
+Android uses [Typeface](https://developer.android.com/reference/android/graphics/Typeface)
+and [MDC 1.13.0 MaterialButton](https://github.com/material-components/material-components-android/blob/1.13.0/lib/java/com/google/android/material/button/MaterialButton.java).
+Constraints remain minSdk24/target36, AppCompat1.7.0 and MDC1.13.0; no upgrade.
+
+#### Finite acceptance and implementation sequence
+
+| Gate | Required affected evidence |
+|---|---|
+| Native reference first | Real configuration-nil UIButton / existing MaterialButton: plain and attributed title plus image, genuine held/released frames; no passive-content experiments repeated. Reference collection is not public-runtime acceptance. |
+| Resources/wire before admission | Existing asset-sync and FFI tests: root/package identity, hashes, missing/ambiguous face/glyph, legacy bytes, independent v5 golden lengths/runs/capacity/context and fail-before-live-change. |
+| Projection/layout | Existing widget/state/intrinsic tests: plain/rich/icon terminal and retained non-layout wrappers; unsupported layout fails; isolated media dependencies, constraints/gap/RTL/target fixtures and failure retry. |
+| API conformance | Pinned Flutter oracle for admitted precedence, gap/order, state, density/targets and border/clip/role values; explicit native profile/allocated-hit-rectangle deviations. |
+| Native configuration/fitting | Existing host tests: independent rich/glyph fit/live parity, RTL, disabled/clear tint, padding/shape/stroke/clip, no query mutates live control. |
+| Public runtime, both platforms | Readable public Dart demo with real font glyph, rich title, resource loading, RTL, disable/re-enable, live/held updates, actual fade/ripple, AX/focus, callbacks/cleanup, retained control/parent identities. Inspect intermediate genuine contact frames. |
+| Shared family / final gates | Existing zero-redundant-write/update/retirement contract plus affected analysis/formatting/architecture/ABI/docs checks; no unaffected programme rerun. |
+
+Order: (1) independent native title/image reference; (2) exact schema and independent
+fixtures, then resource/readiness and v5 implementation; (3) rich/glyph projection
+and sparse native title/image mapping; (4) admitted style/target/role APIs;
+(5) bounded public-runtime acceptance on both platforms and affected final gates;
+(6) only then update surface/completion classifications. All extracted Dart
+subtrees use dedicated widget classes. No arbitrary composition or custom feedback
+may be substituted to bypass a failed requirement. AppBar, ADR-0036 and other
+variants remain outside scope.
+
+## I. IconButton and native AppBar item ownership — Accepted amendment
+
+The project owner explicitly approved the narrow amendment recommended in
+[the AppBar investigation, Section 11](../tasks/stage_2_native_app_bar_api_preimplementation.md#11-stage-3-native-glass-comparison--2026-10-13)
+on 2026-10-13, together with implementation of standalone IconButton and one
+Flutter-shaped AppBar. This approval supersedes the historical custom-view and
+zero/one generic Button action recommendations. It does not accept unverified
+runtime behaviour, complete TextButton H4's Android gate, or authorise ADR-0036.
+
+### Existing owners and exact extension
+
+- `NativeNode` records native-item geometry authority explicitly, with no Dart
+  rectangle. Ordinary view nodes retain Dart frames. `NativeControlRootElement`
+  materialises that distinction; `NativeDiffer` produces identical full and
+  incremental mutations and never emits `SET_FRAME` for an item.
+- Existing `CREATE_NODE`, ordered `INSERT_CHILD`/`MOVE_CHILD`/`REMOVE_CHILD`,
+  property and event mutations carry a distinct AppBar action-item semantic type.
+  Both Phase A validators require an AppBar parent, reject item frames and
+  unsupported properties, and validate the complete final ordered item list
+  before live changes. Mutation v5 framing, NATE packets and navigation records
+  remain unchanged. An incompatible change to that wire design requires further
+  owner approval; accepting this amendment is not permission for a new ABI.
+- Extend the existing host registry to represent either a view or a native item
+  under one node ID. Existing event routing, staging/publication and scoped
+  retirement remain authoritative. No duplicate control, parallel item registry,
+  event channel, ignored frame or post-commit reparenting is permitted.
+- A hosted IconButton maps to one system-managed `UIBarButtonItem` on iOS and one
+  Toolbar `MenuItem` on Android. UIKit/Toolbar own its sizing, placement,
+  grouping, hit testing, accessibility and interaction feedback. Compatible
+  updates retain that object and route the latest callback by node ID. Removal
+  unregisters events and releases native references through the existing
+  lifecycle. Crossing standalone/hosted representations may replace the native
+  object; it must preserve compatible Dart Element/State lifecycles.
+- Direct item removal remains an ordinary canonical ordered removal/deletion.
+  `NativeControlRootElement.prepareIncompatibleChildReplacement` excludes a
+  committed native-owned-geometry item from view-root publication admission:
+  the item has neither a view rectangle nor a drawable view boundary. Existing
+  view/ancestor publication and scoped retirement continue to own their normal
+  cases. No item-specific publication protocol or native hold is introduced.
+- **Historical iOS mapping, superseded by the owner on 2026-10-13:** AppBar is a
+  local `UINavigationBar`/`UINavigationItem` or AppCompat Toolbar.
+  Dart supplies only the bar's outer rectangle. The navigation controller's bar
+  remains hidden and ADR-0024 remains unchanged. Mounted limited Text title
+  projection supplies native title configuration; arbitrary title/action layout
+  is rejected before publication. Scaffold and ADR-0035 remain the sole owners
+  of outer slot allocation and residual media; no extra safe-area consumption,
+  native height-return path or layout pass follows from this amendment.
+  Android's Toolbar mapping remains approved. The iOS replacement direction and
+  its unresolved preparation ordering are recorded
+  [below](#controller-managed-ios-appbar--approved-direction-and-preparation-blocker).
+
+### Public and native compatibility boundaries
+
+Hosted actions admit the default icon action's image, callback, enabled/selected
+state, native tint and accessibility label. Standalone named variants,
+ButtonStyle, long press, hover/focus callbacks and pressed-state observers do not
+automatically map to bar items. Unsupported hosted configuration must fail
+explicitly, rather than substitute a `customView` or silently ignore arguments.
+
+Standalone IconButton uses genuine UIKit UIButton configurations, including
+available iOS 26 glass profiles and native older-system fallbacks, and MDC 1.13.0
+MaterialButton icon profiles on Android. Native feedback remains platform-owned.
+Its whole-control measurement has a separate family/profile identity; the
+TextButton family=1/style=1 fit and metric context are not an IconButton fallback.
+Existing measurement transport, resource readiness and cache owners must carry
+and validate the selected profile before admission. No new renderer, measurement
+algorithm, scheduler or native interaction state machine is approved.
+
+### Ordering, failure and finite proof obligations
+
+Within the canonical Rebuild → Layout → Materialise → Commit transaction,
+ordinary keyed children reconcile, mounted title/icon configuration completes,
+standalone controls fit through their own negotiated native profile, Dart lays
+out outer views, and materialisation produces view frames plus frameless item
+nodes. Hosts validate the entire batch before applying the final item projection.
+Failure retains the last coherent batch through existing retry/publication
+ownership. Native transient state is not replayed on unchanged or callback-only
+updates.
+
+Required deterministic evidence: explicit item geometry/parent validation,
+full/incremental diff equivalence, zero item frames, ordered keyed identity,
+latest callbacks, sparse updates, separate fitting identity and cleanup.
+Required native/public evidence: all standalone variants and intermediate native
+feedback; real iOS system-item glass grouping/held appearance; Android Toolbar
+actions and standard-profile visible feedback; genuine input, focus/AX, RTL,
+removal, route coverage, publication and Scaffold geometry. Completed independent
+probes are reused, with their unverified capabilities remaining gates. Surface
+admission and production-readiness claims wait for those gates.
+
+### Android keyed item reordering — Accepted exception, 2026-10-13
+
+The native-item ownership amendment above remains Accepted. Its retained native
+object requirement for every reordered Android item cannot be implemented using
+the approved Toolbar APIs; the accepted exception below resolves that conflict.
+Android's public [MenuItem.getOrder](https://developer.android.com/reference/android/view/MenuItem#getOrder())
+is read-only; [Menu.add](https://developer.android.com/reference/android/view/Menu#add(int,int,int,java.lang.CharSequence))
+creates a new item with its order. There is no public move/reinsert-existing-item
+operation. AppCompat Toolbar's Menu does not add such a contract.
+
+A disposable AppCompat 1.7.0 / MDC 1.13.0 probe on the responsive API 36 emulator
+entered `ToolbarOrderTest.changedOrderRequiresDifferentNativeItem` and passed
+one test, zero failures, in 30.428 seconds. Updating title and enabled state kept
+the exact MenuItem. Reversing two actions by removing/readding item 101 with a
+new order preserved its integer ID but replaced its MenuItem object; item 102
+was retained. This proves the supported replacement path, not retained identity
+through reorder or public Natively acceptance. Probe source and results remain
+outside the repository under `/tmp/natively-stage3-icon-appbar-20261013/`.
+
+**Owner-approved narrow exception:** Android may replace only native MenuItems
+whose order cannot be expressed through supported APIs. Dart keys, Elements,
+State, node IDs, inherited dependencies and latest callbacks remain retained.
+Unchanged rebuilds, callback-only updates, ordinary property changes and updates
+that do not require native reordering retain the exact MenuItem objects. Validate
+the complete resulting order before mutating the live menu; retain unaffected
+items rather than rebuilding the menu.
+
+Recreated items retain their integer item IDs and receive the current icon, tint,
+enabled/selected state, accessibility and event configuration. Remove replaced
+items and release their references/listeners through the existing registry and
+event lifecycle. No stale callbacks, duplicate activation or orphaned references
+are permitted. Active press/focus can be interrupted by native replacement; this
+is an explicit Android platform limitation, with no interaction-state restoration
+or synthetic feedback. UIKit's retained UIBarButtonItem requirement is unchanged.
+This approval resolves the preceding implementation stop, but does not establish
+passing production/native acceptance. The existing finite proof obligations
+remain mandatory, including affected-only replacement and genuine public input.
+
+The implementation now includes four standalone IconButton profiles, inherited
+IconButton theme styling, mounted keyed AppBar title/actions and native host
+projection. Android plans the complete final order before live mutation, retains
+the largest feasible ordered set of existing items and replaces only remaining
+items with their original IDs and current configuration. UIKit retains its
+UIBarButtonItems and uses no custom action views. Focused tests cover keyed Dart
+identity, inherited dependencies, sparse updates, latest callbacks, replacement
+state/accessibility and cleanup. These implementation results do not establish
+completed public-runtime acceptance; see the [current checkpoint](../tasks/stage_2_native_app_bar_api_preimplementation.md#stage-3-implementation-and-runtime-checkpoint--2026-10-13).
+Android standard IconButton visible feedback remains an independent required
+gate; the earlier probe's passing state assertions did not prove that appearance.
+TextButton H4's separate Android public-runtime blocker is unchanged.
+
+### Controller-managed iOS AppBar — approved direction and preparation blocker
+
+**Ownership approved by the project owner on 2026-10-13; production correction
+not implemented.** This supersedes Section I's Scaffold-local iOS bar and
+Dart-owned outer bar rectangle. It does not supersede standalone IconButton,
+UIKit action-item identity, Android Toolbar or Android MenuItem reordering.
+Existing standalone-bar results remain historical evidence, not acceptance of
+the replacement architecture.
+
+Existing abstractions inspected:
+
+- `AppBar`, its mounted title/action projection and `Scaffold` slot composition.
+- `NativeControlRootElement`, `NativeNode`, `NativeDiffer`, native registry and
+  Phase A validation/Phase B application in `NativelyIosHost`.
+- `MountedNavigationHost`, `NavigationPresentationRoot`,
+  `NavigationTransactionBinding`, `NativelyPageNavigation` and
+  `NativelyRouteViewController`; existing measured environment and retirement.
+
+Reason a new abstraction is necessary: none is established. Extend these owners
+only after the preparation blocker below is resolved; no second bar, registry,
+navigation controller, environment channel or layout system is approved.
+
+#### Route-scoped mapping
+
+Dart retains AppBar Widget/Element lifecycle, keys, title/action configuration
+and callbacks. The existing navigation presentation-root association must
+identify the exact owning route controller, through the existing navigator and
+presentation IDs. Do not infer ownership from a global flag or whichever
+controller happens to be visible. On iOS, AppBar becomes non-view configuration
+of that controller's `navigationItem`; real `UIBarButtonItem`s remain registered
+under their existing node IDs and use public title/action APIs, never
+`customView`. One route may have one native AppBar owner. Incompatible or
+ambiguous ownership must fail before live mutation.
+
+Compatible updates retain item objects, current callback routing and inherited
+dependencies; unchanged/callback-only rebuilds remain sparse. Removal clears
+only the owning route's configuration. Offscreen controllers retain their own
+items; teardown and retirement release them through existing acknowledgement
+and registry ownership. Visibility follows actual destination/restoration in
+the navigation delegate, including programmatic and interactive transitions.
+[ADR-0024's amendment](0024-ios-no-chrome-interactive-page-pop.md#phase-15-controller-managed-chrome--approved-ownership-2026-10-13)
+preserves no-chrome fallback and requires genuine built-in visible-bar proof.
+
+An AppBar without an eligible controller-managed page owner must be rejected,
+including an unowned root and the current directly presented modal/sheet route
+controllers, which have no navigation controller. Do not borrow the presenting
+page's bar or wrap those presentations in another controller. Their existing
+presentation lifecycle remains unchanged; the old sheet-AppBar demo is not
+evidence of eligibility under this corrected model.
+
+The current frameless native-item representation is leaf-only. An AppBar
+configuration parent with action children therefore needs explicit geometry and
+parent validation in the existing model/materialisation/registry owners; it
+cannot be represented as a dummy zero-height UIView or an item that silently
+ignores a Dart frame. No change to mutation v5 framing or NATE packets has been
+established as necessary or approved.
+
+#### Public semantics and geometry
+
+Keep the single `AppBar` with mounted limited Text title and icon actions. On
+iOS, a non-null `toolbarHeight` must fail explicitly: UIKit owns the managed
+height. The nullable/default path requests native geometry. Android's existing
+height policy remains unchanged. No extra API, aliases, arbitrary title layout
+or synthetic native back-button API is admitted by this amendment.
+
+UIKit supplies the real controller bounds and aggregate safe-area contribution
+through the existing route NATE v2 environment. Scaffold must not allocate a
+second iOS bar rectangle or add status-bar and bar heights to that aggregate.
+Existing MediaQuery transforms, explicit SafeArea and automatic scroll padding
+remain the consumers of residual information. `extendBodyBehindAppBar` retains
+behind-chrome content according to actual local coordinates, with residual
+media delivered once; its corrected managed-bar fixtures remain an acceptance
+gate. Generic application-widget slots and Android layout remain unchanged.
+No native bar-height feedback channel, guessed offset or layout loop is approved.
+
+Ownership analysis:
+
+- Dart owns: immutable widget configuration, retained Elements/State, logical
+  routes and structural body layout under measured local constraints.
+- Natively owns: route-to-AppBar association, sparse canonical mutations,
+  environment delivery, readiness validation and terminal acknowledgement.
+- Native platform owns: the real controller, navigationItem, managed bar,
+  occupied safe area, native items, gestures, transitions and Liquid Glass.
+- Platform requirement being satisfied: managed chrome contributes to actual
+  route geometry before the first visible frame and transitions with its route.
+- Why existing ownership is insufficient: the local bar model bypasses this
+  integration; the existing first-metrics/content-ready ordering has no admitted
+  chrome-configuration handoff before geometry-dependent content is released.
+
+#### Concrete preparation conflict — stop before implementation
+
+In `MountedNavigationHost.build`, route content is null until measured route
+environment exists. Thus an AppBar nested in ordinary route content is first
+mounted after initial metrics. `NavigationTransactionBinding.contentReady`
+queues readiness and `_beginIfReady` queues begin in the same ordinary
+materialisation batch. `NativelyRouteViewController.viewIsAppearing` publishes
+metrics, consumes one idle runtime frame, lays out the native view, then requires
+matching readiness before returning to UIKit. Published phase-zero routes do
+not publish changed metrics from `viewDidLayoutSubviews`.
+
+Making the managed bar visible during that batch may change the sampled safe
+area. `acceptsReady` checks equality with the actual live environment; accepting
+stale body geometry would violate ADR-0023. The current host validates navigation
+commands before live application and projects AppBar title/actions after the
+command loop. Moving that projection alone does not supply a final measured
+generation and newly laid-out body before content-ready/begin.
+
+This is a source-established ordering gap, not a reproduced failure of a new
+implementation and not evidence that UIKit cannot support the intended design.
+ADR-0023 already requires invalidation/re-layout if pre-visible metrics change;
+the current single-flush preparation path does not establish that sequence for
+newly discovered chrome. A safe **chrome configuration → authoritative metrics
+→ ordinary content layout/materialisation → current-generation content-ready
+→ first frame** handoff must be specified and reviewed at these existing owners.
+It must preserve whole-batch validation, idle/non-recursive execution, bounded
+completion and failure-before-visible-content. Do not add repeated flushes,
+preevaluate arbitrary unmounted widgets or relax readiness as a workaround.
+
+The owner required a stop if this integration changes the canonical navigation
+preparation model. That handoff remains **unapproved and BLOCKED**. Neither this
+ownership amendment nor the old standalone-bar tests approves it. The finite
+source-level and native gates are listed in the
+[existing AppBar record](../tasks/stage_2_native_app_bar_api_preimplementation.md#controller-managed-ios-ownership-correction--2026-10-13).
+
+
+### Approved controller-managed chrome preparation handoff — 2026-10-13
+
+The owner approved this narrow lifecycle extension and its implementation. The
+previous preparation blocker is resolved by this approval; the historical failure
+and proposed alternatives above remain evidence, not the current stop condition.
+
+Before pushing each incoming page, the existing asynchronous preparation turn
+samples the current navigation-controller viewport as a **provisional** first
+route measurement. One ordinary runtime frame mounts/reconciles the destination
+and commits its AppBar configuration while the controller is still outside the
+stack. UIKit therefore receives the destination's actual navigation item and
+bar/no-bar intent before `pushViewController` or `setViewControllers`; an absent
+AppBar remains a genuine no-bar route. This owner-approved ordering correction
+supersedes publishing that first page measurement in `viewIsAppearing`, which
+hid and then showed the bar during a visible-bar push. The provisional viewport
+is not authoritative destination geometry and cannot attach content. Bare modal
+and sheet presentations retain their appearance-time provisional measurement.
+`NativelyIosHost` validates the entire shadow tree and associates each frameless AppBar with exactly one eligible page root before any
+native mutation. The existing `NativelyPageNavigation` configures that route's
+`navigationItem` and destination-based managed-bar visibility. Bare presentations
+and duplicate or missing route associations fail validation.
+
+After that frame returns, UIKit starts the page transition with known chrome.
+In `viewIsAppearing`, UIKit completes layout of the existing navigation controller
+and route. The route controller publishes a distinct authoritative
+measurement generation, even if its environment values equal the provisional
+values. A second ordinary runtime frame lays out/materialises current content.
+`NavigationTransactionCommit` withholds iOS content-ready/begin for generation 1;
+the native route rejects that provisional generation as well. Current-generation
+and actual-geometry guards remain mandatory. Android's first-generation protocol
+is unchanged. This is bounded preparation using the existing route environment,
+not a new packet, renderer, recursive flush or polling loop.
+
+No provisional content is attached to the route. Content-ready attaches the
+retained presentation root only after authoritative layout, and begin remains
+subject to the existing transaction/publication guards. Failure follows existing
+rollback/fault handling and cannot admit provisional or stale geometry. Staged
+navigation uses the same authoritative generation before publication; subsequent
+native environment changes use the existing generation delivery and dirty queue.
+
+UIKit owns navigation-bar geometry, safe areas, transitions and appearance.
+AppBar is route configuration in the existing platform-node registry, not a
+UIView. Its retained native items remain keyed and callback-addressed as before.
+Scaffold consumes the actual aggregate native top safe inset once for normal
+body layout, or retains that occupied top region as body padding when extending
+behind the bar. No standalone bar height is allocated. Non-null iOS
+`toolbarHeight` is rejected; Android Toolbar allocation is unchanged.
+
+Verification must prove the provisional/authoritative ordering, rejection of
+stale readiness, first visible geometry, rollback/restoration, route association,
+retained item identity and genuine controller-managed visual/navigation behaviour
+before claiming completion. Visible-bar routes use UIKit navigation; ADR-0024's
+custom no-chrome fallback applies only while the managed bar is hidden.
+
+The managed-bar mapping preserves UIKit's unstyled title font and existing
+navigation-bar appearances. Ordinary Text's default font must not become an
+implicit native title override. Explicit title font/colour inputs use the existing
+title-attribute mapping; clearing them restores UIKit defaults. Applying title
+attributes must not replace standard or scroll-edge appearance objects. Route
+direction uses the public semantic-content attributes of the controller view and
+its managed bar, with retained items; UIKit owns their resulting placement.
+
+The iOS public demo explicitly enables the already admitted
+`extendBodyBehindAppBar` and automatic ListView padding to exercise UIKit's
+under-bar scrolling and scroll-edge treatment. Scaffold's default remains false:
+normal body allocation consumes the aggregate native top safe region once. The
+demo setting does not change that public default or supply native bar geometry.
+
+### Managed iOS primary-scroll ownership — approved 2026-10-13
+
+The owner approves `bool? primary = null` as the sole additional public member
+on the existing scroll constructors. This supersedes the earlier residual-safe
+padding description **only for the selected primary scroll on a managed iOS
+AppBar route**. UIKit owns automatic safe inset adjustment and content-scroll
+integration; Dart lays out that viewport at the full local route bounds, without
+allocating a top slot or synthetic top padding. This applies regardless of
+`extendBodyBehindAppBar`. Non-scroll bodies preserve MediaQuery padding for
+explicit SafeArea. Other scrolls use their existing Dart padding and `.never`.
+
+Selection belongs to the existing widget/layout adapter and presentation root:
+first eligible non-nested scroll in tree order, defaulting to controller-free
+vertical scrolling; explicit false opts out, true plus controller fails.
+ADR-0035's existing scoped child configuration completes dependent media before
+viewport layout. The existing native property pipeline carries the designation;
+the route owner calls `setContentScrollView(_:for: .top)`. No second registry,
+scheduler, geometry channel, controller inheritance or ABI shape is added.
+Validation uses the same current route ownership as AppBar, including retiring
+views until acknowledgement executes. Native logical offsets account for
+UIKit's adjusted insets rather than clamping its resting negative physical offset.
+
+Android behaviour, pop-recognizer eligibility, no-chrome fallback, navigation
+containment, direction and title mapping are unchanged. Android lift-on-scroll
+association is deferred. See the [API audit](../API_FIDELITY.md#primary-scroll-correction--2026-10-13)
+for the intentional Flutter deviations and the existing AppBar task record for
+verification; this amendment does not claim owner visual or swipe acceptance.

@@ -1,0 +1,1 @@
+device=sdk_gphone16k_arm64 sdk=37 navigation_mode=2 (2 = gesture)

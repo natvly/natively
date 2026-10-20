@@ -2051,7 +2051,7 @@ final class RunnerTests: XCTestCase {
           scroll.accessibilityIdentifier = "extension-\(name)-inspection"
         }
         if let top, let bottom, !capturedBars.contains(name) {
-          originals[name]?.append(contentsOf: [top, bottom].compactMap { view in
+          originals[name]?.append(contentsOf: ([top, bottom] as [UIView]).compactMap { view in
             host.registry.first { $0.value === view }.map { ($0.key, view) }
           })
           capturedBars.insert(name)

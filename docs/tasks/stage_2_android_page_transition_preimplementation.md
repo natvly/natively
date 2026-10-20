@@ -19,6 +19,21 @@
   - an API 36 emulator on an owner-approved AVD (the only installed API 36 AVD
     is one the owner asked not to be used).
 - **Owner visual acceptance:** not requested yet (Phase 2 gate).
+- **Phase 2 prerequisites (owner addendum, 2026-10-20): NOT MET.** Phase 2 must
+  not start until both hold:
+  - Phase 15 AppBar acceptance is not complete on both platforms. The AppBar
+    record's header still reads BLOCKED; its Android public acceptance is
+    recorded as incomplete; the 2026-10-20 iOS entry removes the edge-swipe
+    blocker but leaves owner visual acceptance open.
+  - `phase/15-theme-adaptive-design` has no remote branch. Its commits reach
+    GitHub only as ancestors of this task branch.
+- **Readiness constraint (addendum item 3):** `hide()`/`show()` needs no edit to
+  preparation, readiness, content-ready, DRAWABLE or settlement ordering code.
+  It does change two conditions those mechanisms rely on for a covered page
+  (staged-publication drawability and route metrics while `GONE`; see §3).
+  Per the addendum these are reported as input to the navigation readiness
+  architecture review before Phase 16 and are not fixed in this task.
+- **Production code changed:** none.
 
 ## Task
 
@@ -165,9 +180,32 @@ Effects, from code reading plus the probe:
 | Back during in-flight push | Existing code faults the transaction if a FragmentManager pop starts while a Natively push is not in phase 1 (`onBackStackChangeStarted`). That predates this change; the longer 450 ms window makes it easier to hit. Phase 2's required test will show whether it is a defect. | Not decided here |
 
 Conclusion: option A needs **no new owner, scheduler, retry loop, ABI change or
-mutation opcode**. FragmentManager remains the sole owner of playback, seeking,
-cancel and commit. The stale-geometry-on-reveal risk is the stop condition for
-Phase 2.
+mutation opcode**, and no edit to preparation, readiness, content-ready, DRAWABLE
+or settlement ordering. FragmentManager remains the sole owner of playback,
+seeking, cancel and commit. The stale-geometry-on-reveal risk is the stop
+condition for Phase 2.
+
+### Input to the navigation readiness architecture review (before Phase 16)
+
+Under the owner's 2026-10-20 addendum, these are reported, not fixed here:
+
+1. **Covered pages stop being drawn.** Today a covered page stays `VISIBLE`
+   beneath the top page, so its route metrics, relayout and any staged
+   publication inside it keep running as if on screen. With `hide()` the page
+   is `GONE`: Android skips its measure/layout, the existing candidate pre-draw
+   observer reports a staged publication inside it as not drawable until it is
+   shown, and its metrics refresh only once it is shown again. The ordering code
+   is unchanged, but the review should decide whether "covered" is a readiness
+   state the protocol models explicitly or one it relies on the page staying
+   drawn to avoid.
+2. **Reveal can race relayout.** A page revealed by a pop after a geometry change
+   while covered gets fresh metrics in its first pre-draw, and the released-route
+   listener does not veto that frame. Whether a stale frame is visible is
+   unmeasured. If Phase 2 shows one, the fix belongs to the review, not to a new
+   guard in this task.
+3. **Back during an in-flight push** faults the transaction in
+   `onBackStackChangeStarted` when the Natively push is not in phase 1. That
+   predates this task and is independent of the transition choice.
 
 ## 4. Disposable probe
 

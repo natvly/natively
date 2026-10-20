@@ -58,13 +58,12 @@ class NativeNode {
   NativeNode({
     required this.id,
     required this.viewType,
-    Rect frame = Rect.zero,
+    Rect this._frame = Rect.zero,
     Map<String, NativeValue>? properties,
     Set<String>? eventTypes,
     List<NativeNodeId>? children,
     this.parentId,
-  }) : _frame = frame,
-       properties = _validateProperties(properties),
+  }) : properties = _validateProperties(properties),
        eventTypes = eventTypes == null
            ? const {}
            : Set.unmodifiable(Set<String>.from(eventTypes)),
@@ -94,12 +93,12 @@ class NativeNode {
   NativeNode._shared({
     required this.id,
     required this.viewType,
-    required Rect? frame,
+    required this._frame,
     required this.properties,
     required this.eventTypes,
     required this.children,
     required this.parentId,
-  }) : _frame = frame;
+  });
 
   final NativeNodeId id;
   final NativeViewType viewType;

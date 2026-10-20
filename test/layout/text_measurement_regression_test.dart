@@ -14,7 +14,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
-class _CountingMeasurementService implements IntrinsicMeasurementService {
+class _CountingMeasurementService extends IntrinsicMeasurementService {
   int measureCalls = 0;
   int measureBatchCalls = 0;
   int totalLeavesMeasured = 0;

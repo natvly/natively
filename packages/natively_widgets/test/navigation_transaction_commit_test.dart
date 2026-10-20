@@ -1,6 +1,6 @@
 import 'package:natively_foundation/natively_foundation.dart';
-import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:natively_widgets/src/navigation/transaction_commit.dart';

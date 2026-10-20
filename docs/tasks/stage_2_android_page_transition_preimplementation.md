@@ -4,7 +4,7 @@
 
 - **Phase:** 1 complete as far as available devices allow. **Stopped for owner
   approval** of the proposed ADR-0023 amendment below. No production code changed.
-- **Branch:** `claude/project-thread-ma2hqn`, cut from local
+- **Branch:** `phase/15-android-page-transition`, cut from local
   `phase/15-theme-adaptive-design` at `ddc8766` (that branch has no remote).
 - **Recommendation:** Option A — FragmentManager-seeked **Animators** that
   describe the AOSP activity open/close transition for the running API level,

@@ -13,7 +13,9 @@
   navigation), all five probe variants, recordings and per-frame samples in
   [`stage_2_android_page_transition_evidence/fold-api37/`](stage_2_android_page_transition_evidence/fold-api37/).
 - **Evidence still required (step 4 not fully met):**
-  - owner's SM-F946N (API 36): device not available on 2026-10-20;
+  - SM-F946N (API 36): **cannot be met.** The owner does not own the device and
+    will not have it again (2026-10-20). Its replacement in step 4 and the
+    Phase 2 acceptance recordings needs an owner decision;
   - an API 34 or 35 target: no system image installed; download awaits owner
     approval;
   - an API 36 emulator on an owner-approved AVD (the only installed API 36 AVD
@@ -239,7 +241,7 @@ Full logs, screenshots at steps 4/8/12 and screen recordings per variant are in
 runs on two other AVDs are not kept as evidence because the owner asked that
 those AVDs not be used; their numbers matched these.
 
-Not yet run: SM-F946N (API 36), API 34/35, API 36 emulator. On API 33 and below
+Not yet run: API 34/35 and API 36 emulators. The SM-F946N run is not possible (owner no longer has the device). On API 33 and below
 FragmentManager does not seek; ordinary back and push still run the same
 Animators by time, and the predictive gesture is not offered for fragments.
 
@@ -287,7 +289,7 @@ Animators by time, and the predictive gesture is not offered for fragments.
    rollback, nested Navigator pop, publication inside a covered page,
    rotate-while-covered then reveal. Existing Dart, Android unit and native
    navigation suites.
-6. Recordings on SM-F946N and API 34/35 into this evidence directory; record the
+6. Recordings on the owner-chosen replacement for the SM-F946N and API 34/35 into this evidence directory; record the
    decision in ADR-0023; owner visual acceptance.
 
 ## Report

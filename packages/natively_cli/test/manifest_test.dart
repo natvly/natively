@@ -37,17 +37,17 @@ void main() {
       );
       expect(
         manifest.flutterZeroRevision,
-        '851a7be53b09c99a7ca52a5f32e5b627592ba1de',
+        'c61ae743ad8c7cf5ebd3152dd62442708f9987c7',
       );
       expect(
         manifest.flutterEngineRevision,
-        '4d75e2f08def56953383c330651a2101544b8836',
+        'b62b9c7c4cbc13604b7b1dba48f9cd157e814671',
       );
-      expect(manifest.compatibleDartSdkVersion, '3.14.0-95.1.beta');
+      expect(manifest.compatibleDartSdkVersion, '3.15.0-37.0.dev');
       expect(manifest.flutterStorageBaseUrl, 'https://engine.flutter0.dev');
       expect(
         manifest.runtimeId,
-        '0.1.0-851a7be53b09c99a7ca52a5f32e5b627592ba1de',
+        '0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7',
       );
 
       // Must validate without throwing.

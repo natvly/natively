@@ -45,6 +45,21 @@ void main() {
         expect(pubspecContent, contains('natively:\n  assets:\n    - assets/'));
         expect(Directory('${projectDir.path}/assets').existsSync(), isTrue);
 
+        // Vendored packages keep the files their own pubspecs declare.
+        final widgets =
+            '${projectDir.path}/natively_sdk/packages/natively_widgets';
+        final widgetsPubspec = File('$widgets/pubspec.yaml').readAsStringSync();
+        for (final match in RegExp(
+          r'^\s*-\s*(?:asset:\s*)?(assets/\S+)',
+          multiLine: true,
+        ).allMatches(widgetsPubspec)) {
+          expect(
+            File('$widgets/${match.group(1)}').existsSync(),
+            isTrue,
+            reason: '${match.group(1)} is declared but not vendored',
+          );
+        }
+
         // Check lib/main.dart
         final mainDart = File('${projectDir.path}/lib/main.dart');
         expect(mainDart.existsSync(), isTrue);

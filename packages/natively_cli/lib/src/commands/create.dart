@@ -119,15 +119,23 @@ class CreateCommand extends NativelyCommand {
           continue;
         }
         packages.add(packageName);
-        for (final file in Directory(
-          '${directory.path}/lib',
-        ).listSync(recursive: true, followLinks: false).whereType<File>()) {
-          _copy(
-            file,
-            File(
-              '${staging.path}/natively_sdk/packages/$packageName/${file.path.substring(directory.path.length + 1)}',
-            ),
-          );
+
+        // A package's pubspec may declare bundled files under `assets/`
+        // (fonts, `natively.assets`); they ship with its sources.
+        for (final root in ['lib', 'assets']) {
+          final sources = Directory('${directory.path}/$root');
+          if (!sources.existsSync()) continue;
+          for (final file
+              in sources
+                  .listSync(recursive: true, followLinks: false)
+                  .whereType<File>()) {
+            _copy(
+              file,
+              File(
+                '${staging.path}/natively_sdk/packages/$packageName/${file.path.substring(directory.path.length + 1)}',
+              ),
+            );
+          }
         }
         final manifest = File(
           '${staging.path}/natively_sdk/packages/$packageName/pubspec.yaml',

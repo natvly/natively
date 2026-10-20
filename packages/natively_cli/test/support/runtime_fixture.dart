@@ -17,16 +17,16 @@ RuntimeManifest createRuntimeFixture(
   file('bin/flutter', flutterScript);
   file(
     'bin/cache/dart-sdk/bin/dart',
-    '#!/bin/sh\necho "Dart SDK version: 3.14.0-95.1.beta (beta)"\n',
+    '#!/bin/sh\necho "Dart SDK version: 3.15.0-37.0.dev (dev)"\n',
   );
-  file('bin/cache/dart-sdk/version', '3.14.0-95.1.beta');
+  file('bin/cache/dart-sdk/version', '3.15.0-37.0.dev');
   file(
     'bin/cache/engine_stamp.json',
-    '{"content_hash":"4d75e2f08def56953383c330651a2101544b8836"}',
+    '{"content_hash":"b62b9c7c4cbc13604b7b1dba48f9cd157e814671"}',
   );
   file('bin/cache/flutter_tools.snapshot', 'synthetic snapshot');
   for (final stamp in ['engine', 'engine-dart-sdk', 'android-sdk', 'ios-sdk']) {
-    file('bin/cache/$stamp.stamp', '4d75e2f08def56953383c330651a2101544b8836');
+    file('bin/cache/$stamp.stamp', 'b62b9c7c4cbc13604b7b1dba48f9cd157e814671');
   }
   for (final artifact in [
     'common/flutter_patched_sdk/platform_strong.dill',

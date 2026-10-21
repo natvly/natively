@@ -1220,3 +1220,29 @@ generation 1 as authoritative were updated; details and evidence are in the
 [TextButton record](stage_2_text_button_implementation.md#lazy-entry-amendment-implemented-and-h4-accepted--2026-10-19).
 The iOS 27 Gate E staging, recovery, retirement and prepublication-sequence tests
 pass, as do the page-navigation package tests.
+
+## Managed-AppBar edge-swipe re-verification — 2026-10-20
+
+**The edge-swipe failure recorded under the primary-scroll integration
+(13 Oct) no longer reproduces.** No code was changed for this check. The
+original failing logs (`/tmp/natively-primary-scroll-20261013`) no longer exist,
+so the cause cannot be proven by direct comparison. The likely fix is the
+later same-day [pre-push chrome handoff correction](#pre-push-chrome-handoff-correction--2026-10-13).
+Before it, the destination's AppBar arrived during the push, after UIKit had
+already chosen a hidden-bar transition. That correction's own evidence already
+included a passing notes-app edge back.
+
+Unchanged genuine-input XCUITests on iPhone 18 Pro Max / iOS 27.0:
+
+| Flow | Result |
+| --- | --- |
+| `testNativelyNotesSwipe` (`app_bar_example.dart`, mid-height leading-edge swipe) | 1/0, 13.1 s |
+| `testNativelyMixedChromeSwipes` (`icon_button_app_bar_demo.dart`; cancelled and committed swipes across no-chrome and AppBar pages) | 1/0, 24.0 s |
+| `testNativelyManagedPrimaryPush` → `testNativelyManagedPrimarySwipeAndPushFromPlain` → `testNativelyManagedPrimarySwipeToPlain` (the recorded failing mid-height swipe over primary-scroll content, to root and to a no-chrome page) | 3 consecutive rounds, 7/7 passed |
+
+A manual partial leading-edge drag on the managed AppBar page (to about 120 pt and
+back) was cancelled by UIKit and settled on the same page. The page then accepted
+a tap ("Rebuild parent", rebuild count 1). UIKit owns the gesture throughout; no
+Natively interaction state was involved. Owner visual/swipe acceptance of the
+AppBar and IconButton surface is still the owner's to give; this record only
+removes the unresolved-failure blocker.

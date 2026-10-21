@@ -163,5 +163,5 @@ copy the notes example when starting an application.
 
 The notes flow was inspected on iPhone 17 Pro / iOS 26 in light and dark modes.
 Android was not verified for this example. Native back-button activation works;
-the separate managed-AppBar edge-swipe check remains unresolved. These results
-do not constitute owner visual or swipe acceptance.
+the managed-AppBar edge swipe was re-verified as passing on iOS 27 (2026-10-20).
+These results do not constitute owner visual or swipe acceptance.
